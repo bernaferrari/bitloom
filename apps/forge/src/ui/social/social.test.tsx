@@ -61,7 +61,7 @@ describe("social components render (SSR smoke)", () => {
         }}
       />,
     );
-    expect(html.match(/soc-bar me/g)).toHaveLength(1);
+    expect(html.match(/soc-bar forge-me/g)).toHaveLength(1);
     expect(html).toContain("30+");
   });
 });

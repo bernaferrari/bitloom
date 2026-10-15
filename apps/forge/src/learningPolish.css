@@ -1,0 +1,409 @@
+/* Completion stays complete; technical depth appears when the learner asks for it. */
+.cs-inspector-stack {
+  grid-column: 3;
+  grid-row: 2 / 4;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  background: var(--panel);
+  border-inline-start: 1px solid var(--line);
+}
+.cs-inspector-stack > .right-panel {
+  flex: 1;
+  border-inline-start: 0;
+  overflow: visible;
+}
+.cs-inspector-stack > .cs-experiment-panel {
+  border-block-start: 0;
+  border-block-end: 1px solid var(--line);
+}
+.lv-card .lv-win {
+  margin-inline-start: 0;
+  gap: 12px;
+  margin-block: 16px 6px;
+}
+.cs-level-success-mark {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--sig-high);
+  background: var(--switch-on-bg);
+}
+.cs-level-success-copy {
+  flex: 1;
+  gap: 3px;
+}
+.cs-level-success-copy b {
+  color: var(--text);
+}
+.cs-level-success-copy small {
+  color: var(--workspace-muted);
+}
+.lv-card.solved {
+  border-color: var(--workspace-border);
+  box-shadow: var(--workspace-shadow);
+}
+.cs-tutorial-step {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 16px 0 2px;
+  color: var(--text);
+  text-wrap: pretty;
+}
+.cs-tutorial-step > span {
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.cs-tutorial-learned {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+.cs-wire-guide,
+.cs-wire-guide * {
+  pointer-events: none;
+  user-select: none;
+}
+.cs-wire-guide .cs-wire-guide-copy text {
+  font: 500 12px Inter, ui-sans-serif, system-ui, sans-serif;
+  fill: var(--text-2);
+}
+.cs-wire-guide .cs-wire-guide-end text {
+  font: 500 12px Inter, ui-sans-serif, system-ui, sans-serif;
+}
+.lv-dots i.ok {
+  box-shadow: none;
+  transform: none;
+}
+/* Unlocks acknowledge progress without taking over the workspace. */
+.reveal {
+  inset: auto 16px 16px auto;
+  width: min(320px, calc(100vw - 32px));
+  z-index: 30;
+  display: block;
+  background: none;
+  pointer-events: none;
+  cursor: default;
+  animation: none;
+}
+.reveal-card {
+  width: 100%;
+  padding: 16px;
+  border-radius: 12px;
+  text-align: start;
+  background: var(--workspace-panel);
+  border: 1px solid var(--workspace-border);
+  box-shadow: var(--workspace-shadow);
+  pointer-events: auto;
+  animation: none;
+}
+.reveal-card h3 {
+  margin: 4px 40px 10px 0;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.reveal-card > small {
+  color: var(--text-2);
+  text-transform: none;
+  font-size: 12px;
+  letter-spacing: normal;
+}
+.reveal-card .icon-btn {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+}
+.reveal-sub {
+  margin: 12px 0 8px;
+}
+.reveal-parts {
+  justify-content: flex-start;
+  margin: 0;
+  gap: 8px;
+}
+.reveal-part {
+  width: 76px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  animation: none;
+}
+.reveal-svg {
+  width: 64px;
+  height: 38px;
+}
+.lv-win .btn {
+  flex-shrink: 0;
+}
+.cs-level-explore {
+  margin-block-start: 12px;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: transparent;
+  color: var(--text-2);
+  font-weight: 500;
+}
+.cs-level-explore:hover,
+.cs-level-explore[aria-expanded="true"] {
+  background: var(--workspace-hover);
+  color: var(--text);
+}
+.cs-level-built {
+  margin-block-start: 12px;
+  border-block-start: 1px solid var(--line);
+}
+.cs-level-built summary,
+.cs-program-details summary {
+  cursor: pointer;
+  min-height: 40px;
+  padding-block: 10px;
+  color: var(--text-2);
+}
+.cs-level-built .gpu-done,
+.cs-level-built .cpu-done {
+  margin: 0;
+  animation: none;
+}
+.lv-card .cs-experiment-panel {
+  padding: 14px 0 0;
+  background: transparent;
+  margin-block-start: 12px;
+}
+.cs-order-check {
+  flex-shrink: 0;
+  padding-inline: 12px;
+}
+.cs-completion-card {
+  width: min(480px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  background: var(--workspace-panel);
+  border: 1px solid var(--workspace-border);
+  border-radius: 20px;
+  box-shadow: var(--workspace-shadow);
+  text-align: start;
+}
+.cs-completion-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.cs-completion-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--sig-high);
+  font-weight: 500;
+}
+.cs-completion-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.cs-completion-heading h2 {
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  margin: 0;
+  text-wrap: balance;
+}
+.cs-completion-symbol {
+  display: grid;
+  place-items: center;
+  min-width: 64px;
+  min-height: 64px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--workspace-selected);
+  color: var(--accent-2);
+  font: 600 18px var(--mono);
+}
+.cs-completion-lead {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.cs-completion-details,
+.cs-completion-explore {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 8px;
+}
+.cs-completion-details summary,
+.cs-completion-explore summary {
+  min-height: 40px;
+  padding-block: 9px;
+  font-size: 14px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.cs-completion-explore p {
+  margin-block: 8px 12px;
+  color: var(--text-2);
+}
+.cs-completion-explore [role="alert"] {
+  color: var(--sig-x);
+}
+.cs-completion-measures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 12px 0 4px;
+}
+.cs-completion-measures div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cs-completion-measures dt {
+  color: var(--text-2);
+  font-size: 12px;
+}
+.cs-completion-measures dd {
+  margin: 0;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.cs-completion-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cs-completion-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.cs-completion-actions .btn {
+  min-height: 44px;
+  gap: 12px;
+}
+.cs-signal-toggle {
+  font: 600 13px var(--mono);
+  letter-spacing: -0.08em;
+  color: var(--text-2);
+  border-radius: 9px;
+}
+.cs-signal-toggle.on {
+  color: var(--text);
+  background: var(--workspace-selected);
+}
+.seg .cs-signal-toggle {
+  border-inline-start: 1px solid var(--line);
+  padding-inline: 10px;
+}
+.gm-topbar .cs-signal-toggle {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--workspace-border);
+  background: var(--workspace-panel);
+}
+.gm-topbar .cs-signal-toggle.on {
+  background: var(--workspace-selected);
+}
+@media (max-width: 900px) {
+  .editor:not(.gm) {
+    grid-template-rows: 100px 1fr auto;
+  }
+  .topbar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: 48px 44px;
+    gap: 0 8px;
+    align-content: center;
+  }
+  .topbar > .brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .topbar > .crumbs {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .topbar > .forge-right {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .topbar > .center {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-inline: 0;
+    justify-self: center;
+  }
+  .topbar .back-course {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .cs-signal-toggle,
+  .gm-topbar .cs-signal-toggle,
+  .cs-completion-details summary,
+  .cs-completion-explore summary,
+  .cs-level-built summary,
+  .cs-program-details summary {
+    min-height: 44px;
+  }
+  .cs-signal-toggle,
+  .gm-topbar .cs-signal-toggle {
+    min-width: 44px;
+  }
+}
+@media (max-width: 600px) {
+  .lv-card .lv-win {
+    flex-wrap: wrap;
+  }
+  .lv-win .btn {
+    width: 100%;
+  }
+  .cs-completion-card {
+    padding: 20px;
+  }
+  .cs-completion-heading h2 {
+    font-size: 22px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cs-completion-card {
+    animation: cs-completion-enter 180ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+}
+@keyframes cs-completion-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-completion-card,
+  .cs-completion-modal,
+  .cs-signal-toggle {
+    animation: none;
+    transition: none;
+  }
+}
+/* Keep the signature teaching control discoverable beside camera modes. */
+.cs-signal-toggle { display: inline-flex; align-items: center; gap: 7px; width: auto; letter-spacing: 0; }
+.cs-signal-toggle > span:first-child { font-family: var(--mono); letter-spacing: -0.08em; }
+.cs-signal-toggle > span:last-child { font: 500 12px var(--sans, sans-serif); }
+.gm-topbar .cs-signal-toggle { width: auto; padding-inline: 12px; }
+@media (max-width: 540px) { .cs-signal-toggle { gap: 4px; } .cs-signal-toggle > span:first-child { display: none; } }
+/* The goal owns its own row, so camera and accessibility controls cannot cover Check. */
+@media (min-width: 861px) {
+  .gm-order { top: 68px; }
+}

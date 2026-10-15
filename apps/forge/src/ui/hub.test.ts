@@ -1,7 +1,32 @@
 import { describe, expect, it } from "vitest";
-import { ORDERS, inputsFor } from "../game/hub";
+import {
+  ORDERS,
+  completeHubOrder,
+  creditHubDeliveries,
+  inputsFor,
+  readHub,
+  throughputChallengeEligible,
+  writeHub,
+} from "../game/hub";
+import { HubSim, tickMs } from "../game/hubsim";
+import {
+  produce,
+  readFactory,
+  recordLine,
+  resetFactory,
+  stock,
+  writeFactory,
+} from "../game/factory";
+import { Engine } from "../sim/engine";
 import { commit, editor, engine, loadProject } from "../state/editor";
-import { buildBlueprint, dieRect, laneFits, packageSelection, replicateAcrossLanes, syncHubParts } from "./Hub";
+import {
+  buildBlueprint,
+  dieRect,
+  laneFits,
+  packageSelection,
+  replicateAcrossLanes,
+  syncHubParts,
+} from "./Hub";
 import { blueprintFor } from "../game/blueprints";
 import { LIBRARY } from "../model/library";
 import type { Circuit, Project } from "../model/types";
@@ -45,7 +70,16 @@ describe("hub factory", () => {
       name: "Workshop",
       workshop: true,
       main: "c_ws",
-      circuits: { c_ws: { id: "c_ws", name: "Workshop", parts: [{ id: "mine", kind: "chip", x: 0, y: 0, rot: 0, props: { circuit: "lvl_not" } }], wires: [], notes: [] }, lvl_not: notChip },
+      circuits: {
+        c_ws: {
+          id: "c_ws",
+          name: "Workshop",
+          parts: [{ id: "mine", kind: "chip", x: 0, y: 0, rot: 0, props: { circuit: "lvl_not" } }],
+          wires: [],
+          notes: [],
+        },
+        lvl_not: notChip,
+      },
       updatedAt: 0,
     };
     loadProject(project, { fit: false });
@@ -95,7 +129,17 @@ describe("re-tooling", () => {
         name: "W",
         workshop: true,
         main: "c_ws",
-        circuits: { c_ws: { id: "c_ws", name: "W", parts: [{ id: "n1", kind: "chip", x: 0, y: 0, rot: 0, props: { circuit: "lvl_not" } }], wires: [], notes: [] }, lvl_not: notChip, lvl_and: andChip },
+        circuits: {
+          c_ws: {
+            id: "c_ws",
+            name: "W",
+            parts: [{ id: "n1", kind: "chip", x: 0, y: 0, rot: 0, props: { circuit: "lvl_not" } }],
+            wires: [],
+            notes: [],
+          },
+          lvl_not: notChip,
+          lvl_and: andChip,
+        },
         updatedAt: 0,
       },
       { fit: false },
@@ -104,13 +148,24 @@ describe("re-tooling", () => {
     replicateAcrossLanes("n1", invert, lanes);
     // a new order arrives with the same A and Y terminals plus B
     syncHubParts(both, lanes);
-    commit((c) => ({ ...c, parts: [...c.parts, { id: "and1", kind: "chip", x: 0, y: 30, rot: 0, props: { circuit: "lvl_and" } }] }));
+    commit((c) => ({
+      ...c,
+      parts: [
+        ...c.parts,
+        { id: "and1", kind: "chip", x: 0, y: 30, rot: 0, props: { circuit: "lvl_and" } },
+      ],
+    }));
     replicateAcrossLanes("and1", both, lanes, [0, 1]);
     const c = editor.get().project.circuits.c_ws!;
     expect(c.parts.filter((p) => p.props.circuit === "lvl_not")).toHaveLength(0);
     expect(c.parts.filter((p) => p.props.circuit === "lvl_and")).toHaveLength(lanes);
     for (let l = 0; l < lanes; l++)
-      for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+      for (const [a, b] of [
+        [0, 0],
+        [1, 0],
+        [0, 1],
+        [1, 1],
+      ]) {
         engine.setInput(`hub_i${l}_A`, a!);
         engine.setInput(`hub_i${l}_B`, b!);
         expect(engine.value(engine.netAt(`hub_o${l}_Y`, "i", "in"), 1).v).toBe(a! & b!);
@@ -122,7 +177,17 @@ describe("bigger buildings", () => {
   it("packages a hand-built lane into a blueprint chip with hub-style pins, then replicates it", () => {
     const invert = ORDERS.find((o) => o.id === "invert")!;
     const lanes = 2;
-    loadProject({ id: "p_workshop", name: "W", workshop: true, main: "c_ws", circuits: { c_ws: { id: "c_ws", name: "W", parts: [], wires: [], notes: [] } }, updatedAt: 0 }, { fit: false });
+    loadProject(
+      {
+        id: "p_workshop",
+        name: "W",
+        workshop: true,
+        main: "c_ws",
+        circuits: { c_ws: { id: "c_ws", name: "W", parts: [], wires: [], notes: [] } },
+        updatedAt: 0,
+      },
+      { fit: false },
+    );
     syncHubParts(invert, lanes);
     commit((c) => ({
       ...c,
@@ -138,7 +203,10 @@ describe("bigger buildings", () => {
     const chipId = packageSelection(invert)!;
     expect(chipId).toBeTruthy();
     const chip = editor.get().project.circuits[chipId]!;
-    const labels = chip.parts.filter((p) => p.kind === "switch" || p.kind === "led").map((p) => p.label).sort();
+    const labels = chip.parts
+      .filter((p) => p.kind === "switch" || p.kind === "led")
+      .map((p) => p.label)
+      .sort();
     expect(labels).toEqual(["A", "Y"]);
     const inst = editor.get().selection[0]!;
     replicateAcrossLanes(inst, invert, lanes);
@@ -154,14 +222,27 @@ describe("dies (space platforms)", () => {
   it("a sprawling build overflows the die; packaging it into a chip makes it fit", () => {
     const full = ORDERS.find((o) => o.id === "full")!;
     expect(full.die).toBeDefined();
-    loadProject({ id: "p_workshop", name: "W", workshop: true, main: "c_ws", circuits: { c_ws: { id: "c_ws", name: "W", parts: [], wires: [], notes: [] } }, updatedAt: 0 }, { fit: false });
+    loadProject(
+      {
+        id: "p_workshop",
+        name: "W",
+        workshop: true,
+        main: "c_ws",
+        circuits: { c_ws: { id: "c_ws", name: "W", parts: [], wires: [], notes: [] } },
+        updatedAt: 0,
+      },
+      { fit: false },
+    );
     syncHubParts(full, 1);
     const bp = blueprintFor(full, editor.get().project, new Set(Object.keys(LIBRARY)))!;
     expect(bp.source).toBe("parts");
     buildBlueprint(full, 1, bp, [0]);
     // the 5-gate recipe is 21 cells wide: wider than the 16-wide die
     expect(laneFits(full, 0, 1)).toBe(false);
-    const ids = editor.get().project.circuits.c_ws!.parts.filter((p) => !p.id.startsWith("hub_")).map((p) => p.id);
+    const ids = editor
+      .get()
+      .project.circuits.c_ws!.parts.filter((p) => !p.id.startsWith("hub_"))
+      .map((p) => p.id);
     editor.set({ selection: ids });
     const chipId = packageSelection(full)!;
     const inst = editor.get().selection[0]!;
@@ -171,5 +252,82 @@ describe("dies (space platforms)", () => {
     const chip = editor.get().project.circuits.c_ws!.parts.find((p) => p.props.circuit === chipId)!;
     expect(chip.x).toBeGreaterThanOrEqual(r.x);
     expect(laneFits(full, 0, 1)).toBe(true);
+  });
+});
+
+describe("Workshop learning progress", () => {
+  it("credits every correct delivery below a throughput target and can complete ordinary progress", () => {
+    const spec = { ...ORDERS.find((order) => order.id === "invert")!, amount: 4, minRate: 100 };
+    loadProject(
+      {
+        id: "below-target",
+        name: "W",
+        workshop: true,
+        main: "main",
+        circuits: {
+          main: {
+            id: "main",
+            name: "W",
+            parts: [
+              { id: "chip", kind: "chip", x: 0, y: 0, rot: 0, props: { circuit: notChip.id } },
+            ],
+            wires: [],
+            notes: [],
+          },
+          [notChip.id]: notChip,
+        },
+        updatedAt: 0,
+      },
+      { fit: false },
+    );
+    syncHubParts(spec, 1);
+    replicateAcrossLanes("chip", spec, 1);
+    const isolated = new Engine();
+    isolated.compile(structuredClone(editor.get().project), "main");
+    const sim = new HubSim(spec, 1);
+    let progress = { completed: [] as string[], delivered: {} as Record<string, number>, total: 0 };
+    let accepted = 0;
+    for (let tick = 0; tick < 12; tick++) {
+      const deliveries = sim.tick(isolated, [true], false).delivered;
+      accepted += deliveries.length;
+      progress = creditHubDeliveries(progress, spec.id, deliveries.length);
+    }
+    expect(1000 / tickMs(isolated.stats().critical)).toBeLessThan(spec.minRate);
+    expect(progress.delivered.invert).toBe(accepted);
+    expect(progress.total).toBe(accepted);
+    expect(accepted).toBeGreaterThanOrEqual(spec.amount);
+    expect(completeHubOrder(progress, spec.id).completed).toEqual(["invert"]);
+  });
+
+  it("makes throughput practice eligible for a working line without requiring a target score or previous completion", () => {
+    const targeted = ORDERS.find((order) => order.id === "add4")!;
+    expect(throughputChallengeEligible(targeted, [])).toBe(false);
+    expect(throughputChallengeEligible(targeted, [3])).toBe(true);
+    expect(throughputChallengeEligible(ORDERS[0]!, [0])).toBe(false);
+  });
+
+  it("preserves completion and real stock across concept checks, save round trips and continued production", () => {
+    const savedHub = readHub();
+    const savedFactory = structuredClone(readFactory());
+    try {
+      resetFactory();
+      const before = { completed: ["copy"], delivered: { copy: 17, invert: 5 }, total: 22 };
+      const checked = completeHubOrder(before, "invert");
+      expect(checked.delivered).toEqual(before.delivered);
+      expect(checked.total).toBe(22);
+      expect(before.completed).toEqual(["copy"]);
+      writeHub(checked);
+      expect(readHub()).toEqual(checked);
+      expect(completeHubOrder(readHub(), "invert")).toEqual(checked);
+      expect(stock("invert")).toBe(5);
+      recordLine("invert", 2);
+      expect(produce(2)).toEqual({ invert: 1 });
+      expect(stock("invert")).toBe(6);
+      expect(readHub().total).toBe(23);
+      expect(readHub().completed).toEqual(["copy", "invert"]);
+    } finally {
+      writeHub(savedHub);
+      writeFactory(savedFactory);
+    }
   });
 });

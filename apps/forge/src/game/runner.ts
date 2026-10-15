@@ -3,7 +3,8 @@ import type { Circuit, Part, Project } from "../model/types";
 import { Engine } from "../sim/engine";
 import { getProgress } from "../state/storage";
 import type { Level, LevelIO } from "./levels";
-import { LEVELS } from "./levels";
+import { LEVELS, SCREEN_ID } from "./levels";
+export { SCREEN_ID };
 import { runSpec, type CpuRun } from "../cpu8/harness";
 
 export interface CaseResult {
@@ -17,6 +18,8 @@ export interface RunResult {
   cases: CaseResult[];
   pass: boolean;
   gates: number;
+  /** Longest combinational path, in gate delays (the clock period of a pipelined circuit). */
+  critical: number;
   /** The circuit never settled (a loop that keeps flipping). */
   oscillating: boolean;
   /** CPU levels: one harness run per program and input queue (a case per run). */
@@ -27,6 +30,7 @@ export interface RunOptions {
   /** CPU levels: stop at the first failing program (live checking while you build). */
   fast?: boolean;
 }
+
 
 const ioId = (label: string) => `io_${label}`;
 
@@ -83,8 +87,10 @@ export function runLevel(level: Level, project: Project, opts: RunOptions = {}):
     const total = level.cpu.programs.reduce((n, p) => n + Math.max(1, p.tests.length), 0);
     const cases: CaseResult[] = Array.from({ length: total }, (_, i) => ({ inputs: {}, expected: {}, got: {}, pass: !!runs[i]?.pass }));
     const oscillating = e.oscillating || runs.some((r) => r.failure?.message.includes("never settles"));
-    return { cases, pass: runs.length === total && runs.every((r) => r.pass), gates: e.stats().gates, oscillating, cpu: runs };
+    const st = e.stats();
+    return { cases, pass: runs.length === total && runs.every((r) => r.pass), gates: st.gates, critical: st.critical, oscillating, cpu: runs };
   }
+  if (level.frame) return runFrame(level, e, project.circuits[project.main]!);
   const main = project.circuits[project.main]!;
   const cases: CaseResult[] = [];
   const inPart = (l: string) => findIO(main, l, "input");
@@ -134,7 +140,43 @@ export function runLevel(level: Level, project: Project, opts: RunOptions = {}):
   }
   oscillated ||= e.oscillating;
   const pass = cases.length > 0 && cases.every((c) => c.pass) && !oscillated;
-  return { cases, pass, gates: e.stats().gates, oscillating: oscillated };
+  const st = e.stats();
+  return { cases, pass, gates: st.gates, critical: st.critical, oscillating: oscillated };
+}
+
+/** The framebuffer of the level's Screen, if the engine has one. */
+export function screenPixels(e: Engine): Uint8Array | null {
+  const fb = e.nodeByKey.get(SCREEN_ID)?.state.fb;
+  return fb instanceof Uint8Array ? fb : null;
+}
+
+/**
+ * Frame levels: clock the circuit `cycles` times (CLK is a level input), then compare every
+ * pixel of the Screen with the target image. Order doesn't matter, only the finished frame:
+ * one case per pixel.
+ */
+function runFrame(level: Level, e: Engine, main: Circuit): RunResult {
+  const spec = level.frame!;
+  const clk = main.parts.find((p) => p.label === "CLK" && LIBRARY[p.kind]?.boundary === "input");
+  let oscillating = e.oscillating;
+  if (clk) {
+    e.setInput(clk.id, 0);
+    for (let i = 0; i < spec.cycles; i++) {
+      e.setInput(clk.id, 1);
+      e.setInput(clk.id, 0);
+      if (e.oscillating) {
+        oscillating = true;
+        break;
+      }
+    }
+  }
+  const fb = screenPixels(e);
+  const cases: CaseResult[] = spec.image.map((want, i) => {
+    const got = fb ? fb[i] ?? 0 : ("X" as const);
+    return { inputs: { X: i % spec.size, Y: Math.floor(i / spec.size) }, expected: { C: want }, got: { C: got }, pass: got === want };
+  });
+  const st = e.stats();
+  return { cases, pass: !!clk && !!fb && cases.every((c) => c.pass) && !oscillating, gates: st.gates, critical: st.critical, oscillating };
 }
 
 /* ---------- Building level projects ---------- */
@@ -172,6 +214,10 @@ export function buildLevelProject(level: Level): Project {
       locked: true,
     });
   });
+  if (level.frame) {
+    const res = Math.round(Math.log2(level.frame.size));
+    parts.push({ id: SCREEN_ID, kind: "screen", x: 12, y: -Math.round(span / 2) - 2, rot: 0, props: { res, color: level.frame.bits > 1 ? "rgb" : "mono" }, label: "SCREEN", locked: true });
+  }
   const main: Circuit = { id: mainId, name: level.title.en, parts, wires: [], notes: [] };
   const circuits: Record<string, Circuit> = { [mainId]: main };
   Object.assign(circuits, solvedChips(level.chips));

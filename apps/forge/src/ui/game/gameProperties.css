@@ -1,0 +1,71 @@
+.cs-game-properties-trigger {
+  position: absolute;
+  right: 12px;
+  bottom: 132px;
+  z-index: 9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--workspace-border);
+  border-radius: 12px;
+  background: var(--workspace-panel);
+  color: var(--text);
+  box-shadow: var(--workspace-shadow);
+  font-size: 13px;
+  font-weight: 500;
+}
+.cs-game-properties-trigger:hover,
+.cs-game-properties-trigger[aria-expanded="true"],
+.cs-game-properties-close:hover {
+  background: var(--workspace-hover);
+}
+.gm-inspector.cs-game-properties-panel {
+  bottom: 188px;
+  width: min(320px, calc(100% - 24px));
+  max-height: calc(100% - 204px);
+  animation: none;
+}
+.cs-game-properties-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px 6px 16px;
+  border-bottom: 1px solid var(--workspace-border);
+}
+.cs-game-properties-header h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.cs-game-properties-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  color: var(--text-2);
+}
+.cs-game-properties-panel > .right-panel {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 860px) {
+  .cs-game-properties-trigger {
+    right: 12px;
+    bottom: 152px;
+  }
+  .gm-inspector.cs-game-properties-panel {
+    left: auto;
+    right: 12px;
+    bottom: 208px;
+    max-height: calc(100% - 224px);
+  }
+}

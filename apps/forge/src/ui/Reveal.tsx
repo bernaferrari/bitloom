@@ -1,49 +1,58 @@
 import { useEffect } from "react";
 import { partLabel, translate, tx } from "../i18n";
 import { LIBRARY } from "../model/library";
-import { nodeById, objectives, useResearchVersion } from "../game/research";
+import { nodeById, useResearchVersion } from "../game/research";
 import { editor } from "../state/editor";
+import { experimentStore } from "../state/experiments";
 import { createStore, useStore } from "../state/store";
 import { PartPreview } from "./PartPreview";
-import { goToNode } from "./Objectives";
+import { I } from "./icons";
 
 /**
- * The unlock reveal: when research finishes, a card flips in showing the new parts as live
- * previews and the next goal. Never blocking — it fades by itself, and you can click away.
+ * Brief, non-blocking notice of newly available parts. The lesson owns its Continue action.
  */
 export const revealStore = createStore<{ queue: string[] }>({ queue: [] });
 
-export const showReveal = (nodeId: string) => revealStore.set((s) => ({ queue: s.queue.includes(nodeId) ? s.queue : [...s.queue, nodeId] }));
+export const showReveal = (nodeId: string) => {
+  // Unlocks stay recorded, but delayed presentation must not interrupt an exploration copy.
+  if (experimentStore.get().session || editor.get().project.sandbox) return;
+  revealStore.set((s) => ({ queue: s.queue.includes(nodeId) ? s.queue : [...s.queue, nodeId] }));
+};
 const next = () => revealStore.set((s) => ({ queue: s.queue.slice(1) }));
 
 export function RevealCard() {
   const id = useStore(revealStore, (s) => s.queue[0]);
   const locale = useStore(editor, (s) => s.locale);
+  const experimenting = useStore(experimentStore, (s) => !!s.session);
+  const sandbox = useStore(editor, (s) => !!s.project.sandbox);
+  const quiet = experimenting || sandbox;
   // progress may land while the card is open (an order completing): keep "next" current
   useResearchVersion();
   useEffect(() => {
+    if (quiet) {
+      if (id) revealStore.set({ queue: [] });
+      return;
+    }
     if (!id) return;
     const t = setTimeout(next, 7000);
     return () => clearTimeout(t);
-  }, [id]);
-  if (!id) return null;
+  }, [id, quiet]);
+  if (!id || quiet) return null;
   const n = nodeById(id);
   if (!n) return null;
   const parts = (n.unlocks ?? []).filter((k) => LIBRARY[k]);
-  const goal = objectives(1)[0];
   return (
-    <div className="reveal" key={id} role="status" onClick={next}>
-      <div className="reveal-rays" />
-      <div className="reveal-card" onClick={(e) => e.stopPropagation()}>
-        <div className="reveal-badge">{n.icon}</div>
+    <div className="reveal" key={id}>
+      <div className="reveal-card" role="status">
+        <button className="icon-btn" type="button" aria-label={translate(locale, "gm.close")} onClick={next}><I.x size={16} aria-hidden /></button>
         <small>{translate(locale, "reveal.done")}</small>
         <h3>{tx(n.title, locale)}</h3>
         {parts.length > 0 && (
           <>
             <small className="reveal-sub">{translate(locale, "research.newParts")}</small>
             <div className="reveal-parts">
-              {parts.map((k, i) => (
-                <div key={k} className="reveal-part" style={{ animationDelay: `${0.25 + i * 0.12}s` }}>
+              {parts.map((k) => (
+                <div key={k} className="reveal-part">
                   <PartPreview kind={k} className="reveal-svg" />
                   <span>{partLabel(locale, k, LIBRARY[k]!.name)}</span>
                 </div>
@@ -51,22 +60,6 @@ export function RevealCard() {
             </div>
           </>
         )}
-        <div className="reveal-actions">
-          {goal && (
-            <button
-              className="btn sm go"
-              onClick={() => {
-                next();
-                goToNode(goal);
-              }}
-            >
-              🎯 {goal.icon} {tx(goal.title, locale)}
-            </button>
-          )}
-          <button className="btn sm" onClick={next}>
-            {translate(locale, "reveal.keep")}
-          </button>
-        </div>
       </div>
     </div>
   );

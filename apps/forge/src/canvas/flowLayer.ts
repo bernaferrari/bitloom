@@ -113,6 +113,7 @@ export class FlowLayer {
   private hover: string | null = null;
   private slowmo = false;
   private reduced = false;
+  private explaining = false;
   private pal: Palette = FALLBACK;
   private paths = new WeakMap<WireInfo, Path2D>();
   private packets = new PacketSystem();
@@ -264,6 +265,16 @@ export class FlowLayer {
     if (!on) this.pulses.clear();
   }
 
+  /** Numeric observations replace decorative traffic while the teaching layer is enabled. */
+  setExplaining(on: boolean) {
+    if (on === this.explaining) return;
+    this.explaining = on;
+    this.packets.clear();
+    this.pulses.clear();
+    this.pops.length = 0;
+    this.wiresDirty = true;
+  }
+
   /** Draw now (used from React layout effects so the canvas never lags the SVG by a frame). */
   flush() {
     this.frame(performance.now(), true);
@@ -284,9 +295,9 @@ export class FlowLayer {
         this.wiresDirty = true;
       } else {
         const view = viewRect(this.cam, this.w, this.h, 40);
-        this.packets.sync(this.nets, this.engine, now, { spawn: !lod && !this.reduced, view });
+        this.packets.sync(this.nets, this.engine, now, { spawn: !lod && !this.reduced && !this.explaining, view });
         if (this.packets.changed) this.wiresDirty = true;
-        if (this.slowmo && this.engine.lastWave.size) {
+        if (this.slowmo && !this.reduced && !this.explaining && this.engine.lastWave.size) {
           for (const w of this.scene.wires) {
             const net = this.nets.wire[w.idx]!;
             if (net >= 0 && this.engine.lastWave.has(net)) this.pulses.set(w.wire.id, now);
@@ -426,7 +437,7 @@ export class FlowLayer {
     // A split never looks like a crossing, and a crossing never looks like a split.
     if (!lod) this.drawJoins(ctx, scene, val, r);
     // Reduced motion: belts keep their chevrons, frozen, so direction and "busy" still read without movement.
-    if (belts && this.reduced && this.flowWires.length) this.drawChevrons(ctx, 0);
+    if (belts && (this.reduced || this.explaining) && this.flowWires.length) this.drawChevrons(ctx, 0);
 
     // Classic bus notation: a slash with the width, just after the driver.
     for (const { w, color } of badges) this.widthBadge(ctx, w, color);

@@ -1,6 +1,17 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { CATEGORY_ORDER, LIBRARY, chipBoundary, mask, partName, propsOf, type PropSpec } from "../model/library";
+import type { CSSProperties } from "react";
+import { setUserInput } from "../state/inputInteraction";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  CATEGORY_ORDER,
+  LIBRARY,
+  chipBoundary,
+  mask,
+  partName,
+  propsOf,
+  type PropSpec,
+} from "../model/library";
 import { partBounds } from "../model/geometry";
+import { observedPinValue } from "../render/signalPresentation";
 import type { Part } from "../model/types";
 import {
   CHIP_COLORS,
@@ -25,8 +36,19 @@ import { I } from "./icons";
 import { PartPreview, useAvailable } from "./PartPreview";
 import { usePartText, useT } from "./useT";
 import { openChipDialog } from "./Overlays";
+import { SignalInspector } from "./SignalInspector";
+import { signalInspectorText, signalRuleKey } from "./signalInspectorCopy";
 
-const LED_COLORS = ["#34f5a0", "#ff5a5f", "#ffb547", "#60a5fa", "#a78bfa", "#f472b6", "#e7f56a", "#ffffff"];
+const LED_COLORS = [
+  "#34f5a0",
+  "#ff5a5f",
+  "#ffb547",
+  "#60a5fa",
+  "#a78bfa",
+  "#f472b6",
+  "#e7f56a",
+  "#ffffff",
+];
 
 export function Inspector() {
   const selection = useStore(editor, (s) => s.selection);
@@ -34,7 +56,8 @@ export function Inspector() {
   const active = useStore(editor, (s) => s.active);
   const circuit = project.circuits[active]!;
   const parts = circuit.parts.filter((p) => selection.includes(p.id));
-  const wire = selection.length === 1 ? circuit.wires.find((w) => w.id === selection[0]) : undefined;
+  const wire =
+    selection.length === 1 ? circuit.wires.find((w) => w.id === selection[0]) : undefined;
 
   return (
     <aside className="right-panel scroll">
@@ -76,7 +99,16 @@ function CircuitInspector() {
   return (
     <div className="insp">
       <div className="insp-head">
-        <div className="glyph">{isChip ? <span className="chip-dot" style={{ background: circuit.color, width: 14, height: 14 }} /> : <I.layers size={18} />}</div>
+        <div className="glyph">
+          {isChip ? (
+            <span
+              className={`chip-dot forge-layout-width-14px forge-layout-height-14px${true && circuit.color != null ? " forge-layout-background" : ""}`}
+              style={{ "--forge-layout-background": circuit.color } as CSSProperties}
+            />
+          ) : (
+            <I.layers size={18} />
+          )}
+        </div>
         <div>
           <h3>{isChip ? circuit.name : project.name}</h3>
           <p>{isChip ? "Chip definition" : t("inspector.circuit")}</p>
@@ -94,7 +126,11 @@ function CircuitInspector() {
             <b>{stats.transistors.toLocaleString()}</b>
             <span>{t("inspector.transistors")}</span>
           </div>
-          <button className={`stat toggle${showCritical ? " on" : ""}`} onClick={() => editor.set({ showCritical: !showCritical })} title={t("inspector.showPath")}>
+          <button
+            className={`stat toggle${showCritical ? " on" : ""}`}
+            onClick={() => editor.set({ showCritical: !showCritical })}
+            title={t("inspector.showPath")}
+          >
             <b>{stats.critical}</b>
             <span>
               {t("inspector.depth")} {showCritical ? "●" : "○"}
@@ -113,17 +149,32 @@ function CircuitInspector() {
           <div className="insp-section">
             <div className="row">
               <span>{t("inspector.name")}</span>
-              <TextField value={circuit.name} onCommit={(v) => updateChipMeta(circuit.id, { name: v || circuit.name })} />
+              <TextField
+                label={t("inspector.name")}
+                value={circuit.name}
+                onCommit={(v) => updateChipMeta(circuit.id, { name: v || circuit.name })}
+              />
             </div>
             <div className="row">
               <span>Glyph</span>
-              <TextField value={circuit.glyph ?? ""} onCommit={(v) => updateChipMeta(circuit.id, { glyph: v.slice(0, 6) })} />
+              <TextField
+                label="Glyph"
+                value={circuit.glyph ?? ""}
+                onCommit={(v) => updateChipMeta(circuit.id, { glyph: v.slice(0, 6) })}
+              />
             </div>
             <div className="row">
               <span>{t("inspector.color")}</span>
               <div className="swatches">
                 {CHIP_COLORS.map((c) => (
-                  <button key={c} className={`swatch${circuit.color === c ? " on" : ""}`} style={{ background: c }} onClick={() => updateChipMeta(circuit.id, { color: c })} />
+                  <button
+                    key={c}
+                    className={`${`swatch${circuit.color === c ? " on" : ""}`}${true && c != null ? " forge-layout-background" : ""}`}
+                    aria-label={`${t("inspector.color")} ${c}`}
+                    aria-pressed={circuit.color === c}
+                    style={{ "--forge-layout-background": c } as CSSProperties}
+                    onClick={() => updateChipMeta(circuit.id, { color: c })}
+                  />
                 ))}
               </div>
             </div>
@@ -155,6 +206,7 @@ function CircuitInspector() {
             {!level && (
               <button
                 className="btn danger"
+                aria-label={t("home.delete")}
                 onClick={() => {
                   const id = circuit.id;
                   exitChip();
@@ -189,31 +241,47 @@ function PartInspector({ part }: { part: Part }) {
   const def = LIBRARY[part.kind];
   const chip = part.kind === "chip" ? project.circuits[String(part.props.circuit)] : undefined;
   const props = propsOf(part);
-  const name = part.kind === "chip" ? partName(part, project) : pt.name(part.kind, def?.name ?? part.kind);
-  const blurb = chip ? `${chipBoundary(chip).inputs.length} in · ${chipBoundary(chip).outputs.length} out` : def ? pt.blurb(part.kind, def.blurb) : "";
+  const name =
+    part.kind === "chip" ? partName(part, project) : pt.name(part.kind, def?.name ?? part.kind);
+  const blurb = chip
+    ? `${chipBoundary(chip).inputs.length} in · ${chipBoundary(chip).outputs.length} out`
+    : def
+      ? pt.blurb(part.kind, def.blurb)
+      : "";
   const isInput = part.kind === "switch" || part.kind === "number";
   const bits = Number(props.bits ?? 1);
+  const hasLiveRule = signalRuleKey(part.kind, Number(props.inputs ?? 1)) !== null;
 
   return (
     <div className="insp">
       <div className="insp-head">
         <div className="glyph">
-          <PartPreview kind={part.kind} chip={chip} className="glyph-svg" />
+          <PartPreview kind={part.kind} chip={chip} className="" />
         </div>
-        <div>
-          <h3>{name}</h3>
-          <p>{blurb}</p>
+        <div className="cs-inspector-identity">
+          <h3>{part.label || name}</h3>
+          {part.label && part.label !== name && <p>{name}</p>}
+          {!hasLiveRule && blurb && <p>{blurb}</p>}
         </div>
       </div>
+
+      <SignalInspector part={part} />
 
       <div className="insp-section">
         {!part.locked && part.kind !== "chip" && <KindField part={part} />}
         <div className="row">
           <span>{t("inspector.label")}</span>
-          <TextField value={part.label ?? ""} onCommit={(v) => setLabel(part.id, v)} placeholder="—" />
+          <TextField
+            label={t("inspector.label")}
+            value={part.label ?? ""}
+            onCommit={(v) => setLabel(part.id, v)}
+            placeholder="—"
+          />
         </div>
         {!part.locked &&
-          def?.props.map((spec) => <PropField key={spec.key} spec={spec} part={part} value={props[spec.key]} />)}
+          def?.props.map((spec) => (
+            <PropField key={spec.key} spec={spec} part={part} value={props[spec.key]} />
+          ))}
       </div>
 
       <PartTruth part={part} />
@@ -221,7 +289,11 @@ function PartInspector({ part }: { part: Part }) {
       {isInput && (
         <div className="insp-section">
           <span className="label">{t("inspector.value")}</span>
-          {part.kind === "number" ? <BitsEditor id={part.id} bits={bits} /> : <BitsEditor id={part.id} bits={1} />}
+          {part.kind === "number" ? (
+            <BitsEditor id={part.id} bits={bits} />
+          ) : (
+            <BitsEditor id={part.id} bits={1} />
+          )}
         </div>
       )}
 
@@ -238,7 +310,7 @@ function PartInspector({ part }: { part: Part }) {
           <button className="btn" onClick={() => rotateSelection(1)}>
             <I.rotate size={14} /> {t("inspector.rotate")} <kbd>R</kbd>
           </button>
-          <button className="btn danger" onClick={deleteSelection}>
+          <button className="btn danger" aria-label={t("home.delete")} onClick={deleteSelection}>
             <I.trash size={14} />
           </button>
         </div>
@@ -271,11 +343,20 @@ function KindField({ part }: { part: Part }) {
     const cat = LIBRARY[a.kind]!.category;
     groups.set(cat, [...(groups.get(cat) ?? []), a.kind]);
   }
-  if (!available.some((a) => a.kind === part.kind)) groups.set(LIBRARY[part.kind]?.category ?? "io", [part.kind, ...(groups.get(LIBRARY[part.kind]?.category ?? "io") ?? [])]);
+  if (!available.some((a) => a.kind === part.kind))
+    groups.set(LIBRARY[part.kind]?.category ?? "io", [
+      part.kind,
+      ...(groups.get(LIBRARY[part.kind]?.category ?? "io") ?? []),
+    ]);
   return (
     <div className="row">
       <span>{t("inspector.type")}</span>
-      <select className="field ix-kind" value={part.kind} onChange={(e) => changeKind(part.id, e.target.value)} aria-label={t("inspector.type")}>
+      <select
+        className="field "
+        value={part.kind}
+        onChange={(e) => changeKind(part.id, e.target.value)}
+        aria-label={t("inspector.type")}
+      >
         {CATEGORY_ORDER.filter((c) => groups.has(c)).map((c) => (
           <optgroup key={c} label={t(`cat.${c}`)}>
             {groups.get(c)!.map((k) => (
@@ -298,7 +379,14 @@ function BitsEditor({ id, bits }: { id: string; bits: number }) {
     <>
       <div className="bits-editor">
         {Array.from({ length: bits }, (_, i) => bits - 1 - i).map((b) => (
-          <button key={b} className={(v >> b) & 1 ? "on" : ""} onClick={() => engine.setInput(id, (v ^ (1 << b)) >>> 0)} title={`bit ${b}`}>
+          <button
+            key={b}
+            className={(v >> b) & 1 ? "on" : ""}
+            aria-label={`Bit ${b}`}
+            aria-pressed={!!((v >> b) & 1)}
+            onClick={() => setUserInput(id, (v ^ (1 << b)) >>> 0)}
+            title={`bit ${b}`}
+          >
             {(v >> b) & 1}
           </button>
         ))}
@@ -308,6 +396,7 @@ function BitsEditor({ id, bits }: { id: string; bits: number }) {
           <span>Dec / 0x hex</span>
           <input
             className="field"
+            aria-label="Dec / 0x hex"
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
@@ -315,8 +404,10 @@ function BitsEditor({ id, bits }: { id: string; bits: number }) {
               if (e.key === "Enter") (e.target as HTMLInputElement).blur();
             }}
             onBlur={() => {
-              const n = text.trim().toLowerCase().startsWith("0x") ? parseInt(text, 16) : parseInt(text, 10);
-              if (!Number.isNaN(n)) engine.setInput(id, (n & mask(bits)) >>> 0);
+              const n = text.trim().toLowerCase().startsWith("0x")
+                ? parseInt(text, 16)
+                : parseInt(text, 10);
+              if (!Number.isNaN(n)) setUserInput(id, (n & mask(bits)) >>> 0);
             }}
           />
         </div>
@@ -328,13 +419,21 @@ function BitsEditor({ id, bits }: { id: string; bits: number }) {
 function PropField({ spec, part, value }: { spec: PropSpec; part: Part; value: unknown }) {
   if (spec.type === "int") {
     const v = Number(value ?? spec.min);
-    const set = (n: number) => setProp(part.id, spec.key, Math.min(spec.max, Math.max(spec.min, n)));
+    const set = (n: number) =>
+      setProp(part.id, spec.key, Math.min(spec.max, Math.max(spec.min, n)));
     return (
       <div className="row">
         <span>{spec.label}</span>
         <div className="stepper">
-          <button onClick={() => set(v - 1)}>−</button>
+          <button
+            aria-label={`${spec.label} −`}
+            disabled={v <= spec.min}
+            onClick={() => set(v - 1)}
+          >
+            −
+          </button>
           <input
+            aria-label={spec.label}
             value={v}
             onChange={(e) => {
               const n = parseInt(e.target.value, 10);
@@ -342,7 +441,13 @@ function PropField({ spec, part, value }: { spec: PropSpec; part: Part; value: u
             }}
             onKeyDown={(e) => e.stopPropagation()}
           />
-          <button onClick={() => set(v + 1)}>+</button>
+          <button
+            aria-label={`${spec.label} +`}
+            disabled={v >= spec.max}
+            onClick={() => set(v + 1)}
+          >
+            +
+          </button>
         </div>
       </div>
     );
@@ -351,9 +456,15 @@ function PropField({ spec, part, value }: { spec: PropSpec; part: Part; value: u
     return (
       <div className="row">
         <span>{spec.label}</span>
-        <div className="seg" style={{ flexWrap: "wrap" }}>
+        <div className="seg forge-layout-flex-wrap-wrap">
           {spec.options.map((o) => (
-            <button key={o.value} className={value === o.value ? "on" : ""} onClick={() => setProp(part.id, spec.key, o.value)}>
+            <button
+              key={o.value}
+              className={value === o.value ? "on" : ""}
+              aria-label={`${spec.label}: ${o.label}`}
+              aria-pressed={value === o.value}
+              onClick={() => setProp(part.id, spec.key, o.value)}
+            >
               {o.label.slice(0, 3)}
             </button>
           ))}
@@ -367,7 +478,14 @@ function PropField({ spec, part, value }: { spec: PropSpec; part: Part; value: u
         <span>{spec.label}</span>
         <div className="swatches">
           {LED_COLORS.map((c) => (
-            <button key={c} className={`swatch${value === c ? " on" : ""}`} style={{ background: c }} onClick={() => setProp(part.id, spec.key, c)} />
+            <button
+              key={c}
+              className={`${`swatch${value === c ? " on" : ""}`}${true && c != null ? " forge-layout-background" : ""}`}
+              aria-label={`${spec.label} ${c}`}
+              aria-pressed={value === c}
+              style={{ "--forge-layout-background": c } as CSSProperties}
+              onClick={() => setProp(part.id, spec.key, c)}
+            />
           ))}
         </div>
       </div>
@@ -378,37 +496,77 @@ function PropField({ spec, part, value }: { spec: PropSpec; part: Part; value: u
       <span className="row">
         <span>{spec.label}</span>
       </span>
-      <TextArea value={String(value ?? "")} onCommit={(v) => setProp(part.id, spec.key, v)} />
+      <TextArea
+        label={spec.label}
+        value={String(value ?? "")}
+        onCommit={(v) => setProp(part.id, spec.key, v)}
+      />
     </div>
   );
 }
 
-function TextField({ value, onCommit, placeholder }: { value: string; onCommit: (v: string) => void; placeholder?: string }) {
+function TextField({
+  label,
+  value,
+  onCommit,
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onCommit: (v: string) => void;
+  placeholder?: string;
+}) {
   const [v, setV] = useState(value);
+  const cancelled = useRef(false);
   useEffect(() => setV(value), [value]);
   return (
     <input
       className="field"
+      aria-label={label}
       value={v}
       placeholder={placeholder}
       onChange={(e) => setV(e.target.value)}
+      onFocus={() => {
+        cancelled.current = false;
+      }}
       onKeyDown={(e) => {
         e.stopPropagation();
+        if (e.nativeEvent.isComposing || e.keyCode === 229) return;
         if (e.key === "Enter") (e.target as HTMLInputElement).blur();
         if (e.key === "Escape") {
+          cancelled.current = true;
           setV(value);
           (e.target as HTMLInputElement).blur();
         }
       }}
-      onBlur={() => v !== value && onCommit(v.trim())}
+      onBlur={() => {
+        if (!cancelled.current && v !== value) onCommit(v.trim());
+      }}
     />
   );
 }
 
-function TextArea({ value, onCommit }: { value: string; onCommit: (v: string) => void }) {
+function TextArea({
+  label,
+  value,
+  onCommit,
+}: {
+  label: string;
+  value: string;
+  onCommit: (v: string) => void;
+}) {
   const [v, setV] = useState(value);
   useEffect(() => setV(value), [value]);
-  return <textarea className="field" value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.stopPropagation()} onBlur={() => v !== value && onCommit(v)} />;
+  return (
+    <textarea
+      className="field"
+      aria-label={label}
+      value={v}
+      onChange={(e) => setV(e.target.value)}
+      onKeyDown={(e) => e.stopPropagation()}
+      onBlur={() => v !== value && onCommit(v)}
+    />
+  );
 }
 
 function MultiInspector({ parts }: { parts: Part[] }) {
@@ -432,19 +590,27 @@ function MultiInspector({ parts }: { parts: Part[] }) {
       const gap = sorted.length > 1 ? (span - total) / (sorted.length - 1) : 0;
       let cur = key === "x" ? minX : minY;
       for (const p of sorted) {
-        pos.set(p.id, key === "x" ? { x: Math.round(cur), y: p.y } : { x: p.x, y: Math.round(cur) });
+        pos.set(
+          p.id,
+          key === "x" ? { x: Math.round(cur), y: p.y } : { x: p.x, y: Math.round(cur) },
+        );
         cur += (key === "x" ? b.get(p.id)!.w : b.get(p.id)!.h) + gap;
       }
     } else {
       for (const p of movable) {
         const bb = b.get(p.id)!;
         if (mode === "left") pos.set(p.id, { x: minX, y: p.y });
-        if (mode === "centerX") pos.set(p.id, { x: Math.round((minX + maxX) / 2 - bb.w / 2), y: p.y });
+        if (mode === "centerX")
+          pos.set(p.id, { x: Math.round((minX + maxX) / 2 - bb.w / 2), y: p.y });
         if (mode === "top") pos.set(p.id, { x: p.x, y: minY });
-        if (mode === "centerY") pos.set(p.id, { x: p.x, y: Math.round((minY + maxY) / 2 - bb.h / 2) });
+        if (mode === "centerY")
+          pos.set(p.id, { x: p.x, y: Math.round((minY + maxY) / 2 - bb.h / 2) });
       }
     }
-    commit((c) => ({ ...c, parts: c.parts.map((p) => (pos.has(p.id) ? { ...p, ...pos.get(p.id)! } : p)) }));
+    commit((c) => ({
+      ...c,
+      parts: c.parts.map((p) => (pos.has(p.id) ? { ...p, ...pos.get(p.id)! } : p)),
+    }));
   };
 
   const counts = new Map<string, number>();
@@ -476,10 +642,18 @@ function MultiInspector({ parts }: { parts: Part[] }) {
             <button className="icon-btn" title="Align middles" onClick={() => align("centerY")}>
               <I.alignMiddle />
             </button>
-            <button className="icon-btn" title="Distribute horizontally" onClick={() => align("distH")}>
+            <button
+              className="icon-btn"
+              title="Distribute horizontally"
+              onClick={() => align("distH")}
+            >
               <I.distributeH />
             </button>
-            <button className="icon-btn" title="Distribute vertically" onClick={() => align("distV")}>
+            <button
+              className="icon-btn"
+              title="Distribute vertically"
+              onClick={() => align("distV")}
+            >
               <I.distributeV />
             </button>
           </div>
@@ -487,7 +661,11 @@ function MultiInspector({ parts }: { parts: Part[] }) {
       )}
       {!level?.id || level.allowed.length > 0 ? (
         <div className="insp-section">
-          <button className="btn primary" onClick={() => openChipDialog("selection")} disabled={!movable.length}>
+          <button
+            className="btn primary"
+            onClick={() => openChipDialog("selection")}
+            disabled={!movable.length}
+          >
             <I.chip size={14} /> {t("inspector.makeChip")} <kbd>⌘G</kbd>
           </button>
           <p className="hint">Wires that cross the selection become the chip's pins.</p>
@@ -539,17 +717,28 @@ function WireInspector({ id }: { id: string }) {
 /** For small combinational parts, show exactly what they do — with the current row lit up. */
 function PartTruth({ part }: { part: Part }) {
   const t = useT();
+  const locale = useStore(editor, (state) => state.locale);
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const def = LIBRARY[part.kind];
-  if (!def?.evaluate || def.initState || def.boundary || part.kind === "clock" || part.kind === "const") return null;
+  if (
+    !def?.evaluate ||
+    def.initState ||
+    def.boundary ||
+    part.kind === "clock" ||
+    part.kind === "const"
+  )
+    return null;
   const props = propsOf(part);
   const g = def.geom(props);
   const ins = g.pins.filter((p) => p.dir === "in");
   const outs = g.pins.filter((p) => p.dir === "out");
   const total = ins.reduce((s2, p) => s2 + p.width, 0);
-  if (!ins.length || total > 4 || ins.some((p) => p.width > 2) || outs.some((p) => p.width > 4)) return null;
-  const live = ins.map((p) => engine.value(engine.netAt(part.id, p.id, "in"), p.width));
-  const liveRow = live.every((v) => !v.u) ? live.reduce((acc, v, i) => (acc << ins[i]!.width) | v.v, 0) : -1;
+  if (!ins.length || total > 4 || ins.some((p) => p.width > 2) || outs.some((p) => p.width > 4))
+    return null;
+  const live = ins.map((p) => observedPinValue(engine, part.id, p));
+  const liveRow = live.every((v) => !v.u)
+    ? live.reduce((acc, v, i) => (acc << ins[i]!.width) | v.v, 0)
+    : -1;
   const rows: { ins: number[]; outs: number[] }[] = [];
   for (let n = 0; n < 1 << total; n++) {
     let shift = total;
@@ -561,8 +750,9 @@ function PartTruth({ part }: { part: Part }) {
     def.evaluate(io, props, {});
     rows.push({ ins: iv, outs: outs.map((_, k) => io.ov[k] ?? 0) });
   }
-  const label = (p: { label?: string; id: string }, i: number, list: unknown[]) => p.label ?? (list.length === 1 ? (p.id === "o" ? "out" : "in") : String.fromCharCode(65 + i));
-  return (
+  const label = (p: { label?: string; id: string }, i: number, list: unknown[]) =>
+    p.label ?? (list.length === 1 ? (p.id === "o" ? "out" : "in") : String.fromCharCode(65 + i));
+  const table = (
     <div className="insp-section">
       <span className="label">{t("inspector.whatItDoes")}</span>
       <table className="mini-truth">
@@ -597,4 +787,7 @@ function PartTruth({ part }: { part: Part }) {
       </table>
     </div>
   );
+  return signalRuleKey(part.kind, ins.length)
+    ? <details className="cs-inspector-truth"><summary>{signalInspectorText(locale, "truthTable")}</summary>{table}</details>
+    : table;
 }

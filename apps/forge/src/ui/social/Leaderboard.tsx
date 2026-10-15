@@ -48,7 +48,14 @@ const L = {
     "完成這張訂單就能登上排行榜。",
     "完成这张订单就能登上排行榜。",
   ),
-  showAll: T("Show top 50", "Ver top 50", "Voir le top 50", "टॉप 50 देखो", "顯示前 50 名", "显示前 50 名"),
+  showAll: T(
+    "Show top 50",
+    "Ver top 50",
+    "Voir le top 50",
+    "टॉप 50 देखो",
+    "顯示前 50 名",
+    "显示前 50 名",
+  ),
   showLess: T("Show less", "Ver menos", "Voir moins", "कम दिखाओ", "顯示較少", "收起"),
   yourBest: T("Your best", "Seu melhor", "Ton meilleur", "तुम्हारा बेस्ट", "你的最佳", "你的最佳"),
   count: T("designs", "projetos", "designs", "डिज़ाइन", "個設計", "个设计"),
@@ -136,7 +143,7 @@ export function Leaderboard({ order, mine, submit = true, rows = 10, bare }: Lea
       <div className="w-row">
         {me && (
           <>
-            <div className="readout accent">
+            <div className="readout forge-accent">
               <b>{me.score}</b>
               <span>{t(L.yourBest)}</span>
             </div>
@@ -256,7 +263,7 @@ export function HistogramChart({
         {hist.bins.map((b, i) => (
           <div
             key={i}
-            className={`soc-bar${i === markIdx ? " me" : ""}`}
+            className={`soc-bar${i === markIdx ? " forge-me" : ""}`}
             title={`${b.lo === b.hi ? b.lo : `${b.lo}–${b.hi}`}${i === hist.bins.length - 1 && hist.overflow ? "+" : ""}: ${b.count}`}
           >
             {i === markIdx && <span className="soc-flag">{youLabel}</span>}

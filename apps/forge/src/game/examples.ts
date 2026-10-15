@@ -45,20 +45,20 @@ export const EXAMPLES: Example[] = [
     blurb: { en: "A raster scanner and a pixel shader paint a screen.", pt: "Um varredor e um shader de pixel pintam a tela.", hi: "एक रास्टर स्कैनर और एक पिक्सेल शेडर मिलकर स्क्रीन रंगते हैं।", "zh-TW": "光柵掃描器和像素著色器一起把畫面畫出來。", "zh-CN": "光栅扫描器和像素着色器一起把屏幕画出来。" },
     build: () =>
       project("GPU: XOR shader", (b) => {
-        const clk = b.part("clock", 0, 13, {}, "clk");
-        const ctr = b.part("counter", 7, 11, { bits: 8 }, "raster");
-        const sp = b.part("split", 18, 8, { bits: 8 });
-        const mx = b.part("merge", 28, 1, { bits: 4 }, "x");
-        const my = b.part("merge", 28, 13, { bits: 4 }, "y");
+        const clk = b.part("clock", 0, 8, {}, "clk");
+        const ctr = b.part("counter", 6, 6, { bits: 8 }, "raster");
+        const sp = b.part("split", 13, 7, { bits: 8 });
+        const mx = b.part("merge", 20, 5, { bits: 4 }, "X");
+        const my = b.part("merge", 24, 8, { bits: 4 }, "Y");
         for (let i = 0; i < 4; i++) {
           b.wire(sp, `b${i}`, mx, `b${i}`);
           b.wire(sp, `b${i + 4}`, my, `b${i}`);
         }
-        const shader = b.part("xor", 38, 6, { bits: 4 }, "shader");
-        const s4 = b.part("split", 48, 6, { bits: 4 });
-        const col = b.part("merge", 56, 6, { bits: 3 }, "rgb");
+        const shader = b.part("xor", 29, 10, { bits: 4 }, "shader");
+        const s4 = b.part("split", 36, 11, { bits: 4 });
+        const col = b.part("merge", 40, 11, { bits: 3 }, "RGB");
         for (let i = 0; i < 3; i++) b.wire(s4, `b${i + 1}`, col, `b${i}`);
-        const scr = b.part("screen", 68, 0, { res: 4, color: "rgb" });
+        const scr = b.part("screen", 45, 4, { res: 4, color: "rgb" });
         b.wire(clk, "o", ctr, "clk");
         b.wire(ctr, "q", sp, "i");
         b.wire(mx, "o", shader, "i0");
@@ -68,7 +68,10 @@ export const EXAMPLES: Example[] = [
         b.wire(mx, "o", scr, "x");
         b.wire(my, "o", scr, "y");
         b.wire(clk, "o", scr, "clk");
-        b.note(0, 20, "Every clock edge the raster counter visits the next pixel. The 'shader' computes its colour from (x, y). Swap the XOR for an adder or AND and watch the picture change. Press 3 to see it in 3D.");
+        b.note(0, 2, "1 · Scan positions");
+        b.note(27, 6, "2 · Compute colour");
+        b.note(46, 1, "3 · Store pixels");
+        b.note(28, 18, "Try AND instead of XOR.");
       }),
   },
   {

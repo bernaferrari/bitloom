@@ -100,7 +100,7 @@ export const NODES: ResearchNode[] = [
   L("blend", 10, ["lv-adder4"], "🎨", { en: "Blend", pt: "Mistura", fr: "Mélange", hi: "मिलाओ", "zh-TW": "混色", "zh-CN": "混合" }),
   C("parallel", 11, ["tp-sync", "tp-pipebeta", "lv-checker"], "🚀", { en: "Parallel processing", pt: "Processamento paralelo", fr: "Traitement parallèle", hi: "पैरेलल प्रोसेसिंग", "zh-TW": "平行處理", "zh-CN": "并行处理" }, ["screen"]),
   M("pixels", 11, ["tp-parallel"], "🖼️", { en: "First pixels", pt: "Primeiros pixels", fr: "Premiers pixels", hi: "पहले पिक्सेल", "zh-TW": "第一批像素", "zh-CN": "第一批像素" }, { en: "Paint at least 16 pixels on a Screen.", pt: "Pinte pelo menos 16 pixels numa Tela.", fr: "Peins au moins 16 pixels sur un Écran.", hi: "Screen पर कम से कम 16 पिक्सेल रंगो।", "zh-TW": "在 Screen 上畫出至少 16 個像素。", "zh-CN": "在屏幕上画出至少 16 个像素。" }),
-  M("gpu", 12, ["ms-pixels", "lv-blend", "ms-count", "o-frame"], "🏆", { en: "Your own GPU", pt: "Sua própria GPU", fr: "Ton propre GPU", hi: "तुम्हारा अपना GPU", "zh-TW": "你自己的 GPU", "zh-CN": "你自己的 GPU" }, { en: "Fill a whole 16×16 screen with a pattern of 3+ colours, drawn by your own scanner and shader.", pt: "Preencha uma tela 16×16 inteira com um padrão de 3+ cores, desenhado pelo seu varredor e shader.", fr: "Remplis tout un écran 16×16 d’un motif de 3+ couleurs, dessiné par ton balayeur et ton shader.", hi: "पूरी 16×16 स्क्रीन को 3+ रंगों के पैटर्न से भरो, जो तुम्हारे अपने स्कैनर और शेडर ने बनाया हो।", "zh-TW": "用你自己的掃描器和著色器，把整個 16×16 螢幕填滿 3 種以上顏色的圖案。", "zh-CN": "用你自己的扫描器和着色器，把整个 16×16 屏幕填满由 3 种以上颜色组成的图案。" }),
+  M("gpu", 12, ["ms-pixels", "lv-blend", "ms-count", "o-frame", "lv-render"], "🏆", { en: "Your own GPU", pt: "Sua própria GPU", fr: "Ton propre GPU", hi: "तुम्हारा अपना GPU", "zh-TW": "你自己的 GPU", "zh-CN": "你自己的 GPU" }, { en: "Fill a whole 16×16 screen with a pattern of 3+ colours, drawn by your own scanner and shader.", pt: "Preencha uma tela 16×16 inteira com um padrão de 3+ cores, desenhado pelo seu varredor e shader.", fr: "Remplis tout un écran 16×16 d’un motif de 3+ couleurs, dessiné par ton balayeur et ton shader.", hi: "पूरी 16×16 स्क्रीन को 3+ रंगों के पैटर्न से भरो, जो तुम्हारे अपने स्कैनर और शेडर ने बनाया हो।", "zh-TW": "用你自己的掃描器和著色器，把整個 16×16 螢幕填滿 3 種以上顏色的圖案。", "zh-CN": "用你自己的扫描器和着色器，把整个 16×16 屏幕填满由 3 种以上颜色组成的图案。" }),
   // Chapters 2–5, added later: one new idea per node.
   L("and3", 2, ["lv-and"], "🔑", { en: "Three keys", pt: "Três chaves" }),
   L("nor", 2, ["lv-or"], "⊽", { en: "NOR", pt: "NOR" }),
@@ -156,6 +156,22 @@ export const NODES: ResearchNode[] = [
   P("fib", ["pg-mul"], "⌨️", { en: "Fibonacci" }),
   L("minibeta", 7, ["lv-memio", "pg-reverse", "pg-max"], "🖥️", { en: "The Mini-Beta" }),
   P("double-call", ["lv-minibeta"], "⌨️", { en: "Call a helper" }),
+  // Chapter 8 — making it fast: the same circuits, scored on speed
+  L("carry4", 7, ["lv-minibeta", "tp-perf"], "🏎️", { en: "Skip the line" }),
+  L("cla4", 7, ["lv-carry4"], "⚡", { en: "Carry lookahead" }),
+  L("pipe", 7, ["lv-cla4", "tp-pipebeta"], "🚰", { en: "Cut the path" }),
+  L("pipe2", 7, ["lv-pipe"], "🏭", { en: "A deeper pipeline" }),
+  L("cache", 7, ["lv-pipe2", "tp-memory"], "🗃️", { en: "A tiny cache" }),
+  L("predict", 7, ["lv-cache"], "🔮", { en: "Guess the branch" }),
+  // Chapter 9 — toward a GPU: a shader core, one idea at a time, then the frame
+  L("gradient", 7, ["lv-predict", "lv-checker"], "🌅", { en: "Gradient" }),
+  L("simd", 7, ["lv-gradient", "lv-alu"], "🛤️", { en: "Four lanes" }),
+  L("fold", 7, ["lv-simd"], "📐", { en: "Fold the screen" }),
+  L("mul4", 7, ["lv-fold", "lv-mul2"], "✖️", { en: "The multiplier" }),
+  L("circle", 7, ["lv-mul4"], "🟡", { en: "Draw a circle" }),
+  L("halfplane", 7, ["lv-circle"], "📏", { en: "Which side of the line?" }),
+  L("triangle", 7, ["lv-halfplane", "lv-and3"], "🔺", { en: "Rasterise a triangle" }),
+  L("render", 7, ["lv-triangle", "tp-parallel"], "🖥️", { en: "Your GPU renders a frame" }),
   // Hub orders — the factory loop. Each one wants many deliveries of a function you've learned to build.
   O("copy", ["lv-wire"], "📦", { en: "Hub: pass it on", pt: "Hub: passe adiante", fr: "Hub : fais passer", hi: "हब: आगे बढ़ाओ", "zh-TW": "樞紐：傳下去", "zh-CN": "枢纽：传下去" }),
   O("invert", ["lv-not", "o-copy"], "📦", { en: "Hub: opposites", pt: "Hub: opostos", fr: "Hub : contraires", hi: "हब: उलटे", "zh-TW": "樞紐：相反", "zh-CN": "枢纽：相反" }),

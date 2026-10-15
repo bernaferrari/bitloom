@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { layoutLength } from "../../layoutStyle";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import type { TopicContent } from "../content";
 import { Goal, Slider, T, useSolveWhen, useTx, type WidgetProps } from "../kit";
 import type { Text } from "../../i18n";
@@ -90,7 +98,16 @@ export function rng(seed: number) {
 }
 
 export const emptySets = (nsets: number, ways: number): CacheLine[][] =>
-  Array.from({ length: nsets }, () => Array.from({ length: ways }, () => ({ valid: false, tag: 0, base: 0, dirty: false, used: -1, loaded: -1 })));
+  Array.from({ length: nsets }, () =>
+    Array.from({ length: ways }, () => ({
+      valid: false,
+      tag: 0,
+      base: 0,
+      dirty: false,
+      used: -1,
+      loaded: -1,
+    })),
+  );
 
 /** Set-associative cache with LRU/FIFO/random replacement and write-through/write-back (write-allocate). */
 export function simulateCache(c: CacheConfig, trace: (Access | number)[]): CacheRun {
@@ -126,7 +143,14 @@ export function simulateCache(c: CacheConfig, trace: (Access | number)[]): Cache
         evicted = row[way].base;
         if (row[way].dirty) memWords += blockWords;
       }
-      row[way] = { valid: true, tag, base: acc.addr - offset, dirty: false, used: time, loaded: time };
+      row[way] = {
+        valid: true,
+        tag,
+        base: acc.addr - offset,
+        dirty: false,
+        used: time,
+        loaded: time,
+      };
     }
     const line = row[way];
     line.used = time;
@@ -135,15 +159,34 @@ export function simulateCache(c: CacheConfig, trace: (Access | number)[]): Cache
       else memWords += 1;
     }
     memWrites += memWords;
-    steps.push({ addr: acc.addr, write, set, tag, offset, way, hit, evicted, memWords, sets: sets.map((r) => r.map((l) => ({ ...l }))) });
+    steps.push({
+      addr: acc.addr,
+      write,
+      set,
+      tag,
+      offset,
+      way,
+      hit,
+      evicted,
+      memWords,
+      sets: sets.map((r) => r.map((l) => ({ ...l }))),
+    });
   });
   let flushWords = 0;
   for (const r of sets) for (const l of r) if (l.valid && l.dirty) flushWords += blockWords;
-  return { steps, hits, misses: trace.length - hits, hitRate: hits / (trace.length || 1), memWrites: memWrites + flushWords, flushWords };
+  return {
+    steps,
+    hits,
+    misses: trace.length - hits,
+    hitRate: hits / (trace.length || 1),
+    memWrites: memWrites + flushWords,
+    flushWords,
+  };
 }
 
 /** Average memory access time. */
-export const amat = (hitTime: number, missRate: number, missPenalty: number) => hitTime + missRate * missPenalty;
+export const amat = (hitTime: number, missRate: number, missPenalty: number) =>
+  hitTime + missRate * missPenalty;
 
 /* ---------- Memory pyramid ---------- */
 
@@ -175,8 +218,14 @@ export interface PagingState {
   loadedAt: number[];
   faults: number;
 }
-export const emptyPaging = (n: number): PagingState => ({ frames: Array(n).fill(null), lastUse: Array(n).fill(-1), loadedAt: Array(n).fill(-1), faults: 0 });
-export const needsVictim = (s: PagingState, page: number) => !s.frames.includes(page) && !s.frames.includes(null);
+export const emptyPaging = (n: number): PagingState => ({
+  frames: Array(n).fill(null),
+  lastUse: Array(n).fill(-1),
+  loadedAt: Array(n).fill(-1),
+  faults: 0,
+});
+export const needsVictim = (s: PagingState, page: number) =>
+  !s.frames.includes(page) && !s.frames.includes(null);
 
 /** Index of the next reference to `page` at or after `from` (Infinity if never). */
 export function nextUse(refs: number[], from: number, page: number) {
@@ -230,7 +279,13 @@ export function chooseVictim(policy: PagePolicy, s: PagingState, refs: number[],
 
 export function simulatePaging(refs: number[], nFrames: number, policy: PagePolicy) {
   let s = emptyPaging(nFrames);
-  const steps: { page: number; hit: boolean; slot: number; evicted: number | null; frames: (number | null)[] }[] = [];
+  const steps: {
+    page: number;
+    hit: boolean;
+    slot: number;
+    evicted: number | null;
+    frames: (number | null)[];
+  }[] = [];
   refs.forEach((p, t) => {
     const victim = needsVictim(s, p) ? chooseVictim(policy, s, refs, t) : undefined;
     const r = pageAccess(s, p, t, victim);
@@ -255,7 +310,8 @@ export function translate(pt: PTE[], va: number, offBits: number) {
 }
 
 /** TLB = small fully-associative LRU cache of translations, keyed by VPN. */
-export const simulateTLB = (vpns: number[], entries: number) => simulateCache({ lines: entries, ways: entries, block: 1, word: 1 }, vpns);
+export const simulateTLB = (vpns: number[], entries: number) =>
+  simulateCache({ lines: entries, ways: entries, block: 1, word: 1 }, vpns);
 
 /* ---------- Protection ---------- */
 
@@ -409,7 +465,10 @@ export const ASSOC_ROUNDS: AssocRound[] = [
   },
 ];
 export function assocRun(round: number, ways: number, policy: Policy, seed: number) {
-  return simulateCache({ lines: ASSOC_LINES, block: ASSOC_BLOCK, ways, policy, seed }, ASSOC_ROUNDS[round].trace);
+  return simulateCache(
+    { lines: ASSOC_LINES, block: ASSOC_BLOCK, ways, policy, seed },
+    ASSOC_ROUNDS[round].trace,
+  );
 }
 
 export const WRITE_LINES = 4;
@@ -424,7 +483,8 @@ export const WRITE_ROUNDS: WriteRound[] = [
   {
     trace: (() => {
       const t: Access[] = [];
-      for (let i = 0; i < 12; i++) t.push({ addr: 0x100 + 4 * i }, { addr: 0x07c }, { addr: 0x07c, write: true });
+      for (let i = 0; i < 12; i++)
+        t.push({ addr: 0x100 + 4 * i }, { addr: 0x07c }, { addr: 0x07c, write: true });
       return t;
     })(),
     target: 6,
@@ -449,7 +509,8 @@ export const WRITE_ROUNDS: WriteRound[] = [
   {
     trace: (() => {
       const t: Access[] = [];
-      for (let f = 0; f < 3; f++) for (let i = 0; i < 8; i++) t.push({ addr: 0x200 + 4 * i, write: true });
+      for (let f = 0; f < 3; f++)
+        for (let i = 0; i < 8; i++) t.push({ addr: 0x200 + 4 * i, write: true });
       return t;
     })(),
     target: 8,
@@ -458,7 +519,8 @@ export const WRITE_ROUNDS: WriteRound[] = [
     code: "repeat 3 frames:  for i in 0..7:  G[i] = color",
   },
 ];
-export const writeRun = (round: number, write: WritePolicy, block: number) => simulateCache({ lines: WRITE_LINES, block, ways: 1, write }, WRITE_ROUNDS[round].trace);
+export const writeRun = (round: number, write: WritePolicy, block: number) =>
+  simulateCache({ lines: WRITE_LINES, block, ways: 1, write }, WRITE_ROUNDS[round].trace);
 
 /* ---- VM: MMU ---- */
 export const MMU_OFF_BITS = 8;
@@ -483,8 +545,9 @@ export function mmuChoices(pt: PTE[], va: number): number[] {
   if (pa !== null) set.add(pa);
   set.add(va);
   const others = pt.map((e, j) => ({ e, j })).filter(({ e, j }) => e.r && j !== vpn);
-  for (let k = 0; set.size < 3 && k < others.length; k++) set.add((others[(vpn + k) % others.length].e.ppn << MMU_OFF_BITS) | off);
-  return [...set].sort((a, b) => ((a * 2654435761) >>> 0) % 97 - (((b * 2654435761) >>> 0) % 97));
+  for (let k = 0; set.size < 3 && k < others.length; k++)
+    set.add((others[(vpn + k) % others.length].e.ppn << MMU_OFF_BITS) | off);
+  return [...set].sort((a, b) => (((a * 2654435761) >>> 0) % 97) - (((b * 2654435761) >>> 0) % 97));
 }
 
 /* ---- VM: page replacement ---- */
@@ -513,7 +576,11 @@ export const TLB_R2_ENTRIES = 4;
 export const TLB_R2_TARGET = 0.95;
 export const TLB_PAGE_BITS = [8, 9, 10, 11, 12];
 export const tlbR1 = (entries: number) => simulateTLB(TLB_R1, entries);
-export const tlbR2 = (pageBits: number) => simulateTLB(TLB_R2_ADDRS.map((a) => a >> pageBits), TLB_R2_ENTRIES);
+export const tlbR2 = (pageBits: number) =>
+  simulateTLB(
+    TLB_R2_ADDRS.map((a) => a >> pageBits),
+    TLB_R2_ENTRIES,
+  );
 export const TLB_R1_MIN = (() => {
   for (let e = 1; e <= TLB_R1_MAX; e++) if (tlbR1(e).hitRate >= TLB_R1_TARGET) return e;
   return TLB_R1_MAX;
@@ -532,25 +599,120 @@ export interface ProtAccess {
   what: Text;
 }
 export const PROT_ACCESSES: ProtAccess[] = [
-  { proc: "A", mode: "user", op: "r", va: 0x010, evil: false, what: T("runs its own code", "executa seu próprio código", "exécute son propre code") },
-  { proc: "A", mode: "user", op: "w", va: 0x120, evil: false, what: T("saves its score", "salva sua pontuação", "sauve son score") },
-  { proc: "B", mode: "user", op: "w", va: 0x120, evil: false, what: T("saves its score (same address!)", "salva sua pontuação (mesmo endereço!)", "sauve son score (même adresse !)") },
-  { proc: "A", mode: "user", op: "w", va: 0x044, evil: true, what: T("a virus overwrites A's code", "um vírus sobrescreve o código de A", "un virus écrase le code de A") },
-  { proc: "B", mode: "user", op: "r", va: 0x200, evil: true, what: T("snoops on the OS passwords", "bisbilhota as senhas do SO", "espionne les mots de passe de l’OS") },
-  { proc: "B", mode: "kernel", op: "r", va: 0x200, evil: false, what: T("system call: OS checks a password", "chamada de sistema: o SO confere uma senha", "appel système : l’OS vérifie un mot de passe") },
-  { proc: "B", mode: "kernel", op: "w", va: 0x208, evil: false, what: T("system call: OS updates its records", "chamada de sistema: o SO atualiza seus registros", "appel système : l’OS met à jour ses données") },
-  { proc: "B", mode: "user", op: "w", va: 0x0f0, evil: true, what: T("a bug scribbles over B's code", "um bug rabisca o código de B", "un bug griffonne sur le code de B") },
-  { proc: "A", mode: "user", op: "r", va: 0x2a0, evil: true, what: T("uses a stale mapping to peek at the OS", "usa um mapeamento velho para espiar o SO", "utilise une vieille correspondance pour espionner l’OS") },
+  {
+    proc: "A",
+    mode: "user",
+    op: "r",
+    va: 0x010,
+    evil: false,
+    what: T("runs its own code", "executa seu próprio código", "exécute son propre code"),
+  },
+  {
+    proc: "A",
+    mode: "user",
+    op: "w",
+    va: 0x120,
+    evil: false,
+    what: T("saves its score", "salva sua pontuação", "sauve son score"),
+  },
+  {
+    proc: "B",
+    mode: "user",
+    op: "w",
+    va: 0x120,
+    evil: false,
+    what: T(
+      "saves its score (same address!)",
+      "salva sua pontuação (mesmo endereço!)",
+      "sauve son score (même adresse !)",
+    ),
+  },
+  {
+    proc: "A",
+    mode: "user",
+    op: "w",
+    va: 0x044,
+    evil: true,
+    what: T(
+      "a virus overwrites A's code",
+      "um vírus sobrescreve o código de A",
+      "un virus écrase le code de A",
+    ),
+  },
+  {
+    proc: "B",
+    mode: "user",
+    op: "r",
+    va: 0x200,
+    evil: true,
+    what: T(
+      "snoops on the OS passwords",
+      "bisbilhota as senhas do SO",
+      "espionne les mots de passe de l’OS",
+    ),
+  },
+  {
+    proc: "B",
+    mode: "kernel",
+    op: "r",
+    va: 0x200,
+    evil: false,
+    what: T(
+      "system call: OS checks a password",
+      "chamada de sistema: o SO confere uma senha",
+      "appel système : l’OS vérifie un mot de passe",
+    ),
+  },
+  {
+    proc: "B",
+    mode: "kernel",
+    op: "w",
+    va: 0x208,
+    evil: false,
+    what: T(
+      "system call: OS updates its records",
+      "chamada de sistema: o SO atualiza seus registros",
+      "appel système : l’OS met à jour ses données",
+    ),
+  },
+  {
+    proc: "B",
+    mode: "user",
+    op: "w",
+    va: 0x0f0,
+    evil: true,
+    what: T(
+      "a bug scribbles over B's code",
+      "um bug rabisca o código de B",
+      "un bug griffonne sur le code de B",
+    ),
+  },
+  {
+    proc: "A",
+    mode: "user",
+    op: "r",
+    va: 0x2a0,
+    evil: true,
+    what: T(
+      "uses a stale mapping to peek at the OS",
+      "usa um mapeamento velho para espiar o SO",
+      "utilise une vieille correspondance pour espionner l’OS",
+    ),
+  },
 ];
 export type PermTables = Record<Proc, Perm[]>;
-export const allOpen = (): PermTables => ({ A: PROT_PPN.A.map(() => ({ v: true, w: true, u: true })), B: PROT_PPN.B.map(() => ({ v: true, w: true, u: true })) });
+export const allOpen = (): PermTables => ({
+  A: PROT_PPN.A.map(() => ({ v: true, w: true, u: true })),
+  B: PROT_PPN.B.map(() => ({ v: true, w: true, u: true })),
+});
 export function protOutcome(perms: PermTables, a: ProtAccess) {
   const vpn = a.va >> 8;
   const verdict = checkAccess(perms[a.proc][vpn], a.op, a.mode);
   const pa = (PROT_PPN[a.proc][vpn] << 8) | (a.va & 0xff);
   return { verdict, pa, correct: (verdict === "ok") !== a.evil };
 }
-export const protAllGood = (perms: PermTables) => PROT_ACCESSES.every((a) => protOutcome(perms, a).correct);
+export const protAllGood = (perms: PermTables) =>
+  PROT_ACCESSES.every((a) => protOutcome(perms, a).correct);
 
 /* =====================================================================
  * Shared UI pieces
@@ -598,7 +760,15 @@ function usePlayer(len: number, ms: number): Player {
       setPlaying(true);
     } else setPlaying((p) => !p);
   }, [pos, len]);
-  return { pos: Math.min(pos, len), playing, done: len > 0 && pos >= len, step, toggle, finish, reset };
+  return {
+    pos: Math.min(pos, len),
+    playing,
+    done: len > 0 && pos >= len,
+    step,
+    toggle,
+    finish,
+    reset,
+  };
 }
 
 function PlayerBar({ pl }: { pl: Player }) {
@@ -606,7 +776,11 @@ function PlayerBar({ pl }: { pl: Player }) {
   return (
     <div className="mem-player">
       <button className="btn primary" onClick={() => (sfx("click"), pl.toggle())}>
-        {pl.playing ? `❚❚ ${t(T("Pause", "Pausar", "Pause"))}` : pl.done ? `↻ ${t(T("Run again", "Rodar de novo", "Relancer"))}` : `▶ ${t(T("Run", "Rodar", "Lancer"))}`}
+        {pl.playing
+          ? `❚❚ ${t(T("Pause", "Pausar", "Pause"))}`
+          : pl.done
+            ? `↻ ${t(T("Run again", "Rodar de novo", "Relancer"))}`
+            : `▶ ${t(T("Run", "Rodar", "Lancer"))}`}
       </button>
       <button className="btn" onClick={() => (sfx("tick"), pl.step())} disabled={pl.done}>
         {t(T("Step", "Passo", "Pas"))} ▸
@@ -621,7 +795,19 @@ function PlayerBar({ pl }: { pl: Player }) {
   );
 }
 
-function Seg<V extends string | number>({ value, options, onChange, label, disabled }: { value: V; options: { v: V; label: ReactNode }[]; onChange: (v: V) => void; label?: ReactNode; disabled?: boolean }) {
+function Seg<V extends string | number>({
+  value,
+  options,
+  onChange,
+  label,
+  disabled,
+}: {
+  value: V;
+  options: { v: V; label: ReactNode }[];
+  onChange: (v: V) => void;
+  label?: ReactNode;
+  disabled?: boolean;
+}) {
   return (
     <div className={`mem-seg-wrap${disabled ? " off" : ""}`}>
       {label && <span className="mem-seg-label">{label}</span>}
@@ -653,16 +839,32 @@ interface StripItem {
   write?: boolean;
   wrong?: boolean;
 }
-function TraceStrip({ items, pos, compact, animKey }: { items: StripItem[]; pos: number; compact?: boolean; animKey?: string }) {
+function TraceStrip({
+  items,
+  pos,
+  compact,
+  animKey,
+}: {
+  items: StripItem[];
+  pos: number;
+  compact?: boolean;
+  animKey?: string;
+}) {
   return (
     <div className={`mem-strip${compact ? " compact" : ""}`} key={animKey}>
       {items.map((it, i) => {
-        const state = i < pos ? (it.hit ? "hit" : "miss") : "todo";
+        const state = i < pos ? (it.hit ? "hit" : "miss") : "";
         return (
           <span
             key={i}
-            className={`mem-cell ${state}${i === pos - 1 ? " cur" : ""}${it.write ? " wr" : ""}${it.wrong ? " wrong" : ""}`}
-            style={animKey ? ({ animationDelay: `${Math.min(i * 12, 900)}ms` } as CSSProperties) : undefined}
+            className={`${`mem-cell ${state}${i === pos - 1 ? " cur" : ""}${it.write ? " wr" : ""}${it.wrong ? " wrong" : ""}`}${true && animKey && `${Math.min(i * 12, 900)}ms` != null ? " forge-layout-animation-delay" : ""}`}
+            style={
+              animKey
+                ? ({
+                    "--forge-layout-animation-delay": `${Math.min(i * 12, 900)}ms`,
+                  } as CSSProperties)
+                : undefined
+            }
             title={it.label}
           >
             {!compact && it.label}
@@ -677,14 +879,40 @@ function HitMeter({ rate, target, label }: { rate: number; target?: number; labe
   const good = target !== undefined && rate >= target;
   return (
     <div className="mem-meter">
-      <div className={`mem-meter-fill${good ? " good" : ""}`} style={{ width: `${Math.max(0, Math.min(1, rate)) * 100}%` }} />
-      {target !== undefined && <div className="mem-meter-target" style={{ left: `${target * 100}%` }} />}
+      <div
+        className={`${`mem-meter-fill${good ? " good" : ""}`}${true && `${Math.max(0, Math.min(1, rate)) * 100}%` != null ? " forge-layout-width" : ""}`}
+        style={
+          {
+            "--forge-layout-width": layoutLength(`${Math.max(0, Math.min(1, rate)) * 100}%`),
+          } as CSSProperties
+        }
+      />
+      {target !== undefined && (
+        <div
+          className={`mem-meter-target${true && `${target * 100}%` != null ? " forge-layout-left" : ""}`}
+          style={{ "--forge-layout-left": layoutLength(`${target * 100}%`) } as CSSProperties}
+        />
+      )}
       <span>{label}</span>
     </div>
   );
 }
 
-function CacheGrid({ sets, cur, k, cell, showDirty, setLabel }: { sets: CacheLine[][]; cur?: { set: number; way: number; hit: boolean } | null; k: number; cell: (l: CacheLine) => ReactNode; showDirty?: boolean; setLabel?: (s: number) => ReactNode }) {
+function CacheGrid({
+  sets,
+  cur,
+  k,
+  cell,
+  showDirty,
+  setLabel,
+}: {
+  sets: CacheLine[][];
+  cur?: { set: number; way: number; hit: boolean } | null;
+  k: number;
+  cell: (l: CacheLine) => ReactNode;
+  showDirty?: boolean;
+  setLabel?: (s: number) => ReactNode;
+}) {
   const ways = sets[0]?.length ?? 1;
   return (
     <div className="mem-cache" style={{ "--ways": ways } as CSSProperties}>
@@ -695,7 +923,10 @@ function CacheGrid({ sets, cur, k, cell, showDirty, setLabel }: { sets: CacheLin
             {row.map((l, w) => {
               const isCur = !!cur && cur.set === s && cur.way === w;
               return (
-                <div key={isCur ? `c${k}` : `w${w}`} className={`mem-line${l.valid ? "" : " empty"}${isCur ? (cur!.hit ? " hit" : " miss") : ""}`}>
+                <div
+                  key={isCur ? `c${k}` : `w${w}`}
+                  className={`mem-line${l.valid ? "" : " empty"}${isCur ? (cur!.hit ? " hit" : " miss") : ""}`}
+                >
                   {l.valid ? cell(l) : <span className="mem-dim">—</span>}
                   {showDirty && l.valid && <i className={`mem-dirty${l.dirty ? " on" : ""}`}>D</i>}
                 </div>
@@ -761,10 +992,26 @@ const fmt = (n: number) => n.toLocaleString("en-US").replace(/,/g, " ");
  * ===================================================================== */
 
 const PYR_LEVELS: { icon: string; name: Text; note: Text }[] = [
-  { icon: "⚡", name: T("Registers", "Registradores", "Registres"), note: T("inside the CPU · ~0.3 ns", "dentro da CPU · ~0,3 ns", "dans le CPU · ~0,3 ns") },
-  { icon: "▦", name: T("Cache (SRAM)", "Cache (SRAM)", "Cache (SRAM)"), note: T("on the chip · ~1 ns", "no chip · ~1 ns", "sur la puce · ~1 ns") },
-  { icon: "▤", name: T("Main memory (DRAM)", "Memória principal (DRAM)", "Mémoire principale (DRAM)"), note: T("on the board · ~30 ns", "na placa · ~30 ns", "sur la carte · ~30 ns") },
-  { icon: "💾", name: T("Disk (SSD)", "Disco (SSD)", "Disque (SSD)"), note: T("far away · ~30 µs", "bem longe · ~30 µs", "très loin · ~30 µs") },
+  {
+    icon: "⚡",
+    name: T("Registers", "Registradores", "Registres"),
+    note: T("inside the CPU · ~0.3 ns", "dentro da CPU · ~0,3 ns", "dans le CPU · ~0,3 ns"),
+  },
+  {
+    icon: "▦",
+    name: T("Cache (SRAM)", "Cache (SRAM)", "Cache (SRAM)"),
+    note: T("on the chip · ~1 ns", "no chip · ~1 ns", "sur la puce · ~1 ns"),
+  },
+  {
+    icon: "▤",
+    name: T("Main memory (DRAM)", "Memória principal (DRAM)", "Mémoire principale (DRAM)"),
+    note: T("on the board · ~30 ns", "na placa · ~30 ns", "sur la carte · ~30 ns"),
+  },
+  {
+    icon: "💾",
+    name: T("Disk (SSD)", "Disco (SSD)", "Disque (SSD)"),
+    note: T("far away · ~30 µs", "bem longe · ~30 µs", "très loin · ~30 µs"),
+  },
 ];
 const PYR_ITEMS: { icon: string; name: Text }[] = [
   { icon: "🔢", name: T("loop counter", "contador do laço", "compteur de boucle") },
@@ -804,7 +1051,7 @@ function MemPyramid({ onSolve, solved }: WidgetProps) {
   };
   const ratio = time / PYR_BUDGET;
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal
         text={T(
           `Your game reads these 8 things while it runs. Put them in memory so the whole run takes at most ${fmt(PYR_BUDGET)} cycles.`,
@@ -812,7 +1059,13 @@ function MemPyramid({ onSolve, solved }: WidgetProps) {
           `Ton jeu lit ces 8 choses pendant qu’il tourne. Range-les pour que tout prenne au plus ${fmt(PYR_BUDGET)} cycles.`,
         )}
         done={solved}
-        sub={t(T("Tap a thing, then tap a level to move it there. ×N = how many times it is read.", "Toque numa coisa e depois num nível para movê-la. ×N = quantas vezes ela é lida.", "Touche une chose, puis un niveau pour l’y déplacer. ×N = nombre de lectures."))}
+        sub={t(
+          T(
+            "Tap a thing, then tap a level to move it there. ×N = how many times it is read.",
+            "Toque numa coisa e depois num nível para movê-la. ×N = quantas vezes ela é lida.",
+            "Touche une chose, puis un niveau pour l’y déplacer. ×N = nombre de lectures.",
+          ),
+        )}
       />
       <div className="mem-pyr">
         {PYR_LEVELS.map((L, lvl) => {
@@ -837,7 +1090,14 @@ function MemPyramid({ onSolve, solved }: WidgetProps) {
                   <small>{t(L.note)}</small>
                 </div>
                 <span className="mem-lat">
-                  {fmt(PYR_LAT[lvl])} {t(T(PYR_LAT[lvl] === 1 ? "cycle" : "cycles", PYR_LAT[lvl] === 1 ? "ciclo" : "ciclos", PYR_LAT[lvl] === 1 ? "cycle" : "cycles"))}
+                  {fmt(PYR_LAT[lvl])}{" "}
+                  {t(
+                    T(
+                      PYR_LAT[lvl] === 1 ? "cycle" : "cycles",
+                      PYR_LAT[lvl] === 1 ? "ciclo" : "ciclos",
+                      PYR_LAT[lvl] === 1 ? "cycle" : "cycles",
+                    ),
+                  )}
                 </span>
               </div>
               <div className="mem-pyr-items">
@@ -856,23 +1116,48 @@ function MemPyramid({ onSolve, solved }: WidgetProps) {
                     <small>×{PYR_USES[i]}</small>
                   </button>
                 ))}
-                {PYR_CAP[lvl] < 10 && Array.from({ length: PYR_CAP[lvl] - here.length }, (_, j) => <span key={`e${j}`} className="mem-slot" />)}
+                {PYR_CAP[lvl] < 10 &&
+                  Array.from({ length: PYR_CAP[lvl] - here.length }, (_, j) => (
+                    <span key={`e${j}`} className="mem-slot" />
+                  ))}
               </div>
-              <div className="mem-pyr-sub mono">{sub ? `${fmt(sub)} ${t(T("cycles", "ciclos", "cycles"))}` : ""}</div>
+              <div className="mem-pyr-sub mono">
+                {sub ? `${fmt(sub)} ${t(T("cycles", "ciclos", "cycles"))}` : ""}
+              </div>
             </div>
           );
         })}
       </div>
       <div className="w-row">
         <div className={`bignum mem-time${ok ? " hit" : ""}`}>{fmt(time)}</div>
-        <div className="w-col" style={{ minWidth: 160 }}>
-          <span className="w-note">{t(T("cycles to run the game", "ciclos para rodar o jogo", "cycles pour faire tourner le jeu"))}</span>
+        <div className="w-col forge-layout-min-width-160px">
+          <span className="w-note">
+            {t(
+              T(
+                "cycles to run the game",
+                "ciclos para rodar o jogo",
+                "cycles pour faire tourner le jeu",
+              ),
+            )}
+          </span>
           <span className={ok ? "good" : "bad-text"}>
             {ok
-              ? t(T("Fast enough! The CPU almost never waits.", "Rápido o bastante! A CPU quase nunca espera.", "Assez rapide ! Le CPU n’attend presque jamais."))
+              ? t(
+                  T(
+                    "Fast enough! The CPU almost never waits.",
+                    "Rápido o bastante! A CPU quase nunca espera.",
+                    "Assez rapide ! Le CPU n’attend presque jamais.",
+                  ),
+                )
               : ratio > 2
                 ? `${fmt(Math.round(ratio))}× ${t(T("too slow", "lento demais", "trop lent"))}`
-                : t(T("Close! Who is read most? Who sits on the slow levels?", "Quase! Quem é lido mais vezes? Quem está nos níveis lentos?", "Presque ! Qui est lu le plus ? Qui est sur les niveaux lents ?"))}
+                : t(
+                    T(
+                      "Close! Who is read most? Who sits on the slow levels?",
+                      "Quase! Quem é lido mais vezes? Quem está nos níveis lentos?",
+                      "Presque ! Qui est lu le plus ? Qui est sur les niveaux lents ?",
+                    ),
+                  )}
           </span>
         </div>
       </div>
@@ -919,16 +1204,40 @@ function MemLocality({ onSolve, solved }: WidgetProps) {
     if (last.hit) {
       const seen = trace.slice(0, i).includes(last.addr);
       return seen
-        ? t(T(`HIT: ${last.addr} was used recently and is still here (temporal locality).`, `ACERTO: ${last.addr} foi usado há pouco e ainda está aqui (localidade temporal).`, `SUCCÈS : ${last.addr} a servi récemment et est encore là (localité temporelle).`))
-        : t(T(`HIT: ${last.addr} came along with a neighbour in box ${last.addr - (last.addr % 4)}–${last.addr - (last.addr % 4) + 3} (spatial locality).`, `ACERTO: ${last.addr} veio junto com um vizinho na caixa ${last.addr - (last.addr % 4)}–${last.addr - (last.addr % 4) + 3} (localidade espacial).`, `SUCCÈS : ${last.addr} est venu avec un voisin, boîte ${last.addr - (last.addr % 4)}–${last.addr - (last.addr % 4) + 3} (localité spatiale).`));
+        ? t(
+            T(
+              `HIT: ${last.addr} was used recently and is still here (temporal locality).`,
+              `ACERTO: ${last.addr} foi usado há pouco e ainda está aqui (localidade temporal).`,
+              `SUCCÈS : ${last.addr} a servi récemment et est encore là (localité temporelle).`,
+            ),
+          )
+        : t(
+            T(
+              `HIT: ${last.addr} came along with a neighbour in box ${last.addr - (last.addr % 4)}–${last.addr - (last.addr % 4) + 3} (spatial locality).`,
+              `ACERTO: ${last.addr} veio junto com um vizinho na caixa ${last.addr - (last.addr % 4)}–${last.addr - (last.addr % 4) + 3} (localidade espacial).`,
+              `SUCCÈS : ${last.addr} est venu avec un voisin, boîte ${last.addr - (last.addr % 4)}–${last.addr - (last.addr % 4) + 3} (localité spatiale).`,
+            ),
+          );
     }
     return last.evicted !== null
-      ? t(T(`MISS: its box was not here. It was fetched, and box ${last.evicted}–${last.evicted + 3} (used longest ago) was thrown out.`, `FALHA: a caixa não estava aqui. Ela foi buscada, e a caixa ${last.evicted}–${last.evicted + 3} (usada há mais tempo) saiu.`, `ÉCHEC : sa boîte n’était pas là. On l’a chargée et la boîte ${last.evicted}–${last.evicted + 3} (la plus ancienne) est sortie.`))
-      : t(T("MISS: its box was not here yet, so it was fetched from memory with all 4 neighbours.", "FALHA: a caixa ainda não estava aqui, então foi buscada da memória com os 4 vizinhos.", "ÉCHEC : sa boîte n’était pas encore là ; on l’a chargée avec ses 4 voisins."));
+      ? t(
+          T(
+            `MISS: its box was not here. It was fetched, and box ${last.evicted}–${last.evicted + 3} (used longest ago) was thrown out.`,
+            `FALHA: a caixa não estava aqui. Ela foi buscada, e a caixa ${last.evicted}–${last.evicted + 3} (usada há mais tempo) saiu.`,
+            `ÉCHEC : sa boîte n’était pas là. On l’a chargée et la boîte ${last.evicted}–${last.evicted + 3} (la plus ancienne) est sortie.`,
+          ),
+        )
+      : t(
+          T(
+            "MISS: its box was not here yet, so it was fetched from memory with all 4 neighbours.",
+            "FALHA: a caixa ainda não estava aqui, então foi buscada da memória com os 4 vizinhos.",
+            "ÉCHEC : sa boîte n’était pas encore là ; on l’a chargée avec ses 4 voisins.",
+          ),
+        );
   })();
 
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal
         text={T(
           `The cache holds 4 boxes of 4 neighbouring addresses. Predict HIT or MISS for each access: get ${LOC_NEED} of ${trace.length} right.`,
@@ -944,7 +1253,10 @@ function MemLocality({ onSolve, solved }: WidgetProps) {
             {[0, 1, 2, 3].map((j) => {
               const a = b * 4 + j;
               return (
-                <span key={j} className={`${a === next ? "next" : ""}${last && a === last.addr ? (last.hit ? " was-hit" : " was-miss") : ""}`}>
+                <span
+                  key={j}
+                  className={`${a === next ? "next" : ""}${last && a === last.addr ? (last.hit ? " was-hit" : " was-miss") : ""}`}
+                >
                   {a}
                 </span>
               );
@@ -954,16 +1266,25 @@ function MemLocality({ onSolve, solved }: WidgetProps) {
       </div>
       <div className="w-split">
         <div className="w-col">
-          <span className="mem-label">{t(T("Cache (4 boxes)", "Cache (4 caixas)", "Cache (4 boîtes)"))}</span>
+          <span className="mem-label">
+            {t(T("Cache (4 boxes)", "Cache (4 caixas)", "Cache (4 boîtes)"))}
+          </span>
           <div className="mem-boxes">
             {sets.map((l, i) => (
-              <div key={last && last.way === i ? `c${pos}` : l.valid ? `b${l.base}` : `e${i}`} className={`mem-cbox${l.valid ? "" : " empty"}${last && last.way === i ? (last.hit ? " hit" : " miss") : ""}`}>
+              <div
+                key={last && last.way === i ? `c${pos}` : l.valid ? `b${l.base}` : `e${i}`}
+                className={`mem-cbox${l.valid ? "" : " empty"}${last && last.way === i ? (last.hit ? " hit" : " miss") : ""}`}
+              >
                 {l.valid ? (
                   <>
                     <b>
                       {l.base}–{l.base + 3}
                     </b>
-                    <small>{pos - 1 - l.used === 0 ? t(T("just used", "usada agora", "à l’instant")) : `${pos - 1 - l.used} ${t(T("ago", "atrás", "avant"))}`}</small>
+                    <small>
+                      {pos - 1 - l.used === 0
+                        ? t(T("just used", "usada agora", "à l’instant"))
+                        : `${pos - 1 - l.used} ${t(T("ago", "atrás", "avant"))}`}
+                    </small>
                   </>
                 ) : (
                   <span className="mem-dim">{t(T("empty", "vazia", "vide"))}</span>
@@ -975,7 +1296,15 @@ function MemLocality({ onSolve, solved }: WidgetProps) {
         <div className="w-col mem-ask">
           {next !== null ? (
             <>
-              <span className="mem-label">{t(T("The CPU asks for address", "A CPU pede o endereço", "Le CPU demande l’adresse"))}</span>
+              <span className="mem-label">
+                {t(
+                  T(
+                    "The CPU asks for address",
+                    "A CPU pede o endereço",
+                    "Le CPU demande l’adresse",
+                  ),
+                )}
+              </span>
               <div className="bignum" key={pos}>
                 {next}
               </div>
@@ -992,8 +1321,20 @@ function MemLocality({ onSolve, solved }: WidgetProps) {
             <div className="w-col">
               <span className={right >= LOC_NEED ? "good" : "bad-text"}>
                 {right >= LOC_NEED
-                  ? t(T(`${right}/${trace.length}: you think like a cache!`, `${right}/${trace.length}: você pensa como um cache!`, `${right}/${trace.length} : tu penses comme un cache !`))
-                  : t(T(`${right}/${trace.length}. Watch which boxes are inside before you answer.`, `${right}/${trace.length}. Veja quais caixas estão dentro antes de responder.`, `${right}/${trace.length}. Regarde quelles boîtes sont dedans avant de répondre.`))}
+                  ? t(
+                      T(
+                        `${right}/${trace.length}: you think like a cache!`,
+                        `${right}/${trace.length}: você pensa como um cache!`,
+                        `${right}/${trace.length} : tu penses comme un cache !`,
+                      ),
+                    )
+                  : t(
+                      T(
+                        `${right}/${trace.length}. Watch which boxes are inside before you answer.`,
+                        `${right}/${trace.length}. Veja quais caixas estão dentro antes de responder.`,
+                        `${right}/${trace.length}. Regarde quelles boîtes sont dedans avant de répondre.`,
+                      ),
+                    )}
               </span>
               <button className="btn primary mem-tall" onClick={again}>
                 {t(T("Another trace", "Outra sequência", "Une autre suite"))}
@@ -1003,7 +1344,14 @@ function MemLocality({ onSolve, solved }: WidgetProps) {
         </div>
       </div>
       {why && <p className={`mem-why ${last?.hit ? "hit" : "miss"}`}>{why}</p>}
-      <TraceStrip items={trace.map((a, i) => ({ label: String(a), hit: run.steps[i].hit, wrong: i < pos && !ans[i] }))} pos={pos} />
+      <TraceStrip
+        items={trace.map((a, i) => ({
+          label: String(a),
+          hit: run.steps[i].hit,
+          wrong: i < pos && !ans[i],
+        }))}
+        pos={pos}
+      />
     </div>
   );
 }
@@ -1055,15 +1403,29 @@ function MemCache({ onSolve, solved }: WidgetProps) {
           `Manche 2 : budget de ${R.budget} octets. Fais descendre le temps moyen d’accès (AMAT) à ≤ ${R.target} cycles.`,
         );
   return (
-    <div className="w">
-      <Goal text={goal} done={solved} sub={<RoundDots n={CACHE_ROUNDS.length} cleared={cleared} round={round} />} />
+    <div className="forge-w">
+      <Goal
+        text={goal}
+        done={solved}
+        sub={<RoundDots n={CACHE_ROUNDS.length} cleared={cleared} round={round} />}
+      />
       <Code>
         {"repeat 3×:\n  for i in 0..15:\n    sum += A[i] * T[i % 4]     "}
         <span className="mem-dim">{"// A @ 0x100, T @ 0x2C0, 4-byte words"}</span>
       </Code>
       <div className="w-row">
-        <Seg label={t(T("Block", "Bloco", "Bloc"))} value={block} options={[4, 8, 16, 32].map((v) => ({ v, label: `${v}B` }))} onChange={setBlock} />
-        <Seg label={t(T("Lines", "Linhas", "Lignes"))} value={lines} options={[1, 2, 4, 8, 16].map((v) => ({ v, label: String(v) }))} onChange={setLines} />
+        <Seg
+          label={t(T("Block", "Bloco", "Bloc"))}
+          value={block}
+          options={[4, 8, 16, 32].map((v) => ({ v, label: `${v}B` }))}
+          onChange={setBlock}
+        />
+        <Seg
+          label={t(T("Lines", "Linhas", "Lignes"))}
+          value={lines}
+          options={[1, 2, 4, 8, 16].map((v) => ({ v, label: String(v) }))}
+          onChange={setLines}
+        />
         <div className={`readout${over ? " warn" : ""}`}>
           <b>
             {score.cap}/{R.budget}B
@@ -1075,7 +1437,8 @@ function MemCache({ onSolve, solved }: WidgetProps) {
       <div className="w-split">
         <div className="w-col">
           <span className="mem-label">
-            {t(T("Cache lines", "Linhas do cache", "Lignes du cache"))} <span className="mem-dim">· idx · {t(T("data", "dados", "données"))} · tag</span>
+            {t(T("Cache lines", "Linhas do cache", "Lignes du cache"))}{" "}
+            <span className="mem-dim">· idx · {t(T("data", "dados", "données"))} · tag</span>
           </span>
           <CacheGrid
             sets={sets}
@@ -1094,7 +1457,7 @@ function MemCache({ onSolve, solved }: WidgetProps) {
         </div>
         <div className="w-col">
           <div className="w-row">
-            <div className="readout accent">
+            <div className="readout forge-accent">
               <b>{hitsSoFar}</b>
               <span>{t(T("hits", "acertos", "succès"))}</span>
             </div>
@@ -1104,32 +1467,79 @@ function MemCache({ onSolve, solved }: WidgetProps) {
             </div>
             <div className="readout">
               <b>{pen}</b>
-              <span>{t(T("miss penalty (cycles)", "custo da falha (ciclos)", "pénalité (cycles)"))}</span>
+              <span>
+                {t(T("miss penalty (cycles)", "custo da falha (ciclos)", "pénalité (cycles)"))}
+              </span>
             </div>
           </div>
-          <HitMeter rate={rate} target={R.metric === "hit" ? R.target : undefined} label={`${t(T("hit rate", "taxa de acerto", "taux de succès"))} ${pct(rate)}`} />
+          <HitMeter
+            rate={rate}
+            target={R.metric === "hit" ? R.target : undefined}
+            label={`${t(T("hit rate", "taxa de acerto", "taux de succès"))} ${pct(rate)}`}
+          />
           <div className="formula mem-amat">
-            AMAT = 1 + {(1 - rate).toFixed(2)} × {pen} = <b className={R.metric === "amat" && pl.done ? (am <= R.target ? "good" : "bad-text") : ""}>{pl.pos ? am.toFixed(2) : "—"}</b>
+            AMAT = 1 + {(1 - rate).toFixed(2)} × {pen} ={" "}
+            <b
+              className={
+                R.metric === "amat" && pl.done ? (am <= R.target ? "good" : "bad-text") : ""
+              }
+            >
+              {pl.pos ? am.toFixed(2) : "—"}
+            </b>
           </div>
         </div>
       </div>
       <PlayerBar pl={pl} />
-      <TraceStrip compact items={steps.map((s) => ({ label: addrLabel(s.addr, CACHE_REGIONS), hit: s.hit }))} pos={pl.pos} />
+      <TraceStrip
+        compact
+        items={steps.map((s) => ({ label: addrLabel(s.addr, CACHE_REGIONS), hit: s.hit }))}
+        pos={pl.pos}
+      />
       {pl.done && (
         <div className="w-row">
           {ok ? (
             <span className="good">
               {round === 0
-                ? t(T("Yes! Bigger blocks bring neighbours along, but too few lines and T keeps getting kicked out.", "Isso! Blocos maiores trazem os vizinhos, mas com poucas linhas o T fica sendo expulso.", "Oui ! Les gros blocs amènent les voisins, mais avec trop peu de lignes T est expulsé."))
-                : t(T("Under 3 cycles: the slow memory now feels almost as fast as the cache.", "Menos de 3 ciclos: a memória lenta agora parece quase tão rápida quanto o cache.", "Moins de 3 cycles : la mémoire lente semble presque aussi rapide que le cache."))}
+                ? t(
+                    T(
+                      "Yes! Bigger blocks bring neighbours along, but too few lines and T keeps getting kicked out.",
+                      "Isso! Blocos maiores trazem os vizinhos, mas com poucas linhas o T fica sendo expulso.",
+                      "Oui ! Les gros blocs amènent les voisins, mais avec trop peu de lignes T est expulsé.",
+                    ),
+                  )
+                : t(
+                    T(
+                      "Under 3 cycles: the slow memory now feels almost as fast as the cache.",
+                      "Menos de 3 ciclos: a memória lenta agora parece quase tão rápida quanto o cache.",
+                      "Moins de 3 cycles : la mémoire lente semble presque aussi rapide que le cache.",
+                    ),
+                  )}
             </span>
           ) : (
             <span className="bad-text">
               {over
-                ? t(T(`Too expensive: ${lines} lines × ${block} bytes = ${score.cap} bytes.`, `Caro demais: ${lines} linhas × ${block} bytes = ${score.cap} bytes.`, `Trop cher : ${lines} lignes × ${block} octets = ${score.cap} octets.`))
+                ? t(
+                    T(
+                      `Too expensive: ${lines} lines × ${block} bytes = ${score.cap} bytes.`,
+                      `Caro demais: ${lines} linhas × ${block} bytes = ${score.cap} bytes.`,
+                      `Trop cher : ${lines} lignes × ${block} octets = ${score.cap} octets.`,
+                    ),
+                  )
                 : R.metric === "hit"
-                  ? t(T(`Only ${pct(score.run.hitRate)} hits. Try another shape with the same bytes.`, `Só ${pct(score.run.hitRate)} de acertos. Tente outro formato com os mesmos bytes.`, `Seulement ${pct(score.run.hitRate)}. Essaie une autre forme, même taille.`))
-                  : t(T(`AMAT ${score.amat.toFixed(2)} > ${R.target}. Fewer misses, or cheaper misses?`, `AMAT ${score.amat.toFixed(2)} > ${R.target}. Menos falhas, ou falhas mais baratas?`, `AMAT ${score.amat.toFixed(2)} > ${R.target}. Moins d’échecs, ou moins chers ?`))}
+                  ? t(
+                      T(
+                        `Only ${pct(score.run.hitRate)} hits. Try another shape with the same bytes.`,
+                        `Só ${pct(score.run.hitRate)} de acertos. Tente outro formato com os mesmos bytes.`,
+                        `Seulement ${pct(score.run.hitRate)}. Essaie une autre forme, même taille.`,
+                      ),
+                    )
+                  : t(
+                      T(
+                        `AMAT ${score.amat.toFixed(2)} > ${R.target}. Fewer misses, or cheaper misses?`,
+                        `AMAT ${score.amat.toFixed(2)} > ${R.target}. Menos falhas, ou falhas mais baratas?`,
+                        `AMAT ${score.amat.toFixed(2)} > ${R.target}. Moins d’échecs, ou moins chers ?`,
+                      ),
+                    )}
             </span>
           )}
           {ok && cleared > round && round + 1 < CACHE_ROUNDS.length && (
@@ -1196,13 +1606,23 @@ function MemAssoc({ onSolve, solved }: WidgetProps) {
       `Une boucle sur 5 blocs qui tombent dans un seul ensemble à 4 voies. Atteins ≥ ${pct(R.target)}. (Indice : être « malin » peut être le problème.)`,
     ),
   ];
-  const wayName = (w: number) => (w === 1 ? t(T("direct", "direto", "direct")) : `${w}-${t(T("way", "vias", "voies"))}`);
+  const wayName = (w: number) =>
+    w === 1 ? t(T("direct", "direto", "direct")) : `${w}-${t(T("way", "vias", "voies"))}`;
   return (
-    <div className="w">
-      <Goal text={goals[round]} done={solved} sub={<RoundDots n={ASSOC_ROUNDS.length} cleared={cleared} round={round} />} />
+    <div className="forge-w">
+      <Goal
+        text={goals[round]}
+        done={solved}
+        sub={<RoundDots n={ASSOC_ROUNDS.length} cleared={cleared} round={round} />}
+      />
       <Code>{R.code}</Code>
       <div className="w-row">
-        <Seg label={t(T("Ways", "Vias", "Voies"))} value={ways} options={[1, 2, 4].map((v) => ({ v, label: wayName(v) }))} onChange={setWays} />
+        <Seg
+          label={t(T("Ways", "Vias", "Voies"))}
+          value={ways}
+          options={[1, 2, 4].map((v) => ({ v, label: wayName(v) }))}
+          onChange={setWays}
+        />
         <Seg
           label={t(T("Evict", "Expulsar", "Évincer"))}
           value={policy}
@@ -1215,11 +1635,22 @@ function MemAssoc({ onSolve, solved }: WidgetProps) {
           onChange={setPolicy}
         />
       </div>
-      {ways === 1 && <p className="w-note">{t(T("Direct-mapped: each block has exactly one possible line, so there is nobody to choose.", "Mapeamento direto: cada bloco tem exatamente uma linha possível, então não há escolha.", "Correspondance directe : chaque bloc a une seule ligne possible, aucun choix."))}</p>}
+      {ways === 1 && (
+        <p className="w-note">
+          {t(
+            T(
+              "Direct-mapped: each block has exactly one possible line, so there is nobody to choose.",
+              "Mapeamento direto: cada bloco tem exatamente uma linha possível, então não há escolha.",
+              "Correspondance directe : chaque bloc a une seule ligne possible, aucun choix.",
+            ),
+          )}
+        </p>
+      )}
       <div className="w-split">
         <div className="w-col">
           <span className="mem-label">
-            {nsets} {t(T("sets", "conjuntos", "ensembles"))} × {ways} {t(T("ways", "vias", "voies"))} · 8 × 16B
+            {nsets} {t(T("sets", "conjuntos", "ensembles"))} × {ways}{" "}
+            {t(T("ways", "vias", "voies"))} · 8 × 16B
           </span>
           <CacheGrid
             sets={sets}
@@ -1233,7 +1664,7 @@ function MemAssoc({ onSolve, solved }: WidgetProps) {
         </div>
         <div className="w-col">
           <div className="w-row">
-            <div className="readout accent">
+            <div className="readout forge-accent">
               <b>{hits}</b>
               <span>{t(T("hits", "acertos", "succès"))}</span>
             </div>
@@ -1242,25 +1673,63 @@ function MemAssoc({ onSolve, solved }: WidgetProps) {
               <span>{t(T("misses", "falhas", "échecs"))}</span>
             </div>
           </div>
-          <HitMeter rate={rate} target={R.target} label={`${t(T("hit rate", "taxa de acerto", "taux de succès"))} ${pct(rate)}`} />
+          <HitMeter
+            rate={rate}
+            target={R.target}
+            label={`${t(T("hit rate", "taxa de acerto", "taux de succès"))} ${pct(rate)}`}
+          />
           <div className="formula mem-amat">
-            AMAT = 1 + {(1 - rate).toFixed(2)} × {ASSOC_PENALTY} = <b>{pl.pos ? amat(1, 1 - rate, ASSOC_PENALTY).toFixed(1) : "—"}</b>
+            AMAT = 1 + {(1 - rate).toFixed(2)} × {ASSOC_PENALTY} ={" "}
+            <b>{pl.pos ? amat(1, 1 - rate, ASSOC_PENALTY).toFixed(1) : "—"}</b>
           </div>
-          {cur && <p className={`mem-why ${cur.hit ? "hit" : "miss"}`}>{cur.hit ? `✓ ${addrLabel(cur.addr, R.regions)}` : `✗ ${addrLabel(cur.addr, R.regions)}${cur.evicted !== null ? ` → ${t(T("evicts", "expulsa", "évince"))} ${blockLabel(cur.evicted, ASSOC_BLOCK, R.regions).text}` : ""}`}</p>}
+          {cur && (
+            <p className={`mem-why ${cur.hit ? "hit" : "miss"}`}>
+              {cur.hit
+                ? `✓ ${addrLabel(cur.addr, R.regions)}`
+                : `✗ ${addrLabel(cur.addr, R.regions)}${cur.evicted !== null ? ` → ${t(T("evicts", "expulsa", "évince"))} ${blockLabel(cur.evicted, ASSOC_BLOCK, R.regions).text}` : ""}`}
+            </p>
+          )}
         </div>
       </div>
       <PlayerBar pl={pl} />
-      <TraceStrip items={run.steps.map((s) => ({ label: addrLabel(s.addr, R.regions), hit: s.hit }))} pos={pl.pos} />
+      <TraceStrip
+        items={run.steps.map((s) => ({ label: addrLabel(s.addr, R.regions), hit: s.hit }))}
+        pos={pl.pos}
+      />
       {pl.done && (
         <div className="w-row">
           <span className={ok ? "good" : "bad-text"}>
             {ok
               ? [
-                  t(T("With 2 places per set, A and B stop fighting: only the first touch of each block misses.", "Com 2 lugares por conjunto, A e B param de brigar: só o primeiro toque em cada bloco falha.", "Avec 2 places par ensemble, A et B ne se battent plus.")),
-                  t(T("LRU keeps the hot x and y; FIFO throws them out just because they arrived early.", "LRU mantém x e y, que são quentes; FIFO os joga fora só porque chegaram cedo.", "LRU garde x et y ; FIFO les jette parce qu’ils sont arrivés tôt.")),
-                  t(T("LRU always evicts exactly the block needed next: 0%! Random breaks that unlucky pattern.", "LRU sempre expulsa exatamente o bloco que vem a seguir: 0%! O aleatório quebra esse azar.", "LRU évince toujours le bloc qui vient ensuite : 0 % ! Le hasard casse ce schéma.")),
+                  t(
+                    T(
+                      "With 2 places per set, A and B stop fighting: only the first touch of each block misses.",
+                      "Com 2 lugares por conjunto, A e B param de brigar: só o primeiro toque em cada bloco falha.",
+                      "Avec 2 places par ensemble, A et B ne se battent plus.",
+                    ),
+                  ),
+                  t(
+                    T(
+                      "LRU keeps the hot x and y; FIFO throws them out just because they arrived early.",
+                      "LRU mantém x e y, que são quentes; FIFO os joga fora só porque chegaram cedo.",
+                      "LRU garde x et y ; FIFO les jette parce qu’ils sont arrivés tôt.",
+                    ),
+                  ),
+                  t(
+                    T(
+                      "LRU always evicts exactly the block needed next: 0%! Random breaks that unlucky pattern.",
+                      "LRU sempre expulsa exatamente o bloco que vem a seguir: 0%! O aleatório quebra esse azar.",
+                      "LRU évince toujours le bloc qui vient ensuite : 0 % ! Le hasard casse ce schéma.",
+                    ),
+                  ),
                 ][round]
-              : t(T(`${pct(run.hitRate)} — not yet. Change the cache and run again.`, `${pct(run.hitRate)} — ainda não. Mude o cache e rode de novo.`, `${pct(run.hitRate)} — pas encore. Change le cache et relance.`))}
+              : t(
+                  T(
+                    `${pct(run.hitRate)} — not yet. Change the cache and run again.`,
+                    `${pct(run.hitRate)} — ainda não. Mude o cache e rode de novo.`,
+                    `${pct(run.hitRate)} — pas encore. Change le cache et relance.`,
+                  ),
+                )}
           </span>
           {!ok && policy === "random" && (
             <button className="btn mem-tall" onClick={() => (setSeed(seed + 1), reset())}>
@@ -1309,10 +1778,11 @@ function MemWrite({ onSolve, solved }: WidgetProps) {
   };
   const cur = pl.pos > 0 ? run.steps[pl.pos - 1] : null;
   const sets = cur ? cur.sets : emptySets(WRITE_LINES, 1);
-  const soFar = run.steps.slice(0, pl.pos).reduce((s, x) => s + x.memWords, 0) + (pl.done ? run.flushWords : 0);
+  const soFar =
+    run.steps.slice(0, pl.pos).reduce((s, x) => s + x.memWords, 0) + (pl.done ? run.flushWords : 0);
   const stores = R.trace.filter((a) => a.write).length;
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal
         text={T(
           `Every word written to main memory costs time and energy. Make this program write at most ${R.target} words to memory (dirty blocks left at the end count too).`,
@@ -1331,16 +1801,35 @@ function MemWrite({ onSolve, solved }: WidgetProps) {
           label={t(T("Policy", "Política", "Politique"))}
           value={write}
           options={[
-            { v: "wt" as WritePolicy, label: t(T("write-through", "write-through", "écriture immédiate")) },
-            { v: "wb" as WritePolicy, label: t(T("write-back", "write-back", "écriture différée")) },
+            {
+              v: "wt" as WritePolicy,
+              label: t(T("write-through", "write-through", "écriture immédiate")),
+            },
+            {
+              v: "wb" as WritePolicy,
+              label: t(T("write-back", "write-back", "écriture différée")),
+            },
           ]}
           onChange={setWrite}
         />
-        <Seg label={t(T("Block", "Bloco", "Bloc"))} value={block} options={[4, 8, 16].map((v) => ({ v, label: `${v / 4}w` }))} onChange={setBlock} />
+        <Seg
+          label={t(T("Block", "Bloco", "Bloc"))}
+          value={block}
+          options={[4, 8, 16].map((v) => ({ v, label: `${v / 4}w` }))}
+          onChange={setBlock}
+        />
       </div>
       <div className="w-split">
         <div className="w-col">
-          <span className="mem-label">{t(T("Cache · 4 lines · D = dirty", "Cache · 4 linhas · D = sujo", "Cache · 4 lignes · D = sale"))}</span>
+          <span className="mem-label">
+            {t(
+              T(
+                "Cache · 4 lines · D = dirty",
+                "Cache · 4 linhas · D = sujo",
+                "Cache · 4 lignes · D = sale",
+              ),
+            )}
+          </span>
           <CacheGrid
             sets={sets}
             cur={cur}
@@ -1353,30 +1842,81 @@ function MemWrite({ onSolve, solved }: WidgetProps) {
           />
         </div>
         <div className="w-col mem-ram-col">
-          <div className={`mem-ram${cur && cur.memWords ? " pulse" : ""}`} key={cur && cur.memWords ? pl.pos : "idle"}>
+          <div
+            className={`mem-ram${cur && cur.memWords ? " pulse" : ""}`}
+            key={cur && cur.memWords ? pl.pos : "idle"}
+          >
             <span>RAM</span>
             {cur && cur.memWords > 0 && <i className="mem-fly">+{cur.memWords}</i>}
             {pl.done && run.flushWords > 0 && <i className="mem-fly late">+{run.flushWords}</i>}
           </div>
           <div className={`bignum${pl.done ? (ok ? " hit" : " mem-bad") : ""}`}>{soFar}</div>
           <span className="w-note">
-            {t(T("words written to memory", "palavras escritas na memória", "mots écrits en mémoire"))} · {t(T("target", "meta", "cible"))} ≤ {R.target}
+            {t(
+              T(
+                "words written to memory",
+                "palavras escritas na memória",
+                "mots écrits en mémoire",
+              ),
+            )}{" "}
+            · {t(T("target", "meta", "cible"))} ≤ {R.target}
           </span>
-          {pl.done && run.flushWords > 0 && <span className="w-note">{t(T(`incl. ${run.flushWords} flushed from dirty blocks at the end`, `inclui ${run.flushWords} de blocos sujos descarregados no fim`, `dont ${run.flushWords} vidés des blocs sales à la fin`))}</span>}
+          {pl.done && run.flushWords > 0 && (
+            <span className="w-note">
+              {t(
+                T(
+                  `incl. ${run.flushWords} flushed from dirty blocks at the end`,
+                  `inclui ${run.flushWords} de blocos sujos descarregados no fim`,
+                  `dont ${run.flushWords} vidés des blocs sales à la fin`,
+                ),
+              )}
+            </span>
+          )}
         </div>
       </div>
       <PlayerBar pl={pl} />
-      <TraceStrip items={run.steps.map((s) => ({ label: (s.write ? "W " : "R ") + addrLabel(s.addr, R.regions), hit: s.hit, write: s.write }))} pos={pl.pos} />
+      <TraceStrip
+        items={run.steps.map((s) => ({
+          label: (s.write ? "W " : "R ") + addrLabel(s.addr, R.regions),
+          hit: s.hit,
+          write: s.write,
+        }))}
+        pos={pl.pos}
+      />
       {pl.done && (
         <div className="w-row">
           <span className={ok ? "good" : "bad-text"}>
             {ok
               ? [
-                  t(T("Write-back: sum changes 12 times but only travels to memory when its block leaves.", "Write-back: sum muda 12 vezes mas só viaja para a memória quando seu bloco sai.", "Écriture différée : sum change 12 fois mais ne part en mémoire qu’à l’éviction.")),
-                  t(T("Each block is written once, so copying whole dirty blocks back is wasteful here.", "Cada bloco é escrito uma vez só, então copiar blocos sujos inteiros é desperdício aqui.", "Chaque bloc n’est écrit qu’une fois : renvoyer des blocs entiers est du gaspillage.")),
-                  t(T("Write-back plus blocks big enough that the whole G stays in the cache: 3 frames, one flush.", "Write-back com blocos grandes o bastante para G inteiro caber no cache: 3 quadros, uma descarga.", "Écriture différée + blocs assez gros pour garder G entier : 3 images, une vidange.")),
+                  t(
+                    T(
+                      "Write-back: sum changes 12 times but only travels to memory when its block leaves.",
+                      "Write-back: sum muda 12 vezes mas só viaja para a memória quando seu bloco sai.",
+                      "Écriture différée : sum change 12 fois mais ne part en mémoire qu’à l’éviction.",
+                    ),
+                  ),
+                  t(
+                    T(
+                      "Each block is written once, so copying whole dirty blocks back is wasteful here.",
+                      "Cada bloco é escrito uma vez só, então copiar blocos sujos inteiros é desperdício aqui.",
+                      "Chaque bloc n’est écrit qu’une fois : renvoyer des blocs entiers est du gaspillage.",
+                    ),
+                  ),
+                  t(
+                    T(
+                      "Write-back plus blocks big enough that the whole G stays in the cache: 3 frames, one flush.",
+                      "Write-back com blocos grandes o bastante para G inteiro caber no cache: 3 quadros, uma descarga.",
+                      "Écriture différée + blocs assez gros pour garder G entier : 3 images, une vidange.",
+                    ),
+                  ),
                 ][round]
-              : t(T(`${run.memWrites} words > ${R.target}. Watch when the RAM counter jumps.`, `${run.memWrites} palavras > ${R.target}. Veja quando o contador da RAM pula.`, `${run.memWrites} mots > ${R.target}. Regarde quand le compteur RAM saute.`))}
+              : t(
+                  T(
+                    `${run.memWrites} words > ${R.target}. Watch when the RAM counter jumps.`,
+                    `${run.memWrites} palavras > ${R.target}. Veja quando o contador da RAM pula.`,
+                    `${run.memWrites} mots > ${R.target}. Regarde quand le compteur RAM saute.`,
+                  ),
+                )}
           </span>
           {ok && cleared > round && round + 1 < WRITE_ROUNDS.length && (
             <button className="btn go mem-tall" onClick={nextRound}>
@@ -1424,7 +1964,14 @@ function VmMmu({ onSolve, solved }: WidgetProps) {
   };
   const tapRow = (vpn: number) => {
     if (done || phase !== "row") return;
-    if (vpn !== tr.vpn) return wrong(T(`That's entry ${vpn.toString(16).toUpperCase()}. The page number is the first hex digit of the address.`, `Essa é a entrada ${vpn.toString(16).toUpperCase()}. O número da página é o primeiro dígito hex do endereço.`, `C’est l’entrée ${vpn.toString(16).toUpperCase()}. Le numéro de page est le premier chiffre hex.`));
+    if (vpn !== tr.vpn)
+      return wrong(
+        T(
+          `That's entry ${vpn.toString(16).toUpperCase()}. The page number is the first hex digit of the address.`,
+          `Essa é a entrada ${vpn.toString(16).toUpperCase()}. O número da página é o primeiro dígito hex do endereço.`,
+          `C’est l’entrée ${vpn.toString(16).toUpperCase()}. Le numéro de page est le premier chiffre hex.`,
+        ),
+      );
     sfx("click");
     setErr(null);
     setPhase("pa");
@@ -1432,7 +1979,14 @@ function VmMmu({ onSolve, solved }: WidgetProps) {
   const pickPA = (pa: number | "fault") => {
     if (phase !== "pa") return;
     if (pa === "fault") {
-      if (!tr.fault) return wrong(T("Not a fault: R = 1, the page is already in memory.", "Não é falta: R = 1, a página já está na memória.", "Pas un défaut : R = 1, la page est déjà en mémoire."));
+      if (!tr.fault)
+        return wrong(
+          T(
+            "Not a fault: R = 1, the page is already in memory.",
+            "Não é falta: R = 1, a página já está na memória.",
+            "Pas un défaut : R = 1, la page est déjà en mémoire.",
+          ),
+        );
       sfx("connect");
       setErr(null);
       setPhase("loading");
@@ -1443,8 +1997,28 @@ function VmMmu({ onSolve, solved }: WidgetProps) {
       }, 1100);
       return;
     }
-    if (tr.fault) return wrong(T("R = 0: this page is not in memory! There is no physical address yet.", "R = 0: esta página não está na memória! Ainda não há endereço físico.", "R = 0 : cette page n’est pas en mémoire ! Pas encore d’adresse physique."));
-    if (pa !== tr.pa) return wrong(pa === va ? T("That's the virtual address unchanged. Swap the page number for the frame number.", "Esse é o endereço virtual sem mudar. Troque o número da página pelo número do quadro.", "C’est l’adresse virtuelle inchangée. Remplace la page par le cadre.") : T("Check the frame number in the entry, and keep the offset exactly as it was.", "Confira o número do quadro na entrada e mantenha o deslocamento igualzinho.", "Vérifie le numéro de cadre et garde le décalage tel quel."));
+    if (tr.fault)
+      return wrong(
+        T(
+          "R = 0: this page is not in memory! There is no physical address yet.",
+          "R = 0: esta página não está na memória! Ainda não há endereço físico.",
+          "R = 0 : cette page n’est pas en mémoire ! Pas encore d’adresse physique.",
+        ),
+      );
+    if (pa !== tr.pa)
+      return wrong(
+        pa === va
+          ? T(
+              "That's the virtual address unchanged. Swap the page number for the frame number.",
+              "Esse é o endereço virtual sem mudar. Troque o número da página pelo número do quadro.",
+              "C’est l’adresse virtuelle inchangée. Remplace la page par le cadre.",
+            )
+          : T(
+              "Check the frame number in the entry, and keep the offset exactly as it was.",
+              "Confira o número do quadro na entrada e mantenha o deslocamento igualzinho.",
+              "Vérifie le numéro de cadre et garde le décalage tel quel.",
+            ),
+      );
     sfx("pass");
     setErr(null);
     setOk(tr.pa);
@@ -1454,7 +2028,7 @@ function VmMmu({ onSolve, solved }: WidgetProps) {
   };
   const frames = Array.from({ length: 8 }, (_, f) => pt.findIndex((e) => e.r && e.ppn === f));
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal
         text={T(
           "You are the MMU. For each virtual address: tap its page-table entry, then pick the physical address — or shout PAGE FAULT if the page is on disk.",
@@ -1467,20 +2041,31 @@ function VmMmu({ onSolve, solved }: WidgetProps) {
       <div className="mem-mmu-top">
         {!done ? (
           <div className="mem-vabox" key={i}>
-            <span className="mem-label">{t(T("Virtual address", "Endereço virtual", "Adresse virtuelle"))}</span>
+            <span className="mem-label">
+              {t(T("Virtual address", "Endereço virtual", "Adresse virtuelle"))}
+            </span>
             <VAHex va={va} accent={phase !== "row"} />
             <span className="mem-dim mono">
               {(va >> 8).toString(2).padStart(4, "0")} {(va & 0xff).toString(2).padStart(8, "0")}
             </span>
             {phase !== "row" && (
               <span className="mem-split mono">
-                <span className="vpn">VPN {tr.vpn.toString(16).toUpperCase()}</span> · <span className="off">offset {hex(tr.off, 2)}</span>
+                <span className="vpn">VPN {tr.vpn.toString(16).toUpperCase()}</span> ·{" "}
+                <span className="off">offset {hex(tr.off, 2)}</span>
               </span>
             )}
           </div>
         ) : (
           <div className="mem-vabox done">
-            <span className="good">{t(T("All translated! You just did the MMU's job, which happens billions of times per second.", "Tudo traduzido! Você fez o trabalho da MMU, que acontece bilhões de vezes por segundo.", "Tout traduit ! Tu as fait le travail de la MMU, des milliards de fois par seconde."))}</span>
+            <span className="good">
+              {t(
+                T(
+                  "All translated! You just did the MMU's job, which happens billions of times per second.",
+                  "Tudo traduzido! Você fez o trabalho da MMU, que acontece bilhões de vezes por segundo.",
+                  "Tout traduit ! Tu as fait le travail de la MMU, des milliards de fois par seconde.",
+                ),
+              )}
+            </span>
           </div>
         )}
         {ok !== null && (
@@ -1493,7 +2078,12 @@ function VmMmu({ onSolve, solved }: WidgetProps) {
         {pt.map((e, vpn) => {
           const target = phase !== "row" && vpn === tr.vpn && !done;
           return (
-            <button key={vpn} className={`mem-pte${e.r ? "" : " disk"}${target ? " sel" : ""}${phase === "loading" && target ? " loading" : ""}`} onClick={() => tapRow(vpn)} disabled={done}>
+            <button
+              key={vpn}
+              className={`mem-pte${e.r ? "" : " disk"}${target ? " sel" : ""}${phase === "loading" && target ? " loading" : ""}`}
+              onClick={() => tapRow(vpn)}
+              disabled={done}
+            >
               <span className="mem-pte-vpn mono">{vpn.toString(16).toUpperCase()}</span>
               <span className={`mem-rbit${e.r ? " on" : ""}`}>R={e.r ? 1 : 0}</span>
               <b className="mono">{e.r ? `→ ${e.ppn}` : "💾"}</b>
@@ -1515,7 +2105,14 @@ function VmMmu({ onSolve, solved }: WidgetProps) {
       )}
       {phase === "loading" && (
         <p className="mem-why miss">
-          💾 → ▤ {t(T(`OS: page ${tr.vpn.toString(16).toUpperCase()} is on disk. Loading it into free frame ${freeLeft[0]}…`, `SO: a página ${tr.vpn.toString(16).toUpperCase()} está no disco. Carregando no quadro livre ${freeLeft[0]}…`, `OS : la page ${tr.vpn.toString(16).toUpperCase()} est sur disque. Chargement dans le cadre libre ${freeLeft[0]}…`))}
+          💾 → ▤{" "}
+          {t(
+            T(
+              `OS: page ${tr.vpn.toString(16).toUpperCase()} is on disk. Loading it into free frame ${freeLeft[0]}…`,
+              `SO: a página ${tr.vpn.toString(16).toUpperCase()} está no disco. Carregando no quadro livre ${freeLeft[0]}…`,
+              `OS : la page ${tr.vpn.toString(16).toUpperCase()} est sur disque. Chargement dans le cadre libre ${freeLeft[0]}…`,
+            ),
+          )}
         </p>
       )}
       {err && (
@@ -1524,10 +2121,21 @@ function VmMmu({ onSolve, solved }: WidgetProps) {
         </p>
       )}
       <div>
-        <span className="mem-label">{t(T("Physical memory: 8 frames", "Memória física: 8 quadros", "Mémoire physique : 8 cadres"))}</span>
+        <span className="mem-label">
+          {t(
+            T(
+              "Physical memory: 8 frames",
+              "Memória física: 8 quadros",
+              "Mémoire physique : 8 cadres",
+            ),
+          )}
+        </span>
         <div className="mem-frames">
           {frames.map((vpn, f) => (
-            <div key={f} className={`mem-frame${vpn < 0 ? " free" : ""}${phase === "loading" && f === freeLeft[0] ? " incoming" : ""}`}>
+            <div
+              key={f}
+              className={`mem-frame${vpn < 0 ? " free" : ""}${phase === "loading" && f === freeLeft[0] ? " incoming" : ""}`}
+            >
               <small className="mono">{f}</small>
               <b className="mono">{vpn < 0 ? "·" : `p${vpn.toString(16).toUpperCase()}`}</b>
             </div>
@@ -1605,7 +2213,9 @@ function VmReplace({ onSolve, solved }: WidgetProps) {
     setPending(false);
     setFlash(null);
   };
-  const nextMarks = new Set(s.frames.map((p) => (p === null ? -1 : nextUse(refs, pending ? pos + 1 : pos, p))));
+  const nextMarks = new Set(
+    s.frames.map((p) => (p === null ? -1 : nextUse(refs, pending ? pos + 1 : pos, p))),
+  );
   const results = [
     { name: t(T("You", "Você", "Toi")), n: s.faults, me: true },
     { name: "OPT", n: opt.faults },
@@ -1613,7 +2223,7 @@ function VmReplace({ onSolve, solved }: WidgetProps) {
     { name: "FIFO", n: fifo.faults },
   ];
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal
         text={T(
           `Only ${PAGE_FRAMES} frames of memory. Run the program; when memory is full, you pick which page to throw out. Finish with ≤ ${lru.faults} page faults (as good as LRU).`,
@@ -1625,7 +2235,10 @@ function VmReplace({ onSolve, solved }: WidgetProps) {
       />
       <div className="mem-refs">
         {refs.map((p, i) => (
-          <span key={i} className={`mem-ref p${p}${i === pos ? " now" : ""}${i < pos ? " past" : ""}`}>
+          <span
+            key={i}
+            className={`mem-ref forge-p${p}${i === pos ? " now" : ""}${i < pos ? " past" : ""}`}
+          >
             {p}
             {hints && !done && nextMarks.has(i) && <i className="mem-ref-next" />}
           </span>
@@ -1635,7 +2248,12 @@ function VmReplace({ onSolve, solved }: WidgetProps) {
         {s.frames.map((p, slot) => {
           const nu = p === null ? Infinity : nextUse(refs, pos + 1, p);
           return (
-            <button key={flash && flash.slot === slot ? `f${flash.k}` : `s${slot}`} className={`mem-pframe${p === null ? " empty" : ` p${p}`}${pending ? " pick" : ""}${flash && flash.slot === slot ? (flash.hit ? " hit" : " miss") : ""}`} onClick={() => evict(slot)} disabled={!pending}>
+            <button
+              key={flash && flash.slot === slot ? `f${flash.k}` : `s${slot}`}
+              className={`mem-pframe${p === null ? " empty" : ` forge-p${p}`}${pending ? " pick" : ""}${flash && flash.slot === slot ? (flash.hit ? " hit" : " miss") : ""}`}
+              onClick={() => evict(slot)}
+              disabled={!pending}
+            >
               <small>
                 {t(T("frame", "quadro", "cadre"))} {slot}
               </small>
@@ -1643,7 +2261,12 @@ function VmReplace({ onSolve, solved }: WidgetProps) {
               {p !== null && (
                 <span className="mem-pmeta">
                   {t(T("used", "usada", "utilisée"))} t={s.lastUse[slot]}
-                  {hints && pending && <> · {t(T("next", "próx.", "proch."))} {nu === Infinity ? "∞" : `t=${nu}`}</>}
+                  {hints && pending && (
+                    <>
+                      {" "}
+                      · {t(T("next", "próx.", "proch."))} {nu === Infinity ? "∞" : `t=${nu}`}
+                    </>
+                  )}
                 </span>
               )}
             </button>
@@ -1652,7 +2275,14 @@ function VmReplace({ onSolve, solved }: WidgetProps) {
       </div>
       {pending ? (
         <p className="mem-why miss">
-          ⚠ {t(T(`Page fault! Page ${refs[pos]} is needed and memory is full. Tap a frame to evict its page.`, `Falta de página! A página ${refs[pos]} é necessária e a memória está cheia. Toque num quadro para expulsar a página dele.`, `Défaut de page ! La page ${refs[pos]} est requise et la mémoire est pleine. Touche un cadre pour évincer sa page.`))}
+          ⚠{" "}
+          {t(
+            T(
+              `Page fault! Page ${refs[pos]} is needed and memory is full. Tap a frame to evict its page.`,
+              `Falta de página! A página ${refs[pos]} é necessária e a memória está cheia. Toque num quadro para expulsar a página dele.`,
+              `Défaut de page ! La page ${refs[pos]} est requise et la mémoire est pleine. Touche un cadre pour évincer sa page.`,
+            ),
+          )}
         </p>
       ) : !done ? (
         <div className="w-row">
@@ -1667,10 +2297,17 @@ function VmReplace({ onSolve, solved }: WidgetProps) {
         <div className="w-col">
           <div className="mem-bars">
             {results.map((r) => (
-              <div key={r.name} className={`mem-bar-row${r.me ? " me" : ""}`}>
+              <div key={r.name} className={`mem-bar-row${r.me ? " forge-me" : ""}`}>
                 <span>{r.name}</span>
                 <div className="mem-bar">
-                  <i style={{ width: `${(r.n / refs.length) * 100}%` }} />
+                  <i
+                    className={`${true && `${(r.n / refs.length) * 100}%` != null ? " forge-layout-width" : ""}`}
+                    style={
+                      {
+                        "--forge-layout-width": layoutLength(`${(r.n / refs.length) * 100}%`),
+                      } as CSSProperties
+                    }
+                  />
                 </div>
                 <b className="mono">{r.n}</b>
               </div>
@@ -1680,9 +2317,27 @@ function VmReplace({ onSolve, solved }: WidgetProps) {
             <span className={won ? "good" : "bad-text"}>
               {won
                 ? s.faults <= opt.faults
-                  ? t(T("Perfect — you matched OPT, the best anyone can do (it needs to see the future!).", "Perfeito — você igualou o OPT, o melhor possível (ele precisa ver o futuro!).", "Parfait — tu égales OPT, le meilleur possible (il voit le futur !)."))
-                  : t(T("You matched LRU! Can you reach OPT? Evict the page needed furthest in the future.", "Você igualou o LRU! Consegue chegar ao OPT? Expulse a página que será usada mais tarde.", "Tu égales LRU ! Et OPT ? Évince la page utilisée le plus tard."))
-                : t(T("Too many faults. Look ahead in the list: which page in memory is needed last?", "Faltas demais. Olhe a lista adiante: qual página na memória será usada por último?", "Trop de défauts. Regarde la suite : quelle page sera utilisée en dernier ?"))}
+                  ? t(
+                      T(
+                        "Perfect — you matched OPT, the best anyone can do (it needs to see the future!).",
+                        "Perfeito — você igualou o OPT, o melhor possível (ele precisa ver o futuro!).",
+                        "Parfait — tu égales OPT, le meilleur possible (il voit le futur !).",
+                      ),
+                    )
+                  : t(
+                      T(
+                        "You matched LRU! Can you reach OPT? Evict the page needed furthest in the future.",
+                        "Você igualou o LRU! Consegue chegar ao OPT? Expulse a página que será usada mais tarde.",
+                        "Tu égales LRU ! Et OPT ? Évince la page utilisée le plus tard.",
+                      ),
+                    )
+                : t(
+                    T(
+                      "Too many faults. Look ahead in the list: which page in memory is needed last?",
+                      "Faltas demais. Olhe a lista adiante: qual página na memória será usada por último?",
+                      "Trop de défauts. Regarde la suite : quelle page sera utilisée en dernier ?",
+                    ),
+                  )}
             </span>
             <button className="btn mem-tall" onClick={restart}>
               ↻ {t(T("Play again", "Jogar de novo", "Rejouer"))}
@@ -1692,7 +2347,14 @@ function VmReplace({ onSolve, solved }: WidgetProps) {
       )}
       {tries > 0 && !hints && (
         <button className="btn ghost sm" onClick={() => setHints(true)}>
-          💡 {t(T("Show when each page is needed next", "Mostrar quando cada página será usada de novo", "Montrer le prochain usage de chaque page"))}
+          💡{" "}
+          {t(
+            T(
+              "Show when each page is needed next",
+              "Mostrar quando cada página será usada de novo",
+              "Montrer le prochain usage de chaque page",
+            ),
+          )}
         </button>
       )}
     </div>
@@ -1707,7 +2369,10 @@ function VmTlb({ onSolve, solved }: WidgetProps) {
   const [cleared, setCleared] = useState(0);
   const [entries, setEntries] = useState(1);
   const [pageBits, setPageBits] = useState(8);
-  const run = useMemo(() => (round === 0 ? tlbR1(entries) : tlbR2(pageBits)), [round, entries, pageBits]);
+  const run = useMemo(
+    () => (round === 0 ? tlbR1(entries) : tlbR2(pageBits)),
+    [round, entries, pageBits],
+  );
   const target = round === 0 ? TLB_R1_TARGET : TLB_R2_TARGET;
   const meets = run.hitRate >= target;
   const exact = round === 0 ? entries === TLB_R1_MIN : pageBits === TLB_R2_MIN;
@@ -1725,7 +2390,7 @@ function VmTlb({ onSolve, solved }: WidgetProps) {
   const animKey = `${round}-${entries}-${pageBits}`;
   const pageName = (b: number) => (b >= 10 ? `${1 << (b - 10)} KB` : `${1 << b} B`);
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal
         text={
           round === 0
@@ -1745,17 +2410,44 @@ function VmTlb({ onSolve, solved }: WidgetProps) {
       />
       <div className="w-row">
         {round === 0 ? (
-          <Slider label={t(T("TLB entries", "Entradas da TLB", "Entrées TLB"))} value={entries} min={1} max={TLB_R1_MAX} onChange={(v) => (sfx("tick"), setEntries(v))} />
+          <Slider
+            label={t(T("TLB entries", "Entradas da TLB", "Entrées TLB"))}
+            value={entries}
+            min={1}
+            max={TLB_R1_MAX}
+            onChange={(v) => (sfx("tick"), setEntries(v))}
+          />
         ) : (
-          <Seg label={t(T("Page size", "Tamanho da página", "Taille de page"))} value={pageBits} options={TLB_PAGE_BITS.map((b) => ({ v: b, label: pageName(b) }))} onChange={setPageBits} />
+          <Seg
+            label={t(T("Page size", "Tamanho da página", "Taille de page"))}
+            value={pageBits}
+            options={TLB_PAGE_BITS.map((b) => ({ v: b, label: pageName(b) }))}
+            onChange={setPageBits}
+          />
         )}
       </div>
       <div className="w-split">
         <div className="w-col">
-          <span className="mem-label">{t(T("Pages the program touches (VPN), in order", "Páginas que o programa toca (VPN), em ordem", "Pages touchées (VPN), dans l’ordre"))}</span>
-          <TraceStrip compact={round === 1} animKey={animKey} items={run.steps.map((s, i) => ({ label: vpns[i].toString(16).toUpperCase(), hit: s.hit }))} pos={run.steps.length} />
+          <span className="mem-label">
+            {t(
+              T(
+                "Pages the program touches (VPN), in order",
+                "Páginas que o programa toca (VPN), em ordem",
+                "Pages touchées (VPN), dans l’ordre",
+              ),
+            )}
+          </span>
+          <TraceStrip
+            compact={round === 1}
+            animKey={animKey}
+            items={run.steps.map((s, i) => ({
+              label: vpns[i].toString(16).toUpperCase(),
+              hit: s.hit,
+            }))}
+            pos={run.steps.length}
+          />
         </div>
-        <div className="w-col" style={{ maxWidth: 320 }}>
+        <div className="w-col forge-layout-max-width-320px">
           <span className="mem-label">TLB ({round === 0 ? entries : TLB_R2_ENTRIES})</span>
           <div className="mem-tlb">
             {finalTlb.map((l, i) => (
@@ -1770,9 +2462,14 @@ function VmTlb({ onSolve, solved }: WidgetProps) {
               </span>
             ))}
           </div>
-          <HitMeter rate={run.hitRate} target={target} label={`${t(T("TLB hit rate", "acertos na TLB", "succès TLB"))} ${pct(run.hitRate)}`} />
+          <HitMeter
+            rate={run.hitRate}
+            target={target}
+            label={`${t(T("TLB hit rate", "acertos na TLB", "succès TLB"))} ${pct(run.hitRate)}`}
+          />
           <div className="formula mem-amat">
-            {t(T("cost", "custo", "coût"))} = 1 + {(1 - run.hitRate).toFixed(2)} × {TLB_WALK} = <b>{cost.toFixed(1)}</b>
+            {t(T("cost", "custo", "coût"))} = 1 + {(1 - run.hitRate).toFixed(2)} × {TLB_WALK} ={" "}
+            <b>{cost.toFixed(1)}</b>
           </div>
         </div>
       </div>
@@ -1780,13 +2477,41 @@ function VmTlb({ onSolve, solved }: WidgetProps) {
         {passed ? (
           <span className="good">
             {round === 0
-              ? t(T(`${entries} entries: one per page in the loop. One fewer and LRU keeps evicting the page needed next.`, `${entries} entradas: uma por página do laço. Com uma a menos, o LRU fica expulsando a página que vem a seguir.`, `${entries} entrées : une par page de la boucle. Une de moins et LRU évince la page suivante.`))
-              : t(T(`TLB reach = ${TLB_R2_ENTRIES} × ${pageName(pageBits)}. Bigger pages cover more memory with the same entries.`, `Alcance da TLB = ${TLB_R2_ENTRIES} × ${pageName(pageBits)}. Páginas maiores cobrem mais memória com as mesmas entradas.`, `Portée TLB = ${TLB_R2_ENTRIES} × ${pageName(pageBits)}. De plus grandes pages couvrent plus.`))}
+              ? t(
+                  T(
+                    `${entries} entries: one per page in the loop. One fewer and LRU keeps evicting the page needed next.`,
+                    `${entries} entradas: uma por página do laço. Com uma a menos, o LRU fica expulsando a página que vem a seguir.`,
+                    `${entries} entrées : une par page de la boucle. Une de moins et LRU évince la page suivante.`,
+                  ),
+                )
+              : t(
+                  T(
+                    `TLB reach = ${TLB_R2_ENTRIES} × ${pageName(pageBits)}. Bigger pages cover more memory with the same entries.`,
+                    `Alcance da TLB = ${TLB_R2_ENTRIES} × ${pageName(pageBits)}. Páginas maiores cobrem mais memória com as mesmas entradas.`,
+                    `Portée TLB = ${TLB_R2_ENTRIES} × ${pageName(pageBits)}. De plus grandes pages couvrent plus.`,
+                  ),
+                )}
           </span>
         ) : meets ? (
-          <span className="meh">{t(T("That works… but can you go smaller?", "Isso funciona… mas dá para ser menor?", "Ça marche… mais peux-tu faire plus petit ?"))}</span>
+          <span className="meh">
+            {t(
+              T(
+                "That works… but can you go smaller?",
+                "Isso funciona… mas dá para ser menor?",
+                "Ça marche… mais peux-tu faire plus petit ?",
+              ),
+            )}
+          </span>
         ) : (
-          <span className="bad-text">{t(T(`${pct(run.hitRate)}: too many page-table walks.`, `${pct(run.hitRate)}: buscas demais na tabela de páginas.`, `${pct(run.hitRate)} : trop de parcours de table.`))}</span>
+          <span className="bad-text">
+            {t(
+              T(
+                `${pct(run.hitRate)}: too many page-table walks.`,
+                `${pct(run.hitRate)}: buscas demais na tabela de páginas.`,
+                `${pct(run.hitRate)} : trop de parcours de table.`,
+              ),
+            )}
+          </span>
         )}
         {cleared > 0 && round === 0 && (
           <button className="btn go mem-tall" onClick={() => setRound(1)}>
@@ -1844,14 +2569,28 @@ function VmProtect({ onSolve, solved }: WidgetProps) {
         ? t(T("blocked: V=0", "bloqueado: V=0", "bloqué : V=0"))
         : v === "kernel"
           ? t(T("blocked: OS only (U=0)", "bloqueado: só SO (U=0)", "bloqué : OS seul (U=0)"))
-          : t(T("blocked: read-only (W=0)", "bloqueado: só leitura (W=0)", "bloqué : lecture seule (W=0)"));
+          : t(
+              T(
+                "blocked: read-only (W=0)",
+                "bloqueado: só leitura (W=0)",
+                "bloqué : lecture seule (W=0)",
+              ),
+            );
   const bitHelp: Record<keyof Perm, Text> = {
-    v: T("V valid: the mapping exists", "V válido: o mapeamento existe", "V valide : la correspondance existe"),
+    v: T(
+      "V valid: the mapping exists",
+      "V válido: o mapeamento existe",
+      "V valide : la correspondance existe",
+    ),
     w: T("W writable", "W gravável", "W modifiable"),
-    u: T("U user: normal programs may touch it (else OS only)", "U usuário: programas normais podem usar (senão só o SO)", "U utilisateur : les programmes peuvent y toucher (sinon OS seul)"),
+    u: T(
+      "U user: normal programs may touch it (else OS only)",
+      "U usuário: programas normais podem usar (senão só o SO)",
+      "U utilisateur : les programmes peuvent y toucher (sinon OS seul)",
+    ),
   };
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal
         text={T(
           "Programs A and B share one memory. Set the protection bits so every honest access works and every 😈 one is blocked. Then run.",
@@ -1868,13 +2607,24 @@ function VmProtect({ onSolve, solved }: WidgetProps) {
               {t(T("Page table of", "Tabela de páginas de", "Table des pages de"))} {p}
             </b>
             {PROT_PPN[p].map((ppn, vpn) => (
-              <div key={vpn} className={`mem-prow${cur && cur.proc === p && cur.va >> 8 === vpn ? (curR!.verdict === "ok" ? " ok" : " no") : ""}`}>
+              <div
+                key={vpn}
+                className={`mem-prow${cur && cur.proc === p && cur.va >> 8 === vpn ? (curR!.verdict === "ok" ? " ok" : " no") : ""}`}
+              >
                 <span className="mono">
-                  0x{vpn}xx → <span className={`mem-c${FRAME_OWNER[ppn].c}`}>{t(T("frame", "quadro", "cadre"))} {ppn}</span>
+                  0x{vpn}xx →{" "}
+                  <span className={`mem-c${FRAME_OWNER[ppn].c}`}>
+                    {t(T("frame", "quadro", "cadre"))} {ppn}
+                  </span>
                 </span>
                 <div className="mem-bits">
                   {(["v", "w", "u"] as const).map((bit) => (
-                    <button key={bit} className={`mem-pbit${perms[p][vpn][bit] ? " on" : ""}`} onClick={() => flip(p, vpn, bit)} title={t(bitHelp[bit])}>
+                    <button
+                      key={bit}
+                      className={`mem-pbit${perms[p][vpn][bit] ? " on" : ""}`}
+                      onClick={() => flip(p, vpn, bit)}
+                      title={t(bitHelp[bit])}
+                    >
                       {bit.toUpperCase()}={perms[p][vpn][bit] ? 1 : 0}
                     </button>
                   ))}
@@ -1886,7 +2636,10 @@ function VmProtect({ onSolve, solved }: WidgetProps) {
       </div>
       <div className="mem-frames">
         {FRAME_OWNER.map((f, i) => (
-          <div key={i} className={`mem-frame own mem-c${f.c}b${cur && curR && curR.pa >> 8 === i ? (curR.verdict === "ok" ? " touch-ok" : " touch-no") : ""}`}>
+          <div
+            key={i}
+            className={`mem-frame own mem-c${f.c}b${cur && curR && curR.pa >> 8 === i ? (curR.verdict === "ok" ? " touch-ok" : " touch-no") : ""}`}
+          >
             <small className="mono">{i}</small>
             <b>{t(f.name)}</b>
           </div>
@@ -1898,14 +2651,18 @@ function VmProtect({ onSolve, solved }: WidgetProps) {
           const r = results[i];
           const shown = i < pl.pos;
           return (
-            <div key={i} className={`mem-acc-row${shown ? (r.correct ? " right" : " wrongr") : ""}${i === pl.pos - 1 ? " cur" : ""}`}>
+            <div
+              key={i}
+              className={`mem-acc-row${shown ? (r.correct ? " forge-right" : " wrongr") : ""}${i === pl.pos - 1 ? " cur" : ""}`}
+            >
               <span className="mem-acc-who">{a.evil ? "😈" : "🙂"}</span>
               <span className={`mem-acc-proc mem-c${a.proc === "A" ? 1 : 2}`}>
                 {a.proc}
                 {a.mode === "kernel" ? " ⚙OS" : ""}
               </span>
               <span className="mono mem-acc-op">
-                {a.op === "r" ? t(T("read", "lê", "lit")) : t(T("write", "escreve", "écrit"))} <VAHex va={a.va} />
+                {a.op === "r" ? t(T("read", "lê", "lit")) : t(T("write", "escreve", "écrit"))}{" "}
+                <VAHex va={a.va} />
               </span>
               <span className="mem-acc-what">{t(a.what)}</span>
               <span className="mem-acc-res">
@@ -1925,8 +2682,20 @@ function VmProtect({ onSolve, solved }: WidgetProps) {
       {pl.done && (
         <span className={allGood ? "good" : "bad-text"}>
           {allGood
-            ? t(T("Safe! Notice A and B both wrote to 0x120 but landed in different frames: each program lives in its own world.", "Seguro! Repare que A e B escreveram em 0x120 mas caíram em quadros diferentes: cada programa vive no seu próprio mundo.", "Sûr ! A et B ont écrit à 0x120 mais dans des cadres différents : chacun vit dans son monde."))
-            : t(T(`${results.filter((r) => !r.correct).length} wrong. Red rows: an attack got through, or an honest access was blocked.`, `${results.filter((r) => !r.correct).length} erradas. Linhas vermelhas: um ataque passou, ou um acesso honesto foi bloqueado.`, `${results.filter((r) => !r.correct).length} erreurs. Lignes rouges : une attaque est passée, ou un accès honnête bloqué.`))}
+            ? t(
+                T(
+                  "Safe! Notice A and B both wrote to 0x120 but landed in different frames: each program lives in its own world.",
+                  "Seguro! Repare que A e B escreveram em 0x120 mas caíram em quadros diferentes: cada programa vive no seu próprio mundo.",
+                  "Sûr ! A et B ont écrit à 0x120 mais dans des cadres différents : chacun vit dans son monde.",
+                ),
+              )
+            : t(
+                T(
+                  `${results.filter((r) => !r.correct).length} wrong. Red rows: an attack got through, or an honest access was blocked.`,
+                  `${results.filter((r) => !r.correct).length} erradas. Linhas vermelhas: um ataque passou, ou um acesso honesto foi bloqueado.`,
+                  `${results.filter((r) => !r.correct).length} erreurs. Lignes rouges : une attaque est passée, ou un accès honnête bloqué.`,
+                ),
+              )}
         </span>
       )}
     </div>
@@ -2007,7 +2776,13 @@ export const content: TopicContent[] = [
         widget: "mem-write",
       },
     ],
-    widgets: { "mem-pyramid": MemPyramid, "mem-locality": MemLocality, "mem-cache": MemCache, "mem-assoc": MemAssoc, "mem-write": MemWrite },
+    widgets: {
+      "mem-pyramid": MemPyramid,
+      "mem-locality": MemLocality,
+      "mem-cache": MemCache,
+      "mem-assoc": MemAssoc,
+      "mem-write": MemWrite,
+    },
   },
   {
     id: "vm",

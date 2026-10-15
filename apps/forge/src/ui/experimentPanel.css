@@ -1,0 +1,59 @@
+.cs-experiment-panel {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--panel);
+  color: var(--text);
+  border-block-start: 1px solid var(--line);
+  font-size: 14px;
+}
+.cs-experiment-heading h3 {
+  font-size: 15px;
+  margin: 0 0 4px;
+}
+.cs-experiment-heading span,
+.cs-experiment-note {
+  color: var(--text-2);
+}
+.cs-experiment-note,
+.cs-experiment-status {
+  margin: 0;
+  line-height: 1.5;
+}
+.cs-experiment-status {
+  font-weight: 600;
+}
+.cs-experiment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cs-experiment-actions .btn {
+  min-height: 44px;
+}
+.cs-experiment-comparison summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 12px;
+  color: var(--text-2);
+}
+.cs-experiment-comparison table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-block: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.cs-experiment-comparison th,
+.cs-experiment-comparison td {
+  padding: 8px 6px;
+  text-align: end;
+  border-block-end: 1px solid var(--line);
+}
+.cs-experiment-comparison th:first-child {
+  text-align: start;
+  font-weight: 500;
+}
+.cs-experiment-panel [role="alert"] {
+  color: var(--sig-x);
+}

@@ -272,7 +272,7 @@ kbd {
   left: 50%;
   transform: translateX(-50%);
 }
-.topbar .right {
+.topbar .forge-right {
   margin-left: auto;
   display: flex;
   align-items: center;
@@ -375,7 +375,7 @@ kbd {
 
 /* ---------- Side panels ---------- */
 
-.left,
+.forge-left,
 .right-panel {
   background: var(--panel);
   border-right: 1px solid var(--line);
@@ -975,7 +975,7 @@ kbd {
   background: var(--line-2);
   margin: 0 4px;
 }
-.toolbar .zoom {
+.toolbar .forge-zoom {
   font: 500 11px var(--mono);
   color: var(--text-2);
   min-width: 44px;
@@ -983,7 +983,7 @@ kbd {
   height: 36px;
   border-radius: 10px;
 }
-.toolbar .zoom:hover {
+.toolbar .forge-zoom:hover {
   background: var(--panel-3);
 }
 .tip {
@@ -1084,7 +1084,7 @@ kbd {
 
 /* ---------- Bottom dock ---------- */
 
-.bottom {
+.forge-bottom {
   grid-column: 2;
   grid-row: 3;
   background: var(--panel);
@@ -1588,7 +1588,7 @@ kbd {
   gap: 10px;
   margin-bottom: 36px;
 }
-.home-nav .right {
+.home-nav .forge-right {
   margin-left: auto;
   display: flex;
   gap: 6px;
@@ -1669,7 +1669,7 @@ kbd {
 .section-title span {
   color: var(--text-3);
 }
-.section-title .grow {
+.section-title .forge-grow {
   flex: 1;
 }
 .chapters {
@@ -2183,7 +2183,7 @@ kbd {
   background: var(--panel);
   flex-shrink: 0;
 }
-.course-top .right {
+.course-top .forge-right {
   margin-left: auto;
   display: flex;
   align-items: center;
@@ -2525,7 +2525,7 @@ kbd {
 }
 
 /* ======================= Widgets ======================= */
-.w {
+.forge-w {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -2622,7 +2622,7 @@ kbd {
   font-size: 11px;
   color: var(--text-3);
 }
-.readout.accent b {
+.readout.forge-accent b {
   color: var(--sig-high);
 }
 .readout.warn b {
@@ -2996,7 +2996,7 @@ kbd {
   stroke: var(--line-2);
   stroke-width: 1.5;
 }
-.cmos .fet.on.p {
+.cmos .fet.on.forge-p {
   stroke: var(--sig-high);
 }
 .cmos .fet.on.n {
@@ -3919,7 +3919,7 @@ kbd {
   stroke-width: 1.6;
   vector-effect: non-scaling-stroke;
 }
-.hub-spark .fill {
+.hub-spark .forge-fill {
   fill: rgba(52, 245, 160, 0.12);
   stroke: none;
 }
@@ -3990,11 +3990,11 @@ kbd {
   fill: rgba(255, 209, 102, 0.8);
   letter-spacing: 0.06em;
 }
-.die-layer .overflow rect {
+.die-layer .forge-overflow rect {
   stroke: var(--sig-err);
   fill: rgba(255, 90, 95, 0.06);
 }
-.die-layer .overflow text {
+.die-layer .forge-overflow text {
   fill: var(--sig-err);
 }
 .hub-die {
@@ -5276,7 +5276,7 @@ kbd {
   animation: gm-pop 260ms var(--gm-spring);
 }
 .gm-inspector .right-panel,
-.gm-drawer .left {
+.gm-drawer .forge-left {
   background: transparent;
   border: 0;
   min-height: 0;
@@ -5316,7 +5316,7 @@ kbd {
   height: min(300px, 40%);
   animation: gm-drawer 280ms var(--gm-spring);
 }
-.gm-bottom .bottom {
+.gm-bottom .forge-bottom {
   flex: 1;
   min-height: 0;
   background: transparent;
@@ -5794,7 +5794,7 @@ kbd {
 .title-bg > * { width: 100%; height: 100%; }
 .title-shade { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(11,13,18,.96) 0%, rgba(11,13,18,.82) 34%, rgba(11,13,18,.15) 70%, rgba(11,13,18,.35) 100%), linear-gradient(0deg, var(--bg) 0%, transparent 22%); }
 .title-top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 12px; padding: 22px max(32px, calc(50vw - 560px)); }
-.title-top .grow { flex: 1; }
+.title-top .forge-grow { flex: 1; }
 .title-mark { opacity: .85; display: inline-flex; }
 .title-link { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2); padding: 6px 8px; border-radius: 8px; }
 .title-link:hover { color: var(--text); background: rgba(255,255,255,.05); }
@@ -5952,7 +5952,7 @@ body:lang(zh-CN) {
 /* ---------- Your journey: the "I learned a ton" payoff ---------- */
 .journey { height: 100%; overflow: auto; background: radial-gradient(900px 500px at 80% -10%, rgba(52,245,160,.08), transparent 60%), var(--bg); }
 .jr-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 14px; padding: 14px 24px; background: rgba(14,17,23,.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
-.jr-top .grow { flex: 1; }
+.jr-top .forge-grow { flex: 1; }
 .jr-title { font-weight: 700; color: var(--text-2); }
 .jr-body { max-width: 1100px; margin: 0 auto; padding: 28px 24px 80px; }
 .jr-hero { display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); gap: 12px; margin-bottom: 34px; }
@@ -6127,3 +6127,35 @@ body:lang(zh-CN) {
 .cpu-locked b { font-size: 16px; color: var(--text); }
 .cpu-locked p { margin: 6px 0 14px; }
 .rs-chapter span { top: calc(14px + var(--row, 0) * 26px); }
+
+/* ---------- Speed scoring, shader pictures and the GPU finale (gpu-) ---------- */
+.gpu-score { margin: -2px 2px 8px 44px; font-size: 11.5px; line-height: 1.4; color: #fde68a; opacity: .85; }
+.gpu-score span { margin-right: 2px; }
+.gpu-why { cursor: default; }
+.gpu-preview { display: flex; align-items: center; gap: 10px; margin: 2px 0 10px 44px; }
+.gpu-pic { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.gpu-pic canvas { display: block; image-rendering: pixelated; border-radius: 6px; background: #05060a; box-shadow: 0 0 0 1px rgba(255,255,255,.08); transition: box-shadow .4s var(--ease, ease); }
+.gpu-pic.glow canvas { box-shadow: 0 0 0 1px rgba(52,245,160,.45), 0 0 22px rgba(52,245,160,.22); }
+.gpu-pic figcaption { font-size: 10.5px; color: var(--text-3); letter-spacing: .02em; }
+.gpu-arrow { font: 600 16px/1 ui-monospace, "JetBrains Mono", monospace; color: var(--text-3); margin-bottom: 16px; }
+.gpu-meter { display: flex; flex-direction: column; gap: 3px; min-width: 96px; margin-left: 4px; margin-bottom: 16px; font-variant-numeric: tabular-nums; }
+.gpu-meter b { font-size: 15px; color: var(--text); }
+.gpu-meter small { font-size: 11px; color: var(--text-3); }
+.gpu-bar { display: block; height: 4px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; }
+.gpu-bar i { display: block; height: 100%; background: var(--sig-high); border-radius: inherit; transition: width .12s linear; }
+.gpu-done { display: flex; gap: 16px; align-items: flex-start; margin: 10px 0 0 44px; padding: 14px 16px; border-radius: 16px; background: radial-gradient(120% 150% at 0% 0%, rgba(52,245,160,.16), rgba(52,245,160,0) 55%), radial-gradient(120% 150% at 100% 100%, rgba(250,204,21,.12), rgba(250,204,21,0) 60%), rgba(0,0,0,.25); border: 1px solid rgba(52,245,160,.35); animation: gpu-in .6s cubic-bezier(.2,1.4,.4,1) both, gpu-glow 2.6s ease-in-out .6s 2; }
+.gpu-done .gpu-pic canvas { border-radius: 8px; }
+.gpu-done-text { display: flex; flex-direction: column; min-width: 0; }
+.gpu-done-text small { font: 600 11px/1 ui-monospace, "JetBrains Mono", monospace; letter-spacing: .12em; color: var(--sig-high); }
+.gpu-done-text > b { font-size: 22px; letter-spacing: -.015em; color: #eafff5; margin: 6px 0 6px; }
+.gpu-done-text p { margin: 0 0 6px; font-size: 12.5px; line-height: 1.5; color: var(--text-2); }
+.gpu-stats { font-variant-numeric: tabular-nums; color: var(--text-3) !important; }
+.gpu-stats b { color: #fde68a; }
+.gpu-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+@keyframes gpu-in { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+@keyframes gpu-glow { 50% { box-shadow: 0 0 0 6px rgba(52,245,160,.07), 0 0 48px rgba(52,245,160,.2); } }
+@media (max-width: 720px) {
+  .gpu-score, .gpu-preview, .gpu-done { margin-left: 0; }
+  .gpu-done { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) { .gpu-done { animation: none; } }

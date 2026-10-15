@@ -1,3 +1,5 @@
+import { layoutLength } from "../layoutStyle";
+import type { CSSProperties } from "react";
 import { memo } from "react";
 import { G, type Part, type Rot } from "../model/types";
 import type { PinSpec } from "../model/library";
@@ -132,7 +134,7 @@ export function machineRound(_kind: string, _W: number, _H: number): number | nu
 
 /** One soft shadow under a workshop tile — depth without a second outline. */
 export const MachineBase = memo(function MachineBase({ W, H, round }: { W: number; H: number; round: number; hue?: string }) {
-  return <rect x={0.5} y={MACHINE_DEPTH} width={W - 1} height={H} rx={round} fill="rgba(0,0,0,0.4)" pointerEvents="none" />;
+  return <rect x={0.5} y={MACHINE_DEPTH} width={W - 1} height={H} rx={round} fill="var(--forge-paint-depth)" pointerEvents="none" />;
 });
 
 /* ---------- Tokens: every part is a physical piece with a little thickness ---------- */
@@ -158,7 +160,7 @@ function Depth({ d, rot, side = "#0a0d14" }: { d: string; rot: Rot; side?: strin
   const [ox, oy] = depthOffset(rot, DEPTH);
   return (
     <g pointerEvents="none">
-      <path d={d} transform={`translate(${ox * 1.9} ${oy * 1.9})`} fill="rgba(0,0,0,0.32)" />
+      <path d={d} transform={`translate(${ox * 1.9} ${oy * 1.9})`} fill="var(--forge-paint-shadow)" />
       <path d={d} transform={`translate(${ox} ${oy})`} fill={side} />
     </g>
   );
@@ -173,7 +175,7 @@ function Token({ d, hue, rot, on = false, selected, factory }: { d: string; hue:
   return (
     <>
       <Depth d={d} rot={rot} side={mixHex(hue, "#05070b", 0.66)} />
-      <path d={d} fill={top} stroke={selected ? "var(--accent-2)" : mixHex(hue, "#0b0e15", 0.15)} strokeWidth={selected ? 1.8 : 1.1} strokeLinejoin="round" style={{ transition: "fill 120ms" }} />
+      <path d={d} fill={top} stroke={selected ? "var(--accent-2)" : mixHex(hue, "#0b0e15", 0.15)} strokeWidth={selected ? 1.8 : 1.1} strokeLinejoin="round" className="forge-layout-transition-fill-120ms"  />
       <path d={d} fill="none" stroke={`url(#token-rim-${rot})`} strokeWidth={1} pointerEvents="none" />
     </>
   );
@@ -247,7 +249,7 @@ function Segments({ on, color, x, y, s }: { on: boolean[]; color: string; x: num
           key={i}
           d={d}
           fill={on[i] ? color : "var(--seg-off)"}
-          style={on[i] ? { filter: `drop-shadow(0 0 1.5px ${color})` } : undefined}
+          className={`${((true) && (on[i])) && (`drop-shadow(0 0 1.5px ${color})`) != null ? " forge-layout-filter" : ''}`} style={on[i] ? ({ "--forge-layout-filter": `drop-shadow(0 0 1.5px ${color})` } as CSSProperties) : undefined}
         />
       ))}
     </g>
@@ -331,8 +333,8 @@ function PartBodyImpl(p: BodyProps) {
         <g className="interactive">
           <Depth d={rr(0, 0, W, H, H / 2)} rot={rot} />
           <rect x={0} y={0} width={W} height={H} rx={H / 2} fill={on ? "var(--switch-on-bg)" : "var(--part-bg)"} stroke={selected ? "var(--accent)" : on ? "var(--sig-high)" : "var(--part-stroke)"} strokeWidth={selected ? 1.6 : 1.2} />
-          <g style={{ transform: `translateX(${on ? W - H : 0}px)`, transition: "transform 160ms cubic-bezier(.3,1.4,.5,1)" }}>
-            <circle cx={H / 2} cy={H / 2} r={H / 2 - 3} fill={on ? "var(--sig-high)" : "var(--knob)"} style={on ? { filter: "drop-shadow(0 0 4px var(--sig-high))" } : undefined} />
+          <g className={`forge-layout-transition-transform-160ms-cubic-bezier-3-1-4-5-1${(true) && (`translateX(${on ? W - H : 0}px)`) != null ? " forge-layout-transform" : ''}`} style={({ "--forge-layout-transform": `translateX(${on ? W - H : 0}px)` } as CSSProperties)}>
+            <circle cx={H / 2} cy={H / 2} r={H / 2 - 3} fill={on ? "var(--sig-high)" : "var(--knob)"} className={`${(true) && (on) ? " forge-layout-filter-drop-shadow-0-0-4px-var-sig-high" : ''}`}  />
           </g>
           <text x={on ? 7 : W - 7} y={cy + 0.5} className="switch-text" textAnchor={on ? "start" : "end"} dominantBaseline="central" fill={on ? "var(--sig-high)" : "var(--text-3)"}>
             {on ? "1" : "0"}
@@ -346,7 +348,7 @@ function PartBodyImpl(p: BodyProps) {
         <g className="interactive">
           <Depth d={rr(0, 0, W, H, 5)} rot={rot} />
           <rect x={0} y={0} width={W} height={H} rx={5} fill="var(--part-bg)" stroke={selected ? "var(--accent)" : "var(--part-stroke)"} strokeWidth={selected ? 1.6 : 1.2} />
-          <rect x={4} y={on ? 4 : 2.5} width={W - 8} height={H - 6.5} rx={4} fill={on ? "var(--sig-high)" : "var(--btn-cap)"} style={{ transition: "all 80ms" }} />
+          <rect x={4} y={on ? 4 : 2.5} width={W - 8} height={H - 6.5} rx={4} fill={on ? "var(--sig-high)" : "var(--btn-cap)"} className="forge-layout-transition-fill-80ms"  />
         </g>
       );
     }
@@ -368,7 +370,7 @@ function PartBodyImpl(p: BodyProps) {
       return (
         <g className={`cv-clock${on ? " on" : ""}`}>
           <BoxBody W={W} H={H} selected={selected} factory={p.factory} rot={rot}>
-            <path d={`M6 ${cy + 4} h4 v-8 h5 v8 h5 v-8 h4`} fill="none" stroke={on ? "var(--sig-high)" : "var(--text-2)"} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" style={{ transition: "stroke 120ms" }} />
+            <path d={`M6 ${cy + 4} h4 v-8 h5 v8 h5 v-8 h4`} fill="none" stroke={on ? "var(--sig-high)" : "var(--text-2)"} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" className="forge-layout-transition-stroke-120ms"  />
           </BoxBody>
         </g>
       );
@@ -394,10 +396,10 @@ function PartBodyImpl(p: BodyProps) {
       const r = W / 2;
       return (
         <g>
-          {on && <circle cx={cx} cy={cy} r={r * 1.9} fill={`url(#led-halo)`} style={{ color: col }} opacity={0.9} />}
+          {on && <circle cx={cx} cy={cy} r={r * 1.9} fill={`url(#led-halo)`} className={`${(true) && (col) != null ? " forge-layout-color" : ''}`} style={({ "--forge-layout-color": col } as CSSProperties)} opacity={0.9} />}
           <Depth d={circ(cx, cy, r - 0.6)} rot={rot} />
           <circle cx={cx} cy={cy} r={r - 0.6} fill={p.factory ? TILE : "var(--part-bg)"} stroke={selected ? "var(--accent-2)" : unknown ? "var(--sig-x)" : on ? col : "var(--part-stroke)"} strokeWidth={selected ? 1.8 : 1.2} />
-          <circle cx={cx} cy={cy} r={r - 3.4} fill={on ? col : "var(--led-off)"} style={{ transition: "fill 120ms" }} />
+          <circle cx={cx} cy={cy} r={r - 3.4} fill={on ? col : "var(--led-off)"} className="forge-layout-transition-fill-120ms"  />
         </g>
       );
     }
@@ -436,8 +438,8 @@ function PartBodyImpl(p: BodyProps) {
       return (
         <g>
           <rect x={0} y={0} width={W} height={H} rx={6} fill="var(--part-bg)" stroke={selected ? "var(--accent)" : "var(--part-stroke)"} strokeWidth={selected ? 1.6 : 1.2} />
-          <rect x={ox - 1} y={oy - 1} width={area + 2} height={area + 2} rx={2} fill="#050608" />
-          <g style={{ filter: "drop-shadow(0 0 2px rgba(255,255,255,0.35))" }}>{cells}</g>
+          <rect x={ox - 1} y={oy - 1} width={area + 2} height={area + 2} rx={2} fill="var(--forge-paint-screen)" />
+          <g className="forge-layout-filter-drop-shadow-0-0-2px-rgba-255-255-255-0-35" >{cells}</g>
           <PinLabels pins={pins} W={W} H={H} rot={rot} />
         </g>
       );
@@ -619,13 +621,13 @@ export function SvgDefs() {
   return (
     <defs>
       <linearGradient id="gate-sheen" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="white" stopOpacity="0.07" />
-        <stop offset="0.5" stopColor="white" stopOpacity="0" />
+        <stop offset="0" stopColor="var(--forge-paint-white)" stopOpacity="0.07" />
+        <stop offset="0.5" stopColor="var(--forge-paint-white)" stopOpacity="0" />
       </linearGradient>
       <linearGradient id="cv-mach-sheen" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="white" stopOpacity="0.16" />
-        <stop offset="0.45" stopColor="white" stopOpacity="0.03" />
-        <stop offset="1" stopColor="black" stopOpacity="0.14" />
+        <stop offset="0" stopColor="var(--forge-paint-white)" stopOpacity="0.16" />
+        <stop offset="0.45" stopColor="var(--forge-paint-white)" stopOpacity="0.03" />
+        <stop offset="1" stopColor="var(--forge-paint-black)" stopOpacity="0.14" />
       </linearGradient>
       {(
         [
@@ -636,8 +638,8 @@ export function SvgDefs() {
         ] as const
       ).map(([x1, y1, x2, y2], i) => (
         <linearGradient key={i} id={`token-rim-${i}`} x1={x1} y1={y1} x2={x2} y2={y2}>
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.38" />
-          <stop offset="0.4" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset="0" stopColor="var(--forge-paint-white)" stopOpacity="0.38" />
+          <stop offset="0.4" stopColor="var(--forge-paint-white)" stopOpacity="0" />
         </linearGradient>
       ))}
       <radialGradient id="led-halo">
@@ -645,8 +647,8 @@ export function SvgDefs() {
         <stop offset="1" stopColor="currentColor" stopOpacity="0" />
       </radialGradient>
       <radialGradient id="cv-lamp">
-        <stop offset="0" stopColor="#34f5a0" stopOpacity="0.75" />
-        <stop offset="1" stopColor="#34f5a0" stopOpacity="0" />
+        <stop offset="0" stopColor="var(--sig-high)" stopOpacity="0.75" />
+        <stop offset="1" stopColor="var(--sig-high)" stopOpacity="0" />
       </radialGradient>
       <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
         <feGaussianBlur stdDeviation="2.2" result="b" />
@@ -704,11 +706,11 @@ export const PartLod = memo(function PartLod({ kind, W, H, hue, lit, selected, g
   if (factory) {
     const h = isHex(hue) ? hue : "#94a3b8";
     return (
-      <g className="cv-lod-body">
+      <g className="">
         <rect x={0.5} y={6} width={W - 1} height={H - 1} rx={round} fill={mixHex(h, "#05070b", 0.65)} />
         <rect x={0.5} y={0.5} width={W - 1} height={H - 1} rx={round} fill={lit ? mixHex(h, "#ffffff", 0.15) : mixHex(h, "#0d1119", 0.45)} stroke={selected ? "var(--accent-2)" : lit ? "#eafff5" : "none"} strokeWidth={selected ? 5 : 2.5} />
         {showGlyph && glyph && (
-          <text x={W / 2} y={H / 2} textAnchor="middle" dominantBaseline="central" className="cv-lod-glyph" style={{ fontSize: Math.min(H * 0.45, (W / Math.max(2, glyph.length)) * 1.3) }}>
+          <text x={W / 2} y={H / 2} textAnchor="middle" dominantBaseline="central" className={`cv-lod-glyph${(true) && (Math.min(H * 0.45, (W / Math.max(2, glyph.length)) * 1.3)) != null ? " forge-layout-font-size" : ''}`} style={({ "--forge-layout-font-size": layoutLength(Math.min(H * 0.45, (W / Math.max(2, glyph.length)) * 1.3)) } as CSSProperties)}>
             {glyph}
           </text>
         )}
@@ -716,10 +718,10 @@ export const PartLod = memo(function PartLod({ kind, W, H, hue, lit, selected, g
     );
   }
   return (
-    <g className="cv-lod-body">
+    <g className="">
       <rect x={0.5} y={0.5} width={W - 1} height={H - 1} rx={round} fill={hexA(hue.startsWith("#") && hue.length === 7 ? hue : "#94a3b8", lit ? 0.85 : 0.28)} stroke={selected ? "var(--accent)" : hue} strokeWidth={selected ? 4 : 2} />
       {showGlyph && glyph && (
-        <text x={W / 2} y={H / 2} textAnchor="middle" dominantBaseline="central" className="cv-lod-glyph" style={{ fontSize: Math.min(H * 0.45, (W / Math.max(2, glyph.length)) * 1.3) }}>
+        <text x={W / 2} y={H / 2} textAnchor="middle" dominantBaseline="central" className={`cv-lod-glyph${(true) && (Math.min(H * 0.45, (W / Math.max(2, glyph.length)) * 1.3)) != null ? " forge-layout-font-size" : ''}`} style={({ "--forge-layout-font-size": layoutLength(Math.min(H * 0.45, (W / Math.max(2, glyph.length)) * 1.3)) } as CSSProperties)}>
           {glyph}
         </text>
       )}

@@ -11,12 +11,22 @@ import { getProgress } from "../state/storage";
 import type { Project } from "../model/types";
 import { runCpu, type CpuRun } from "./harness";
 import { CpuTicker } from "./CpuView";
+import { useT } from "../ui/useT";
 
 /** The Mini-Beta you built in chapter 6 (your saved solution to the finale), if you have one. */
 export function myCpu(): { project: Project; gates: number } | null {
   const pr = getProgress().minibeta;
   if (!pr?.circuits[pr.main]) return null;
-  return { project: { id: "my-mini-beta", name: "My Mini-Beta", main: pr.main, circuits: pr.circuits, updatedAt: pr.solvedAt }, gates: pr.best };
+  return {
+    project: {
+      id: "my-mini-beta",
+      name: "My Mini-Beta",
+      main: pr.main,
+      circuits: pr.circuits,
+      updatedAt: pr.solvedAt,
+    },
+    gates: pr.best,
+  };
 }
 
 const MACROS = new Set(["LDI", "MOVE", "BR", "IN", "OUT", "HALT"]);
@@ -29,16 +39,19 @@ function highlight(src: string) {
       const m = line.match(/(\/\/|\|)/);
       const code = m ? line.slice(0, m.index) : line;
       const comment = m ? `<span class="bc-c">${esc(line.slice(m.index))}</span>` : "";
-      const body = esc(code).replace(/([A-Za-z_][A-Za-z0-9_]*)(\s*:)?|(0x[0-9a-fA-F]+|\b\d+\b)/g, (all, id: string | undefined, colon: string | undefined, num: string | undefined) => {
-        if (num) return `<span class="bc-n">${num}</span>`;
-        if (!id) return all;
-        if (colon) return `<span class="bc-l">${id}</span>${colon}`;
-        const up = id.toUpperCase();
-        if (OP_BY_NAME.has(up)) return `<span class="bc-i">${id}</span>`;
-        if (MACROS.has(up)) return `<span class="bc-m">${id}</span>`;
-        if (/^R[0-3]$/i.test(id)) return `<span class="bc-r">${id}</span>`;
-        return id;
-      });
+      const body = esc(code).replace(
+        /([A-Za-z_][A-Za-z0-9_]*)(\s*:)?|(0x[0-9a-fA-F]+|\b\d+\b)/g,
+        (all, id: string | undefined, colon: string | undefined, num: string | undefined) => {
+          if (num) return `<span class="bc-n">${num}</span>`;
+          if (!id) return all;
+          if (colon) return `<span class="bc-l">${id}</span>${colon}`;
+          const up = id.toUpperCase();
+          if (OP_BY_NAME.has(up)) return `<span class="bc-i">${id}</span>`;
+          if (MACROS.has(up)) return `<span class="bc-m">${id}</span>`;
+          if (/^R[0-3]$/i.test(id)) return `<span class="bc-r">${id}</span>`;
+          return id;
+        },
+      );
       return body + comment;
     })
     .join("\n");
@@ -46,7 +59,14 @@ function highlight(src: string) {
 
 const KEY = (id: string) => `forge:cpu8:${id}`;
 
-export function MiniBetaLab({ puzzle, onSolved }: { puzzle: ProgramPuzzle; onSolved?: (g: ProgramGrade, stars: number) => void }) {
+export function MiniBetaLab({
+  puzzle,
+  onSolved,
+}: {
+  puzzle: ProgramPuzzle;
+  onSolved?: (g: ProgramGrade, stars: number) => void;
+}) {
+  const t = useT();
   const [src, setSrc] = useState(() => localStorage.getItem(KEY(puzzle.id)) ?? puzzle.starter);
   const [testIdx, setTestIdx] = useState(0);
   const [m, setM] = useState<MiniBeta | null>(null);
@@ -71,7 +91,9 @@ export function MiniBetaLab({ puzzle, onSolved }: { puzzle: ProgramPuzzle; onSol
   }, [src, puzzle.id]);
   const runOnCpu = () => {
     if (!cpu || prog.errors.length) return sfx("fail");
-    const runs = puzzle.tests.map((t, i) => runCpu(cpu.project, prog.words, t.inputs, `Test ${i + 1}`));
+    const runs = puzzle.tests.map((t, i) =>
+      runCpu(cpu.project, prog.words, t.inputs, `Test ${i + 1}`),
+    );
     setOnCpu({ runs, playing: true });
     sfx("tick");
   };
@@ -97,12 +119,17 @@ export function MiniBetaLab({ puzzle, onSolved }: { puzzle: ProgramPuzzle; onSol
     if (g.pass) onSolved?.(g, st);
   };
   const pcLine = m && !m.halted ? prog.lines[m.pc] : undefined;
-  const stars = grade ? programStars(grade, puzzle) : 0;
 
   return (
-    <div className="bl mb-lab">
+    <div className="bl ">
       <div className="bl-left">
-        <Editor value={src} onChange={setSrc} errorLines={errorLines} pcLine={pcLine} hl={highlight} />
+        <Editor
+          value={src}
+          onChange={setSrc}
+          errorLines={errorLines}
+          pcLine={pcLine}
+          hl={highlight}
+        />
         {prog.errors.length > 0 && (
           <div className="bl-errors">
             {prog.errors.slice(0, 4).map((e, i) => (
@@ -135,17 +162,36 @@ export function MiniBetaLab({ puzzle, onSolved }: { puzzle: ProgramPuzzle; onSol
             Check all tests
           </button>
           {cpu ? (
-            <button className="btn sm cpu-mine" onClick={runOnCpu} disabled={prog.errors.length > 0} title="Run this program on the Mini-Beta you built in Your own CPU">
+            <button
+              className="btn sm cpu-mine"
+              onClick={runOnCpu}
+              disabled={prog.errors.length > 0}
+              title="Run this program on the Mini-Beta you built in Your own CPU"
+            >
               ▶ Run on your CPU
             </button>
           ) : (
-            <button className="btn sm ghost cpu-mine locked" disabled title="Build the Mini-Beta in the Your own CPU chapter, then run your programs on it">
+            <button
+              className="btn sm ghost cpu-mine locked"
+              disabled
+              title="Build the Mini-Beta in the Your own CPU chapter, then run your programs on it"
+            >
               🔒 Run on your CPU
             </button>
           )}
         </div>
 
-        {onCpu && cpu && <OnYourCpu runs={onCpu.runs} test={testIdx} gates={cpu.gates} expect={puzzle.tests.map((t) => t.expect)} playing={onCpu.playing} onPlayed={() => setOnCpu({ ...onCpu, playing: false })} onPick={(i) => (setTestIdx(i), setM(null), setOnCpu({ ...onCpu, playing: true }))} />}
+        {onCpu && cpu && (
+          <OnYourCpu
+            runs={onCpu.runs}
+            test={testIdx}
+            gates={cpu.gates}
+            expect={puzzle.tests.map((t) => t.expect)}
+            playing={onCpu.playing}
+            onPlayed={() => setOnCpu({ ...onCpu, playing: false })}
+            onPick={(i) => (setTestIdx(i), setM(null), setOnCpu({ ...onCpu, playing: true }))}
+          />
+        )}
 
         <div className="bl-panel">
           <div className="bl-panel-head">
@@ -162,7 +208,9 @@ export function MiniBetaLab({ puzzle, onSolved }: { puzzle: ProgramPuzzle; onSol
               </div>
             ))}
           </div>
-          {m && !m.halted && <div className="mb-next mono">next: {disassemble(prog.words[m.pc] ?? 0)}</div>}
+          {m && !m.halted && (
+            <div className="mb-next mono">next: {disassemble(prog.words[m.pc] ?? 0)}</div>
+          )}
         </div>
 
         <div className="bl-panel">
@@ -170,7 +218,12 @@ export function MiniBetaLab({ puzzle, onSolved }: { puzzle: ProgramPuzzle; onSol
             <span>Test {testIdx + 1}</span>
             <span className="mb-tests">
               {puzzle.tests.map((_, i) => (
-                <button key={i} className={`mb-tdot${i === testIdx ? " on" : ""}${grade ? (grade.results[i]?.pass ? " ok" : " bad") : ""}`} onClick={() => (setTestIdx(i), setM(null))} aria-label={`Test ${i + 1}`} />
+                <button
+                  key={i}
+                  className={`mb-tdot${i === testIdx ? " on" : ""}${grade ? (grade.results[i]?.pass ? " ok" : " bad") : ""}`}
+                  onClick={() => (setTestIdx(i), setM(null))}
+                  aria-label={`Test ${i + 1}`}
+                />
               ))}
             </span>
           </div>
@@ -185,7 +238,12 @@ export function MiniBetaLab({ puzzle, onSolved }: { puzzle: ProgramPuzzle; onSol
           <div className="mb-tape">
             <span>want</span>
             {test.expect.map((v, i) => (
-              <i key={i} className={m && m.outputs[i] !== undefined ? (m.outputs[i] === v ? "ok" : "bad") : ""}>
+              <i
+                key={i}
+                className={
+                  m && m.outputs[i] !== undefined ? (m.outputs[i] === v ? "ok" : "bad") : ""
+                }
+              >
                 {v}
               </i>
             ))}
@@ -200,10 +258,20 @@ export function MiniBetaLab({ puzzle, onSolved }: { puzzle: ProgramPuzzle; onSol
 
         {grade && (
           <div className={`bl-result ${grade.pass ? "pass" : "fail"}`}>
-            <div className="bl-verdict">{grade.pass ? `Solved ${"★".repeat(stars)}${"☆".repeat(3 - stars)}` : `${grade.results.filter((r) => !r.pass).length} of ${grade.results.length} tests fail`}</div>
-            <div className="bl-score">
-              <b>{grade.size}</b> instructions (par {puzzle.par.size}) · <b>{grade.steps}</b> steps (par {puzzle.par.steps})
+            <div className="bl-verdict" role="status">
+              {grade.pass
+                ? t("program.correct")
+                : t("program.checksNeedWork", {
+                    n: grade.results.filter((r) => !r.pass).length,
+                    total: grade.results.length,
+                  })}
             </div>
+            <details className="cs-program-details">
+              <summary>{t("program.details")}</summary>
+              <div className="bl-score">
+                {t("program.measurements", { instructions: grade.size, steps: grade.steps })}
+              </div>
+            </details>
             {!grade.pass && <div className="mb-why">{grade.results.find((r) => !r.pass)?.why}</div>}
           </div>
         )}
@@ -213,7 +281,23 @@ export function MiniBetaLab({ puzzle, onSolved }: { puzzle: ProgramPuzzle; onSol
 }
 
 /** Your program, on the computer you built from NAND gates: the run plays back, then every test's verdict. */
-function OnYourCpu({ runs, test, gates, expect, playing, onPlayed, onPick }: { runs: CpuRun[]; test: number; gates: number; expect: number[][]; playing: boolean; onPlayed: () => void; onPick: (i: number) => void }) {
+function OnYourCpu({
+  runs,
+  test,
+  gates,
+  expect,
+  playing,
+  onPlayed,
+  onPick,
+}: {
+  runs: CpuRun[];
+  test: number;
+  gates: number;
+  expect: number[][];
+  playing: boolean;
+  onPlayed: () => void;
+  onPick: (i: number) => void;
+}) {
   const run = runs[test] ?? runs[0]!;
   const same = (a: number[], b: number[]) => a.length === b.length && a.every((v, i) => v === b[i]);
   return (
@@ -222,12 +306,26 @@ function OnYourCpu({ runs, test, gates, expect, playing, onPlayed, onPick }: { r
         <span>On the CPU you built</span>
         <span className="mono">{gates} gates · from NAND up</span>
       </div>
-      {playing ? <CpuTicker key={test} run={run} ms={Math.min(2400, 300 + run.cycles.length * 45)} onDone={onPlayed} label={`Test ${test + 1} on your Mini-Beta`} /> : <p className="cpu-lab-lead">Your program, on the computer you built from NAND gates.</p>}
+      {playing ? (
+        <CpuTicker
+          key={test}
+          run={run}
+          ms={Math.min(2400, 300 + run.cycles.length * 45)}
+          onDone={onPlayed}
+          label={`Test ${test + 1} on your Mini-Beta`}
+        />
+      ) : (
+        <p className="cpu-lab-lead">Your program, on the computer you built from NAND gates.</p>
+      )}
       <div className="cpu-lab-tests">
         {runs.map((r, i) => {
           const right = same(r.got, expect[i] ?? []);
           return (
-            <button key={i} className={`cpu-lab-test${i === test ? " on" : ""}${r.pass && right ? " ok" : " bad"}`} onClick={() => onPick(i)}>
+            <button
+              key={i}
+              className={`cpu-lab-test${i === test ? " on" : ""}${r.pass && right ? " ok" : " bad"}`}
+              onClick={() => onPick(i)}
+            >
               <b>Test {i + 1}</b>
               <span className="mono">
                 wrote {r.got.join(" ") || "nothing"}
@@ -243,7 +341,12 @@ function OnYourCpu({ runs, test, gates, expect, playing, onPlayed, onPick }: { r
           {run.failure.cause ? ` ${run.failure.cause}` : ""}
         </p>
       )}
-      {!playing && run.pass && !same(run.got, expect[test] ?? []) && <p className="cpu-lab-note">Your CPU ran it exactly like the reference Mini-Beta, so it's the program that needs fixing, not the hardware.</p>}
+      {!playing && run.pass && !same(run.got, expect[test] ?? []) && (
+        <p className="cpu-lab-note">
+          Your CPU ran it exactly like the reference Mini-Beta, so it's the program that needs
+          fixing, not the hardware.
+        </p>
+      )}
     </div>
   );
 }

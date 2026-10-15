@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { tx } from "../../i18n";
 import { ORDERS, readHub } from "../../game/hub";
@@ -8,7 +9,7 @@ import { objectives, useResearchVersion } from "../../game/research";
 import { goToNode } from "../Objectives";
 import { editor } from "../../state/editor";
 import { useStore } from "../../state/store";
-import { currentOrder, hubLanes } from "../Hub";
+import { checkCurrentProductionLine, currentOrder, hubLanes, isRetool, productionCheckStore } from "../Hub";
 import { I } from "../icons";
 import { useT } from "../useT";
 
@@ -28,6 +29,7 @@ export function OrderHud({ dockOpen, onToggleDock }: { dockOpen: boolean; onTogg
   const lanes = useMemo(() => hubLanes(), [hub.completed.length, fkey]);
   const nextGoal = useMemo(() => objectives(1)[0], [rv, hub.completed.length]);
   const live = useStore(hubLive, (s) => s);
+  const checking = useStore(productionCheckStore, (s) => s.busy);
   // completions change which order is active; refresh saved progress when the hub ticks
   useEffect(() => {
     const h = readHub();
@@ -65,7 +67,7 @@ export function OrderHud({ dockOpen, onToggleDock }: { dockOpen: boolean; onTogg
   const flowing = running && rate > 0.05;
 
   return (
-    <div className={`gm-order${flowing ? " flowing" : ""}${pct >= 100 ? " done" : ""}`} style={{ ["--pct" as string]: `${pct}%` }}>
+    <div className={`gm-order${flowing ? " flowing" : ""}${pct >= 100 ? " done" : ""}`} style={({ "--pct": `${pct}%` } as CSSProperties)}>
       <span className={`gm-order-sym${order.symbol.length > 3 ? " long" : ""}${order.symbol.length > 6 ? " xlong" : ""}`} title={order.inputs.map((i) => i.label).join(", ") + " → " + order.outputs.map((o) => o.label).join(", ")}>
         <span>{order.symbol}</span>
       </span>
@@ -74,14 +76,15 @@ export function OrderHud({ dockOpen, onToggleDock }: { dockOpen: boolean; onTogg
           <small>{label}</small>
           <b>{tx(order.title, locale)}</b>
         </div>
-        <div className="gm-order-bar" role="progressbar" aria-valuemin={0} aria-valuemax={order.amount} aria-valuenow={delivered}>
+        <div className="gm-order-bar" role="progressbar" aria-label={tx(order.title, locale)} aria-valuemin={0} aria-valuemax={order.amount} aria-valuenow={delivered}>
           <i />
           <span>
             {delivered.toLocaleString()} <em>/ {order.amount.toLocaleString()}</em>
           </span>
         </div>
       </div>
-      <div className="gm-order-stats">
+      {!order.id.startsWith("endless-") && !isRetool(order) && <button className="btn go cs-order-check" aria-label={t("hub.checkLine")} aria-busy={checking} title={t("hub.checkLineHelp")} disabled={checking || !linked.some(Boolean)} onClick={() => checkCurrentProductionLine()}>{checking ? t("hub.checkingLine") : t("hub.checkShort")}</button>}
+      {dockOpen && <div className="gm-order-stats">
         <span className="gm-rate tip" data-tip={t("gm.rate")}>
           <b>{rate.toFixed(1)}</b>
           <small>{t("gm.perSec")}</small>
@@ -90,10 +93,10 @@ export function OrderHud({ dockOpen, onToggleDock }: { dockOpen: boolean; onTogg
           {linked.map((on, l) => {
             const st = running && isLive ? live.status[l] : undefined;
             const cls = st === "ok" ? "ok" : st === "bad" || st === "big" ? "bad" : st === "warm" ? "warm" : on ? "wired" : "";
-            return <i key={l} className={cls} style={{ ["--d" as string]: `${l * 90}ms` }} />;
+            return <i key={l} className={cls} style={({ "--d": `${l * 90}ms` } as CSSProperties)} />;
           })}
         </span>
-      </div>
+      </div>}
       <DockToggle open={dockOpen} onClick={onToggleDock} alert={running && isLive && live.status.some((x) => x === "bad" || x === "big")} />
     </div>
   );
@@ -102,7 +105,7 @@ export function OrderHud({ dockOpen, onToggleDock }: { dockOpen: boolean; onTogg
 function DockToggle({ open, onClick, alert = false }: { open: boolean; onClick: () => void; alert?: boolean }) {
   const t = useT();
   return (
-    <button className={`gm-order-more tip${open ? " on" : ""}`} data-tip={open ? t("gm.hideDetails") : t("gm.showDetails")} aria-expanded={open} onClick={onClick}>
+    <button className={`gm-order-more tip${open ? " on" : ""}`} data-tip={open ? t("gm.hideDetails") : t("gm.showDetails")} aria-label={open ? t("gm.hideDetails") : t("gm.showDetails")} aria-expanded={open} onClick={onClick}>
       <I.chevronDown size={16} />
       {alert && !open && <span className="gm-alert">!</span>}
     </button>

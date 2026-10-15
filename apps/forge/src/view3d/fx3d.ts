@@ -142,7 +142,7 @@ export class BuildFx {
     this.ghostFoot.renderOrder = 2;
     this.ghost.add(this.ghostFoot);
 
-    const ringGeo = flat(new THREE.RingGeometry(0.022, 0.034, 28));
+    const ringGeo = flat(new THREE.RingGeometry(0.035, 0.039, 4, 1, Math.PI / 4));
     this.rings = new THREE.InstancedMesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }), 4096);
     this.rings.count = 0;
     this.rings.frustumCulled = false;
@@ -357,17 +357,17 @@ export class BuildFx {
       (this.ghostFoot.material as THREE.MeshBasicMaterial).color.copy(col);
       this.ghostFoot.position.y = 0.006 - this.ghost.position.y;
     }
-    // pin rings pulse
-    const pulse = 1 + Math.sin(now / 130) * 0.18;
+    // A restrained focus rim; ordinary sockets stay still.
+    const pulse = 1 + Math.sin(now / 260) * 0.05;
     const n = this.ringData.length;
     for (let i = 0; i < n; i++) {
       const r = this.ringData[i]!;
       d.position.set(r.x * S, 0.04, r.y * S);
       d.rotation.set(0, 0, 0);
-      d.scale.setScalar(r.strong ? 1.6 * pulse : 0.9 + (pulse - 1) * 0.5);
+      d.scale.setScalar(r.strong ? 1.2 * pulse : 1);
       d.updateMatrix();
       this.rings.setMatrixAt(i, d.matrix);
-      this.rings.setColorAt(i, this.tmp.copy(r.c).multiplyScalar(r.strong ? 1.6 : 1));
+      this.rings.setColorAt(i, this.tmp.copy(r.c).multiplyScalar(r.strong ? 1.1 : 0.75));
     }
     this.rings.count = n;
     if (n) {

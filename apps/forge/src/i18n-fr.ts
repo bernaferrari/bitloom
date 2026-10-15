@@ -2,9 +2,20 @@ import { addPartText, addStrings } from "./i18n";
 
 // Français — pour les élèves d'Afrique francophone, de France, du Québec et d'ailleurs.
 addStrings("fr", {
+  "palette.none": "Aucune commande trouvée. Essaie une recherche plus courte.",
+  "palette.clear": "Effacer la recherche",
+  "top.projectName": "Nom du circuit",
+  "sim.needsClock":
+    "Ajoute une horloge pour exécuter ou avancer. Les interrupteurs réagissent immédiatement.",
+  "sim.clockTicks": "Cycles d’horloge",
+  "sim.controls": "Simulation",
+  "tool.zoomOut": "Dézoomer",
+  "tool.zoomIn": "Zoomer",
+  "board.previewParts": "Composants de l’aperçu",
   "app.tagline": "Des circuits qu’on peut toucher.",
   "home.hero": "Construis la logique. Regarde-la briller.",
-  "home.sub": "Dessine des circuits comme dans Figma, fais-les basculer en 3D et imprime-les sur une carte. De ta première porte NAND jusqu’à ton propre GPU.",
+  "home.sub":
+    "Dessine des circuits comme dans Figma, fais-les basculer en 3D et imprime-les sur une carte. De ta première porte NAND jusqu’à ton propre GPU.",
   "home.new": "Nouveau circuit",
   "home.campaign": "La campagne NAND",
   "home.campaignSub": "Commence avec une seule porte. Débloque l’ordinateur entier.",
@@ -13,7 +24,8 @@ addStrings("fr", {
   "home.empty": "Rien ici pour l’instant. Commence un circuit ou joue la campagne.",
   "home.continue": "Continuer",
   "home.tagline2": "D’une porte NAND jusqu’à ton propre GPU.",
-  "home.tagline3": "Un jeu sur le vrai fonctionnement des ordinateurs — d’après Computation Structures du MIT.",
+  "home.tagline3":
+    "Un jeu sur le vrai fonctionnement des ordinateurs — d’après Computation Structures du MIT.",
   "home.sandbox": "Bac à sable",
   "home.play": "Jouer",
   "home.open": "Ouvrir",
@@ -22,7 +34,8 @@ addStrings("fr", {
   "home.locked": "Verrouillé",
   "home.import": "Ouvrir un fichier",
   "home.course": "Le cours",
-  "home.courseSub": "Des bits jusqu’au GPU — 22 thèmes pratiques qui suivent Computation Structures du MIT.",
+  "home.courseSub":
+    "Des bits jusqu’au GPU — 22 thèmes pratiques qui suivent Computation Structures du MIT.",
   "home.startCourse": "Commencer à apprendre",
   "cat.io": "Entrées et sorties",
   "cat.gates": "Portes",
@@ -36,11 +49,12 @@ addStrings("fr", {
   "left.search": "Chercher un composant…",
   "left.noChips": "Sélectionne des composants et appuie sur ⌘G pour créer ta première puce.",
   "left.circuits": "Circuits",
-  "left.wiresOnly": "Aucun composant nécessaire — seulement des fils. Glisse du point d’une broche vers une autre.",
+  "left.wiresOnly":
+    "Aucun composant nécessaire — seulement des fils. Glisse du point d’une broche vers une autre.",
   "view.2d": "Schéma",
   "view.iso": "2.5D",
   "view.3d": "3D",
-  "view.pcb": "Carte",
+  "view.pcb": "Aperçu du circuit imprimé",
   "sim.run": "Lancer",
   "sim.pause": "Pause",
   "sim.step": "Pas",
@@ -61,7 +75,8 @@ addStrings("fr", {
   "inspector.gates": "Portes",
   "inspector.transistors": "Transistors",
   "inspector.depth": "Chemin critique",
-  "inspector.showPath": "Surligne la plus longue chaîne de portes — elle limite la vitesse de l’horloge",
+  "inspector.showPath":
+    "Surligne la plus longue chaîne de portes — elle limite la vitesse de l’horloge",
   "inspector.parts": "Composants",
   "inspector.label": "Étiquette",
   "inspector.type": "Type",
@@ -78,8 +93,10 @@ addStrings("fr", {
   "inspector.pins": "Broches",
   "inspector.inputs": "Entrées",
   "inspector.outputs": "Sorties",
-  "inspector.chipHint": "Les interrupteurs deviennent des broches d’entrée, les lumières et afficheurs des broches de sortie.",
-  "inspector.empty": "Rien de sélectionné. Double-clique sur le canevas ou appuie sur / pour ajouter un composant.",
+  "inspector.chipHint":
+    "Les interrupteurs deviennent des broches d’entrée, les lumières et afficheurs des broches de sortie.",
+  "inspector.empty":
+    "Rien de sélectionné. Double-clique sur le canevas ou appuie sur / pour ajouter un composant.",
   "inspector.loops": "Contient des boucles de rétroaction",
   "inspector.delays": "{n} délais de porte",
   "bottom.waves": "Chronogramme",
@@ -89,44 +106,56 @@ addStrings("fr", {
   "bottom.copied": "Copié",
   "bottom.terms": "{n} termes",
   "bottom.literals": "{n} littéraux",
-  "bottom.algebraHint": "La somme de produits la plus simple, trouvée par la méthode de Quine–McCluskey. X' signifie NON X, · signifie ET, + signifie OU. La table de Karnaugh regroupe les 1 voisins.",
-  "bottom.noTraces": "Ajoute des interrupteurs, horloges ou lumières pour voir leurs signaux dans le temps.",
+  "bottom.algebraHint":
+    "La somme de produits la plus simple, trouvée par la méthode de Quine–McCluskey. X' signifie NON X, · signifie ET, + signifie OU. La table de Karnaugh regroupe les 1 voisins.",
+  "bottom.noTraces":
+    "Ajoute des interrupteurs, horloges ou lumières pour voir leurs signaux dans le temps.",
   "bottom.tooMany": "Les tables de vérité fonctionnent jusqu’à 10 entrées d’un bit.",
   "bottom.noInputs": "Ajoute des entrées et des sorties pour générer une table de vérité.",
-  "bottom.sequential": "Ce circuit a de la mémoire : la table montre ce qui se passe à partir de l’état actuel.",
+  "bottom.sequential":
+    "Ce circuit a de la mémoire : la table montre ce qui se passe à partir de l’état actuel.",
   "quick.placeholder": "Ajouter un composant…",
   "quick.none": "Aucun composant ne correspond",
   "toast.chipMade": "Puce « {name} » créée. Double-clique pour regarder dedans.",
   "toast.saved": "Enregistré comme puce « {name} »",
   "toast.copied": "{n} copiés",
   "toast.shareCopied": "Lien de partage copié",
-  "toast.noBoundary": "Ajoute d’abord des interrupteurs et des lumières : ils deviennent les broches de la puce.",
+  "toast.noBoundary":
+    "Ajoute d’abord des interrupteurs et des lumières : ils deviennent les broches de la puce.",
   "toast.chipInUse": "Cette puce est encore utilisée quelque part.",
   "toast.locked": "Les composants du niveau sont verrouillés",
   "hub.order": "Commande",
   "hub.critical": "chemin critique {n} portes",
   "hub.item": "article",
-  "hub.speedWhy": "La plus longue chaîne de portes de l’atelier fixe la vitesse du hub. Des chaînes plus courtes, ou des registres de pipeline, accélèrent toute l’usine.",
+  "hub.speedWhy":
+    "La plus longue chaîne de portes de l’atelier fixe la vitesse du hub. Des chaînes plus courtes, ou des registres de pipeline, accélèrent toute l’usine.",
   "hub.rush": "commande urgente : ≥ {n}/s",
-  "hub.tooSlow": "Trop lent pour cette commande urgente. Utilise plus de voies (Répliquer) ou un circuit moins profond.",
-  "hub.tooSlowPipe": "Trop lent pour cette commande urgente. Plus de voies, ou un pipeline : des bascules D au milieu, cadencées par le CLK du hub.",
-  "hub.pipeline": "Ta logique est profonde. Pipeline-la : des bascules D au milieu, sur le CLK, raccourcissent le chemin critique.",
+  "hub.tooSlow":
+    "Trop lent pour cette commande urgente. Utilise plus de voies (Répliquer) ou un circuit moins profond.",
+  "hub.tooSlowPipe":
+    "Trop lent pour cette commande urgente. Plus de voies, ou un pipeline : des bascules D au milieu, cadencées par le CLK du hub.",
+  "hub.pipeline":
+    "Ta logique est profonde. Pipeline-la : des bascules D au milieu, sur le CLK, raccourcissent le chemin critique.",
   "hub.lane": "Voie",
   "hub.wanted": "attendu",
   "hub.got": "obtenu",
   "hub.floating": "« ? » signifie que rien ne pilote cette sortie — il manque un fil.",
   "hub.warming": "La voie {n} gagne la confiance du hub (quelques bons résultats d’affilée)…",
-  "hub.piped": "{n} voie(s) pipelinée(s) verrouillée(s) — les résultats arrivent {l} cycle(s) plus tard. Le débit reste élevé !",
+  "hub.piped":
+    "{n} voie(s) pipelinée(s) verrouillée(s) — les résultats arrivent {l} cycle(s) plus tard. Le débit reste élevé !",
   "hub.max": "max",
   "hub.paused": "Appuie sur lecture (en haut à droite) — le hub ne marche que si l’usine tourne.",
-  "hub.howTo": "Construis la fonction, puis relie-la entre les bornes de gauche et de droite du hub. Astuce : sélectionne une puce et appuie sur « Relier à une voie ».",
-  "hub.scale": "Des voies sont à l’arrêt. Sélectionne ta puce qui marche et réplique-la sur toutes les voies.",
+  "hub.howTo":
+    "Construis la fonction, puis relie-la entre les bornes de gauche et de droite du hub. Astuce : sélectionne une puce et appuie sur « Relier à une voie ».",
+  "hub.scale":
+    "Des voies sont à l’arrêt. Sélectionne ta puce qui marche et réplique-la sur toutes les voies.",
   "hub.wireLane": "Relier à une voie",
   "hub.replicate": "Répliquer",
   "hub.rebuild": "Reconstruire les voies fausses avec ceci",
   "hub.blueprint": "Plan",
   "hub.die": "Puce : {w}×{h} par voie — la construction doit tenir dedans",
-  "hub.tooBig": "La voie {n} ne tient pas dans sa puce {w}×{h}. Emballe ton design en puce (sélectionne → 📦) — c'est compact — ou fais-le plus petit.",
+  "hub.tooBig":
+    "La voie {n} ne tient pas dans sa puce {w}×{h}. Emballe ton design en puce (sélectionne → 📦) — c'est compact — ou fais-le plus petit.",
   "hub.learnMore": "L’idée derrière",
   "hub.nice": "Super !",
   "hub.buildIt": "Construire",
@@ -161,7 +190,8 @@ addStrings("fr", {
   "fac.owned": "Acquis",
   "fac.locked": "Verrouillé",
   "fac.retool": "Améliorer",
-  "fac.retoolHint": "Ré-outillage : livre {n} avec un design plus rapide pour augmenter le débit de cette ligne.",
+  "fac.retoolHint":
+    "Ré-outillage : livre {n} avec un design plus rapide pour augmenter le débit de cette ligne.",
   "fac.cancel": "Arrêter",
   "fac.stock": "en stock",
   "fac.bought": "Amélioration débloquée !",
@@ -233,17 +263,19 @@ addStrings("fr", {
   "journey.items": "articles livrés",
   "journey.stars": "étoiles",
   "journey.map": "Ce que tu as appris",
-  "journey.mapSub": "Les 22 thèmes de Computation Structures du MIT. Chaque barre se remplit avec ce que tu as construit, pas lu.",
+  "journey.mapSub":
+    "Les 22 thèmes de Computation Structures du MIT. Chaque barre se remplit avec ce que tu as construit, pas lu.",
   "journey.ideas": "Idées que tu sais expliquer ({n})",
   "journey.none": "Construis quelque chose — chaque idée utilisée apparaît ici.",
-  "saves.note": "Tout reste sur cet appareil. Exporte une copie pour la garder ou changer d’ordinateur.",
+  "saves.note":
+    "Tout reste sur cet appareil. Exporte une copie pour la garder ou changer d’ordinateur.",
   "saves.export": "Exporter toute la progression",
   "saves.import": "Importer une sauvegarde",
   "saves.restore": "Restaurer la sauvegarde du {date}",
   "saves.bad": "Ce fichier n’est pas une sauvegarde Forge.",
   "saves.full": "Stockage plein — exporte ta progression depuis Accueil › Sauvegardes.",
   "level.table": "Table",
-  "level.tryRow": "Clique pour essayer cette ligne sur ton circuit",
+  "level.tryRow": "Essayer les entrées du cas {n}",
   "level.improve": "Réussi ! Le par est de {par} portes — tu peux y arriver ?",
   "level.case": "Cas",
   "level.expected": "attendu",
@@ -260,7 +292,8 @@ addStrings("fr", {
   "shortcuts.title": "Raccourcis clavier",
   "palette.placeholder": "Tape une commande ou cherche…",
   "empty.title": "Canevas vide",
-  "empty.body": "Double-clique n’importe où ou appuie sur / pour ajouter un composant. Glisse depuis une broche pour câbler.",
+  "empty.body":
+    "Double-clique n’importe où ou appuie sur / pour ajouter un composant. Glisse depuis une broche pour câbler.",
   "empty.starter": "Ajouter un circuit de départ",
   // Hint ladder, try-it toys and failure diagnosis (LevelPanel)
   "hint.more": "Plus d’aide",
@@ -274,29 +307,41 @@ addStrings("fr", {
   "try.lead": "Voici {name}. Bascule les entrées et regarde.",
   "try.chip": "ta puce {name}",
   "try.got": "Compris",
-  "diag.oscillating": "Ça clignote sans jamais se stabiliser. Une boucle avec un nombre impair d’inverseurs se bat contre elle-même.",
+  "diag.oscillating":
+    "Ça clignote sans jamais se stabiliser. Une boucle avec un nombre impair d’inverseurs se bat contre elle-même.",
   "diag.unwiredOut": "{name} n’est encore relié à rien. Branche quelque chose dessus.",
   "diag.unwiredIn": "{name} n’est pas encore branché, et la réponse en a besoin.",
-  "diag.floating": "Quelque chose flotte : {name} ne reçoit ni 0 ni 1 net. Chaque entrée de porte est-elle branchée ?",
+  "diag.floating":
+    "Quelque chose flotte : {name} ne reçoit ni 0 ni 1 net. Chaque entrée de porte est-elle branchée ?",
   "diag.stuck": "{name} ne change jamais : il vaut toujours {v}. Est-il relié au bon endroit ?",
   "diag.inverted": "Exactement à l’envers sur chaque ligne : un NOT de trop (ou en moins).",
-  "diag.invertedLoop": "Exactement à l’envers à chaque étape. Essaie de prendre {name} de l’autre côté de la boucle.",
-  "diag.orXor": "Juste, sauf quand {a} et {b} valent 1 tous les deux. C’est la différence entre OR et XOR.",
+  "diag.invertedLoop":
+    "Exactement à l’envers à chaque étape. Essaie de prendre {name} de l’autre côté de la boucle.",
+  "diag.orXor":
+    "Juste, sauf quand {a} et {b} valent 1 tous les deux. C’est la différence entre OR et XOR.",
   "diag.allOnes": "Juste, sauf quand toutes les entrées valent 1. Regarde bien cette ligne.",
   "diag.ignores": "{out} ne réagit jamais à {in}. {in} est-il branché ?",
   "diag.inputsSwapped": "{a} et {b} semblent avoir échangé leurs places. Vérifie quel fil va où.",
   "diag.swapped": "{a} et {b} semblent inversés. Essaie d’échanger leurs fils.",
-  "diag.follows": "{out} ne fait que recopier {in}. Pour se souvenir, il lui faut une boucle qui se nourrit elle-même.",
-  "diag.noLoop": "Rien ne reboucle encore, donc rien ne peut être retenu. Renvoie la sortie d’une porte vers une autre porte.",
-  "diag.forgets": "{out} a juste quand les entrées changent, mais oublie quand elles se calment. Il doit garder sa valeur.",
+  "diag.follows":
+    "{out} ne fait que recopier {in}. Pour se souvenir, il lui faut une boucle qui se nourrit elle-même.",
+  "diag.noLoop":
+    "Rien ne reboucle encore, donc rien ne peut être retenu. Renvoie la sortie d’une porte vers une autre porte.",
+  "diag.forgets":
+    "{out} a juste quand les entrées changent, mais oublie quand elles se calment. Il doit garder sa valeur.",
   // English placeholders until translated
   "diag.jumpy": "{out} jumps at every flicker. It should hold still until the input has settled.",
-  "diag.signMix": "{out} is wrong only when {a} and {b} have different top bits. For signed numbers the top bit means 'negative'.",
-  "diag.lowByOne": "{out} is always one too small. Is a +1 missing somewhere (a carry-in, perhaps)?",
+  "diag.signMix":
+    "{out} is wrong only when {a} and {b} have different top bits. For signed numbers the top bit means 'negative'.",
+  "diag.lowByOne":
+    "{out} is always one too small. Is a +1 missing somewhere (a carry-in, perhaps)?",
   "diag.highByOne": "{out} is always one too big. Is something adding an extra 1?",
-  "diag.bitsReversed": "{out} has its bits in reverse order. Pin 0 of a splitter or merger is the lowest bit.",
-  "diag.lateTick": "{out} is one tick late: it shows what was due a tick earlier. Is there a flip-flop too many on the way?",
-  "diag.earlyTick": "{out} is one tick early: it shows now what is due at the next tick. Does it need one more flip-flop?",
+  "diag.bitsReversed":
+    "{out} has its bits in reverse order. Pin 0 of a splitter or merger is the lowest bit.",
+  "diag.lateTick":
+    "{out} is one tick late: it shows what was due a tick earlier. Is there a flip-flop too many on the way?",
+  "diag.earlyTick":
+    "{out} is one tick early: it shows now what is due at the next tick. Does it need one more flip-flop?",
   "diag.oneRow": "Juste sur toutes les lignes sauf une : {row}. Regarde-la de près.",
   "diag.oneOutput": "{ok} est parfait. Il ne reste que {bad} à corriger.",
   "diag.generic": "{n} lignes ne correspondent pas encore. Les rouges montrent où.",
@@ -332,14 +377,16 @@ addPartText(
   {
     switch: "Clique pour basculer entre 0 et 1.",
     button: "Vaut 1 seulement pendant l’appui.",
-    number: "Une entrée sur plusieurs bits. Cliquez sur ▲ ou ▼ (moitié haute ou basse) pour compter, ou tapez la valeur dans l’inspecteur.",
+    number:
+      "Une entrée sur plusieurs bits. Cliquez sur ▲ ou ▼ (moitié haute ou basse) pour compter, ou tapez la valeur dans l’inspecteur.",
     clock: "Bascule entre 0 et 1 pendant la simulation.",
     const: "Une valeur fixe, comme relier à VCC ou à la masse.",
     led: "S’allume quand son entrée vaut 1.",
     probe: "Affiche la valeur d’un fil ou d’un bus.",
     seg7: "Sept entrées de segment, de a à g.",
     hex: "Affiche une valeur de 4 bits en chiffre hexadécimal.",
-    screen: "Une mémoire d’image. À chaque front d’horloge avec WE=1, peint la couleur C en (X, Y). Le début d’un GPU.",
+    screen:
+      "Une mémoire d’image. À chaque front d’horloge avec WE=1, peint la couleur C en (X, Y). Le début d’un GPU.",
     not: "Change 0 en 1 et 1 en 0.",
     buf: "Laisse passer son entrée.",
     and: "1 seulement quand toutes les entrées valent 1.",

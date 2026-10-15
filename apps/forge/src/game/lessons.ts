@@ -604,4 +604,62 @@ Object.assign(LESSONS, {
     "You built a computer: it runs any program you can write for it, and every part of it is something you made.",
     "Any machine that can do arithmetic, branch on a result and use unbounded memory is Turing complete: with enough memory, your Mini-Beta can compute anything any computer can. The Beta in 6.004 is this exact design with 32-bit words and 32 registers. From here the work is speed: pipelining, caches, and many cores at once.",
   ),
+  /* ---- Chapter 8: Making it fast ---- */
+  carry4: lesson(
+    "Instead of waiting for the carry to walk through every column, you can work it out for all columns at once.",
+    "Generate (G = A·B) and propagate (P = A + B, or A ⊕ B) turn the carry recurrence C(i+1) = G(i) + P(i)·C(i) into a sum of products you can flatten. Here a gate takes 1 delay whatever its fan-in; real gates slow down with more inputs, so real carry-lookahead adders use 4-bit blocks in a tree and get O(log n) delay instead of the ripple adder's O(n) (6.004 L07).",
+  ),
+  cla4: lesson(
+    "A fast adder spends more gates to save time: every carry is computed directly instead of waiting for its neighbour.",
+    "This is the classic area-for-speed trade: the lookahead adder uses more gates than ripple carry but its delay no longer grows with width. Hierarchical lookahead, carry-select (compute both answers, pick one) and carry-skip adders sit at different points on the curve. The 'delay' score here is the critical path: the longest chain of gates between a level pin or a register and another.",
+  ),
+  pipe: lesson(
+    "A pipeline is like a laundry: while one load dries, the next one washes. Each load takes as long, but more get done per hour.",
+    "Throughput is 1 / clock period; latency is periods × stages. Pipelining shortens the period to the slowest stage plus register overhead (setup and clock-to-q, ignored here). The rule for correctness is 6.004's contour rule: draw a line through each register row; every input-to-output path must cross every line exactly once (L14).",
+  ),
+  pipe2: lesson(
+    "More stages mean a faster clock, but each answer takes more ticks to come out.",
+    "With k stages the period is the slowest stage, so balance matters: one slow stage limits the whole pipeline. Deep pipelines raise latency, and in a CPU they make branches and data dependencies cost more cycles (hazards: stall, or bypass the value from a later stage). This is why CPUs settled around 10–20 stages.",
+  ),
+  cache: lesson(
+    "A cache is a small, fast memory that keeps what you used recently, because you'll probably need it again soon.",
+    "Direct-mapped: each address can live in exactly one line (index = low bits), and a tag says which address is there now. Misses come in three kinds: compulsory (first use), capacity (too small) and conflict (two addresses fight over one line, like 0 and 8 here). Set-associative caches cut conflicts by letting an address go in one of N lines (L15).",
+  ),
+  predict: lesson(
+    "A predictor guesses which way a branch will go from what it did before, so the pipeline doesn't have to wait.",
+    "The 2-bit saturating counter needs two wrong guesses in a row to change its mind, so a loop branch is mispredicted once per loop instead of twice. Real predictors keep thousands of these counters indexed by the branch address and by global history (gshare, TAGE), and are right more than 95% of the time.",
+  ),
+  /* ---- Chapter 9: Toward a GPU ---- */
+  gradient: lesson(
+    "A shader is a tiny program that gets a pixel's position and answers with its colour. The GPU runs it for every pixel.",
+    "Fragment shaders are pure functions of their inputs (position, interpolated attributes, textures), which is exactly what makes them easy to run in parallel: no pixel depends on another. Dividing by a power of two is a shift, which is free in hardware: just wiring.",
+  ),
+  simd: lesson(
+    "SIMD means one instruction, many data: the same job done on several numbers at once by copies of the same hardware.",
+    "Fetching and decoding an instruction costs far more energy than one 4-bit add, so sharing it across lanes is the core trick of GPUs and of CPU vector units (SSE, AVX, NEON). NVIDIA GPUs run 32 lanes (a warp) in lockstep; when lanes take different branches, both paths run with some lanes masked off (divergence).",
+  ),
+  fold: lesson(
+    "Folding the screen in half turns 'how far from the middle' into a tiny circuit: flip the low bits when you're on the left.",
+    "For X < 8, 7 − X is the one's complement of X's low bits; for X ≥ 8, X − 8 is just the low bits. Conditional inversion with XOR is the same trick an adder uses to subtract (A + ¬B + 1). It measures distance from the centre line at 7.5, so shapes stay perfectly symmetric.",
+  ),
+  mul4: lesson(
+    "A multiplier is long multiplication: one row per bit, each row is A or nothing, then add them all up.",
+    "An n × n array multiplier has n² AND gates and about n adders. Faster designs add the rows in a tree (Wallace or Dadda trees with carry-save adders) and halve the number of rows with Booth encoding. GPUs and AI chips are, to a large extent, huge numbers of multiply-add units.",
+  ),
+  circle: lesson(
+    "A circle is every point closer to the centre than r. Pythagoras says that's DX² + DY² < r², so no square roots needed.",
+    "Comparing squared distances avoids the square root, a standard trick in graphics and collision detection. This shader is a signed distance test, the same idea behind modern SDF rendering of fonts and shapes.",
+  ),
+  halfplane: lesson(
+    "A straight line splits the screen in two. A simple sum, 2X + Y, tells you which side a pixel is on.",
+    "The edge function E(x, y) = (x − x0)(y1 − y0) − (y − y0)(x1 − x0) is the cross product of the edge with the vector to the pixel: its sign is the side. It is linear, so stepping one pixel right just adds a constant: rasterisers evaluate it incrementally with one addition per pixel (Pineda, 1988).",
+  ),
+  triangle: lesson(
+    "A pixel is inside a triangle when it's on the inside of all three edges. That's how every GPU draws: millions of triangles, billions of pixels.",
+    "Real rasterisers test a small tile of pixels at once against the three edge functions, skip tiles that are fully outside, and use the edge function values (barycentric coordinates) to blend colours and textures across the triangle. Tie-breaking rules ('top-left') make sure shared edges are drawn exactly once.",
+  ),
+  render: lesson(
+    "You built a GPU: a scanner that visits every pixel, a shader that colours it, and a framebuffer that keeps the picture. From one NAND gate.",
+    "A real GPU runs thousands of shader lanes in parallel instead of one pixel per tick, rasterises triangles in tiles, and streams the framebuffer to the display. But every part is what you built: adders, multipliers, comparators, registers, choosers, and a clock. The score multiplies gates by delay, the area-delay product used to compare real designs.",
+  ),
 } satisfies Record<string, Lesson>);

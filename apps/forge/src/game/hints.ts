@@ -1,4 +1,5 @@
 import type { Text } from "../i18n";
+import { R2 } from "./gpuLevels";
 
 /**
  * Hint ladders: every level gets 3–4 rungs, each a little more help than the last.
@@ -1068,5 +1069,91 @@ Object.assign(HINTS, {
     e("OP instructions use read port B as the ALU's second number; ADDC, ANDC, LD and ST use the literal. Stores read Rc on port B, everything else reads Rb. JMP loads PC from Ra."),
     e("BSEL chooses port B or the literal for the ALU's B. RA2SEL chooses Rb or Rc as port B's address. ALUFN from your Control chip goes into the ALU's FN."),
     e("PCSEL bit 1 = JMP, so the PC chooser picks Ra. Every control line comes from your Control chip now. If a program fails, the trace names the first cycle that went wrong and the instruction that caused it."),
+  ],
+  /* ---- Chapter 8: Making it fast ---- */
+  carry4: [
+    e("In a ripple adder, why does column 3 have to wait? What is it waiting for?"),
+    e("A column makes a carry by itself when A and B are both 1 (Generate, G = A·B). It passes an incoming carry on when either is 1 (Propagate, P = A + B). Then C4 is 1 if some column generates and every column above it propagates."),
+    e("Make all the G's and P's at once (one gate delay). Then the AND terms: P3·G2, P3·P2·G1, P3·P2·P1·G0 and P3·P2·P1·P0·C0. A gate here can take up to 8 inputs and still costs one delay."),
+    e("C4 = OR of G3 and the four AND terms above: a 5-input OR. G/P, then the ANDs, then the OR: 3 gate delays, however many columns. Ripple needs about two per column."),
+  ],
+  cla4: [
+    e("Your Lookahead carry chip gives C4. What about C1, C2 and C3, the carries the sum bits need?"),
+    e("Every carry has the same shape: C(i) = G(i−1) + P(i−1)·G(i−2) + … Use P = A XOR B this time: it works for the carries and it is half the sum too."),
+    e("C1 = G0. C2 = G1 + P1·G0. C3 = G2 + P2·G1 + P2·P1·G0. C4 = G3 + P3·G2 + P3·P2·G1 + P3·P2·P1·G0. Each is ANDs then one OR."),
+    e("S0 = P0 and S(i) = P(i) XOR C(i). Paths: G/P (1), AND (2), OR (3), XOR (4). Delay 4 for any width, if gates could have endless inputs; real chips build a tree of 4-bit lookahead blocks instead."),
+  ],
+  pipe: [
+    e("Which part of the path is slow? Where could a register cut it in half?"),
+    e("A register holds a value for a whole tick, so the next tick's logic starts from it. Put one between the two adders: each tick only waits for one adder, and the answer is one tick later."),
+    e("Register 1 holds A + B. But C must also be held for a tick, or the second adder adds this tick's C to last tick's A + B."),
+    e("A + B → register; C → its own register; then add the two registers into Y. Every path from an input to Y crosses exactly one register. Period: one adder, 2 delays."),
+  ],
+  pipe2: [
+    e("Three adders, two rows of registers. Where would you cut so each stage has one adder?"),
+    e("Draw a line across the circuit for each row of registers: every path from an input to Y must cross each line once. That's a well-formed pipeline (6.004 calls the lines contours)."),
+    e("Stage 1: A + B. Stage 2: that sum + C. Stage 3: that + D. C needs one register to wait; D needs two."),
+    e("Registers: (A+B) and C and D after stage 1; (A+B+C) and D again after stage 2; then the last adder into Y. Five registers, period 2. Latency went up, but you can feed new numbers every tick."),
+  ],
+  cache: [
+    e("What does the cache need to remember for each of its four lines?"),
+    e("Each line keeps a tag (which of the addresses that share this line is stored) and a valid bit (has anything been stored yet?). A hit is: valid AND the stored tag equals ADDR's tag."),
+    e("A RAM with 2 address bits and 3 data bits is the whole tag store: address = ADDR's low 2 bits, data = {tag, 1}, WE = 1, so every access refills its line."),
+    e("Split the RAM's output into the stored tag and the valid bit. A comparator says whether the tags are equal; AND that with valid for HIT. One gate."),
+  ],
+  predict: [
+    e("The counter has four values, so how many flip-flops? Write the next value for each value and each T."),
+    e("Two bits, S1 S0. P is just S1 (2 and 3 are the values with S1 = 1). Counting up when T = 1 and down when T = 0 stops at 3 and 0."),
+    e("Write the table and look at the new S1: it's 1 when at least two of T, S1, S0 are 1. That's a majority vote! The new S0 is a majority too."),
+    e("New S1 = MAJ(T, S1, S0). New S0 = MAJ(T, S1, NOT S0): use the flip-flop's Q̅ output, it's free. Two Majority chips, 12 gates."),
+  ],
+  /* ---- Chapter 9: Toward a GPU ---- */
+  gradient: [
+    e("X + Y is 0 in the top left corner and 30 in the bottom right. How do you squeeze that into 0 to 7?"),
+    e("Dividing by 4 drops the two lowest bits, like dropping digits in decimal. No gates: you only pick which wires to use."),
+    e("An adder gives X + Y as a 4-bit sum S and a carry out (the 16s bit). Together that's a 5-bit number."),
+    e("L = (Cout, S3, S2): split S, then merge S2, S3 and Cout into L. Zero gates."),
+  ],
+  simd: [
+    e("Each lane is the same job. Which chip already does one lane?"),
+    e("SIMD replicates the datapath: four ALUs side by side. Only the instruction (OP) is shared, so the decoding is paid for once and the work is done four times."),
+    e("Place four ALU chips. Lane i: A = Ai, B = Bi, Y = Yi. All four OP pins come from the one OP."),
+    e("Four ALU chips sharing OP, 3 gates each: 12. A real GPU does this with 32 lanes (a warp) and many cores of them."),
+  ],
+  fold: [
+    e("Look at X in binary: what do 0 to 7 look like next to 8 to 15?"),
+    e("For X = 8 to 15, X − 8 is just the low 3 bits. For X = 0 to 7, 7 − X flips the low 3 bits. So: flip the low bits when the top bit is 0."),
+    e("Flipping a bit when a control bit is 1 is XOR. The control is NOT X3."),
+    e("D = (X2 X1 X0) XOR (NOT X3, three times). A 3-bit XOR is one gate, so 2 gates in all."),
+  ],
+  mul4: [
+    e("On paper, 1011 × 0110: how many rows do you write, and what's in each one?"),
+    e("Each row is A AND one bit of B: either A or 0. Row i is shifted i places left. The product is the sum of the rows."),
+    e("For each bit of B: merge it 4 times into a bus and AND it with A (one 4-bit gate). Make 8-bit rows with zeros shifted in by merging the bits."),
+    e("Add row 0 + row 1 and row 2 + row 3, then add the two sums: three 8-bit adders. 4 gates in all. Real GPUs have thousands of these."),
+  ],
+  circle: [
+    e("Which chip tells you how far a pixel is from the middle, across and down?"),
+    e("Pythagoras: a pixel is inside when DX² + DY² is less than r². Multiply DX by itself for DX²."),
+    e("Fold X and Fold Y. Feed each into a Multiply chip on both inputs (put a 0 on top to make 4 bits). Add the two squares."),
+    e(`Add DX² + DY² with an 8-bit adder and compare it with ${R2} using a comparator: C = less-than. 2 folds + 2 multipliers = 12 gates.`),
+  ],
+  halfplane: [
+    e("For a pixel exactly on the line, what is 2X + Y?"),
+    e("On the line 2X + Y = 15. One side has bigger values, the other smaller. So the side test is a comparison: 2X + Y ≥ 15, which is 2X + Y > 14."),
+    e("2X is X shifted left: merge a 0 below X's bits. 2X + Y can reach 45, so use 6-bit numbers (pad with zeros)."),
+    e("Add 2X and Y on 6 bits, then a comparator against 14: S = greater-than. No gates at all."),
+  ],
+  triangle: [
+    e("You have one edge already. What do the other two tests look like?"),
+    e("Inside = inside edge 1 AND inside edge 2 AND inside edge 3. GPUs test all three edge functions for every pixel, in parallel."),
+    e("Right edge: 2X ≤ Y + 15 is the same as 2X < Y + 16, and Y + 16 is Y with a 1 on top (5 bits). Base: Y < 14."),
+    e("Your Edge chip, a comparator for the right edge (less-than), one for the base (less-than), then a 3-input AND: 2 gates."),
+  ],
+  render: [
+    e("A GPU needs three things: something that visits every pixel, something that picks its colour, and somewhere to put it."),
+    e("The scanner is an 8-bit counter on CLK: its low 4 bits are X, the high 4 bits are Y, so 256 ticks visit every pixel. The Screen writes colour C at (X, Y) on each rising edge."),
+    e("Your Checker, Circle and Triangle chips all read the same X and Y. Order matters: the pyramid is in front of the sun, the sun in front of the sky."),
+    e("Choosers (3 bits): sky = Checker ? 1 : 0, then Circle ? 6 : sky, then Triangle ? 2 : that. Wire X, Y, the colour and CLK into the Screen."),
   ],
 } satisfies Record<string, Text[]>);

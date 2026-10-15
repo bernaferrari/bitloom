@@ -1,3 +1,5 @@
+import { layoutLength } from "../layoutStyle";
+import type { CSSProperties } from "react";
 import { useMemo } from "react";
 import { playSeconds } from "./playClock";
 import { tx, type Text } from "../i18n";
@@ -9,7 +11,6 @@ import { LEVELS } from "../game/levels";
 import { getProgress } from "../state/storage";
 import { editor } from "../state/editor";
 import { useStore } from "../state/store";
-import { readStars } from "./OrderComplete";
 import { PUZZLES } from "../cpu8/puzzles";
 import { readProgramStars } from "../cpu8/progress";
 import { Logo } from "./icons";
@@ -78,7 +79,7 @@ export function topicMastery(): TopicMastery[] {
   const hub = readHub();
   const programs = readProgramStars();
   return TOPICS.map((t) => {
-    let did = done[t.id] ? 2 : 0;
+    let did = done[`topic:${t.id}`] ? 2 : 0;
     let of = 2;
     for (const l of LEVELS)
       if (LEVEL_TOPIC[l.id] === t.id) {
@@ -126,7 +127,6 @@ export function Journey() {
   const ideas = useMemo(() => learned(), []);
   const hub = useMemo(() => readHub(), []);
   const solved = Object.keys(getProgress()).length;
-  const stars = Object.values(readStars()).reduce((a, b) => a + b, 0);
   const secs = playSeconds();
   const hours = Math.floor(secs / 3600);
   const mins = Math.floor((secs % 3600) / 60);
@@ -141,7 +141,7 @@ export function Journey() {
           <span className="wordmark">Forge</span>
         </button>
         <span className="jr-title">{t("journey.title")}</span>
-        <span className="grow" />
+        <span className="forge-grow" />
         <LocalePicker />
       </header>
       <div className="jr-body">
@@ -165,8 +165,8 @@ export function Journey() {
             <small>{t("journey.items")}</small>
           </div>
           <div className="jr-stat">
-            <b>★ {stars}</b>
-            <small>{t("journey.stars")}</small>
+            <b>{hub.completed.length}</b>
+            <small>{t("journey.lines")}</small>
           </div>
         </section>
 
@@ -178,11 +178,23 @@ export function Journey() {
               {topics
                 .filter((x) => x.part === p)
                 .map((x) => (
-                  <button key={x.id} className={`jr-topic${x.mastery >= 1 ? " full" : x.mastery > 0 ? " some" : ""}`} onClick={() => editor.set({ screen: "course", courseTopic: x.id })} title={`${x.did}/${x.of}`}>
+                  <button
+                    key={x.id}
+                    className={`jr-topic${x.mastery >= 1 ? " full" : x.mastery > 0 ? " some" : ""}`}
+                    onClick={() => editor.set({ screen: "course", courseTopic: x.id })}
+                    title={`${x.did}/${x.of}`}
+                  >
                     <span className="jr-code">{x.code}</span>
                     <span className="jr-name">{tx(x.title, locale)}</span>
                     <span className="jr-meter">
-                      <i style={{ width: `${Math.round(x.mastery * 100)}%` }} />
+                      <i
+                        className={`${true && `${Math.round(x.mastery * 100)}%` != null ? " forge-layout-width" : ""}`}
+                        style={
+                          {
+                            "--forge-layout-width": layoutLength(`${Math.round(x.mastery * 100)}%`),
+                          } as CSSProperties
+                        }
+                      />
                     </span>
                   </button>
                 ))}

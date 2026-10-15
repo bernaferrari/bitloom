@@ -1,0 +1,47 @@
+import { tx, type Locale, type Text } from "../i18n";
+
+const COPY = {
+  title: { en: "Circuit navigator", pt: "Navegador de circuitos", fr: "Navigateur de circuits", hi: "सर्किट नेविगेटर", "zh-TW": "電路導覽", "zh-CN": "电路导航" },
+  trigger: { en: "Circuit navigator · parts, values & wiring", pt: "Navegador de circuitos · peças, valores e conexões", fr: "Navigateur de circuits · composants, valeurs et connexions", hi: "सर्किट नेविगेटर · पुर्ज़े, मान और तार", "zh-TW": "電路導覽 · 元件、數值與接線", "zh-CN": "电路导航 · 元件、数值与接线" },
+  close: { en: "Close circuit navigator", pt: "Fechar navegador de circuitos", fr: "Fermer le navigateur de circuits", hi: "सर्किट नेविगेटर बंद करें", "zh-TW": "關閉電路導覽", "zh-CN": "关闭电路导航" },
+  instructions: { en: "Choose a component to inspect it. Start a wire at an output, then choose an input. Tab moves between controls; arrow keys browse components.", pt: "Escolha um componente para inspecioná-lo. Comece um fio em uma saída e depois escolha uma entrada. Tab navega pelos controles; as setas percorrem os componentes.", fr: "Choisissez un composant à inspecter. Commencez un fil à une sortie, puis choisissez une entrée. Tab parcourt les commandes ; les flèches parcourent les composants.", hi: "जाँचने के लिए कोई पुर्ज़ा चुनें। आउटपुट से तार शुरू करें, फिर इनपुट चुनें। Tab से नियंत्रणों और तीर कुंजियों से पुर्ज़ों के बीच जाएँ।", "zh-TW": "選擇要檢查的元件。從輸出開始接線，再選擇輸入。Tab 切換控制項；方向鍵切換元件。", "zh-CN": "选择要检查的元件。从输出开始接线，再选择输入。Tab 切换控件；方向键切换元件。" },
+  component: { en: "Component", pt: "Componente", fr: "Composant", hi: "पुर्ज़ा", "zh-TW": "元件", "zh-CN": "元件" },
+  chip: { en: "Chip", pt: "Chip", fr: "Puce", hi: "चिप", "zh-TW": "晶片", "zh-CN": "芯片" },
+  empty: { en: "No components yet", pt: "Ainda não há componentes", fr: "Aucun composant pour le moment", hi: "अभी कोई पुर्ज़ा नहीं है", "zh-TW": "尚無元件", "zh-CN": "尚无元件" },
+  pulse: { en: "Pulse", pt: "Pulsar", fr: "Impulsion", hi: "पल्स दें", "zh-TW": "脈衝", "zh-CN": "脉冲" },
+  toggle: { en: "Toggle", pt: "Alternar", fr: "Basculer", hi: "बदलें", "zh-TW": "切換", "zh-CN": "切换" },
+  pulsed: { en: "{part} pulsed 1, then returned to 0.", pt: "{part} emitiu um pulso 1 e voltou a 0.", fr: "{part} a émis une impulsion à 1, puis est revenu à 0.", hi: "{part} ने 1 का पल्स दिया, फिर 0 पर लौट आया।", "zh-TW": "{part} 產生了 1 脈衝，然後回到 0。", "zh-CN": "{part} 产生了 1 脉冲，然后回到 0。" },
+  inputValue: { en: "Input value", pt: "Valor de entrada", fr: "Valeur d’entrée", hi: "इनपुट मान", "zh-TW": "輸入值", "zh-CN": "输入值" },
+  wireFrom: { en: "Wire from", pt: "Fio a partir de", fr: "Fil depuis", hi: "तार का स्रोत", "zh-TW": "接線來源", "zh-CN": "接线来源" },
+  bit: { en: "{n} bit", pt: "{n} bit", fr: "{n} bit", hi: "{n} बिट", "zh-TW": "{n} 位元", "zh-CN": "{n} 位" },
+  bits: { en: "{n} bits", pt: "{n} bits", fr: "{n} bits", hi: "{n} बिट", "zh-TW": "{n} 位元", "zh-CN": "{n} 位" },
+  cancelWire: { en: "Cancel wire", pt: "Cancelar fio", fr: "Annuler le fil", hi: "तार रद्द करें", "zh-TW": "取消接線", "zh-CN": "取消接线" },
+  input: { en: "Input", pt: "Entrada", fr: "Entrée", hi: "इनपुट", "zh-TW": "輸入", "zh-CN": "输入" },
+  output: { en: "Output", pt: "Saída", fr: "Sortie", hi: "आउटपुट", "zh-TW": "輸出", "zh-CN": "输出" },
+  from: { en: "From {part} · {pin}", pt: "De {part} · {pin}", fr: "Depuis {part} · {pin}", hi: "{part} · {pin} से", "zh-TW": "來自 {part} · {pin}", "zh-CN": "来自 {part} · {pin}" },
+  valueLabel: { en: "{part} {pin} value", pt: "Valor de {part} {pin}", fr: "Valeur de {part} {pin}", hi: "{part} {pin} का मान", "zh-TW": "{part} {pin} 的值", "zh-CN": "{part} {pin} 的值" },
+  startAt: { en: "Start wire at {part} {pin}", pt: "Começar fio em {part} {pin}", fr: "Commencer un fil à {part} {pin}", hi: "{part} {pin} से तार शुरू करें", "zh-TW": "從 {part} {pin} 開始接線", "zh-CN": "从 {part} {pin} 开始接线" },
+  chooseDestination: { en: "Choose the destination component and an input of the same width.", pt: "Escolha o componente de destino e uma entrada com a mesma largura.", fr: "Choisissez le composant de destination et une entrée de même largeur.", hi: "गंतव्य पुर्ज़ा और समान बिट चौड़ाई वाला इनपुट चुनें।", "zh-TW": "選擇目標元件，以及位元寬度相同的輸入。", "zh-CN": "选择目标元件，以及位宽相同的输入。" },
+  widthHint: { en: "Required input width: {width}. Use a splitter or merger to change signal width.", pt: "Largura de entrada necessária: {width}. Use um divisor ou junção para mudar a largura do sinal.", fr: "Largeur d’entrée requise : {width}. Utilisez un séparateur ou un assembleur pour changer la largeur du signal.", hi: "ज़रूरी इनपुट चौड़ाई: {width}। सिग्नल की चौड़ाई बदलने के लिए स्प्लिटर या मर्जर का उपयोग करें।", "zh-TW": "需要的輸入寬度：{width}。使用分線器或合併器來改變訊號寬度。", "zh-CN": "需要的输入位宽：{width}。使用分线器或合并器来改变信号位宽。" },
+  startWire: { en: "Start wire", pt: "Começar fio", fr: "Commencer un fil", hi: "तार शुरू करें", "zh-TW": "開始接線", "zh-CN": "开始接线" },
+  replaceTo: { en: "Replace connection to {part} {pin}", pt: "Substituir conexão com {part} {pin}", fr: "Remplacer la connexion à {part} {pin}", hi: "{part} {pin} का कनेक्शन बदलें", "zh-TW": "取代連至 {part} {pin} 的接線", "zh-CN": "替换连至 {part} {pin} 的接线" },
+  connectTo: { en: "Connect to {part} {pin}", pt: "Conectar a {part} {pin}", fr: "Connecter à {part} {pin}", hi: "{part} {pin} से जोड़ें", "zh-TW": "連接至 {part} {pin}", "zh-CN": "连接至 {part} {pin}" },
+  changed: { en: "The circuit changed. Choose a source again.", pt: "O circuito mudou. Escolha a origem novamente.", fr: "Le circuit a changé. Choisissez à nouveau une source.", hi: "सर्किट बदल गया है। स्रोत फिर से चुनें।", "zh-TW": "電路已變更。請重新選擇來源。", "zh-CN": "电路已更改。请重新选择来源。" },
+  connected: { en: "Connected {source} to {part} · {pin}. You can undo this change.", pt: "{source} conectado a {part} · {pin}. Você pode desfazer esta mudança.", fr: "{source} connecté à {part} · {pin}. Vous pouvez annuler cette modification.", hi: "{source} को {part} · {pin} से जोड़ दिया। आप यह बदलाव पूर्ववत कर सकते हैं।", "zh-TW": "已將 {source} 連接至 {part} · {pin}。您可以復原此變更。", "zh-CN": "已将 {source} 连接至 {part} · {pin}。您可以撤销此更改。" },
+  failed: { en: "Those ports could not be connected.", pt: "Não foi possível conectar essas portas.", fr: "Ces ports n’ont pas pu être connectés.", hi: "ये पोर्ट नहीं जुड़ सके।", "zh-TW": "無法連接這些接腳。", "zh-CN": "无法连接这些引脚。" },
+  replaceConnection: { en: "Replace connection", pt: "Substituir conexão", fr: "Remplacer la connexion", hi: "कनेक्शन बदलें", "zh-TW": "取代接線", "zh-CN": "替换接线" },
+  connectHere: { en: "Connect here", pt: "Conectar aqui", fr: "Connecter ici", hi: "यहाँ जोड़ें", "zh-TW": "連接至此", "zh-CN": "连接至此" },
+  disconnectLabel: { en: "Disconnect {part} {pin}", pt: "Desconectar {part} {pin}", fr: "Déconnecter {part} {pin}", hi: "{part} {pin} को अलग करें", "zh-TW": "斷開 {part} {pin}", "zh-CN": "断开 {part} {pin}" },
+  disconnected: { en: "Disconnected {part} · {pin}. You can undo this change.", pt: "{part} · {pin} desconectado. Você pode desfazer esta mudança.", fr: "{part} · {pin} déconnecté. Vous pouvez annuler cette modification.", hi: "{part} · {pin} को अलग कर दिया। आप यह बदलाव पूर्ववत कर सकते हैं।", "zh-TW": "已斷開 {part} · {pin}。您可以復原此變更。", "zh-CN": "已断开 {part} · {pin}。您可以撤销此更改。" },
+  disconnect: { en: "Disconnect", pt: "Desconectar", fr: "Déconnecter", hi: "अलग करें", "zh-TW": "斷開", "zh-CN": "断开" },
+  liveHint: { en: "Values are live in every view. Wiring changes share the canvas undo history.", pt: "Os valores são atualizados em todas as vistas. As conexões usam o mesmo histórico de desfazer da tela.", fr: "Les valeurs sont actualisées dans toutes les vues. Les connexions partagent l’historique d’annulation du canevas.", hi: "हर दृश्य में मान लाइव हैं। तारों के बदलाव कैनवास के पूर्ववत इतिहास में शामिल हैं।", "zh-TW": "所有檢視的數值都即時更新。接線變更與畫布共用復原記錄。", "zh-CN": "所有视图的数值都实时更新。接线更改与画布共用撤销记录。" },
+  undid: { en: "Undid the last circuit edit.", pt: "Última edição do circuito desfeita.", fr: "Dernière modification du circuit annulée.", hi: "सर्किट का पिछला बदलाव पूर्ववत किया।", "zh-TW": "已復原上一次電路編輯。", "zh-CN": "已撤销上一次电路编辑。" },
+  redid: { en: "Redid the last circuit edit.", pt: "Última edição do circuito refeita.", fr: "Dernière modification du circuit rétablie.", hi: "सर्किट का पिछला बदलाव फिर से किया।", "zh-TW": "已重做上一次電路編輯。", "zh-CN": "已重做上一次电路编辑。" },
+  undo: { en: "Undo", pt: "Desfazer", fr: "Annuler", hi: "पूर्ववत करें", "zh-TW": "復原", "zh-CN": "撤销" },
+  redo: { en: "Redo", pt: "Refazer", fr: "Rétablir", hi: "फिर करें", "zh-TW": "重做", "zh-CN": "重做" },
+  back: { en: "Back to circuit", pt: "Voltar ao circuito", fr: "Retour au circuit", hi: "सर्किट पर लौटें", "zh-TW": "返回電路", "zh-CN": "返回电路" },
+} satisfies Record<string, Text>;
+
+export function navigatorText(locale: Locale, key: keyof typeof COPY, vars?: Record<string, string | number>) {
+  return tx(COPY[key], locale).replace(/\{(\w+)\}/g, (match, name: string) => String(vars?.[name] ?? match));
+}

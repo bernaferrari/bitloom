@@ -4,9 +4,9 @@ import { mask, type PinSpec } from "../model/library";
 import { G, type Part, type Rot } from "../model/types";
 
 /*
- * One world, two cameras: the top face of every 3D part is drawn with the same recipe as its 2D
- * token (src/render/PartBody.tsx), into a texture that sits on the extruded body. Seen from above,
- * the 3D view is the 2D canvas; tilted, the same pieces show their thickness.
+ * One circuit across views: silhouettes and port positions follow the schematic, while lit
+ * ceramic shells and recessed displays give the 3D pieces a coherent physical finish.
+ * Transparent decals carry engraving and observed values without covering the material.
  */
 
 /** The 2D palette (styles.css :root), as plain colours for canvas and three.js. */
@@ -43,6 +43,24 @@ export const PAL = {
   bed: "#0d1118",
 };
 
+/** Shared physical finishes; signal colours stay separate from the machine housing. */
+export const MACHINE_FINISH = {
+  ceramic: "#b9c5cd",
+  base: "#344353",
+  ink: "#243846",
+  secondary: "#415866",
+  edge: "#8295a1",
+  recess: "#17252e",
+};
+
+/** Restrained conductor and control colours against the physical finishes. */
+export const MACHINE_SIGNAL = {
+  high: "#54caa2",
+  low: "#7c91a1",
+  bus: "#80b6cd",
+  x: "#d6ae6c",
+};
+
 export const GATES = new Set(["and", "or", "nand", "nor", "xor", "xnor", "not", "buf"]);
 const MONO = '"JetBrains Mono", ui-monospace, Menlo, monospace';
 const isHex = (c: unknown): c is string => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
@@ -50,9 +68,9 @@ const isHex = (c: unknown): c is string => typeof c === "string" && /^#[0-9a-f]{
 /** Same rule as sigColor() in PartBody, with resolved colours. */
 export function sigHex(s: Sig | undefined) {
   if (!s) return PAL.none;
-  if (s.u === mask(s.w)) return PAL.x;
-  if (s.w > 1) return PAL.bus;
-  return s.v ? PAL.high : PAL.low;
+  if (s.u === mask(s.w)) return MACHINE_SIGNAL.x;
+  if (s.w > 1) return MACHINE_SIGNAL.bus;
+  return s.v ? MACHINE_SIGNAL.high : MACHINE_SIGNAL.low;
 }
 
 /** Top-face fill of a token (PartBody Token). */
@@ -60,7 +78,8 @@ export const topHex = (hue: string, on = false, factory = false) => mixHex(hue, 
 /** Side band colour of a token. */
 export const sideHex = (hue: string) => mixHex(hue, "#05070b", 0.66);
 /** Gate name ink. */
-export const gateInk = (hue: string, on: boolean) => mixHex(hue, "#ffffff", on ? 0.55 : 0.2);
+export const gateInk = (hue: string, on: boolean) =>
+  mixHex(MACHINE_FINISH.ink, on ? "#1e6656" : hue, on ? 0.18 : 0.06);
 
 /** Hue a block body uses (BoxBody accent rules). */
 export function blockHue(part: Part, chipColor?: string) {
@@ -136,26 +155,26 @@ function rim(ctx: CanvasRenderingContext2D, d: Path2D, rot: Rot, W: number, H: n
   ctx.stroke(d);
 }
 
-function token(ctx: CanvasRenderingContext2D, d: string, hue: string, rot: Rot, W: number, H: number, on = false, factory = false) {
+function token(ctx: CanvasRenderingContext2D, d: string, hue: string, rot: Rot, W: number, H: number) {
   const p = P(d);
-  ctx.fillStyle = topHex(hue, on, factory);
-  ctx.fill(p);
-  ctx.strokeStyle = mixHex(hue, "#0b0e15", 0.15);
-  ctx.lineWidth = 1.1;
+  // The lit ceramic mesh supplies the surface. Decals carry only engraving,
+  // leaving the housing free to catch the same light as its bevel and sides.
+  ctx.strokeStyle = mixHex(MACHINE_FINISH.edge, hue, 0.12);
+  ctx.lineWidth = 0.65;
   ctx.stroke(p);
   rim(ctx, p, rot, W, H);
 }
 
 function pinLabels(ctx: CanvasRenderingContext2D, pins: PinSpec[], W: number, H: number, rot: Rot, tiny = false) {
   setFont(ctx, `500 ${tiny ? 5.5 : 6}px Inter, sans-serif`, 0.12);
-  ctx.fillStyle = PAL.text3;
+  ctx.fillStyle = MACHINE_FINISH.secondary;
   ctx.textBaseline = "middle";
   for (const p of pins) {
     if (!p.label && !p.clock) continue;
     const x = p.side === "l" ? 4 : p.side === "r" ? W - 4 : p.at * G;
     const y = p.side === "t" ? 7 : p.side === "b" ? H - 5 : p.at * G;
     if (p.clock && p.side === "l") {
-      ctx.strokeStyle = PAL.text3;
+      ctx.strokeStyle = MACHINE_FINISH.secondary;
       ctx.lineWidth = 1;
       ctx.stroke(P(`M0 ${y - 3.5} L5 ${y} L0 ${y + 3.5}`));
       continue;
@@ -185,14 +204,22 @@ function segments(ctx: CanvasRenderingContext2D, on: boolean[], color: string, x
 
 /* ---------- Gates ---------- */
 
-/** Top face of a gate (body + bubble + family name). Two variants per shape: output 0 / 1. */
+/** Transparent engraving over a lit gate shell. Two variants per shape: output 0 / 1. */
 export function gateDecal(kind: string, W: number, H: number, rot: Rot, on: boolean, bits: number, factory = false): Decal {
   return makeDecal(`g|${kind}|${W}|${H}|${rot}|${on ? 1 : 0}|${bits}|${factory ? 1 : 0}`, W, H, 2, (ctx) => {
     const hue = GATE_HUE[kind] ?? "#a9b1d6";
     const { d, bw, bubble, r } = gateGeom(kind, W, H);
     // (the XOR back arc is its own little 3D piece, so nothing floats outside the body when tilted)
-    token(ctx, d, hue, rot, bw, H, on, factory);
-    if (bubble) token(ctx, circ(bw + r + 0.5, H / 2, r), hue, rot, bw, H, on, factory);
+    token(ctx, d, hue, rot, bw, H);
+    if (bubble) token(ctx, circ(bw + r + 0.5, H / 2, r), hue, rot, bw, H);
+    // A small inset status mark keeps state visible without recolouring the shell.
+    ctx.strokeStyle = on ? "#277b64" : MACHINE_FINISH.secondary;
+    ctx.lineWidth = 1.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(bw * 0.72, H / 2);
+    ctx.lineTo(bw * 0.82, H / 2);
+    ctx.stroke();
     if (kind !== "not" && kind !== "buf" && W >= 30) {
       const tx = kind === "xor" || kind === "xnor" ? bw * 0.47 : bw * 0.42;
       upright(ctx, rot, tx, H / 2, () => {
@@ -251,7 +278,7 @@ export function sigShown(t: TopInput, pin: string) {
   }
 }
 
-/** The top face of a non-gate part, drawn like PartBody (without the side band: the 3D body is the band). */
+/** Engraved ceramic shells with dark inset controls and displays. */
 export function partDecal(t: TopInput): Decal {
   const { part, props, pins, sig } = t;
   const W = t.w * G;
@@ -262,32 +289,33 @@ export function partDecal(t: TopInput): Decal {
   const pad = part.kind === "led" ? W * 0.5 : 2;
   return makeDecal(topKey(t), W, H, pad, (ctx) => {
     const box = (hue: string, extra?: () => void) => {
-      token(ctx, rr(0, 0, W, H, 5), hue, rot, W, H, false, t.factory);
+      token(ctx, rr(0, 0, W, H, 5), hue, rot, W, H);
       extra?.();
     };
     switch (part.kind) {
       case "switch": {
         const on = (t.input ?? 0) === 1;
         const p = P(rr(0, 0, W, H, H / 2));
-        ctx.fillStyle = PAL.partBg;
-        ctx.fill(p);
+        const track = P(rr(2, 2, W - 4, H - 4, H / 2 - 2));
+        ctx.fillStyle = MACHINE_FINISH.recess;
+        ctx.fill(track);
         if (on) {
-          ctx.fillStyle = PAL.switchOnBg;
-          ctx.fill(p);
+          ctx.fillStyle = hexA(MACHINE_SIGNAL.high, 0.12);
+          ctx.fill(track);
         }
-        ctx.strokeStyle = on ? PAL.high : PAL.partStroke;
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = MACHINE_FINISH.edge;
+        ctx.lineWidth = 0.8;
         ctx.stroke(p);
         ctx.save();
         if (on) {
-          ctx.shadowColor = PAL.high;
-          ctx.shadowBlur = 4;
+          ctx.shadowColor = MACHINE_SIGNAL.high;
+          ctx.shadowBlur = 1.5;
         }
-        ctx.fillStyle = on ? PAL.high : PAL.knob;
-        ctx.fill(P(circ(H / 2 + (on ? W - H : 0), H / 2, H / 2 - 3)));
+        ctx.fillStyle = on ? MACHINE_SIGNAL.high : PAL.knob;
+        ctx.fill(P(circ(H / 2 + (on ? W - H : 0), H / 2, H / 2 - 4)));
         ctx.restore();
         setFont(ctx, `700 8px ${MONO}`);
-        ctx.fillStyle = on ? PAL.high : PAL.text3;
+        ctx.fillStyle = on ? MACHINE_SIGNAL.high : PAL.text2;
         ctx.textAlign = on ? "left" : "right";
         ctx.textBaseline = "middle";
         ctx.fillText(on ? "1" : "0", on ? 7 : W - 7, cy + 0.5);
@@ -296,24 +324,26 @@ export function partDecal(t: TopInput): Decal {
       case "button": {
         const on = (t.input ?? 0) === 1;
         const p = P(rr(0, 0, W, H, 5));
-        ctx.fillStyle = PAL.partBg;
-        ctx.fill(p);
-        ctx.strokeStyle = PAL.partStroke;
-        ctx.lineWidth = 1.2;
+        ctx.fillStyle = MACHINE_FINISH.recess;
+        ctx.fill(P(rr(2, 2, W - 4, H - 4, 4)));
+        ctx.strokeStyle = MACHINE_FINISH.edge;
+        ctx.lineWidth = 0.8;
         ctx.stroke(p);
-        ctx.fillStyle = on ? PAL.high : PAL.btnCap;
+        ctx.fillStyle = on ? MACHINE_SIGNAL.high : PAL.btnCap;
         ctx.fill(P(rr(4, on ? 4 : 2.5, W - 8, H - 6.5, 4)));
         return;
       }
       case "number": {
         const bits = Number(props.bits ?? 4);
         box("#5b6478", () => {
+          ctx.fillStyle = MACHINE_FINISH.recess;
+          ctx.fill(P(rr(4, 3, W - 8, H - 6, 3)));
           setFont(ctx, `600 11px ${MONO}`);
-          ctx.fillStyle = PAL.bus;
+          ctx.fillStyle = MACHINE_SIGNAL.bus;
           ctx.textAlign = "left";
           ctx.textBaseline = "middle";
           ctx.fillText(formatValue(t.input ?? 0, 0, bits, bits > 4 ? "hex" : "dec"), 8, cy + 0.5);
-          ctx.strokeStyle = PAL.text3;
+          ctx.strokeStyle = PAL.text2;
           ctx.lineWidth = 1.2;
           ctx.stroke(P(`M${W - 12} ${cy - 2} l3 -3 l3 3`));
           ctx.stroke(P(`M${W - 12} ${cy + 2} l3 3 l3 -3`));
@@ -323,7 +353,7 @@ export function partDecal(t: TopInput): Decal {
       case "clock": {
         const on = sig.o?.v === 1;
         box("#5b6478", () => {
-          ctx.strokeStyle = on ? PAL.high : PAL.text2;
+          ctx.strokeStyle = on ? "#277b64" : MACHINE_FINISH.secondary;
           ctx.lineWidth = 1.5;
           ctx.lineCap = "round";
           ctx.stroke(P(`M6 ${cy + 4} h4 v-8 h5 v8 h5 v-8 h4`));
@@ -334,13 +364,11 @@ export function partDecal(t: TopInput): Decal {
         const bits = Number(props.bits ?? 1);
         const val = Number(props.value ?? 1) & mask(bits);
         const p = P(rr(1, 2, W - 2, H - 4, (H - 4) / 2));
-        ctx.fillStyle = PAL.partBg;
-        ctx.fill(p);
-        ctx.strokeStyle = PAL.partStroke;
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = MACHINE_FINISH.edge;
+        ctx.lineWidth = 0.65;
         ctx.stroke(p);
         setFont(ctx, `600 9px ${MONO}`);
-        ctx.fillStyle = bits === 1 ? (val ? PAL.high : PAL.text2) : PAL.bus;
+        ctx.fillStyle = bits === 1 ? (val ? "#277b64" : MACHINE_FINISH.ink) : "#285976";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(bits > 4 ? val.toString(16).toUpperCase() : String(val), cx, cy + 0.5);
@@ -394,10 +422,8 @@ export function partDecal(t: TopInput): Decal {
         const ox = W - area - inset - 1;
         const oy = (H - area) / 2;
         const p = P(rr(0, 0, W, H, 6));
-        ctx.fillStyle = PAL.partBg;
-        ctx.fill(p);
-        ctx.strokeStyle = PAL.partStroke;
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = MACHINE_FINISH.edge;
+        ctx.lineWidth = 0.8;
         ctx.stroke(p);
         ctx.fillStyle = "#050608";
         ctx.fill(P(rr(ox - 1, oy - 1, area + 2, area + 2, 2)));
@@ -431,7 +457,7 @@ export function partDecal(t: TopInput): Decal {
         const isSplit = part.kind === "split";
         const busX = isSplit ? 3 : W - 3;
         ctx.globalAlpha = 0.85;
-        ctx.fillStyle = PAL.bus;
+        ctx.fillStyle = MACHINE_SIGNAL.bus;
         ctx.fill(P(rr(busX - 2.5, G * 0.5, 5, H - G, 2.5)));
         ctx.globalAlpha = 1;
         for (const x of pins) {
@@ -444,13 +470,13 @@ export function partDecal(t: TopInput): Decal {
           ctx.stroke();
           upright(ctx, rot, isSplit ? W - 3 : 3, x.at * G - 4, () => {
             setFont(ctx, "500 5.5px Inter, sans-serif", 0.11);
-            ctx.fillStyle = PAL.text3;
+            ctx.fillStyle = PAL.text2;
             ctx.textAlign = isSplit ? "right" : "left";
             ctx.textBaseline = "alphabetic";
             ctx.fillText(x.label ?? "", isSplit ? W - 2 : 2, x.at * G - 3.5);
           });
         }
-        ctx.strokeStyle = PAL.bus;
+        ctx.strokeStyle = MACHINE_SIGNAL.bus;
         ctx.lineWidth = 2.6;
         ctx.beginPath();
         ctx.moveTo(isSplit ? 0 : busX, G);
@@ -462,7 +488,7 @@ export function partDecal(t: TopInput): Decal {
       case "demux": {
         const inset = Math.min(9, H * 0.2);
         const d = part.kind === "mux" ? `M0 0 L${W} ${inset} L${W} ${H - inset} L0 ${H} Z` : `M0 ${inset} L${W} 0 L${W} ${H} L0 ${H - inset} Z`;
-        token(ctx, d, BLOCK_HUE[part.kind]!, rot, W, H, false, t.factory);
+        token(ctx, d, BLOCK_HUE[part.kind]!, rot, W, H);
         pinLabels(ctx, pins, W, H, rot);
         return;
       }
@@ -476,11 +502,14 @@ export function partDecal(t: TopInput): Decal {
         box(hue, () => {
           upright(ctx, rot, cx, cy, () => {
             setFont(ctx, symbol ? "600 15px Inter, sans-serif" : "700 8.5px Inter, sans-serif", symbol ? 0 : 0.51);
-            ctx.fillStyle = isHex(hue) && hue !== "#5b6478" ? hue : PAL.text2;
+            ctx.fillStyle = MACHINE_FINISH.ink;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText(title, cx, stored !== null ? cy - 5 : cy + 0.5);
             if (stored !== null) {
+              const readoutWidth = Math.min(W - 12, Math.max(W * 0.56, stored.length * 5.5 + 8));
+              ctx.fillStyle = MACHINE_FINISH.recess;
+              ctx.fill(P(rr(cx - readoutWidth / 2, cy + 1, readoutWidth, 12, 3)));
               setFont(ctx, `600 9px ${MONO}`);
               ctx.fillStyle = out?.u ? PAL.x : PAL.text;
               ctx.fillText(stored, cx, cy + 7);

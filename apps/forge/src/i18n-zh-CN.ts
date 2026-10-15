@@ -2,9 +2,19 @@ import { addPartText, addStrings } from "./i18n";
 
 // 简体中文（中国大陆）— 面向中学生和大学生，使用大陆教材术语。
 addStrings("zh-CN", {
+  "palette.none": "找不到命令。试试更短的关键词。",
+  "palette.clear": "清除搜索",
+  "top.projectName": "电路名称",
+  "sim.needsClock": "加入时钟才能运行或单步前进。开关会立即响应。",
+  "sim.clockTicks": "时钟周期",
+  "sim.controls": "仿真",
+  "tool.zoomOut": "缩小",
+  "tool.zoomIn": "放大",
+  "board.previewParts": "预览元件",
   "app.tagline": "摸得着的电路。",
   "home.hero": "动手搭逻辑，看它亮起来。",
-  "home.sub": "像在 Figma 里做设计一样画电路，再把它转成 3D、印到电路板上。从你的第一个 NAND 门，一路做到你自己的 GPU。",
+  "home.sub":
+    "像在 Figma 里做设计一样画电路，再把它转成 3D、印到电路板上。从你的第一个 NAND 门，一路做到你自己的 GPU。",
   "home.new": "新建电路",
   "home.campaign": "NAND 闯关",
   "home.campaignSub": "从一个门开始，解锁整台计算机。",
@@ -37,7 +47,7 @@ addStrings("zh-CN", {
   "view.2d": "电路图",
   "view.iso": "2.5D",
   "view.3d": "3D",
-  "view.pcb": "电路板",
+  "view.pcb": "电路板预览",
   "sim.run": "运行",
   "sim.pause": "暂停",
   "sim.step": "单步",
@@ -85,7 +95,8 @@ addStrings("zh-CN", {
   "bottom.copy": "复制",
   "bottom.terms": "{n} 项",
   "bottom.literals": "{n} 个文字",
-  "bottom.algebraHint": "用 Quine–McCluskey 方法求出的最简与或式（积之和）。X' 表示 NOT X，· 表示 AND，+ 表示 OR。卡诺图会把相邻的 1 圈在一起。",
+  "bottom.algebraHint":
+    "用 Quine–McCluskey 方法求出的最简与或式（积之和）。X' 表示 NOT X，· 表示 AND，+ 表示 OR。卡诺图会把相邻的 1 圈在一起。",
   "bottom.copied": "已复制",
   "bottom.noTraces": "添加开关、时钟或指示灯，就能看到它们的信号随时间变化。",
   "bottom.tooMany": "真值表最多支持 10 个 1 位输入。",
@@ -103,11 +114,15 @@ addStrings("zh-CN", {
   "hub.order": "订单",
   "hub.critical": "关键路径 {n} 个门",
   "hub.item": "件",
-  "hub.speedWhy": "车间里最长的那串门，决定了枢纽能跑多快。串得短一些，或者加上流水线寄存器，整座工厂都会变快。",
+  "hub.speedWhy":
+    "车间里最长的那串门，决定了枢纽能跑多快。串得短一些，或者加上流水线寄存器，整座工厂都会变快。",
   "hub.rush": "加急：≥ {n}/s",
-  "hub.tooSlow": "赶不上这张加急订单。多用几条产线（复制），或者把电路做浅一些，让串在一起的门少一点。",
-  "hub.tooSlowPipe": "赶不上这张加急订单。多用几条产线，或者做流水线：在电路中间放 D 触发器，用枢纽的 CLK 时钟驱动。",
-  "hub.pipeline": "你的逻辑太深了。试试流水线：在中间放 D 触发器、接上 CLK 时钟，就能切短关键路径，让每条产线都变快。",
+  "hub.tooSlow":
+    "赶不上这张加急订单。多用几条产线（复制），或者把电路做浅一些，让串在一起的门少一点。",
+  "hub.tooSlowPipe":
+    "赶不上这张加急订单。多用几条产线，或者做流水线：在电路中间放 D 触发器，用枢纽的 CLK 时钟驱动。",
+  "hub.pipeline":
+    "你的逻辑太深了。试试流水线：在中间放 D 触发器、接上 CLK 时钟，就能切短关键路径，让每条产线都变快。",
   "hub.lane": "产线",
   "hub.wanted": "期望",
   "hub.got": "实际",
@@ -116,14 +131,16 @@ addStrings("zh-CN", {
   "hub.piped": "{n} 条流水线产线已锁定：结果会晚 {l} 个时钟周期到达，但吞吐量依然很高！",
   "hub.max": "最大",
   "hub.paused": "按下播放（右上角）：工厂运转时枢纽才会工作。",
-  "hub.howTo": "先做出这个功能，再把它接在枢纽左侧和右侧的端子之间。小技巧：选中一块芯片，然后点“接到产线”。",
+  "hub.howTo":
+    "先做出这个功能，再把它接在枢纽左侧和右侧的端子之间。小技巧：选中一块芯片，然后点“接到产线”。",
   "hub.scale": "有些产线闲着。选中你那块能正常工作的芯片，复制到每条产线，速度就会更快。",
   "hub.wireLane": "接到产线",
   "hub.replicate": "复制",
   "hub.rebuild": "用它重建出错的产线",
   "hub.blueprint": "蓝图",
   "hub.die": "裸片：每条产线 {w}×{h}，作品必须放得下",
-  "hub.tooBig": "产线 {n} 放不进 {w}×{h} 的裸片。把你的设计封装成芯片（选中后点 📦），芯片很紧凑；或者做小一点。",
+  "hub.tooBig":
+    "产线 {n} 放不进 {w}×{h} 的裸片。把你的设计封装成芯片（选中后点 📦），芯片很紧凑；或者做小一点。",
   "hub.learnMore": "背后的原理",
   "hub.nice": "太棒了！",
   "hub.buildIt": "动手做",
@@ -210,7 +227,7 @@ addStrings("zh-CN", {
   "level.unlock": "{name} 已解锁为芯片！",
   "level.hint": "提示",
   "level.table": "真值表",
-  "level.tryRow": "点一下，在你的电路上试试这一行",
+  "level.tryRow": "试试案例 {n} 的输入",
   "level.improve": "通关了！标准是 {par} 个门——你能做到吗？",
   "level.case": "用例",
   "level.expected": "期望",
@@ -259,7 +276,8 @@ addStrings("zh-CN", {
   "journey.items": "已交付的物品",
   "journey.stars": "星星",
   "journey.map": "你学会了什么",
-  "journey.mapSub": "MIT《计算结构》的 22 个主题。每条进度都来自你亲手搭建的东西，而不是读过的内容。",
+  "journey.mapSub":
+    "MIT《计算结构》的 22 个主题。每条进度都来自你亲手搭建的东西，而不是读过的内容。",
   "journey.ideas": "你现在能讲清楚的概念（{n}）",
   "journey.none": "动手做点什么吧——你用到的每个概念都会出现在这里。",
   // Hint ladder, try-it toys and failure diagnosis (LevelPanel)
@@ -291,12 +309,17 @@ addStrings("zh-CN", {
   "diag.forgets": "输入改变时 {out} 是对的，但输入一安静下来它就忘了。它需要保住自己的值。",
   // English placeholders until translated
   "diag.jumpy": "{out} jumps at every flicker. It should hold still until the input has settled.",
-  "diag.signMix": "{out} is wrong only when {a} and {b} have different top bits. For signed numbers the top bit means 'negative'.",
-  "diag.lowByOne": "{out} is always one too small. Is a +1 missing somewhere (a carry-in, perhaps)?",
+  "diag.signMix":
+    "{out} is wrong only when {a} and {b} have different top bits. For signed numbers the top bit means 'negative'.",
+  "diag.lowByOne":
+    "{out} is always one too small. Is a +1 missing somewhere (a carry-in, perhaps)?",
   "diag.highByOne": "{out} is always one too big. Is something adding an extra 1?",
-  "diag.bitsReversed": "{out} has its bits in reverse order. Pin 0 of a splitter or merger is the lowest bit.",
-  "diag.lateTick": "{out} is one tick late: it shows what was due a tick earlier. Is there a flip-flop too many on the way?",
-  "diag.earlyTick": "{out} is one tick early: it shows now what is due at the next tick. Does it need one more flip-flop?",
+  "diag.bitsReversed":
+    "{out} has its bits in reverse order. Pin 0 of a splitter or merger is the lowest bit.",
+  "diag.lateTick":
+    "{out} is one tick late: it shows what was due a tick earlier. Is there a flip-flop too many on the way?",
+  "diag.earlyTick":
+    "{out} is one tick early: it shows now what is due at the next tick. Does it need one more flip-flop?",
   "diag.oneRow": "只错了一行：{row}。仔细看看那一行。",
   "diag.oneOutput": "{ok} 完全正确，只剩 {bad} 要修。",
   "diag.generic": "还有 {n} 行不符合。红色的那些就是。",

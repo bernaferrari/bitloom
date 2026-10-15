@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { useEffect, useMemo } from "react";
 import { CATEGORY_ORDER, LIBRARY } from "../../model/library";
 import { friendlyName } from "../../render/PartBody";
@@ -13,13 +14,13 @@ const PAGE_SIZE = 10;
 
 /** Accent colour per part family — the hotbar reads like a box of crayons. */
 export const CAT_HUE: Record<string, string> = {
-  io: "#2ee6a0",
-  gates: "#8b7bff",
-  wiring: "#38c6ff",
-  plexers: "#ffb02e",
-  arith: "#ff5fa2",
-  memory: "#b78bff",
-  chips: "#ffd23f",
+  io: "var(--forge-hue-io)",
+  gates: "var(--forge-hue-gates)",
+  wiring: "var(--forge-hue-wiring)",
+  plexers: "var(--forge-hue-plexers)",
+  arith: "var(--forge-hue-arithmetic)",
+  memory: "var(--forge-hue-memory)",
+  chips: "var(--forge-hue-chips)",
 };
 
 const catOf = (a: Available) => (a.chip ? "chips" : (LIBRARY[a.kind]?.category ?? "io"));
@@ -74,13 +75,13 @@ export function Hotbar() {
       {placing && (
         <div className="gm-place-hint" role="status">
           <span>
-            <I.sparkle size={13} /> {t("gm.placeHint")}
+            <I.sparkle size={13} /> {t(inLevel ? "placement.singleHint" : "gm.placeHint")}
           </span>
           <button className="gm-hint-btn" onClick={() => rotatePlacing(1)}>
             <I.rotate size={13} /> {t("gm.rotate")} <kbd>R</kbd>
           </button>
           <button className="gm-hint-btn" onClick={cancelPlacing}>
-            <I.x size={13} /> {t("gm.cancel")} <kbd>Esc</kbd>
+            <I.x size={13} /> {t("placement.cancel")} <kbd>Esc</kbd>
           </button>
         </div>
       )}
@@ -92,7 +93,7 @@ export function Hotbar() {
               role="tab"
               aria-selected={i === pageIdx}
               className={`gm-page${i === pageIdx ? " on" : ""}`}
-              style={{ ["--hue" as string]: CAT_HUE[p.id] ?? "#8b7bff" }}
+              style={({ "--hue": CAT_HUE[p.id] ?? "var(--forge-hue-gates)" } as CSSProperties)}
               onClick={() => hotbarStore.set({ page: i })}
             >
               <i />
@@ -124,13 +125,13 @@ export function Hotbar() {
           const on = !!placing && placing.kind === a.kind && placing.chip === a.chip?.id;
           const isNew = !seen.has(slotKey(a));
           const friendly = a.chip ? "" : friendlyName(a.kind, locale);
-          const hue = a.chip?.color ?? CAT_HUE[catOf(a)] ?? "#8b7bff";
+          const hue = a.chip?.color ?? CAT_HUE[catOf(a)] ?? "var(--forge-hue-gates)";
           const name = nameOf(a);
           return (
             <button
               key={slotKey(a)}
-              className={`gm-slot tip${on ? " on" : ""}${isNew ? " new" : ""}`}
-              style={{ ["--hue" as string]: hue, ["--i" as string]: i }}
+              className={`gm-slot tip${on ? " on" : ""}${isNew ? " " : ""}`}
+              style={({ "--hue": hue, "--i": i } as CSSProperties)}
               data-tip={`${name}${friendly ? ` · ${friendly}` : ""}${key ? `  ${key}` : ""}`}
               aria-pressed={on}
               aria-label={`${name}${key ? ` (${key})` : ""}`}

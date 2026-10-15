@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { CATEGORY_ORDER, LIBRARY, partName } from "../model/library";
+import { useId, useMemo, useRef, useState, type CSSProperties } from "react";
+import { CATEGORY_ORDER, LIBRARY, partName, type Category } from "../model/library";
 import { editor, openCircuit } from "../state/editor";
 import { useStore } from "../state/store";
 import { placeAtCenter } from "../canvas/place";
@@ -7,23 +7,70 @@ import { I } from "./icons";
 import { PartPreview, useAvailable, type Available } from "./PartPreview";
 import { cancelPlacing, startPlacing } from "./game/placing";
 import { usePartText, useT } from "./useT";
+import { partSearchCopy } from "./partSearchCopy";
+import { searchPartCatalog } from "./partCatalog";
+import { partCatalogCopy, partCatalogCount } from "./partCatalogCopy";
+import "./partCatalog.css";
 
 export const DND_TYPE = "application/x-forge-part";
 
 export function LeftPanel() {
   const t = useT();
   const tab = useStore(editor, (s) => s.leftTab);
+  const id = useId();
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const tabs = ["parts", "layers"] as const;
   return (
-    <aside className="left">
-      <div className="panel-tabs">
-        <button className={tab === "parts" ? "on" : ""} onClick={() => editor.set({ leftTab: "parts" })}>
-          {t("left.parts")}
-        </button>
-        <button className={tab === "layers" ? "on" : ""} onClick={() => editor.set({ leftTab: "layers" })}>
-          {t("left.layers")}
-        </button>
+    <aside className="forge-left" aria-label={t("left.parts")}>
+      <div className="panel-tabs" role="tablist" aria-label={t("left.parts")}>
+        {tabs.map((name, index) => (
+          <button
+            key={name}
+            ref={(el) => {
+              tabRefs.current[index] = el;
+            }}
+            type="button"
+            id={`${id}-${name}-tab`}
+            role="tab"
+            aria-selected={tab === name}
+            aria-controls={`${id}-${name}-panel`}
+            tabIndex={tab === name ? 0 : -1}
+            className={tab === name ? "on" : ""}
+            onClick={() => editor.set({ leftTab: name })}
+            onKeyDown={(e) => {
+              const next =
+                e.key === "ArrowRight"
+                  ? (index + 1) % tabs.length
+                  : e.key === "ArrowLeft"
+                    ? (index + tabs.length - 1) % tabs.length
+                    : e.key === "Home"
+                      ? 0
+                      : e.key === "End"
+                        ? tabs.length - 1
+                        : null;
+              if (next === null) return;
+              e.preventDefault();
+              e.stopPropagation();
+              editor.set({ leftTab: tabs[next]! });
+              tabRefs.current[next]?.focus();
+            }}
+          >
+            {t(`left.${name}`)}
+          </button>
+        ))}
       </div>
-      {tab === "parts" ? <PartsTab /> : <LayersTab />}
+      {tabs.map((name) => (
+        <div
+          key={name}
+          className="left-tabpanel"
+          role="tabpanel"
+          hidden={tab !== name}
+          id={`${id}-${name}-panel`}
+          aria-labelledby={`${id}-${name}-tab`}
+        >
+          {tab === name && (name === "parts" ? <PartsTab /> : <LayersTab />)}
+        </div>
+      ))}
     </aside>
   );
 }
@@ -31,43 +78,112 @@ export function LeftPanel() {
 function PartsTab() {
   const t = useT();
   const pt = usePartText();
+  const locale = useStore(editor, (s) => s.locale);
   const [q, setQ] = useState("");
+  const [category, setCategory] = useState<Category | "all">("all");
+  const searchRef = useRef<HTMLInputElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const available = useAvailable();
   const inLevel = useStore(editor, (s) => !!s.project.levelId);
-  const groups = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    const match = (a: Available) => {
-      if (!needle) return true;
-      if (a.chip) return a.chip.name.toLowerCase().includes(needle);
-      const d = LIBRARY[a.kind]!;
-      return (d.name + " " + d.keywords + " " + pt.name(a.kind, d.name)).toLowerCase().includes(needle);
-    };
-    const by = new Map<string, Available[]>();
-    for (const a of available.filter(match)) {
-      const cat = a.chip ? "chips" : LIBRARY[a.kind]!.category;
-      by.set(cat, [...(by.get(cat) ?? []), a]);
-    }
-    return CATEGORY_ORDER.filter((c) => by.has(c) || (c === "chips" && !needle && !inLevel)).map((c) => [c, by.get(c) ?? []] as const);
-  }, [available, q, pt, inLevel]);
+  const categories = CATEGORY_ORDER.filter((cat) => available.some((a) => (a.chip ? "chips" : LIBRARY[a.kind]!.category) === cat) || (cat === "chips" && !inLevel));
+  const activeCategory = category === "all" || categories.includes(category) ? category : "all";
+  const matches = useMemo(() => searchPartCatalog(available, q, {
+    ...pt,
+    category: (cat) => t(`cat.${cat}`),
+    chipDescription: partCatalogCopy(locale, "chip"),
+  }), [available, q, pt, t, locale]);
+  const filtered = activeCategory === "all" ? matches : matches.filter((item) => item.category === activeCategory);
+  const groupOrder = available.some((a) => a.chip) ? ["chips" as const, ...CATEGORY_ORDER.filter((cat) => cat !== "chips")] : CATEGORY_ORDER;
+  const groups = groupOrder.map((cat) => [cat, filtered.filter((item) => item.category === cat)] as const).filter(([cat, items]) => items.length || (cat === "chips" && !q.trim() && !inLevel && (activeCategory === "all" || activeCategory === "chips")));
+  const sections = q.trim()
+    ? [{ key: "results", label: partCatalogCopy(locale, "results"), items: filtered }].filter((section) => section.items.length)
+    : groups.map(([cat, items]) => ({ key: cat, label: t(`cat.${cat}`), items }));
 
   return (
-    <div className="panel-body scroll">
+    <div className="panel-body scroll cs-part-catalog" ref={bodyRef} onKeyDown={(e) => {
+      const target = e.target as HTMLElement;
+      if (!target.closest(".part-card-place")) return;
+      const buttons = [...bodyRef.current!.querySelectorAll<HTMLButtonElement>(".part-card-place")];
+      const index = buttons.indexOf(target.closest<HTMLButtonElement>(".part-card-place")!);
+      const next = e.key === "ArrowDown" ? Math.min(index + 1, buttons.length - 1) : e.key === "ArrowUp" ? index - 1 : e.key === "Home" ? 0 : e.key === "End" ? buttons.length - 1 : null;
+      if (next === null) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (next < 0) searchRef.current?.focus();
+      else { buttons[next]?.focus(); buttons[next]?.scrollIntoView({ block: "nearest" }); }
+    }}>
+      <div className="cs-part-catalog-tools">
       <div className="search">
         <I.search size={14} />
-        <input className="field" placeholder={t("left.search")} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} />
+        <input
+          ref={searchRef}
+          className="field"
+          type="search"
+          role="searchbox"
+          aria-label={t("left.search")}
+          placeholder={t("left.search")}
+          autoComplete="off"
+          spellCheck={false}
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => {
+            e.stopPropagation();
+            if (e.nativeEvent.isComposing) return;
+            if (e.key === "Escape" && q) {
+              e.preventDefault();
+              setQ("");
+            } else if (e.key === "ArrowDown") {
+              e.preventDefault();
+              bodyRef.current?.querySelector<HTMLButtonElement>(".part-card-place")?.focus();
+            } else if (e.key === "Enter") {
+              const first = sections[0]?.items[0];
+              if (first) {
+                e.preventDefault();
+                startPlacing(first.a);
+                bodyRef.current?.querySelector<HTMLButtonElement>(".part-card-place")?.focus();
+              }
+            }
+          }}
+        />
+        {q && (
+          <button
+            className="parts-search-clear icon-btn"
+            type="button"
+            aria-label={partSearchCopy(locale, "clear")}
+            onClick={() => {
+              setQ("");
+              searchRef.current?.focus();
+            }}
+          >
+            <I.x size={13} />
+          </button>
+        )}
       </div>
+      {categories.length > 1 && <select className="cs-part-category" aria-label={partCatalogCopy(locale, "category")} value={activeCategory} onChange={(e) => setCategory(e.target.value as Category | "all")}>
+        <option value="all">{partCatalogCopy(locale, "all")}</option>
+        {categories.map((cat) => <option key={cat} value={cat}>{t(`cat.${cat}`)}</option>)}
+      </select>}
+      <p className="cs-part-catalog-count" aria-live="polite" aria-atomic="true">{partCatalogCount(locale, filtered.length)}</p>
+      </div>
+      {q.trim() && filtered.length === 0 && (
+        <div className="empty-chips parts-search-status" role="status">
+          <b>{t("quick.none")}</b>
+          <p>{partSearchCopy(locale, "searchHint")}</p>
+          {activeCategory !== "all" && <button type="button" className="cs-part-catalog-reset" onClick={() => { setCategory("all"); searchRef.current?.focus(); }}>{partCatalogCopy(locale, "reset")}</button>}
+        </div>
+      )}
       {inLevel && !available.length && <div className="empty-chips">{t("left.wiresOnly")}</div>}
-      {groups.map(([cat, items]) => (
-        <div className="cat" key={cat}>
+      {sections.map(({ key, label, items }) => (
+        <div className="cat" key={key}>
           <div className="cat-head">
-            <span className="label">{t(`cat.${cat}`)}</span>
+            <span className="label">{label}</span><span className="k">{items.length || ""}</span>
           </div>
-          {cat === "chips" && !items.length ? (
+          {key === "chips" && !items.length ? (
             <div className="empty-chips">{t("left.noChips")}</div>
           ) : (
             <div className="part-grid">
-              {items.map((a) => (
-                <PartCard key={a.chip?.id ?? a.kind} a={a} />
+              {items.map((item) => (
+                <PartCard key={item.a.chip?.id ?? item.a.kind} a={item.a} />
               ))}
             </div>
           )}
@@ -78,37 +194,49 @@ function PartsTab() {
 }
 
 function PartCard({ a }: { a: Available }) {
+  const t = useT();
   const pt = usePartText();
+  const locale = useStore(editor, (s) => s.locale);
+  const descriptionId = useId();
   const def = LIBRARY[a.kind];
   const name = a.chip ? a.chip.name : pt.name(a.kind, def!.name);
-  const blurb = a.chip ? "" : pt.blurb(a.kind, def!.blurb);
-  const held = useStore(editor, (s) => !!s.placing && s.placing.kind === a.kind && s.placing.chip === a.chip?.id);
+  const blurb = a.chip ? partCatalogCopy(locale, "chip") : pt.blurb(a.kind, def!.blurb);
+  const held = useStore(
+    editor,
+    (s) => !!s.placing && s.placing.kind === a.kind && s.placing.chip === a.chip?.id,
+  );
   return (
-    <div
-      className={`part-card${held ? " ix-held" : ""}`}
-      draggable
-      title={blurb ? `${name} — ${blurb}` : name}
-      onDragStart={(e) => {
-        e.dataTransfer.setData(DND_TYPE, JSON.stringify({ kind: a.kind, chip: a.chip?.id }));
-        e.dataTransfer.effectAllowed = "copy";
-      }}
-      onClick={() => {
-        // Click a part, then click the canvas to drop it (Logisim / Figma). Drag-and-drop still works too.
-        startPlacing(a);
-        if (editor.get().project.workshop) editor.set({ partsDrawer: false });
-      }}
-      onDoubleClick={() => {
-        // double-click: drop it in the middle of the view right away
-        cancelPlacing();
-        placeAtCenter(a.kind, a.chip?.id);
-      }}
-    >
-      <PartPreview kind={a.kind} chip={a.chip} />
-      <span>{name}</span>
+    <div className={`part-card${held ? " ix-held" : ""}`}>
+      <button
+        className="part-card-place"
+        type="button"
+        aria-label={name}
+        aria-describedby={descriptionId}
+        aria-pressed={held}
+        draggable
+        title={blurb ? `${name} — ${blurb}` : name}
+        onDragStart={(e) => {
+          e.dataTransfer.setData(DND_TYPE, JSON.stringify({ kind: a.kind, chip: a.chip?.id }));
+          e.dataTransfer.effectAllowed = "copy";
+        }}
+        onClick={() => {
+          startPlacing(a);
+          if (editor.get().project.workshop) editor.set({ partsDrawer: false });
+        }}
+        onDoubleClick={() => {
+          cancelPlacing();
+          placeAtCenter(a.kind, a.chip?.id);
+        }}
+      >
+        <PartPreview kind={a.kind} chip={a.chip} />
+        <span className="cs-part-card-copy"><b className="cs-part-card-name">{name}</b><small id={descriptionId} className="cs-part-card-description">{blurb}</small></span>
+      </button>
       {a.chip && (
         <button
           className="edit"
-          title="Edit chip"
+          type="button"
+          aria-label={`${t("inspector.openChip")}: ${name}`}
+          title={`${t("inspector.openChip")}: ${name}`}
           onClick={(e) => {
             e.stopPropagation();
             openCircuit(a.chip!.id);
@@ -128,7 +256,9 @@ function LayersTab() {
   const active = useStore(editor, (s) => s.active);
   const selection = useStore(editor, (s) => s.selection);
   const circuit = project.circuits[active]!;
-  const circuits = Object.values(project.circuits).sort((a, b) => (a.id === project.main ? -1 : b.id === project.main ? 1 : a.name.localeCompare(b.name)));
+  const circuits = Object.values(project.circuits).sort((a, b) =>
+    a.id === project.main ? -1 : b.id === project.main ? 1 : a.name.localeCompare(b.name),
+  );
   return (
     <div className="panel-body scroll">
       <div className="cat">
@@ -136,11 +266,21 @@ function LayersTab() {
           <span className="label">{t("left.circuits")}</span>
         </div>
         {circuits.map((c) => (
-          <div key={c.id} className={`layer${c.id === active ? " on" : ""}`} onClick={() => openCircuit(c.id)}>
-            {c.isChip ? <span className="chip-dot" style={{ background: c.color }} /> : <I.layers size={13} />}
+          <button
+            type="button"
+            key={c.id}
+            className={`layer${c.id === active ? " on" : ""}`}
+            aria-current={c.id === active ? "true" : undefined}
+            onClick={() => openCircuit(c.id)}
+          >
+            {c.isChip ? (
+              <span className="chip-dot" style={{ "--chip-color": c.color } as CSSProperties} />
+            ) : (
+              <I.layers size={13} />
+            )}
             <span>{c.id === project.main ? project.name : c.name}</span>
             <span className="k">{c.parts.length}</span>
-          </div>
+          </button>
         ))}
       </div>
       <div className="cat">
@@ -149,17 +289,33 @@ function LayersTab() {
         </div>
         {[...circuit.parts].reverse().map((p) => {
           const def = LIBRARY[p.kind];
-          const name = p.kind === "chip" ? partName(p, project) : pt.name(p.kind, def?.name ?? p.kind);
+          const name =
+            p.kind === "chip" ? partName(p, project) : pt.name(p.kind, def?.name ?? p.kind);
           return (
-            <div
+            <button
+              type="button"
               key={p.id}
               className={`layer${selection.includes(p.id) ? " on" : ""}`}
-              onClick={(e) => editor.set({ selection: e.shiftKey ? [...selection, p.id] : [p.id] })}
+              aria-pressed={selection.includes(p.id)}
+              onClick={(e) =>
+                editor.set({ selection: e.shiftKey ? [...new Set([...selection, p.id])] : [p.id] })
+              }
             >
-              {p.kind === "chip" ? <span className="chip-dot" style={{ background: project.circuits[String(p.props.circuit)]?.color }} /> : <I.chip size={13} />}
+              {p.kind === "chip" ? (
+                <span
+                  className="chip-dot"
+                  style={
+                    {
+                      "--chip-color": project.circuits[String(p.props.circuit)]?.color,
+                    } as CSSProperties
+                  }
+                />
+              ) : (
+                <I.chip size={13} />
+              )}
               <span>{p.label ? `${p.label}` : name}</span>
               <span className="k">{p.label ? name : ""}</span>
-            </div>
+            </button>
           );
         })}
       </div>

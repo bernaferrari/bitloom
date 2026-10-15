@@ -64,7 +64,23 @@ import "./datapath.css";
  *                         THE BETA DATAPATH (SVG)
  * ====================================================================== */
 
-type CompId = "pcsel" | "pc" | "pc4" | "imem" | "ctl" | "sxt" | "bradd" | "ra2sel" | "wasel" | "regfile" | "z" | "asel" | "bsel" | "alu" | "dmem" | "wdsel";
+type CompId =
+  | "pcsel"
+  | "pc"
+  | "pc4"
+  | "imem"
+  | "ctl"
+  | "sxt"
+  | "bradd"
+  | "ra2sel"
+  | "wasel"
+  | "regfile"
+  | "z"
+  | "asel"
+  | "bsel"
+  | "alu"
+  | "dmem"
+  | "wdsel";
 type Pt = [number, number];
 
 interface WireDef {
@@ -83,39 +99,422 @@ const num = (v: number) => String(v);
 const MAX_STAGE = 8;
 
 const WIRES: WireDef[] = [
-  { id: "pcout", pts: [[115, 124], [115, 170]], from: "pc", to: "imem", stage: 0, lab: [93, 158], val: (r) => num(r.pc) },
-  { id: "pcadd", pts: [[115, 146], [185, 146], [185, 124]], from: "pc", to: "pc4", stage: 0, dots: [[115, 146]] },
-  { id: "ins", pts: [[180, 210], [210, 210]], from: "imem", to: "imem", stage: 1 },
-  { id: "op", pts: [[210, 445], [232, 445]], from: "imem", to: "imem", stage: 1, dots: [[210, 445]] },
-  { id: "pc4top", pts: [[185, 96], [185, 50]], from: "pc4", to: "pcsel", stage: 1 },
-  { id: "pc4br", pts: [[185, 84], [380, 84], [380, 96]], from: "pc4", to: "bradd", stage: 2, lab: [290, 84], val: (r) => num(r.pc4), dots: [[185, 84]] },
-  { id: "pc4wd", pts: [[185, 84], [812, 84], [812, 395], [820, 395]], from: "pc4", to: "wdsel", stage: 2, lab: [740, 84], val: (r) => num(r.pc4), dots: [[185, 84]] },
-  { id: "illop", pts: [[80, 38], [80, 50]], from: "pcsel", to: "pcsel", stage: 2 },
-  { id: "xadr", pts: [[45, 38], [45, 50]], from: "pcsel", to: "pcsel", stage: 2 },
-  { id: "fC", pts: [[210, 144], [240, 144]], from: "imem", to: "sxt", stage: 2, dots: [[210, 144]] },
-  { id: "fRa", pts: [[210, 195], [330, 195]], from: "imem", to: "regfile", stage: 2, lab: [262, 195], val: (r) => regName(r.ra), dots: [[210, 195]] },
-  { id: "fRb", pts: [[210, 235], [275, 235]], from: "imem", to: "ra2sel", stage: 2, dots: [[210, 235]] },
-  { id: "fRc2", pts: [[210, 255], [275, 255]], from: "imem", to: "ra2sel", stage: 2, dots: [[210, 255]] },
-  { id: "fRcW", pts: [[210, 255], [240, 255], [240, 290], [275, 290]], from: "imem", to: "wasel", stage: 2, dots: [[210, 255], [240, 255]] },
-  { id: "xp", pts: [[258, 310], [275, 310]], from: "wasel", to: "wasel", stage: 2 },
-  { id: "ra2", pts: [[295, 245], [330, 245]], from: "ra2sel", to: "regfile", stage: 3, lab: [312, 245], val: (r) => regName(r.ra2) },
-  { id: "wa", pts: [[295, 300], [330, 300]], from: "wasel", to: "regfile", stage: 3, lab: [312, 300], val: (r) => regName(r.wa) },
-  { id: "sxt", pts: [[300, 144], [538, 144], [538, 300], [550, 300]], from: "sxt", to: "bsel", stage: 3, lab: [350, 144], val: (r) => num(r.c) },
-  { id: "sxtbr", pts: [[300, 144], [410, 144], [410, 126]], from: "sxt", to: "bradd", stage: 3, dots: [[410, 144]] },
-  { id: "rd1", pts: [[470, 210], [550, 210]], from: "regfile", to: "asel", stage: 4, lab: [519, 210], val: (r) => num(r.rd1) },
-  { id: "jt", pts: [[470, 210], [478, 210], [478, 10], [115, 10], [115, 50]], from: "regfile", to: "pcsel", stage: 4, lab: [380, 10], val: (r) => num(r.jt), dots: [[478, 210]] },
-  { id: "zin", pts: [[470, 210], [495, 210], [495, 226]], from: "regfile", to: "z", stage: 4, dots: [[495, 210]] },
-  { id: "rd2", pts: [[470, 280], [550, 280]], from: "regfile", to: "bsel", stage: 4, lab: [514, 280], val: (r) => num(r.rd2) },
-  { id: "rd2m", pts: [[470, 280], [490, 280], [490, 380], [690, 380]], from: "regfile", to: "dmem", stage: 4, lab: [600, 380], val: (r) => num(r.rd2), dots: [[490, 280]] },
-  { id: "br", pts: [[432, 111], [450, 111], [450, 22], [150, 22], [150, 50]], from: "bradd", to: "pcsel", stage: 4, lab: [300, 22], val: (r) => num(r.br) },
-  { id: "brA", pts: [[432, 111], [544, 111], [544, 185], [550, 185]], from: "bradd", to: "asel", stage: 4, lab: [508, 111], val: (r) => num(r.br), dots: [[450, 111]] },
-  { id: "aIn", pts: [[570, 200], [600, 200]], from: "asel", to: "alu", stage: 5, lab: [585, 189], val: (r) => num(r.a) },
-  { id: "bIn", pts: [[570, 290], [600, 290]], from: "bsel", to: "alu", stage: 5, lab: [585, 301], val: (r) => num(r.b) },
-  { id: "aluWd", pts: [[660, 245], [800, 245], [800, 420], [820, 420]], from: "alu", to: "wdsel", stage: 6, lab: [738, 245], val: (r) => num(r.alu) },
-  { id: "aluAdr", pts: [[660, 245], [675, 245], [675, 330], [690, 330]], from: "alu", to: "dmem", stage: 6, lab: [675, 292], val: (r) => num(r.alu), dots: [[675, 245]] },
-  { id: "mem", pts: [[740, 400], [740, 445], [820, 445]], from: "dmem", to: "wdsel", stage: 7, lab: [780, 445], val: (r) => num(r.memRd) },
-  { id: "wd", pts: [[840, 420], [862, 420], [862, 490], [420, 490], [420, 330]], from: "wdsel", to: "regfile", stage: 8, lab: [640, 490], val: (r) => num(r.wd) },
-  { id: "pcin", pts: [[115, 74], [115, 96]], from: "pcsel", to: "pc", stage: 8, lab: [93, 85], val: (r) => num(r.pcNext) },
+  {
+    id: "pcout",
+    pts: [
+      [115, 124],
+      [115, 170],
+    ],
+    from: "pc",
+    to: "imem",
+    stage: 0,
+    lab: [93, 158],
+    val: (r) => num(r.pc),
+  },
+  {
+    id: "pcadd",
+    pts: [
+      [115, 146],
+      [185, 146],
+      [185, 124],
+    ],
+    from: "pc",
+    to: "pc4",
+    stage: 0,
+    dots: [[115, 146]],
+  },
+  {
+    id: "ins",
+    pts: [
+      [180, 210],
+      [210, 210],
+    ],
+    from: "imem",
+    to: "imem",
+    stage: 1,
+  },
+  {
+    id: "op",
+    pts: [
+      [210, 445],
+      [232, 445],
+    ],
+    from: "imem",
+    to: "imem",
+    stage: 1,
+    dots: [[210, 445]],
+  },
+  {
+    id: "pc4top",
+    pts: [
+      [185, 96],
+      [185, 50],
+    ],
+    from: "pc4",
+    to: "pcsel",
+    stage: 1,
+  },
+  {
+    id: "pc4br",
+    pts: [
+      [185, 84],
+      [380, 84],
+      [380, 96],
+    ],
+    from: "pc4",
+    to: "bradd",
+    stage: 2,
+    lab: [290, 84],
+    val: (r) => num(r.pc4),
+    dots: [[185, 84]],
+  },
+  {
+    id: "pc4wd",
+    pts: [
+      [185, 84],
+      [812, 84],
+      [812, 395],
+      [820, 395],
+    ],
+    from: "pc4",
+    to: "wdsel",
+    stage: 2,
+    lab: [740, 84],
+    val: (r) => num(r.pc4),
+    dots: [[185, 84]],
+  },
+  {
+    id: "illop",
+    pts: [
+      [80, 38],
+      [80, 50],
+    ],
+    from: "pcsel",
+    to: "pcsel",
+    stage: 2,
+  },
+  {
+    id: "xadr",
+    pts: [
+      [45, 38],
+      [45, 50],
+    ],
+    from: "pcsel",
+    to: "pcsel",
+    stage: 2,
+  },
+  {
+    id: "fC",
+    pts: [
+      [210, 144],
+      [240, 144],
+    ],
+    from: "imem",
+    to: "sxt",
+    stage: 2,
+    dots: [[210, 144]],
+  },
+  {
+    id: "fRa",
+    pts: [
+      [210, 195],
+      [330, 195],
+    ],
+    from: "imem",
+    to: "regfile",
+    stage: 2,
+    lab: [262, 195],
+    val: (r) => regName(r.ra),
+    dots: [[210, 195]],
+  },
+  {
+    id: "fRb",
+    pts: [
+      [210, 235],
+      [275, 235],
+    ],
+    from: "imem",
+    to: "ra2sel",
+    stage: 2,
+    dots: [[210, 235]],
+  },
+  {
+    id: "fRc2",
+    pts: [
+      [210, 255],
+      [275, 255],
+    ],
+    from: "imem",
+    to: "ra2sel",
+    stage: 2,
+    dots: [[210, 255]],
+  },
+  {
+    id: "fRcW",
+    pts: [
+      [210, 255],
+      [240, 255],
+      [240, 290],
+      [275, 290],
+    ],
+    from: "imem",
+    to: "wasel",
+    stage: 2,
+    dots: [
+      [210, 255],
+      [240, 255],
+    ],
+  },
+  {
+    id: "xp",
+    pts: [
+      [258, 310],
+      [275, 310],
+    ],
+    from: "wasel",
+    to: "wasel",
+    stage: 2,
+  },
+  {
+    id: "ra2",
+    pts: [
+      [295, 245],
+      [330, 245],
+    ],
+    from: "ra2sel",
+    to: "regfile",
+    stage: 3,
+    lab: [312, 245],
+    val: (r) => regName(r.ra2),
+  },
+  {
+    id: "wa",
+    pts: [
+      [295, 300],
+      [330, 300],
+    ],
+    from: "wasel",
+    to: "regfile",
+    stage: 3,
+    lab: [312, 300],
+    val: (r) => regName(r.wa),
+  },
+  {
+    id: "sxt",
+    pts: [
+      [300, 144],
+      [538, 144],
+      [538, 300],
+      [550, 300],
+    ],
+    from: "sxt",
+    to: "bsel",
+    stage: 3,
+    lab: [350, 144],
+    val: (r) => num(r.c),
+  },
+  {
+    id: "sxtbr",
+    pts: [
+      [300, 144],
+      [410, 144],
+      [410, 126],
+    ],
+    from: "sxt",
+    to: "bradd",
+    stage: 3,
+    dots: [[410, 144]],
+  },
+  {
+    id: "rd1",
+    pts: [
+      [470, 210],
+      [550, 210],
+    ],
+    from: "regfile",
+    to: "asel",
+    stage: 4,
+    lab: [519, 210],
+    val: (r) => num(r.rd1),
+  },
+  {
+    id: "jt",
+    pts: [
+      [470, 210],
+      [478, 210],
+      [478, 10],
+      [115, 10],
+      [115, 50],
+    ],
+    from: "regfile",
+    to: "pcsel",
+    stage: 4,
+    lab: [380, 10],
+    val: (r) => num(r.jt),
+    dots: [[478, 210]],
+  },
+  {
+    id: "zin",
+    pts: [
+      [470, 210],
+      [495, 210],
+      [495, 226],
+    ],
+    from: "regfile",
+    to: "z",
+    stage: 4,
+    dots: [[495, 210]],
+  },
+  {
+    id: "rd2",
+    pts: [
+      [470, 280],
+      [550, 280],
+    ],
+    from: "regfile",
+    to: "bsel",
+    stage: 4,
+    lab: [514, 280],
+    val: (r) => num(r.rd2),
+  },
+  {
+    id: "rd2m",
+    pts: [
+      [470, 280],
+      [490, 280],
+      [490, 380],
+      [690, 380],
+    ],
+    from: "regfile",
+    to: "dmem",
+    stage: 4,
+    lab: [600, 380],
+    val: (r) => num(r.rd2),
+    dots: [[490, 280]],
+  },
+  {
+    id: "br",
+    pts: [
+      [432, 111],
+      [450, 111],
+      [450, 22],
+      [150, 22],
+      [150, 50],
+    ],
+    from: "bradd",
+    to: "pcsel",
+    stage: 4,
+    lab: [300, 22],
+    val: (r) => num(r.br),
+  },
+  {
+    id: "brA",
+    pts: [
+      [432, 111],
+      [544, 111],
+      [544, 185],
+      [550, 185],
+    ],
+    from: "bradd",
+    to: "asel",
+    stage: 4,
+    lab: [508, 111],
+    val: (r) => num(r.br),
+    dots: [[450, 111]],
+  },
+  {
+    id: "aIn",
+    pts: [
+      [570, 200],
+      [600, 200],
+    ],
+    from: "asel",
+    to: "alu",
+    stage: 5,
+    lab: [585, 189],
+    val: (r) => num(r.a),
+  },
+  {
+    id: "bIn",
+    pts: [
+      [570, 290],
+      [600, 290],
+    ],
+    from: "bsel",
+    to: "alu",
+    stage: 5,
+    lab: [585, 301],
+    val: (r) => num(r.b),
+  },
+  {
+    id: "aluWd",
+    pts: [
+      [660, 245],
+      [800, 245],
+      [800, 420],
+      [820, 420],
+    ],
+    from: "alu",
+    to: "wdsel",
+    stage: 6,
+    lab: [738, 245],
+    val: (r) => num(r.alu),
+  },
+  {
+    id: "aluAdr",
+    pts: [
+      [660, 245],
+      [675, 245],
+      [675, 330],
+      [690, 330],
+    ],
+    from: "alu",
+    to: "dmem",
+    stage: 6,
+    lab: [675, 292],
+    val: (r) => num(r.alu),
+    dots: [[675, 245]],
+  },
+  {
+    id: "mem",
+    pts: [
+      [740, 400],
+      [740, 445],
+      [820, 445],
+    ],
+    from: "dmem",
+    to: "wdsel",
+    stage: 7,
+    lab: [780, 445],
+    val: (r) => num(r.memRd),
+  },
+  {
+    id: "wd",
+    pts: [
+      [840, 420],
+      [862, 420],
+      [862, 490],
+      [420, 490],
+      [420, 330],
+    ],
+    from: "wdsel",
+    to: "regfile",
+    stage: 8,
+    lab: [640, 490],
+    val: (r) => num(r.wd),
+  },
+  {
+    id: "pcin",
+    pts: [
+      [115, 74],
+      [115, 96],
+    ],
+    from: "pcsel",
+    to: "pc",
+    stage: 8,
+    lab: [93, 85],
+    val: (r) => num(r.pcNext),
+  },
 ];
 
 interface CompDef {
@@ -132,22 +531,130 @@ interface CompDef {
 }
 
 const COMPS: CompDef[] = [
-  { id: "pcsel", kind: "muxh", x: 30, y: 50, w: 170, h: 24, name: [], at: [115, 66], sig: "pcsel", sigAt: [115, 66] },
+  {
+    id: "pcsel",
+    kind: "muxh",
+    x: 30,
+    y: 50,
+    w: 170,
+    h: 24,
+    name: [],
+    at: [115, 66],
+    sig: "pcsel",
+    sigAt: [115, 66],
+  },
   { id: "pc", kind: "rect", x: 75, y: 96, w: 80, h: 28, name: ["PC"], at: [115, 114] },
   { id: "pc4", kind: "rect", x: 166, y: 96, w: 38, h: 28, name: ["+4"], at: [185, 114] },
-  { id: "imem", kind: "rect", x: 40, y: 170, w: 140, h: 80, name: ["Instruction", "Memory"], at: [110, 202] },
+  {
+    id: "imem",
+    kind: "rect",
+    x: 40,
+    y: 170,
+    w: 140,
+    h: 80,
+    name: ["Instruction", "Memory"],
+    at: [110, 202],
+  },
   { id: "ctl", kind: "rect", x: 232, y: 425, w: 110, h: 42, name: ["Control"], at: [287, 441] },
   { id: "sxt", kind: "rect", x: 240, y: 132, w: 60, h: 24, name: ["SXT(C)"], at: [270, 148] },
   { id: "bradd", kind: "rect", x: 360, y: 96, w: 72, h: 30, name: ["PC+4+4·C"], at: [396, 115] },
-  { id: "ra2sel", kind: "mux", x: 275, y: 225, w: 20, h: 40, name: [], at: [285, 245], sig: "ra2sel", sigAt: [285, 219] },
-  { id: "wasel", kind: "mux", x: 275, y: 280, w: 20, h: 40, name: [], at: [285, 300], sig: "wasel", sigAt: [285, 334] },
-  { id: "regfile", kind: "rect", x: 330, y: 170, w: 140, h: 160, name: ["Register", "File"], at: [400, 246], sig: "werf", sigAt: [400, 187] },
+  {
+    id: "ra2sel",
+    kind: "mux",
+    x: 275,
+    y: 225,
+    w: 20,
+    h: 40,
+    name: [],
+    at: [285, 245],
+    sig: "ra2sel",
+    sigAt: [285, 219],
+  },
+  {
+    id: "wasel",
+    kind: "mux",
+    x: 275,
+    y: 280,
+    w: 20,
+    h: 40,
+    name: [],
+    at: [285, 300],
+    sig: "wasel",
+    sigAt: [285, 334],
+  },
+  {
+    id: "regfile",
+    kind: "rect",
+    x: 330,
+    y: 170,
+    w: 140,
+    h: 160,
+    name: ["Register", "File"],
+    at: [400, 246],
+    sig: "werf",
+    sigAt: [400, 187],
+  },
   { id: "z", kind: "rect", x: 480, y: 226, w: 32, h: 22, name: ["Z"], at: [496, 241] },
-  { id: "asel", kind: "mux", x: 550, y: 175, w: 20, h: 50, name: [], at: [560, 200], sig: "asel", sigAt: [578, 168] },
-  { id: "bsel", kind: "mux", x: 550, y: 268, w: 20, h: 44, name: [], at: [560, 290], sig: "bsel", sigAt: [570, 326] },
-  { id: "alu", kind: "alu", x: 600, y: 180, w: 60, h: 130, name: ["ALU"], at: [634, 249], sig: "alufn", sigAt: [636, 326] },
-  { id: "dmem", kind: "rect", x: 690, y: 310, w: 100, h: 90, name: ["Data", "Memory"], at: [740, 350], sig: "mwr", sigAt: [740, 326] },
-  { id: "wdsel", kind: "mux", x: 820, y: 380, w: 20, h: 80, name: [], at: [830, 420], sig: "wdsel", sigAt: [830, 474] },
+  {
+    id: "asel",
+    kind: "mux",
+    x: 550,
+    y: 175,
+    w: 20,
+    h: 50,
+    name: [],
+    at: [560, 200],
+    sig: "asel",
+    sigAt: [578, 168],
+  },
+  {
+    id: "bsel",
+    kind: "mux",
+    x: 550,
+    y: 268,
+    w: 20,
+    h: 44,
+    name: [],
+    at: [560, 290],
+    sig: "bsel",
+    sigAt: [570, 326],
+  },
+  {
+    id: "alu",
+    kind: "alu",
+    x: 600,
+    y: 180,
+    w: 60,
+    h: 130,
+    name: ["ALU"],
+    at: [634, 249],
+    sig: "alufn",
+    sigAt: [636, 326],
+  },
+  {
+    id: "dmem",
+    kind: "rect",
+    x: 690,
+    y: 310,
+    w: 100,
+    h: 90,
+    name: ["Data", "Memory"],
+    at: [740, 350],
+    sig: "mwr",
+    sigAt: [740, 326],
+  },
+  {
+    id: "wdsel",
+    kind: "mux",
+    x: 820,
+    y: 380,
+    w: 20,
+    h: 80,
+    name: [],
+    at: [830, 420],
+    sig: "wdsel",
+    sigAt: [830, 474],
+  },
 ];
 
 const PORTS: [number, number, string, "start" | "end" | "middle"][] = [
@@ -169,11 +676,26 @@ function shapeOf(c: CompDef) {
     case "rect":
       return <rect className="dp-shape" x={x} y={y} width={w} height={h} rx={7} />;
     case "mux":
-      return <polygon className="dp-shape" points={`${x},${y} ${x + w},${y + 6} ${x + w},${y + h - 6} ${x},${y + h}`} />;
+      return (
+        <polygon
+          className="dp-shape"
+          points={`${x},${y} ${x + w},${y + 6} ${x + w},${y + h - 6} ${x},${y + h}`}
+        />
+      );
     case "muxh":
-      return <polygon className="dp-shape" points={`${x},${y} ${x + w},${y} ${x + w - 20},${y + h} ${x + 20},${y + h}`} />;
+      return (
+        <polygon
+          className="dp-shape"
+          points={`${x},${y} ${x + w},${y} ${x + w - 20},${y + h} ${x + 20},${y + h}`}
+        />
+      );
     case "alu":
-      return <polygon className="dp-shape" points={`${x},${y} ${x + w},${y + 32} ${x + w},${y + h - 32} ${x},${y + h} ${x},${y + 78} ${x + 14},${y + 65} ${x},${y + 52}`} />;
+      return (
+        <polygon
+          className="dp-shape"
+          points={`${x},${y} ${x + w},${y + 32} ${x + w},${y + h - 32} ${x},${y + h} ${x},${y + 78} ${x + 14},${y + 65} ${x},${y + 52}`}
+        />
+      );
   }
 }
 
@@ -216,7 +738,12 @@ function Datapath({ active, lit, ctl, tr, opName, instr, onPick, marks = {}, sha
   const wcls = (id: WireId) => (lit.has(id) ? "lit" : active.has(id) ? "armed" : "");
   return (
     <div className="dp-scroll">
-      <svg className={`dp-svg${onPick ? " pickable" : ""}`} viewBox="0 0 880 500" role="img" aria-label="Beta datapath">
+      <svg
+        className={`dp-svg${onPick ? " pickable" : ""}`}
+        viewBox="0 0 880 500"
+        role="img"
+        aria-label="Beta datapath"
+      >
         <defs>
           <filter id={glow} x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur stdDeviation="2.4" result="b" />
@@ -240,7 +767,17 @@ function Datapath({ active, lit, ctl, tr, opName, instr, onPick, marks = {}, sha
         {WIRES.filter((w) => lit.has(w.id)).map((w) => (
           <path key={w.id} d={pathD(w.pts)} className="dp-flow" />
         ))}
-        {WIRES.flatMap((w) => (w.dots ?? []).map((p, i) => <circle key={`${w.id}${i}`} cx={p[0]} cy={p[1]} r={3} className={`dp-dot ${wcls(w.id)}`} />))}
+        {WIRES.flatMap((w) =>
+          (w.dots ?? []).map((p, i) => (
+            <circle
+              key={`${w.id}${i}`}
+              cx={p[0]}
+              cy={p[1]}
+              r={3}
+              className={`dp-dot ${wcls(w.id)}`}
+            />
+          )),
+        )}
         {/* constants */}
         <text x={80} y={33} className={`dp-const ${wcls("illop")}`}>
           ILLOP
@@ -248,16 +785,32 @@ function Datapath({ active, lit, ctl, tr, opName, instr, onPick, marks = {}, sha
         <text x={45} y={33} className={`dp-const ${wcls("xadr")}`}>
           XADR
         </text>
-        <text x={254} y={313} className={`dp-const end ${wcls("xp")}`}>
+        <text x={254} y={313} className={`dp-const forge-end ${wcls("xp")}`}>
           XP
         </text>
         {COMPS.map((c) => {
           const m = marks[c.id];
-          const cls = ["dp-comp", litComp.has(c.id) ? "lit" : "", m ?? "", c.id === "ctl" ? "ctl" : ""].join(" ");
+          const cls = [
+            "dp-comp",
+            litComp.has(c.id) ? "lit" : "",
+            m ?? "",
+            c.id === "ctl" ? "ctl" : "",
+          ].join(" ");
           const shaking = shake?.id === c.id;
           return (
-            <g key={c.id + (shaking ? `s${shake!.n}` : "")} className={cls + (shaking ? " shake" : "")} onClick={onPick ? () => onPick(c.id) : undefined}>
-              <rect className="dp-hit" x={c.x - 8} y={c.y - 8} width={c.w + 16} height={c.h + 16} rx={10} />
+            <g
+              key={c.id + (shaking ? `s${shake!.n}` : "")}
+              className={cls + (shaking ? " shake" : "")}
+              onClick={onPick ? () => onPick(c.id) : undefined}
+            >
+              <rect
+                className="dp-hit"
+                x={c.x - 8}
+                y={c.y - 8}
+                width={c.w + 16}
+                height={c.h + 16}
+                rx={10}
+              />
               {shapeOf(c)}
               {c.name.map((line, i) => (
                 <text key={i} x={c.at[0]} y={c.at[1] + i * 13} className="dp-name">
@@ -286,7 +839,9 @@ function Datapath({ active, lit, ctl, tr, opName, instr, onPick, marks = {}, sha
         {tr && instr && lit.has("ins") && <ValueTag at={[110, 268]} text={instr} tone="bus" />}
         {tr &&
           WIRES.map((w) =>
-            w.val && w.lab && lit.has(w.id) && !(w.id === "aluAdr" && lit.has("aluWd")) ? <ValueTag key={w.id} at={w.lab} text={w.val(tr)} /> : null,
+            w.val && w.lab && lit.has(w.id) && !(w.id === "aluAdr" && lit.has("aluWd")) ? (
+              <ValueTag key={w.id} at={w.lab} text={w.val(tr)} />
+            ) : null,
           )}
       </svg>
     </div>
@@ -306,7 +861,8 @@ function useStager(ms = 190) {
   }, [t, ms]);
   return { t, run: () => setT(0), reset: () => setT(-1), done: t >= MAX_STAGE };
 }
-const litAt = (active: Set<WireId>, t: number) => new Set(WIRES.filter((w) => active.has(w.id) && w.stage <= t).map((w) => w.id));
+const litAt = (active: Set<WireId>, t: number) =>
+  new Set(WIRES.filter((w) => active.has(w.id) && w.stage <= t).map((w) => w.id));
 
 /* ---------- small shared bits ---------- */
 
@@ -352,53 +908,152 @@ type FollowKey = "ADD" | "ADDC" | "LD" | "ST" | "BEQ" | "JMP";
 const FOLLOW: Record<FollowKey, { word: number; steps: CompId[][]; fact: Text }> = {
   ADD: {
     word: WORDS.ADD,
-    steps: [["pc"], ["imem", "pc4"], ["ra2sel"], ["regfile"], ["asel", "bsel"], ["alu"], ["wdsel"], ["wasel", "regfile"], ["pcsel"]],
-    fact: T("ADD reads two registers, adds them and writes the answer back. Data memory sits idle the whole time.", "ADD lê dois registradores, soma e escreve a resposta de volta. A memória de dados fica parada o tempo todo."),
+    steps: [
+      ["pc"],
+      ["imem", "pc4"],
+      ["ra2sel"],
+      ["regfile"],
+      ["asel", "bsel"],
+      ["alu"],
+      ["wdsel"],
+      ["wasel", "regfile"],
+      ["pcsel"],
+    ],
+    fact: T(
+      "ADD reads two registers, adds them and writes the answer back. Data memory sits idle the whole time.",
+      "ADD lê dois registradores, soma e escreve a resposta de volta. A memória de dados fica parada o tempo todo.",
+    ),
   },
   ADDC: {
     word: WORDS.ADDC,
-    steps: [["pc"], ["imem", "pc4"], ["regfile", "sxt"], ["asel", "bsel"], ["alu"], ["wdsel"], ["wasel", "regfile"], ["pcsel"]],
-    fact: T("ADDC swaps register Rb for the constant hidden inside the instruction. Picking between them is BSEL's whole job.", "ADDC troca o registrador Rb pela constante escondida dentro da instrução. Escolher entre os dois é todo o trabalho do BSEL."),
+    steps: [
+      ["pc"],
+      ["imem", "pc4"],
+      ["regfile", "sxt"],
+      ["asel", "bsel"],
+      ["alu"],
+      ["wdsel"],
+      ["wasel", "regfile"],
+      ["pcsel"],
+    ],
+    fact: T(
+      "ADDC swaps register Rb for the constant hidden inside the instruction. Picking between them is BSEL's whole job.",
+      "ADDC troca o registrador Rb pela constante escondida dentro da instrução. Escolher entre os dois é todo o trabalho do BSEL.",
+    ),
   },
   LD: {
     word: WORDS.LD,
-    steps: [["pc"], ["imem", "pc4"], ["regfile", "sxt"], ["asel", "bsel"], ["alu"], ["dmem"], ["wdsel"], ["wasel", "regfile"], ["pcsel"]],
-    fact: T("LD takes the longest trip of all: through the ALU to compute the address, then through data memory. Its path decides how fast the clock can tick!", "LD faz a viagem mais longa: passa pela ULA para calcular o endereço e depois pela memória de dados. O caminho dele decide a velocidade do clock!"),
+    steps: [
+      ["pc"],
+      ["imem", "pc4"],
+      ["regfile", "sxt"],
+      ["asel", "bsel"],
+      ["alu"],
+      ["dmem"],
+      ["wdsel"],
+      ["wasel", "regfile"],
+      ["pcsel"],
+    ],
+    fact: T(
+      "LD takes the longest trip of all: through the ALU to compute the address, then through data memory. Its path decides how fast the clock can tick!",
+      "LD faz a viagem mais longa: passa pela ULA para calcular o endereço e depois pela memória de dados. O caminho dele decide a velocidade do clock!",
+    ),
   },
   ST: {
     word: WORDS.ST,
-    steps: [["pc"], ["imem", "pc4"], ["ra2sel"], ["regfile", "sxt"], ["asel", "bsel"], ["alu"], ["dmem"], ["pcsel"]],
-    fact: T("ST is the only instruction that writes memory, and it writes no register at all. RA2SEL picks Rc so its value can travel to memory.", "ST é a única instrução que escreve na memória, e não escreve nenhum registrador. O RA2SEL escolhe Rc para o valor dele ir até a memória."),
+    steps: [
+      ["pc"],
+      ["imem", "pc4"],
+      ["ra2sel"],
+      ["regfile", "sxt"],
+      ["asel", "bsel"],
+      ["alu"],
+      ["dmem"],
+      ["pcsel"],
+    ],
+    fact: T(
+      "ST is the only instruction that writes memory, and it writes no register at all. RA2SEL picks Rc so its value can travel to memory.",
+      "ST é a única instrução que escreve na memória, e não escreve nenhum registrador. O RA2SEL escolhe Rc para o valor dele ir até a memória.",
+    ),
   },
   BEQ: {
     word: WORDS.BEQ,
-    steps: [["pc"], ["imem", "pc4"], ["regfile", "sxt"], ["z", "bradd"], ["pcsel", "wdsel"], ["wasel", "regfile"]],
-    fact: T("BEQ asks Z: 'is Ra zero?' Then PCSEL picks the branch target or PC+4. The ALU gets to take a nap.", "BEQ pergunta ao Z: 'Ra é zero?' Então o PCSEL escolhe o alvo do desvio ou PC+4. A ULA pode tirar uma soneca."),
+    steps: [
+      ["pc"],
+      ["imem", "pc4"],
+      ["regfile", "sxt"],
+      ["z", "bradd"],
+      ["pcsel", "wdsel"],
+      ["wasel", "regfile"],
+    ],
+    fact: T(
+      "BEQ asks Z: 'is Ra zero?' Then PCSEL picks the branch target or PC+4. The ALU gets to take a nap.",
+      "BEQ pergunta ao Z: 'Ra é zero?' Então o PCSEL escolhe o alvo do desvio ou PC+4. A ULA pode tirar uma soneca.",
+    ),
   },
   JMP: {
     word: WORDS.JMP,
     steps: [["pc"], ["imem", "pc4"], ["regfile"], ["pcsel", "wdsel"], ["wasel", "regfile"]],
-    fact: T("JMP sends Ra's value straight into the PC and saves PC+4 in Rc, so the program can come back later. That's how procedures return.", "JMP manda o valor de Ra direto para o PC e guarda PC+4 em Rc, para o programa poder voltar depois. É assim que procedimentos retornam."),
+    fact: T(
+      "JMP sends Ra's value straight into the PC and saves PC+4 in Rc, so the program can come back later. That's how procedures return.",
+      "JMP manda o valor de Ra direto para o PC e guarda PC+4 em Rc, para o programa poder voltar depois. É assim que procedimentos retornam.",
+    ),
   },
 };
 
 const CAPTION: Record<CompId, Text> = {
   pc: T("PC: remembers where we are in the program.", "PC: lembra onde estamos no programa."),
-  imem: T("Instruction memory: hands over the instruction stored at that address.", "Memória de instruções: entrega a instrução guardada naquele endereço."),
-  pc4: T("+4 adder: works out the address of the next instruction.", "Somador +4: calcula o endereço da próxima instrução."),
-  regfile: T("Register file: reads (or writes) the registers named in the instruction.", "Banco de registradores: lê (ou escreve) os registradores citados na instrução."),
-  ra2sel: T("RA2SEL: decides whether Rb or Rc names the second register to read.", "RA2SEL: decide se Rb ou Rc é o segundo registrador a ler."),
-  sxt: T("Sign-extend: stretches the 16-bit constant to 32 bits, keeping its sign.", "Extensão de sinal: estica a constante de 16 bits para 32, mantendo o sinal."),
+  imem: T(
+    "Instruction memory: hands over the instruction stored at that address.",
+    "Memória de instruções: entrega a instrução guardada naquele endereço.",
+  ),
+  pc4: T(
+    "+4 adder: works out the address of the next instruction.",
+    "Somador +4: calcula o endereço da próxima instrução.",
+  ),
+  regfile: T(
+    "Register file: reads (or writes) the registers named in the instruction.",
+    "Banco de registradores: lê (ou escreve) os registradores citados na instrução.",
+  ),
+  ra2sel: T(
+    "RA2SEL: decides whether Rb or Rc names the second register to read.",
+    "RA2SEL: decide se Rb ou Rc é o segundo registrador a ler.",
+  ),
+  sxt: T(
+    "Sign-extend: stretches the 16-bit constant to 32 bits, keeping its sign.",
+    "Extensão de sinal: estica a constante de 16 bits para 32, mantendo o sinal.",
+  ),
   asel: T("ASEL: chooses the ALU's A input.", "ASEL: escolhe a entrada A da ULA."),
-  bsel: T("BSEL: chooses register Rb or the constant for the ALU's B input.", "BSEL: escolhe o registrador Rb ou a constante para a entrada B da ULA."),
+  bsel: T(
+    "BSEL: chooses register Rb or the constant for the ALU's B input.",
+    "BSEL: escolhe o registrador Rb ou a constante para a entrada B da ULA.",
+  ),
   alu: T("ALU: does the arithmetic.", "ULA: faz a conta."),
-  dmem: T("Data memory: reads or writes a word at the address the ALU computed.", "Memória de dados: lê ou escreve uma palavra no endereço calculado pela ULA."),
-  wdsel: T("WDSEL: chooses what gets written back: PC+4, the ALU result or memory data.", "WDSEL: escolhe o que será escrito: PC+4, o resultado da ULA ou o dado da memória."),
-  wasel: T("WASEL: chooses which register receives it: Rc (or XP for traps).", "WASEL: escolhe qual registrador recebe: Rc (ou XP em exceções)."),
-  pcsel: T("PCSEL: chooses the next PC. Then the clock ticks!", "PCSEL: escolhe o próximo PC. Aí o clock bate!"),
-  bradd: T("Branch adder: computes PC+4+4·C, where the branch would go.", "Somador de desvio: calcula PC+4+4·C, para onde o desvio iria."),
+  dmem: T(
+    "Data memory: reads or writes a word at the address the ALU computed.",
+    "Memória de dados: lê ou escreve uma palavra no endereço calculado pela ULA.",
+  ),
+  wdsel: T(
+    "WDSEL: chooses what gets written back: PC+4, the ALU result or memory data.",
+    "WDSEL: escolhe o que será escrito: PC+4, o resultado da ULA ou o dado da memória.",
+  ),
+  wasel: T(
+    "WASEL: chooses which register receives it: Rc (or XP for traps).",
+    "WASEL: escolhe qual registrador recebe: Rc (ou XP em exceções).",
+  ),
+  pcsel: T(
+    "PCSEL: chooses the next PC. Then the clock ticks!",
+    "PCSEL: escolhe o próximo PC. Aí o clock bate!",
+  ),
+  bradd: T(
+    "Branch adder: computes PC+4+4·C, where the branch would go.",
+    "Somador de desvio: calcula PC+4+4·C, para onde o desvio iria.",
+  ),
   z: T("Z: checks whether Ra is zero.", "Z: verifica se Ra é zero."),
-  ctl: T("Control: reads the opcode and sets every switch. It's always busy, so follow the data instead!", "Controle: lê o opcode e ajusta todas as chaves. Ele está sempre ocupado, então siga os dados!"),
+  ctl: T(
+    "Control: reads the opcode and sets every switch. It's always busy, so follow the data instead!",
+    "Controle: lê o opcode e ajusta todas as chaves. Ele está sempre ocupado, então siga os dados!",
+  ),
 };
 
 function DpFollow({ onSolve, solved }: WidgetProps) {
@@ -418,7 +1073,11 @@ function DpFollow({ onSolve, solved }: WidgetProps) {
   const active = useMemo(() => (ref ? activeWires(ref) : new Set<WireId>()), [ref]);
   const tr = useMemo(() => (f && ref ? step(START(), f.word, ref).tr : null), [f, ref]);
   const finished = !!f && stepI >= f.steps.length;
-  const lit = new Set(WIRES.filter((w) => active.has(w.id) && reached.includes(w.from) && reached.includes(w.to)).map((w) => w.id));
+  const lit = new Set(
+    WIRES.filter((w) => active.has(w.id) && reached.includes(w.from) && reached.includes(w.to)).map(
+      (w) => w.id,
+    ),
+  );
 
   const choose = (k: FollowKey) => {
     sfx("click");
@@ -427,12 +1086,21 @@ function DpFollow({ onSolve, solved }: WidgetProps) {
     setGot([]);
     setReached([]);
     setMiss(0);
-    setMsg({ text: T("Where does every instruction start? Tap it.", "Onde toda instrução começa? Toque nela."), tone: "" });
+    setMsg({
+      text: T(
+        "Where does every instruction start? Tap it.",
+        "Onde toda instrução começa? Toque nela.",
+      ),
+      tone: "",
+    });
   };
 
   const pick = (c: CompId) => {
     if (!f || !key) {
-      setMsg({ text: T("First choose an instruction above.", "Primeiro escolha uma instrução acima."), tone: "bad" });
+      setMsg({
+        text: T("First choose an instruction above.", "Primeiro escolha uma instrução acima."),
+        tone: "bad",
+      });
       return;
     }
     if (finished) return;
@@ -464,9 +1132,15 @@ function DpFollow({ onSolve, solved }: WidgetProps) {
     const before = reached.includes(c) || got.includes(c);
     setMsg({
       text: later
-        ? T("That part is used, but not yet. What does the data reach first?", "Essa peça é usada, mas ainda não. Aonde os dados chegam primeiro?")
+        ? T(
+            "That part is used, but not yet. What does the data reach first?",
+            "Essa peça é usada, mas ainda não. Aonde os dados chegam primeiro?",
+          )
         : before
-          ? T("Already visited. Where does the data go next?", "Já passou por aí. Para onde os dados vão agora?")
+          ? T(
+              "Already visited. Where does the data go next?",
+              "Já passou por aí. Para onde os dados vão agora?",
+            )
           : T(`${key} doesn't use this part at all.`, `${key} nem usa essa peça.`),
       tone: "bad",
     });
@@ -477,18 +1151,26 @@ function DpFollow({ onSolve, solved }: WidgetProps) {
 
   const marks: Partial<Record<CompId, Mark>> = {};
   for (const c of reached) marks[c] = "done";
-  if (f && !finished && miss >= 2) for (const c of f.steps[stepI]) if (!got.includes(c)) marks[c] = "hint";
+  if (f && !finished && miss >= 2)
+    for (const c of f.steps[stepI]) if (!got.includes(c)) marks[c] = "hint";
 
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal
-        text={T("Pick an instruction, then tap the parts of the Beta it travels through, in order. Trace 3 different instructions.", "Escolha uma instrução e toque nas peças do Beta por onde ela passa, em ordem. Trace 3 instruções diferentes.")}
+        text={T(
+          "Pick an instruction, then tap the parts of the Beta it travels through, in order. Trace 3 different instructions.",
+          "Escolha uma instrução e toque nas peças do Beta por onde ela passa, em ordem. Trace 3 instruções diferentes.",
+        )}
         done={solved}
         sub={`${Math.min(traced.length, 3)}/3`}
       />
       <div className="w-row">
         {(Object.keys(FOLLOW) as FollowKey[]).map((k) => (
-          <button key={k} className={`dp-pick${key === k ? " on" : ""}${traced.includes(k) ? " got" : ""}`} onClick={() => choose(k)}>
+          <button
+            key={k}
+            className={`dp-pick${key === k ? " on" : ""}${traced.includes(k) ? " got" : ""}`}
+            onClick={() => choose(k)}
+          >
             {traced.includes(k) && <span className="tick">✓</span>}
             {k}
           </button>
@@ -505,8 +1187,26 @@ function DpFollow({ onSolve, solved }: WidgetProps) {
           </span>
         </div>
       )}
-      <Datapath active={active} lit={lit} tr={tr} instr={f ? show(f.word, PC0) : undefined} opName={key ?? undefined} onPick={pick} marks={marks} shake={shake} />
-      <p className={`dp-msg ${msg?.tone ?? ""}`}>{msg ? t(msg.text) : t(T("Tip: wires light up as the data reaches them, with the real values on them (R1 = 5, R2 = 7).", "Dica: os fios acendem quando os dados passam, mostrando os valores reais (R1 = 5, R2 = 7)."))}</p>
+      <Datapath
+        active={active}
+        lit={lit}
+        tr={tr}
+        instr={f ? show(f.word, PC0) : undefined}
+        opName={key ?? undefined}
+        onPick={pick}
+        marks={marks}
+        shake={shake}
+      />
+      <p className={`dp-msg ${msg?.tone ?? ""}`}>
+        {msg
+          ? t(msg.text)
+          : t(
+              T(
+                "Tip: wires light up as the data reaches them, with the real values on them (R1 = 5, R2 = 7).",
+                "Dica: os fios acendem quando os dados passam, mostrando os valores reais (R1 = 5, R2 = 7).",
+              ),
+            )}
+      </p>
     </div>
   );
 }
@@ -515,10 +1215,24 @@ function DpFollow({ onSolve, solved }: WidgetProps) {
  *              BETA 2 & 4 · BE THE CONTROL UNIT (rounds)
  * ====================================================================== */
 
-function SigToggle({ s, v, state, onTap }: { s: Sig; v: Ctl[Sig]; state?: "bad" | "dc" | "good"; onTap?: () => void }) {
+function SigToggle({
+  s,
+  v,
+  state,
+  onTap,
+}: {
+  s: Sig;
+  v: Ctl[Sig];
+  state?: "bad" | "dc" | "good";
+  onTap?: () => void;
+}) {
   const on = s !== "alufn" && v !== 0;
   return (
-    <button className={`dp-sig${on ? " on" : ""}${state ? " " + state : ""}`} onClick={onTap} disabled={!onTap}>
+    <button
+      className={`dp-sig${on ? " on" : ""}${state ? " " + state : ""}`}
+      onClick={onTap}
+      disabled={!onTap}
+    >
       <small>{SIG_NAME[s]}</small>
       <b>{state === "dc" ? "X" : optLabel(s, v)}</b>
       {s !== "alufn" && s !== "werf" && s !== "mwr" && state !== "dc" && <i>{v}</i>}
@@ -527,11 +1241,23 @@ function SigToggle({ s, v, state, onTap }: { s: Sig; v: Ctl[Sig]; state?: "bad" 
 }
 
 const ROUND_TEXT: Record<string, Text> = {
-  ILLOP: T("Opcode 000001 — no such instruction exists! The Beta must call the operating system for help.", "Opcode 000001 — essa instrução não existe! O Beta precisa chamar o sistema operacional."),
-  IRQ: T("⚡ A key was pressed: interrupt! The ADD that was just fetched must NOT run. Jump to the interrupt handler instead.", "⚡ Uma tecla foi apertada: interrupção! O ADD recém-buscado NÃO deve rodar. Pule para o tratador de interrupções."),
+  ILLOP: T(
+    "Opcode 000001 — no such instruction exists! The Beta must call the operating system for help.",
+    "Opcode 000001 — essa instrução não existe! O Beta precisa chamar o sistema operacional.",
+  ),
+  IRQ: T(
+    "⚡ A key was pressed: interrupt! The ADD that was just fetched must NOT run. Jump to the interrupt handler instead.",
+    "⚡ Uma tecla foi apertada: interrupção! O ADD recém-buscado NÃO deve rodar. Pule para o tratador de interrupções.",
+  ),
 };
 
-function RoundsWidget({ onSolve, solved, rounds, goal, note }: WidgetProps & { rounds: Round[]; goal: Text; note: Text }) {
+function RoundsWidget({
+  onSolve,
+  solved,
+  rounds,
+  goal,
+  note,
+}: WidgetProps & { rounds: Round[]; goal: Text; note: Text }) {
   const t = useTx();
   const [idx, setIdx] = useState(0);
   const [done, setDone] = useState(0);
@@ -586,11 +1312,16 @@ function RoundsWidget({ onSolve, solved, rounds, goal, note }: WidgetProps & { r
   };
 
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal text={goal} done={solved} sub={`${Math.min(done, rounds.length)}/${rounds.length}`} />
-      <div className="w-row dp-rounds">
+      <div className="w-row ">
         {rounds.map((r, i) => (
-          <button key={r.key} className={`dp-pick sm${i === idx ? " on" : ""}${i < done ? " got" : ""}`} disabled={i > done} onClick={() => go(i)}>
+          <button
+            key={r.key}
+            className={`dp-pick sm${i === idx ? " on" : ""}${i < done ? " got" : ""}`}
+            disabled={i > done}
+            onClick={() => go(i)}
+          >
             {i < done && <span className="tick">✓</span>}
             {r.irq ? "IRQ" : r.key === "ILLOP" ? "ILLOP" : r.key}
           </button>
@@ -601,7 +1332,14 @@ function RoundsWidget({ onSolve, solved, rounds, goal, note }: WidgetProps & { r
         <span>{special ? t(special) : OP_BY_NAME.get(round.key)?.desc}</span>
         <MachineChips items={startChips()} />
       </div>
-      <Datapath active={active} lit={lit} ctl={ctl} tr={stager.t >= 0 ? res.tr : null} instr={instr} opName={name} />
+      <Datapath
+        active={active}
+        lit={lit}
+        ctl={ctl}
+        tr={stager.t >= 0 ? res.tr : null}
+        instr={instr}
+        opName={name}
+      />
       <div className="dp-sigs">
         {SIGS.map((s) => (
           <SigToggle key={s} s={s} v={ctl[s]} state={sigState(s)} onTap={() => tap(s)} />
@@ -621,15 +1359,45 @@ function RoundsWidget({ onSolve, solved, rounds, goal, note }: WidgetProps & { r
         <div className={`dp-verdict ${verdict.ok ? "good" : "bad"}`}>
           {verdict.ok ? (
             <>
-              <b>✓ {t(T("Correct! The datapath did exactly the right thing.", "Correto! O datapath fez exatamente a coisa certa."))}</b>
+              <b>
+                ✓{" "}
+                {t(
+                  T(
+                    "Correct! The datapath did exactly the right thing.",
+                    "Correto! O datapath fez exatamente a coisa certa.",
+                  ),
+                )}
+              </b>
               <EffectList list={verdict.got} tone="good" />
-              {round.ref && SIGS.some((s) => round.ref[s] === undefined) && <span className="w-note">{t(T("Switches marked X were 'don't care': this instruction ignores them.", "Chaves marcadas com X eram 'tanto faz': esta instrução as ignora."))}</span>}
+              {round.ref && SIGS.some((s) => round.ref[s] === undefined) && (
+                <span className="w-note">
+                  {t(
+                    T(
+                      "Switches marked X were 'don't care': this instruction ignores them.",
+                      "Chaves marcadas com X eram 'tanto faz': esta instrução as ignora.",
+                    ),
+                  )}
+                </span>
+              )}
             </>
           ) : verdict.lucky ? (
             <>
-              <b>≈ {t(T("Same result this time — but only by luck!", "Mesmo resultado desta vez — mas só por sorte!"))}</b>
+              <b>
+                ≈{" "}
+                {t(
+                  T(
+                    "Same result this time — but only by luck!",
+                    "Mesmo resultado desta vez — mas só por sorte!",
+                  ),
+                )}
+              </b>
               <span>
-                {t(T("With other register values these switches would break things:", "Com outros valores nos registradores estas chaves dariam errado:"))}{" "}
+                {t(
+                  T(
+                    "With other register values these switches would break things:",
+                    "Com outros valores nos registradores estas chaves dariam errado:",
+                  ),
+                )}{" "}
                 <b className="mono">{verdict.wrong.map((s) => SIG_NAME[s]).join(", ")}</b>
               </span>
             </>
@@ -647,7 +1415,12 @@ function RoundsWidget({ onSolve, solved, rounds, goal, note }: WidgetProps & { r
                 </div>
               </div>
               <span className="w-note">
-                {t(T(`${verdict.wrong.length} switch${verdict.wrong.length === 1 ? " is" : "es are"} wrong (marked in red).`, `${verdict.wrong.length} chave${verdict.wrong.length === 1 ? " está errada" : "s estão erradas"} (em vermelho).`))}
+                {t(
+                  T(
+                    `${verdict.wrong.length} switch${verdict.wrong.length === 1 ? " is" : "es are"} wrong (marked in red).`,
+                    `${verdict.wrong.length} chave${verdict.wrong.length === 1 ? " está errada" : "s estão erradas"} (em vermelho).`,
+                  ),
+                )}
               </span>
             </>
           )}
@@ -663,8 +1436,14 @@ function DpControl(p: WidgetProps) {
     <RoundsWidget
       {...p}
       rounds={CONTROL_ROUNDS}
-      goal={T("You are the control unit! Tap the switches so each instruction does the right thing, then run the clock. Get all 6 right.", "Você é a unidade de controle! Toque nas chaves para cada instrução fazer a coisa certa e rode o clock. Acerte as 6.")}
-      note={T("Tap a switch to cycle its value. Dashed wires show where your settings will send data; ▶ runs it with real numbers.", "Toque numa chave para trocar o valor. Fios tracejados mostram para onde suas chaves mandam os dados; ▶ roda com números reais.")}
+      goal={T(
+        "You are the control unit! Tap the switches so each instruction does the right thing, then run the clock. Get all 6 right.",
+        "Você é a unidade de controle! Toque nas chaves para cada instrução fazer a coisa certa e rode o clock. Acerte as 6.",
+      )}
+      note={T(
+        "Tap a switch to cycle its value. Dashed wires show where your settings will send data; ▶ runs it with real numbers.",
+        "Toque numa chave para trocar o valor. Fios tracejados mostram para onde suas chaves mandam os dados; ▶ roda com números reais.",
+      )}
     />
   );
 }
@@ -674,8 +1453,14 @@ function DpTrap(p: WidgetProps) {
     <RoundsWidget
       {...p}
       rounds={TRAP_ROUNDS}
-      goal={T("Something unexpected happened! Set the switches so the Beta saves PC+4 in XP and jumps to the right handler. Handle both cases.", "Algo inesperado aconteceu! Ajuste as chaves para o Beta guardar PC+4 em XP e pular para o tratador certo. Resolva os dois casos.")}
-      note={T("ILLOP = address 4 (unknown opcode), XADR = address 8 (interrupt). XP is register R30.", "ILLOP = endereço 4 (opcode desconhecido), XADR = endereço 8 (interrupção). XP é o registrador R30.")}
+      goal={T(
+        "Something unexpected happened! Set the switches so the Beta saves PC+4 in XP and jumps to the right handler. Handle both cases.",
+        "Algo inesperado aconteceu! Ajuste as chaves para o Beta guardar PC+4 em XP e pular para o tratador certo. Resolva os dois casos.",
+      )}
+      note={T(
+        "ILLOP = address 4 (unknown opcode), XADR = address 8 (interrupt). XP is register R30.",
+        "ILLOP = endereço 4 (opcode desconhecido), XADR = endereço 8 (interrupção). XP é o registrador R30.",
+      )}
     />
   );
 }
@@ -721,9 +1506,12 @@ function DpRom({ onSolve, solved }: WidgetProps) {
   const mem = after?.mem ?? {};
 
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal
-        text={T("Fill the control ROM: one row of switches per instruction. Then run the program — it must leave 6 + 11 + 25 = 42 in Mem[96].", "Preencha a ROM de controle: uma linha de chaves por instrução. Depois rode o programa — ele deve deixar 6 + 11 + 25 = 42 em Mem[96].")}
+        text={T(
+          "Fill the control ROM: one row of switches per instruction. Then run the program — it must leave 6 + 11 + 25 = 42 in Mem[96].",
+          "Preencha a ROM de controle: uma linha de chaves por instrução. Depois rode o programa — ele deve deixar 6 + 11 + 25 = 42 em Mem[96].",
+        )}
         done={solved}
       />
       <div className="dp-scroll">
@@ -744,7 +1532,10 @@ function DpRom({ onSolve, solved }: WidgetProps) {
                   const v = table[row][s];
                   return (
                     <td key={s}>
-                      <button className={`dp-cellbtn${s !== "alufn" && v !== 0 ? " on" : ""}`} onClick={() => edit(row, s)}>
+                      <button
+                        className={`dp-cellbtn${s !== "alufn" && v !== 0 ? " on" : ""}`}
+                        onClick={() => edit(row, s)}
+                      >
                         {optLabel(s, v)}
                       </button>
                     </td>
@@ -786,7 +1577,10 @@ function DpRom({ onSolve, solved }: WidgetProps) {
               ["Mem[64]", mem[64] ?? 0],
               ["Mem[68]", mem[68] ?? 0],
               ["Mem[72]", mem[72] ?? 0],
-              ["Mem[96]", <span className={mem[96] === SUM_ANSWER ? "good" : ""}>{mem[96] ?? 0}</span>],
+              [
+                "Mem[96]",
+                <span className={mem[96] === SUM_ANSWER ? "good" : ""}>{mem[96] ?? 0}</span>,
+              ],
             ]}
           />
           <div className="w-row">
@@ -802,10 +1596,18 @@ function DpRom({ onSolve, solved }: WidgetProps) {
             >
               ▶ {t(T("Run", "Rodar"))}
             </button>
-            <button className="btn" onClick={() => (setPlaying(false), setK(Math.min(k + 1, n)))} disabled={finished}>
+            <button
+              className="btn"
+              onClick={() => (setPlaying(false), setK(Math.min(k + 1, n)))}
+              disabled={finished}
+            >
               ⏭ {t(T("Step", "Passo"))}
             </button>
-            <button className="btn ghost" onClick={() => (setPlaying(false), setK(n))} disabled={finished}>
+            <button
+              className="btn ghost"
+              onClick={() => (setPlaying(false), setK(n))}
+              disabled={finished}
+            >
               ⏩
             </button>
             <button className="btn ghost" onClick={() => (setPlaying(false), setK(-1))}>
@@ -814,21 +1616,67 @@ function DpRom({ onSolve, solved }: WidgetProps) {
           </div>
         </div>
       </div>
-      <Datapath active={active} lit={active} ctl={ctl} tr={cur?.tr ?? null} instr={cur ? show(cur.tr.word, cur.tr.pc, SUM_LABELS) : undefined} opName={cur?.row ?? undefined} />
+      <Datapath
+        active={active}
+        lit={active}
+        ctl={ctl}
+        tr={cur?.tr ?? null}
+        instr={cur ? show(cur.tr.word, cur.tr.pc, SUM_LABELS) : undefined}
+        opName={cur?.row ?? undefined}
+      />
       {finished && (
         <div className={`dp-verdict ${run.ok ? "good" : "bad"}`}>
           {run.ok ? (
-            <b>✓ {t(T(`Mem[96] = 42 after ${n} cycles. Your control ROM runs real programs!`, `Mem[96] = 42 depois de ${n} ciclos. Sua ROM de controle roda programas de verdade!`))}</b>
+            <b>
+              ✓{" "}
+              {t(
+                T(
+                  `Mem[96] = 42 after ${n} cycles. Your control ROM runs real programs!`,
+                  `Mem[96] = 42 depois de ${n} ciclos. Sua ROM de controle roda programas de verdade!`,
+                ),
+              )}
+            </b>
           ) : run.reason === "timeout" ? (
-            <b>✗ {t(T("The program never reached HALT — it's stuck in a loop or wandering. Check the branch row and who writes R3.", "O programa nunca chegou ao HALT — ficou preso num laço ou perdido. Confira a linha do desvio e quem escreve R3."))}</b>
+            <b>
+              ✗{" "}
+              {t(
+                T(
+                  "The program never reached HALT — it's stuck in a loop or wandering. Check the branch row and who writes R3.",
+                  "O programa nunca chegou ao HALT — ficou preso num laço ou perdido. Confira a linha do desvio e quem escreve R3.",
+                ),
+              )}
+            </b>
           ) : run.reason === "offend" ? (
-            <b>✗ {t(T("The PC jumped outside the program. Check PCSEL.", "O PC pulou para fora do programa. Confira o PCSEL."))}</b>
+            <b>
+              ✗{" "}
+              {t(
+                T(
+                  "The PC jumped outside the program. Check PCSEL.",
+                  "O PC pulou para fora do programa. Confira o PCSEL.",
+                ),
+              )}
+            </b>
           ) : (
-            <b>✗ {t(T(`It halted, but Mem[96] = ${run.final.mem[96] ?? 0} and R2 = ${run.final.regs[2]}. Step through and find the first instruction that misbehaves.`, `Parou, mas Mem[96] = ${run.final.mem[96] ?? 0} e R2 = ${run.final.regs[2]}. Vá passo a passo e ache a primeira instrução que erra.`))}</b>
+            <b>
+              ✗{" "}
+              {t(
+                T(
+                  `It halted, but Mem[96] = ${run.final.mem[96] ?? 0} and R2 = ${run.final.regs[2]}. Step through and find the first instruction that misbehaves.`,
+                  `Parou, mas Mem[96] = ${run.final.mem[96] ?? 0} e R2 = ${run.final.regs[2]}. Vá passo a passo e ache a primeira instrução que erra.`,
+                ),
+              )}
+            </b>
           )}
         </div>
       )}
-      <p className="w-note">{t(T("CMOVE(c, Rx) is ADDC(R31, c, Rx) and BR(loop) is BEQ(R31, loop, R31), so they use those rows. R31 always reads 0.", "CMOVE(c, Rx) é ADDC(R31, c, Rx) e BR(loop) é BEQ(R31, loop, R31), então usam essas linhas. R31 sempre vale 0."))}</p>
+      <p className="w-note">
+        {t(
+          T(
+            "CMOVE(c, Rx) is ADDC(R31, c, Rx) and BR(loop) is BEQ(R31, loop, R31), so they use those rows. R31 always reads 0.",
+            "CMOVE(c, Rx) é ADDC(R31, c, Rx) e BR(loop) é BEQ(R31, loop, R31), então usam essas linhas. R31 sempre vale 0.",
+          ),
+        )}
+      </p>
     </div>
   );
 }
@@ -889,25 +1737,58 @@ function PipeGrid({
   const small = ch < 30;
   return (
     <div className="dp-scroll">
-      <svg className={`dp-grid${small ? " small" : ""}`} width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
+      <svg
+        className={`dp-grid${small ? " small" : ""}`}
+        width={W}
+        height={H}
+        viewBox={`0 0 ${W} ${H}`}
+      >
         <defs>
-          <marker id={`${mk}ok`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <marker
+            id={`${mk}ok`}
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="5"
+            markerHeight="5"
+            orient="auto-start-reverse"
+          >
             <path d="M0 0 L10 5 L0 10 z" className="dp-arrowhead ok" />
           </marker>
-          <pattern id={`${mk}hatch`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="6" height="6" fill="rgba(255,181,71,0.06)" />
-            <rect width="2.5" height="6" fill="rgba(255,181,71,0.28)" />
+          <pattern
+            id={`${mk}hatch`}
+            width="6"
+            height="6"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
+          >
+            <rect width="6" height="6" fill="var(--forge-paint-result-wash)" />
+            <rect width="2.5" height="6" fill="var(--forge-paint-result-line)" />
           </pattern>
-          <marker id={`${mk}bad`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <marker
+            id={`${mk}bad`}
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="5"
+            markerHeight="5"
+            orient="auto-start-reverse"
+          >
             <path d="M0 0 L10 5 L0 10 z" className="dp-arrowhead bad" />
           </marker>
         </defs>
-        {colHi !== undefined && <rect className="dp-colhi" x={lw + (colHi - 1) * cw} y={0} width={cw} height={H} rx={6} />}
+        {colHi !== undefined && (
+          <rect className="dp-colhi" x={lw + (colHi - 1) * cw} y={0} width={cw} height={H} rx={6} />
+        )}
         {Array.from({ length: cycles }, (_, i) => i + 1).map((c) => {
           const key = `col:${c}`;
           const sh = shake?.key === key;
           return (
-            <g key={c + (sh ? `s${shake!.n}` : "")} className={`dp-colh${onCol ? " tap" : ""}${sh ? " shake" : ""}`} onClick={onCol ? () => onCol(c) : undefined}>
+            <g
+              key={c + (sh ? `s${shake!.n}` : "")}
+              className={`dp-colh${onCol ? " tap" : ""}${sh ? " shake" : ""}`}
+              onClick={onCol ? () => onCol(c) : undefined}
+            >
               <rect x={lw + (c - 1) * cw + 2} y={2} width={cw - 4} height={H0 - 6} rx={5} />
               <text x={cx(c)} y={H0 / 2 + 3}>
                 {c}
@@ -930,8 +1811,19 @@ function PipeGrid({
               const key = `${r}:${c}`;
               const sh = shake?.key === key;
               return (
-                <g key={c + (sh ? `s${shake!.n}` : "")} className={`dp-cell ${cell ? cell.cls : "empty"}${onCell && !cell ? " tap" : ""}${sh ? " shake" : ""}`} onClick={onCell ? () => onCell(r, c) : undefined}>
-                  <rect x={lw + (c - 1) * cw + 2} y={H0 + r * ch + 2} width={cw - 4} height={ch - 4} rx={small ? 4 : 7} fill={cell?.cls.includes("stall") ? `url(#${mk}hatch)` : undefined} />
+                <g
+                  key={c + (sh ? `s${shake!.n}` : "")}
+                  className={`dp-cell ${cell ? cell.cls : "empty"}${onCell && !cell ? " tap" : ""}${sh ? " shake" : ""}`}
+                  onClick={onCell ? () => onCell(r, c) : undefined}
+                >
+                  <rect
+                    x={lw + (c - 1) * cw + 2}
+                    y={H0 + r * ch + 2}
+                    width={cw - 4}
+                    height={ch - 4}
+                    rx={small ? 4 : 7}
+                    fill={cell?.cls.includes("stall") ? `url(#${mk}hatch)` : undefined}
+                  />
                   {cell && (
                     <text x={cx(c)} y={cy(r) + (small ? 3.5 : 4)}>
                       {cell.s}
@@ -948,8 +1840,18 @@ function PipeGrid({
           const x2 = cx(a.c2);
           const y2 = cy(a.r2) - ch / 2 + 4;
           const dx = a.dx ?? 6;
-          const d = a.c1 === a.c2 ? `M${x1 + dx} ${y1} L${x2 + dx} ${y2}` : `M${x1} ${y1} C${x1} ${(y1 + y2) / 2 + 10}, ${x2} ${(y1 + y2) / 2 - 10}, ${x2} ${y2}`;
-          return <path key={i} d={d} className={`dp-parrow ${a.ok ? "ok" : "bad"}`} markerEnd={`url(#${mk}${a.ok ? "ok" : "bad"})`} />;
+          const d =
+            a.c1 === a.c2
+              ? `M${x1 + dx} ${y1} L${x2 + dx} ${y2}`
+              : `M${x1} ${y1} C${x1} ${(y1 + y2) / 2 + 10}, ${x2} ${(y1 + y2) / 2 - 10}, ${x2} ${y2}`;
+          return (
+            <path
+              key={i}
+              d={d}
+              className={`dp-parrow ${a.ok ? "ok" : "bad"}`}
+              markerEnd={`url(#${mk}${a.ok ? "ok" : "bad"})`}
+            />
+          );
         })}
       </svg>
     </div>
@@ -957,18 +1859,29 @@ function PipeGrid({
 }
 
 /** Grid rows from an interlocked schedule (stalls shown as hatched repeats). */
-function schedRows(prog: PI[], s: Sched, opts: { errRf?: Set<number>; annul?: Set<number>; tags?: Record<number, string> } = {}): GRow[] {
+function schedRows(
+  prog: PI[],
+  s: Sched,
+  opts: { errRf?: Set<number>; annul?: Set<number>; tags?: Record<number, string> } = {},
+): GRow[] {
   return prog.map((ins, i) => {
     const cells: Record<number, GCell> = {};
     const ifStart = i === 0 ? 1 : s.rfStart[i - 1];
     const nop = ins.kind === "nop";
     const annul = opts.annul?.has(i);
-    for (let c = ifStart; c < s.rfStart[i]; c++) cells[c] = { s: "IF", cls: `st-IF${c < s.rfStart[i] - 1 ? " stall" : ""}` };
-    for (let c = s.rfStart[i]; c <= s.rf[i]; c++) cells[c] = { s: "RF", cls: `st-RF${c < s.rf[i] ? " stall" : ""}${c === s.rf[i] && opts.errRf?.has(i) ? " err" : ""}` };
+    for (let c = ifStart; c < s.rfStart[i]; c++)
+      cells[c] = { s: "IF", cls: `st-IF${c < s.rfStart[i] - 1 ? " stall" : ""}` };
+    for (let c = s.rfStart[i]; c <= s.rf[i]; c++)
+      cells[c] = {
+        s: "RF",
+        cls: `st-RF${c < s.rf[i] ? " stall" : ""}${c === s.rf[i] && opts.errRf?.has(i) ? " err" : ""}`,
+      };
     cells[s.rf[i] + 1] = { s: "ALU", cls: "st-ALU" };
     cells[s.rf[i] + 2] = { s: "MEM", cls: "st-MEM" };
     cells[s.rf[i] + 3] = { s: "WB", cls: "st-WB" };
-    if (annul) for (const c of Object.keys(cells).map(Number)) if (c >= s.rfStart[i]) cells[c] = { s: "✕", cls: "annul" };
+    if (annul)
+      for (const c of Object.keys(cells).map(Number))
+        if (c >= s.rfStart[i]) cells[c] = { s: "✕", cls: "annul" };
     if (nop && !annul) for (const c of Object.keys(cells)) cells[Number(c)].cls += " nop";
     return { label: ins.t, cells, cls: nop ? "nop" : "", tag: opts.tags?.[i] };
   });
@@ -980,12 +1893,22 @@ const flowSched = (n: number): Sched => {
   return { rf, rfStart: rf, stalls: 0, cycles: n ? n + 4 : 0, uses: [] };
 };
 
-function Readouts({ cycles, real, target, extra }: { cycles: number; real: number; target?: number; extra?: [string, ReactNode, boolean?][] }) {
+function Readouts({
+  cycles,
+  real,
+  target,
+  extra,
+}: {
+  cycles: number;
+  real: number;
+  target?: number;
+  extra?: [string, ReactNode, boolean?][];
+}) {
   const t = useTx();
   const cpi = cpiOf(cycles, real);
   return (
     <div className="w-row">
-      <div className={`readout${target !== undefined && cycles <= target ? " accent" : ""}`}>
+      <div className={`readout${target !== undefined && cycles <= target ? " forge-accent" : ""}`}>
         <b>{cycles}</b>
         <span>{t(T("cycles", "ciclos"))}</span>
       </div>
@@ -993,7 +1916,7 @@ function Readouts({ cycles, real, target, extra }: { cycles: number; real: numbe
         <b>{real}</b>
         <span>{t(T("instructions", "instruções"))}</span>
       </div>
-      <div className={`readout${cpi <= 1.0001 ? " accent" : cpi >= 1.5 ? " warn" : ""}`}>
+      <div className={`readout${cpi <= 1.0001 ? " forge-accent" : cpi >= 1.5 ? " warn" : ""}`}>
         <b>{cpi.toFixed(2)}</b>
         <span>CPI</span>
       </div>
@@ -1037,7 +1960,13 @@ function PipeFill({ onSolve, solved }: WidgetProps) {
       setMsg(null);
       if (p.every((x) => x === 5)) {
         sfx("unlock");
-        setMsg({ text: T("Diagram complete! Now: in which cycle are all five stages busy at once? Tap that cycle's number.", "Diagrama completo! Agora: em qual ciclo os cinco estágios estão ocupados ao mesmo tempo? Toque no número do ciclo."), tone: "good" });
+        setMsg({
+          text: T(
+            "Diagram complete! Now: in which cycle are all five stages busy at once? Tap that cycle's number.",
+            "Diagrama completo! Agora: em qual ciclo os cinco estágios estão ocupados ao mesmo tempo? Toque no número do ciclo.",
+          ),
+          tone: "good",
+        });
       }
       return;
     }
@@ -1045,9 +1974,29 @@ function PipeFill({ onSolve, solved }: WidgetProps) {
     bump(`${r}:${c}`);
     const busy = c - s - 1;
     if (busy >= 0 && busy < n && busy !== r)
-      setMsg({ text: T(`${stage} is busy with ${FILL_PROG[busy].op} in cycle ${c}. One instruction per stage!`, `${stage} está ocupado com ${FILL_PROG[busy].op} no ciclo ${c}. Uma instrução por estágio!`), tone: "bad" });
-    else if (c < want) setMsg({ text: T(`Too early: ${stage} comes after ${s ? STAGES[s - 1] : "the instruction before it is fetched"}.`, `Cedo demais: ${stage} vem depois de ${s ? STAGES[s - 1] : "buscar a instrução anterior"}.`), tone: "bad" });
-    else setMsg({ text: T(`No waiting in a hazard-free pipeline: ${stage} happens the very next cycle.`, `Num pipeline sem hazards ninguém espera: ${stage} acontece logo no ciclo seguinte.`), tone: "bad" });
+      setMsg({
+        text: T(
+          `${stage} is busy with ${FILL_PROG[busy].op} in cycle ${c}. One instruction per stage!`,
+          `${stage} está ocupado com ${FILL_PROG[busy].op} no ciclo ${c}. Uma instrução por estágio!`,
+        ),
+        tone: "bad",
+      });
+    else if (c < want)
+      setMsg({
+        text: T(
+          `Too early: ${stage} comes after ${s ? STAGES[s - 1] : "the instruction before it is fetched"}.`,
+          `Cedo demais: ${stage} vem depois de ${s ? STAGES[s - 1] : "buscar a instrução anterior"}.`,
+        ),
+        tone: "bad",
+      });
+    else
+      setMsg({
+        text: T(
+          `No waiting in a hazard-free pipeline: ${stage} happens the very next cycle.`,
+          `Num pipeline sem hazards ninguém espera: ${stage} acontece logo no ciclo seguinte.`,
+        ),
+        tone: "bad",
+      });
   };
   const onCol = (c: number) => {
     if (!full || col === 5) return;
@@ -1055,11 +2004,23 @@ function PipeFill({ onSolve, solved }: WidgetProps) {
     if (c === 5) {
       setCol(5);
       sfx("pass");
-      setMsg({ text: T("Yes! In cycle 5 the Beta is working on five instructions at once. From here on, one instruction finishes every cycle.", "Isso! No ciclo 5 o Beta trabalha em cinco instruções ao mesmo tempo. Daí em diante, uma instrução termina a cada ciclo."), tone: "good" });
+      setMsg({
+        text: T(
+          "Yes! In cycle 5 the Beta is working on five instructions at once. From here on, one instruction finishes every cycle.",
+          "Isso! No ciclo 5 o Beta trabalha em cinco instruções ao mesmo tempo. Daí em diante, uma instrução termina a cada ciclo.",
+        ),
+        tone: "good",
+      });
     } else {
       sfx("fail");
       bump(`col:${c}`);
-      setMsg({ text: T(`In cycle ${c} only ${busy} stage${busy === 1 ? " is" : "s are"} busy.`, `No ciclo ${c} só ${busy} estágio${busy === 1 ? " está ocupado" : "s estão ocupados"}.`), tone: "bad" });
+      setMsg({
+        text: T(
+          `In cycle ${c} only ${busy} stage${busy === 1 ? " is" : "s are"} busy.`,
+          `No ciclo ${c} só ${busy} estágio${busy === 1 ? " está ocupado" : "s estão ocupados"}.`,
+        ),
+        tone: "bad",
+      });
     }
   };
   const rows: GRow[] = FILL_PROG.map((ins, i) => {
@@ -1069,9 +2030,12 @@ function PipeFill({ onSolve, solved }: WidgetProps) {
   });
   const filled = placed.reduce((a, b) => a + b, 0);
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal
-        text={T("Tap the grid to move each instruction through IF → RF → ALU → MEM → WB. The first row shows how. Then find the cycle where every stage is busy.", "Toque na grade para levar cada instrução por IF → RF → ALU → MEM → WB. A primeira linha mostra como. Depois ache o ciclo em que todos os estágios estão ocupados.")}
+        text={T(
+          "Tap the grid to move each instruction through IF → RF → ALU → MEM → WB. The first row shows how. Then find the cycle where every stage is busy.",
+          "Toque na grade para levar cada instrução por IF → RF → ALU → MEM → WB. A primeira linha mostra como. Depois ache o ciclo em que todos os estágios estão ocupados.",
+        )}
         done={solved}
         sub={`${filled}/${n * 5}${full ? " · " + (col === 5 ? "✓" : "?") : ""}`}
       />
@@ -1082,9 +2046,32 @@ function PipeFill({ onSolve, solved }: WidgetProps) {
           </span>
         ))}
       </div>
-      <PipeGrid rows={rows} cycles={9} cw={46} ch={46} lw={146} onCell={onCell} onCol={full ? onCol : undefined} colHi={col ?? undefined} shake={shake} />
-      <p className={`dp-msg ${msg?.tone ?? ""}`}>{msg ? t(msg.text) : t(T("Each tap places the next stage of that row. Time runs left → right.", "Cada toque coloca o próximo estágio daquela linha. O tempo corre da esquerda → direita."))}</p>
-      <Readouts cycles={9} real={n} extra={[[t(T("without pipelining", "sem pipeline")), `${n * 5}`]]} />
+      <PipeGrid
+        rows={rows}
+        cycles={9}
+        cw={46}
+        ch={46}
+        lw={146}
+        onCell={onCell}
+        onCol={full ? onCol : undefined}
+        colHi={col ?? undefined}
+        shake={shake}
+      />
+      <p className={`dp-msg ${msg?.tone ?? ""}`}>
+        {msg
+          ? t(msg.text)
+          : t(
+              T(
+                "Each tap places the next stage of that row. Time runs left → right.",
+                "Cada toque coloca o próximo estágio daquela linha. O tempo corre da esquerda → direita.",
+              ),
+            )}
+      </p>
+      <Readouts
+        cycles={9}
+        real={n}
+        extra={[[t(T("without pipelining", "sem pipeline")), `${n * 5}`]]}
+      />
     </div>
   );
 }
@@ -1093,7 +2080,19 @@ function PipeFill({ onSolve, solved }: WidgetProps) {
  *                 PIPE 2 · DATA HAZARDS: FIND & STALL
  * ====================================================================== */
 
-function InstrChips({ ins, onSrc, found, shake, idx }: { ins: PI; onSrc?: (k: number) => void; found?: Set<string>; shake?: { key: string; n: number } | null; idx: number }) {
+function InstrChips({
+  ins,
+  onSrc,
+  found,
+  shake,
+  idx,
+}: {
+  ins: PI;
+  onSrc?: (k: number) => void;
+  found?: Set<string>;
+  shake?: { key: string; n: number } | null;
+  idx: number;
+}) {
   return (
     <span className="dp-ins mono">
       <b>{ins.op}</b>(
@@ -1105,7 +2104,11 @@ function InstrChips({ ins, onSrc, found, shake, idx }: { ins: PI; onSrc?: (k: nu
           <span key={j}>
             {j > 0 && ", "}
             {isSrc && onSrc ? (
-              <button key={shake?.key === key ? `${key}s${shake.n}` : key} className={`dp-reg${hit ? " hit" : ""}${shake?.key === key ? " shake" : ""}`} onClick={() => onSrc(a.src!)}>
+              <button
+                key={shake?.key === key ? `${key}s${shake.n}` : key}
+                className={`dp-reg${hit ? " hit" : ""}${shake?.key === key ? " shake" : ""}`}
+                onClick={() => onSrc(a.src!)}
+              >
                 {a.s}
               </button>
             ) : (
@@ -1158,7 +2161,15 @@ function PipeStall({ onSolve, solved }: WidgetProps) {
     setShake({ key, n: (shake?.n ?? 0) + 1 });
     const writer = deps(HAZARD_PROG).find((x) => depKey(x) === key);
     setMsg({
-      text: writer ? T(`R${reg} was written long enough ago — no hazard.`, `R${reg} foi escrito há tempo suficiente — sem hazard.`) : T(`No earlier instruction writes R${reg}, so its value is already safe in the register file.`, `Nenhuma instrução anterior escreve R${reg}, então o valor já está seguro no banco de registradores.`),
+      text: writer
+        ? T(
+            `R${reg} was written long enough ago — no hazard.`,
+            `R${reg} foi escrito há tempo suficiente — sem hazard.`,
+          )
+        : T(
+            `No earlier instruction writes R${reg}, so its value is already safe in the register file.`,
+            `Nenhuma instrução anterior escreve R${reg}, então o valor já está seguro no banco de registradores.`,
+          ),
       tone: "",
     });
   };
@@ -1174,9 +2185,14 @@ function PipeStall({ onSolve, solved }: WidgetProps) {
     setItems(items.filter((_, i) => i !== at));
   };
 
-  const errRf = new Set(phase === "fix" ? hz.map((d) => d.i) : [...found].map((k) => Number(k.split(":")[0])));
+  const errRf = new Set(
+    phase === "fix" ? hz.map((d) => d.i) : [...found].map((k) => Number(k.split(":")[0])),
+  );
   const rows = schedRows(prog, s, { errRf });
-  const arrows: GArrow[] = phase === "fix" ? hz.map((d) => ({ r1: d.p, c1: s.rf[d.p] + 3, r2: d.i, c2: s.rf[d.i], ok: false })) : [];
+  const arrows: GArrow[] =
+    phase === "fix"
+      ? hz.map((d) => ({ r1: d.p, c1: s.rf[d.p] + 3, r2: d.i, c2: s.rf[d.i], ok: false }))
+      : [];
   if (phase === "find")
     for (const key of found) {
       const d = nopHazards(HAZARD_PROG).find((x) => depKey(x) === key)!;
@@ -1184,15 +2200,25 @@ function PipeStall({ onSolve, solved }: WidgetProps) {
     }
 
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal
         text={
           phase === "find"
-            ? T("Find the data hazards: tap each register that is read before the instruction that writes it has finished.", "Ache os hazards de dados: toque em cada registrador que é lido antes de a instrução que o escreve terminar.")
-            : T(`Now fix them with NOPs (no bypassing, no interlocks). Use as few as possible: ${best} is the minimum.`, `Agora conserte com NOPs (sem bypass, sem travas). Use o mínimo possível: ${best} é o mínimo.`)
+            ? T(
+                "Find the data hazards: tap each register that is read before the instruction that writes it has finished.",
+                "Ache os hazards de dados: toque em cada registrador que é lido antes de a instrução que o escreve terminar.",
+              )
+            : T(
+                `Now fix them with NOPs (no bypassing, no interlocks). Use as few as possible: ${best} is the minimum.`,
+                `Agora conserte com NOPs (sem bypass, sem travas). Use o mínimo possível: ${best} é o mínimo.`,
+              )
         }
         done={solved}
-        sub={phase === "find" ? `${found.size}/${hzKeys.size}` : `NOPs ${nops} · ${t(T("hazards", "hazards"))} ${hz.length}`}
+        sub={
+          phase === "find"
+            ? `${found.size}/${hzKeys.size}`
+            : `NOPs ${nops} · ${t(T("hazards", "hazards"))} ${hz.length}`
+        }
       />
       <div className="dp-prog">
         {items.map((x, i) => (
@@ -1211,23 +2237,57 @@ function PipeStall({ onSolve, solved }: WidgetProps) {
               </div>
             ) : (
               <div className={`dp-pline${errRf.has(i) && phase === "fix" ? " bad" : ""}`}>
-                <InstrChips ins={HAZARD_PROG[x]} idx={x} onSrc={phase === "find" ? (k) => tapSrc(x, k) : undefined} found={found} shake={shake} />
+                <InstrChips
+                  ins={HAZARD_PROG[x]}
+                  idx={x}
+                  onSrc={phase === "find" ? (k) => tapSrc(x, k) : undefined}
+                  found={found}
+                  shake={shake}
+                />
               </div>
             )}
           </div>
         ))}
       </div>
-      <PipeGrid rows={rows} cycles={Math.max(s.cycles, 8)} cw={34} ch={30} lw={140} arrows={arrows} />
+      <PipeGrid
+        rows={rows}
+        cycles={Math.max(s.cycles, 8)}
+        cw={34}
+        ch={30}
+        lw={140}
+        arrows={arrows}
+      />
       <p className={`dp-msg ${win ? "good" : (msg?.tone ?? "")}`}>
         {win
-          ? t(T(`Hazard-free with just ${best} NOPs! XORC doesn't need R3 or R5, so it quietly fills one of the waiting slots.`, `Sem hazards com só ${best} NOPs! O XORC não precisa de R3 nem R5, então ocupa sem barulho uma das vagas de espera.`))
+          ? t(
+              T(
+                `Hazard-free with just ${best} NOPs! XORC doesn't need R3 or R5, so it quietly fills one of the waiting slots.`,
+                `Sem hazards com só ${best} NOPs! O XORC não precisa de R3 nem R5, então ocupa sem barulho uma das vagas de espera.`,
+              ),
+            )
           : phase === "fix" && hz.length === 0
-            ? t(T(`No hazards — but ${nops} NOPs. Can you do it with ${best}? (Hint: an independent instruction can sit between a producer and its consumer.)`, `Sem hazards — mas com ${nops} NOPs. Consegue com ${best}? (Dica: uma instrução independente pode ficar entre quem produz e quem consome.)`))
+            ? t(
+                T(
+                  `No hazards — but ${nops} NOPs. Can you do it with ${best}? (Hint: an independent instruction can sit between a producer and its consumer.)`,
+                  `Sem hazards — mas com ${nops} NOPs. Consegue com ${best}? (Dica: uma instrução independente pode ficar entre quem produz e quem consome.)`,
+                ),
+              )
             : msg
               ? t(msg.text)
-              : t(T("Registers are written at the end of WB and read in RF. Red arrows: a value needed before it exists.", "Registradores são escritos no fim do WB e lidos no RF. Setas vermelhas: um valor necessário antes de existir."))}
+              : t(
+                  T(
+                    "Registers are written at the end of WB and read in RF. Red arrows: a value needed before it exists.",
+                    "Registradores são escritos no fim do WB e lidos no RF. Setas vermelhas: um valor necessário antes de existir.",
+                  ),
+                )}
       </p>
-      {phase === "fix" && <Readouts cycles={s.cycles} real={HAZARD_PROG.length} extra={[["NOPs", nops, nops > best]]} />}
+      {phase === "fix" && (
+        <Readouts
+          cycles={s.cycles}
+          real={HAZARD_PROG.length}
+          extra={[["NOPs", nops, nops > best]]}
+        />
+      )}
     </div>
   );
 }
@@ -1263,14 +2323,26 @@ function PipeBypass({ onSolve, solved }: WidgetProps) {
   };
   const errRf = new Set(s.uses.filter((u) => !u.ok).map((u) => u.dep.i));
   const rows = schedRows(prog, s, { errRf });
-  const arrows: GArrow[] = s.uses.filter((u) => u.chosen !== "RF" && u.ok).map((u) => ({ r1: u.dep.p, c1: s.rf[u.dep.i], r2: u.dep.i, c2: s.rf[u.dep.i], ok: true, dx: 9 + u.dep.k * 5 }));
+  const arrows: GArrow[] = s.uses
+    .filter((u) => u.chosen !== "RF" && u.ok)
+    .map((u) => ({
+      r1: u.dep.p,
+      c1: s.rf[u.dep.i],
+      r2: u.dep.i,
+      c2: s.rf[u.dep.i],
+      ok: true,
+      dx: 9 + u.dep.k * 5,
+    }));
   const used = new Set(s.uses.filter((u) => u.ok && u.chosen !== "RF").map((u) => u.chosen));
   const firstBad = s.uses.find((u) => !u.ok);
 
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal
-        text={T(`The hardware now stalls automatically. Choose a bypass for every dependency so nothing waits: reach CPI 1.00 (${target} cycles).`, `O hardware agora para sozinho. Escolha um bypass para cada dependência para ninguém esperar: chegue a CPI 1,00 (${target} ciclos).`)}
+        text={T(
+          `The hardware now stalls automatically. Choose a bypass for every dependency so nothing waits: reach CPI 1.00 (${target} cycles).`,
+          `O hardware agora para sozinho. Escolha um bypass para cada dependência para ninguém esperar: chegue a CPI 1,00 (${target} ciclos).`,
+        )}
         done={solved}
         sub={`${s.cycles} ${t(T("cycles", "ciclos"))} · ${t(T("stalls", "paradas"))} ${s.stalls}`}
       />
@@ -1281,7 +2353,14 @@ function PipeBypass({ onSolve, solved }: WidgetProps) {
           </span>
         ))}
       </div>
-      <PipeGrid rows={rows} cycles={Math.max(s.cycles, target)} cw={34} ch={32} lw={140} arrows={arrows} />
+      <PipeGrid
+        rows={rows}
+        cycles={Math.max(s.cycles, target)}
+        cw={34}
+        ch={32}
+        lw={140}
+        arrows={arrows}
+      />
       <div className="dp-deps">
         {ds.map((d) => {
           const key = depKey(d);
@@ -1290,7 +2369,8 @@ function PipeBypass({ onSolve, solved }: WidgetProps) {
           return (
             <div key={key} className={`dp-dep${!u.ok ? " bad" : chosen !== "RF" ? " good" : ""}`}>
               <span className="mono">
-                <b>{prog[d.i].op}</b> ← R{d.reg} <span className="dim">{t(T("from", "de"))}</span> <b>{prog[d.p].op}</b>
+                <b>{prog[d.i].op}</b> ← R{d.reg} <span className="dim">{t(T("from", "de"))}</span>{" "}
+                <b>{prog[d.p].op}</b>
               </span>
               <button className={`dp-pathbtn p-${chosen}`} onClick={() => cyclePick(key)}>
                 {t(PATH_LABEL[chosen])}
@@ -1301,7 +2381,12 @@ function PipeBypass({ onSolve, solved }: WidgetProps) {
       </div>
       <p className={`dp-msg ${win ? "good" : firstBad ? "bad" : ""}`}>
         {win
-          ? t(T("CPI 1.00! Every value is grabbed from wherever it is at the moment it's needed — no waiting at all.", "CPI 1,00! Cada valor é pego de onde estiver no momento em que é preciso — sem esperar nada."))
+          ? t(
+              T(
+                "CPI 1.00! Every value is grabbed from wherever it is at the moment it's needed — no waiting at all.",
+                "CPI 1,00! Cada valor é pego de onde estiver no momento em que é preciso — sem esperar nada.",
+              ),
+            )
           : firstBad
             ? t(
                 T(
@@ -1309,9 +2394,19 @@ function PipeBypass({ onSolve, solved }: WidgetProps) {
                   `No ciclo ${s.rf[firstBad.dep.i]}, ${prog[firstBad.dep.p].op} ${firstBad.path === "RF" ? "já voltou ao banco de registradores" : `está em ${firstBad.path}`}, não em ${firstBad.chosen}. Esse bypass carrega o valor de outra instrução!`,
                 ),
               )
-            : t(T("Tap a dependency to cycle its source. Ask: when the reader is in RF, which stage is the writer in?", "Toque numa dependência para trocar a origem. Pergunte: quando quem lê está no RF, em que estágio está quem escreve?"))}
+            : t(
+                T(
+                  "Tap a dependency to cycle its source. Ask: when the reader is in RF, which stage is the writer in?",
+                  "Toque numa dependência para trocar a origem. Pergunte: quando quem lê está no RF, em que estágio está quem escreve?",
+                ),
+              )}
       </p>
-      <Readouts cycles={s.cycles} real={prog.length} target={target} extra={[[t(T("stalls", "paradas")), s.stalls, s.stalls > 0]]} />
+      <Readouts
+        cycles={s.cycles}
+        real={prog.length}
+        target={target}
+        extra={[[t(T("stalls", "paradas")), s.stalls, s.stalls > 0]]}
+      />
     </div>
   );
 }
@@ -1343,12 +2438,24 @@ function PipeLoadUse({ onSolve, solved }: WidgetProps) {
       setMsg({
         text:
           ok.why === "raw"
-            ? T(`${b.op} needs ${r} from ${a.op} — it can't go first.`, `${b.op} precisa de ${r} vindo de ${a.op} — não pode ir antes.`)
+            ? T(
+                `${b.op} needs ${r} from ${a.op} — it can't go first.`,
+                `${b.op} precisa de ${r} vindo de ${a.op} — não pode ir antes.`,
+              )
             : ok.why === "war"
-              ? T(`${a.op} must read ${r} before ${b.op} overwrites it.`, `${a.op} precisa ler ${r} antes de ${b.op} sobrescrevê-lo.`)
+              ? T(
+                  `${a.op} must read ${r} before ${b.op} overwrites it.`,
+                  `${a.op} precisa ler ${r} antes de ${b.op} sobrescrevê-lo.`,
+                )
               : ok.why === "waw"
-                ? T(`Both write ${r}; swapping them changes the final value.`, `Os dois escrevem ${r}; trocar muda o valor final.`)
-                : T("Loads and stores keep their order — they might touch the same memory word.", "Loads e stores mantêm a ordem — podem mexer na mesma palavra da memória."),
+                ? T(
+                    `Both write ${r}; swapping them changes the final value.`,
+                    `Os dois escrevem ${r}; trocar muda o valor final.`,
+                  )
+                : T(
+                    "Loads and stores keep their order — they might touch the same memory word.",
+                    "Loads e stores mantêm a ordem — podem mexer na mesma palavra da memória.",
+                  ),
         tone: "bad",
       });
       return;
@@ -1360,42 +2467,91 @@ function PipeLoadUse({ onSolve, solved }: WidgetProps) {
     setMsg(null);
   };
   const stalled = new Set(prog.map((_, i) => i).filter((i) => s.rf[i] > s.rfStart[i]));
-  const rows = schedRows(prog, s, { tags: Object.fromEntries([...stalled].map((i) => [i, "stall"])) });
-  const arrows: GArrow[] = s.uses.filter((u) => u.path !== "RF").map((u) => ({ r1: u.dep.p, c1: s.rf[u.dep.i], r2: u.dep.i, c2: s.rf[u.dep.i], ok: true, dx: 9 + u.dep.k * 5 }));
+  const rows = schedRows(prog, s, {
+    tags: Object.fromEntries([...stalled].map((i) => [i, "stall"])),
+  });
+  const arrows: GArrow[] = s.uses
+    .filter((u) => u.path !== "RF")
+    .map((u) => ({
+      r1: u.dep.p,
+      c1: s.rf[u.dep.i],
+      r2: u.dep.i,
+      c2: s.rf[u.dep.i],
+      ok: true,
+      dx: 9 + u.dep.k * 5,
+    }));
 
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal
-        text={T(`Full bypassing is on, yet loads still cause stalls. Reorder the instructions (without changing what the program computes) to finish in ${target} cycles.`, `O bypass completo está ligado, mas loads ainda causam paradas. Reordene as instruções (sem mudar o que o programa calcula) para terminar em ${target} ciclos.`)}
+        text={T(
+          `Full bypassing is on, yet loads still cause stalls. Reorder the instructions (without changing what the program computes) to finish in ${target} cycles.`,
+          `O bypass completo está ligado, mas loads ainda causam paradas. Reordene as instruções (sem mudar o que o programa calcula) para terminar em ${target} ciclos.`,
+        )}
         done={solved}
         sub={`${s.cycles}/${target} ${t(T("cycles", "ciclos"))}`}
       />
       <div className="dp-prog">
         {prog.map((ins, j) => (
-          <div key={`${order[j]}${shake?.i === j ? `s${shake.n}` : ""}`} className={`dp-pline${stalled.has(j) ? " warn" : ""}${shake?.i === j ? " shake" : ""}`}>
+          <div
+            key={`${order[j]}${shake?.i === j ? `s${shake.n}` : ""}`}
+            className={`dp-pline${stalled.has(j) ? " warn" : ""}${shake?.i === j ? " shake" : ""}`}
+          >
             <span className="dp-ord">{j + 1}</span>
             <InstrChips ins={ins} idx={j} />
             {ins.kind === "ld" && <span className="dp-tag">LD</span>}
             <span className="dp-moves">
-              <button className="btn sm" onClick={() => move(j, -1)} disabled={j === 0} aria-label="up">
+              <button
+                className="btn sm"
+                onClick={() => move(j, -1)}
+                disabled={j === 0}
+                aria-label="up"
+              >
                 ▲
               </button>
-              <button className="btn sm" onClick={() => move(j, 1)} disabled={j === prog.length - 1} aria-label="down">
+              <button
+                className="btn sm"
+                onClick={() => move(j, 1)}
+                disabled={j === prog.length - 1}
+                aria-label="down"
+              >
                 ▼
               </button>
             </span>
           </div>
         ))}
       </div>
-      <PipeGrid rows={rows} cycles={Math.max(s.cycles, 12)} cw={32} ch={30} lw={140} arrows={arrows} />
+      <PipeGrid
+        rows={rows}
+        cycles={Math.max(s.cycles, 12)}
+        cw={32}
+        ch={30}
+        lw={140}
+        arrows={arrows}
+      />
       <p className={`dp-msg ${win ? "good" : (msg?.tone ?? "")}`}>
         {win
-          ? t(T("Zero stalls! Each load now has an independent instruction behind it, so its data is ready (via the MEM bypass) just in time.", "Zero paradas! Cada load agora tem uma instrução independente logo atrás, então o dado fica pronto (pelo bypass do MEM) bem na hora."))
+          ? t(
+              T(
+                "Zero stalls! Each load now has an independent instruction behind it, so its data is ready (via the MEM bypass) just in time.",
+                "Zero paradas! Cada load agora tem uma instrução independente logo atrás, então o dado fica pronto (pelo bypass do MEM) bem na hora.",
+              ),
+            )
           : msg
             ? t(msg.text)
-            : t(T("A loaded value only exists at the end of MEM. If the very next instruction needs it, the pipeline must wait one cycle (hatched cells).", "Um valor carregado só existe no fim do MEM. Se a instrução seguinte precisa dele, o pipeline espera um ciclo (células hachuradas)."))}
+            : t(
+                T(
+                  "A loaded value only exists at the end of MEM. If the very next instruction needs it, the pipeline must wait one cycle (hatched cells).",
+                  "Um valor carregado só existe no fim do MEM. Se a instrução seguinte precisa dele, o pipeline espera um ciclo (células hachuradas).",
+                ),
+              )}
       </p>
-      <Readouts cycles={s.cycles} real={prog.length} target={target} extra={[[t(T("stalls", "paradas")), s.stalls, s.stalls > 0]]} />
+      <Readouts
+        cycles={s.cycles}
+        real={prog.length}
+        target={target}
+        extra={[[t(T("stalls", "paradas")), s.stalls, s.stalls > 0]]}
+      />
     </div>
   );
 }
@@ -1405,11 +2561,26 @@ function PipeLoadUse({ onSolve, solved }: WidgetProps) {
  * ====================================================================== */
 
 const SLOT_MSG: Record<string, Text> = {
-  annul: T("Annul: each taken branch throws away the instruction fetched behind it (✕ rows).", "Anular: cada desvio tomado joga fora a instrução buscada logo atrás (linhas ✕)."),
-  NOP: T("A NOP in the delay slot wastes a cycle on every iteration — even worse than annulling!", "Um NOP no slot de atraso desperdiça um ciclo em toda iteração — pior ainda que anular!"),
-  A: T("Now BNE tests the old i: the loop runs one extra time (R1 ends at 5).", "Agora o BNE testa o i antigo: o laço roda uma vez a mais (R1 termina em 5)."),
-  B: T("ADD doesn't affect the branch decision, and it runs every iteration anyway — a perfect filler!", "O ADD não afeta a decisão do desvio e roda em toda iteração mesmo — o recheio perfeito!"),
-  C: T("BNE reads R3 before CMPLTC sets it: the loop exits after one pass!", "O BNE lê R3 antes de o CMPLTC calculá-lo: o laço sai depois de uma volta!"),
+  annul: T(
+    "Annul: each taken branch throws away the instruction fetched behind it (✕ rows).",
+    "Anular: cada desvio tomado joga fora a instrução buscada logo atrás (linhas ✕).",
+  ),
+  NOP: T(
+    "A NOP in the delay slot wastes a cycle on every iteration — even worse than annulling!",
+    "Um NOP no slot de atraso desperdiça um ciclo em toda iteração — pior ainda que anular!",
+  ),
+  A: T(
+    "Now BNE tests the old i: the loop runs one extra time (R1 ends at 5).",
+    "Agora o BNE testa o i antigo: o laço roda uma vez a mais (R1 termina em 5).",
+  ),
+  B: T(
+    "ADD doesn't affect the branch decision, and it runs every iteration anyway — a perfect filler!",
+    "O ADD não afeta a decisão do desvio e roda em toda iteração mesmo — o recheio perfeito!",
+  ),
+  C: T(
+    "BNE reads R3 before CMPLTC sets it: the loop exits after one pass!",
+    "O BNE lê R3 antes de o CMPLTC calculá-lo: o laço sai depois de uma volta!",
+  ),
 };
 
 function PipeBranch({ onSolve, solved }: WidgetProps) {
@@ -1436,21 +2607,32 @@ function PipeBranch({ onSolve, solved }: WidgetProps) {
     sfx("drop");
     setSetup({ mode: "delay", slot });
   };
-  const body = (["A", "B", "C"] as const).filter((x) => !(setup.mode === "delay" && setup.slot === x));
+  const body = (["A", "B", "C"] as const).filter(
+    (x) => !(setup.mode === "delay" && setup.slot === x),
+  );
   const msgKey = setup.mode === "annul" ? "annul" : (setup.slot ?? "NOP");
 
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal
-        text={T("This loop adds 1+2+3+4. The branch is decided in RF, so one instruction behind it is always already fetched. Make the loop waste 0 cycles and still end with R1 = 4, R2 = 10.", "Este laço soma 1+2+3+4. O desvio é decidido no RF, então uma instrução atrás dele já foi buscada. Faça o laço desperdiçar 0 ciclos e ainda terminar com R1 = 4, R2 = 10.")}
+        text={T(
+          "This loop adds 1+2+3+4. The branch is decided in RF, so one instruction behind it is always already fetched. Make the loop waste 0 cycles and still end with R1 = 4, R2 = 10.",
+          "Este laço soma 1+2+3+4. O desvio é decidido no RF, então uma instrução atrás dele já foi buscada. Faça o laço desperdiçar 0 ciclos e ainda terminar com R1 = 4, R2 = 10.",
+        )}
         done={solved}
         sub={`${t(T("wasted", "desperdiçados"))}: ${run.wasted}`}
       />
       <div className="w-row">
-        <button className={`toggle-big dp-mode${setup.mode === "annul" ? " on" : ""}`} onClick={() => setMode("annul")}>
+        <button
+          className={`toggle-big dp-mode${setup.mode === "annul" ? " on" : ""}`}
+          onClick={() => setMode("annul")}
+        >
           {t(T("Annul", "Anular"))}
         </button>
-        <button className={`toggle-big dp-mode${setup.mode === "delay" ? " on" : ""}`} onClick={() => setMode("delay")}>
+        <button
+          className={`toggle-big dp-mode${setup.mode === "delay" ? " on" : ""}`}
+          onClick={() => setMode("delay")}
+        >
           {t(T("Delay slot", "Slot de atraso"))}
         </button>
       </div>
@@ -1479,10 +2661,21 @@ function PipeBranch({ onSolve, solved }: WidgetProps) {
         </div>
         {setup.mode === "delay" && (
           <div className="w-col">
-            <span className="w-note">{t(T("What goes in the delay slot? (it runs after BNE, every time)", "O que vai no slot de atraso? (roda depois do BNE, sempre)"))}</span>
+            <span className="w-note">
+              {t(
+                T(
+                  "What goes in the delay slot? (it runs after BNE, every time)",
+                  "O que vai no slot de atraso? (roda depois do BNE, sempre)",
+                ),
+              )}
+            </span>
             <div className="dp-slotpick">
               {([null, "A", "B", "C"] as SlotPick[]).map((x) => (
-                <button key={x ?? "nop"} className={`dp-pick sm${setup.slot === x ? " on" : ""}`} onClick={() => setSlot(x)}>
+                <button
+                  key={x ?? "nop"}
+                  className={`dp-pick sm${setup.slot === x ? " on" : ""}`}
+                  onClick={() => setSlot(x)}
+                >
                   <span className="mono">{x ? LOOP[x].t : "NOP()"}</span>
                 </button>
               ))}
@@ -1637,6 +2830,12 @@ export const content: TopicContent[] = [
         widget: "pipe-branch",
       },
     ],
-    widgets: { "pipe-diagram": PipeFill, "pipe-stall": PipeStall, "pipe-bypass": PipeBypass, "pipe-loaduse": PipeLoadUse, "pipe-branch": PipeBranch },
+    widgets: {
+      "pipe-diagram": PipeFill,
+      "pipe-stall": PipeStall,
+      "pipe-bypass": PipeBypass,
+      "pipe-loaduse": PipeLoadUse,
+      "pipe-branch": PipeBranch,
+    },
   },
 ];

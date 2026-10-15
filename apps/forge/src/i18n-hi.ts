@@ -3,9 +3,19 @@ import { addPartText, addStrings } from "./i18n";
 // हिन्दी — भारत के स्कूल और कॉलेज के छात्रों के लिए। "तुम" वाली दोस्ताना भाषा;
 // तकनीकी शब्द (गेट, रजिस्टर, क्लॉक, बस…) वैसे ही रखे हैं जैसे CS छात्र बोलते हैं।
 addStrings("hi", {
+  "palette.none": "कोई कमांड नहीं मिली। छोटा खोज शब्द आज़माओ।",
+  "palette.clear": "खोज साफ़ करो",
+  "top.projectName": "सर्किट का नाम",
+  "sim.needsClock": "चलाने या एक चरण आगे बढ़ने के लिए क्लॉक जोड़ो। स्विच तुरंत काम करते हैं।",
+  "sim.clockTicks": "क्लॉक चक्र",
+  "sim.controls": "सिमुलेशन",
+  "tool.zoomOut": "ज़ूम घटाओ",
+  "tool.zoomIn": "ज़ूम बढ़ाओ",
+  "board.previewParts": "पूर्वावलोकन के घटक",
   "app.tagline": "सर्किट, जिन्हें तुम छू सको।",
   "home.hero": "लॉजिक बनाओ। उसे चमकते देखो।",
-  "home.sub": "Figma की तरह सर्किट डिज़ाइन करो, फिर उन्हें 3D में घुमाओ और बोर्ड पर छापो। अपने पहले NAND गेट से अपने खुद के GPU तक।",
+  "home.sub":
+    "Figma की तरह सर्किट डिज़ाइन करो, फिर उन्हें 3D में घुमाओ और बोर्ड पर छापो। अपने पहले NAND गेट से अपने खुद के GPU तक।",
   "home.new": "नया सर्किट",
   "home.campaign": "NAND कैंपेन",
   "home.campaignSub": "एक गेट से शुरू करो। पूरा कंप्यूटर अनलॉक करो।",
@@ -14,7 +24,8 @@ addStrings("hi", {
   "home.empty": "अभी यहाँ कुछ नहीं है। नया सर्किट शुरू करो या कैंपेन खेलो।",
   "home.continue": "जारी रखो",
   "home.tagline2": "एक NAND गेट से अपने खुद के GPU तक।",
-  "home.tagline3": "कंप्यूटर असल में कैसे काम करते हैं, उस पर एक गेम — MIT के Computation Structures पर आधारित।",
+  "home.tagline3":
+    "कंप्यूटर असल में कैसे काम करते हैं, उस पर एक गेम — MIT के Computation Structures पर आधारित।",
   "home.sandbox": "सैंडबॉक्स",
   "home.play": "खेलो",
   "home.open": "खोलो",
@@ -41,7 +52,7 @@ addStrings("hi", {
   "view.2d": "स्कीमैटिक",
   "view.iso": "2.5D",
   "view.3d": "3D",
-  "view.pcb": "बोर्ड",
+  "view.pcb": "बोर्ड पूर्वावलोकन",
   "sim.run": "चलाओ",
   "sim.pause": "रोको",
   "sim.step": "एक स्टेप",
@@ -89,7 +100,8 @@ addStrings("hi", {
   "bottom.copy": "कॉपी",
   "bottom.terms": "{n} टर्म",
   "bottom.literals": "{n} लिटरल",
-  "bottom.algebraHint": "सबसे सरल sum-of-products, Quine–McCluskey तरीके से निकाला गया। X' का मतलब NOT X, · का मतलब AND, + का मतलब OR। Karnaugh मैप पास-पास के 1 को ग्रुप करता है।",
+  "bottom.algebraHint":
+    "सबसे सरल sum-of-products, Quine–McCluskey तरीके से निकाला गया। X' का मतलब NOT X, · का मतलब AND, + का मतलब OR। Karnaugh मैप पास-पास के 1 को ग्रुप करता है।",
   "bottom.copied": "कॉपी हो गया",
   "bottom.noTraces": "स्विच, क्लॉक या लाइट जोड़ो, ताकि समय के साथ उनके सिग्नल देख सको।",
   "bottom.tooMany": "ट्रुथ टेबल ज़्यादा से ज़्यादा 10 सिंगल-बिट इनपुट तक काम करती है।",
@@ -107,11 +119,15 @@ addStrings("hi", {
   "hub.order": "ऑर्डर",
   "hub.critical": "क्रिटिकल पाथ {n} गेट",
   "hub.item": "आइटम",
-  "hub.speedWhy": "तुम्हारी वर्कशॉप में गेटों की सबसे लंबी चेन तय करती है कि हब कितनी तेज़ टिक कर सकता है। छोटी चेन, या पाइपलाइन रजिस्टर, पूरी फ़ैक्टरी को तेज़ बनाते हैं।",
+  "hub.speedWhy":
+    "तुम्हारी वर्कशॉप में गेटों की सबसे लंबी चेन तय करती है कि हब कितनी तेज़ टिक कर सकता है। छोटी चेन, या पाइपलाइन रजिस्टर, पूरी फ़ैक्टरी को तेज़ बनाते हैं।",
   "hub.rush": "जल्दी वाला ऑर्डर: ≥ {n}/s",
-  "hub.tooSlow": "इस जल्दी वाले ऑर्डर के लिए बहुत धीमा। ज़्यादा लेन लगाओ (कॉपी करो) या ऐसा सर्किट बनाओ जिसमें एक के बाद एक कम गेट हों।",
-  "hub.tooSlowPipe": "इस जल्दी वाले ऑर्डर के लिए बहुत धीमा। ज़्यादा लेन लगाओ, या पाइपलाइन बनाओ: सर्किट के बीच में D फ्लिप-फ्लॉप रखो और उन्हें हब की CLK से चलाओ।",
-  "hub.pipeline": "तुम्हारा लॉजिक गहरा है। इसे पाइपलाइन करो: बीच में CLK से चलने वाले D फ्लिप-फ्लॉप क्रिटिकल पाथ को छोटा करते हैं और हर लेन तेज़ हो जाती है।",
+  "hub.tooSlow":
+    "इस जल्दी वाले ऑर्डर के लिए बहुत धीमा। ज़्यादा लेन लगाओ (कॉपी करो) या ऐसा सर्किट बनाओ जिसमें एक के बाद एक कम गेट हों।",
+  "hub.tooSlowPipe":
+    "इस जल्दी वाले ऑर्डर के लिए बहुत धीमा। ज़्यादा लेन लगाओ, या पाइपलाइन बनाओ: सर्किट के बीच में D फ्लिप-फ्लॉप रखो और उन्हें हब की CLK से चलाओ।",
+  "hub.pipeline":
+    "तुम्हारा लॉजिक गहरा है। इसे पाइपलाइन करो: बीच में CLK से चलने वाले D फ्लिप-फ्लॉप क्रिटिकल पाथ को छोटा करते हैं और हर लेन तेज़ हो जाती है।",
   "hub.lane": "लेन",
   "hub.wanted": "चाहिए",
   "hub.got": "मिला",
@@ -120,14 +136,16 @@ addStrings("hi", {
   "hub.piped": "{n} पाइपलाइन लेन जुड़ गईं — नतीजे {l} टिक बाद आते हैं। थ्रूपुट फिर भी ऊँचा रहता है!",
   "hub.max": "अधिकतम",
   "hub.paused": "प्ले दबाओ (ऊपर दाईं ओर) — हब तभी काम करता है जब फ़ैक्टरी चल रही हो।",
-  "hub.howTo": "फ़ंक्शन बनाओ, फिर उसे हब के बाएँ और दाएँ टर्मिनलों के बीच जोड़ो। टिप: एक चिप चुनो और “लेन से जोड़ो” दबाओ।",
+  "hub.howTo":
+    "फ़ंक्शन बनाओ, फिर उसे हब के बाएँ और दाएँ टर्मिनलों के बीच जोड़ो। टिप: एक चिप चुनो और “लेन से जोड़ो” दबाओ।",
   "hub.scale": "कुछ लेन खाली बैठी हैं। अपनी चलती हुई चिप चुनो और उसे हर लेन में कॉपी करो, ताकि सब तेज़ हो।",
   "hub.wireLane": "लेन से जोड़ो",
   "hub.replicate": "कॉपी करो",
   "hub.rebuild": "गलत लेन इससे दोबारा बनाओ",
   "hub.blueprint": "ब्लूप्रिंट",
   "hub.die": "डाई: हर लेन में {w}×{h} — डिज़ाइन इसके अंदर आना चाहिए",
-  "hub.tooBig": "लेन {n} अपनी {w}×{h} डाई में नहीं समा रही। अपने डिज़ाइन को चिप में पैक करो (चुनो → 📦) — चिप छोटी होती है — या उसे छोटा बनाओ।",
+  "hub.tooBig":
+    "लेन {n} अपनी {w}×{h} डाई में नहीं समा रही। अपने डिज़ाइन को चिप में पैक करो (चुनो → 📦) — चिप छोटी होती है — या उसे छोटा बनाओ।",
   "hub.learnMore": "इसके पीछे का आइडिया",
   "hub.nice": "बढ़िया!",
   "hub.buildIt": "बनाओ",
@@ -211,17 +229,19 @@ addStrings("hi", {
   "journey.items": "डिलीवर किए गए आइटम",
   "journey.stars": "सितारे",
   "journey.map": "आपने क्या सीखा",
-  "journey.mapSub": "MIT के Computation Structures के 22 टॉपिक। हर बार इस से भरती है कि आपने क्या बनाया, न कि क्या पढ़ा।",
+  "journey.mapSub":
+    "MIT के Computation Structures के 22 टॉपिक। हर बार इस से भरती है कि आपने क्या बनाया, न कि क्या पढ़ा।",
   "journey.ideas": "विचार जिन्हें अब आप समझा सकते हैं ({n})",
   "journey.none": "कुछ बनाइए — आप जो भी विचार इस्तेमाल करेंगे, वह यहाँ दिखेगा।",
-  "saves.note": "सब कुछ इसी डिवाइस पर रहता है। सुरक्षित रखने या दूसरे कंप्यूटर पर ले जाने के लिए एक कॉपी export करें।",
+  "saves.note":
+    "सब कुछ इसी डिवाइस पर रहता है। सुरक्षित रखने या दूसरे कंप्यूटर पर ले जाने के लिए एक कॉपी export करें।",
   "saves.export": "पूरी प्रगति export करें",
   "saves.import": "सेव फ़ाइल import करें",
   "saves.restore": "{date} का बैकअप वापस लाएँ",
   "saves.bad": "यह Forge की सेव फ़ाइल नहीं है।",
   "saves.full": "स्टोरेज भर गया है — Home › सेव से अपनी प्रगति export कर लें।",
   "level.table": "तालिका",
-  "level.tryRow": "इस पंक्ति को अपने सर्किट पर आज़माने के लिए क्लिक करें",
+  "level.tryRow": "मामले {n} के इनपुट आज़माएँ",
   "level.improve": "हल हो गया! Par {par} gates है — क्या आप वहाँ तक पहुँच सकते हैं?",
   "level.case": "केस",
   "level.expected": "अपेक्षित",
@@ -275,7 +295,8 @@ addStrings("hi", {
   "try.lead": "यह {name} है। इनपुट पलटो और देखो।",
   "try.chip": "तुम्हारी {name} चिप",
   "try.got": "समझ गया",
-  "diag.oscillating": "यह टिमटिमाता रहता है और कभी स्थिर नहीं होता। विषम संख्या में इन्वर्टर वाला लूप खुद से लड़ता रहता है।",
+  "diag.oscillating":
+    "यह टिमटिमाता रहता है और कभी स्थिर नहीं होता। विषम संख्या में इन्वर्टर वाला लूप खुद से लड़ता रहता है।",
   "diag.unwiredOut": "{name} अभी किसी से जुड़ा नहीं है। उसमें कुछ जोड़ो।",
   "diag.unwiredIn": "{name} अभी जुड़ा नहीं है, और जवाब को उसकी ज़रूरत है।",
   "diag.floating": "कुछ हवा में लटका है: {name} को साफ़ 0 या 1 नहीं मिल रहा। क्या हर गेट का हर इनपुट जुड़ा है?",
@@ -288,16 +309,22 @@ addStrings("hi", {
   "diag.inputsSwapped": "{a} और {b} ने जगह बदल ली लगती है। देखो कौन-सा तार कहाँ जाता है।",
   "diag.swapped": "{a} और {b} अदला-बदली लगते हैं। उनके तार आपस में बदलकर देखो।",
   "diag.follows": "{out} बस {in} की नकल करता है। याद रखने के लिए उसे ऐसा लूप चाहिए जो खुद को खिलाए।",
-  "diag.noLoop": "अभी कुछ भी घूमकर वापस नहीं आता, इसलिए याद नहीं रह सकता। किसी गेट का आउटपुट वापस दूसरे गेट में डालो।",
+  "diag.noLoop":
+    "अभी कुछ भी घूमकर वापस नहीं आता, इसलिए याद नहीं रह सकता। किसी गेट का आउटपुट वापस दूसरे गेट में डालो।",
   "diag.forgets": "{out} बदलाव के समय सही है, पर इनपुट शांत होते ही भूल जाता है। उसे अपना मान थामे रखना है।",
   // English placeholders until translated
   "diag.jumpy": "{out} jumps at every flicker. It should hold still until the input has settled.",
-  "diag.signMix": "{out} is wrong only when {a} and {b} have different top bits. For signed numbers the top bit means 'negative'.",
-  "diag.lowByOne": "{out} is always one too small. Is a +1 missing somewhere (a carry-in, perhaps)?",
+  "diag.signMix":
+    "{out} is wrong only when {a} and {b} have different top bits. For signed numbers the top bit means 'negative'.",
+  "diag.lowByOne":
+    "{out} is always one too small. Is a +1 missing somewhere (a carry-in, perhaps)?",
   "diag.highByOne": "{out} is always one too big. Is something adding an extra 1?",
-  "diag.bitsReversed": "{out} has its bits in reverse order. Pin 0 of a splitter or merger is the lowest bit.",
-  "diag.lateTick": "{out} is one tick late: it shows what was due a tick earlier. Is there a flip-flop too many on the way?",
-  "diag.earlyTick": "{out} is one tick early: it shows now what is due at the next tick. Does it need one more flip-flop?",
+  "diag.bitsReversed":
+    "{out} has its bits in reverse order. Pin 0 of a splitter or merger is the lowest bit.",
+  "diag.lateTick":
+    "{out} is one tick late: it shows what was due a tick earlier. Is there a flip-flop too many on the way?",
+  "diag.earlyTick":
+    "{out} is one tick early: it shows now what is due at the next tick. Does it need one more flip-flop?",
   "diag.oneRow": "एक को छोड़कर हर पंक्ति सही: {row}। उसे ध्यान से देखो।",
   "diag.oneOutput": "{ok} बिल्कुल सही है। बस {bad} पर काम बाक़ी है।",
   "diag.generic": "{n} पंक्तियाँ अभी मेल नहीं खातीं। लाल वाली दिखाती हैं कहाँ।",
@@ -333,7 +360,8 @@ addPartText(
   {
     switch: "0 और 1 के बीच बदलने के लिए क्लिक करो।",
     button: "सिर्फ़ दबाए रखने तक 1 रहता है।",
-    number: "कई बिट वाला इनपुट। गिनने के लिए ▲ या ▼ (ऊपरी या निचला आधा) पर क्लिक करो, या इंस्पेक्टर में वैल्यू लिखो।",
+    number:
+      "कई बिट वाला इनपुट। गिनने के लिए ▲ या ▼ (ऊपरी या निचला आधा) पर क्लिक करो, या इंस्पेक्टर में वैल्यू लिखो।",
     clock: "सिमुलेशन चलते समय 0 और 1 के बीच बदलती रहती है।",
     const: "एक तय वैल्यू, जैसे VCC या GND से जोड़ना।",
     led: "इनपुट 1 होने पर जलती है।",

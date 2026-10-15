@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { translate, tx } from "../i18n";
 import { orderById } from "../game/hub";
 import { endlessOrder } from "../game/factory";
@@ -8,11 +8,15 @@ import { Leaderboard } from "./social";
 import { isConfigured } from "../net/api";
 import { objectives } from "../game/research";
 import { goToNode } from "./Objectives";
+import type { Project } from "../model/types";
+import { startExperiment, type ExperimentGoal } from "../state/experiments";
+import { workshopValidator } from "../game/workshopValidation";
+import { I } from "./icons";
+import { useModalDialog } from "./useModalDialog";
 
 /**
- * The order-complete ceremony: a big, satisfying moment with your design's numbers, stars
- * against par, and where you stand worldwide. Stars teach optimisation without a lecture:
- * ★ delivered · ★★ as good as the reference design · ★★★ better than it.
+ * A working production line is a complete achievement. Legacy scores remain compatible
+ * with saves; comparisons and experiments are an explicit choice after completion.
  */
 export interface Completion {
   orderId: string;
@@ -22,6 +26,8 @@ export interface Completion {
   rate: number;
   lanes: number;
   par: { gates: number; critical: number } | null;
+  project?: Project;
+  workingLanes?: number[];
 }
 
 export const completeStore = createStore<{ current: Completion | null }>({ current: null });
@@ -46,7 +52,9 @@ export function starsFor(c: Pick<Completion, "gatesPerLane" | "critical" | "par"
 /** Better than the reference design — worth saying out loud. */
 export function beatsPar(c: Pick<Completion, "gatesPerLane" | "critical" | "par">) {
   if (!c.par) return false;
-  return Math.max(1, c.gatesPerLane) * (c.critical + 1) < Math.max(1, c.par.gates) * (c.par.critical + 1);
+  return (
+    Math.max(1, c.gatesPerLane) * (c.critical + 1) < Math.max(1, c.par.gates) * (c.par.critical + 1)
+  );
 }
 
 export function showCompletion(c: Completion) {
@@ -60,95 +68,137 @@ export function showCompletion(c: Completion) {
       /* ignore */
     }
   }
-  completeStore.set({ current: c });
+  completeStore.set({
+    current: { ...c, project: structuredClone(c.project ?? editor.get().project) },
+  });
 }
 
-const productOf = (id: string) => (id.startsWith("endless-") ? endlessOrder(Number(id.slice(8))) : orderById(id));
+const productOf = (id: string) =>
+  id.startsWith("endless-") ? endlessOrder(Number(id.slice(8))) : orderById(id);
 
 export function OrderComplete() {
   const c = useStore(completeStore, (s) => s.current);
   const locale = useStore(editor, (s) => s.locale);
-  const [shown, setShown] = useState(0);
   const [board, setBoard] = useState(false);
-  const stars = c ? starsFor(c) : 0;
-  // stars land one by one
+  const [error, setError] = useState<string | null>(null);
+  const titleId = useId();
+  const close = () => completeStore.set({ current: null });
+  const dialog = useModalDialog(!!c, close);
   useEffect(() => {
-    if (!c) return;
-    setShown(0);
     setBoard(false);
-    const ts = [1, 2, 3].map((n) => setTimeout(() => setShown(n), 350 + n * 280));
-    return () => ts.forEach(clearTimeout);
+    setError(null);
   }, [c]);
   if (!c) return null;
   const o = productOf(c.orderId);
   if (!o) return null;
   const t = (k: string, v?: Record<string, string | number>) => translate(locale, k, v);
-  const close = () => completeStore.set({ current: null });
   const mm = Math.floor(c.seconds / 60);
   const ss = Math.round(c.seconds % 60);
+  const explore = (goal: ExperimentGoal) => {
+    if (!c.project) return;
+    const result = startExperiment(goal, {
+      label: tx(o.title, locale),
+      sourceProject: c.project,
+      check: workshopValidator(c.orderId, c.workingLanes),
+      targetRate: goal === "faster" ? o.minRate : undefined,
+    });
+    if (result.ok) close();
+    else setError(t(`experiment.${result.reason}`));
+  };
   return (
-    <div className="oc" onClick={close}>
-      <div className="oc-card" onClick={(e) => e.stopPropagation()}>
-        <div className="oc-burst" />
-        <small className="oc-kicker">{t("oc.complete")}</small>
-        <div className="oc-symbol">{o.symbol}</div>
-        <h2>{tx(o.title, locale)}</h2>
-        <div className="oc-stars" aria-label={`${stars}/3`}>
-          {[1, 2, 3].map((n) => (
-            <span key={n} className={`oc-star${n <= stars && n <= shown ? " on" : ""}`}>
-              ★
-            </span>
-          ))}
+    <dialog
+      ref={dialog}
+      className="scrim cs-native-modal cs-completion-modal"
+      aria-labelledby={titleId}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      <article className="cs-completion-card" key={c.orderId}>
+        <header className="cs-completion-top">
+          <span className="cs-completion-label">
+            <I.check size={16} aria-hidden /> {t("oc.complete")}
+          </span>
+          <button className="icon-btn" type="button" aria-label={t("gm.close")} onClick={close}>
+            <I.x size={16} aria-hidden />
+          </button>
+        </header>
+        <div className="cs-completion-heading">
+          <span className="cs-completion-symbol" aria-hidden>
+            {o.symbol}
+          </span>
+          <h2 id={titleId}>{tx(o.title, locale)}</h2>
         </div>
-        <p className="oc-why">{t(beatsPar(c) ? "oc.beatPar" : stars === 3 ? "oc.matchPar" : "oc.overPar")}</p>
-        <div className="oc-stats">
-          <div>
-            <b>{c.gatesPerLane}</b>
-            <small>{t("oc.gates")}</small>
-            {c.par && <em className={c.gatesPerLane <= c.par.gates ? "good" : ""}>par {c.par.gates}</em>}
-          </div>
-          <div>
-            <b>{c.critical}</b>
-            <small>{t("oc.delay")}</small>
-            {c.par && <em className={c.critical <= c.par.critical ? "good" : ""}>par {c.par.critical}</em>}
-          </div>
-          <div>
-            <b>{c.rate.toFixed(1)}</b>
-            <small>{t("oc.rate")}</small>
-            <em>×{c.lanes}</em>
-          </div>
-          <div>
-            <b>
-              {mm ? `${mm}:${String(ss).padStart(2, "0")}` : `${ss}s`}
-            </b>
-            <small>{t("oc.time")}</small>
-          </div>
-        </div>
-        <p className="oc-line">🏭 {t("oc.line", { n: (c.rate * 0.25).toFixed(1) })}</p>
-        {board ? (
-          <div className="oc-board">
-            <Leaderboard order={c.orderId} mine={{ gatesPerLane: c.gatesPerLane, critical: c.critical, lanes: c.lanes }} rows={5} bare />
-          </div>
-        ) : null}
-        <div className="oc-actions">
-          {!board && isConfigured() && !c.orderId.startsWith("endless-") && (
-            <button className="btn" onClick={() => setBoard(true)}>
-              🌍 {t("oc.compare")}
-            </button>
-          )}
+        <p className="cs-completion-lead">{t("oc.ready")}</p>
+        <details className="cs-completion-details">
+          <summary>{t("oc.details")}</summary>
+          <dl className="cs-completion-measures">
+            <div>
+              <dt>{t("oc.gates")}</dt>
+              <dd>{c.gatesPerLane}</dd>
+            </div>
+            <div>
+              <dt>{t("experiment.delay")}</dt>
+              <dd>{c.critical}</dd>
+            </div>
+            <div>
+              <dt>{t("oc.rate")}</dt>
+              <dd>{c.rate.toFixed(1)}</dd>
+            </div>
+            <div>
+              <dt>{t("oc.time")}</dt>
+              <dd>{mm ? `${mm}:${String(ss).padStart(2, "0")}` : `${ss}s`}</dd>
+            </div>
+          </dl>
+        </details>
+        {c.project && (
+          <details className="cs-completion-explore">
+            <summary>{t("oc.explore")}</summary>
+            <p>{t("experiment.copy")}</p>
+            <div className="cs-completion-choices">
+              <button className="btn ghost" type="button" onClick={() => explore("smaller")}>
+                {t("experiment.smaller")}
+              </button>
+              <button className="btn ghost" type="button" onClick={() => explore("faster")}>
+                {t("experiment.faster")}
+              </button>
+            </div>
+            {isConfigured() && !c.orderId.startsWith("endless-") && (
+              <button
+                className="btn ghost"
+                type="button"
+                onClick={() => setBoard(!board)}
+                aria-expanded={board}
+              >
+                {t("oc.compareOptIn")}
+              </button>
+            )}
+            {board && (
+              <Leaderboard
+                order={c.orderId}
+                mine={{ gatesPerLane: c.gatesPerLane, critical: c.critical, lanes: c.lanes }}
+                rows={5}
+                bare
+              />
+            )}
+            {error && <p role="alert">{error}</p>}
+          </details>
+        )}
+        <footer className="cs-completion-actions">
           <button
             className="btn primary go"
-            autoFocus
+            type="button"
+            data-modal-autofocus
             onClick={() => {
               close();
               const n = objectives(1)[0];
               if (n) goToNode(n);
             }}
           >
-            {t("oc.next")} →
+            {t("level.continue")} <I.arrowRight size={16} aria-hidden />
           </button>
-        </div>
-      </div>
-    </div>
+        </footer>
+      </article>
+    </dialog>
   );
 }

@@ -240,14 +240,14 @@ export function Logo({ size = 24 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 32 32" className="brand-mark">
       <defs>
         <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#7c8cff" />
-          <stop offset="1" stopColor="#34f5a0" />
+          <stop offset="0" stopColor="var(--accent)" />
+          <stop offset="1" stopColor="var(--sig-high)" />
         </linearGradient>
       </defs>
-      <rect width="32" height="32" rx="9" fill="#151a26" />
+      <rect width="32" height="32" rx="9" fill="var(--forge-paint-logo)" />
       <path d="M8 9.5h7.5a6.5 6.5 0 010 13H8z" fill="none" stroke="url(#lg)" strokeWidth="2.6" strokeLinejoin="round" />
-      <path d="M22 16h4" stroke="#34f5a0" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M4 13h4M4 19h4" stroke="#7c8cff" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M22 16h4" stroke="var(--sig-high)" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M4 13h4M4 19h4" stroke="var(--accent)" strokeWidth="2.6" strokeLinecap="round" />
     </svg>
   );
 }

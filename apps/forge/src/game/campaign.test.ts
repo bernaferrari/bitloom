@@ -7,6 +7,7 @@ import { LESSONS } from "./lessons";
 import { REFERENCES, placeReference } from "./solutions";
 import { buildLevelProject, chipIdFor, runLevel } from "./runner";
 import { diagnose } from "./diagnose";
+import { scoreOf } from "./score";
 import type { Circuit, Part } from "../model/types";
 
 const at = (id: string) => LEVELS.findIndex((l) => l.id === id);
@@ -15,7 +16,7 @@ describe("campaign structure", () => {
   it("chapters run in order and every chapter has levels", () => {
     for (let i = 1; i < LEVELS.length; i++) expect(LEVELS[i]!.chapter, LEVELS[i]!.id).toBeGreaterThanOrEqual(LEVELS[i - 1]!.chapter);
     CHAPTERS.en.forEach((name, ci) => expect(LEVELS.some((l) => l.chapter === ci), name).toBe(true));
-    expect(CHAPTERS.en).toEqual(["First light", "Logic from NAND", "Arithmetic", "Memory", "State machines", "Your own CPU", "Toward a GPU"]);
+    expect(CHAPTERS.en).toEqual(["First light", "Logic from NAND", "Arithmetic", "Memory", "State machines", "Your own CPU", "Making it fast", "Toward a GPU"]);
   });
 
   it("keeps the first 23 levels", () => {
@@ -47,7 +48,7 @@ describe("campaign structure", () => {
       const ref = placeReference(level, main, p, "full", "r_");
       main.parts.push(...ref.parts);
       main.wires.push(...ref.wires);
-      expect(runLevel(level, p).gates, id).toBe(level.par);
+      expect(scoreOf(level, runLevel(level, p)), id).toBe(level.par);
     }
   });
 

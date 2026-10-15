@@ -42,7 +42,11 @@ describe("packet flow", () => {
 
   it("first observation is a baseline; changes launch packets on every belt of the net", () => {
     vals.clear();
-    const f = new PacketFlow([makeTrack(L(0, 10), 1, 1), makeTrack(L(0, 10, 2), 1, 1), makeTrack(L(0, 10, 4), 2, 1)]);
+    const f = new PacketFlow([
+      makeTrack(L(0, 10), 1, 1),
+      makeTrack(L(0, 10, 2), 1, 1),
+      makeTrack(L(0, 10, 4), 2, 1),
+    ]);
     expect(f.observe(valueOf, 0)).toBe(0);
     expect(f.observe(valueOf, 10)).toBe(0);
     vals.set(1, 1);
@@ -61,7 +65,7 @@ describe("packet flow", () => {
     expect(f.step(500, (_p, d) => seen.push(d))).toEqual([]);
     expect(seen[0]).toBeCloseTo(3.5);
     const arrived = f.step(1001);
-    expect(arrived).toEqual([{ track: 0, value: 1, unknown: false }]);
+    expect(arrived).toEqual([{ track: 0, value: 1, unknown: false, unknownMask: 0 }]);
     expect(f.packets.length).toBe(0);
   });
 
@@ -114,7 +118,15 @@ describe("workshop hub layout", () => {
   });
 
   it("puts the supply hall left of its dock and the delivery hall right of its dock", () => {
-    const lay = hubLayout([T("hub_i0_A", -24, 0), T("hub_i0_B", -24, 3), T("hub_clk", -24, -4), T("hub_o0_Y", 18, 0), T("hub_i1_A", -24, 10), T("hub_i1_B", -24, 13), T("hub_o1_Y", 18, 10)]);
+    const lay = hubLayout([
+      T("hub_i0_A", -24, 0),
+      T("hub_i0_B", -24, 3),
+      T("hub_clk", -24, -4),
+      T("hub_o0_Y", 18, 0),
+      T("hub_i1_A", -24, 10),
+      T("hub_i1_B", -24, 13),
+      T("hub_o1_Y", 18, 10),
+    ]);
     const s = lay.supply!;
     const d = lay.delivery!;
     expect(s.terminals).toContain("hub_clk");
@@ -161,7 +173,10 @@ describe("instanced batches", async () => {
 
   it("groups identical shapes into one InstancedMesh with per-instance colour and glow, and rises", () => {
     const b = new Batches();
-    const make = () => ({ geo: new THREE.BoxGeometry(1, 1, 1), mat: new THREE.MeshBasicMaterial() });
+    const make = () => ({
+      geo: new THREE.BoxGeometry(1, 1, 1),
+      mat: new THREE.MeshBasicMaterial(),
+    });
     const pre = (x: number) => new THREE.Matrix4().makeTranslation(x, 0, 0);
     const post = new THREE.Matrix4().makeTranslation(0, 0.5, 0);
     const [batch, i0] = b.add("box", make, pre(0), post, 0xff0000, 0, 0, "a");

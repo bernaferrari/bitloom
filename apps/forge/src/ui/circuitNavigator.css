@@ -1,0 +1,127 @@
+.cs-navigator-trigger {
+  min-width: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+}
+.cs-navigator-dialog {
+  width: min(620px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.cs-navigator-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.cs-navigator-heading h2 {
+  font-size: 20px;
+  margin: 0;
+}
+.cs-navigator-heading button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.cs-navigator-dialog > .hint {
+  margin: 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.cs-navigator-dialog .field {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 16px;
+}
+.cs-navigator-input {
+  align-self: flex-start;
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.cs-navigator-number {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cs-navigator-source {
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--workspace-selected);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+.cs-navigator-source > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cs-navigator-source button {
+  flex-shrink: 0;
+}
+.cs-navigator-ports {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.cs-navigator-ports li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.cs-navigator-ports li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.cs-navigator-ports strong {
+  overflow-wrap: anywhere;
+}
+.cs-navigator-ports span,
+.cs-navigator-ports small {
+  color: var(--text-2);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.cs-navigator-ports output {
+  font: 500 16px var(--mono);
+  font-variant-numeric: tabular-nums;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--workspace-selected);
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.cs-navigator-width-hint {
+  margin: 0;
+  line-height: 1.6;
+}
+.cs-navigator-ports button,
+.cs-navigator-source button {
+  min-height: 44px;
+}
+.cs-navigator-message {
+  min-height: 42px;
+}
+@media (max-width: 540px) {
+  .cs-navigator-ports li {
+    flex-wrap: wrap;
+  }
+  .cs-navigator-source {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

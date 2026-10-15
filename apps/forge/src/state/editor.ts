@@ -168,10 +168,11 @@ export function commit(fn: (c: Circuit, p: Project) => Circuit | Project, opts: 
   });
 }
 
-let gestureBase: Project | null = null;
+let gestureBase: { project: Project; active: string; past: Project[]; future: Project[] } | null = null;
 /** Live updates during a drag; the whole gesture becomes one undo step. */
 export function beginGesture() {
-  gestureBase = editor.get().project;
+  const s = editor.get();
+  gestureBase = { project: s.project, active: s.active, past: s.past, future: s.future };
 }
 export function live(fn: (c: Circuit) => Circuit) {
   const s = editor.get();
@@ -179,10 +180,21 @@ export function live(fn: (c: Circuit) => Circuit) {
 }
 export function endGesture() {
   const s = editor.get();
-  if (gestureBase && gestureBase !== s.project) {
-    editor.set({ past: [...s.past.slice(-HISTORY), gestureBase], future: [] });
+  if (gestureBase && gestureBase.project !== s.project) {
+    editor.set({ past: [...s.past.slice(-HISTORY), gestureBase.project], future: [] });
   }
   gestureBase = null;
+}
+
+/** Abandon only the live gesture. A later commit, undo, or project switch always wins. */
+export function cancelGesture(): boolean {
+  const base = gestureBase;
+  gestureBase = null;
+  if (!base) return false;
+  const s = editor.get();
+  if (s.active !== base.active || s.project.id !== base.project.id || s.past !== base.past || s.future !== base.future) return false;
+  if (s.project !== base.project) editor.set({ project: base.project });
+  return true;
 }
 
 export function undo() {

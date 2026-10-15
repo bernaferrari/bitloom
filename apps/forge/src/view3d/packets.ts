@@ -22,7 +22,8 @@ export interface Track {
 
 export function makeTrack(pts: Vec[], net: number, width: number, sink?: string): Track {
   const cum = [0];
-  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1]! + Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.y - pts[i - 1]!.y));
+  for (let i = 1; i < pts.length; i++)
+    cum.push(cum[i - 1]! + Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.y - pts[i - 1]!.y));
   return { pts, cum, len: cum[cum.length - 1] ?? 0, net, width, sink };
 }
 
@@ -35,7 +36,11 @@ export interface Sample {
 }
 
 /** Position and heading at distance d along a track (clamped). */
-export function sampleTrack(t: Track, d: number, out: Sample = { x: 0, y: 0, dx: 1, dy: 0 }): Sample {
+export function sampleTrack(
+  t: Track,
+  d: number,
+  out: Sample = { x: 0, y: 0, dx: 1, dy: 0 },
+): Sample {
   const { pts, cum } = t;
   if (pts.length === 0) {
     out.x = out.y = out.dy = 0;
@@ -83,6 +88,8 @@ export interface Packet {
   speed: number;
   value: number;
   unknown: boolean;
+  /** Captured per-bit unknown state; optional for callers using the original boolean API. */
+  unknownMask?: number;
 }
 
 export interface FlowOptions {
@@ -98,7 +105,13 @@ export interface FlowOptions {
   minGap: number;
 }
 
-export const DEFAULT_FLOW: FlowOptions = { cap: 1200, perTrack: 6, speed: 7, maxTrip: 2600, minGap: 1.4 };
+export const DEFAULT_FLOW: FlowOptions = {
+  cap: 1200,
+  perTrack: 6,
+  speed: 7,
+  maxTrip: 2600,
+  minGap: 1.4,
+};
 
 export function speedFor(len: number, o: FlowOptions) {
   return Math.max(o.speed, len / (o.maxTrip / 1000));
@@ -108,6 +121,7 @@ export interface Arrival {
   track: number;
   value: number;
   unknown: boolean;
+  unknownMask?: number;
 }
 
 export class PacketFlow {
@@ -134,7 +148,11 @@ export class PacketFlow {
    * belt of each net that changed. The first observation only records a baseline.
    * Returns how many packets were launched.
    */
-  observe(valueOf: (net: number, width: number) => { v: number; u: number }, now: number, onLaunch?: (track: number) => void): number {
+  observe(
+    valueOf: (net: number, width: number) => { v: number; u: number },
+    now: number,
+    onLaunch?: (track: number) => void,
+  ): number {
     let spawned = 0;
     for (const [net, list] of this.byNet) {
       const width = this.tracks[list[0]!]!.width;
@@ -144,7 +162,7 @@ export class PacketFlow {
       this.last.set(net, key);
       if (prev === undefined || prev === key) continue;
       for (const ti of list)
-        if (this.launch(ti, v, u !== 0, now)) {
+        if (this.launch(ti, v, u !== 0, now, u)) {
           spawned++;
           onLaunch?.(ti);
         }
@@ -153,7 +171,7 @@ export class PacketFlow {
   }
 
   /** Launch one packet on a belt. Returns false if it was merged into a fresh packet or capped. */
-  launch(ti: number, value: number, unknown: boolean, now: number): boolean {
+  launch(ti: number, value: number, unknown: boolean, now: number, unknownMask?: number): boolean {
     const t = this.tracks[ti]!;
     const speed = speedFor(t.len, this.opts);
     // a packet that has barely left just takes the newer value (keeps fast toggles calm)
@@ -163,12 +181,21 @@ export class PacketFlow {
       if (((now - p.t0) / 1000) * p.speed < this.opts.minGap) {
         p.value = value;
         p.unknown = unknown;
+        p.unknownMask = unknownMask;
         return false;
       }
       break;
     }
-    if (this.packets.length >= this.opts.cap || this.onTrack[ti]! >= this.opts.perTrack) return false;
-    this.packets.push({ track: ti, t0: now, speed, value, unknown });
+    if (this.packets.length >= this.opts.cap || this.onTrack[ti]! >= this.opts.perTrack)
+      return false;
+    this.packets.push({
+      track: ti,
+      t0: now,
+      speed,
+      value,
+      unknown,
+      ...(unknownMask === undefined ? {} : { unknownMask }),
+    });
     this.onTrack[ti]!++;
     return true;
   }
@@ -185,7 +212,12 @@ export class PacketFlow {
       const t = this.tracks[p.track]!;
       const d = Math.max(0, ((now - p.t0) / 1000) * p.speed);
       if (d >= t.len) {
-        arrived.push({ track: p.track, value: p.value, unknown: p.unknown });
+        arrived.push({
+          track: p.track,
+          value: p.value,
+          unknown: p.unknown,
+          ...(p.unknownMask === undefined ? {} : { unknownMask: p.unknownMask }),
+        });
         this.onTrack[p.track]!--;
         continue;
       }
@@ -207,7 +239,12 @@ export class PacketFlow {
  * 1-bit: bright mint for 1, dim slate for 0. Buses: a hue per value, like Shapez colours.
  * Unknown/floating: amber.
  */
-export function packetColor(value: number, unknown: boolean, width: number, out: [number, number, number] = [0, 0, 0]): [number, number, number] {
+export function packetColor(
+  value: number,
+  unknown: boolean,
+  width: number,
+  out: [number, number, number] = [0, 0, 0],
+): [number, number, number] {
   if (unknown) return set(out, 2.4, 1.2, 0.15);
   if (width <= 1) return value ? set(out, 0.6, 3.2, 1.7) : set(out, 0.22, 0.3, 0.55);
   const n = Math.max(1, Math.min(31, width));

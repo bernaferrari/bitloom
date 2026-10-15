@@ -3,13 +3,16 @@ import type { Circuit, Part, Project, Wire } from "../model/types";
 import type { Level } from "./levels";
 import { build } from "./netBuilder";
 import { CPU_REFERENCES } from "./cpuSolutions";
+import { SPEED_REFERENCES } from "./gpuSolutions";
+import { SCREEN_ID } from "./levels";
 
 /**
  * Reference solutions, one per level. Tests run every one of them through the real checker,
  * so each level is known to be solvable. Small ones double as the hint ghost: rung 3 shows the
  * `partial` parts, rung 4 the whole circuit, drawn translucently between the level's pins.
  *
- * Wire ends: "IN:A" is the level input A, "OUT:Y" the output Y, "key.pin" a reference part.
+ * Wire ends: "IN:A" is the level input A, "OUT:Y" the output Y, "SCR:x" a pin of a frame level's
+ * Screen, "key.pin" a reference part.
  * Parts sit in columns (`c`) at an absolute grid row (`y`), matching the level's pin rows.
  */
 
@@ -484,6 +487,7 @@ export const REFERENCES: Record<string, Reference> = {
   },
   ...CAMPAIGN,
   ...CPU_REFERENCES,
+  ...SPEED_REFERENCES,
 };
 
 /** Which rung (0-based) shows which ghost, if any. */
@@ -540,6 +544,7 @@ export function placeReference(level: Level, circuit: Circuit, project: Project,
       const p = io(s.slice(4), "output");
       return p ? { part: p.id, pin: "i" } : null;
     }
+    if (s.startsWith("SCR:")) return circuit.parts.some((p) => p.id === SCREEN_ID) ? { part: SCREEN_ID, pin: s.slice(4) } : null;
     const [k, pin] = s.split(".");
     if (keep && !keep.has(k!)) return null;
     return { part: id(k!), pin: pin! };

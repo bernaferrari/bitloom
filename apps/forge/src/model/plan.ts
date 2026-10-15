@@ -1,5 +1,6 @@
 import type { Vec } from "./types";
 import { cleanVia, routeVia, routeWire } from "./geometry";
+import { chooseRouteColumn } from "./planColumns";
 
 /**
  * Route a whole circuit at once, the way a textbook draws it:
@@ -82,7 +83,11 @@ export function planRoutes(reqs: RouteReq[]): RoutePlan {
     const via = r.via === undefined ? null : cleanVia(r.via);
     const manual = via && routeVia(r.a, r.da, r.b, r.db, via);
     if (manual) routes.set(r.id, manual);
-    else if (forward(r)) groups.set(r.src, [...(groups.get(r.src) ?? []), r]);
+    else if (forward(r)) {
+      const group = groups.get(r.src);
+      if (group) group.push(r);
+      else groups.set(r.src, [r]);
+    }
     else routes.set(r.id, routeWire(r.a, r.da, r.b, r.db));
   }
 
@@ -109,7 +114,11 @@ export function planRoutes(reqs: RouteReq[]): RoutePlan {
   trunks.sort((p, q) => q.y1 - q.y0 - (p.y1 - p.y0) || p.a.y - q.a.y);
   const cols = new Map<number, { y0: number; y1: number }[]>();
   const rows = new Map<number, { x0: number; x1: number }[]>();
-  const add = <T,>(m: Map<number, T[]>, k: number, v: T) => m.set(k, [...(m.get(k) ?? []), v]);
+  const add = <T,>(m: Map<number, T[]>, k: number, v: T) => {
+    const values = m.get(k);
+    if (values) values.push(v);
+    else m.set(k, [v]);
+  };
   const runs = (t: Trunk, x: number) => [
     { y: t.a.y, x0: Math.min(t.a.x, x), x1: Math.max(t.a.x, x) },
     ...t.reqs.map((r) => ({ y: r.b.y, x0: Math.min(x, r.b.x), x1: Math.max(x, r.b.x) })),
@@ -121,16 +130,7 @@ export function planRoutes(reqs: RouteReq[]): RoutePlan {
     return n;
   };
   for (const t of trunks) {
-    const ideal = Math.min(Math.max(t.x, t.lo), t.hi);
-    let pick = ideal;
-    let best = Infinity;
-    for (let x = t.lo; x <= t.hi; x++) {
-      const cost = overlaps(t, x) * 1000 + Math.abs(x - ideal);
-      if (cost < best) {
-        best = cost;
-        pick = x;
-      }
-    }
+    const pick = chooseRouteColumn(t.lo, t.hi, t.x, (column) => overlaps(t, column));
     t.x = pick;
     add(cols, pick, { y0: t.y0, y1: t.y1 });
     for (const h of runs(t, pick)) add(rows, h.y, { x0: h.x0, x1: h.x1 });
@@ -158,7 +158,10 @@ export function findHops(reqs: RouteReq[], routes: Map<string, Vec[]>): Hop[] {
       const q = pts[i]!;
       if (same(p.x, q.x) && !same(p.y, q.y)) {
         const x = Math.round(p.x);
-        vert.set(x, [...(vert.get(x) ?? []), { y0: Math.min(p.y, q.y), y1: Math.max(p.y, q.y), id }]);
+        const segment = { y0: Math.min(p.y, q.y), y1: Math.max(p.y, q.y), id };
+        const column = vert.get(x);
+        if (column) column.push(segment);
+        else vert.set(x, [segment]);
       } else if (same(p.y, q.y) && !same(p.x, q.x)) horiz.push({ y: p.y, x0: Math.min(p.x, q.x), x1: Math.max(p.x, q.x), id });
     }
   }

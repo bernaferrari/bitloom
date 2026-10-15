@@ -1,0 +1,61 @@
+.cs-signal3d-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  z-index: 2;
+}
+.cs-signal3d-layer[hidden],
+.cs-signal3d-layer [hidden] {
+  display: none;
+}
+.cs-signal3d-billboards {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cs-signal3d-semantic {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.cs-signal3d-port,
+.cs-signal3d-equation {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--text);
+  background: var(--canvas);
+  border: 1px solid var(--line-2);
+  border-radius: 5px;
+  padding: 3px 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.cs-signal3d-port[data-signal-tone="high"] {
+  color: var(--sig-high);
+  border-color: color-mix(in oklch, var(--sig-high) 22%, var(--line-2));
+}
+.cs-signal3d-port[data-signal-tone="unknown"] {
+  color: var(--sig-x);
+  border-color: color-mix(in oklch, var(--sig-x) 28%, var(--line-2));
+}
+.cs-signal3d-port[data-signal-tone="bus"] {
+  color: var(--sig-bus);
+}
+.cs-signal3d-equation {
+  color: var(--text-2);
+  font-size: 11px;
+  padding: 3px 6px;
+  background: var(--panel);
+}

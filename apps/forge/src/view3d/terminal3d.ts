@@ -1,0 +1,38 @@
+import * as THREE from "three";
+import type { Vec } from "../model/types";
+
+/** A lead enters a low, open-ended sleeve along the pin's actual routing direction.
+ * No decorative holes facing the sky: the conductor passes through the opening.
+ */
+export function terminalFrame(x: number, z: number, height: number, outward: Vec) {
+  return new THREE.Matrix4().compose(
+    new THREE.Vector3(x, height, z),
+    new THREE.Quaternion().setFromAxisAngle(
+      new THREE.Vector3(0, 1, 0), -Math.atan2(outward.y, outward.x),
+    ),
+    new THREE.Vector3(1, 1, 1),
+  );
+}
+
+/** Three sides of a rectangular cable entry. Its open ends lie on the local X axis. */
+export function terminalSleeveGeometry() {
+  const shape = new THREE.Shape();
+  // The cross-section is a U, with its open bottom resting on the routing plane.
+  shape.moveTo(-0.025, 0);
+  shape.lineTo(-0.025, 0.032);
+  shape.lineTo(0.025, 0.032);
+  shape.lineTo(0.025, 0);
+  shape.lineTo(0.018, 0);
+  shape.lineTo(0.018, 0.025);
+  shape.lineTo(-0.018, 0.025);
+  shape.lineTo(-0.018, 0);
+  shape.closePath();
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.055, bevelEnabled: true, bevelSegments: 1,
+    steps: 1, bevelSize: 0.002, bevelThickness: 0.002,
+  });
+  // Shape X becomes world Z; extrusion Z becomes the cable's X axis.
+  geometry.rotateY(Math.PI / 2);
+  geometry.translate(-0.0275, 0, 0);
+  return geometry;
+}

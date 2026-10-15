@@ -1,0 +1,31 @@
+.cs-signal-flow,
+.cs-signal-flow * {
+  pointer-events: none;
+  user-select: none;
+}
+.cs-signal-pill rect {
+  fill: var(--panel);
+  stroke: var(--line-2);
+  stroke-width: 1;
+}
+.cs-signal-pill text {
+  fill: var(--text);
+  font: 600 12px var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.cs-signal-pill[data-tone="high"] text { fill: var(--sig-high); }
+.cs-signal-pill[data-tone="bus"] text { fill: var(--sig-bus); }
+.cs-signal-pill[data-tone="unknown"] text { fill: var(--sig-x); }
+.cs-signal-pill[data-tone="high"] rect { stroke: var(--sig-high); }
+.cs-signal-pill[data-tone="unknown"] rect { stroke: var(--sig-x); }
+.cs-signal-equation text { font-size: 11px; font-weight: 500; }
+.cs-signal-packet rect { fill: var(--canvas); }
+.cs-signal-focus-hint {
+  fill: var(--text-2);
+  font: 12px Inter, ui-sans-serif, system-ui, sans-serif;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-signal-flow * { animation: none; transition: none; }
+}

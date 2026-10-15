@@ -1,3 +1,5 @@
+import { layoutLength } from "../../layoutStyle";
+import type { CSSProperties } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { Bit, Goal, Slider, T, useSolveWhen, useTx, type WidgetProps } from "../kit";
 import { sfx } from "../../ui/sound";
@@ -38,14 +40,29 @@ export function InfoBits({ onSolve, solved }: WidgetProps) {
   const remaining = found ? 1 : hi - lo + 1;
   const bitsLeft = log2(remaining);
   return (
-    <div className="w">
-      <Goal text={T("I picked a number from 1 to 64. Find it in 6 guesses or fewer.", "Escolhi um número de 1 a 64. Ache em 6 palpites ou menos.", "J’ai choisi un nombre de 1 à 64. Trouve-le en 6 essais ou moins.", "मैंने 1 से 64 के बीच एक नंबर चुना है। 6 या कम अंदाज़ों में ढूँढो।", "我從 1 到 64 之間選了一個數字。在 6 次以內猜中它。", "我在 1 到 64 之间选了一个数。在 6 次以内猜中它。")} done={solved} />
+    <div className="forge-w">
+      <Goal
+        text={T(
+          "I picked a number from 1 to 64. Find it in 6 guesses or fewer.",
+          "Escolhi um número de 1 a 64. Ache em 6 palpites ou menos.",
+          "J’ai choisi un nombre de 1 à 64. Trouve-le en 6 essais ou moins.",
+          "मैंने 1 से 64 के बीच एक नंबर चुना है। 6 या कम अंदाज़ों में ढूँढो।",
+          "我從 1 到 64 之間選了一個數字。在 6 次以內猜中它。",
+          "我在 1 到 64 之间选了一个数。在 6 次以内猜中它。",
+        )}
+        done={solved}
+      />
       <div className="numgrid">
         {Array.from({ length: N }, (_, i) => i + 1).map((n) => {
           const out = n < lo || n > hi;
           const isSecret = found && n === secret;
           return (
-            <button key={n} className={`ncell${out ? " out" : ""}${isSecret ? " hit" : ""}`} onClick={() => guess(n)} disabled={out || found}>
+            <button
+              key={n}
+              className={`ncell${out ? " out" : ""}${isSecret ? " hit" : ""}`}
+              onClick={() => guess(n)}
+              disabled={out || found}
+            >
               {n}
             </button>
           );
@@ -58,13 +75,35 @@ export function InfoBits({ onSolve, solved }: WidgetProps) {
         </div>
         <div className="readout">
           <b>{remaining}</b>
-          <span>{t(T("numbers left", "números restantes", "nombres restants", "नंबर बचे", "剩下的數字", "剩下的数"))}</span>
+          <span>
+            {t(
+              T(
+                "numbers left",
+                "números restantes",
+                "nombres restants",
+                "नंबर बचे",
+                "剩下的數字",
+                "剩下的数",
+              ),
+            )}
+          </span>
         </div>
-        <div className="readout accent">
+        <div className="readout forge-accent">
           <b>{bitsLeft.toFixed(2)}</b>
-          <span>{t(T("bits still unknown", "bits ainda desconhecidos", "bits encore inconnus", "बिट अभी अनजान", "未知位元", "未知的比特"))}</span>
+          <span>
+            {t(
+              T(
+                "bits still unknown",
+                "bits ainda desconhecidos",
+                "bits encore inconnus",
+                "बिट अभी अनजान",
+                "未知位元",
+                "未知的比特",
+              ),
+            )}
+          </span>
         </div>
-        <div style={{ flex: 1 }} />
+        <div className="forge-layout-flex-1" />
         {asked.length > 0 && (
           <div className="trail">
             {asked.map((a, i) => (
@@ -80,8 +119,26 @@ export function InfoBits({ onSolve, solved }: WidgetProps) {
         <div className="w-row">
           <span className={asked.length <= 6 ? "good" : "meh"}>
             {asked.length <= 6
-              ? t(T("Found it! Tip: always pick the middle — each answer is then worth exactly 1 bit.", "Achou! Dica: sempre escolha o meio — assim cada resposta vale exatamente 1 bit.", "Trouvé ! Astuce : vise toujours le milieu — chaque réponse vaut alors exactement 1 bit.", "मिल गया! टिप: हमेशा बीच वाला चुनो — तब हर जवाब ठीक 1 बिट का होता है।", "猜中了！訣竅：每次都選中間——這樣每個回答剛好值 1 位元。", "猜中了！诀窍：每次都选中间——这样每个回答正好值 1 比特。"))
-              : t(T("Found it, but in more than 6. Try picking the middle of what's left.", "Achou, mas com mais de 6. Tente escolher o meio do que sobrou.", "Trouvé, mais en plus de 6. Vise le milieu de ce qui reste.", "मिल गया, पर 6 से ज़्यादा में। बचे हुए नंबरों का बीच वाला चुनकर देखो।", "猜中了，但超過 6 次。試著選剩下範圍的中間。", "猜中了，但超过 6 次。试试每次选剩下范围的中间。"))}
+              ? t(
+                  T(
+                    "Found it! Tip: always pick the middle — each answer is then worth exactly 1 bit.",
+                    "Achou! Dica: sempre escolha o meio — assim cada resposta vale exatamente 1 bit.",
+                    "Trouvé ! Astuce : vise toujours le milieu — chaque réponse vaut alors exactement 1 bit.",
+                    "मिल गया! टिप: हमेशा बीच वाला चुनो — तब हर जवाब ठीक 1 बिट का होता है।",
+                    "猜中了！訣竅：每次都選中間——這樣每個回答剛好值 1 位元。",
+                    "猜中了！诀窍：每次都选中间——这样每个回答正好值 1 比特。",
+                  ),
+                )
+              : t(
+                  T(
+                    "Found it, but in more than 6. Try picking the middle of what's left.",
+                    "Achou, mas com mais de 6. Tente escolher o meio do que sobrou.",
+                    "Trouvé, mais en plus de 6. Vise le milieu de ce qui reste.",
+                    "मिल गया, पर 6 से ज़्यादा में। बचे हुए नंबरों का बीच वाला चुनकर देखो।",
+                    "猜中了，但超過 6 次。試著選剩下範圍的中間。",
+                    "猜中了，但超过 6 次。试试每次选剩下范围的中间。",
+                  ),
+                )}
           </span>
           <button className="btn sm" onClick={reset}>
             {t(T("Play again", "Jogar de novo", "Rejouer", "फिर खेलो", "再玩一次", "再玩一次"))}
@@ -110,12 +167,26 @@ export function Entropy({ onSolve, solved }: WidgetProps) {
   }, [H, stage]);
   useSolveWhen(stage >= 2, onSolve, solved);
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal
         text={
           stage === 0
-            ? T("A town's weather report. Make it as surprising as possible (entropy ≈ 2 bits).", "A previsão do tempo de uma cidade. Deixe-a o mais surpreendente possível (entropia ≈ 2 bits).", "La météo d’une ville. Rends-la la plus surprenante possible (entropie ≈ 2 bits).", "एक शहर की मौसम रिपोर्ट। इसे जितना हो सके उतना चौंकाने वाला बनाओ (एंट्रॉपी ≈ 2 बिट)।", "一座小鎮的天氣預報。讓它盡可能出人意料（熵 ≈ 2 位元）。", "一座小镇的天气预报。让它尽可能出人意料（熵 ≈ 2 比特）。")
-            : T("Now make it boring: entropy below 0.5 bits.", "Agora deixe-a chata: entropia abaixo de 0,5 bit.", "Maintenant rends-la ennuyeuse : entropie sous 0,5 bit.", "अब इसे बोरिंग बनाओ: एंट्रॉपी 0.5 बिट से कम।", "現在讓它變無聊：熵低於 0.5 位元。", "现在让它变无聊：熵低于 0.5 比特。")
+            ? T(
+                "A town's weather report. Make it as surprising as possible (entropy ≈ 2 bits).",
+                "A previsão do tempo de uma cidade. Deixe-a o mais surpreendente possível (entropia ≈ 2 bits).",
+                "La météo d’une ville. Rends-la la plus surprenante possible (entropie ≈ 2 bits).",
+                "एक शहर की मौसम रिपोर्ट। इसे जितना हो सके उतना चौंकाने वाला बनाओ (एंट्रॉपी ≈ 2 बिट)।",
+                "一座小鎮的天氣預報。讓它盡可能出人意料（熵 ≈ 2 位元）。",
+                "一座小镇的天气预报。让它尽可能出人意料（熵 ≈ 2 比特）。",
+              )
+            : T(
+                "Now make it boring: entropy below 0.5 bits.",
+                "Agora deixe-a chata: entropia abaixo de 0,5 bit.",
+                "Maintenant rends-la ennuyeuse : entropie sous 0,5 bit.",
+                "अब इसे बोरिंग बनाओ: एंट्रॉपी 0.5 बिट से कम।",
+                "現在讓它變無聊：熵低於 0.5 位元。",
+                "现在让它变无聊：熵低于 0.5 比特。",
+              )
         }
         done={solved}
       />
@@ -123,19 +194,49 @@ export function Entropy({ onSolve, solved }: WidgetProps) {
         {syms.map((s, i) => (
           <div key={i} className="ent-row">
             <span className="sym">{s}</span>
-            <input type="range" min={0} max={100} value={w[i]} onChange={(e) => setW(w.map((x, k) => (k === i ? Number(e.target.value) : x)))} />
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={w[i]}
+              onChange={(e) => setW(w.map((x, k) => (k === i ? Number(e.target.value) : x)))}
+            />
             <span className="pct">{Math.round(p[i]! * 100)}%</span>
             <span className="info">{p[i]! > 0 ? `${log2(1 / p[i]!).toFixed(2)} bits` : "—"}</span>
           </div>
         ))}
       </div>
       <div className="meter">
-        <div className="meter-fill" style={{ width: `${(H / 2) * 100}%` }} />
+        <div
+          className={`meter-fill${true && `${(H / 2) * 100}%` != null ? " forge-layout-width" : ""}`}
+          style={{ "--forge-layout-width": layoutLength(`${(H / 2) * 100}%`) } as CSSProperties}
+        />
         <span>
-          H = <b>{H.toFixed(3)}</b> {t(T("bits per report", "bits por previsão", "bits par bulletin", "बिट प्रति रिपोर्ट", "位元／每則預報", "比特／每条预报"))}
+          H = <b>{H.toFixed(3)}</b>{" "}
+          {t(
+            T(
+              "bits per report",
+              "bits por previsão",
+              "bits par bulletin",
+              "बिट प्रति रिपोर्ट",
+              "位元／每則預報",
+              "比特／每条预报",
+            ),
+          )}
         </span>
       </div>
-      <p className="w-note">{t(T("Rare weather is a big surprise (many bits). Common weather is barely news.", "Tempo raro é uma grande surpresa (muitos bits). Tempo comum quase não é notícia.", "Un temps rare est une grosse surprise (beaucoup de bits). Un temps courant n’est presque pas une nouvelle.", "कम होने वाला मौसम बड़ा सरप्राइज़ है (कई बिट)। आम मौसम तो खबर ही नहीं।", "罕見的天氣是大驚喜（很多位元）。常見的天氣幾乎不算新聞。", "罕见的天气是大惊喜（很多比特）。常见的天气几乎不算新闻。"))}</p>
+      <p className="w-note">
+        {t(
+          T(
+            "Rare weather is a big surprise (many bits). Common weather is barely news.",
+            "Tempo raro é uma grande surpresa (muitos bits). Tempo comum quase não é notícia.",
+            "Un temps rare est une grosse surprise (beaucoup de bits). Un temps courant n’est presque pas une nouvelle.",
+            "कम होने वाला मौसम बड़ा सरप्राइज़ है (कई बिट)। आम मौसम तो खबर ही नहीं।",
+            "罕見的天氣是大驚喜（很多位元）。常見的天氣幾乎不算新聞。",
+            "罕见的天气是大惊喜（很多比特）。常见的天气几乎不算新闻。",
+          ),
+        )}
+      </p>
     </div>
   );
 }
@@ -144,7 +245,10 @@ export function Entropy({ onSolve, solved }: WidgetProps) {
 
 export function Numbers({ onSolve, solved }: WidgetProps) {
   const t = useTx();
-  const targets = useMemo(() => [13, 42, 200].map((x, i) => (i === 0 ? x : x + Math.floor(Math.random() * 7))), []);
+  const targets = useMemo(
+    () => [13, 42, 200].map((x, i) => (i === 0 ? x : x + Math.floor(Math.random() * 7))),
+    [],
+  );
   const [bits, setBits] = useState(0);
   const [round, setRound] = useState(0);
   const target = targets[Math.min(round, targets.length - 1)]!;
@@ -160,15 +264,39 @@ export function Numbers({ onSolve, solved }: WidgetProps) {
   useSolveWhen(round >= targets.length, onSolve, solved);
   const hex = bits.toString(16).toUpperCase().padStart(2, "0");
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal
-        text={round < targets.length ? T(`Flip bits to make ${target}`, `Mude os bits para formar ${target}`, `Bascule des bits pour former ${target}`, `${target} बनाने के लिए बिट पलटो`, `翻轉位元，拼出 ${target}`, `翻转比特，拼出 ${target}`) : T("Binary master!", "Mestre do binário!", "Maître du binaire !", "बाइनरी मास्टर!", "二進位大師！", "二进制大师！")}
+        text={
+          round < targets.length
+            ? T(
+                `Flip bits to make ${target}`,
+                `Mude os bits para formar ${target}`,
+                `Bascule des bits pour former ${target}`,
+                `${target} बनाने के लिए बिट पलटो`,
+                `翻轉位元，拼出 ${target}`,
+                `翻转比特，拼出 ${target}`,
+              )
+            : T(
+                "Binary master!",
+                "Mestre do binário!",
+                "Maître du binaire !",
+                "बाइनरी मास्टर!",
+                "二進位大師！",
+                "二进制大师！",
+              )
+        }
         done={solved}
         sub={`${Math.min(round, targets.length)}/${targets.length}`}
       />
       <div className="bitrow">
         {[7, 6, 5, 4, 3, 2, 1, 0].map((i) => (
-          <Bit key={i} v={(bits >> i) & 1} label={1 << i} size="lg" onClick={() => setBits(bits ^ (1 << i))} />
+          <Bit
+            key={i}
+            v={(bits >> i) & 1}
+            label={1 << i}
+            size="lg"
+            onClick={() => setBits(bits ^ (1 << i))}
+          />
         ))}
       </div>
       <div className="w-row center">
@@ -181,7 +309,18 @@ export function Numbers({ onSolve, solved }: WidgetProps) {
           <b className="mono">
             {(bits >> 4).toString(2).padStart(4, "0")} {(bits & 15).toString(2).padStart(4, "0")}
           </b>
-          <span>{t(T("two nibbles → two hex digits", "dois nibbles → dois dígitos hex", "deux quartets → deux chiffres hex", "दो निबल → दो हेक्स अंक", "兩個半位元組 → 兩個十六進位數字", "两个半字节 → 两位十六进制数"))}</span>
+          <span>
+            {t(
+              T(
+                "two nibbles → two hex digits",
+                "dois nibbles → dois dígitos hex",
+                "deux quartets → deux chiffres hex",
+                "दो निबल → दो हेक्स अंक",
+                "兩個半位元組 → 兩個十六進位數字",
+                "两个半字节 → 两位十六进制数",
+              ),
+            )}
+          </span>
         </div>
       </div>
     </div>
@@ -208,28 +347,85 @@ export function Twos({ onSolve, solved }: WidgetProps) {
   useSolveWhen(round >= goals.length, onSolve, solved);
   const negate = () => setBits(((~bits & 0xff) + 1) & 0xff);
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal
-        text={round < goals.length ? T(`Make the number ${target}`, `Forme o número ${target}`, `Forme le nombre ${target}`, `नंबर ${target} बनाओ`, `拼出數字 ${target}`, `拼出数字 ${target}`) : T("You can count below zero in binary!", "Você sabe contar abaixo de zero em binário!", "Tu sais compter sous zéro en binaire !", "तुम बाइनरी में ज़ीरो से नीचे गिन सकते हो!", "你會用二進位數到零以下了！", "你会用二进制数到零以下了！")}
+        text={
+          round < goals.length
+            ? T(
+                `Make the number ${target}`,
+                `Forme o número ${target}`,
+                `Forme le nombre ${target}`,
+                `नंबर ${target} बनाओ`,
+                `拼出數字 ${target}`,
+                `拼出数字 ${target}`,
+              )
+            : T(
+                "You can count below zero in binary!",
+                "Você sabe contar abaixo de zero em binário!",
+                "Tu sais compter sous zéro en binaire !",
+                "तुम बाइनरी में ज़ीरो से नीचे गिन सकते हो!",
+                "你會用二進位數到零以下了！",
+                "你会用二进制数到零以下了！",
+              )
+        }
         done={solved}
         sub={`${Math.min(round, goals.length)}/${goals.length}`}
       />
       <div className="bitrow">
         {[7, 6, 5, 4, 3, 2, 1, 0].map((i) => (
-          <Bit key={i} v={(bits >> i) & 1} label={i === 7 ? -128 : 1 << i} size="lg" tone={i === 7 ? "hint" : undefined} onClick={() => setBits(bits ^ (1 << i))} />
+          <Bit
+            key={i}
+            v={(bits >> i) & 1}
+            label={i === 7 ? -128 : 1 << i}
+            size="lg"
+            tone={i === 7 ? "hint" : undefined}
+            onClick={() => setBits(bits ^ (1 << i))}
+          />
         ))}
       </div>
       <div className="w-row center">
         <div className={`bignum${signed === target ? " hit" : ""}`}>{signed}</div>
         <div className="readout">
           <b>{bits}</b>
-          <span>{t(T("same bits, unsigned", "mesmos bits, sem sinal", "mêmes bits, non signé", "वही बिट, अनसाइन्ड", "同樣的位元，無號數", "同样的比特，无符号数"))}</span>
+          <span>
+            {t(
+              T(
+                "same bits, unsigned",
+                "mesmos bits, sem sinal",
+                "mêmes bits, non signé",
+                "वही बिट, अनसाइन्ड",
+                "同樣的位元，無號數",
+                "同样的比特，无符号数",
+              ),
+            )}
+          </span>
         </div>
         <button className="btn" onClick={negate}>
-          ± {t(T("Negate: flip all, add 1", "Negar: inverter tudo, somar 1", "Opposé : tout inverser, +1", "उल्टा करो: सब पलटो, 1 जोड़ो", "取負：全部翻轉，再加 1", "取负：全部翻转，再加 1"))}
+          ±{" "}
+          {t(
+            T(
+              "Negate: flip all, add 1",
+              "Negar: inverter tudo, somar 1",
+              "Opposé : tout inverser, +1",
+              "उल्टा करो: सब पलटो, 1 जोड़ो",
+              "取負：全部翻轉，再加 1",
+              "取负：全部翻转，再加 1",
+            ),
+          )}
         </button>
       </div>
-      <p className="w-note">{t(T("The leftmost bit is worth −128 instead of +128. That's the whole trick.", "O bit mais à esquerda vale −128 em vez de +128. Esse é todo o truque.", "Le bit le plus à gauche vaut −128 au lieu de +128. C’est tout le secret.", "सबसे बाईं बिट की कीमत +128 नहीं, −128 है। बस यही पूरी ट्रिक है।", "最左邊的位元值 −128 而不是 +128。秘訣就這麼簡單。", "最左边的位值 −128 而不是 +128。诀窍就这么简单。"))}</p>
+      <p className="w-note">
+        {t(
+          T(
+            "The leftmost bit is worth −128 instead of +128. That's the whole trick.",
+            "O bit mais à esquerda vale −128 em vez de +128. Esse é todo o truque.",
+            "Le bit le plus à gauche vaut −128 au lieu de +128. C’est tout le secret.",
+            "सबसे बाईं बिट की कीमत +128 नहीं, −128 है। बस यही पूरी ट्रिक है।",
+            "最左邊的位元值 −128 而不是 +128。秘訣就這麼簡單。",
+            "最左边的位值 −128 而不是 +128。诀窍就这么简单。",
+          ),
+        )}
+      </p>
     </div>
   );
 }
@@ -298,20 +494,35 @@ export function Huffman({ onSolve, solved }: WidgetProps) {
     }
   };
   if (done) walk(forest[0]!, "");
-  const avg = done ? initial.reduce((s, n) => s + n.w * codes.get(n.label)!.length, 0) / MSG.length : 0;
+  const avg = done
+    ? initial.reduce((s, n) => s + n.w * codes.get(n.label)!.length, 0) / MSG.length
+    : 0;
   const H = initial.reduce((s, n) => s + (n.w / MSG.length) * log2(MSG.length / n.w), 0);
 
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal
-        text={T(`Squeeze "${MSG}". Keep joining the two rarest piles until one tree is left.`, `Comprima "${MSG}". Junte sempre as duas pilhas mais raras até sobrar uma árvore.`, `Compresse "${MSG}". Réunis toujours les deux tas les plus rares jusqu’à n’avoir qu’un arbre.`, `"${MSG}" को छोटा करो। सबसे कम वाले दो ढेर जोड़ते रहो, जब तक एक ही पेड़ न बचे।`, `壓縮「${MSG}」。不斷合併最少見的兩堆，直到只剩一棵樹。`, `压缩“${MSG}”。不断合并最少见的两堆，直到只剩一棵树。`)}
+        text={T(
+          `Squeeze "${MSG}". Keep joining the two rarest piles until one tree is left.`,
+          `Comprima "${MSG}". Junte sempre as duas pilhas mais raras até sobrar uma árvore.`,
+          `Compresse "${MSG}". Réunis toujours les deux tas les plus rares jusqu’à n’avoir qu’un arbre.`,
+          `"${MSG}" को छोटा करो। सबसे कम वाले दो ढेर जोड़ते रहो, जब तक एक ही पेड़ न बचे।`,
+          `壓縮「${MSG}」。不斷合併最少見的兩堆，直到只剩一棵樹。`,
+          `压缩“${MSG}”。不断合并最少见的两堆，直到只剩一棵树。`,
+        )}
         done={solved}
       />
       <div className="forest">
         {[...forest]
           .sort((a, b) => a.w - b.w)
           .map((n) => (
-            <TreeView key={n.id} node={n} picked={pick.includes(n.id)} shake={shake === n.id} onPick={() => choose(n)} />
+            <TreeView
+              key={n.id}
+              node={n}
+              picked={pick.includes(n.id)}
+              shake={shake === n.id}
+              onPick={() => choose(n)}
+            />
           ))}
       </div>
       {done ? (
@@ -323,28 +534,72 @@ export function Huffman({ onSolve, solved }: WidgetProps) {
               </span>
             ))}
           </div>
-          <div className="readout accent">
+          <div className="readout forge-accent">
             <b>{avg.toFixed(2)}</b>
-            <span>{t(T("bits/letter (was 3)", "bits/letra (eram 3)", "bits/lettre (avant 3)", "बिट/अक्षर (पहले 3)", "位元／字母（原本 3）", "比特／字母（原来是 3）"))}</span>
+            <span>
+              {t(
+                T(
+                  "bits/letter (was 3)",
+                  "bits/letra (eram 3)",
+                  "bits/lettre (avant 3)",
+                  "बिट/अक्षर (पहले 3)",
+                  "位元／字母（原本 3）",
+                  "比特／字母（原来是 3）",
+                ),
+              )}
+            </span>
           </div>
           <div className="readout">
             <b>{H.toFixed(2)}</b>
-            <span>{t(T("entropy: the limit", "entropia: o limite", "entropie : la limite", "एंट्रॉपी: सीमा", "熵：極限", "熵：极限"))}</span>
+            <span>
+              {t(
+                T(
+                  "entropy: the limit",
+                  "entropia: o limite",
+                  "entropie : la limite",
+                  "एंट्रॉपी: सीमा",
+                  "熵：極限",
+                  "熵：极限",
+                ),
+              )}
+            </span>
           </div>
         </div>
       ) : (
-        <p className="w-note">{t(T("Numbers are how often each letter appears. Tap the two smallest piles.", "Os números dizem quantas vezes cada letra aparece. Toque nas duas menores pilhas.", "Les nombres indiquent la fréquence de chaque lettre. Touche les deux plus petits tas.", "नंबर बताते हैं कि हर अक्षर कितनी बार आता है। दो सबसे छोटे ढेरों पर टैप करो।", "數字代表每個字母出現的次數。點選最小的兩堆。", "数字表示每个字母出现的次数。点一下最小的两堆。"))}</p>
+        <p className="w-note">
+          {t(
+            T(
+              "Numbers are how often each letter appears. Tap the two smallest piles.",
+              "Os números dizem quantas vezes cada letra aparece. Toque nas duas menores pilhas.",
+              "Les nombres indiquent la fréquence de chaque lettre. Touche les deux plus petits tas.",
+              "नंबर बताते हैं कि हर अक्षर कितनी बार आता है। दो सबसे छोटे ढेरों पर टैप करो।",
+              "數字代表每個字母出現的次數。點選最小的兩堆。",
+              "数字表示每个字母出现的次数。点一下最小的两堆。",
+            ),
+          )}
+        </p>
       )}
     </div>
   );
 }
 
-function TreeView({ node, picked, shake, onPick }: { node: HNode; picked: boolean; shake: boolean; onPick: () => void }) {
+function TreeView({
+  node,
+  picked,
+  shake,
+  onPick,
+}: {
+  node: HNode;
+  picked: boolean;
+  shake: boolean;
+  onPick: () => void;
+}) {
   // Lay out leaves left to right; internal nodes centred over children.
   const nodes: { x: number; y: number; n: HNode }[] = [];
   const edges: { x1: number; y1: number; x2: number; y2: number; bit: string }[] = [];
   let leaf = 0;
-  const depthOf = (n: HNode): number => (n.kids ? 1 + Math.max(depthOf(n.kids[0]), depthOf(n.kids[1])) : 0);
+  const depthOf = (n: HNode): number =>
+    n.kids ? 1 + Math.max(depthOf(n.kids[0]), depthOf(n.kids[1])) : 0;
   const D = depthOf(node);
   const place = (n: HNode, d: number): number => {
     let x: number;
@@ -353,7 +608,10 @@ function TreeView({ node, picked, shake, onPick }: { node: HNode; picked: boolea
       const a = place(n.kids[0], d + 1);
       const b = place(n.kids[1], d + 1);
       x = (a + b) / 2;
-      edges.push({ x1: x, y1: d * 38 + 16, x2: a, y2: (d + 1) * 38 + 16, bit: "0" }, { x1: x, y1: d * 38 + 16, x2: b, y2: (d + 1) * 38 + 16, bit: "1" });
+      edges.push(
+        { x1: x, y1: d * 38 + 16, x2: a, y2: (d + 1) * 38 + 16, bit: "0" },
+        { x1: x, y1: d * 38 + 16, x2: b, y2: (d + 1) * 38 + 16, bit: "1" },
+      );
     }
     nodes.push({ x, y: d * 38 + 16, n });
     return x;
@@ -366,8 +624,20 @@ function TreeView({ node, picked, shake, onPick }: { node: HNode; picked: boolea
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
         {edges.map((e, i) => (
           <g key={i}>
-            <line x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} stroke="var(--line-2)" strokeWidth={1.5} />
-            <text x={(e.x1 + e.x2) / 2 + (e.bit === "0" ? -6 : 6)} y={(e.y1 + e.y2) / 2} className="edge-bit" textAnchor="middle">
+            <line
+              x1={e.x1}
+              y1={e.y1}
+              x2={e.x2}
+              y2={e.y2}
+              stroke="var(--line-2)"
+              strokeWidth={1.5}
+            />
+            <text
+              x={(e.x1 + e.x2) / 2 + (e.bit === "0" ? -6 : 6)}
+              y={(e.y1 + e.y2) / 2}
+              className="edge-bit"
+              textAnchor="middle"
+            >
               {e.bit}
             </text>
           </g>
@@ -375,7 +645,11 @@ function TreeView({ node, picked, shake, onPick }: { node: HNode; picked: boolea
         {nodes.map(({ x, y, n }) => (
           <g key={n.id} transform={`translate(${x} ${y})`}>
             <circle r={n.kids ? 11 : 14} className={n.kids ? "inner" : "leaf"} />
-            <text textAnchor="middle" dominantBaseline="central" className={n.kids ? "w-inner" : "w-leaf"}>
+            <text
+              textAnchor="middle"
+              dominantBaseline="central"
+              className={n.kids ? "w-inner" : "w-leaf"}
+            >
               {n.kids ? n.w : n.label}
             </text>
             {!n.kids && (
@@ -420,9 +694,9 @@ export function Hamming({ onSolve, solved }: WidgetProps) {
   useSolveWhen(score >= 3, onSolve, solved);
   const w = r.word;
   const groups = [
-    { name: "P1", pos: [0, 2, 4, 6], color: "#60a5fa" },
-    { name: "P2", pos: [1, 2, 5, 6], color: "#f472b6" },
-    { name: "P4", pos: [3, 4, 5, 6], color: "#facc15" },
+    { name: "P1", pos: [0, 2, 4, 6], color: "var(--forge-hue-blue)" },
+    { name: "P2", pos: [1, 2, 5, 6], color: "var(--forge-hue-pink)" },
+    { name: "P4", pos: [3, 4, 5, 6], color: "var(--forge-pixel-yellow)" },
   ];
   const bad = groups.map((g) => g.pos.reduce((s, i) => s ^ w[i]!, 0) === 1);
   const syndrome = (bad[0] ? 1 : 0) + (bad[1] ? 2 : 0) + (bad[2] ? 4 : 0);
@@ -446,27 +720,77 @@ export function Hamming({ onSolve, solved }: WidgetProps) {
     }
   };
   return (
-    <div className="w">
-      <Goal text={T("A cosmic ray flipped one bit. Use the checks to find it and click to fix it.", "Um raio cósmico inverteu um bit. Use as verificações para achá-lo e clique para consertar.", "Un rayon cosmique a inversé un bit. Utilise les contrôles pour le trouver et clique pour le réparer.", "एक कॉस्मिक किरण ने एक बिट पलट दी। चेक्स से उसे ढूँढो और क्लिक करके ठीक करो।", "一道宇宙射線翻轉了一個位元。用檢查位找出它，點一下修好它。", "一道宇宙射线翻转了一个比特。用校验位找出它，点一下修好它。")} done={solved} sub={`${Math.min(score, 3)}/3`} />
+    <div className="forge-w">
+      <Goal
+        text={T(
+          "A cosmic ray flipped one bit. Use the checks to find it and click to fix it.",
+          "Um raio cósmico inverteu um bit. Use as verificações para achá-lo e clique para consertar.",
+          "Un rayon cosmique a inversé un bit. Utilise les contrôles pour le trouver et clique pour le réparer.",
+          "एक कॉस्मिक किरण ने एक बिट पलट दी। चेक्स से उसे ढूँढो और क्लिक करके ठीक करो।",
+          "一道宇宙射線翻轉了一個位元。用檢查位找出它，點一下修好它。",
+          "一道宇宙射线翻转了一个比特。用校验位找出它，点一下修好它。",
+        )}
+        done={solved}
+        sub={`${Math.min(score, 3)}/3`}
+      />
       <div className="bitrow">
         {w.map((b, i) => (
           <div key={i} className="hbit">
-            <Bit v={b} onClick={() => click(i)} label={`#${i + 1}`} size="lg" tone={wrong === i ? "err" : fixed && i === r.flip ? "ok" : undefined} />
+            <Bit
+              v={b}
+              onClick={() => click(i)}
+              label={`#${i + 1}`}
+              size="lg"
+              tone={wrong === i ? "err" : fixed && i === r.flip ? "ok" : undefined}
+            />
             <div className="dots">
-              {groups.map((g) => (g.pos.includes(i) ? <i key={g.name} style={{ background: g.color }} /> : <i key={g.name} className="empty" />))}
+              {groups.map((g) =>
+                g.pos.includes(i) ? (
+                  <i
+                    key={g.name}
+                    className={`${true && g.color != null ? " forge-layout-background" : ""}`}
+                    style={{ "--forge-layout-background": g.color } as CSSProperties}
+                  />
+                ) : (
+                  <i key={g.name} className="empty" />
+                ),
+              )}
             </div>
           </div>
         ))}
       </div>
       <div className="w-row">
         {groups.map((g, k) => (
-          <div key={g.name} className={`check${bad[k] && !fixed ? " bad" : ""}`} style={{ borderColor: g.color }}>
-            <b style={{ color: g.color }}>{g.name}</b> {bad[k] && !fixed ? t(T("odd ✕", "ímpar ✕", "impair ✕", "विषम ✕", "奇數 ✕", "奇数 ✕")) : t(T("even ✓", "par ✓", "pair ✓", "सम ✓", "偶數 ✓", "偶数 ✓"))}
+          <div
+            key={g.name}
+            className={`${`check${bad[k] && !fixed ? " bad" : ""}`}${true && g.color != null ? " forge-layout-border-color" : ""}`}
+            style={{ "--forge-layout-border-color": g.color } as CSSProperties}
+          >
+            <b
+              className={`${true && g.color != null ? " forge-layout-color" : ""}`}
+              style={{ "--forge-layout-color": g.color } as CSSProperties}
+            >
+              {g.name}
+            </b>{" "}
+            {bad[k] && !fixed
+              ? t(T("odd ✕", "ímpar ✕", "impair ✕", "विषम ✕", "奇數 ✕", "奇数 ✕"))
+              : t(T("even ✓", "par ✓", "pair ✓", "सम ✓", "偶數 ✓", "偶数 ✓"))}
           </div>
         ))}
-        <div className="readout accent">
+        <div className="readout forge-accent">
           <b>{fixed ? "—" : syndrome}</b>
-          <span>{t(T("failing checks add up to the bad position", "as verificações que falham somam a posição errada", "les contrôles en échec donnent la position fautive", "फेल हुए चेक्स जोड़ने पर गलत जगह मिलती है", "失敗的檢查加起來就是出錯的位置", "没通过的校验加起来就是出错的位置"))}</span>
+          <span>
+            {t(
+              T(
+                "failing checks add up to the bad position",
+                "as verificações que falham somam a posição errada",
+                "les contrôles en échec donnent la position fautive",
+                "फेल हुए चेक्स जोड़ने पर गलत जगह मिलती है",
+                "失敗的檢查加起來就是出錯的位置",
+                "没通过的校验加起来就是出错的位置",
+              ),
+            )}
+          </span>
         </div>
       </div>
     </div>

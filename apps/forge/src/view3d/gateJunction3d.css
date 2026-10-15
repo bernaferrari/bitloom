@@ -1,0 +1,13 @@
+.cs-junction3d-semantics {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.cs-junction3d-semantics[hidden],
+.cs-junction3d-semantics [hidden] {
+  display: none;
+}

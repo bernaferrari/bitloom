@@ -123,35 +123,35 @@ export function FloorDefs({ zoom }: { zoom: number }) {
         <circle cx={0} cy={0} r={Math.max(0.6, 1 / zoom)} fill="var(--grid-dot)" />
       </pattern>
       <pattern id="cv-die-plate" width={G * 2} height={G * 2} patternUnits="userSpaceOnUse">
-        <rect width={G * 2} height={G * 2} fill="#171d29" />
-        <path d={`M0 0.5 H${G * 2} M0.5 0 V${G * 2}`} stroke="#1f2636" strokeWidth={1} />
+        <rect width={G * 2} height={G * 2} fill="var(--forge-paint-floor-panel)" />
+        <path d={`M0 0.5 H${G * 2} M0.5 0 V${G * 2}`} stroke="var(--forge-paint-floor-line)" strokeWidth={1} />
       </pattern>
       <pattern id="cv-hazard-red" width={14} height={14} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <rect width={7} height={14} fill="#ff5a5f" />
+        <rect width={7} height={14} fill="var(--sig-err)" />
       </pattern>
       <pattern id="cv-vent" width={6} height={10} patternUnits="userSpaceOnUse">
-        <rect width={6} height={10} fill="rgba(0,0,0,0)" />
-        <rect x={1} width={2.4} height={10} fill="rgba(0,0,0,0.38)" />
+        <rect width={6} height={10} fill="var(--forge-paint-transparent)" />
+        <rect x={1} width={2.4} height={10} fill="var(--forge-paint-floor-shadow)" />
       </pattern>
       <linearGradient id="cv-bld-in" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#24476e" />
-        <stop offset="1" stopColor="#152a45" />
+        <stop offset="0" stopColor="var(--forge-paint-chip-start)" />
+        <stop offset="1" stopColor="var(--forge-paint-chip-end)" />
       </linearGradient>
       <linearGradient id="cv-bld-out" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#1c5a47" />
-        <stop offset="1" stopColor="#113529" />
+        <stop offset="0" stopColor="var(--forge-paint-io-start)" />
+        <stop offset="1" stopColor="var(--forge-paint-io-end)" />
       </linearGradient>
       <linearGradient id="cv-die-top" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="white" stopOpacity="0.05" />
-        <stop offset="1" stopColor="black" stopOpacity="0.12" />
+        <stop offset="0" stopColor="var(--forge-paint-white)" stopOpacity="0.05" />
+        <stop offset="1" stopColor="var(--forge-paint-black)" stopOpacity="0.12" />
       </linearGradient>
       <radialGradient id="cv-port-in">
-        <stop offset="0" stopColor="#7dd3fc" stopOpacity="0.55" />
-        <stop offset="1" stopColor="#7dd3fc" stopOpacity="0" />
+        <stop offset="0" stopColor="var(--forge-paint-chip-glow)" stopOpacity="0.55" />
+        <stop offset="1" stopColor="var(--forge-paint-chip-glow)" stopOpacity="0" />
       </radialGradient>
       <radialGradient id="cv-port-out">
-        <stop offset="0" stopColor="#6ee7b7" stopOpacity="0.55" />
-        <stop offset="1" stopColor="#6ee7b7" stopOpacity="0" />
+        <stop offset="0" stopColor="var(--forge-paint-io-glow)" stopOpacity="0.55" />
+        <stop offset="1" stopColor="var(--forge-paint-io-glow)" stopOpacity="0" />
       </radialGradient>
     </defs>
   );
@@ -164,7 +164,7 @@ export const LaneStrips = memo(function LaneStrips({ layout }: { layout: HubLayo
   const X0 = x0 * G;
   const W = (x1 - x0) * G;
   return (
-    <g className="cv-lanes" pointerEvents="none">
+    <g className="" pointerEvents="none">
       {lanes.map((l, i) => {
         const Y = l.y0 * G;
         const H = (l.y1 - l.y0) * G;
@@ -187,7 +187,7 @@ export const DiePlatforms = memo(function DiePlatforms({ rects }: { rects: { x: 
   if (!rects.length) return null;
   const D = 7;
   return (
-    <g className="cv-dies" pointerEvents="none">
+    <g className="" pointerEvents="none">
       {rects.map((r) => {
         const X = r.x * G;
         const Y = r.y * G;
@@ -237,7 +237,7 @@ function BuildingView({ b, role, symbol }: { b: Building; role: "in" | "out"; sy
   const H = (b.y1 - b.y0) * G;
   const supply = role === "in";
   return (
-    <g className={`cv-bld cv-bld-${role}`} data-bld={role}>
+    <g className={` cv-bld-${role}`} data-bld={role}>
       <rect x={X - 10} y={Y + 2} width={W + 24} height={H + DEPTH + 18} rx={26} className="cv-bld-shadow2" />
       <rect x={X + 7} y={Y + DEPTH + 7} width={W} height={H} rx={16} className="cv-bld-shadow" />
       <rect x={X} y={Y + DEPTH} width={W} height={H} rx={14} className="cv-bld-front" />
@@ -262,7 +262,7 @@ function BuildingView({ b, role, symbol }: { b: Building; role: "in" | "out"; sy
         const sh = (s.y1 - s.y0) * G + 7;
         const px = supply ? sx + sw : sx;
         return (
-          <g key={s.id} className="cv-slot" data-slot={s.id}>
+          <g key={s.id} className="" data-slot={s.id}>
             <circle cx={px} cy={sy + sh / 2} r={14} fill={`url(#cv-port-${role})`} className="cv-slot-glow" />
             <rect x={sx} y={sy} width={sw} height={sh} rx={7} className="cv-slot-well" />
             <rect x={supply ? px - 2 : px - 1} y={sy + 4} width={3} height={sh - 8} rx={1.5} className="cv-slot-port" />

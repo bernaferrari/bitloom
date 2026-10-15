@@ -34,12 +34,14 @@ let warnedFull = false;
 function write(key: string, value: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
     // quota or private mode: say so once, so nobody loses work silently
     if (!warnedFull) {
       warnedFull = true;
       toast(translate(editor.get().locale, "saves.full"), "warn");
     }
+    return false;
   }
 }
 
@@ -54,10 +56,13 @@ export function loadStored(id: string): Project | null {
 }
 
 export function saveProject(p: Project) {
-  write(`forge:project:${p.id}`, p);
+  // Reopened exploration drafts are standalone editors, never campaign/factory controllers.
+  const { levelId: _level, workshop: _workshop, ...standalone } = p;
+  const saved: Project = p.sandbox ? standalone : p;
+  if (!write(`forge:project:${p.id}`, saved)) return false;
   const idx = read<ProjectMeta[]>(INDEX, []).filter((m) => m.id !== p.id);
-  idx.push({ id: p.id, name: p.name, updatedAt: p.updatedAt, levelId: p.levelId, parts: p.circuits[p.main]?.parts.length ?? 0 });
-  write(INDEX, idx);
+  idx.push({ id: p.id, name: p.name, updatedAt: p.updatedAt, levelId: saved.levelId, parts: p.circuits[p.main]?.parts.length ?? 0 });
+  return write(INDEX, idx);
 }
 
 export function deleteProject(id: string) {
@@ -87,16 +92,26 @@ export function saveProgress(levelId: string, entry: LevelProgress) {
 
 let timer: ReturnType<typeof setTimeout> | undefined;
 let lastSaved: Project | null = null;
+let queued: Project | null = null;
+const flushProject = (p: Project) => {
+  const main = p.circuits[p.main];
+  if (!main || (!main.parts.length && !main.notes.length && !p.levelId)) return;
+  if (saveProject(p)) lastSaved = p;
+};
 editor.subscribe(() => {
   const s = editor.get();
-  if (s.screen !== "editor" || s.project === lastSaved) return;
+  const pending = queued;
+  queued = null;
   clearTimeout(timer);
+  if (pending && (s.screen !== "editor" || pending.id !== s.project.id)) flushProject(pending);
+  if (s.screen !== "editor" || s.project === lastSaved) return;
+  const p = s.project;
+  queued = p;
   timer = setTimeout(() => {
-    const p = editor.get().project;
-    const main = p.circuits[p.main];
-    if (!main || (!main.parts.length && !main.notes.length && !p.levelId)) return;
-    lastSaved = p;
-    saveProject(p);
+    // A queued save belongs to this exact version, never to a later project or screen.
+    if (queued !== p) return;
+    queued = null;
+    flushProject(p);
   }, 400);
 });
 

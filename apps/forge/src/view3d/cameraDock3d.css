@@ -1,0 +1,65 @@
+.cs-camera-dock {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--workspace-border, var(--line-2));
+  border-radius: 15px;
+  background: var(--workspace-panel, #18222d);
+  color: var(--text-2);
+  box-shadow: var(--workspace-shadow, 0 6px 18px #0003);
+}
+.cs-camera-action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: 600 12px var(--sans, sans-serif);
+  touch-action: manipulation;
+}
+.cs-camera-action:disabled { opacity: .35; cursor: default; }
+.cs-camera-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cs-camera-divider { width: 1px; height: 18px; margin: 0 2px; background: var(--line-2); }
+.cs-camera-action::after {
+  content: attr(data-tip);
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  width: max-content;
+  max-width: 240px;
+  padding: 7px 9px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font: 500 11px/1.4 var(--sans, sans-serif);
+  pointer-events: none;
+  visibility: hidden;
+}
+.cs-camera-action:focus-visible::after { visibility: visible; }
+@media (hover: hover) and (pointer: fine) {
+  .cs-camera-action:enabled:hover { background: var(--workspace-hover, #ffffff0c); color: var(--text); }
+  .cs-camera-action:enabled:hover::after { visibility: visible; transition-delay: 300ms; }
+}
+.gm .cs-camera-dock { left: 14px; right: auto; bottom: 132px; }
+@media (max-width: 400px) {
+  .cs-camera-action:first-child span { max-width: 44px; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 600px) {
+  .scene3d .v3-hint, .scene3d .scene-hud { bottom: 78px; max-width: calc(100% - 28px); }
+  .gm .scene3d .v3-hint { bottom: 194px; }
+  .gm .cs-camera-dock { bottom: 208px; }
+  .gm:has(.cs-game-properties-panel) .cs-camera-dock { visibility: hidden; }
+}

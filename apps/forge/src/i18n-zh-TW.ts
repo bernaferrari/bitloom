@@ -2,9 +2,19 @@ import { addPartText, addStrings } from "./i18n";
 
 // 繁體中文（臺灣）— 給臺灣的國高中生與大學生。
 addStrings("zh-TW", {
+  "palette.none": "找不到指令。試試更短的關鍵字。",
+  "palette.clear": "清除搜尋",
+  "top.projectName": "電路名稱",
+  "sim.needsClock": "加入時脈才能執行或單步前進。開關會立即反應。",
+  "sim.clockTicks": "時脈週期",
+  "sim.controls": "模擬",
+  "tool.zoomOut": "縮小",
+  "tool.zoomIn": "放大",
+  "board.previewParts": "預覽元件",
   "app.tagline": "摸得到的電路。",
   "home.hero": "動手打造邏輯，看它發光。",
-  "home.sub": "像在 Figma 裡做設計一樣畫電路，再把它轉成 3D、印到電路板上。從你的第一個 NAND 閘，一路做到你自己的 GPU。",
+  "home.sub":
+    "像在 Figma 裡做設計一樣畫電路，再把它轉成 3D、印到電路板上。從你的第一個 NAND 閘，一路做到你自己的 GPU。",
   "home.new": "新電路",
   "home.campaign": "NAND 闖關",
   "home.campaignSub": "從一個邏輯閘開始，解鎖整台電腦。",
@@ -37,7 +47,7 @@ addStrings("zh-TW", {
   "view.2d": "電路圖",
   "view.iso": "2.5D",
   "view.3d": "3D",
-  "view.pcb": "電路板",
+  "view.pcb": "電路板預覽",
   "sim.run": "執行",
   "sim.pause": "暫停",
   "sim.step": "單步",
@@ -85,7 +95,8 @@ addStrings("zh-TW", {
   "bottom.copy": "複製",
   "bottom.terms": "{n} 項",
   "bottom.literals": "{n} 個文字",
-  "bottom.algebraHint": "用 Quine–McCluskey 方法找出的最簡積之和。X' 代表 NOT X，· 代表 AND，+ 代表 OR。卡諾圖會把相鄰的 1 圈在一起。",
+  "bottom.algebraHint":
+    "用 Quine–McCluskey 方法找出的最簡積之和。X' 代表 NOT X，· 代表 AND，+ 代表 OR。卡諾圖會把相鄰的 1 圈在一起。",
   "bottom.copied": "已複製",
   "bottom.noTraces": "加入開關、時脈或燈號，就能看到它們的訊號隨時間變化。",
   "bottom.tooMany": "真值表最多支援 10 個 1 位元輸入。",
@@ -103,11 +114,14 @@ addStrings("zh-TW", {
   "hub.order": "訂單",
   "hub.critical": "關鍵路徑 {n} 個閘",
   "hub.item": "件",
-  "hub.speedWhy": "工作坊裡最長的那串邏輯閘，決定了樞紐能跑多快。串得短一點，或加上管線暫存器，整座工廠都會變快。",
+  "hub.speedWhy":
+    "工作坊裡最長的那串邏輯閘，決定了樞紐能跑多快。串得短一點，或加上管線暫存器，整座工廠都會變快。",
   "hub.rush": "急件：≥ {n}/s",
   "hub.tooSlow": "趕不上這張急件。多用幾條產線（複製），或把電路做淺一點，讓連續的邏輯閘少一些。",
-  "hub.tooSlowPipe": "趕不上這張急件。多用幾條產線，或改用管線：在電路中間放 D 型正反器，接上樞紐的 CLK 時脈。",
-  "hub.pipeline": "你的邏輯太深了。試試管線化：在中間放 D 型正反器、接上 CLK 時脈，就能切短關鍵路徑，讓每條產線都變快。",
+  "hub.tooSlowPipe":
+    "趕不上這張急件。多用幾條產線，或改用管線：在電路中間放 D 型正反器，接上樞紐的 CLK 時脈。",
+  "hub.pipeline":
+    "你的邏輯太深了。試試管線化：在中間放 D 型正反器、接上 CLK 時脈，就能切短關鍵路徑，讓每條產線都變快。",
   "hub.lane": "產線",
   "hub.wanted": "預期",
   "hub.got": "實際",
@@ -116,14 +130,16 @@ addStrings("zh-TW", {
   "hub.piped": "{n} 條管線化產線已鎖定：結果會晚 {l} 個時脈週期到達，但產量依然很高！",
   "hub.max": "最大",
   "hub.paused": "按下播放（右上角）：工廠運轉時樞紐才會工作。",
-  "hub.howTo": "先做出這個功能，再把它接在樞紐左邊和右邊的端子之間。小訣竅：選取一顆晶片，然後按「接到產線」。",
+  "hub.howTo":
+    "先做出這個功能，再把它接在樞紐左邊和右邊的端子之間。小訣竅：選取一顆晶片，然後按「接到產線」。",
   "hub.scale": "有些產線閒著沒事做。選取你能正常運作的晶片，複製到每條產線，速度就會更快。",
   "hub.wireLane": "接到產線",
   "hub.replicate": "複製",
   "hub.rebuild": "用這個重建出錯的產線",
   "hub.blueprint": "藍圖",
   "hub.die": "晶粒：每條產線 {w}×{h}，作品必須放得進去",
-  "hub.tooBig": "產線 {n} 放不進 {w}×{h} 的晶粒。把你的設計封裝成晶片（選取後按 📦），晶片很精簡；或者做小一點。",
+  "hub.tooBig":
+    "產線 {n} 放不進 {w}×{h} 的晶粒。把你的設計封裝成晶片（選取後按 📦），晶片很精簡；或者做小一點。",
   "hub.learnMore": "背後的原理",
   "hub.nice": "太棒了！",
   "hub.buildIt": "動手做",
@@ -220,7 +236,7 @@ addStrings("zh-TW", {
   "saves.bad": "這不是 Forge 的存檔檔案。",
   "saves.full": "儲存空間已滿——請從首頁 › 存檔匯出你的進度。",
   "level.table": "真值表",
-  "level.tryRow": "點一下，在你的電路上試這一列",
+  "level.tryRow": "試試案例 {n} 的輸入",
   "level.improve": "解開了！標準是 {par} 個閘——你能做到嗎？",
   "level.case": "測資",
   "level.expected": "預期",
@@ -291,12 +307,17 @@ addStrings("zh-TW", {
   "diag.forgets": "輸入改變時 {out} 是對的，但輸入一安靜下來它就忘了。它需要保住自己的值。",
   // English placeholders until translated
   "diag.jumpy": "{out} jumps at every flicker. It should hold still until the input has settled.",
-  "diag.signMix": "{out} is wrong only when {a} and {b} have different top bits. For signed numbers the top bit means 'negative'.",
-  "diag.lowByOne": "{out} is always one too small. Is a +1 missing somewhere (a carry-in, perhaps)?",
+  "diag.signMix":
+    "{out} is wrong only when {a} and {b} have different top bits. For signed numbers the top bit means 'negative'.",
+  "diag.lowByOne":
+    "{out} is always one too small. Is a +1 missing somewhere (a carry-in, perhaps)?",
   "diag.highByOne": "{out} is always one too big. Is something adding an extra 1?",
-  "diag.bitsReversed": "{out} has its bits in reverse order. Pin 0 of a splitter or merger is the lowest bit.",
-  "diag.lateTick": "{out} is one tick late: it shows what was due a tick earlier. Is there a flip-flop too many on the way?",
-  "diag.earlyTick": "{out} is one tick early: it shows now what is due at the next tick. Does it need one more flip-flop?",
+  "diag.bitsReversed":
+    "{out} has its bits in reverse order. Pin 0 of a splitter or merger is the lowest bit.",
+  "diag.lateTick":
+    "{out} is one tick late: it shows what was due a tick earlier. Is there a flip-flop too many on the way?",
+  "diag.earlyTick":
+    "{out} is one tick early: it shows now what is due at the next tick. Does it need one more flip-flop?",
   "diag.oneRow": "只錯了一列：{row}。仔細看看那一列。",
   "diag.oneOutput": "{ok} 完全正確，只剩 {bad} 要修。",
   "diag.generic": "還有 {n} 列不符合。紅色的那些就是。",

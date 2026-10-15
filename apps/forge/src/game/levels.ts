@@ -32,22 +32,48 @@ export interface Level {
   cpu?: CpuSpec;
   /** Start from your solution to this earlier level, if there is one (the datapath grows level by level). */
   carry?: string;
+  /**
+   * Par, in the level's score unit: gates (the default), delay (the critical path, in gate delays:
+   * the clock period for pipelined circuits) or gates × delay.
+   */
   par: number;
+  /** What the level is scored on. Levels about speed score the critical path; the rest count gates. */
+  score?: Score;
+  /** Frame spec: the circuit drives a locked 16×16 Screen; after `cycles` clock ticks its pixels must match `image`. */
+  frame?: FrameSpec;
+  /** Shader levels (X, Y → colour): draw the expected and actual image with this palette. */
+  picture?: { palette: string[]; out?: string };
   /** Name given to the chip this level unlocks. */
   unlock?: { name: string; glyph: string; color: string };
   /** Visual chapter grouping. */
   chapter: number;
 }
 
+export type Score = "gates" | "delay" | "area×delay";
+
+/** The locked Screen a frame level draws on. */
+export const SCREEN_ID = "io_SCREEN";
+
+export interface FrameSpec {
+  /** Rising clock edges to run before the frame is compared. */
+  cycles: number;
+  /** Screen side in pixels (a power of two) and colour bits per pixel. */
+  size: number;
+  bits: number;
+  /** The target image, row by row: colour of pixel (x, y) at y·size + x. */
+  image: number[];
+  palette: string[];
+}
+
 const b = (x: boolean) => (x ? 1 : 0);
 
 export const CHAPTERS: { en: string[] } & Partial<Record<Locale, string[]>> = {
-  en: ["First light", "Logic from NAND", "Arithmetic", "Memory", "State machines", "Your own CPU", "Toward a GPU"],
-  pt: ["Primeira luz", "Lógica a partir de NAND", "Aritmética", "Memória", "Máquinas de estados", "Sua própria CPU", "Rumo à GPU"],
-  fr: ["Première lumière", "La logique à partir de NAND", "Arithmétique", "Mémoire", "Machines à états", "Ton propre processeur", "Vers le GPU"],
-  hi: ["पहली रोशनी", "NAND से लॉजिक", "अंकगणित", "मेमोरी", "स्टेट मशीनें", "तुम्हारा अपना CPU", "GPU की ओर"],
-  "zh-TW": ["第一道光", "從 NAND 建立邏輯", "算術", "記憶體", "狀態機", "你自己的 CPU", "邁向 GPU"],
-  "zh-CN": ["第一束光", "从 NAND 构建逻辑", "算术", "存储器", "状态机", "你自己的 CPU", "迈向 GPU"],
+  en: ["First light", "Logic from NAND", "Arithmetic", "Memory", "State machines", "Your own CPU", "Making it fast", "Toward a GPU"],
+  pt: ["Primeira luz", "Lógica a partir de NAND", "Aritmética", "Memória", "Máquinas de estados", "Sua própria CPU", "Making it fast", "Rumo à GPU"],
+  fr: ["Première lumière", "La logique à partir de NAND", "Arithmétique", "Mémoire", "Machines à états", "Ton propre processeur", "Making it fast", "Vers le GPU"],
+  hi: ["पहली रोशनी", "NAND से लॉजिक", "अंकगणित", "मेमोरी", "स्टेट मशीनें", "तुम्हारा अपना CPU", "Making it fast", "GPU की ओर"],
+  "zh-TW": ["第一道光", "從 NAND 建立邏輯", "算術", "記憶體", "狀態機", "你自己的 CPU", "Making it fast", "邁向 GPU"],
+  "zh-CN": ["第一束光", "从 NAND 构建逻辑", "算术", "存储器", "状态机", "你自己的 CPU", "Making it fast", "迈向 GPU"],
 };
 
 const BASE: Level[] = [
@@ -509,7 +535,7 @@ const BASE: Level[] = [
   },
   {
     id: "checker",
-    chapter: 6,
+    chapter: 7,
     title: { en: "Your first shader", pt: "Seu primeiro shader", fr: "Ton premier shader", hi: "तुम्हारा पहला शेडर", "zh-TW": "你的第一個著色器", "zh-CN": "你的第一个着色器" },
     story: {
       en: "A GPU runs a tiny program — a shader — for every pixel. Given a pixel's X and Y, output C=1 for the white squares of a checkerboard with 4×4-pixel squares.",
@@ -527,12 +553,13 @@ const BASE: Level[] = [
     allowed: ["split", "and", "or", "xor", "not", "nand"],
     chips: [],
     fn: ([x, y]) => [((x! >> 2) ^ (y! >> 2)) & 1],
+    picture: { palette: ["#05060a", "#e879f9"] },
     par: 1,
     unlock: { name: "Checker", glyph: "CHK", color: "#e879f9" },
   },
   {
     id: "blend",
-    chapter: 6,
+    chapter: 7,
     title: { en: "Blend", pt: "Mistura", fr: "Mélange", hi: "रंग मिलाओ", "zh-TW": "混色", "zh-CN": "混色" },
     story: {
       en: "Shaders mix colours all the time. Output the average of A and B: (A + B) ÷ 2. Dividing by two in hardware costs nothing — it's just wiring every bit one place to the right.",
@@ -554,7 +581,7 @@ const BASE: Level[] = [
   },
   {
     id: "alu",
-    chapter: 6,
+    chapter: 7,
     title: { en: "The ALU", pt: "A ULA", fr: "L’UAL", hi: "ALU", "zh-TW": "ALU", "zh-CN": "ALU" },
     story: {
       en: "Every core in a GPU has an Arithmetic Logic Unit. OP picks the operation: 0 = A+B, 1 = A AND B, 2 = A OR B, 3 = A XOR B.",
@@ -591,8 +618,10 @@ const ORDER = [
   "edge", "detect", "debounce", "traffic", "vending", "lock",
   // Your own CPU
   "decode", "alu8", "regfile8", "pc8", "breath", "loops", "memio", "minibeta",
+  // Making it fast
+  "carry4", "cla4", "pipe", "pipe2", "cache", "predict",
   // Toward a GPU
-  "checker", "blend", "alu",
+  "checker", "gradient", "blend", "alu", "simd", "fold", "mul4", "circle", "halfplane", "triangle", "render",
 ];
 
 const ALL: Record<string, Level> = {

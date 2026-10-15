@@ -1,3 +1,5 @@
+import { LEARNING_COPY } from "./learningCopy";
+
 export type Locale = "en" | "pt" | "fr" | "hi" | "zh-TW" | "zh-CN";
 
 export const LOCALES: { id: Locale; name: string; short: string }[] = [
@@ -30,9 +32,19 @@ export function detectLocale(): Locale {
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  "palette.none": "No commands found. Try a shorter search.",
+  "palette.clear": "Clear search",
+  "top.projectName": "Circuit name",
+  "sim.needsClock": "Add a clock to run or step. Switches update immediately.",
+  "sim.clockTicks": "Clock cycles",
+  "sim.controls": "Simulation",
+  "tool.zoomOut": "Zoom out",
+  "tool.zoomIn": "Zoom in",
+  "board.previewParts": "Preview components",
   "app.tagline": "Circuits you can touch.",
   "home.hero": "Build logic. Watch it glow.",
-  "home.sub": "Design circuits like you design in Figma, then tilt them into 3D and print them onto a board. From your first NAND gate to your own GPU.",
+  "home.sub":
+    "Design circuits like you design in Figma, then tilt them into 3D and print them onto a board. From your first NAND gate to your own GPU.",
   "home.new": "New circuit",
   "home.campaign": "The NAND campaign",
   "home.campaignSub": "Start with one gate. Unlock the whole computer.",
@@ -41,7 +53,8 @@ const en: Dict = {
   "home.empty": "Nothing here yet. Start a circuit or play the campaign.",
   "home.continue": "Continue",
   "home.tagline2": "From one NAND gate to your own GPU.",
-  "home.tagline3": "A game about how computers really work — built on MIT’s Computation Structures.",
+  "home.tagline3":
+    "A game about how computers really work — built on MIT’s Computation Structures.",
   "home.sandbox": "Sandbox",
   "home.play": "Play",
   "home.open": "Open",
@@ -65,7 +78,7 @@ const en: Dict = {
   "view.2d": "Schematic",
   "view.iso": "2.5D",
   "view.3d": "3D",
-  "view.pcb": "Board",
+  "view.pcb": "Board preview",
   "sim.run": "Run",
   "sim.pause": "Pause",
   "sim.step": "Step",
@@ -86,7 +99,8 @@ const en: Dict = {
   "inspector.gates": "Gates",
   "inspector.transistors": "Transistors",
   "inspector.depth": "Critical path",
-  "inspector.showPath": "Highlight the longest chain of gates — it limits how fast your clock can tick",
+  "inspector.showPath":
+    "Highlight the longest chain of gates — it limits how fast your clock can tick",
   "inspector.parts": "Parts",
   "inspector.label": "Label",
   "inspector.type": "Type",
@@ -113,12 +127,14 @@ const en: Dict = {
   "bottom.copy": "Copy",
   "bottom.terms": "{n} terms",
   "bottom.literals": "{n} literals",
-  "bottom.algebraHint": "Simplest sum-of-products, found with the Quine–McCluskey method. X' means NOT X, · means AND, + means OR. The Karnaugh map groups neighbouring 1s.",
+  "bottom.algebraHint":
+    "Simplest sum-of-products, found with the Quine–McCluskey method. X' means NOT X, · means AND, + means OR. The Karnaugh map groups neighbouring 1s.",
   "bottom.copied": "Copied",
   "bottom.noTraces": "Add switches, clocks, or lights to see their signals over time.",
   "bottom.tooMany": "Truth tables work for up to 10 single-bit inputs.",
   "bottom.noInputs": "Add some inputs and outputs to generate a truth table.",
-  "bottom.sequential": "This circuit has memory, so the table shows what happens from the current state.",
+  "bottom.sequential":
+    "This circuit has memory, so the table shows what happens from the current state.",
   "quick.placeholder": "Add a part…",
   "quick.none": "No parts match",
   "toast.chipMade": "Chip “{name}” created. Double-click it to look inside.",
@@ -131,27 +147,35 @@ const en: Dict = {
   "hub.order": "Order",
   "hub.critical": "critical path {n} gates",
   "hub.item": "item",
-  "hub.speedWhy": "The longest chain of gates in your workshop sets how fast the hub can tick. Shorter chains, or pipeline registers, make the whole factory faster.",
+  "hub.speedWhy":
+    "The longest chain of gates in your workshop sets how fast the hub can tick. Shorter chains, or pipeline registers, make the whole factory faster.",
   "hub.rush": "rush order: ≥ {n}/s",
-  "hub.tooSlow": "Too slow for this rush order. Use more lanes (Replicate) or build a shallower circuit with fewer gates in a row.",
-  "hub.tooSlowPipe": "Too slow for this rush order. Use more lanes, or pipeline: put D flip-flops in the middle of your circuit and clock them from the hub's CLK.",
-  "hub.pipeline": "Your logic is deep. Pipeline it: D flip-flops in the middle, clocked by CLK, cut the critical path and speed up every lane.",
+  "hub.tooSlow":
+    "Too slow for this rush order. Use more lanes (Replicate) or build a shallower circuit with fewer gates in a row.",
+  "hub.tooSlowPipe":
+    "Too slow for this rush order. Use more lanes, or pipeline: put D flip-flops in the middle of your circuit and clock them from the hub's CLK.",
+  "hub.pipeline":
+    "Your logic is deep. Pipeline it: D flip-flops in the middle, clocked by CLK, cut the critical path and speed up every lane.",
   "hub.lane": "Lane",
   "hub.wanted": "wanted",
   "hub.got": "got",
   "hub.floating": "“?” means nothing drives that output — a wire is missing.",
   "hub.warming": "Lane {n} is earning the hub's trust (a few correct results in a row)…",
-  "hub.piped": "{n} pipelined lane(s) locked on — results arrive {l} tick(s) later. Throughput stays high!",
+  "hub.piped":
+    "{n} pipelined lane(s) locked on — results arrive {l} tick(s) later. Throughput stays high!",
   "hub.max": "max",
   "hub.paused": "Press play (top right) — the hub only works while the factory runs.",
-  "hub.howTo": "Build the function, then connect it between the hub's left terminals and right terminals. Tip: select a chip and press “Wire to lane”.",
-  "hub.scale": "Some lanes are idle. Select your working chip and replicate it to every lane to go faster.",
+  "hub.howTo":
+    "Build the function, then connect it between the hub's left terminals and right terminals. Tip: select a chip and press “Wire to lane”.",
+  "hub.scale":
+    "Some lanes are idle. Select your working chip and replicate it to every lane to go faster.",
   "hub.wireLane": "Wire to lane",
   "hub.replicate": "Replicate",
   "hub.rebuild": "Rebuild wrong lanes with this",
   "hub.blueprint": "Blueprint",
   "hub.die": "Die: {w}×{h} per lane — builds must fit inside",
-  "hub.tooBig": "Lane {n} doesn't fit its {w}×{h} die. Package your design into a chip (select it → 📦) — chips are compact — or build it smaller.",
+  "hub.tooBig":
+    "Lane {n} doesn't fit its {w}×{h} die. Package your design into a chip (select it → 📦) — chips are compact — or build it smaller.",
   "hub.learnMore": "The idea behind it",
   "hub.nice": "Nice!",
   "hub.buildIt": "Build it",
@@ -213,7 +237,8 @@ const en: Dict = {
   "top.share": "Share",
   "top.course": "Course",
   "home.course": "The course",
-  "home.courseSub": "From bits to a GPU — 22 hands-on topics following MIT's Computation Structures.",
+  "home.courseSub":
+    "From bits to a GPU — 22 hands-on topics following MIT's Computation Structures.",
   "home.startCourse": "Start learning",
   "top.home": "Home",
   "top.export": "Export",
@@ -238,17 +263,19 @@ const en: Dict = {
   "journey.items": "items delivered",
   "journey.stars": "stars",
   "journey.map": "What you've learned",
-  "journey.mapSub": "The 22 topics of MIT's Computation Structures. Each bar fills from what you built, not what you read.",
+  "journey.mapSub":
+    "The 22 topics of MIT's Computation Structures. Each bar fills from what you built, not what you read.",
   "journey.ideas": "Ideas you can now explain ({n})",
   "journey.none": "Build something — every idea you use shows up here.",
-  "saves.note": "Everything stays on this device. Export a copy to keep it safe or move to another computer.",
+  "saves.note":
+    "Everything stays on this device. Export a copy to keep it safe or move to another computer.",
   "saves.export": "Export all progress",
   "saves.import": "Import a save file",
   "saves.restore": "Restore backup from {date}",
   "saves.bad": "That file isn't a Forge save.",
   "saves.full": "Storage is full — export your progress from Home › Saves to keep it safe.",
   "level.table": "Table",
-  "level.tryRow": "Click to try this row on your circuit",
+  "level.tryRow": "Try inputs from case {n}",
   "level.improve": "Solved! Par is {par} gates — can you get there?",
   "level.case": "Case",
   "level.expected": "expected",
@@ -302,37 +329,58 @@ const en: Dict = {
   "try.lead": "This is {name}. Flip the inputs and watch.",
   "try.chip": "your {name} chip",
   "try.got": "Got it",
-  "diag.oscillating": "It keeps flickering and never settles. A loop through an odd number of inverters fights itself.",
+  "diag.oscillating":
+    "It keeps flickering and never settles. A loop through an odd number of inverters fights itself.",
   "diag.unwiredOut": "{name} isn't connected to anything yet. Wire something into it.",
   "diag.unwiredIn": "{name} isn't connected yet, and the answer needs it.",
   "diag.floating": "Something is floating: {name} gets no clear 0 or 1. Is every gate input wired?",
   "diag.stuck": "{name} never changes: it's always {v}. Is it connected to the right thing?",
   "diag.inverted": "Exactly backwards on every row: one NOT too many (or too few).",
-  "diag.invertedLoop": "Exactly backwards on every step. Try taking {name} from the other side of the loop.",
-  "diag.orXor": "Right except when {a} and {b} are both 1. That's the difference between OR and XOR.",
+  "diag.invertedLoop":
+    "Exactly backwards on every step. Try taking {name} from the other side of the loop.",
+  "diag.orXor":
+    "Right except when {a} and {b} are both 1. That's the difference between OR and XOR.",
   "diag.allOnes": "Right except when every input is 1. Look closely at that row.",
   "diag.ignores": "{out} never reacts to {in}. Is {in} wired in?",
   "diag.inputsSwapped": "{a} and {b} look like they traded places. Check which wire goes where.",
   "diag.swapped": "{a} and {b} look swapped. Try trading their wires.",
   "diag.follows": "{out} just copies {in}. To remember, it needs a loop that feeds itself.",
-  "diag.noLoop": "Nothing loops back yet, so it can't remember. Feed a gate's output back into another gate.",
-  "diag.forgets": "{out} is right while things change, but forgets when the inputs go quiet. It needs to hold its value.",
+  "diag.noLoop":
+    "Nothing loops back yet, so it can't remember. Feed a gate's output back into another gate.",
+  "diag.forgets":
+    "{out} is right while things change, but forgets when the inputs go quiet. It needs to hold its value.",
   "diag.jumpy": "{out} jumps at every flicker. It should hold still until the input has settled.",
-  "diag.signMix": "{out} is wrong only when {a} and {b} have different top bits. For signed numbers the top bit means 'negative'.",
-  "diag.lowByOne": "{out} is always one too small. Is a +1 missing somewhere (a carry-in, perhaps)?",
+  "diag.signMix":
+    "{out} is wrong only when {a} and {b} have different top bits. For signed numbers the top bit means 'negative'.",
+  "diag.lowByOne":
+    "{out} is always one too small. Is a +1 missing somewhere (a carry-in, perhaps)?",
   "diag.highByOne": "{out} is always one too big. Is something adding an extra 1?",
-  "diag.bitsReversed": "{out} has its bits in reverse order. Pin 0 of a splitter or merger is the lowest bit.",
-  "diag.lateTick": "{out} is one tick late: it shows what was due a tick earlier. Is there a flip-flop too many on the way?",
-  "diag.earlyTick": "{out} is one tick early: it shows now what is due at the next tick. Does it need one more flip-flop?",
+  "diag.bitsReversed":
+    "{out} has its bits in reverse order. Pin 0 of a splitter or merger is the lowest bit.",
+  "diag.lateTick":
+    "{out} is one tick late: it shows what was due a tick earlier. Is there a flip-flop too many on the way?",
+  "diag.earlyTick":
+    "{out} is one tick early: it shows now what is due at the next tick. Does it need one more flip-flop?",
   "diag.oneRow": "Right on every row but one: {row}. Look closely at that one.",
   "diag.oneOutput": "{ok} is perfect. Only {bad} needs work.",
   "diag.generic": "{n} rows don't match yet. The red ones show where.",
 };
 
 const pt: Dict = {
+  "palette.none": "Nenhum comando encontrado. Tente uma busca mais curta.",
+  "palette.clear": "Limpar busca",
+  "top.projectName": "Nome do circuito",
+  "sim.needsClock":
+    "Adicione um clock para executar ou avançar. Os interruptores respondem imediatamente.",
+  "sim.clockTicks": "Ciclos de clock",
+  "sim.controls": "Simulação",
+  "tool.zoomOut": "Diminuir zoom",
+  "tool.zoomIn": "Aumentar zoom",
+  "board.previewParts": "Componentes da prévia",
   "app.tagline": "Circuitos que você pode tocar.",
   "home.hero": "Monte lógica. Veja ela brilhar.",
-  "home.sub": "Desenhe circuitos como no Figma, gire para 3D e imprima numa placa. Da primeira porta NAND até a sua própria GPU.",
+  "home.sub":
+    "Desenhe circuitos como no Figma, gire para 3D e imprima numa placa. Da primeira porta NAND até a sua própria GPU.",
   "home.new": "Novo circuito",
   "home.campaign": "A campanha NAND",
   "home.campaignSub": "Comece com uma porta. Desbloqueie o computador inteiro.",
@@ -341,7 +389,8 @@ const pt: Dict = {
   "home.empty": "Nada aqui ainda. Comece um circuito ou jogue a campanha.",
   "home.continue": "Continuar",
   "home.tagline2": "De uma porta NAND até a sua própria GPU.",
-  "home.tagline3": "Um jogo sobre como computadores funcionam de verdade — baseado no Computation Structures do MIT.",
+  "home.tagline3":
+    "Um jogo sobre como computadores funcionam de verdade — baseado no Computation Structures do MIT.",
   "home.sandbox": "Modo livre",
   "home.play": "Jogar",
   "home.open": "Abrir",
@@ -361,11 +410,12 @@ const pt: Dict = {
   "left.search": "Buscar peças…",
   "left.noChips": "Selecione peças e aperte ⌘G para criar seu primeiro chip.",
   "left.circuits": "Circuitos",
-  "left.wiresOnly": "Nenhuma peça necessária — só fios. Arraste do ponto de um pino até outro pino.",
+  "left.wiresOnly":
+    "Nenhuma peça necessária — só fios. Arraste do ponto de um pino até outro pino.",
   "view.2d": "Esquema",
   "view.iso": "2.5D",
   "view.3d": "3D",
-  "view.pcb": "Placa",
+  "view.pcb": "Prévia da placa",
   "sim.run": "Rodar",
   "sim.pause": "Pausar",
   "sim.step": "Passo",
@@ -404,7 +454,8 @@ const pt: Dict = {
   "inspector.inputs": "Entradas",
   "inspector.outputs": "Saídas",
   "inspector.chipHint": "Chaves viram pinos de entrada; luzes e displays viram pinos de saída.",
-  "inspector.empty": "Nada selecionado. Clique duas vezes no canvas ou aperte / para adicionar uma peça.",
+  "inspector.empty":
+    "Nada selecionado. Clique duas vezes no canvas ou aperte / para adicionar uma peça.",
   "inspector.loops": "Tem laços de realimentação",
   "inspector.delays": "{n} atrasos de porta",
   "bottom.waves": "Linha do tempo",
@@ -413,12 +464,14 @@ const pt: Dict = {
   "bottom.copy": "Copiar",
   "bottom.terms": "{n} termos",
   "bottom.literals": "{n} literais",
-  "bottom.algebraHint": "A soma de produtos mais simples, encontrada pelo método de Quine–McCluskey. X' é NÃO X, · é E, + é OU. O mapa de Karnaugh agrupa 1s vizinhos.",
+  "bottom.algebraHint":
+    "A soma de produtos mais simples, encontrada pelo método de Quine–McCluskey. X' é NÃO X, · é E, + é OU. O mapa de Karnaugh agrupa 1s vizinhos.",
   "bottom.copied": "Copiado",
   "bottom.noTraces": "Adicione chaves, clocks ou luzes para ver os sinais no tempo.",
   "bottom.tooMany": "Tabelas verdade funcionam com até 10 entradas de 1 bit.",
   "bottom.noInputs": "Adicione entradas e saídas para gerar a tabela verdade.",
-  "bottom.sequential": "Este circuito tem memória; a tabela mostra o que acontece a partir do estado atual.",
+  "bottom.sequential":
+    "Este circuito tem memória; a tabela mostra o que acontece a partir do estado atual.",
   "quick.placeholder": "Adicionar peça…",
   "quick.none": "Nenhuma peça encontrada",
   "toast.chipMade": "Chip “{name}” criado. Clique duas vezes para ver por dentro.",
@@ -431,27 +484,35 @@ const pt: Dict = {
   "hub.order": "Pedido",
   "hub.critical": "caminho crítico {n} portas",
   "hub.item": "item",
-  "hub.speedWhy": "A maior cadeia de portas da oficina define a velocidade do hub. Cadeias menores, ou registradores de pipeline, aceleram a fábrica toda.",
+  "hub.speedWhy":
+    "A maior cadeia de portas da oficina define a velocidade do hub. Cadeias menores, ou registradores de pipeline, aceleram a fábrica toda.",
   "hub.rush": "pedido urgente: ≥ {n}/s",
-  "hub.tooSlow": "Lento demais para este pedido urgente. Use mais pistas (Replicar) ou um circuito mais raso, com menos portas em sequência.",
-  "hub.tooSlowPipe": "Lento demais para este pedido urgente. Use mais pistas, ou faça pipeline: flip-flops D no meio do circuito, com clock no CLK do hub.",
-  "hub.pipeline": "Sua lógica é profunda. Faça pipeline: flip-flops D no meio, com clock no CLK, encurtam o caminho crítico e aceleram cada pista.",
+  "hub.tooSlow":
+    "Lento demais para este pedido urgente. Use mais pistas (Replicar) ou um circuito mais raso, com menos portas em sequência.",
+  "hub.tooSlowPipe":
+    "Lento demais para este pedido urgente. Use mais pistas, ou faça pipeline: flip-flops D no meio do circuito, com clock no CLK do hub.",
+  "hub.pipeline":
+    "Sua lógica é profunda. Faça pipeline: flip-flops D no meio, com clock no CLK, encurtam o caminho crítico e aceleram cada pista.",
   "hub.lane": "Pista",
   "hub.wanted": "esperado",
   "hub.got": "obtido",
   "hub.floating": "“?” significa que nada aciona essa saída — falta um fio.",
   "hub.warming": "A pista {n} está ganhando a confiança do hub (alguns acertos seguidos)…",
-  "hub.piped": "{n} pista(s) em pipeline travadas — os resultados chegam {l} tique(s) depois. A vazão continua alta!",
+  "hub.piped":
+    "{n} pista(s) em pipeline travadas — os resultados chegam {l} tique(s) depois. A vazão continua alta!",
   "hub.max": "máx",
   "hub.paused": "Aperte play (canto superior direito) — o hub só funciona com a fábrica rodando.",
-  "hub.howTo": "Construa a função e ligue-a entre os terminais da esquerda e da direita do hub. Dica: selecione um chip e aperte “Ligar à pista”.",
-  "hub.scale": "Algumas pistas estão paradas. Selecione seu chip que funciona e replique em todas as pistas para ir mais rápido.",
+  "hub.howTo":
+    "Construa a função e ligue-a entre os terminais da esquerda e da direita do hub. Dica: selecione um chip e aperte “Ligar à pista”.",
+  "hub.scale":
+    "Algumas pistas estão paradas. Selecione seu chip que funciona e replique em todas as pistas para ir mais rápido.",
   "hub.wireLane": "Ligar à pista",
   "hub.replicate": "Replicar",
   "hub.rebuild": "Refazer as pistas erradas com isto",
   "hub.blueprint": "Planta",
   "hub.die": "Die: {w}×{h} por pista — a construção precisa caber dentro",
-  "hub.tooBig": "A pista {n} não cabe no die de {w}×{h}. Empacote seu projeto num chip (selecione → 📦) — chips são compactos — ou construa menor.",
+  "hub.tooBig":
+    "A pista {n} não cabe no die de {w}×{h}. Empacote seu projeto num chip (selecione → 📦) — chips são compactos — ou construa menor.",
   "hub.learnMore": "A ideia por trás",
   "hub.nice": "Legal!",
   "hub.buildIt": "Construir",
@@ -486,7 +547,8 @@ const pt: Dict = {
   "fac.owned": "Comprado",
   "fac.locked": "Bloqueado",
   "fac.retool": "Melhorar",
-  "fac.retoolHint": "Reformando: entregue {n} com um projeto mais rápido para aumentar a taxa desta linha.",
+  "fac.retoolHint":
+    "Reformando: entregue {n} com um projeto mais rápido para aumentar a taxa desta linha.",
   "fac.cancel": "Parar reforma",
   "fac.stock": "em estoque",
   "fac.bought": "Melhoria desbloqueada!",
@@ -513,7 +575,8 @@ const pt: Dict = {
   "top.share": "Compartilhar",
   "top.course": "Curso",
   "home.course": "O curso",
-  "home.courseSub": "De bits a uma GPU — 22 tópicos práticos seguindo Computation Structures do MIT.",
+  "home.courseSub":
+    "De bits a uma GPU — 22 tópicos práticos seguindo Computation Structures do MIT.",
   "home.startCourse": "Começar a aprender",
   "top.home": "Início",
   "top.export": "Exportar",
@@ -538,17 +601,20 @@ const pt: Dict = {
   "journey.items": "itens entregues",
   "journey.stars": "estrelas",
   "journey.map": "O que você aprendeu",
-  "journey.mapSub": "Os 22 tópicos do Computation Structures do MIT. Cada barra enche com o que você construiu, não com o que leu.",
+  "journey.mapSub":
+    "Os 22 tópicos do Computation Structures do MIT. Cada barra enche com o que você construiu, não com o que leu.",
   "journey.ideas": "Ideias que você já sabe explicar ({n})",
   "journey.none": "Construa algo — cada ideia que você usar aparece aqui.",
-  "saves.note": "Tudo fica neste aparelho. Exporte uma cópia para guardar ou levar para outro computador.",
+  "saves.note":
+    "Tudo fica neste aparelho. Exporte uma cópia para guardar ou levar para outro computador.",
   "saves.export": "Exportar todo o progresso",
   "saves.import": "Importar um arquivo salvo",
   "saves.restore": "Restaurar backup de {date}",
   "saves.bad": "Esse arquivo não é um salvamento do Forge.",
-  "saves.full": "Armazenamento cheio — exporte seu progresso em Início › Salvamentos para não perder nada.",
+  "saves.full":
+    "Armazenamento cheio — exporte seu progresso em Início › Salvamentos para não perder nada.",
   "level.table": "Tabela",
-  "level.tryRow": "Clique para testar esta linha no seu circuito",
+  "level.tryRow": "Experimentar entradas do caso {n}",
   "level.improve": "Resolvido! O par é {par} portas — consegue chegar lá?",
   "level.case": "Caso",
   "level.expected": "esperado",
@@ -565,7 +631,8 @@ const pt: Dict = {
   "shortcuts.title": "Atalhos de teclado",
   "palette.placeholder": "Digite um comando ou busque…",
   "empty.title": "Canvas vazio",
-  "empty.body": "Clique duas vezes ou aperte / para adicionar uma peça. Arraste de um pino para ligar.",
+  "empty.body":
+    "Clique duas vezes ou aperte / para adicionar uma peça. Arraste de um pino para ligar.",
   "empty.starter": "Adicionar circuito inicial",
   "gm.placeHint": "Clique no tabuleiro para colocar · continue clicando para pôr mais",
   "gm.rotate": "Girar",
@@ -597,33 +664,44 @@ const pt: Dict = {
   "hint.ghost": "Mostrar no circuito",
   "hint.goTo": "Dica {n}",
   "level.assisted": "com ajuda",
-  "level.assistedTip": "Resolvido com a dica 3 ou 4. Resolva de novo sozinho para tirar esta marca.",
+  "level.assistedTip":
+    "Resolvido com a dica 3 ou 4. Resolva de novo sozinho para tirar esta marca.",
   "try.label": "Experimente",
   "try.lead": "Conheça {name}: mexa nas entradas e observe.",
   "try.chip": "seu chip {name}",
   "try.got": "Entendi",
-  "diag.oscillating": "Fica piscando e nunca se acalma. Um laço com um número ímpar de inversores briga consigo mesmo.",
+  "diag.oscillating":
+    "Fica piscando e nunca se acalma. Um laço com um número ímpar de inversores briga consigo mesmo.",
   "diag.unwiredOut": "{name} ainda não está ligado a nada. Ligue algo nele.",
   "diag.unwiredIn": "{name} ainda não está ligado, e a resposta precisa dele.",
-  "diag.floating": "Tem algo solto: {name} não recebe um 0 ou 1 claro. Todas as entradas das portas estão ligadas?",
+  "diag.floating":
+    "Tem algo solto: {name} não recebe um 0 ou 1 claro. Todas as entradas das portas estão ligadas?",
   "diag.stuck": "{name} nunca muda: está sempre em {v}. Está ligado na coisa certa?",
   "diag.inverted": "Exatamente ao contrário em todas as linhas: um NOT a mais (ou a menos).",
-  "diag.invertedLoop": "Exatamente ao contrário em todos os passos. Tente tirar {name} do outro lado do laço.",
+  "diag.invertedLoop":
+    "Exatamente ao contrário em todos os passos. Tente tirar {name} do outro lado do laço.",
   "diag.orXor": "Certo, menos quando {a} e {b} são ambos 1. Essa é a diferença entre OR e XOR.",
   "diag.allOnes": "Certo, menos quando todas as entradas são 1. Olhe bem essa linha.",
   "diag.ignores": "{out} nunca reage a {in}. {in} está ligado?",
   "diag.inputsSwapped": "{a} e {b} parecem ter trocado de lugar. Confira qual fio vai aonde.",
   "diag.swapped": "{a} e {b} parecem trocados. Tente trocar os fios deles.",
   "diag.follows": "{out} só copia {in}. Para lembrar, precisa de um laço que se realimenta.",
-  "diag.noLoop": "Nada volta em laço ainda, então não dá para lembrar. Leve a saída de uma porta de volta para outra porta.",
-  "diag.forgets": "{out} acerta quando algo muda, mas esquece quando as entradas sossegam. Ele precisa segurar o valor.",
+  "diag.noLoop":
+    "Nada volta em laço ainda, então não dá para lembrar. Leve a saída de uma porta de volta para outra porta.",
+  "diag.forgets":
+    "{out} acerta quando algo muda, mas esquece quando as entradas sossegam. Ele precisa segurar o valor.",
   "diag.jumpy": "{out} pula a cada tremida. Ele deve ficar parado até a entrada se acalmar.",
-  "diag.signMix": "{out} só erra quando {a} e {b} têm bits mais altos diferentes. Em números com sinal, o bit mais alto quer dizer 'negativo'.",
-  "diag.lowByOne": "{out} sempre fica um a menos. Falta um +1 em algum lugar (um vai-um de entrada, talvez)?",
+  "diag.signMix":
+    "{out} só erra quando {a} e {b} têm bits mais altos diferentes. Em números com sinal, o bit mais alto quer dizer 'negativo'.",
+  "diag.lowByOne":
+    "{out} sempre fica um a menos. Falta um +1 em algum lugar (um vai-um de entrada, talvez)?",
   "diag.highByOne": "{out} sempre fica um a mais. Algo está somando 1 a mais?",
-  "diag.bitsReversed": "{out} está com os bits na ordem inversa. O pino 0 de um divisor ou junção é o bit mais baixo.",
-  "diag.lateTick": "{out} está um tique atrasado: mostra o que era para o tique anterior. Há um flip-flop sobrando no caminho?",
-  "diag.earlyTick": "{out} está um tique adiantado: mostra agora o que é para o próximo tique. Falta um flip-flop?",
+  "diag.bitsReversed":
+    "{out} está com os bits na ordem inversa. O pino 0 de um divisor ou junção é o bit mais baixo.",
+  "diag.lateTick":
+    "{out} está um tique atrasado: mostra o que era para o tique anterior. Há um flip-flop sobrando no caminho?",
+  "diag.earlyTick":
+    "{out} está um tique adiantado: mostra agora o que é para o próximo tique. Falta um flip-flop?",
   "diag.oneRow": "Certo em todas as linhas menos uma: {row}. Olhe bem para ela.",
   "diag.oneOutput": "{ok} está perfeito. Só falta acertar {bad}.",
   "diag.generic": "{n} linhas ainda não batem. As vermelhas mostram onde.",
@@ -659,14 +737,16 @@ const partPt: Dict = {
 const blurbPt: Dict = {
   switch: "Clique para alternar entre 0 e 1.",
   button: "Fica em 1 só enquanto pressionado.",
-  number: "Entrada de vários bits. Clique em ▲ ou ▼ (metade de cima ou de baixo) para contar, ou digite o valor no inspetor.",
+  number:
+    "Entrada de vários bits. Clique em ▲ ou ▼ (metade de cima ou de baixo) para contar, ou digite o valor no inspetor.",
   clock: "Alterna entre 0 e 1 enquanto a simulação roda.",
   const: "Um valor fixo, como ligar ao VCC ou GND.",
   led: "Acende quando a entrada é 1.",
   probe: "Mostra o valor de um fio ou barramento.",
   seg7: "Sete entradas de segmento, a até g. Faça seu decodificador!",
   hex: "Mostra um valor de 4 bits como dígito hexadecimal.",
-  screen: "Um framebuffer de pixels. A cada borda do clock com WE=1, pinta a cor C em (X, Y). O começo de uma GPU.",
+  screen:
+    "Um framebuffer de pixels. A cada borda do clock com WE=1, pinta a cor C em (X, Y). O começo de uma GPU.",
   not: "Troca 0 por 1 e 1 por 0.",
   buf: "Passa a entrada direto.",
   and: "1 só quando todas as entradas são 1.",
@@ -689,7 +769,14 @@ const blurbPt: Dict = {
   rom: "Uma tabela de consulta. Digite palavras hex no inspetor.",
 };
 
-const dicts: Record<Locale, Dict> = { en, pt, fr: {}, hi: {}, "zh-TW": {}, "zh-CN": {} };
+const dicts: Record<Locale, Dict> = {
+  en: { ...en, ...LEARNING_COPY.en },
+  pt: { ...pt, ...LEARNING_COPY.pt },
+  fr: { ...LEARNING_COPY.fr },
+  hi: { ...LEARNING_COPY.hi },
+  "zh-TW": { ...LEARNING_COPY["zh-TW"] },
+  "zh-CN": { ...LEARNING_COPY["zh-CN"] },
+};
 
 /** Register more strings for a locale (lets translations live in their own modules). */
 export function addStrings(locale: Locale, strings: Dict) {
@@ -697,7 +784,7 @@ export function addStrings(locale: Locale, strings: Dict) {
 }
 
 export function translate(locale: Locale, key: string, vars?: Record<string, string | number>) {
-  let s = dicts[locale][key] ?? en[key] ?? key;
+  let s = dicts[locale][key] ?? dicts.en[key] ?? key;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
   return s;
 }

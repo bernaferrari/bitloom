@@ -1,0 +1,207 @@
+/* Layout declarations extracted from JSX. Dynamic values are bound through CSS custom properties. */
+#root .forge-layout-align-items-center {
+  align-items: center;
+}
+#root .forge-layout-animation-delay {
+  animation-delay: var(--forge-layout-animation-delay);
+}
+#root .forge-layout-animation-duration {
+  animation-duration: var(--forge-layout-animation-duration);
+}
+#root .forge-layout-background {
+  background: var(--forge-layout-background);
+}
+#root .forge-layout-border-color {
+  border-color: var(--forge-layout-border-color);
+}
+#root .forge-layout-border-left-color {
+  border-left-color: var(--forge-layout-border-left-color);
+}
+#root .forge-layout-color {
+  color: var(--forge-layout-color);
+}
+#root .forge-layout-color-var-sig-err {
+  color: var(--sig-err);
+}
+#root .forge-layout-color-var-sig-high {
+  color: var(--sig-high);
+}
+#root .forge-layout-color-var-text {
+  color: var(--text);
+}
+#root .forge-layout-display {
+  display: var(--forge-layout-display);
+}
+#root .forge-layout-display-contents {
+  display: contents;
+}
+#root .forge-layout-display-flex {
+  display: flex;
+}
+#root .forge-layout-filter {
+  filter: var(--forge-layout-filter);
+}
+#root .forge-layout-filter-drop-shadow-0-0-2px-rgba-255-255-255-0-35 {
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.35));
+}
+#root .forge-layout-filter-drop-shadow-0-0-4px-var-sig-high {
+  filter: drop-shadow(0 0 4px var(--sig-high));
+}
+#root .forge-layout-flex-1 {
+  flex: 1;
+}
+#root .forge-layout-flex-grow {
+  flex-grow: var(--forge-layout-flex-grow);
+}
+#root .forge-layout-flex-wrap-wrap {
+  flex-wrap: wrap;
+}
+#root .forge-layout-font-size {
+  font-size: var(--forge-layout-font-size);
+}
+#root .forge-layout-gap-8px {
+  gap: 8px;
+}
+#root .forge-layout-grid-template-columns {
+  grid-template-columns: var(--forge-layout-grid-template-columns);
+}
+#root .forge-layout-height {
+  height: var(--forge-layout-height);
+}
+#root .forge-layout-height-100vh {
+  height: 100vh;
+}
+#root .forge-layout-height-14px {
+  height: 14px;
+}
+#root .forge-layout-inset-0 {
+  inset: 0;
+}
+#root .forge-layout-justify-content-center {
+  justify-content: center;
+}
+#root .forge-layout-left {
+  left: var(--forge-layout-left);
+}
+#root .forge-layout-margin-0 {
+  margin: 0;
+}
+#root .forge-layout-margin-right-6px {
+  margin-right: 6px;
+}
+#root .forge-layout-max-width-320px {
+  max-width: 320px;
+}
+#root .forge-layout-min-width-0 {
+  min-width: 0;
+}
+#root .forge-layout-min-width-160px {
+  min-width: 160px;
+}
+#root .forge-layout-padding-6px-12px {
+  padding: 6px 12px;
+}
+#root .forge-layout-position-absolute {
+  position: absolute;
+}
+#root .forge-layout-text-align-center {
+  text-align: center;
+}
+#root .forge-layout-top {
+  top: var(--forge-layout-top);
+}
+#root .forge-layout-transform {
+  transform: var(--forge-layout-transform);
+}
+#root .forge-layout-transform-translate-50-50 {
+  transform: translate(-50%, -50%);
+}
+#root .forge-layout-transition-fill-80ms {
+  transition: fill 80ms;
+}
+#root .forge-layout-transition-fill-120ms {
+  transition: fill 120ms;
+}
+#root .forge-layout-transition-stroke-120ms {
+  transition: stroke 120ms;
+}
+#root .forge-layout-transition-transform-160ms-cubic-bezier-3-1-4-5-1 {
+  transition: transform 160ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+#root .forge-layout-width {
+  width: var(--forge-layout-width);
+}
+#root .forge-layout-width-100vw {
+  width: 100vw;
+}
+#root .forge-layout-width-14px {
+  width: 14px;
+}
+
+:root {
+  --forge-paint-depth: rgba(0, 0, 0, 0.4);
+  --forge-paint-shadow: rgba(0, 0, 0, 0.32);
+  --forge-paint-screen: #050608;
+  --forge-paint-white: white;
+  --forge-paint-black: black;
+  --forge-paint-floor-panel: #171d29;
+  --forge-paint-floor-line: #1f2636;
+  --forge-paint-transparent: rgba(0, 0, 0, 0);
+  --forge-paint-floor-shadow: rgba(0, 0, 0, 0.38);
+  --forge-paint-chip-start: #24476e;
+  --forge-paint-chip-end: #152a45;
+  --forge-paint-io-start: #1c5a47;
+  --forge-paint-io-end: #113529;
+  --forge-paint-chip-glow: #7dd3fc;
+  --forge-paint-io-glow: #6ee7b7;
+  --forge-paint-logo: #151a26;
+  --forge-paint-result-wash: rgba(255, 181, 71, 0.06);
+  --forge-paint-result-line: rgba(255, 181, 71, 0.28);
+  --forge-hue-io: #2ee6a0;
+  --forge-hue-gates: #8b7bff;
+  --forge-hue-wiring: #38c6ff;
+  --forge-hue-plexers: #ffb02e;
+  --forge-hue-arithmetic: #ff5fa2;
+  --forge-hue-memory: #b78bff;
+  --forge-hue-chips: #ffd23f;
+  --forge-hue-blue: #60a5fa;
+  --forge-hue-pink: #f472b6;
+  --forge-hue-amber: #ffb547;
+  --forge-hue-rose: #ff7ab6;
+  --forge-hue-lilac: #c792ea;
+  --forge-hue-gold: #ffd166;
+  --forge-hue-mint: #7fdbca;
+  --forge-hue-purple: #a78bfa;
+  --forge-pixel-yellow: #facc15;
+  --forge-pixel-black: #05060a;
+  --forge-pixel-blue: #3b82f6;
+  --forge-pixel-green: #22c55e;
+  --forge-pixel-cyan: #22d3ee;
+  --forge-pixel-red: #ef4444;
+  --forge-pixel-magenta: #d946ef;
+  --forge-pixel-white: #f8fafc;
+  --forge-paint-empty-pixel: #1c2333;
+}
+#root .forge-layout-source-border {
+  border-left-color: hsl(var(--forge-source-hue) 70% 60%);
+}
+
+#root .forge-layout-stage-tint {
+  background: color-mix(in srgb, var(--forge-stage-color) 13.333333%, transparent);
+}
+#root .num-up,
+#root .num-down {
+  cursor: pointer;
+}
+#root .cases .live-fail td {
+  background: color-mix(in srgb, var(--sig-err) 8%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root .forge-layout-transition-fill-120ms,
+  #root .forge-layout-transition-fill-80ms,
+  #root .forge-layout-transition-stroke-120ms,
+  #root .forge-layout-transition-transform-160ms-cubic-bezier-3-1-4-5-1 {
+    transition: none;
+  }
+}

@@ -2,6 +2,9 @@ import "./state/boot";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
+import "./inlineLayout.css";
+import "./workspacePolish.css";
+import "./learningPolish.css";
 import "./state/storage";
 import "./i18n-fr";
 import "./i18n-hi";
@@ -16,5 +19,7 @@ createRoot(document.getElementById("root")!).render(
 );
 
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  window.addEventListener("load", () =>
+    navigator.serviceWorker.register("./sw.js").catch(() => {}),
+  );
 }

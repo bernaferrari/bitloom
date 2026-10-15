@@ -1,0 +1,24 @@
+.cs-inspector-identity { min-width: 0; overflow-wrap: anywhere; }
+.cs-inspector-signals { gap: 12px; min-width: 0; outline-offset: 4px; }
+.cs-inspector-signals h4 { margin: 0; font-size: 14px; font-weight: 600; }
+.cs-inspector-rule { margin: 0; color: var(--text); font-size: 14px; line-height: 1.5; }
+.cs-inspector-signal-note { margin: 0; color: var(--text-2); font-size: 12px; line-height: 1.5; }
+.cs-inspector-equation { display: block; padding: 10px; border-radius: 8px; background: var(--panel-2); color: var(--text); font: 600 14px/1.6 var(--mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cs-inspector-ports, .cs-inspector-connections { margin: 0; padding: 0; list-style: none; }
+.cs-inspector-port { padding-block: 12px; border-block-start: 1px solid var(--line); }
+.cs-inspector-port-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.cs-inspector-port-heading > span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cs-inspector-port-heading strong { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.cs-inspector-port-heading small { color: var(--text-2); font-size: 11px; }
+.cs-inspector-port-heading output { padding: 4px 7px; border-radius: 5px; background: var(--panel-2); color: var(--text); font: 600 14px/1.5 var(--mono); font-variant-numeric: tabular-nums; text-align: end; overflow-wrap: anywhere; min-width: 0; max-width: 70%; }
+.cs-inspector-port-heading output[data-tone="high"] { color: var(--sig-high); }
+.cs-inspector-port-heading output[data-tone="bus"] { color: var(--sig-bus); }
+.cs-inspector-port-heading output[data-tone="unknown"] { color: var(--sig-x); }
+.cs-inspector-neighbor { display: flex; align-items: center; gap: 8px; padding: 6px 0; min-height: 44px; width: 100%; color: var(--text-2); text-align: start; font-size: 12px; line-height: 1.5; }
+.cs-inspector-neighbor > span:last-child { overflow-wrap: anywhere; }
+.cs-inspector-neighbor:hover { color: var(--accent-2); }
+.cs-inspector-neighbor:active { color: var(--text); }
+.cs-inspector-unconnected { margin: 8px 0 0; color: var(--text-2); font-size: 12px; line-height: 1.5; }
+.cs-inspector-width-hint { margin: 0 0 8px; color: var(--sig-x); font-size: 12px; line-height: 1.5; }
+.cs-inspector-signal-details summary, .cs-inspector-truth > summary { cursor: pointer; min-height: 44px; padding-block: 12px; color: var(--text-2); font-size: 12px; line-height: 1.5; }
+.cs-inspector-truth { border-block-start: 1px solid var(--line); }

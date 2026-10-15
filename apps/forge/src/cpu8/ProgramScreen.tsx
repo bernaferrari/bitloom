@@ -42,7 +42,7 @@ export function ProgramScreen() {
           <span className="wordmark">Forge</span>
         </button>
         <span className="jr-title">Program the Mini-Beta</span>
-        <span className="grow" />
+        <span className="forge-grow" />
         <button className={`btn sm${sheet ? " primary" : ""}`} onClick={() => setSheet(!sheet)}>
           Instruction sheet
         </button>
@@ -50,10 +50,15 @@ export function ProgramScreen() {
       <div className="pg-body">
         <nav className="pg-list">
           {PUZZLES.map((p, i) => (
-            <button key={p.id} className={`pg-item${i === idx ? " on" : ""}`} disabled={!open(i)} onClick={() => setIdx(i)} title={open(i) ? undefined : `Opens after: ${needs(i)}`}>
+            <button
+              key={p.id}
+              className={`pg-item${i === idx ? " on" : ""}`}
+              disabled={!open(i)}
+              onClick={() => setIdx(i)}
+              title={open(i) ? undefined : `Opens after: ${needs(i)}`}
+            >
               <span className="pg-n">{stars[p.id] ? "✓" : open(i) ? i + 1 : "🔒"}</span>
               <span className="pg-name">{p.title}</span>
-              {stars[p.id] ? <span className="pg-stars">{"★".repeat(stars[p.id]!)}</span> : null}
             </button>
           ))}
         </nav>

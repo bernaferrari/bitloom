@@ -365,8 +365,8 @@ export class Engine {
   /** Reset all memory (flip-flops, registers, RAM) and clocks; keep switch positions. */
   reset() {
     this.nodes.forEach((n, i) => {
-      if (n.part.kind === "switch" || n.part.kind === "number") return;
-      n.state = n.def.initState?.(n.props) ?? {};
+      // Keep held input values, but re-drive their nets after every net is cleared below.
+      if (n.part.kind !== "switch" && n.part.kind !== "number") n.state = n.def.initState?.(n.props) ?? {};
       this.mark(i);
     });
     for (let i = 0; i < this.u.length; i++) {

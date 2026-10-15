@@ -1,0 +1,41 @@
+.cs-gate-junction,
+.cs-gate-junction * {
+  pointer-events: none;
+  user-select: none;
+}
+.cs-junction-inset { fill: var(--canvas); fill-opacity: 0.94; }
+.cs-junction-road {
+  fill: none;
+  stroke: var(--text-3);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cs-junction-lane[data-tone="high"] .cs-junction-road { stroke: var(--sig-high); }
+.cs-junction-lane[data-tone="unknown"] .cs-junction-road { stroke: var(--sig-x); stroke-dasharray: 2 3; }
+.cs-junction-station circle,
+.cs-junction-inversion circle {
+  fill: var(--panel);
+  stroke: var(--line-2);
+  stroke-width: 1;
+}
+.cs-junction-symbol,
+.cs-junction-value,
+.cs-junction-name {
+  fill: var(--text);
+  text-anchor: middle;
+  dominant-baseline: central;
+  font: 600 9px var(--mono);
+}
+.cs-junction-inversion .cs-junction-symbol { font-size: 8px; }
+.cs-junction-value {
+  font-size: 11px;
+  stroke: var(--canvas);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  font-variant-numeric: tabular-nums;
+}
+.cs-junction-lane[data-tone="high"] .cs-junction-value { fill: var(--sig-high); }
+.cs-junction-lane[data-tone="unknown"] .cs-junction-value { fill: var(--sig-x); }
+.cs-junction-name { font-size: 7.5px; letter-spacing: 0.2px; }

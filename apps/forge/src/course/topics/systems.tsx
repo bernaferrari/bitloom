@@ -1,3 +1,5 @@
+import { layoutLength } from "../../layoutStyle";
+import type { CSSProperties } from "react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Goal, Slider, T, useSolveWhen, useTx, type WidgetProps } from "../kit";
 import type { TopicContent } from "../content";
@@ -74,7 +76,13 @@ export function tmStep(table: Table, c: TMConfig): TMConfig {
   const tape = { ...c.tape };
   if (r.w === BLANK) delete tape[c.head];
   else tape[c.head] = r.w;
-  return { tape, head: c.head + (r.m === "L" ? -1 : r.m === "R" ? 1 : 0), state: r.n, steps: c.steps + 1, wrote: c.head };
+  return {
+    tape,
+    head: c.head + (r.m === "L" ? -1 : r.m === "R" ? 1 : 0),
+    state: r.n,
+    steps: c.steps + 1,
+    wrote: c.head,
+  };
 }
 
 export function tmRun(table: Table, input: string, start = "A", max = 2000): TMConfig {
@@ -120,15 +128,31 @@ export const TM_LIMIT = 300;
 export function tmJudge(test: TMTest, c: TMConfig): TMResult {
   const st = tmStatus(c);
   if (st === "running") return { pass: false, got: "∞" };
-  if (test.accept !== undefined) return { pass: st === (test.accept ? "accept" : "reject"), got: st === "accept" ? "YES" : st === "reject" ? "NO" : st.toUpperCase() };
+  if (test.accept !== undefined)
+    return {
+      pass: st === (test.accept ? "accept" : "reject"),
+      got: st === "accept" ? "YES" : st === "reject" ? "NO" : st.toUpperCase(),
+    };
   const out = tmOutput(c);
-  return { pass: st === "halt" && out === test.out, got: st === "halt" ? out || "␣" : st.toUpperCase() };
+  return {
+    pass: st === "halt" && out === test.out,
+    got: st === "halt" ? out || "␣" : st.toUpperCase(),
+  };
 }
-export const tmCheck = (ch: TMChallenge, table: Table, test: TMTest) => tmJudge(test, tmRun(table, test.input, ch.start, TM_LIMIT));
+export const tmCheck = (ch: TMChallenge, table: Table, test: TMTest) =>
+  tmJudge(test, tmRun(table, test.input, ch.start, TM_LIMIT));
 
 export const TM_FLIP: TMChallenge = {
-  goal: T("Program the machine: flip every bit (0↔1), then HALT.", "Programe a máquina: inverta todos os bits (0↔1) e depois PARE.", "Programme la machine : inverse chaque bit (0↔1), puis ARRÊT."),
-  hint: T("Tap a rule to change what the machine writes, where it moves, and which state it goes to.", "Toque numa regra para mudar o que a máquina escreve, para onde anda e para qual estado vai.", "Touche une règle pour changer ce que la machine écrit, où elle va et son état suivant."),
+  goal: T(
+    "Program the machine: flip every bit (0↔1), then HALT.",
+    "Programe a máquina: inverta todos os bits (0↔1) e depois PARE.",
+    "Programme la machine : inverse chaque bit (0↔1), puis ARRÊT.",
+  ),
+  hint: T(
+    "Tap a rule to change what the machine writes, where it moves, and which state it goes to.",
+    "Toque numa regra para mudar o que a máquina escreve, para onde anda e para qual estado vai.",
+    "Touche une règle pour changer ce que la machine écrit, où elle va et son état suivant.",
+  ),
   states: ["A"],
   symbols: ["0", "1", BLANK],
   halts: ["H"],
@@ -143,8 +167,16 @@ export const TM_FLIP: TMChallenge = {
 export const TM_FLIP_SOLUTION = rules("A,0:1RA A,1:0RA A,_:_SH");
 
 export const TM_INC: TMChallenge = {
-  goal: T("Make the machine add 1 to a binary number. State A already walks to the end — teach state B to carry.", "Faça a máquina somar 1 a um número binário. O estado A já anda até o fim — ensine o estado B a fazer o 'vai-um'.", "Fais ajouter 1 à un nombre binaire. L’état A va déjà au bout — apprends la retenue à l’état B."),
-  hint: T("Adding 1 by hand: from the right, every 1 becomes 0 and you keep going left; the first 0 (or blank) becomes 1 and you stop.", "Somando 1 à mão: da direita, cada 1 vira 0 e você continua à esquerda; o primeiro 0 (ou vazio) vira 1 e você para.", "À la main : depuis la droite, chaque 1 devient 0 et on continue à gauche ; le premier 0 (ou vide) devient 1 et on s’arrête."),
+  goal: T(
+    "Make the machine add 1 to a binary number. State A already walks to the end — teach state B to carry.",
+    "Faça a máquina somar 1 a um número binário. O estado A já anda até o fim — ensine o estado B a fazer o 'vai-um'.",
+    "Fais ajouter 1 à un nombre binaire. L’état A va déjà au bout — apprends la retenue à l’état B.",
+  ),
+  hint: T(
+    "Adding 1 by hand: from the right, every 1 becomes 0 and you keep going left; the first 0 (or blank) becomes 1 and you stop.",
+    "Somando 1 à mão: da direita, cada 1 vira 0 e você continua à esquerda; o primeiro 0 (ou vazio) vira 1 e você para.",
+    "À la main : depuis la droite, chaque 1 devient 0 et on continue à gauche ; le premier 0 (ou vide) devient 1 et on s’arrête.",
+  ),
   states: ["A", "B"],
   symbols: ["0", "1", BLANK],
   halts: ["H"],
@@ -159,8 +191,16 @@ export const TM_INC: TMChallenge = {
 export const TM_INC_SOLUTION = rules("A,0:0RA A,1:1RA A,_:_LB B,0:1SH B,1:0LB B,_:1SH");
 
 export const TM_PARITY: TMChallenge = {
-  goal: T("Build a judge: answer YES if the tape has an even number of 1s, NO if odd.", "Monte um juiz: responda SIM se a fita tem uma quantidade par de 1s, NÃO se ímpar.", "Construis un juge : OUI si la bande a un nombre pair de 1, NON sinon."),
-  hint: T("Let state A mean “even so far” and state B mean “odd so far”. Which symbol should make you switch?", "Deixe o estado A significar “par até aqui” e o B “ímpar até aqui”. Qual símbolo deve fazer você trocar?", "Que A veuille dire « pair jusqu’ici » et B « impair jusqu’ici ». Quel symbole doit te faire changer ?"),
+  goal: T(
+    "Build a judge: answer YES if the tape has an even number of 1s, NO if odd.",
+    "Monte um juiz: responda SIM se a fita tem uma quantidade par de 1s, NÃO se ímpar.",
+    "Construis un juge : OUI si la bande a un nombre pair de 1, NON sinon.",
+  ),
+  hint: T(
+    "Let state A mean “even so far” and state B mean “odd so far”. Which symbol should make you switch?",
+    "Deixe o estado A significar “par até aqui” e o B “ímpar até aqui”. Qual símbolo deve fazer você trocar?",
+    "Que A veuille dire « pair jusqu’ici » et B « impair jusqu’ici ». Quel symbole doit te faire changer ?",
+  ),
   states: ["A", "B"],
   symbols: ["0", "1", BLANK],
   halts: ["Y", "N"],
@@ -213,7 +253,11 @@ export interface HaltMachine {
 export const HALT_MACHINES: HaltMachine[] = [
   { table: rules("A,_:1RB A,1:1LB B,_:1LA B,1:1RH"), states: ["A", "B"], halts: true },
   { table: rules("A,_:1RB A,1:1RB B,_:_LA B,1:1LA"), states: ["A", "B"], halts: false },
-  { table: rules("A,_:1RB A,1:1LB B,_:1LA B,1:_LC C,_:1RH C,1:1LD D,_:1RD D,1:_RA"), states: ["A", "B", "C", "D"], halts: true },
+  {
+    table: rules("A,_:1RB A,1:1LB B,_:1LA B,1:_LC C,_:1RH C,1:1LD D,_:1RD D,1:_RA"),
+    states: ["A", "B", "C", "D"],
+    halts: true,
+  },
   { table: rules("A,_:1RA A,1:1RA"), states: ["A"], halts: false },
 ];
 
@@ -244,17 +288,32 @@ export function ctxLoad(s: CtxState, who: Proc, r: Reg): CtxState {
   if (v === undefined) return s;
   return { ...s, cpu: { ...s.cpu, [r]: v } };
 }
-export const ctxDone = (s: CtxState, from: Proc, to: Proc, fromVals: Regs, toVals: Regs) => REGS.every((r) => s.pcb[from][r] === fromVals[r] && s.cpu[r] === toVals[r]);
+export const ctxDone = (s: CtxState, from: Proc, to: Proc, fromVals: Regs, toVals: Regs) =>
+  REGS.every((r) => s.pcb[from][r] === fromVals[r] && s.cpu[r] === toVals[r]);
 /** Registers of the outgoing process whose value now exists nowhere. */
-export const ctxLost = (s: CtxState, from: Proc, fromVals: Regs) => REGS.filter((r) => s.cpu[r] !== fromVals[r] && s.pcb[from][r] !== fromVals[r]);
+export const ctxLost = (s: CtxState, from: Proc, fromVals: Regs) =>
+  REGS.filter((r) => s.cpu[r] !== fromVals[r] && s.pcb[from][r] !== fromVals[r]);
 
 export const CTX_A: Regs = { PC: 0x1a4, SP: 0x7f0, R1: 42, R2: 7 };
 export const CTX_B_OLD: Regs = { PC: 0x388, SP: 0xbf0, R1: 5, R2: 300 };
 export const CTX_B_NEW: Regs = { PC: 0x3a0, SP: 0xbe8, R1: 6, R2: 301 };
-export const CTX_ROUNDS: { from: Proc; to: Proc; fromVals: Regs; toVals: Regs; start: CtxState }[] = [
-  { from: "A", to: "B", fromVals: CTX_A, toVals: CTX_B_OLD, start: { cpu: CTX_A, pcb: { A: {}, B: CTX_B_OLD } } },
-  { from: "B", to: "A", fromVals: CTX_B_NEW, toVals: CTX_A, start: { cpu: CTX_B_NEW, pcb: { A: CTX_A, B: CTX_B_OLD } } },
-];
+export const CTX_ROUNDS: { from: Proc; to: Proc; fromVals: Regs; toVals: Regs; start: CtxState }[] =
+  [
+    {
+      from: "A",
+      to: "B",
+      fromVals: CTX_A,
+      toVals: CTX_B_OLD,
+      start: { cpu: CTX_A, pcb: { A: {}, B: CTX_B_OLD } },
+    },
+    {
+      from: "B",
+      to: "A",
+      fromVals: CTX_B_NEW,
+      toVals: CTX_A,
+      start: { cpu: CTX_B_NEW, pcb: { A: CTX_A, B: CTX_B_OLD } },
+    },
+  ];
 
 /* ---- Scheduler ---- */
 
@@ -269,7 +328,13 @@ export interface Sched {
   timeline: Pid[];
   lat: number[];
 }
-export const schedInit = (): Sched => ({ t: 0, served: 0, jobLeft: SCHED_JOB, timeline: [], lat: [] });
+export const schedInit = (): Sched => ({
+  t: 0,
+  served: 0,
+  jobLeft: SCHED_JOB,
+  timeline: [],
+  lat: [],
+});
 export const schedPending = (s: Sched) => SCHED_KEYS.filter((a) => a <= s.t).length - s.served;
 export function schedRunnable(s: Sched): Pid[] {
   const r: Pid[] = [];
@@ -289,7 +354,8 @@ export function schedStep(s: Sched, p: Pid): Sched {
   return n;
 }
 /** Keypresses answered (or still waiting) more than 1 tick after they arrived. */
-export const schedMissed = (s: Sched) => s.lat.filter((l) => l > 1).length + SCHED_KEYS.slice(s.served).filter((a) => s.t >= a + 2).length;
+export const schedMissed = (s: Sched) =>
+  s.lat.filter((l) => l > 1).length + SCHED_KEYS.slice(s.served).filter((a) => s.t >= a + 2).length;
 export type Policy = "fifo" | "rr" | "prio";
 export function schedPolicy(policy: Policy, s: Sched): Pid {
   const r = schedRunnable(s);
@@ -320,7 +386,8 @@ export interface GateCard {
   mode: "user" | "kernel";
   kind: "normal" | "privileged" | "svc";
 }
-export const gateVerdict = (c: GateCard): "run" | "trap" => (c.kind === "svc" || (c.kind === "privileged" && c.mode === "user") ? "trap" : "run");
+export const gateVerdict = (c: GateCard): "run" | "trap" =>
+  c.kind === "svc" || (c.kind === "privileged" && c.mode === "user") ? "trap" : "run";
 
 /* =====================================================================
  * PURE LOGIC — threads, interleavings, semaphores
@@ -349,7 +416,12 @@ export interface World {
   buf: number[];
   error?: string;
 }
-export const makeWorld = (n: number, mem: Record<string, number>, sem: Record<string, number> = {}, bufSize = 0): World => ({
+export const makeWorld = (
+  n: number,
+  mem: Record<string, number>,
+  sem: Record<string, number> = {},
+  bufSize = 0,
+): World => ({
   pc: Array(n).fill(0),
   reg: Array(n).fill(0),
   mem: { ...mem },
@@ -362,14 +434,22 @@ export function canStep(th: Thread[], w: World, i: number): boolean {
   if (!op) return false;
   return op.k !== "WAIT" || (w.sem[op.s] ?? 0) > 0;
 }
-export const enabled = (th: Thread[], w: World) => th.map((_, i) => i).filter((i) => canStep(th, w, i));
+export const enabled = (th: Thread[], w: World) =>
+  th.map((_, i) => i).filter((i) => canStep(th, w, i));
 export const allDone = (th: Thread[], w: World) => th.every((t, i) => w.pc[i]! >= t.ops.length);
-export const deadlocked = (th: Thread[], w: World) => !w.error && !allDone(th, w) && enabled(th, w).length === 0;
+export const deadlocked = (th: Thread[], w: World) =>
+  !w.error && !allDone(th, w) && enabled(th, w).length === 0;
 
 export function stepWorld(th: Thread[], w: World, i: number): World {
   if (!canStep(th, w, i)) return w;
   const op = th[i]!.ops[w.pc[i]!]!;
-  const n: World = { pc: [...w.pc], reg: [...w.reg], mem: { ...w.mem }, sem: { ...w.sem }, buf: [...w.buf] };
+  const n: World = {
+    pc: [...w.pc],
+    reg: [...w.reg],
+    mem: { ...w.mem },
+    sem: { ...w.sem },
+    buf: [...w.buf],
+  };
   n.pc[i] = w.pc[i]! + 1;
   const N = Math.max(1, w.buf.length);
   const r = w.reg[i]!;
@@ -411,7 +491,8 @@ export function stepWorld(th: Thread[], w: World, i: number): World {
   return n;
 }
 
-const worldKey = (w: World) => `${w.pc.join(",")}|${w.reg.join(",")}|${JSON.stringify(w.mem)}|${JSON.stringify(w.sem)}|${w.buf.join(",")}|${w.error ?? ""}`;
+const worldKey = (w: World) =>
+  `${w.pc.join(",")}|${w.reg.join(",")}|${JSON.stringify(w.mem)}|${JSON.stringify(w.sem)}|${w.buf.join(",")}|${w.error ?? ""}`;
 
 export interface Exploration {
   /** number of complete schedules (orders of steps) */
@@ -425,7 +506,11 @@ export interface Exploration {
 }
 
 /** Exhaustively explore every interleaving (memoised on the global state). */
-export function explore(th: Thread[], init: World, outcome: (w: World) => string = (w) => JSON.stringify(w.mem)): Exploration {
+export function explore(
+  th: Thread[],
+  init: World,
+  outcome: (w: World) => string = (w) => JSON.stringify(w.mem),
+): Exploration {
   const memo = new Map<string, Record<string, number>>();
   const examples: Record<string, number[]> = {};
   const trace: number[] = [];
@@ -459,7 +544,13 @@ export function explore(th: Thread[], init: World, outcome: (w: World) => string
     return out;
   };
   const counts = visit(init);
-  return { counts, examples, paths: Object.values(counts).reduce((a, b) => a + b, 0), maxBuf, states: memo.size };
+  return {
+    counts,
+    examples,
+    paths: Object.values(counts).reduce((a, b) => a + b, 0),
+    maxBuf,
+    states: memo.size,
+  };
 }
 
 /** Replay a schedule; returns the world after each step and the op each step ran. */
@@ -480,8 +571,22 @@ export function replay(th: Thread[], init: World, trace: number[]) {
 /* ---- The scenarios ---- */
 
 export const raceThreads = (aOps?: Op[], bOps?: Op[]): Thread[] => [
-  { name: "Ana", ops: aOps ?? [{ k: "LD", v: "bal" }, { k: "ADD", n: 10 }, { k: "ST", v: "bal" }] },
-  { name: "Kofi", ops: bOps ?? [{ k: "LD", v: "bal" }, { k: "ADD", n: 20 }, { k: "ST", v: "bal" }] },
+  {
+    name: "Ana",
+    ops: aOps ?? [
+      { k: "LD", v: "bal" },
+      { k: "ADD", n: 10 },
+      { k: "ST", v: "bal" },
+    ],
+  },
+  {
+    name: "Kofi",
+    ops: bOps ?? [
+      { k: "LD", v: "bal" },
+      { k: "ADD", n: 20 },
+      { k: "ST", v: "bal" },
+    ],
+  },
 ];
 export const raceWorld = (m = 0) => makeWorld(2, { bal: 100 }, { m });
 export const balOutcome = (w: World) => String(w.mem.bal);
@@ -511,15 +616,30 @@ export const lockThreads = (swapA: boolean, swapK: boolean): Thread[] => [
 ];
 export const lockWorld = () => makeWorld(2, {}, { a: 1, k: 1 });
 
-const PROD_ITEM: Op[] = [{ k: "WAIT", s: "spaces" }, { k: "WAIT", s: "mutex" }, { k: "PUT1" }, { k: "PUT2" }, { k: "SIGNAL", s: "mutex" }, { k: "SIGNAL", s: "items" }];
-const CONS_ITEM: Op[] = [{ k: "WAIT", s: "items" }, { k: "WAIT", s: "mutex" }, { k: "GET1" }, { k: "GET2" }, { k: "SIGNAL", s: "mutex" }, { k: "SIGNAL", s: "spaces" }];
+const PROD_ITEM: Op[] = [
+  { k: "WAIT", s: "spaces" },
+  { k: "WAIT", s: "mutex" },
+  { k: "PUT1" },
+  { k: "PUT2" },
+  { k: "SIGNAL", s: "mutex" },
+  { k: "SIGNAL", s: "items" },
+];
+const CONS_ITEM: Op[] = [
+  { k: "WAIT", s: "items" },
+  { k: "WAIT", s: "mutex" },
+  { k: "GET1" },
+  { k: "GET2" },
+  { k: "SIGNAL", s: "mutex" },
+  { k: "SIGNAL", s: "spaces" },
+];
 export const BUF_THREADS: Thread[] = [
   { name: "P1", ops: [...PROD_ITEM, ...PROD_ITEM] },
   { name: "P2", ops: [...PROD_ITEM, ...PROD_ITEM] },
   { name: "C", ops: [...CONS_ITEM, ...CONS_ITEM, ...CONS_ITEM, ...CONS_ITEM] },
 ];
 export const BUF_SIZE = 2;
-export const bufWorld = (spaces: number, items: number, mutex: number) => makeWorld(3, { in: 0, out: 0 }, { spaces, items, mutex }, BUF_SIZE);
+export const bufWorld = (spaces: number, items: number, mutex: number) =>
+  makeWorld(3, { in: 0, out: 0 }, { spaces, items, mutex }, BUF_SIZE);
 export function bufCheck(spaces: number, items: number, mutex: number) {
   const ex = explore(BUF_THREADS, bufWorld(spaces, items, mutex), () => "ok");
   return {
@@ -544,7 +664,8 @@ const HALT_TEXT: Record<string, Text> = {
   "!": T("STUCK", "TRAVOU", "BLOQUÉ"),
 };
 const hex = (v: number) => `0x${v.toString(16).toUpperCase()}`;
-const fmtBig = (n: number) => (n >= 1e9 ? n.toExponential(2).replace("e+", "×10^") : Math.round(n).toLocaleString());
+const fmtBig = (n: number) =>
+  n >= 1e9 ? n.toExponential(2).replace("e+", "×10^") : Math.round(n).toLocaleString();
 
 function useStateLabel() {
   const t = useTx();
@@ -560,14 +681,25 @@ function TapeView({ cfg, small }: { cfg: TMConfig; small?: boolean }) {
   for (let i = cfg.head - span; i <= cfg.head + span; i++) {
     const v = tmRead(cfg, i);
     cells.push(
-      <div key={i} className={`sys-cell${v === BLANK ? " blank" : ""}${v === "1" ? " one" : ""}${i === cfg.wrote ? " just" : ""}`} style={{ left: i * cw }}>
+      <div
+        key={i}
+        className={`${`sys-cell${v === BLANK ? " blank" : ""}${v === "1" ? " one" : ""}${i === cfg.wrote ? " just" : ""}`}${true && i * cw != null ? " forge-layout-left" : ""}`}
+        style={{ "--forge-layout-left": layoutLength(i * cw) } as CSSProperties}
+      >
         {disp(v)}
       </div>,
     );
   }
   return (
     <div className={`sys-tape${small ? " sm" : ""}`}>
-      <div className="sys-strip" style={{ transform: `translateX(${-(cfg.head * cw + cw / 2)}px)` }}>
+      <div
+        className={`sys-strip${true && `translateX(${-(cfg.head * cw + cw / 2)}px)` != null ? " forge-layout-transform" : ""}`}
+        style={
+          {
+            "--forge-layout-transform": `translateX(${-(cfg.head * cw + cw / 2)}px)`,
+          } as CSSProperties
+        }
+      >
         {cells}
       </div>
       <div className="sys-headbox" data-st={cfg.state}>
@@ -577,12 +709,25 @@ function TapeView({ cfg, small }: { cfg: TMConfig; small?: boolean }) {
   );
 }
 
-function TraceChips({ th, init, trace, upTo }: { th: Thread[]; init: World; trace: number[]; upTo?: number }) {
+function TraceChips({
+  th,
+  init,
+  trace,
+  upTo,
+}: {
+  th: Thread[];
+  init: World;
+  trace: number[];
+  upTo?: number;
+}) {
   const { steps } = useMemo(() => replay(th, init, trace), [th, init, trace]);
   return (
     <div className="sys-trace">
       {steps.map((s, k) => (
-        <span key={k} className={`sys-tchip t${s.i}${upTo !== undefined && k >= upTo ? " dim" : ""}`}>
+        <span
+          key={k}
+          className={`sys-tchip t${s.i}${upTo !== undefined && k >= upTo ? " dim" : ""}`}
+        >
           <b>{th[s.i]!.name}</b> {opText(s.op)}
         </span>
       ))}
@@ -615,7 +760,19 @@ function opText(op: Op): string {
   }
 }
 
-function Stepper({ label, value, set, min = 0, max = 3 }: { label: ReactNode; value: number; set: (v: number) => void; min?: number; max?: number }) {
+function Stepper({
+  label,
+  value,
+  set,
+  min = 0,
+  max = 3,
+}: {
+  label: ReactNode;
+  value: number;
+  set: (v: number) => void;
+  min?: number;
+  max?: number;
+}) {
   return (
     <div className="sys-stepper">
       <span>{label}</span>
@@ -647,7 +804,13 @@ function Stepper({ label, value, set, min = 0, max = 3 }: { label: ReactNode; va
 }
 
 /** Advance a multi-round widget a moment after the current round is met. */
-function useRoundAdvance(done: boolean, round: number, total: number, next: () => void, delay = 900) {
+function useRoundAdvance(
+  done: boolean,
+  round: number,
+  total: number,
+  next: () => void,
+  delay = 900,
+) {
   useEffect(() => {
     if (!done || round >= total) return;
     const id = setTimeout(() => {
@@ -715,18 +878,27 @@ function TMGame({ ch, onSolve, solved }: WidgetProps & { ch: TMChallenge }) {
     setRes(r);
     sfx(r.every((x) => x.pass) ? "pass" : "fail");
   };
-  const expectText = (tt: TMTest) => (tt.out !== undefined ? tt.out : t(HALT_TEXT[tt.accept ? "Y" : "N"]!));
+  const expectText = (tt: TMTest) =>
+    tt.out !== undefined ? tt.out : t(HALT_TEXT[tt.accept ? "Y" : "N"]!);
   const curKey = status === "running" ? rk(cfg.state, tmRead(cfg)) : null;
   const selRule = sel ? table[sel] : undefined;
   const nexts = [...ch.states, ...ch.halts];
   const r = res[ix];
 
   return (
-    <div className="w">
-      <Goal text={ch.goal} done={solved} sub={`${t(T("tests passed", "testes ok", "tests réussis"))}: ${passed}/${ch.tests.length}`} />
+    <div className="forge-w">
+      <Goal
+        text={ch.goal}
+        done={solved}
+        sub={`${t(T("tests passed", "testes ok", "tests réussis"))}: ${passed}/${ch.tests.length}`}
+      />
       <div className="sys-tests">
         {ch.tests.map((tt, i) => (
-          <button key={i} className={`sys-testchip${i === ix ? " now" : ""}${res[i]?.pass ? " ok" : res[i] ? " bad" : ""}`} onClick={() => (sfx("click"), load(i))}>
+          <button
+            key={i}
+            className={`sys-testchip${i === ix ? " now" : ""}${res[i]?.pass ? " ok" : res[i] ? " bad" : ""}`}
+            onClick={() => (sfx("click"), load(i))}
+          >
             <span className="mono">{tt.input ? tt.input : "␣"}</span>
             <span className="sys-arrow">→</span>
             <span className="mono">{expectText(tt)}</span>
@@ -750,7 +922,11 @@ function TMGame({ ch, onSolve, solved }: WidgetProps & { ch: TMChallenge }) {
           <button className="sys-big" onClick={() => (sfx("click"), load(ix))} aria-label="reset">
             ⟲
           </button>
-          <button className="sys-big" disabled={status !== "running" || over || running} onClick={() => (sfx("tick"), setCfg((c) => tmStep(table, c)))}>
+          <button
+            className="sys-big"
+            disabled={status !== "running" || over || running}
+            onClick={() => (sfx("tick"), setCfg((c) => tmStep(table, c)))}
+          >
             {t(T("Step", "Passo", "Pas"))} ▸
           </button>
           <button
@@ -762,7 +938,9 @@ function TMGame({ ch, onSolve, solved }: WidgetProps & { ch: TMChallenge }) {
               setRunning(true);
             }}
           >
-            {running ? `⏸ ${t(T("Pause", "Pausar", "Pause"))}` : `▶ ${t(T("Run", "Rodar", "Lancer"))}`}
+            {running
+              ? `⏸ ${t(T("Pause", "Pausar", "Pause"))}`
+              : `▶ ${t(T("Run", "Rodar", "Lancer"))}`}
           </button>
         </div>
       </div>
@@ -775,7 +953,14 @@ function TMGame({ ch, onSolve, solved }: WidgetProps & { ch: TMChallenge }) {
               : `✗ ${t(T("Expected", "Esperado", "Attendu"))} ${expectText(test)}, ${t(T("got", "obteve", "obtenu"))} ${r.got}`}
         </p>
       )}
-      <div className="sys-rules" style={{ gridTemplateColumns: `52px repeat(${ch.symbols.length}, minmax(0, 1fr))` }}>
+      <div
+        className={`sys-rules${true && `52px repeat(${ch.symbols.length}, minmax(0, 1fr))` != null ? " forge-layout-grid-template-columns" : ""}`}
+        style={
+          {
+            "--forge-layout-grid-template-columns": `52px repeat(${ch.symbols.length}, minmax(0, 1fr))`,
+          } as CSSProperties
+        }
+      >
         <div className="sys-rh corner">
           <small>{t(T("state", "estado", "état"))}</small>
           <small>{t(T("reads →", "lê →", "lit →"))}</small>
@@ -793,7 +978,11 @@ function TMGame({ ch, onSolve, solved }: WidgetProps & { ch: TMChallenge }) {
             const k = rk(st, sym);
             const rule = table[k]!;
             return (
-              <button key={k} className={`sys-rule${sel === k ? " sel" : ""}${curKey === k ? " live" : ""}`} onClick={() => (sfx("click"), setSel(sel === k ? null : k))}>
+              <button
+                key={k}
+                className={`sys-rule${sel === k ? " sel" : ""}${curKey === k ? " live" : ""}`}
+                onClick={() => (sfx("click"), setSel(sel === k ? null : k))}
+              >
                 <span className="sys-rw">{disp(rule.w)}</span>
                 <span className="sys-rm">{ARROW[rule.m]}</span>
                 <span className="sys-rn" data-st={rule.n}>
@@ -807,12 +996,19 @@ function TMGame({ ch, onSolve, solved }: WidgetProps & { ch: TMChallenge }) {
       {selRule && sel ? (
         <div className="sys-editor">
           <div className="sys-edhead">
-            {t(T("In state", "No estado", "Dans l’état"))} <b data-st={sel.split("|")[0]}>{sel.split("|")[0]}</b>, {t(T("reading", "lendo", "en lisant"))} <b className="mono">{disp(sel.split("|")[1]!)}</b>:
+            {t(T("In state", "No estado", "Dans l’état"))}{" "}
+            <b data-st={sel.split("|")[0]}>{sel.split("|")[0]}</b>,{" "}
+            {t(T("reading", "lendo", "en lisant"))}{" "}
+            <b className="mono">{disp(sel.split("|")[1]!)}</b>:
           </div>
           <div className="sys-edgroup">
             <span>{t(T("write", "escreva", "écris"))}</span>
             {ch.symbols.map((s) => (
-              <button key={s} className={`sys-seg${selRule.w === s ? " on" : ""}`} onClick={() => setRule({ w: s })}>
+              <button
+                key={s}
+                className={`sys-seg${selRule.w === s ? " on" : ""}`}
+                onClick={() => setRule({ w: s })}
+              >
                 {disp(s)}
               </button>
             ))}
@@ -820,7 +1016,11 @@ function TMGame({ ch, onSolve, solved }: WidgetProps & { ch: TMChallenge }) {
           <div className="sys-edgroup">
             <span>{t(T("move", "ande", "bouge"))}</span>
             {(["L", "S", "R"] as Move[]).map((m) => (
-              <button key={m} className={`sys-seg${selRule.m === m ? " on" : ""}`} onClick={() => setRule({ m })}>
+              <button
+                key={m}
+                className={`sys-seg${selRule.m === m ? " on" : ""}`}
+                onClick={() => setRule({ m })}
+              >
                 {ARROW[m]}
               </button>
             ))}
@@ -828,7 +1028,12 @@ function TMGame({ ch, onSolve, solved }: WidgetProps & { ch: TMChallenge }) {
           <div className="sys-edgroup">
             <span>{t(T("then go to", "depois vá para", "puis va à"))}</span>
             {nexts.map((n) => (
-              <button key={n} className={`sys-seg wide${selRule.n === n ? " on" : ""}`} data-st={n} onClick={() => setRule({ n })}>
+              <button
+                key={n}
+                className={`sys-seg wide${selRule.n === n ? " on" : ""}`}
+                data-st={n}
+                onClick={() => setRule({ n })}
+              >
                 {label(n)}
               </button>
             ))}
@@ -852,13 +1057,25 @@ const TMParity = (p: WidgetProps) => <TMGame ch={TM_PARITY} {...p} />;
 
 /* ---- FSM vs TM ---- */
 
-const FSM_LABEL: Record<string, string> = { a0: "0a", a1: "1a", a2: "2a", a3: "3+a", b2: "−2b", b1: "−1b", b0: "✓", x: "✗" };
+const FSM_LABEL: Record<string, string> = {
+  a0: "0a",
+  a1: "1a",
+  a2: "2a",
+  a3: "3+a",
+  b2: "−2b",
+  b1: "−1b",
+  b0: "✓",
+  x: "✗",
+};
 
 function FsmLamps({ state }: { state: string }) {
   return (
     <div className="sys-lamps">
       {FSM_STATES.map((s) => (
-        <div key={s} className={`sys-lamp${s === state ? " on" : ""}${s === "a0" || s === "b0" ? " acc" : ""}${s === "x" ? " dead" : ""}`}>
+        <div
+          key={s}
+          className={`sys-lamp${s === state ? " on" : ""}${s === "a0" || s === "b0" ? " acc" : ""}${s === "x" ? " dead" : ""}`}
+        >
           {FSM_LABEL[s]}
         </div>
       ))}
@@ -875,10 +1092,14 @@ function TMAnBn({ onSolve, solved }: WidgetProps) {
   const [cfg, setCfg] = useState(() => tmInit("ab", "S"));
   const [running, setRunning] = useState(false);
   const fsmWrong = str.length > 0 && fsmAccepts(str) !== isAnBn(str);
-  const pigeon = picks.length === 2 && picks[0] !== picks[1] && fsmRun("a".repeat(picks[0]!)) === fsmRun("a".repeat(picks[1]!));
+  const pigeon =
+    picks.length === 2 &&
+    picks[0] !== picks[1] &&
+    fsmRun("a".repeat(picks[0]!)) === fsmRun("a".repeat(picks[1]!));
   const st = tmStatus(cfg);
   const tmDone = st !== "running";
-  const done = round === 0 ? fsmWrong : round === 1 ? pigeon : round === 2 ? tmDone && fsmWrong : false;
+  const done =
+    round === 0 ? fsmWrong : round === 1 ? pigeon : round === 2 ? tmDone && fsmWrong : false;
   useRoundAdvance(done, round, 3, () => setRound((r) => r + 1), round === 1 ? 2200 : 1100);
   useSolveWhen(round >= 3, onSolve, solved);
 
@@ -903,13 +1124,35 @@ function TMAnBn({ onSolve, solved }: WidgetProps) {
   const yes = t(T("YES", "SIM", "OUI"));
   const no = t(T("NO", "NÃO", "NON"));
   const goals = [
-    T("This 8-state machine claims to spot words like aaabbb (n a's then n b's). Type a word that fools it.", "Esta máquina de 8 estados diz reconhecer palavras como aaabbb (n a's e depois n b's). Digite uma palavra que a engane.", "Cette machine à 8 états prétend reconnaître aaabbb (n a puis n b). Tape un mot qui la trompe."),
-    T("Why did it fail? Tap two different numbers of a's that leave the machine in the same state.", "Por que falhou? Toque em duas quantidades diferentes de a's que deixam a máquina no mesmo estado.", "Pourquoi ? Touche deux nombres de a différents qui laissent la machine dans le même état."),
-    T("Now give your tricky word to a Turing machine and run it. Does it get it right?", "Agora dê sua palavra difícil a uma máquina de Turing e rode. Ela acerta?", "Donne ton mot piège à une machine de Turing et lance-la. A-t-elle raison ?"),
+    T(
+      "This 8-state machine claims to spot words like aaabbb (n a's then n b's). Type a word that fools it.",
+      "Esta máquina de 8 estados diz reconhecer palavras como aaabbb (n a's e depois n b's). Digite uma palavra que a engane.",
+      "Cette machine à 8 états prétend reconnaître aaabbb (n a puis n b). Tape un mot qui la trompe.",
+    ),
+    T(
+      "Why did it fail? Tap two different numbers of a's that leave the machine in the same state.",
+      "Por que falhou? Toque em duas quantidades diferentes de a's que deixam a máquina no mesmo estado.",
+      "Pourquoi ? Touche deux nombres de a différents qui laissent la machine dans le même état.",
+    ),
+    T(
+      "Now give your tricky word to a Turing machine and run it. Does it get it right?",
+      "Agora dê sua palavra difícil a uma máquina de Turing e rode. Ela acerta?",
+      "Donne ton mot piège à une machine de Turing et lance-la. A-t-elle raison ?",
+    ),
   ];
   const builder = (
     <div className="w-col">
-      <div className="sys-word mono">{str ? [...str].map((c, i) => <span key={i} className={c === "a" ? "ca" : "cb"}>{c}</span>) : <i>{t(T("(empty)", "(vazia)", "(vide)"))}</i>}</div>
+      <div className="sys-word mono">
+        {str ? (
+          [...str].map((c, i) => (
+            <span key={i} className={c === "a" ? "ca" : "cb"}>
+              {c}
+            </span>
+          ))
+        ) : (
+          <i>{t(T("(empty)", "(vazia)", "(vide)"))}</i>
+        )}
+      </div>
       <div className="w-row center">
         <button className="sys-big ka" onClick={() => edit(str + "a")} disabled={str.length >= 14}>
           + a
@@ -928,23 +1171,36 @@ function TMAnBn({ onSolve, solved }: WidgetProps) {
   );
   const truth = isAnBn(str);
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal text={goals[Math.min(round, 2)]!} done={solved} sub={`${Math.min(round, 3)}/3`} />
       {round === 0 || round >= 3 ? (
         <>
           <FsmLamps state={fsmRun(str)} />
           {builder}
           <div className="w-row center">
-            <div className={`readout ${fsmAccepts(str) ? "accent" : "warn"}`}>
+            <div className={`readout ${fsmAccepts(str) ? "forge-accent" : "warn"}`}>
               <b>{fsmAccepts(str) ? yes : no}</b>
-              <span>{t(T("8-state FSM says", "a FSM de 8 estados diz", "l’AFD à 8 états dit"))}</span>
+              <span>
+                {t(T("8-state FSM says", "a FSM de 8 estados diz", "l’AFD à 8 états dit"))}
+              </span>
             </div>
-            <div className={`readout ${truth ? "accent" : "warn"}`}>
+            <div className={`readout ${truth ? "forge-accent" : "warn"}`}>
               <b>{truth ? yes : no}</b>
               <span>{t(T("correct answer", "resposta certa", "bonne réponse"))}</span>
             </div>
           </div>
-          {fsmWrong && <p className="sys-verdict bad-text">⚡ {t(T("Fooled it! The FSM is wrong about this word.", "Enganou! A FSM errou nesta palavra.", "Piégée ! L’AFD se trompe sur ce mot."))}</p>}
+          {fsmWrong && (
+            <p className="sys-verdict bad-text">
+              ⚡{" "}
+              {t(
+                T(
+                  "Fooled it! The FSM is wrong about this word.",
+                  "Enganou! A FSM errou nesta palavra.",
+                  "Piégée ! L’AFD se trompe sur ce mot.",
+                ),
+              )}
+            </p>
+          )}
         </>
       ) : round === 1 ? (
         <>
@@ -969,7 +1225,14 @@ function TMAnBn({ onSolve, solved }: WidgetProps) {
           </div>
           {pigeon && (
             <p className="sys-verdict good">
-              ✓ {t(T(`a×${picks[0]} and a×${picks[1]} land in the same state, so the machine can't tell them apart: whatever it answers after ${Math.min(picks[0]!, picks[1]!)} b's, it is wrong for one of them!`, `a×${picks[0]} e a×${picks[1]} caem no mesmo estado, então a máquina não distingue os dois: o que ela responder depois de ${Math.min(picks[0]!, picks[1]!)} b's estará errado para um deles!`, `a×${picks[0]} et a×${picks[1]} tombent dans le même état : après ${Math.min(picks[0]!, picks[1]!)} b, elle se trompe forcément pour l’un des deux !`))}
+              ✓{" "}
+              {t(
+                T(
+                  `a×${picks[0]} and a×${picks[1]} land in the same state, so the machine can't tell them apart: whatever it answers after ${Math.min(picks[0]!, picks[1]!)} b's, it is wrong for one of them!`,
+                  `a×${picks[0]} e a×${picks[1]} caem no mesmo estado, então a máquina não distingue os dois: o que ela responder depois de ${Math.min(picks[0]!, picks[1]!)} b's estará errado para um deles!`,
+                  `a×${picks[0]} et a×${picks[1]} tombent dans le même état : après ${Math.min(picks[0]!, picks[1]!)} b, elle se trompe forcément pour l’un des deux !`,
+                ),
+              )}
             </p>
           )}
         </>
@@ -1000,11 +1263,21 @@ function TMAnBn({ onSolve, solved }: WidgetProps) {
               {running ? "⏸" : `▶ ${t(T("Run TM", "Rodar MT", "Lancer MT"))}`}
             </button>
           </div>
-          <p className="w-note">{t(T("Watch it: it crosses off one a (X) and one b (Y) per trip, using the tape as unlimited memory.", "Observe: ela risca um a (X) e um b (Y) a cada viagem, usando a fita como memória ilimitada.", "Regarde : elle barre un a (X) et un b (Y) à chaque aller-retour, la bande servant de mémoire illimitée."))}</p>
+          <p className="w-note">
+            {t(
+              T(
+                "Watch it: it crosses off one a (X) and one b (Y) per trip, using the tape as unlimited memory.",
+                "Observe: ela risca um a (X) e um b (Y) a cada viagem, usando a fita como memória ilimitada.",
+                "Regarde : elle barre un a (X) et un b (Y) à chaque aller-retour, la bande servant de mémoire illimitée.",
+              ),
+            )}
+          </p>
           {tmDone && (
             <p className={`sys-verdict ${fsmWrong ? "good" : ""}`}>
-              {t(T("Turing machine", "Máquina de Turing", "Machine de Turing"))}: <b>{st === "accept" ? yes : no}</b> · FSM: <b>{fsmAccepts(str) ? yes : no}</b>
-              {!fsmWrong && ` — ${t(T("both agree here; try a word that fooled the FSM.", "as duas concordam aqui; tente uma palavra que enganou a FSM.", "les deux sont d’accord ; essaie un mot qui piège l’AFD."))}`}
+              {t(T("Turing machine", "Máquina de Turing", "Machine de Turing"))}:{" "}
+              <b>{st === "accept" ? yes : no}</b> · FSM: <b>{fsmAccepts(str) ? yes : no}</b>
+              {!fsmWrong &&
+                ` — ${t(T("both agree here; try a word that fooled the FSM.", "as duas concordam aqui; tente uma palavra que enganou a FSM.", "les deux sont d’accord ; essaie un mot qui piège l’AFD."))}`}
             </p>
           )}
         </>
@@ -1029,7 +1302,8 @@ function TMHalt({ onSolve, solved }: WidgetProps) {
       cs.map((c, k) => {
         if (k !== i) return c;
         let x = c;
-        for (let s = 0; s < n && tmStatus(x) === "running" && x.steps < 5000; s++) x = tmStep(HALT_MACHINES[k]!.table, x);
+        for (let s = 0; s < n && tmStatus(x) === "running" && x.steps < 5000; s++)
+          x = tmStep(HALT_MACHINES[k]!.table, x);
         return x;
       }),
     );
@@ -1040,8 +1314,16 @@ function TMHalt({ onSolve, solved }: WidgetProps) {
     sfx(r.every(Boolean) ? "pass" : "fail");
   };
   return (
-    <div className="w">
-      <Goal text={T("Each machine starts on a blank tape. Which ones will eventually HALT, and which run forever?", "Cada máquina começa numa fita vazia. Quais vão PARAR um dia, e quais rodam para sempre?", "Chaque machine part d’une bande vide. Lesquelles finiront par s’ARRÊTER, et lesquelles tournent pour toujours ?")} done={solved} sub={checked ? `${checked.filter(Boolean).length}/${HALT_MACHINES.length}` : undefined} />
+    <div className="forge-w">
+      <Goal
+        text={T(
+          "Each machine starts on a blank tape. Which ones will eventually HALT, and which run forever?",
+          "Cada máquina começa numa fita vazia. Quais vão PARAR um dia, e quais rodam para sempre?",
+          "Chaque machine part d’une bande vide. Lesquelles finiront par s’ARRÊTER, et lesquelles tournent pour toujours ?",
+        )}
+        done={solved}
+        sub={checked ? `${checked.filter(Boolean).length}/${HALT_MACHINES.length}` : undefined}
+      />
       <div className="sys-machines">
         {HALT_MACHINES.map((m, i) => {
           const c = cfgs[i]!;
@@ -1078,7 +1360,12 @@ function TMHalt({ onSolve, solved }: WidgetProps) {
               <TapeView cfg={c} small />
               <div className="w-row">
                 {[1, 10, 100].map((n) => (
-                  <button key={n} className="btn sm sys-runbtn" disabled={halted || c.steps >= 5000} onClick={() => run(i, n)}>
+                  <button
+                    key={n}
+                    className="btn sm sys-runbtn"
+                    disabled={halted || c.steps >= 5000}
+                    onClick={() => run(i, n)}
+                  >
                     +{n}
                   </button>
                 ))}
@@ -1094,7 +1381,9 @@ function TMHalt({ onSolve, solved }: WidgetProps) {
                       setVerdict(verdict.map((v, k) => (k === i ? h : v)));
                     }}
                   >
-                    {h ? `⏹ ${t(T("halts", "para", "s’arrête"))}` : `∞ ${t(T("never halts", "nunca para", "jamais"))}`}
+                    {h
+                      ? `⏹ ${t(T("halts", "para", "s’arrête"))}`
+                      : `∞ ${t(T("never halts", "nunca para", "jamais"))}`}
                   </button>
                 ))}
               </div>
@@ -1103,12 +1392,37 @@ function TMHalt({ onSolve, solved }: WidgetProps) {
         })}
       </div>
       <div className="w-row center">
-        <button className="btn primary sys-wide" disabled={verdict.some((v) => v === null)} onClick={check}>
+        <button
+          className="btn primary sys-wide"
+          disabled={verdict.some((v) => v === null)}
+          onClick={check}
+        >
           {t(T("Check my answers", "Conferir respostas", "Vérifier"))}
         </button>
       </div>
-      {checked && !allRight && <p className="sys-verdict bad-text">{t(T("Not all right yet. Running a machine longer can prove it halts — but never that it won't!", "Ainda não. Rodar mais pode provar que uma máquina para — mas nunca que ela não para!", "Pas encore. Faire tourner plus longtemps peut prouver l’arrêt — jamais le contraire !"))}</p>}
-      {allRight && <p className="sys-verdict good">✓ {t(T("Machine 3 is the 4-state 'busy beaver': 107 steps, then it stops. No program can predict this for every machine.", "A máquina 3 é o 'castor ocupado' de 4 estados: 107 passos e para. Nenhum programa consegue prever isso para toda máquina.", "La machine 3 est le « castor affairé » à 4 états : 107 pas puis arrêt. Aucun programme ne peut prédire ça pour toutes."))}</p>}
+      {checked && !allRight && (
+        <p className="sys-verdict bad-text">
+          {t(
+            T(
+              "Not all right yet. Running a machine longer can prove it halts — but never that it won't!",
+              "Ainda não. Rodar mais pode provar que uma máquina para — mas nunca que ela não para!",
+              "Pas encore. Faire tourner plus longtemps peut prouver l’arrêt — jamais le contraire !",
+            ),
+          )}
+        </p>
+      )}
+      {allRight && (
+        <p className="sys-verdict good">
+          ✓{" "}
+          {t(
+            T(
+              "Machine 3 is the 4-state 'busy beaver': 107 steps, then it stops. No program can predict this for every machine.",
+              "A máquina 3 é o 'castor ocupado' de 4 estados: 107 passos e para. Nenhum programa consegue prever isso para toda máquina.",
+              "La machine 3 est le « castor affairé » à 4 états : 107 pas puis arrêt. Aucun programme ne peut prédire ça pour toutes.",
+            ),
+          )}
+        </p>
+      )}
     </div>
   );
 }
@@ -1117,7 +1431,16 @@ function TMHalt({ onSolve, solved }: WidgetProps) {
  * OS — widgets
  * ===================================================================== */
 
-const PROC_COLORS = ["var(--sig-x)", "var(--accent)", "var(--sig-bus)", "var(--sig-high)", "#ff7ab6", "#c792ea", "#ffd166", "#7fdbca"];
+const PROC_COLORS = [
+  "var(--sig-x)",
+  "var(--accent)",
+  "var(--sig-bus)",
+  "var(--sig-high)",
+  "var(--forge-hue-rose)",
+  "var(--forge-hue-lilac)",
+  "var(--forge-hue-gold)",
+  "var(--forge-hue-mint)",
+];
 const PROC_ICONS = ["🎮", "🎵", "⌨️", "💬", "📷", "📧", "🧮", "🌐"];
 
 function OSTimer({ onSolve, solved }: WidgetProps) {
@@ -1150,16 +1473,38 @@ function OSTimer({ onSolve, solved }: WidgetProps) {
       }
     }
   const goals = [
-    T("The game 🎮 is stuck in an endless loop and nobody else gets a turn. Make the CPU take control back.", "O jogo 🎮 está preso num laço infinito e ninguém mais tem vez. Faça a CPU retomar o controle.", "Le jeu 🎮 tourne en boucle et personne d’autre n’a son tour. Fais reprendre la main au CPU."),
-    T("4 programs share the CPU; each switch costs 2 ms. Pick a time slice so switching wastes ≤ 10% AND nobody waits more than 100 ms.", "4 programas dividem a CPU; cada troca custa 2 ms. Escolha a fatia de tempo para que as trocas gastem ≤ 10% E ninguém espere mais de 100 ms.", "4 programmes partagent le CPU ; chaque bascule coûte 2 ms. Choisis la tranche : ≤ 10 % perdu ET attente ≤ 100 ms."),
-    T("Now 8 programs! Allow up to 20% waste — still nobody may wait more than 100 ms.", "Agora 8 programas! Pode gastar até 20% — mas ninguém espera mais de 100 ms.", "Maintenant 8 programmes ! Jusqu’à 20 % de perte — attente toujours ≤ 100 ms."),
+    T(
+      "The game 🎮 is stuck in an endless loop and nobody else gets a turn. Make the CPU take control back.",
+      "O jogo 🎮 está preso num laço infinito e ninguém mais tem vez. Faça a CPU retomar o controle.",
+      "Le jeu 🎮 tourne en boucle et personne d’autre n’a son tour. Fais reprendre la main au CPU.",
+    ),
+    T(
+      "4 programs share the CPU; each switch costs 2 ms. Pick a time slice so switching wastes ≤ 10% AND nobody waits more than 100 ms.",
+      "4 programas dividem a CPU; cada troca custa 2 ms. Escolha a fatia de tempo para que as trocas gastem ≤ 10% E ninguém espere mais de 100 ms.",
+      "4 programmes partagent le CPU ; chaque bascule coûte 2 ms. Choisis la tranche : ≤ 10 % perdu ET attente ≤ 100 ms.",
+    ),
+    T(
+      "Now 8 programs! Allow up to 20% waste — still nobody may wait more than 100 ms.",
+      "Agora 8 programas! Pode gastar até 20% — mas ninguém espera mais de 100 ms.",
+      "Maintenant 8 programmes ! Jusqu’à 20 % de perte — attente toujours ≤ 100 ms.",
+    ),
   ];
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal text={goals[Math.min(round, 2)]!} done={solved} sub={`${Math.min(round, 3)}/3`} />
       <div className="sys-cpuline">
         {segs.map((s, i) => (
-          <div key={i} className={`sys-seg-t${s.p < 0 ? " sw" : ""}`} style={{ flexGrow: s.len, background: s.p < 0 ? undefined : PROC_COLORS[s.p] }} title={s.p < 0 ? "switch" : PROC_ICONS[s.p]}>
+          <div
+            key={i}
+            className={`${`sys-seg-t${s.p < 0 ? " sw" : ""}`}${true && s.len != null ? " forge-layout-flex-grow" : ""}${true && (s.p < 0 ? undefined : PROC_COLORS[s.p]) != null ? " forge-layout-background" : ""}`}
+            style={
+              {
+                "--forge-layout-flex-grow": s.len,
+                "--forge-layout-background": s.p < 0 ? undefined : PROC_COLORS[s.p],
+              } as CSSProperties
+            }
+            title={s.p < 0 ? "switch" : PROC_ICONS[s.p]}
+          >
             {s.p >= 0 && s.len >= 12 ? PROC_ICONS[s.p] : ""}
           </div>
         ))}
@@ -1171,7 +1516,11 @@ function OSTimer({ onSolve, solved }: WidgetProps) {
       </div>
       <div className="w-row">
         {Array.from({ length: n }, (_, i) => (
-          <span key={i} className="sys-proc" style={{ borderColor: PROC_COLORS[i] }}>
+          <span
+            key={i}
+            className={`sys-proc${true && PROC_COLORS[i] != null ? " forge-layout-border-color" : ""}`}
+            style={{ "--forge-layout-border-color": PROC_COLORS[i] } as CSSProperties}
+          >
             {PROC_ICONS[i]} {!timer && i > 0 ? "💤" : ""}
           </span>
         ))}
@@ -1184,30 +1533,59 @@ function OSTimer({ onSolve, solved }: WidgetProps) {
             setTimer(!timer);
           }}
         >
-          ⏰ {t(T("Timer interrupt", "Interrupção do timer", "Interruption timer"))}: {timer ? "ON" : "OFF"}
+          ⏰ {t(T("Timer interrupt", "Interrupção do timer", "Interruption timer"))}:{" "}
+          {timer ? "ON" : "OFF"}
         </button>
       </div>
       {round >= 1 && (
         <>
-          <Slider value={q} min={1} max={60} onChange={setQ} label={t(T("time slice", "fatia de tempo", "tranche"))} format={(v) => `${v} ms`} />
+          <Slider
+            value={q}
+            min={1}
+            max={60}
+            onChange={setQ}
+            label={t(T("time slice", "fatia de tempo", "tranche"))}
+            format={(v) => `${v} ms`}
+          />
           <div className="w-row">
-            <div className={`readout ${okOver ? "accent" : "warn"}`}>
+            <div className={`readout ${okOver ? "forge-accent" : "warn"}`}>
               <b>{timer ? `${(overhead * 100).toFixed(1)}%` : "—"}</b>
               <span>
-                {t(T("time wasted switching", "tempo gasto trocando", "temps perdu"))} (≤ {maxOver * 100}%)
+                {t(T("time wasted switching", "tempo gasto trocando", "temps perdu"))} (≤{" "}
+                {maxOver * 100}%)
               </span>
             </div>
-            <div className={`readout ${okWait ? "accent" : "warn"}`}>
+            <div className={`readout ${okWait ? "forge-accent" : "warn"}`}>
               <b>{timer ? `${wait} ms` : "∞"}</b>
-              <span>{t(T("longest wait (≤ 100 ms)", "maior espera (≤ 100 ms)", "attente max (≤ 100 ms)"))}</span>
+              <span>
+                {t(
+                  T("longest wait (≤ 100 ms)", "maior espera (≤ 100 ms)", "attente max (≤ 100 ms)"),
+                )}
+              </span>
             </div>
           </div>
           <p className="w-note">
-            {t(T("Gray slivers are context switches: the OS saving one program and loading the next.", "As faixas cinzas são trocas de contexto: o SO salvando um programa e carregando o próximo.", "Les fines bandes grises sont les commutations de contexte."))}
+            {t(
+              T(
+                "Gray slivers are context switches: the OS saving one program and loading the next.",
+                "As faixas cinzas são trocas de contexto: o SO salvando um programa e carregando o próximo.",
+                "Les fines bandes grises sont les commutations de contexte.",
+              ),
+            )}
           </p>
         </>
       )}
-      {round === 0 && !timer && <p className="w-note">{t(T("Without a timer, the CPU only listens to the running program — and this one never gives up.", "Sem timer, a CPU só obedece o programa rodando — e este nunca desiste.", "Sans timer, le CPU n’écoute que le programme en cours — qui ne lâche jamais."))}</p>}
+      {round === 0 && !timer && (
+        <p className="w-note">
+          {t(
+            T(
+              "Without a timer, the CPU only listens to the running program — and this one never gives up.",
+              "Sem timer, a CPU só obedece o programa rodando — e este nunca desiste.",
+              "Sans timer, le CPU n’écoute que le programme en cours — qui ne lâche jamais.",
+            ),
+          )}
+        </p>
+      )}
     </div>
   );
 }
@@ -1234,8 +1612,16 @@ function OSCtx({ onSolve, solved }: WidgetProps) {
     1500,
   );
   useSolveWhen(round >= 2, onSolve, solved);
-  const owner = (r: Reg, v: number | undefined): Proc | null => (v === undefined ? null : v === CTX_A[r] ? "A" : v === CTX_B_OLD[r] || v === CTX_B_NEW[r] ? "B" : null);
-  const fmt = (r: Reg, v: number | undefined) => (v === undefined ? "—" : r === "PC" || r === "SP" ? hex(v) : String(v));
+  const owner = (r: Reg, v: number | undefined): Proc | null =>
+    v === undefined
+      ? null
+      : v === CTX_A[r]
+        ? "A"
+        : v === CTX_B_OLD[r] || v === CTX_B_NEW[r]
+          ? "B"
+          : null;
+  const fmt = (r: Reg, v: number | undefined) =>
+    v === undefined ? "—" : r === "PC" || r === "SP" ? hex(v) : String(v);
   const tap = (who: Proc, r: Reg) => {
     if (round >= 2) return;
     if (who === R.from) {
@@ -1261,7 +1647,13 @@ function OSCtx({ onSolve, solved }: WidgetProps) {
       <div className="sys-pcb">
         <div className="sys-pcbhead" data-own={who}>
           PCB {who}
-          <small>{round < 2 ? (saving ? t(T("tap = save here", "toque = salvar aqui", "touche = sauver ici")) : t(T("tap = load to CPU", "toque = carregar na CPU", "touche = charger"))) : ""}</small>
+          <small>
+            {round < 2
+              ? saving
+                ? t(T("tap = save here", "toque = salvar aqui", "touche = sauver ici"))
+                : t(T("tap = load to CPU", "toque = carregar na CPU", "touche = charger"))
+              : ""}
+          </small>
         </div>
         {REGS.map((r) => {
           const v = s.pcb[who][r];
@@ -1269,7 +1661,13 @@ function OSCtx({ onSolve, solved }: WidgetProps) {
           const corrupt = saving && v !== undefined && v !== R.fromVals[r];
           const stale = who === "B" && round === 1 && v === CTX_B_OLD[r];
           return (
-            <button key={r} className={`sys-regcell${corrupt ? " corrupt" : ""}${stale ? " stale" : ""}${flash === `${who}${r}` ? " flash" : ""}`} data-own={corrupt ? undefined : (own ?? undefined)} onClick={() => tap(who, r)} disabled={round >= 2}>
+            <button
+              key={r}
+              className={`sys-regcell${corrupt ? " corrupt" : ""}${stale ? " stale" : ""}${flash === `${who}${r}` ? " flash" : ""}`}
+              data-own={corrupt ? undefined : (own ?? undefined)}
+              onClick={() => tap(who, r)}
+              disabled={round >= 2}
+            >
               <small>{r}</small>
               <b>{fmt(r, v)}</b>
               {stale && <em>{t(T("old", "velho", "ancien"))}</em>}
@@ -1281,11 +1679,19 @@ function OSCtx({ onSolve, solved }: WidgetProps) {
     );
   };
   const goals = [
-    T("Timer interrupt! Switch the CPU from program A to program B without losing anything of A.", "Interrupção do timer! Troque a CPU do programa A para o B sem perder nada do A.", "Interruption ! Passe le CPU de A à B sans rien perdre de A."),
-    T("B ran for a while (its registers changed). Switch back to A — careful, B's save box holds old values.", "B rodou um pouco (seus registradores mudaram). Volte para o A — cuidado, a caixa de B tem valores velhos.", "B a tourné (ses registres ont changé). Reviens à A — attention, la boîte de B contient d’anciennes valeurs."),
+    T(
+      "Timer interrupt! Switch the CPU from program A to program B without losing anything of A.",
+      "Interrupção do timer! Troque a CPU do programa A para o B sem perder nada do A.",
+      "Interruption ! Passe le CPU de A à B sans rien perdre de A.",
+    ),
+    T(
+      "B ran for a while (its registers changed). Switch back to A — careful, B's save box holds old values.",
+      "B rodou um pouco (seus registradores mudaram). Volte para o A — cuidado, a caixa de B tem valores velhos.",
+      "B a tourné (ses registres ont changé). Reviens à A — attention, la boîte de B contient d’anciennes valeurs.",
+    ),
   ];
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal text={goals[Math.min(round, 1)]!} done={solved} sub={`${Math.min(round, 2)}/2`} />
       <div className="sys-ctx">
         {col("A")}
@@ -1295,7 +1701,11 @@ function OSCtx({ onSolve, solved }: WidgetProps) {
             <small>{t(T("registers", "registradores", "registres"))}</small>
           </div>
           {REGS.map((r) => (
-            <div key={r} className={`sys-regcell cpu${flash === `cpu${r}` ? " flash" : ""}`} data-own={owner(r, s.cpu[r]) ?? undefined}>
+            <div
+              key={r}
+              className={`sys-regcell cpu${flash === `cpu${r}` ? " flash" : ""}`}
+              data-own={owner(r, s.cpu[r]) ?? undefined}
+            >
               <small>{r}</small>
               <b>{fmt(r, s.cpu[r])}</b>
             </div>
@@ -1304,20 +1714,42 @@ function OSCtx({ onSolve, solved }: WidgetProps) {
         {col("B")}
       </div>
       <div className="w-row center">
-        <span className="chip-pill sys-own-a">● {t(T("A's values", "valores de A", "valeurs de A"))}</span>
-        <span className="chip-pill sys-own-b">● {t(T("B's values", "valores de B", "valeurs de B"))}</span>
+        <span className="chip-pill sys-own-a">
+          ● {t(T("A's values", "valores de A", "valeurs de A"))}
+        </span>
+        <span className="chip-pill sys-own-b">
+          ● {t(T("B's values", "valores de B", "valeurs de B"))}
+        </span>
       </div>
       {lost.length > 0 && (
         <div className="sys-alert">
           <span>
-            💥 {t(T(`Program ${R.from}'s ${lost.join(", ")} is gone forever — you loaded over it before saving. ${R.from} will crash when it resumes!`, `${lost.join(", ")} do programa ${R.from} sumiu para sempre — você carregou por cima antes de salvar. ${R.from} vai travar quando voltar!`, `${lost.join(", ")} de ${R.from} est perdu — écrasé avant d’être sauvé. ${R.from} plantera !`))}
+            💥{" "}
+            {t(
+              T(
+                `Program ${R.from}'s ${lost.join(", ")} is gone forever — you loaded over it before saving. ${R.from} will crash when it resumes!`,
+                `${lost.join(", ")} do programa ${R.from} sumiu para sempre — você carregou por cima antes de salvar. ${R.from} vai travar quando voltar!`,
+                `${lost.join(", ")} de ${R.from} est perdu — écrasé avant d’être sauvé. ${R.from} plantera !`,
+              ),
+            )}
           </span>
           <button className="btn sm" onClick={() => (sfx("click"), setS(R.start))}>
             ⟲ {t(T("Undo all", "Desfazer tudo", "Tout annuler"))}
           </button>
         </div>
       )}
-      {done && <p className="sys-verdict good">▶ {t(T(`Program ${R.to} resumes at PC = ${hex(R.toVals.PC)}, exactly where it stopped. It never noticed!`, `O programa ${R.to} continua em PC = ${hex(R.toVals.PC)}, exatamente onde parou. Nem percebeu!`, `${R.to} reprend à PC = ${hex(R.toVals.PC)}, exactement où il s’était arrêté.`))}</p>}
+      {done && (
+        <p className="sys-verdict good">
+          ▶{" "}
+          {t(
+            T(
+              `Program ${R.to} resumes at PC = ${hex(R.toVals.PC)}, exactly where it stopped. It never noticed!`,
+              `O programa ${R.to} continua em PC = ${hex(R.toVals.PC)}, exatamente onde parou. Nem percebeu!`,
+              `${R.to} reprend à PC = ${hex(R.toVals.PC)}, exactement où il s’était arrêté.`,
+            ),
+          )}
+        </p>
+      )}
       {!done && lost.length === 0 && round < 2 && (
         <div className="w-row center">
           <button className="btn ghost sm" onClick={() => (sfx("click"), setS(R.start))}>
@@ -1332,9 +1764,29 @@ function OSCtx({ onSolve, solved }: WidgetProps) {
 /* ---- Scheduler ---- */
 
 const PID_INFO: Record<Pid, { icon: string; name: Text; need: Text }> = {
-  K: { icon: "⌨️", name: T("Keyboard echo", "Eco do teclado", "Écho clavier"), need: T("answer each key within 1 tick", "responder cada tecla em até 1 tique", "répondre en ≤ 1 tic") },
-  J: { icon: "🎬", name: T("Video render", "Render de vídeo", "Rendu vidéo"), need: T(`needs ${SCHED_JOB} ticks by the end`, `precisa de ${SCHED_JOB} tiques até o fim`, `${SCHED_JOB} tics avant la fin`) },
-  B: { icon: "💾", name: T("Backup", "Backup", "Sauvegarde"), need: T("always busy, no deadline", "sempre ocupado, sem prazo", "toujours occupé, sans délai") },
+  K: {
+    icon: "⌨️",
+    name: T("Keyboard echo", "Eco do teclado", "Écho clavier"),
+    need: T(
+      "answer each key within 1 tick",
+      "responder cada tecla em até 1 tique",
+      "répondre en ≤ 1 tic",
+    ),
+  },
+  J: {
+    icon: "🎬",
+    name: T("Video render", "Render de vídeo", "Rendu vidéo"),
+    need: T(
+      `needs ${SCHED_JOB} ticks by the end`,
+      `precisa de ${SCHED_JOB} tiques até o fim`,
+      `${SCHED_JOB} tics avant la fin`,
+    ),
+  },
+  B: {
+    icon: "💾",
+    name: T("Backup", "Backup", "Sauvegarde"),
+    need: T("always busy, no deadline", "sempre ocupado, sem prazo", "toujours occupé, sans délai"),
+  },
 };
 
 function SchedTimeline({ s, live }: { s: Sched; live?: boolean }) {
@@ -1346,7 +1798,7 @@ function SchedTimeline({ s, live }: { s: Sched; live?: boolean }) {
         return (
           <div key={i} className={`sys-tick${live && i === s.t ? " now" : ""}`}>
             <span className={`sys-key${key ? " on" : ""}`}>{key ? "⌨" : ""}</span>
-            <div className={`sys-slot${p ? ` p${p}` : ""}`}>{p ? PID_INFO[p].icon : ""}</div>
+            <div className={`sys-slot${p ? ` forge-p${p}` : ""}`}>{p ? PID_INFO[p].icon : ""}</div>
             <small>{i}</small>
           </div>
         );
@@ -1374,25 +1826,44 @@ function OSScheduler({ onSolve, solved }: WidgetProps) {
     setS(n);
   };
   const POL: Record<Policy, Text> = {
-    fifo: T("First come, first served", "Primeiro a chegar, primeiro servido", "Premier arrivé, premier servi"),
+    fifo: T(
+      "First come, first served",
+      "Primeiro a chegar, primeiro servido",
+      "Premier arrivé, premier servi",
+    ),
     rr: T("Round-robin (take turns)", "Round-robin (revezamento)", "Tourniquet (chacun son tour)"),
     prio: T("Priority: ⌨️ > 🎬 > 💾", "Prioridade: ⌨️ > 🎬 > 💾", "Priorité : ⌨️ > 🎬 > 💾"),
   };
   const goals = [
-    T("You are the OS! Every tick, choose who runs. Echo every keypress within 1 tick AND finish the render by tick 12.", "Você é o SO! A cada tique, escolha quem roda. Responda cada tecla em até 1 tique E termine o render até o tique 12.", "Tu es l’OS ! À chaque tic, choisis qui tourne. Écho de chaque touche en ≤ 1 tic ET rendu fini au tic 12."),
-    T("Now write a rule instead of choosing by hand: find the policy that meets both goals by itself.", "Agora crie uma regra em vez de escolher na mão: ache a política que cumpre as duas metas sozinha.", "Maintenant une règle au lieu de choisir à la main : trouve la politique qui réussit seule."),
+    T(
+      "You are the OS! Every tick, choose who runs. Echo every keypress within 1 tick AND finish the render by tick 12.",
+      "Você é o SO! A cada tique, escolha quem roda. Responda cada tecla em até 1 tique E termine o render até o tique 12.",
+      "Tu es l’OS ! À chaque tic, choisis qui tourne. Écho de chaque touche en ≤ 1 tic ET rendu fini au tic 12.",
+    ),
+    T(
+      "Now write a rule instead of choosing by hand: find the policy that meets both goals by itself.",
+      "Agora crie uma regra em vez de escolher na mão: ache a política que cumpre as duas metas sozinha.",
+      "Maintenant une règle au lieu de choisir à la main : trouve la politique qui réussit seule.",
+    ),
   ];
   const verdictRow = (x: Sched) => {
     const o = schedOk(x);
     return (
       <div className="w-row">
-        <span className={`chip-pill${o.echo ? " got" : " sys-badpill"}`}>⌨️ {o.echo ? "✓" : `✗ ${schedMissed(x)} ${t(T("late", "atrasadas", "en retard"))}`}</span>
-        <span className={`chip-pill${o.job ? " got" : " sys-badpill"}`}>🎬 {o.job ? "✓" : `✗ ${x.jobLeft} ${t(T("ticks short", "tiques faltando", "tics manquants"))}`}</span>
+        <span className={`chip-pill${o.echo ? " got" : " sys-badpill"}`}>
+          ⌨️ {o.echo ? "✓" : `✗ ${schedMissed(x)} ${t(T("late", "atrasadas", "en retard"))}`}
+        </span>
+        <span className={`chip-pill${o.job ? " got" : " sys-badpill"}`}>
+          🎬{" "}
+          {o.job
+            ? "✓"
+            : `✗ ${x.jobLeft} ${t(T("ticks short", "tiques faltando", "tics manquants"))}`}
+        </span>
       </div>
     );
   };
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal text={goals[Math.min(round, 1)]!} done={solved} sub={`${Math.min(round, 2)}/2`} />
       {round === 0 || round >= 2 ? (
         <>
@@ -1401,12 +1872,23 @@ function OSScheduler({ onSolve, solved }: WidgetProps) {
             {(["K", "J", "B"] as Pid[]).map((p) => {
               const can = runnable.includes(p) && s.t < SCHED_TICKS;
               return (
-                <button key={p} className={`sys-procbtn p${p}`} disabled={!can || round >= 2} onClick={() => pick(p)}>
+                <button
+                  key={p}
+                  className={`sys-procbtn forge-p${p}`}
+                  disabled={!can || round >= 2}
+                  onClick={() => pick(p)}
+                >
                   <span className="sys-picon">{PID_INFO[p].icon}</span>
                   <b>{t(PID_INFO[p].name)}</b>
                   <small>{t(PID_INFO[p].need)}</small>
                   <span className="sys-pstat mono">
-                    {p === "K" ? (pending ? `⌨ ×${pending} ${t(T("waiting", "esperando", "en attente"))}` : t(T("idle — no key", "parado — sem tecla", "inactif"))) : p === "J" ? `${SCHED_JOB - s.jobLeft}/${SCHED_JOB}` : "∞"}
+                    {p === "K"
+                      ? pending
+                        ? `⌨ ×${pending} ${t(T("waiting", "esperando", "en attente"))}`
+                        : t(T("idle — no key", "parado — sem tecla", "inactif"))
+                      : p === "J"
+                        ? `${SCHED_JOB - s.jobLeft}/${SCHED_JOB}`
+                        : "∞"}
                   </span>
                 </button>
               );
@@ -1415,7 +1897,11 @@ function OSScheduler({ onSolve, solved }: WidgetProps) {
           {verdictRow(s)}
           {(missed > 0 || s.t >= SCHED_TICKS) && !manualWin && round === 0 && (
             <div className="sys-alert">
-              <span>{missed > 0 ? `⌨️ ${t(T("A keypress waited too long — the typing feels laggy!", "Uma tecla esperou demais — a digitação ficou lenta!", "Une touche a trop attendu — ça rame !"))}` : `🎬 ${t(T("The render didn't finish in time.", "O render não terminou a tempo.", "Le rendu n’a pas fini à temps."))}`}</span>
+              <span>
+                {missed > 0
+                  ? `⌨️ ${t(T("A keypress waited too long — the typing feels laggy!", "Uma tecla esperou demais — a digitação ficou lenta!", "Une touche a trop attendu — ça rame !"))}`
+                  : `🎬 ${t(T("The render didn't finish in time.", "O render não terminou a tempo.", "Le rendu n’a pas fini à temps."))}`}
+              </span>
               <button className="btn sm" onClick={() => (sfx("click"), setS(schedInit()))}>
                 ⟲ {t(T("Try again", "Tentar de novo", "Réessayer"))}
               </button>
@@ -1449,7 +1935,17 @@ function OSScheduler({ onSolve, solved }: WidgetProps) {
               </div>
             );
           })}
-          {tried.includes("prio") && <p className="w-note">{t(T("Notice the 💾 backup never ran under priority — that's called starvation.", "Repare que o 💾 backup nunca rodou com prioridade — isso se chama inanição (starvation).", "La 💾 sauvegarde n’a jamais tourné : c’est la famine."))}</p>}
+          {tried.includes("prio") && (
+            <p className="w-note">
+              {t(
+                T(
+                  "Notice the 💾 backup never ran under priority — that's called starvation.",
+                  "Repare que o 💾 backup nunca rodou com prioridade — isso se chama inanição (starvation).",
+                  "La 💾 sauvegarde n’a jamais tourné : c’est la famine.",
+                ),
+              )}
+            </p>
+          )}
         </>
       )}
     </div>
@@ -1459,14 +1955,114 @@ function OSScheduler({ onSolve, solved }: WidgetProps) {
 /* ---- User / kernel gate ---- */
 
 const GATE: GateCard[] = [
-  { op: "ADD(R1, R2, R3)", what: T("Add two numbers", "Somar dois números", "Additionner deux nombres"), why: T("Plain arithmetic can't hurt anyone else.", "Conta simples não prejudica ninguém.", "Un simple calcul ne gêne personne."), mode: "user", kind: "normal" },
-  { op: "LD(R31, 0x2000, R4)", what: T("Read its own memory", "Ler a própria memória", "Lire sa propre mémoire"), why: T("Its own memory is fine — the page table already limits it to its own space.", "A própria memória pode — a tabela de páginas já a limita ao seu espaço.", "Sa propre mémoire, ok — la table des pages l’y limite déjà."), mode: "user", kind: "normal" },
-  { op: "ST(R1, SCREEN)", what: T("Write straight to the screen device", "Escrever direto no dispositivo da tela", "Écrire directement sur l’écran"), why: T("Devices are shared; a user program touching them directly could scribble over everyone. Trap!", "Dispositivos são compartilhados; um programa de usuário mexendo neles direto poderia bagunçar tudo. Trap!", "Les périphériques sont partagés. Trap !"), mode: "user", kind: "privileged" },
-  { op: "SVC(PRINT)", what: T("Politely ask the OS to print a letter", "Pedir educadamente ao SO para imprimir uma letra", "Demander poliment à l’OS d’afficher une lettre"), why: T("A system call is a trap on purpose: the knock on the kernel's door. Now we're in kernel mode.", "Uma chamada de sistema é um trap de propósito: bater na porta do kernel. Agora estamos no modo kernel.", "Un appel système est un trap voulu. Nous voilà en mode noyau."), mode: "user", kind: "svc" },
-  { op: "ST(R1, SCREEN)", what: T("The kernel writes the letter to the screen", "O kernel escreve a letra na tela", "Le noyau écrit la lettre à l’écran"), why: T("Same instruction as before — but now the kernel is running, and the kernel is trusted.", "Mesma instrução de antes — mas agora quem roda é o kernel, que é confiável.", "Même instruction — mais c’est le noyau, de confiance."), mode: "kernel", kind: "privileged" },
-  { op: "JMP(XP)", what: T("Kernel returns to the user program", "O kernel volta ao programa do usuário", "Le noyau rend la main au programme"), why: T("Returning drops back to user mode, right after the SVC.", "Ao voltar, a CPU retorna ao modo usuário, logo após o SVC.", "Retour en mode utilisateur, juste après le SVC."), mode: "kernel", kind: "privileged" },
-  { op: "DISABLE_TIMER", what: T("Switch off the timer interrupt", "Desligar a interrupção do timer", "Couper le timer"), why: T("Then it could hog the CPU forever. Trap!", "Aí ele poderia monopolizar a CPU para sempre. Trap!", "Il monopoliserait le CPU. Trap !"), mode: "user", kind: "privileged" },
-  { op: "ST(R2, PAGE_TABLE)", what: T("Edit the page table to peek at another program", "Editar a tabela de páginas para espiar outro programa", "Modifier la table des pages pour espionner"), why: T("That would break the walls between programs. Trap!", "Isso quebraria as paredes entre programas. Trap!", "Ça briserait les murs entre programmes. Trap !"), mode: "user", kind: "privileged" },
+  {
+    op: "ADD(R1, R2, R3)",
+    what: T("Add two numbers", "Somar dois números", "Additionner deux nombres"),
+    why: T(
+      "Plain arithmetic can't hurt anyone else.",
+      "Conta simples não prejudica ninguém.",
+      "Un simple calcul ne gêne personne.",
+    ),
+    mode: "user",
+    kind: "normal",
+  },
+  {
+    op: "LD(R31, 0x2000, R4)",
+    what: T("Read its own memory", "Ler a própria memória", "Lire sa propre mémoire"),
+    why: T(
+      "Its own memory is fine — the page table already limits it to its own space.",
+      "A própria memória pode — a tabela de páginas já a limita ao seu espaço.",
+      "Sa propre mémoire, ok — la table des pages l’y limite déjà.",
+    ),
+    mode: "user",
+    kind: "normal",
+  },
+  {
+    op: "ST(R1, SCREEN)",
+    what: T(
+      "Write straight to the screen device",
+      "Escrever direto no dispositivo da tela",
+      "Écrire directement sur l’écran",
+    ),
+    why: T(
+      "Devices are shared; a user program touching them directly could scribble over everyone. Trap!",
+      "Dispositivos são compartilhados; um programa de usuário mexendo neles direto poderia bagunçar tudo. Trap!",
+      "Les périphériques sont partagés. Trap !",
+    ),
+    mode: "user",
+    kind: "privileged",
+  },
+  {
+    op: "SVC(PRINT)",
+    what: T(
+      "Politely ask the OS to print a letter",
+      "Pedir educadamente ao SO para imprimir uma letra",
+      "Demander poliment à l’OS d’afficher une lettre",
+    ),
+    why: T(
+      "A system call is a trap on purpose: the knock on the kernel's door. Now we're in kernel mode.",
+      "Uma chamada de sistema é um trap de propósito: bater na porta do kernel. Agora estamos no modo kernel.",
+      "Un appel système est un trap voulu. Nous voilà en mode noyau.",
+    ),
+    mode: "user",
+    kind: "svc",
+  },
+  {
+    op: "ST(R1, SCREEN)",
+    what: T(
+      "The kernel writes the letter to the screen",
+      "O kernel escreve a letra na tela",
+      "Le noyau écrit la lettre à l’écran",
+    ),
+    why: T(
+      "Same instruction as before — but now the kernel is running, and the kernel is trusted.",
+      "Mesma instrução de antes — mas agora quem roda é o kernel, que é confiável.",
+      "Même instruction — mais c’est le noyau, de confiance.",
+    ),
+    mode: "kernel",
+    kind: "privileged",
+  },
+  {
+    op: "JMP(XP)",
+    what: T(
+      "Kernel returns to the user program",
+      "O kernel volta ao programa do usuário",
+      "Le noyau rend la main au programme",
+    ),
+    why: T(
+      "Returning drops back to user mode, right after the SVC.",
+      "Ao voltar, a CPU retorna ao modo usuário, logo após o SVC.",
+      "Retour en mode utilisateur, juste après le SVC.",
+    ),
+    mode: "kernel",
+    kind: "privileged",
+  },
+  {
+    op: "DISABLE_TIMER",
+    what: T("Switch off the timer interrupt", "Desligar a interrupção do timer", "Couper le timer"),
+    why: T(
+      "Then it could hog the CPU forever. Trap!",
+      "Aí ele poderia monopolizar a CPU para sempre. Trap!",
+      "Il monopoliserait le CPU. Trap !",
+    ),
+    mode: "user",
+    kind: "privileged",
+  },
+  {
+    op: "ST(R2, PAGE_TABLE)",
+    what: T(
+      "Edit the page table to peek at another program",
+      "Editar a tabela de páginas para espiar outro programa",
+      "Modifier la table des pages pour espionner",
+    ),
+    why: T(
+      "That would break the walls between programs. Trap!",
+      "Isso quebraria as paredes entre programas. Trap!",
+      "Ça briserait les murs entre programmes. Trap !",
+    ),
+    mode: "user",
+    kind: "privileged",
+  },
 ];
 
 function OSGate({ onSolve, solved }: WidgetProps) {
@@ -1495,27 +2091,60 @@ function OSGate({ onSolve, solved }: WidgetProps) {
         ok: false,
         text:
           card.mode === "kernel"
-            ? T("Hmm — who is running right now? Look at the mode lamp.", "Hmm — quem está rodando agora? Olhe a lâmpada de modo.", "Hmm — qui tourne en ce moment ? Regarde le voyant.")
-            : T("Hmm — could this let one program hurt the machine or other programs?", "Hmm — isso deixaria um programa prejudicar a máquina ou outros programas?", "Hmm — un programme pourrait-il nuire aux autres ?"),
+            ? T(
+                "Hmm — who is running right now? Look at the mode lamp.",
+                "Hmm — quem está rodando agora? Olhe a lâmpada de modo.",
+                "Hmm — qui tourne en ce moment ? Regarde le voyant.",
+              )
+            : T(
+                "Hmm — could this let one program hurt the machine or other programs?",
+                "Hmm — isso deixaria um programa prejudicar a máquina ou outros programas?",
+                "Hmm — un programme pourrait-il nuire aux autres ?",
+              ),
       });
     }
   };
   const mode = finished ? "user" : card.mode;
   return (
-    <div className="w">
-      <Goal text={T("You are the CPU's guard. For each instruction: let it run, or trap to the operating system?", "Você é o guarda da CPU. Para cada instrução: deixar rodar ou desviar (trap) para o sistema operacional?", "Tu es le garde du CPU. Pour chaque instruction : l’exécuter, ou trap vers l’OS ?")} done={solved} sub={`${Math.min(i, GATE.length)}/${GATE.length}${mistakes ? ` · ${mistakes} ✗` : ""}`} />
+    <div className="forge-w">
+      <Goal
+        text={T(
+          "You are the CPU's guard. For each instruction: let it run, or trap to the operating system?",
+          "Você é o guarda da CPU. Para cada instrução: deixar rodar ou desviar (trap) para o sistema operacional?",
+          "Tu es le garde du CPU. Pour chaque instruction : l’exécuter, ou trap vers l’OS ?",
+        )}
+        done={solved}
+        sub={`${Math.min(i, GATE.length)}/${GATE.length}${mistakes ? ` · ${mistakes} ✗` : ""}`}
+      />
       <div className="sys-modebar">
-        <div className={`sys-mode${mode === "user" ? " on" : ""}`}>👤 {t(T("user mode", "modo usuário", "mode utilisateur"))}</div>
-        <div className={`sys-mode k${mode === "kernel" ? " on" : ""}`}>🛡️ {t(T("kernel mode", "modo kernel", "mode noyau"))}</div>
+        <div className={`sys-mode${mode === "user" ? " on" : ""}`}>
+          👤 {t(T("user mode", "modo usuário", "mode utilisateur"))}
+        </div>
+        <div className={`sys-mode k${mode === "kernel" ? " on" : ""}`}>
+          🛡️ {t(T("kernel mode", "modo kernel", "mode noyau"))}
+        </div>
       </div>
       {!finished ? (
-        <div key={`${i}-${shake}`} className={`sys-card${shake && fb && !fb.ok ? " shake" : ""}${fb?.ok ? " passed" : ""}`} data-mode={card.mode}>
+        <div
+          key={`${i}-${shake}`}
+          className={`sys-card${shake && fb && !fb.ok ? " shake" : ""}${fb?.ok ? " passed" : ""}`}
+          data-mode={card.mode}
+        >
           <code>{card.op}</code>
           <span>{t(card.what)}</span>
         </div>
       ) : (
         <div className="sys-card passed">
-          <span>✓ {t(T("All instructions handled!", "Todas as instruções resolvidas!", "Toutes les instructions traitées !"))}</span>
+          <span>
+            ✓{" "}
+            {t(
+              T(
+                "All instructions handled!",
+                "Todas as instruções resolvidas!",
+                "Toutes les instructions traitées !",
+              ),
+            )}
+          </span>
         </div>
       )}
       <div className="w-row center">
@@ -1535,7 +2164,21 @@ function OSGate({ onSolve, solved }: WidgetProps) {
  * SYNC — widgets
  * ===================================================================== */
 
-function ThreadCard({ th, w, i, onStep, disabled, extra }: { th: Thread[]; w: World; i: number; onStep: () => void; disabled?: boolean; extra?: ReactNode }) {
+function ThreadCard({
+  th,
+  w,
+  i,
+  onStep,
+  disabled,
+  extra,
+}: {
+  th: Thread[];
+  w: World;
+  i: number;
+  onStep: () => void;
+  disabled?: boolean;
+  extra?: ReactNode;
+}) {
   const t = useTx();
   const T0 = th[i]!;
   const pc = w.pc[i]!;
@@ -1546,18 +2189,31 @@ function ThreadCard({ th, w, i, onStep, disabled, extra }: { th: Thread[]; w: Wo
     <div className={`sys-thread t${i}${blocked ? " blocked" : ""}${fin ? " fin" : ""}`}>
       <div className="sys-thead">
         <b>{T0.name}</b>
-        {T0.ops.some((o) => o.k === "LD") && <span className="mono">R = {started ? w.reg[i] : "—"}</span>}
+        {T0.ops.some((o) => o.k === "LD") && (
+          <span className="mono">R = {started ? w.reg[i] : "—"}</span>
+        )}
       </div>
       <ol className="sys-code mono">
         {T0.ops.map((op, k) => (
-          <li key={k} className={`${k < pc ? "done" : ""}${k === pc ? " cur" : ""}${op.k === "WAIT" || op.k === "SIGNAL" ? " sem" : ""}`}>
+          <li
+            key={k}
+            className={`${k < pc ? "done" : ""}${k === pc ? " cur" : ""}${op.k === "WAIT" || op.k === "SIGNAL" ? " sem" : ""}`}
+          >
             {opText(op)}
           </li>
         ))}
       </ol>
       {extra}
-      <button className="sys-big go sys-stepth" disabled={disabled || fin || blocked} onClick={onStep}>
-        {fin ? `✓ ${t(T("done", "pronto", "fini"))}` : blocked ? `⏳ ${t(T("waiting…", "esperando…", "attend…"))}` : `▶ ${t(T("step", "passo", "pas"))}`}
+      <button
+        className="sys-big go sys-stepth"
+        disabled={disabled || fin || blocked}
+        onClick={onStep}
+      >
+        {fin
+          ? `✓ ${t(T("done", "pronto", "fini"))}`
+          : blocked
+            ? `⏳ ${t(T("waiting…", "esperando…", "attend…"))}`
+            : `▶ ${t(T("step", "passo", "pas"))}`}
       </button>
     </div>
   );
@@ -1601,18 +2257,33 @@ function SyncRace({ onSolve, solved }: WidgetProps) {
     setTrace([]);
   };
   const goals = [
-    T("Ana deposits 10 and Kofi deposits 20 at the same moment. Choose who takes each step so the bank ends with the WRONG balance.", "Ana deposita 10 e Kofi deposita 20 no mesmo instante. Escolha quem dá cada passo para o banco terminar com o saldo ERRADO.", "Ana dépose 10 et Kofi 20 au même instant. Choisis l’ordre des pas pour que la banque finisse avec un solde FAUX."),
-    T(`Now make the other deposit vanish: end with exactly ${target}.`, `Agora faça o outro depósito sumir: termine com exatamente ${target}.`, `Fais disparaître l’autre dépôt : termine à exactement ${target}.`),
+    T(
+      "Ana deposits 10 and Kofi deposits 20 at the same moment. Choose who takes each step so the bank ends with the WRONG balance.",
+      "Ana deposita 10 e Kofi deposita 20 no mesmo instante. Escolha quem dá cada passo para o banco terminar com o saldo ERRADO.",
+      "Ana dépose 10 et Kofi 20 au même instant. Choisis l’ordre des pas pour que la banque finisse avec un solde FAUX.",
+    ),
+    T(
+      `Now make the other deposit vanish: end with exactly ${target}.`,
+      `Agora faça o outro depósito sumir: termine com exatamente ${target}.`,
+      `Fais disparaître l’autre dépôt : termine à exactement ${target}.`,
+    ),
   ];
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal text={goals[Math.min(round, 1)]!} done={solved} sub={`${Math.min(round, 2)}/2`} />
       <div className="sys-race">
         <ThreadCard th={th} w={w} i={0} onStep={() => step(0)} disabled={round >= 2} />
         <div className="sys-shared">
           <small>{t(T("shared balance", "saldo compartilhado", "solde partagé"))}</small>
-          <div key={bal} className={`bignum sys-bump${fin ? (bal === 130 ? " hit" : " sys-wrong") : ""}`}>{bal}</div>
-          <small>{t(T("should end at 130", "deveria terminar em 130", "devrait finir à 130"))}</small>
+          <div
+            key={bal}
+            className={`bignum sys-bump${fin ? (bal === 130 ? " hit" : " sys-wrong") : ""}`}
+          >
+            {bal}
+          </div>
+          <small>
+            {t(T("should end at 130", "deveria terminar em 130", "devrait finir à 130"))}
+          </small>
         </div>
         <ThreadCard th={th} w={w} i={1} onStep={() => step(1)} disabled={round >= 2} />
       </div>
@@ -1620,14 +2291,27 @@ function SyncRace({ onSolve, solved }: WidgetProps) {
       {fin && !done && round < 2 && (
         <div className="sys-alert">
           <span>
-            {bal === 130 ? `🏦 ${t(T("130 — the bank is right. That's not the bug we're hunting! Try another order.", "130 — o banco acertou. Não é o bug que procuramos! Tente outra ordem.", "130 — juste. Ce n’est pas le bug cherché ! Essaie un autre ordre."))}` : `${bal} — ${t(T("wrong, but not the target. Try again.", "errado, mas não é o alvo. Tente de novo.", "faux, mais pas la cible."))}`}
+            {bal === 130
+              ? `🏦 ${t(T("130 — the bank is right. That's not the bug we're hunting! Try another order.", "130 — o banco acertou. Não é o bug que procuramos! Tente outra ordem.", "130 — juste. Ce n’est pas le bug cherché ! Essaie un autre ordre."))}`
+              : `${bal} — ${t(T("wrong, but not the target. Try again.", "errado, mas não é o alvo. Tente de novo.", "faux, mais pas la cible."))}`}
           </span>
           <button className="btn sm" onClick={reset}>
             ⟲ {t(T("Again", "De novo", "Encore"))}
           </button>
         </div>
       )}
-      {done && <p className="sys-verdict good">💸 {t(T(`Lost update! Both read the balance before either wrote it back, so one deposit was overwritten. The bank has ${bal} instead of 130.`, `Atualização perdida! Os dois leram o saldo antes que qualquer um escrevesse, então um depósito foi sobrescrito. O banco tem ${bal} em vez de 130.`, `Mise à jour perdue ! Les deux ont lu avant d’écrire. ${bal} au lieu de 130.`))}</p>}
+      {done && (
+        <p className="sys-verdict good">
+          💸{" "}
+          {t(
+            T(
+              `Lost update! Both read the balance before either wrote it back, so one deposit was overwritten. The bank has ${bal} instead of 130.`,
+              `Atualização perdida! Os dois leram o saldo antes que qualquer um escrevesse, então um depósito foi sobrescrito. O banco tem ${bal} em vez de 130.`,
+              `Mise à jour perdue ! Les deux ont lu avant d’écrire. ${bal} au lieu de 130.`,
+            ),
+          )}
+        </p>
+      )}
       {!fin && trace.length > 0 && (
         <div className="w-row center">
           <button className="btn ghost sm" onClick={reset}>
@@ -1643,10 +2327,16 @@ const RACE_BASE = raceThreads();
 
 function SyncSem({ onSolve, solved }: WidgetProps) {
   const t = useTx();
-  const [slots, setSlots] = useState<Slot[][]>(() => RACE_BASE.map((th) => Array(th.ops.length + 1).fill(null)));
+  const [slots, setSlots] = useState<Slot[][]>(() =>
+    RACE_BASE.map((th) => Array(th.ops.length + 1).fill(null)),
+  );
   const [m, setM] = useState(0);
   const [result, setResult] = useState<Exploration | null>(null);
-  const th = useMemo(() => raceThreads(withSlots(RACE_BASE[0]!.ops, slots[0]!), withSlots(RACE_BASE[1]!.ops, slots[1]!)), [slots]);
+  const th = useMemo(
+    () =>
+      raceThreads(withSlots(RACE_BASE[0]!.ops, slots[0]!), withSlots(RACE_BASE[1]!.ops, slots[1]!)),
+    [slots],
+  );
   const init = useMemo(() => raceWorld(m), [m]);
   const keys = result ? Object.keys(result.counts) : [];
   const win = !!result && keys.length === 1 && keys[0] === "130";
@@ -1654,7 +2344,13 @@ function SyncSem({ onSolve, solved }: WidgetProps) {
   const cycle = (ti: number, k: number) => {
     sfx("click");
     setResult(null);
-    setSlots(slots.map((row, a) => (a !== ti ? row : row.map((s, b) => (b !== k ? s : s === null ? "W" : s === "W" ? "S" : null)))));
+    setSlots(
+      slots.map((row, a) =>
+        a !== ti
+          ? row
+          : row.map((s, b) => (b !== k ? s : s === null ? "W" : s === "W" ? "S" : null)),
+      ),
+    );
   };
   const attack = () => {
     const r = explore(th, init, balOutcome);
@@ -1664,8 +2360,15 @@ function SyncSem({ onSolve, solved }: WidgetProps) {
   };
   const bad = result ? keys.find((k) => k !== "130") : undefined;
   return (
-    <div className="w">
-      <Goal text={T("Protect the deposits: tap the gaps to add WAIT(m) and SIGNAL(m), set the semaphore's start value, then let the attacker try EVERY order.", "Proteja os depósitos: toque nos espaços para pôr WAIT(m) e SIGNAL(m), ajuste o valor inicial do semáforo e deixe o atacante tentar TODAS as ordens.", "Protège les dépôts : touche les trous pour ajouter WAIT(m) et SIGNAL(m), règle la valeur initiale, puis laisse l’attaquant tester TOUS les ordres.")} done={solved} />
+    <div className="forge-w">
+      <Goal
+        text={T(
+          "Protect the deposits: tap the gaps to add WAIT(m) and SIGNAL(m), set the semaphore's start value, then let the attacker try EVERY order.",
+          "Proteja os depósitos: toque nos espaços para pôr WAIT(m) e SIGNAL(m), ajuste o valor inicial do semáforo e deixe o atacante tentar TODAS as ordens.",
+          "Protège les dépôts : touche les trous pour ajouter WAIT(m) et SIGNAL(m), règle la valeur initiale, puis laisse l’attaquant tester TOUS les ordres.",
+        )}
+        done={solved}
+      />
       <div className="sys-race two">
         {RACE_BASE.map((T0, ti) => (
           <div key={ti} className={`sys-thread t${ti}`}>
@@ -1688,9 +2391,7 @@ function SyncSem({ onSolve, solved }: WidgetProps) {
       <div className="w-row center">
         <Stepper
           label={
-            <>
-              🔑 {t(T("semaphore m starts at", "semáforo m começa em", "sémaphore m démarre à"))}
-            </>
+            <>🔑 {t(T("semaphore m starts at", "semáforo m começa em", "sémaphore m démarre à"))}</>
           }
           value={m}
           set={(v) => {
@@ -1700,18 +2401,25 @@ function SyncSem({ onSolve, solved }: WidgetProps) {
           max={2}
         />
         <button className="btn primary sys-wide" onClick={attack}>
-          😈 {t(T("Attack: try every order", "Atacar: testar toda ordem", "Attaque : tous les ordres"))}
+          😈{" "}
+          {t(
+            T("Attack: try every order", "Atacar: testar toda ordem", "Attaque : tous les ordres"),
+          )}
         </button>
       </div>
       {result && (
         <div className="sys-report">
           <div>
-            {t(T("Tried", "Testou", "Testé"))} <b>{fmtBig(result.paths)}</b> {t(T("possible orders.", "ordens possíveis.", "ordres possibles."))}
+            {t(T("Tried", "Testou", "Testé"))} <b>{fmtBig(result.paths)}</b>{" "}
+            {t(T("possible orders.", "ordens possíveis.", "ordres possibles."))}
           </div>
           <div className="w-row">
             {keys.map((k) => (
               <span key={k} className={`chip-pill${k === "130" ? " got" : " sys-badpill"}`}>
-                {k === "deadlock" ? `🔒 ${t(T("stuck forever", "travado para sempre", "bloqué"))}` : `🏦 ${k}`} × {result.counts[k]}
+                {k === "deadlock"
+                  ? `🔒 ${t(T("stuck forever", "travado para sempre", "bloqué"))}`
+                  : `🏦 ${k}`}{" "}
+                × {result.counts[k]}
               </span>
             ))}
           </div>
@@ -1720,14 +2428,43 @@ function SyncSem({ onSolve, solved }: WidgetProps) {
               <p className="bad-text">
                 {bad === "deadlock"
                   ? m === 0
-                    ? t(T("Nobody can ever get in: with m = 0 there is no key to take.", "Ninguém consegue entrar: com m = 0 não existe chave para pegar.", "Personne n’entre : avec m = 0, pas de clé."))
-                    : t(T("Someone waits forever: a WAIT with no matching SIGNAL?", "Alguém espera para sempre: um WAIT sem SIGNAL correspondente?", "Quelqu’un attend toujours : un WAIT sans SIGNAL ?"))
-                  : t(T(`Some orders still end with ${bad}. Here is one:`, `Algumas ordens ainda terminam com ${bad}. Veja uma:`, `Certains ordres finissent à ${bad}. Exemple :`))}
+                    ? t(
+                        T(
+                          "Nobody can ever get in: with m = 0 there is no key to take.",
+                          "Ninguém consegue entrar: com m = 0 não existe chave para pegar.",
+                          "Personne n’entre : avec m = 0, pas de clé.",
+                        ),
+                      )
+                    : t(
+                        T(
+                          "Someone waits forever: a WAIT with no matching SIGNAL?",
+                          "Alguém espera para sempre: um WAIT sem SIGNAL correspondente?",
+                          "Quelqu’un attend toujours : un WAIT sans SIGNAL ?",
+                        ),
+                      )
+                  : t(
+                      T(
+                        `Some orders still end with ${bad}. Here is one:`,
+                        `Algumas ordens ainda terminam com ${bad}. Veja uma:`,
+                        `Certains ordres finissent à ${bad}. Exemple :`,
+                      ),
+                    )}
               </p>
               <TraceChips th={th} init={init} trace={result.examples[bad]!} />
             </>
           )}
-          {win && <p className="good">🛡️ {t(T("Every single order gives 130. The critical section is safe!", "Toda ordem dá 130. A seção crítica está segura!", "Tous les ordres donnent 130. Section critique protégée !"))}</p>}
+          {win && (
+            <p className="good">
+              🛡️{" "}
+              {t(
+                T(
+                  "Every single order gives 130. The critical section is safe!",
+                  "Toda ordem dá 130. A seção crítica está segura!",
+                  "Tous les ordres donnent 130. Section critique protégée !",
+                ),
+              )}
+            </p>
+          )}
         </div>
       )}
     </div>
@@ -1762,7 +2499,9 @@ function SyncDeadlock({ onSolve, solved }: WidgetProps) {
   const holder = (lock: string) => {
     for (let i = 0; i < th.length; i++) {
       const ran = th[i]!.ops.slice(0, w.pc[i]);
-      const got = ran.filter((o) => o.k === "WAIT" && o.s === lock).length - ran.filter((o) => o.k === "SIGNAL" && o.s === lock).length;
+      const got =
+        ran.filter((o) => o.k === "WAIT" && o.s === lock).length -
+        ran.filter((o) => o.k === "SIGNAL" && o.s === lock).length;
       if (got > 0) return th[i]!.name;
     }
     return null;
@@ -1776,12 +2515,20 @@ function SyncDeadlock({ onSolve, solved }: WidgetProps) {
     ["k", T("Kofi's account", "conta do Kofi", "compte de Kofi")],
   ];
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal
         text={
           round === 0
-            ? T("Two transfers each lock both accounts. Step them so they get stuck forever (a deadlock).", "Duas transferências travam as duas contas. Dê os passos para que fiquem presas para sempre (um deadlock).", "Deux virements verrouillent les deux comptes. Fais-les se bloquer pour toujours (interblocage).")
-            : T("Fix it: swap the lock order so no order of steps can ever deadlock, then attack.", "Conserte: troque a ordem das travas para que nenhuma ordem de passos dê deadlock, e ataque.", "Répare : change l’ordre des verrous pour qu’aucun ordre ne bloque, puis attaque.")
+            ? T(
+                "Two transfers each lock both accounts. Step them so they get stuck forever (a deadlock).",
+                "Duas transferências travam as duas contas. Dê os passos para que fiquem presas para sempre (um deadlock).",
+                "Deux virements verrouillent les deux comptes. Fais-les se bloquer pour toujours (interblocage).",
+              )
+            : T(
+                "Fix it: swap the lock order so no order of steps can ever deadlock, then attack.",
+                "Conserte: troque a ordem das travas para que nenhuma ordem de passos dê deadlock, e ataque.",
+                "Répare : change l’ordre des verrous pour qu’aucun ordre ne bloque, puis attaque.",
+              )
         }
         done={solved}
         sub={`${Math.min(round, 2)}/2`}
@@ -1793,7 +2540,9 @@ function SyncDeadlock({ onSolve, solved }: WidgetProps) {
             <div key={l} className={`sys-lock${h ? " held" : ""}${dead ? " dead" : ""}`}>
               <span>{h ? "🔒" : "🔓"}</span>
               <b>{t(name)}</b>
-              <small>{h ? `${t(T("held by", "com", "tenu par"))} ${h}` : t(T("free", "livre", "libre"))}</small>
+              <small>
+                {h ? `${t(T("held by", "com", "tenu par"))} ${h}` : t(T("free", "livre", "libre"))}
+              </small>
             </div>
           );
         })}
@@ -1814,10 +2563,29 @@ function SyncDeadlock({ onSolve, solved }: WidgetProps) {
               />
             ))}
           </div>
-          {dead && <p className="sys-verdict bad-text sys-pulse">🔁 {t(T("DEADLOCK! Each holds one account and waits for the other's. Nobody will ever move again.", "DEADLOCK! Cada um segura uma conta e espera a do outro. Ninguém vai se mexer nunca mais.", "INTERBLOCAGE ! Chacun tient un compte et attend l’autre. Plus rien ne bougera."))}</p>}
+          {dead && (
+            <p className="sys-verdict bad-text sys-pulse">
+              🔁{" "}
+              {t(
+                T(
+                  "DEADLOCK! Each holds one account and waits for the other's. Nobody will ever move again.",
+                  "DEADLOCK! Cada um segura uma conta e espera a do outro. Ninguém vai se mexer nunca mais.",
+                  "INTERBLOCAGE ! Chacun tient un compte et attend l’autre. Plus rien ne bougera.",
+                ),
+              )}
+            </p>
+          )}
           {fin && (
             <div className="sys-alert">
-              <span>{t(T("Both finished — no deadlock this time. Try a different order!", "Os dois terminaram — sem deadlock desta vez. Tente outra ordem!", "Les deux ont fini. Essaie un autre ordre !"))}</span>
+              <span>
+                {t(
+                  T(
+                    "Both finished — no deadlock this time. Try a different order!",
+                    "Os dois terminaram — sem deadlock desta vez. Tente outra ordem!",
+                    "Les deux ont fini. Essaie un autre ordre !",
+                  ),
+                )}
+              </span>
               <button className="btn sm" onClick={reset}>
                 ⟲
               </button>
@@ -1862,16 +2630,32 @@ function SyncDeadlock({ onSolve, solved }: WidgetProps) {
                 sfx(r.counts.deadlock ? "fail" : "unlock");
               }}
             >
-              😈 {t(T("Attack: try every order", "Atacar: testar toda ordem", "Attaque : tous les ordres"))}
+              😈{" "}
+              {t(
+                T(
+                  "Attack: try every order",
+                  "Atacar: testar toda ordem",
+                  "Attaque : tous les ordres",
+                ),
+              )}
             </button>
           </div>
           {result && (
             <div className="sys-report">
               <div>
-                {t(T("Tried", "Testou", "Testé"))} <b>{fmtBig(result.paths)}</b> {t(T("possible orders.", "ordens possíveis.", "ordres possibles."))}{" "}
-                {result.counts.deadlock ? <span className="bad-text">🔒 {result.counts.deadlock}× deadlock</span> : <span className="good">✓ {t(T("no deadlock, ever.", "nunca dá deadlock.", "jamais d’interblocage."))}</span>}
+                {t(T("Tried", "Testou", "Testé"))} <b>{fmtBig(result.paths)}</b>{" "}
+                {t(T("possible orders.", "ordens possíveis.", "ordres possibles."))}{" "}
+                {result.counts.deadlock ? (
+                  <span className="bad-text">🔒 {result.counts.deadlock}× deadlock</span>
+                ) : (
+                  <span className="good">
+                    ✓ {t(T("no deadlock, ever.", "nunca dá deadlock.", "jamais d’interblocage."))}
+                  </span>
+                )}
               </div>
-              {result.counts.deadlock ? <TraceChips th={th} init={lockWorld()} trace={result.examples.deadlock!} /> : null}
+              {result.counts.deadlock ? (
+                <TraceChips th={th} init={lockWorld()} trace={result.examples.deadlock!} />
+              ) : null}
             </div>
           )}
         </>
@@ -1907,18 +2691,39 @@ function SyncBuffer({ onSolve, solved }: WidgetProps) {
   };
   const checks: [boolean, Text][] = res
     ? [
-        [res.overwrite, T("never overwrites an item (buffer overflow)", "nunca sobrescreve um item (estouro)", "jamais d’écrasement")],
-        [res.empty, T("never takes from an empty slot", "nunca tira de uma vaga vazia", "jamais de lecture à vide")],
+        [
+          res.overwrite,
+          T(
+            "never overwrites an item (buffer overflow)",
+            "nunca sobrescreve um item (estouro)",
+            "jamais d’écrasement",
+          ),
+        ],
+        [
+          res.empty,
+          T(
+            "never takes from an empty slot",
+            "nunca tira de uma vaga vazia",
+            "jamais de lecture à vide",
+          ),
+        ],
         [res.deadlock, T("never gets stuck", "nunca trava", "jamais bloqué")],
         [res.full, T("uses both slots", "usa as duas vagas", "utilise les deux cases")],
       ]
     : [];
   const last = k > 0 ? rp.steps[k - 1] : undefined;
   return (
-    <div className="w">
-      <Goal text={T("Two bakers 🧑‍🍳 put loaves on a 2-slot shelf; a customer 🛒 takes them. Choose the semaphores' starting values so nothing ever goes wrong.", "Dois padeiros 🧑‍🍳 põem pães numa prateleira de 2 vagas; um cliente 🛒 os retira. Escolha os valores iniciais dos semáforos para nada dar errado.", "Deux boulangers 🧑‍🍳 posent des pains sur une étagère à 2 places ; un client 🛒 les prend. Choisis les valeurs initiales des sémaphores.")} done={solved} />
+    <div className="forge-w">
+      <Goal
+        text={T(
+          "Two bakers 🧑‍🍳 put loaves on a 2-slot shelf; a customer 🛒 takes them. Choose the semaphores' starting values so nothing ever goes wrong.",
+          "Dois padeiros 🧑‍🍳 põem pães numa prateleira de 2 vagas; um cliente 🛒 os retira. Escolha os valores iniciais dos semáforos para nada dar errado.",
+          "Deux boulangers 🧑‍🍳 posent des pains sur une étagère à 2 places ; un client 🛒 les prend. Choisis les valeurs initiales des sémaphores.",
+        )}
+        done={solved}
+      />
       <div className="sys-race two">
-        <div className="sys-thread t0">
+        <div className="sys-thread ">
           <div className="sys-thead">
             <b>🧑‍🍳 P1, P2 ×2</b>
           </div>
@@ -1950,13 +2755,21 @@ function SyncBuffer({ onSolve, solved }: WidgetProps) {
       </div>
       <div className="w-row center">
         <button className="btn primary sys-wide" onClick={test}>
-          😈 {t(T("Stress test: every order", "Teste de estresse: toda ordem", "Test : tous les ordres"))}
+          😈{" "}
+          {t(
+            T(
+              "Stress test: every order",
+              "Teste de estresse: toda ordem",
+              "Test : tous les ordres",
+            ),
+          )}
         </button>
       </div>
       {res && (
         <div className="sys-report">
           <div>
-            {t(T("Tried", "Testou", "Testé"))} <b>{fmtBig(res.ex.paths)}</b> {t(T("possible orders.", "ordens possíveis.", "ordres possibles."))}
+            {t(T("Tried", "Testou", "Testé"))} <b>{fmtBig(res.ex.paths)}</b>{" "}
+            {t(T("possible orders.", "ordens possíveis.", "ordres possibles."))}
           </div>
           <div className="sys-checks">
             {checks.map(([ok, label], i) => (
@@ -1966,10 +2779,23 @@ function SyncBuffer({ onSolve, solved }: WidgetProps) {
             ))}
           </div>
           <div className="sys-replay">
-            <small>{win ? t(T("A sample run:", "Uma execução de exemplo:", "Une exécution :")) : t(T("Replay a failing run:", "Reveja uma execução que falha:", "Rejoue un échec :"))}</small>
+            <small>
+              {win
+                ? t(T("A sample run:", "Uma execução de exemplo:", "Une exécution :"))
+                : t(
+                    T(
+                      "Replay a failing run:",
+                      "Reveja uma execução que falha:",
+                      "Rejoue un échec :",
+                    ),
+                  )}
+            </small>
             <div className="sys-shelf">
               {cur.buf.map((b, i) => (
-                <div key={i} className={`sys-bslot${b ? ` p${b}` : ""}${cur.error && i === cur.reg[last?.i ?? 0] ? " err" : ""}`}>
+                <div
+                  key={i}
+                  className={`sys-bslot${b ? ` forge-p${b}` : ""}${cur.error && i === cur.reg[last?.i ?? 0] ? " err" : ""}`}
+                >
                   {b ? "🍞" : ""}
                   <small>{b ? `P${b}` : i}</small>
                 </div>
@@ -1985,14 +2811,42 @@ function SyncBuffer({ onSolve, solved }: WidgetProps) {
             <div className="sys-laststep mono">
               {last ? (
                 <>
-                  <b>{BUF_THREADS[last.i]!.name}</b> {opText(last.op)} {cur.error ? <span className="bad-text"> 💥 {cur.error === "overwrite" ? t(T("overwrote a loaf!", "sobrescreveu um pão!", "pain écrasé !")) : t(T("empty slot!", "vaga vazia!", "case vide !"))}</span> : null}
+                  <b>{BUF_THREADS[last.i]!.name}</b> {opText(last.op)}{" "}
+                  {cur.error ? (
+                    <span className="bad-text">
+                      {" "}
+                      💥{" "}
+                      {cur.error === "overwrite"
+                        ? t(T("overwrote a loaf!", "sobrescreveu um pão!", "pain écrasé !"))
+                        : t(T("empty slot!", "vaga vazia!", "case vide !"))}
+                    </span>
+                  ) : null}
                 </>
               ) : (
                 "…"
               )}
-              {k === rp.steps.length && deadlocked(BUF_THREADS, cur) && <span className="bad-text"> 🔒 {t(T("everyone is waiting — stuck!", "todos esperando — travou!", "tout le monde attend !"))}</span>}
+              {k === rp.steps.length && deadlocked(BUF_THREADS, cur) && (
+                <span className="bad-text">
+                  {" "}
+                  🔒{" "}
+                  {t(
+                    T(
+                      "everyone is waiting — stuck!",
+                      "todos esperando — travou!",
+                      "tout le monde attend !",
+                    ),
+                  )}
+                </span>
+              )}
             </div>
-            <Slider value={k} min={0} max={rp.steps.length} onChange={setK} label={t(T("step", "passo", "pas"))} format={(x) => `${x}/${rp.steps.length}`} />
+            <Slider
+              value={k}
+              min={0}
+              max={rp.steps.length}
+              onChange={setK}
+              label={t(T("step", "passo", "pas"))}
+              format={(x) => `${x}/${rp.steps.length}`}
+            />
           </div>
         </div>
       )}
@@ -2010,7 +2864,11 @@ export const content: TopicContent[] = [
     sections: [
       {
         id: "tm",
-        title: T("A machine with a pencil and an endless tape", "Uma máquina com lápis e uma fita sem fim", "Une machine avec un crayon et un ruban sans fin"),
+        title: T(
+          "A machine with a pencil and an endless tape",
+          "Uma máquina com lápis e uma fita sem fim",
+          "Une machine avec un crayon et un ruban sans fin",
+        ),
         simple: T(
           "A Turing machine is the simplest computer imaginable: a head that reads one square of a long tape, writes a symbol, steps left or right, and switches its 'mood' (its state). A tiny table of rules decides everything — and that was enough to flip every bit.",
           "Uma máquina de Turing é o computador mais simples que dá para imaginar: uma cabeça que lê um quadradinho de uma fita longa, escreve um símbolo, anda para a esquerda ou direita e muda de 'humor' (seu estado). Uma tabelinha de regras decide tudo — e isso bastou para inverter todos os bits.",
@@ -2036,7 +2894,11 @@ export const content: TopicContent[] = [
       },
       {
         id: "decide",
-        title: T("Machines that answer yes or no", "Máquinas que respondem sim ou não", "Des machines qui répondent oui ou non"),
+        title: T(
+          "Machines that answer yes or no",
+          "Máquinas que respondem sim ou não",
+          "Des machines qui répondent oui ou non",
+        ),
         simple: T(
           "Some machines don't compute a number — they give a verdict by stopping in YES or in NO. Yours remembers 'even so far' or 'odd so far' in its state and switches every time it sees a 1.",
           "Algumas máquinas não calculam um número — dão um veredito parando em SIM ou em NÃO. A sua lembra 'par até aqui' ou 'ímpar até aqui' no estado e troca toda vez que vê um 1.",
@@ -2049,7 +2911,11 @@ export const content: TopicContent[] = [
       },
       {
         id: "fsm-limit",
-        title: T("What a finite machine can't count", "O que uma máquina finita não consegue contar", "Ce qu’une machine finie ne sait pas compter"),
+        title: T(
+          "What a finite machine can't count",
+          "O que uma máquina finita não consegue contar",
+          "Ce qu’une machine finie ne sait pas compter",
+        ),
         simple: T(
           "A machine with 8 states can only tell 8 situations apart. Give it more a's than it can count and two different words look identical to it, so it must get one wrong. The Turing machine crosses off one a and one b at a time on its tape, so it never runs out of memory.",
           "Uma máquina com 8 estados só distingue 8 situações. Dê mais a's do que ela consegue contar e duas palavras diferentes parecem iguais para ela, então ela erra uma delas. A máquina de Turing risca um a e um b de cada vez na fita, então nunca fica sem memória.",
@@ -2074,7 +2940,13 @@ export const content: TopicContent[] = [
         widget: "tm-halt",
       },
     ],
-    widgets: { "tm-flip": TMFlip, "tm-inc": TMInc, "tm-parity": TMParity, "tm-anbn": TMAnBn, "tm-halt": TMHalt },
+    widgets: {
+      "tm-flip": TMFlip,
+      "tm-inc": TMInc,
+      "tm-parity": TMParity,
+      "tm-anbn": TMAnBn,
+      "tm-halt": TMHalt,
+    },
   },
   {
     id: "os",
@@ -2120,7 +2992,11 @@ export const content: TopicContent[] = [
       },
       {
         id: "modes",
-        title: T("User mode, kernel mode and system calls", "Modo usuário, modo kernel e chamadas de sistema", "Mode utilisateur, mode noyau et appels système"),
+        title: T(
+          "User mode, kernel mode and system calls",
+          "Modo usuário, modo kernel e chamadas de sistema",
+          "Mode utilisateur, mode noyau et appels système",
+        ),
         simple: T(
           "Ordinary programs run in 'user mode', where touching devices or the timer is forbidden. If they try, the CPU stops them and calls the OS — a trap. To ask for something properly, a program knocks on the OS's door with a system call.",
           "Programas comuns rodam em 'modo usuário', onde mexer em dispositivos ou no timer é proibido. Se tentarem, a CPU os para e chama o SO — um trap. Para pedir algo do jeito certo, o programa bate na porta do SO com uma chamada de sistema.",
@@ -2132,7 +3008,12 @@ export const content: TopicContent[] = [
         widget: "os-gate",
       },
     ],
-    widgets: { "os-timer": OSTimer, "os-ctx": OSCtx, "os-scheduler": OSScheduler, "os-gate": OSGate },
+    widgets: {
+      "os-timer": OSTimer,
+      "os-ctx": OSCtx,
+      "os-scheduler": OSScheduler,
+      "os-gate": OSGate,
+    },
   },
   {
     id: "sync",
@@ -2152,7 +3033,11 @@ export const content: TopicContent[] = [
       },
       {
         id: "semaphores",
-        title: T("Semaphores: one at a time", "Semáforos: um de cada vez", "Sémaphores : un à la fois"),
+        title: T(
+          "Semaphores: one at a time",
+          "Semáforos: um de cada vez",
+          "Sémaphores : un à la fois",
+        ),
         simple: T(
           "A semaphore is like the single key to a bathroom: WAIT takes the key (or waits for it) and SIGNAL hands it back. Put WAIT before the money code and SIGNAL after it, start with exactly one key, and only one person is ever inside.",
           "Um semáforo é como a única chave de um banheiro: WAIT pega a chave (ou espera por ela) e SIGNAL devolve. Ponha WAIT antes do código do dinheiro e SIGNAL depois, comece com exatamente uma chave, e só uma pessoa fica lá dentro de cada vez.",
@@ -2165,7 +3050,11 @@ export const content: TopicContent[] = [
       },
       {
         id: "deadlock",
-        title: T("Deadlock: stuck forever", "Deadlock: presos para sempre", "Interblocage : coincés pour toujours"),
+        title: T(
+          "Deadlock: stuck forever",
+          "Deadlock: presos para sempre",
+          "Interblocage : coincés pour toujours",
+        ),
         simple: T(
           "Two threads each grabbed one lock and now wait for the other's lock — forever. The fix is surprisingly simple: everyone grabs the locks in the same order.",
           "Duas threads pegaram uma trava cada e agora esperam a trava da outra — para sempre. A solução é surpreendentemente simples: todo mundo pega as travas na mesma ordem.",
@@ -2178,7 +3067,11 @@ export const content: TopicContent[] = [
       },
       {
         id: "buffer",
-        title: T("Producers, consumers and a tiny shelf", "Produtores, consumidores e uma prateleira pequena", "Producteurs, consommateurs et une petite étagère"),
+        title: T(
+          "Producers, consumers and a tiny shelf",
+          "Produtores, consumidores e uma prateleira pequena",
+          "Producteurs, consommateurs et une petite étagère",
+        ),
         simple: T(
           "One semaphore counts free slots, one counts loaves, and one lets a single worker touch the shelf at a time. Start them at 2, 0 and 1 and nothing overflows, nobody grabs from an empty slot, and nobody gets stuck.",
           "Um semáforo conta vagas livres, outro conta pães e outro deixa só um trabalhador mexer na prateleira de cada vez. Comece com 2, 0 e 1 e nada transborda, ninguém pega de uma vaga vazia e ninguém trava.",
@@ -2190,6 +3083,11 @@ export const content: TopicContent[] = [
         widget: "sync-buffer",
       },
     ],
-    widgets: { "sync-race": SyncRace, "sync-sem": SyncSem, "sync-deadlock": SyncDeadlock, "sync-buffer": SyncBuffer },
+    widgets: {
+      "sync-race": SyncRace,
+      "sync-sem": SyncSem,
+      "sync-deadlock": SyncDeadlock,
+      "sync-buffer": SyncBuffer,
+    },
   },
 ];

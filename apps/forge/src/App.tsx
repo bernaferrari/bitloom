@@ -57,9 +57,9 @@ class Boundary extends Component<{ children: ReactNode }, { error: Error | null 
     return (
       <div className="crash">
         <div>
-          <h2 style={{ color: "var(--text)" }}>Something short-circuited.</h2>
+          <h2 className="forge-layout-color-var-text" >Something short-circuited.</h2>
           <p>Your work is saved on this device. {this.state.error.message}</p>
-          <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
+          <div className="forge-layout-display-flex forge-layout-gap-8px forge-layout-justify-content-center" >
             <button className="btn primary" onClick={() => this.setState({ error: null })}>
               Try again
             </button>

@@ -1,41 +1,23 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { G } from "../model/types";
-import { Canvas2D, screenToWorld, zoomAt } from "../canvas/Canvas2D";
-import { placeAt, viewport } from "../canvas/place";
-import {
-  activeCircuit,
-  addNote,
-  commit,
-  nudgeSelection,
-  copySelection,
-  deleteSelection,
-  duplicateSelection,
-  editor,
-  engine,
-  enterChip,
-  exitChip,
-  paste,
-  redo,
-  requestFit,
-  rotateSelection,
-  selectAll,
-  setView,
-  toast,
-  undo,
-} from "../state/editor";
+import { Canvas2D, screenToWorld } from "../canvas/Canvas2D";
+import { placeAt } from "../canvas/place";
+import { commit, editor, engine, requestFit, setView } from "../state/editor";
 import { useStore } from "../state/store";
+import { beginCanvasPointer, listenCanvasActivity } from "../state/canvasActivity";
 import { Scene3D, preload3D } from "../view3d/LazyScene3D";
 import { starterCircuit } from "../game/examples";
 import { BottomPanel } from "./BottomPanel";
-import { Inspector } from "./Inspector";
 import { DND_TYPE, LeftPanel } from "./LeftPanel";
 import { LevelPanel } from "./LevelPanel";
+import { ProfessionalPanels, useProfessionalPanels } from "./ProfessionalPanels";
 import { ObjectivesHUD } from "./Objectives";
 import { HubPanel } from "./Hub";
-import { ChipDialog, Palette, Shortcuts, openChipDialog } from "./Overlays";
+import { ChipDialog, Palette, Shortcuts } from "./Overlays";
 import { QuickAdd } from "./QuickAdd";
 import { Toolbar, TopBar } from "./TopBar";
 import { keyState } from "./keys";
+import { listenEditorKeys } from "./editorShortcuts";
 import { tr, useT } from "./useT";
 import { levelById } from "../game/levels";
 import { I } from "./icons";
@@ -43,7 +25,12 @@ import { Hotbar } from "./game/Hotbar";
 import { OrderHud } from "./game/OrderHud";
 import { PlacementGhost } from "./game/PlacementGhost";
 import { WorkshopTopBar } from "./game/WorkshopTopBar";
-import { cancelPlacing, cycleHotbarPage, placeHeld, rotatePlacing, selectHotbarSlot } from "./game/placing";
+import { cancelPlacing, placeHeld } from "./game/placing";
+import { finishPlacement } from "./game/placementMode";
+import { GameProperties } from "./game/GameProperties";
+import { CircuitNavigator } from "./CircuitNavigator";
+import { FirstPixelPanel } from "./FirstPixelPanel";
+import { isFirstPixelProject } from "../game/firstPixel";
 
 const lastPointer = { x: 0, y: 0 };
 
@@ -55,15 +42,18 @@ export function Editor() {
   // A blank circuit stays a pro editor with panels.
   const game = !!project.workshop || !!project.levelId;
   const workshop = !!project.workshop;
+  const firstPixel = isFirstPixelProject(project);
+  const panels = useProfessionalPanels(firstPixel);
+  const panelsId = useId();
   const placing = useStore(editor, (s) => s.placing);
   const ready3d = useStore(editor, (s) => s.view3dReady);
   useEffect(() => preload3D(), []);
   const viewFrom = useStore(editor, (s) => s.viewFrom);
   const leaving2d = useStore(editor, (s) => s.viewLeaving === "2d");
   const drawer = useStore(editor, (s) => s.partsDrawer);
-  const hasSelection = useStore(editor, (s) => s.selection.length > 0);
   const bottom = useStore(editor, (s) => s.bottom);
   useGlobalKeys();
+  useEffect(() => listenCanvasActivity(), []);
   useSimLoop();
   useSlowmoLoop();
   const [bom, setBom] = useState<[string, number][]>([]);
@@ -84,19 +74,26 @@ export function Editor() {
   };
 
   return (
-    <div className={`editor${game ? " gm" : ""}${game && placing ? " gm-placing" : ""}${!game && placing ? " ix-placing" : ""}`}>
-      {game ? <WorkshopTopBar /> : <TopBar />}
+    <div
+      className={`editor${game ? " gm" : ""}${game && placing ? " gm-placing" : ""}${!game && placing ? " ix-placing" : ""}`}
+      data-pro-panels={game ? undefined : panels.open ? "open" : "closed"}
+    >
+      {game ? <WorkshopTopBar /> : <TopBar panelsOpen={panels.open} onTogglePanels={panels.toggle} panelsId={panelsId} />}
       {game ? (
         drawer && (
           <div className="gm-drawer">
-            <button className="gm-drawer-close icon-btn" aria-label={tr("gm.close")} onClick={() => editor.set({ partsDrawer: false })}>
+            <button
+              className="gm-drawer-close icon-btn"
+              aria-label={tr("gm.close")}
+              onClick={() => editor.set({ partsDrawer: false })}
+            >
               <I.x size={15} />
             </button>
             <LeftPanel />
           </div>
         )
       ) : (
-        <LeftPanel />
+        <ProfessionalPanels open={panels.open} id={panelsId} />
       )}
       <main
         className="stage"
@@ -107,6 +104,7 @@ export function Editor() {
           lastPointer.y = p.y;
         }}
         onPointerDownCapture={(e) => {
+          beginCanvasPointer(e.pointerId);
           // Holding a hotbar part: a left click on the canvas stamps it; middle-drag / space-drag still pan.
           const s = editor.get();
           if (!s.placing || s.view !== "2d" || keyState.space) return;
@@ -121,9 +119,7 @@ export function Editor() {
           const p = stageLocal(e);
           const w = screenToWorld(s.camera, p.x, p.y);
           const id = placeHeld(w.x / G, w.y / G);
-          // Editor (not the Workshop): click a part, click the canvas, done — like Logisim / Figma.
-          // Hold Shift to keep stamping copies.
-          if (!s.project.workshop && !s.project.levelId && !e.shiftKey) editor.set({ placing: null, selection: id ? [id] : [] });
+          finishPlacement(id, e.shiftKey);
         }}
         onDoubleClickCapture={(e) => {
           // stamping quickly must not open quick-add
@@ -155,7 +151,9 @@ export function Editor() {
       >
         {/* One world: the 2D canvas stays mounted (underneath) while the 3D view loads, and mounts early while the
             3D camera flies back to top-down, so a view switch never re-fits or flashes. Same tree slot either way. */}
-        {(view === "2d" || leaving2d || (!ready3d && viewFrom === "2d" && view !== "pcb")) && <Canvas2D />}
+        {(view === "2d" || leaving2d || (!ready3d && viewFrom === "2d" && view !== "pcb")) && (
+          <Canvas2D />
+        )}
         {view === "2d" ? (
           <>
             {!game && <EmptyState />}
@@ -165,10 +163,16 @@ export function Editor() {
           </>
         ) : (
           <>
-            <Scene3D project={project} circuitId={active} engine={engine} mode={view} onStats={setBom} />
+            <Scene3D
+              project={project}
+              circuitId={active}
+              engine={engine}
+              mode={view}
+              onStats={setBom}
+            />
             {view === "pcb" && bom.length > 0 && (
               <div className="pcb-legend">
-                <b>Bill of materials</b>
+                <b>{tr("board.previewParts")}</b>
                 {bom.map(([name, n]) => (
                   <div className="bom" key={name}>
                     <span>{name}</span>
@@ -180,11 +184,14 @@ export function Editor() {
           </>
         )}
         <LevelPanel />
+        <FirstPixelPanel />
         {/* in the game layout the goal card / order bar carry the objective; the HUD would collide with the hotbar */}
-        {view === "2d" && !game && <ObjectivesHUD />}
+        {view === "2d" && !game && !firstPixel && <ObjectivesHUD />}
         {game ? (
           <>
-            {workshop && active === project.main && <OrderHud dockOpen={dock} onToggleDock={() => setDock(!dock)} />}
+            {workshop && active === project.main && (
+              <OrderHud dockOpen={dock} onToggleDock={() => setDock(!dock)} />
+            )}
             {/* HubPanel runs the factory, so it stays mounted; the dock only hides it */}
             {workshop && active === project.main && (
               <div className={`gm-hubdock${dock ? "" : " closed"}`} aria-hidden={!dock}>
@@ -197,22 +204,15 @@ export function Editor() {
               </div>
             )}
             <Hotbar />
-            {hasSelection && (
-              <div className="gm-inspector">
-                <button className="gm-inspector-close icon-btn" aria-label={tr("gm.close")} onClick={() => editor.set({ selection: [] })}>
-                  <I.x size={14} />
-                </button>
-                <Inspector />
-              </div>
-            )}
+            <GameProperties />
           </>
         ) : null}
       </main>
-      {!game && <Inspector />}
       {!game && <BottomPanel />}
       <ChipDialog />
       <Palette />
       <Shortcuts />
+      <CircuitNavigator />
     </div>
   );
 }
@@ -231,7 +231,11 @@ function EmptyState() {
         className="btn"
         onClick={() => {
           const s = starterCircuit();
-          commit((c) => ({ ...c, parts: [...c.parts, ...s.parts], wires: [...c.wires, ...s.wires] }));
+          commit((c) => ({
+            ...c,
+            parts: [...c.parts, ...s.parts],
+            wires: [...c.wires, ...s.wires],
+          }));
           requestFit();
         }}
       >
@@ -280,215 +284,5 @@ function useSimLoop() {
 }
 
 function useGlobalKeys() {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      if (target.closest("input, textarea, select, [contenteditable]")) return;
-      const s = editor.get();
-      const mod = e.metaKey || e.ctrlKey;
-      const k = e.key.toLowerCase();
-
-      if (e.key === " " && !e.shiftKey) {
-        keyState.space = true;
-        e.preventDefault();
-        return;
-      }
-      if (mod && k === "k") {
-        e.preventDefault();
-        editor.set({ palette: !s.palette });
-        return;
-      }
-      if (s.palette || s.shortcuts) {
-        if (e.key === "Escape") editor.set({ palette: false, shortcuts: false });
-        return;
-      }
-      if (mod && k === "z") {
-        e.preventDefault();
-        if (e.shiftKey) redo();
-        else undo();
-        return;
-      }
-      if (mod && k === "y") {
-        e.preventDefault();
-        redo();
-        return;
-      }
-      if (mod && k === "c") {
-        const n = copySelection();
-        if (n) toast(tr("toast.copied", { n }));
-        return;
-      }
-      if (mod && k === "x") {
-        if (copySelection()) deleteSelection();
-        return;
-      }
-      if (mod && k === "v") {
-        e.preventDefault();
-        paste(2);
-        return;
-      }
-      if (mod && k === "d") {
-        e.preventDefault();
-        duplicateSelection();
-        return;
-      }
-      if (mod && k === "a") {
-        e.preventDefault();
-        selectAll();
-        return;
-      }
-      if (mod && k === "g") {
-        e.preventDefault();
-        if (s.selection.length) openChipDialog("selection");
-        return;
-      }
-      if (mod && (k === "=" || k === "+" || k === "-")) {
-        e.preventDefault();
-        editor.set({ camera: zoomAt(s.camera, viewport.w / 2, viewport.h / 2, k === "-" ? 1 / 1.25 : 1.25) });
-        return;
-      }
-      if (mod && k === "s") {
-        e.preventDefault();
-        toast("Saved on this device ✓", "ok");
-        return;
-      }
-      if (mod) return;
-
-      if (e.shiftKey && e.code === "Space") {
-        e.preventDefault();
-        editor.set({ running: !s.running });
-        return;
-      }
-      if (e.shiftKey && (e.code === "Digit1" || e.key === "!")) {
-        requestFit();
-        return;
-      }
-      // Workshop = game controls: number keys pick hotbar slots, R spins the held part, Esc drops it.
-      if (s.project.workshop) {
-        if (e.altKey && /^Digit[1-4]$/.test(e.code)) {
-          e.preventDefault();
-          setView((["2d", "iso", "3d", "pcb"] as const)[Number(e.code.slice(5)) - 1]!);
-          return;
-        }
-        if (s.placing && k === "escape") {
-          cancelPlacing();
-          return;
-        }
-        if (s.placing && k === "r") {
-          rotatePlacing(e.shiftKey ? -1 : 1);
-          return;
-        }
-        if (!e.shiftKey && !e.altKey && /^Digit[0-9]$/.test(e.code)) {
-          const n = Number(e.code.slice(5));
-          selectHotbarSlot(n === 0 ? 9 : n - 1);
-          return;
-        }
-        if (k === "q") {
-          cycleHotbarPage(e.shiftKey ? -1 : 1);
-          return;
-        }
-        if (k === "b") {
-          editor.set({ partsDrawer: !s.partsDrawer });
-          return;
-        }
-      }
-      if (s.placing && k === "escape") {
-        cancelPlacing();
-        return;
-      }
-      switch (k) {
-        case "escape":
-          if (s.quickAdd) editor.set({ quickAdd: null });
-          else if (s.selection.length) editor.set({ selection: [] });
-          else if (s.tool !== "select") editor.set({ tool: "select" });
-          else exitChip();
-          break;
-        case "delete":
-        case "backspace":
-          deleteSelection();
-          break;
-        case "v":
-          editor.set({ tool: "select" });
-          break;
-        case "h":
-          editor.set({ tool: "hand" });
-          break;
-        case "w":
-          editor.set({ tool: "wire" });
-          break;
-        case "r":
-          rotateSelection(e.shiftKey ? -1 : 1);
-          break;
-        case "1":
-          setView("2d");
-          break;
-        case "2":
-          setView("iso");
-          break;
-        case "3":
-          setView("3d");
-          break;
-        case "4":
-          setView("pcb");
-          break;
-        case ".":
-          engine.tick();
-          break;
-        case "t":
-          editor.set({ bottom: s.bottom === "waves" ? null : "waves" });
-          break;
-        case "m":
-          editor.set({ slowmo: !s.slowmo });
-          break;
-        case "y":
-          editor.set({ bottom: s.bottom === "table" ? null : "table" });
-          break;
-        case "e":
-          editor.set({ bottom: s.bottom === "verilog" ? null : "verilog" });
-          break;
-        case "?":
-          editor.set({ shortcuts: true });
-          break;
-        case "n": {
-          const w = screenToWorld(s.camera, lastPointer.x, lastPointer.y);
-          addNote(w.x / G, w.y / G);
-          break;
-        }
-        case "/": {
-          e.preventDefault();
-          if (s.view !== "2d") setView("2d");
-          const w = screenToWorld(s.camera, lastPointer.x, lastPointer.y);
-          editor.set({ quickAdd: { sx: lastPointer.x, sy: lastPointer.y, wx: w.x / G, wy: w.y / G } });
-          break;
-        }
-        case "enter": {
-          const id = s.selection[0];
-          const part = id ? activeCircuit(s).parts.find((p) => p.id === id) : undefined;
-          if (part?.kind === "chip") enterChip(part.id);
-          break;
-        }
-        case "arrowleft":
-        case "arrowright":
-        case "arrowup":
-        case "arrowdown": {
-          if (!s.selection.length) return;
-          e.preventDefault();
-          const step = e.shiftKey ? 5 : 1;
-          const dx = k === "arrowleft" ? -step : k === "arrowright" ? step : 0;
-          const dy = k === "arrowup" ? -step : k === "arrowdown" ? step : 0;
-          nudgeSelection(dx, dy);
-          break;
-        }
-      }
-    };
-    const onUp = (e: KeyboardEvent) => {
-      if (e.key === " ") keyState.space = false;
-    };
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("keyup", onUp);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("keyup", onUp);
-    };
-  }, []);
+  useEffect(() => listenEditorKeys(() => lastPointer), []);
 }

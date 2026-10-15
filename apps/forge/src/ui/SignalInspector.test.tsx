@@ -1,0 +1,172 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Part, Project, Wire } from "../model/types";
+import { commit, editor, engine, fitSignal, loadProject } from "../state/editor";
+import { Inspector } from "./Inspector";
+
+let root: Root;
+let host: HTMLDivElement;
+function part(id: string, kind: string, props: Part["props"] = {}, label = id): Part {
+  return { id, kind, label, props, rot: 0, x: 0, y: 0 };
+}
+function wire(from: string, to: string, pin: string, sourcePin = "o"): Wire {
+  return { id: `${from}:${sourcePin}:${to}:${pin}`, from: { part: from, pin: sourcePin }, to: { part: to, pin } };
+}
+function mount(parts: Part[], wires: Wire[], selected = "g") {
+  const project: Project = { id: "signals", name: "Signals", main: "main", updatedAt: 1,
+    circuits: { main: { id: "main", name: "Main", notes: [], parts, wires } } };
+  loadProject(project, { fit: false });
+  for (const component of parts) if (component.kind === "switch" || component.kind === "number") engine.setInput(component.id, 0);
+  editor.set({ locale: "en", selection: [selected], running: false, sound: false, camera: { x: 43, y: -18, zoom: 1.2 } });
+  act(() => root.render(<Inspector />));
+}
+function value(pin: string) { return host.querySelector<HTMLOutputElement>(`[data-signal-port-value="${pin}"]`)!; }
+function equation() { return host.querySelector("[data-signal-observed-equation]")?.textContent; }
+function follow(label: string) {
+  const button = host.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
+  expect(button).not.toBeNull();
+  act(() => { button!.focus(); button!.click(); });
+}
+beforeEach(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  localStorage.clear();
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+});
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe("Inspector observes the real circuit", () => {
+  it("shows a live four-bit XOR equation, per-bit rule, and exact port words", () => {
+    mount([part("a", "number", { bits: 4 }, "A"), part("b", "number", { bits: 4 }, "B"), part("g", "xor", { bits: 4 }, "Shader")], [wire("a", "g", "i0"), wire("b", "g", "i1")]);
+    act(() => { engine.setInput("a", 7); engine.setInput("b", 3); });
+    expect(equation()).toBe("0111 XOR 0011 → 0100");
+    expect(value("i0").textContent).toBe("0111");
+    expect(value("i1").textContent).toBe("0011");
+    expect(value("o").textContent).toBe("0100");
+    expect(value("o").getAttribute("aria-live")).toBe("off");
+    expect(host.textContent).toContain("Applies separately to each bit position.");
+    expect(host.querySelector(".insp-head h3")?.textContent).toBe("Shader");
+    expect(host.querySelector(".insp-head")?.textContent).not.toContain("odd number");
+    expect(host.querySelector(".cs-inspector-truth")).toBeNull();
+    act(() => engine.setInput("b", 7));
+    expect(equation()).toBe("0111 XOR 0111 → 0000");
+  });
+
+  it("retains floating X while showing a real controlling-zero AND result", () => {
+    mount([part("a", "switch", {}, "A"), part("g", "and")], [wire("a", "g", "i0")]);
+    expect(equation()).toBe("0 AND X → 0");
+    expect(value("i1").textContent).toBe("X");
+    expect(value("o").textContent).toBe("0");
+    expect(host.textContent).toContain("No source connected");
+    expect(host.textContent).toContain("X means this signal is not fully known.");
+    const truth = host.querySelector<HTMLDetailsElement>(".cs-inspector-truth")!;
+    expect(truth.open).toBe(false);
+    act(() => engine.setInput("a", 1));
+    expect(equation()).toBe("1 AND X → X");
+    expect(value("o").getAttribute("data-tone")).toBe("unknown");
+  });
+
+  it("highlights the real adder truth row with an unconnected default Cin=0", () => {
+    mount([part("a", "switch"), part("b", "switch"), part("g", "add", { bits: 1 })], [wire("a", "g", "a"), wire("b", "g", "b")]);
+    act(() => { engine.setInput("a", 1); engine.setInput("b", 1); });
+    const liveRow = () => [...host.querySelectorAll(".mini-truth tr.live td")].map((cell) => cell.textContent);
+    expect(value("ci").textContent).toBe("0");
+    expect(value("s").textContent).toBe("0");
+    expect(value("co").textContent).toBe("1");
+    expect(liveRow()).toEqual(["1", "1", "0", "0", "1"]);
+    act(() => engine.setInput("b", 0));
+    expect(value("ci").textContent).toBe("0");
+    expect(value("s").textContent).toBe("1");
+    expect(value("co").textContent).toBe("0");
+    expect(liveRow()).toEqual(["1", "0", "0", "1", "0"]);
+  });
+
+  it("preserves unknown positions in a bus driven by a partly connected merger", () => {
+    mount([part("one", "switch"), part("zero", "switch"), part("m", "merge", { bits: 4 }), part("g", "buf", { bits: 4 })], [wire("one", "m", "b0"), wire("zero", "m", "b2"), wire("one", "m", "b3"), wire("m", "g", "i0")]);
+    act(() => engine.setInput("one", 1));
+    expect(value("i0").textContent).toBe("10X1");
+    expect(value("o").textContent).toBe("10X1");
+    expect(equation()).toBe("10X1 → 10X1");
+  });
+
+  it("navigates upstream and downstream with focus, a single selection, and no camera or document mutation", () => {
+    mount([part("a", "switch", {}, "A"), part("g", "not", {}, "Inverter"), part("y", "led", {}, "Lamp")], [wire("a", "g", "i0"), wire("g", "y", "i")]);
+    const before = editor.get();
+    const fit = fitSignal.get();
+    follow("Inspect A, port Output");
+    expect(editor.get().selection).toEqual(["a"]);
+    expect(document.activeElement).toBe(host.querySelector(".cs-inspector-signals"));
+    follow("Inspect Inverter, port A");
+    expect(editor.get().selection).toEqual(["g"]);
+    follow("Inspect Lamp, port Input");
+    expect(editor.get().selection).toEqual(["y"]);
+    expect(document.activeElement).toBe(host.querySelector(".cs-inspector-signals"));
+    expect(editor.get().camera).toBe(before.camera);
+    expect(editor.get().project).toBe(before.project);
+    expect(editor.get().past).toBe(before.past);
+    expect(fitSignal.get()).toBe(fit);
+  });
+
+  it("shows direct width corrections on both ends without altering the connected circuit", () => {
+    mount([part("a", "number", { bits: 4 }, "A"), part("g", "not", { bits: 1 }, "Inverter"), part("y", "probe", { bits: 8 }, "Probe")], [wire("a", "g", "i0"), wire("g", "y", "i")]);
+    const before = editor.get().project;
+    const hints = [...host.querySelectorAll("[data-signal-width-mismatch]")].map((node) => node.textContent);
+    expect(hints).toEqual([
+      "4-bit source → 1-bit input. Match bit widths, or add a splitter or merger.",
+      "1-bit source → 8-bit input. Match bit widths, or add a splitter or merger.",
+    ]);
+    act(() => engine.setInput("a", 7));
+    expect(equation()).toBe("NOT 1 → 0");
+    expect(editor.get().project).toBe(before);
+  });
+
+  it("bounds a large port list while retaining an output and lazily revealing the remaining ports", () => {
+    mount([part("g", "merge", { bits: 16 })], []);
+    expect(host.querySelectorAll("[data-signal-port-value]")).toHaveLength(6);
+    expect(value("o").textContent).toBe("XXXXXXXXXXXXXXXX");
+    const more = host.querySelector<HTMLDetailsElement>(".cs-inspector-signal-details")!;
+    expect(more.textContent).toBe("11 more ports");
+    act(() => { more.open = true; more.dispatchEvent(new Event("toggle")); });
+    expect(host.querySelectorAll("[data-signal-port-value]")).toHaveLength(17);
+  });
+
+  it("uses compact wide-word equations while preserving all 32 port bits", () => {
+    mount([part("a", "number", { bits: 32 }), part("g", "not", { bits: 32 })], [wire("a", "g", "i0")]);
+    act(() => engine.setInput("a", 0xff00ff00));
+    expect(equation()).toBe("NOT 0xFF00FF00 → 0x00FF00FF");
+    expect(value("i0").textContent).toBe("11111111000000001111111100000000");
+    expect(value("o").textContent).toBe("00000000111111110000000011111111");
+  });
+
+  it("updates width corrections after a real property edit", () => {
+    mount([part("a", "number", { bits: 4 }), part("g", "buf", { bits: 4 })], [wire("a", "g", "i0")]);
+    expect(host.querySelector("[data-signal-width-mismatch]")).toBeNull();
+    act(() => commit((circuit) => ({ ...circuit, parts: circuit.parts.map((component) => component.id === "g" ? { ...component, props: { bits: 1 } } : component) })));
+    expect(host.querySelector("[data-signal-width-mismatch]")?.textContent).toContain("4-bit source → 1-bit input");
+    expect(value("i0").textContent).toHaveLength(1);
+  });
+
+  it("explains three-input XOR parity separately at every bit position", () => {
+    mount([part("a", "number", { bits: 4 }), part("b", "number", { bits: 4 }), part("c", "number", { bits: 4 }), part("g", "xor", { bits: 4, inputs: 3 })], [wire("a", "g", "i0"), wire("b", "g", "i1"), wire("c", "g", "i2")]);
+    act(() => { engine.setInput("a", 7); engine.setInput("b", 3); engine.setInput("c", 1); });
+    expect(equation()).toBe("0111 XOR 0011 XOR 0001 → 0101");
+    expect(host.textContent).toContain("Outputs 1 when an odd number of inputs are 1.");
+    expect(host.textContent).toContain("Applies separately to each bit position.");
+  });
+
+  it("ignores a stale neighbor click after another project with reused component IDs loads", () => {
+    mount([part("a", "switch", {}, "A"), part("g", "not")], [wire("a", "g", "i0")]);
+    host.addEventListener("click", () => editor.set({ project: { ...editor.get().project, id: "another-project" } }), { capture: true, once: true });
+    follow("Inspect A, port Output");
+    expect(editor.get().selection).toEqual(["g"]);
+    expect(editor.get().project.id).toBe("another-project");
+  });
+});

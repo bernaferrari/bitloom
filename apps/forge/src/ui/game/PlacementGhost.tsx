@@ -1,3 +1,5 @@
+import { layoutLength } from "../../layoutStyle";
+import type { CSSProperties } from "react";
 import { useEffect, useState, type RefObject } from "react";
 import { screenToWorld } from "../../canvas/Canvas2D";
 import { G } from "../../model/types";
@@ -41,22 +43,18 @@ export function PlacementGhost({ stage }: { stage: RefObject<HTMLElement | null>
   const left = (r.x * G - cam.x) * z;
   const top = (r.y * G - cam.y) * z;
   const chip = placing.chip ? project.circuits[placing.chip] : undefined;
-  const hue = chip?.color ?? CAT_HUE[LIBRARY[placing.kind]?.category ?? "io"] ?? "#8b7bff";
+  const hue = chip?.color ?? CAT_HUE[LIBRARY[placing.kind]?.category ?? "io"] ?? "var(--forge-hue-gates)";
   const pad = 6 * z;
   return (
     <div
-      className="gm-ghost"
+      className={`gm-ghost${(true) && (left) != null ? " forge-layout-left" : ''}${(true) && (top) != null ? " forge-layout-top" : ''}${(true) && (r.w * G * z) != null ? " forge-layout-width" : ''}${(true) && (r.h * G * z) != null ? " forge-layout-height" : ''}`}
       aria-hidden
-      style={{ left, top, width: r.w * G * z, height: r.h * G * z, ["--hue" as string]: hue }}
+      style={({ "--forge-layout-left": layoutLength(left), "--forge-layout-top": layoutLength(top), "--forge-layout-width": layoutLength(r.w * G * z), "--forge-layout-height": layoutLength(r.h * G * z), "--hue": hue } as CSSProperties)}
     >
       <div
         key={stamp}
-        className="gm-ghost-art"
-        style={{
-          width: r.gw * G * z + pad * 2,
-          height: r.gh * G * z + pad * 2,
-          transform: `translate(-50%, -50%) rotate(${placing.rot * 90}deg)`,
-        }}
+        className={`gm-ghost-art${(true) && (r.gw * G * z + pad * 2) != null ? " forge-layout-width" : ''}${(true) && (r.gh * G * z + pad * 2) != null ? " forge-layout-height" : ''}${(true) && (`translate(-50%, -50%) rotate(${placing.rot * 90}deg)`) != null ? " forge-layout-transform" : ''}`}
+        style={({ "--forge-layout-width": layoutLength(r.gw * G * z + pad * 2), "--forge-layout-height": layoutLength(r.gh * G * z + pad * 2), "--forge-layout-transform": `translate(-50%, -50%) rotate(${placing.rot * 90}deg)` } as CSSProperties)}
       >
         <PartPreview kind={placing.kind} chip={chip} />
       </div>

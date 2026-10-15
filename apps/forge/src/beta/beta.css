@@ -278,7 +278,7 @@
 .bl-slot em.bp {
   color: #f472b6;
 }
-.bl-slot.top {
+.bl-slot.forge-top {
   outline: 1px solid var(--accent);
 }
 .bl-slot.bp {

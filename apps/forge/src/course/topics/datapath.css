@@ -86,7 +86,7 @@
   fill: var(--text-3);
   text-anchor: middle;
 }
-.dp-const.end {
+.dp-const.forge-end {
   text-anchor: end;
 }
 .dp-const.lit {

@@ -8,7 +8,7 @@ import { Net } from "./netBuilder";
  */
 
 /** A few word-level helpers on top of the netlist builder. */
-class Words extends Net {
+export class Words extends Net {
   k(value: number, bits: number) {
     return this.konst(value, bits);
   }

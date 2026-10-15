@@ -1040,7 +1040,7 @@
 .par-code .dim {
   color: var(--text-3);
 }
-.par-code .gap {
+.par-code .forge-gap {
   margin-top: 10px;
 }
 .par-swap {

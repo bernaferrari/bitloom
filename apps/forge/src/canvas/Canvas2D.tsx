@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { G, type Note, type Part, type Rot, type Vec } from "../model/types";
 import { LIBRARY, partGeom, propsOf } from "../model/library";
 import { moveSegment, placedPins, rotateLocal, roundedPath, routeVia, routeWire, segmentIsHorizontal, viaOf } from "../model/geometry";
@@ -7,6 +7,7 @@ import { hoverTip, type HoverRef } from "./hoverTip";
 import {
   activeCircuit,
   beginGesture,
+  cancelGesture,
   connect,
   copySelection,
   editor,
@@ -38,10 +39,18 @@ import { DiePlatforms, FloorDefs, HubBuildings, LaneStrips, floorStyle, hubKey, 
 import { currentOrder } from "../ui/Hub";
 import { hubLive } from "../game/hubLive";
 import { orderById } from "../game/hub";
+import { signalView } from "../state/signalView";
+import { SignalFlow2D } from "./SignalFlow2D";
+import { WireGuide2D } from "./WireGuide2D";
+import { setUserInput } from "../state/inputInteraction";
+import { canvasControlBox } from "./canvasOcclusion";
+import { createFitRequestTracker, fitViewport, lessonFitInsets } from "./fitViewport";
+import "./canvasInteraction.css";
+import { isFirstPixelProject } from "../game/firstPixel";
 
 type Drag =
   | { type: "pan"; sx: number; sy: number; cam: Camera }
-  | { type: "marquee"; x0: number; y0: number; x1: number; y1: number; base: string[] }
+  | { type: "marquee"; x0: number; y0: number; x1: number; y1: number; base: string[]; originalSelection: string[]; project: string; active: string }
   | {
       type: "move";
       gx: number;
@@ -103,6 +112,8 @@ export function zoomAt(cam: Camera, sx: number, sy: number, factor: number): Cam
 }
 
 const netVal = (net: number, width: number) => engine.value(net, width);
+// Requests start at zero; this module may load after the first project already requested its Fit.
+const requestedFit = createFitRequestTracker();
 
 export function Canvas2D() {
   const t = useT();
@@ -123,6 +134,7 @@ export function Canvas2D() {
   const fxCv = useRef<HTMLCanvasElement>(null);
   const layer = useRef<FlowLayer | null>(null);
   const drag = useRef<Drag | null>(null);
+  const activePointer = useRef<number | null>(null);
   const [dragView, setDragView] = useState<Drag | null>(null);
   const [hover, setHover] = useState<Hover | null>(null);
   const [hoverPin, setHoverPin] = useState<string | null>(null);
@@ -136,6 +148,7 @@ export function Canvas2D() {
   const selSet = useMemo(() => new Set(selection), [selection]);
   const showCritical = useStore(editor, (s) => s.showCritical);
   const slowmo = useStore(editor, (s) => s.slowmo);
+  const explaining = useStore(signalView, (s) => s.enabled);
   const critical = useMemo(() => {
     if (!showCritical) return null;
     return new Set(engine.stats().path.map((k) => k.split("/")[0]!));
@@ -181,8 +194,9 @@ export function Canvas2D() {
     l.setCritical(critical);
     l.setSlowmo(slowmo);
     l.setFactory(factory);
+    l.setExplaining(explaining);
     l.flush();
-  }, [scene, nets, cam, size, selSet, critical, slowmo, factory]);
+  }, [scene, nets, cam, size, selSet, critical, slowmo, factory, explaining]);
 
   /* ---------- Juice: placement thunk + dust, connection sparks, deletion poofs ---------- */
   const juicePrev = useRef<Scene | null>(null);
@@ -298,65 +312,76 @@ export function Canvas2D() {
   useEffect(() => {
     const el = svgRef.current;
     if (!el) return;
-    const c = activeCircuit();
-    const s = editor.get();
-    const W = el.clientWidth || 800;
-    const H = el.clientHeight || 600;
-    if (!c.parts.length && !c.notes.length) {
-      editor.set({ camera: { zoom: 1.6, x: -W / 2 / 1.6, y: -H / 2 / 1.6 } });
-      return;
-    }
-    let x0 = Infinity,
-      y0 = Infinity,
-      x1 = -Infinity,
-      y1 = -Infinity;
-    for (const p of c.parts) {
-      const g = partGeom(p, s.project);
-      const bw = p.rot % 2 ? g.h : g.w;
-      const bh = p.rot % 2 ? g.w : g.h;
-      // workshop: hub terminals sit inside buildings (and the delivery one carries the order sign)
-      const hub = s.project.workshop && p.id.startsWith("hub_");
-      x0 = Math.min(x0, p.x - (hub ? 6 : p.label ? 3 : 0));
-      y0 = Math.min(y0, p.y - (hub ? 8 : 2));
-      x1 = Math.max(x1, p.x + bw + (hub ? 7 : 0));
-      y1 = Math.max(y1, p.y + bh + (hub ? 4 : 0));
-    }
-    for (const n of c.notes) {
-      x0 = Math.min(x0, n.x);
-      y0 = Math.min(y0, n.y);
-      x1 = Math.max(x1, n.x + 14);
-      y1 = Math.max(y1, n.y + 6);
-    }
-    const pad = 80;
-    let padL = pad,
-      padR = pad,
-      padT = pad,
-      padB = pad;
-    if (s.project.levelId && s.levelPanel && s.active === s.project.main) {
-      // leave room for the level card on the left
-      padL = Math.min(372, W * 0.5);
-    } else if (s.project.workshop && s.active === s.project.main) {
-      // Workshop HUD: order card on top (~90px), hotbar at the bottom (~120px), tool rail on the left (~64px).
-      const phone = W < 640;
-      padT = phone ? 96 : 108;
-      padB = phone ? 132 : 144;
-      padL = phone ? 72 : 96;
-      padR = phone ? 16 : 40;
-      // the hub panel may be open at the top-left: keep the factory clear of it on wide screens
-      const hub = document.querySelector<HTMLElement>(".hub");
-      if (hub && !phone) {
-        const hr = hub.getBoundingClientRect();
-        const er = el.getBoundingClientRect();
-        if (hr.width > 0 && hr.right > er.left && hr.right - er.left < W * 0.45) padL = Math.max(padL, hr.right - er.left + 20);
+    const targetProject = editor.get().project.id;
+    // Let the new lesson card finish its state reset before measuring its real occupied space.
+    const frame = requestAnimationFrame(() => {
+      if (!el.isConnected || editor.get().project.id !== targetProject || editor.get().active !== active || fitSignal.get() !== fit || !requestedFit(fit)) return;
+      const c = activeCircuit();
+      const s = editor.get();
+      const W = el.clientWidth || 800;
+      const H = el.clientHeight || 600;
+      if (!c.parts.length && !c.notes.length) {
+        editor.set({ camera: { zoom: 1.6, x: -W / 2 / 1.6, y: -H / 2 / 1.6 } });
+        return;
       }
-      // never squeeze the free area to nothing on tiny screens
-      if (W - padL - padR < 160) padL = padR = 12;
-      if (H - padT - padB < 160) padT = padB = 24;
-    }
-    const zoom = Math.min(2.6, Math.max(MIN_ZOOM, Math.min((W - padR - padL) / ((x1 - x0) * G), (H - padT - padB) / ((y1 - y0) * G))));
-    const sx = padL + (W - padR - padL) / 2;
-    const sy = padT + (H - padT - padB) / 2;
-    editor.set({ camera: { zoom, x: ((x0 + x1) / 2) * G - sx / zoom, y: ((y0 + y1) / 2) * G - sy / zoom } });
+      let x0 = Infinity,
+        y0 = Infinity,
+        x1 = -Infinity,
+        y1 = -Infinity;
+      for (const p of c.parts) {
+        const g = partGeom(p, s.project);
+        const bw = p.rot % 2 ? g.h : g.w;
+        const bh = p.rot % 2 ? g.w : g.h;
+        // workshop: hub terminals sit inside buildings (and the delivery one carries the order sign)
+        const hub = s.project.workshop && p.id.startsWith("hub_");
+        x0 = Math.min(x0, p.x - (hub ? 6 : p.label ? 3 : 0));
+        y0 = Math.min(y0, p.y - (hub ? 8 : 2));
+        x1 = Math.max(x1, p.x + bw + (hub ? 7 : 0));
+        y1 = Math.max(y1, p.y + bh + (hub ? 4 : 0));
+      }
+      for (const n of c.notes) {
+        x0 = Math.min(x0, n.x);
+        y0 = Math.min(y0, n.y);
+        x1 = Math.max(x1, n.x + 14);
+        y1 = Math.max(y1, n.y + 6);
+      }
+      const pad = 80;
+      let padL = pad,
+        padR = pad,
+        padT = pad,
+        padB = pad;
+      if (isFirstPixelProject(s.project)) {
+        const card = canvasControlBox(el, ".cs-first-pixel");
+        if (card && card.w < W * 0.7) { padL = card.x + card.w + 32; padR = 56; padT = 72; padB = 96; }
+        else if (card) { padT = card.y + card.h + 24; padB = 96; padL = 32; padR = 32; }
+      } else if (s.project.levelId && s.levelPanel && s.active === s.project.main) {
+        const insets = lessonFitInsets(W, H, canvasControlBox(el, ".lv-card"), canvasControlBox(el, ".gm-hotbar-wrap"));
+        padL = insets.left;
+        padR = insets.right;
+        padT = insets.top;
+        padB = insets.bottom;
+      } else if (s.project.workshop && s.active === s.project.main) {
+        // Workshop HUD: order card on top (~90px), hotbar at the bottom (~120px), tool rail on the left (~64px).
+        const phone = W < 640;
+        const order = canvasControlBox(el, ".gm-order");
+        padT = Math.max(phone ? 96 : 108, order ? order.y + order.h + 20 : 0);
+        padB = phone ? 132 : 144;
+        padL = phone ? 72 : 96;
+        padR = phone ? 16 : 40;
+        // the hub panel may be open at the top-left: keep the factory clear of it on wide screens
+        const hub = document.querySelector<HTMLElement>(".hub");
+        if (hub && !phone) {
+          const hr = hub.getBoundingClientRect();
+          const er = el.getBoundingClientRect();
+          if (hr.width > 0 && hr.right > er.left && hr.right - er.left < W * 0.45) padL = Math.max(padL, hr.right - er.left + 20);
+        }
+        // never squeeze the free area to nothing on tiny screens
+        if (W - padL - padR < 160) padL = padR = 12;
+        if (H - padT - padB < 160) padT = padB = 24;
+      }
+      editor.set({ camera: fitViewport({ x0: x0 * G, y0: y0 * G, x1: x1 * G, y1: y1 * G }, W, H, { left: padL, right: padR, top: padT, bottom: padB }) });
+    });
+    return () => cancelAnimationFrame(frame);
   }, [fit, active]);
 
   /* ---------- Wheel: Figma-style. Scroll pans (Shift = horizontal); ⌘/Ctrl + wheel or pinch zooms at the cursor ---------- */
@@ -373,6 +398,41 @@ export function Canvas2D() {
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
+  /** Losing the pointer or pressing Escape abandons a draft, rather than leaving a button or drag stuck. */
+  const cancelPointerGesture = (preserveTouches = false) => {
+    const d = drag.current;
+    const pointer = activePointer.current;
+    drag.current = null;
+    activePointer.current = null;
+    if (!preserveTouches) {
+      touches.current.clear();
+      pinch.current = null;
+      if (pointer !== null && svgRef.current?.hasPointerCapture(pointer)) svgRef.current.releasePointerCapture(pointer);
+    }
+    setDragView(null);
+    setPanning(false);
+    if (d?.type === "press") setUserInput(d.key, 0);
+    else if (d?.type === "move" || (d?.type === "seg" && d.moved)) cancelGesture();
+    else if (d?.type === "marquee" && editor.get().project.id === d.project && editor.get().active === d.active) editor.set({ selection: d.originalSelection });
+    else if (d?.type === "pan" && !preserveTouches) editor.set({ camera: d.cam });
+    return !!d;
+  };
+  useEffect(() => {
+    const cancel = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || !cancelPointerGesture()) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    };
+    const blur = () => cancelPointerGesture();
+    window.addEventListener("keydown", cancel, { capture: true });
+    window.addEventListener("blur", blur);
+    return () => {
+      cancelPointerGesture();
+      window.removeEventListener("keydown", cancel, { capture: true });
+      window.removeEventListener("blur", blur);
+    };
   }, []);
 
   /* ---------- Pointer helpers ---------- */
@@ -425,9 +485,7 @@ export function Canvas2D() {
       touches.current.set(e.pointerId, { x: sx, y: sy });
       if (touches.current.size === 2) {
         // a second finger turns whatever the first one started into a pinch
-        if (drag.current?.type === "move") endGesture();
-        drag.current = null;
-        setDragView(null);
+        cancelPointerGesture(true);
         const { mid, dist } = pinchState();
         const cam = editor.get().camera;
         pinch.current = { cam, dist, world: { x: cam.x + mid.x / cam.zoom, y: cam.y + mid.y / cam.zoom } };
@@ -436,10 +494,12 @@ export function Canvas2D() {
       }
       if (pinch.current) return;
     }
+    if (activePointer.current !== null && activePointer.current !== e.pointerId) return;
     if (editingNote) setEditingNote(null);
     if (menu) setMenu(null);
     const target = e.target as Element;
     (e.currentTarget as Element).setPointerCapture(e.pointerId);
+    activePointer.current = e.pointerId;
     const { sx, sy } = local(e);
     const w = toWorld(e);
     const s = editor.get();
@@ -487,7 +547,7 @@ export function Canvas2D() {
     if (id) {
       const part = partOf(id);
       if (part?.kind === "button") {
-        engine.setInput(part.id, 1);
+        setUserInput(part.id, 1);
         drag.current = { type: "press", key: part.id };
         sfx("click");
         return;
@@ -544,7 +604,7 @@ export function Canvas2D() {
       setPanning(true);
       return;
     }
-    drag.current = { type: "marquee", x0: w.x, y0: w.y, x1: w.x, y1: w.y, base: e.shiftKey ? s.selection : [] };
+    drag.current = { type: "marquee", x0: w.x, y0: w.y, x1: w.x, y1: w.y, base: e.shiftKey ? s.selection : [], originalSelection: s.selection, project: s.project.id, active: s.active };
     if (!e.shiftKey) editor.set({ selection: [] });
     setDragView({ ...drag.current });
   };
@@ -644,7 +704,9 @@ export function Canvas2D() {
         return;
       }
     }
+    if (activePointer.current !== e.pointerId) return;
     const d = drag.current;
+    activePointer.current = null;
     drag.current = null;
     setDragView(null);
     setPanning(false);
@@ -655,13 +717,13 @@ export function Canvas2D() {
         const part = partOf(d.clicked);
         if (d.shiftToggle) editor.set((s) => ({ selection: s.selection.filter((x) => x !== d.shiftToggle) }));
         if (part?.kind === "switch") {
-          engine.setInput(part.id, engine.getInput(part.id) ^ 1);
+          setUserInput(part.id, engine.getInput(part.id) ^ 1);
           sfx(engine.getInput(part.id) ? "on" : "off");
         } else if (part?.kind === "number") {
           // Top half (▲) counts up, bottom half (▼) counts down.
           const bits = Number(propsOf(part).bits ?? 4);
           const step = numberStep(part, toWorld(e));
-          engine.setInput(part.id, (engine.getInput(part.id) + step + 2 ** bits) % 2 ** bits);
+          setUserInput(part.id, (engine.getInput(part.id) + step + 2 ** bits) % 2 ** bits);
           sfx("click");
         }
       } else if (d.moved) {
@@ -673,7 +735,7 @@ export function Canvas2D() {
           }
       }
     } else if (d.type === "press") {
-      engine.setInput(d.key, 0);
+      setUserInput(d.key, 0);
     } else if (d.type === "seg") {
       if (d.moved) {
         endGesture();
@@ -813,11 +875,12 @@ export function Canvas2D() {
   const cursor = panning ? "grabbing" : tool === "hand" || keyState.space ? "grab" : tool === "wire" ? "crosshair" : (segCursor ?? "default");
   const worldTransform = `scale(${z}) translate(${-cam.x} ${-cam.y})`;
   const tip = hoverTip(hover, scene, nets, project, locale, netVal);
+  const floor = factory ? floorStyle(cam) : undefined;
 
   return (
     <div className={`canvas-wrap${factory ? " cv-factory" : ""}`}>
       {/* Background: grid (or the factory floor), hub buildings, dies (never interactive) */}
-      <svg className="cv-bg" aria-hidden style={factory ? floorStyle(cam) : undefined}>
+      <svg className="cv-bg" aria-hidden style={{ "--canvas-floor-image": floor?.backgroundImage, "--canvas-floor-size": floor?.backgroundSize, "--canvas-floor-position": floor?.backgroundPosition } as CSSProperties}>
         {factory ? (
           <FloorDefs zoom={z} />
         ) : (
@@ -848,7 +911,7 @@ export function Canvas2D() {
       <svg
         ref={svgRef}
         className={`canvas cv-top${lod ? " cv-lod" : ""}`}
-        style={{ cursor }}
+        style={{ "--canvas-cursor": cursor } as CSSProperties}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -856,6 +919,12 @@ export function Canvas2D() {
           // the system took the gesture (a phone's back swipe, a call): forget that finger
           touches.current.delete(e.pointerId);
           if (touches.current.size < 2) pinch.current = null;
+          if (activePointer.current === e.pointerId) cancelPointerGesture();
+        }}
+        onLostPointerCapture={(e) => {
+          touches.current.delete(e.pointerId);
+          if (touches.current.size < 2) pinch.current = null;
+          if (activePointer.current === e.pointerId) cancelPointerGesture();
         }}
         onPointerLeave={() => {
           setHover(null);
@@ -882,7 +951,7 @@ export function Canvas2D() {
             const w = id ? scene.wireById.get(id) : undefined;
             return w ? (
               <g key={w.wire.id} data-wire={w.wire.id}>
-                <path d={w.d} className="wire-hit" style={{ cursor: "inherit" }} />
+                <path d={w.d} className="wire-hit cs-canvas-wire-hit" />
               </g>
             ) : null;
           })}
@@ -932,9 +1001,11 @@ export function Canvas2D() {
             );
           })}
 
+          <SignalFlow2D scene={scene} nets={nets} camera={cam} width={size.w} height={size.h} selection={selection} />
+
           {/* Pins on top so they are always grabbable (hidden when zoomed far out) */}
           {!lod && (
-            <g className="pins">
+            <g data-pins="">
               {visParts.map((info) =>
                 info.pins.map((p) => {
                   const connected = p.spec.dir === "in" ? scene.connectedIn.has(p.key) : scene.connectedOut.has(p.key);
@@ -973,23 +1044,7 @@ export function Canvas2D() {
 
           <GhostLayer circuit={circuit} project={project} />
           {wireDraft && draftPath && <path d={draftPath} className="wire-draft" />}
-          {project.levelId === "wire" && active === project.main && circuit.wires.length === 0 && !wireDraft && <GhostHint scene={scene} />}
-          {project.levelId === "wire" &&
-            active === project.main &&
-            circuit.wires.length > 0 &&
-            engine.getInput("io_A") === 0 &&
-            (() => {
-              const a = scene.partById.get("io_A")?.part;
-              if (!a) return null;
-              return (
-                <g className="coach" transform={`translate(${(a.x + 2) * G} ${(a.y + 1) * G})`}>
-                  <circle r={22} />
-                  <text x={-18} y={-28} textAnchor="start">
-                    {t("level.flipIt")}
-                  </text>
-                </g>
-              );
-            })()}
+          {project.levelId === "wire" && !project.sandbox && active === project.main && <WireGuide2D scene={scene} camera={cam} width={size.w} height={size.h} />}
 
           {dragView?.type === "marquee" && (
             <rect
@@ -1005,7 +1060,7 @@ export function Canvas2D() {
       <canvas ref={fxCv} className="cv-fx" aria-hidden />
       {factory && <div className="cv-vignette" aria-hidden />}
       {tip && hover && !dragView && (
-        <div className="hover-tip" style={{ left: hover.sx + 14, top: hover.sy + 14 }}>
+        <div className="hover-tip cs-canvas-overlay" style={{ "--canvas-overlay-x": `${hover.sx + 14}px`, "--canvas-overlay-y": `${hover.sy + 14}px` } as CSSProperties}>
           <b>{tip.text}</b>
           {tip.sub && <span>{tip.sub}</span>}
         </div>
@@ -1058,7 +1113,7 @@ const PartView = memo(
     const chip = chipName !== undefined ? { name: chipName, color: chipColor ?? "#7c5cff", glyph: chipGlyph } : undefined;
     const round = factory && !part.id.startsWith("hub_") ? machineRound(part.kind, bw * G, bh * G) : null;
     return (
-      <g data-part={part.id} className={`part kind-${part.kind}${selected ? " selected" : ""}${part.locked ? " locked" : ""}${critical ? " critical" : ""}`} transform={`translate(${part.x * G} ${part.y * G})`}>
+      <g data-part={part.id} data-critical={critical || undefined} className={`part kind-${part.kind}${selected ? " selected" : ""}${part.locked ? " locked" : ""}`} transform={`translate(${part.x * G} ${part.y * G})`}>
         {critical && <rect className="crit-ring" x={-5} y={-5} width={bw * G + 10} height={bh * G + 10} rx={8} />}
         {selected && <SelectionCorners w={bw * G} h={bh * G + (round !== null ? 3 : 0)} />}
         {round !== null && <MachineBase W={bw * G} H={bh * G} round={round} hue={partHue(part.kind, part.props, chip?.color)} />}
@@ -1117,7 +1172,8 @@ const PinView = memo(function PinView({
       {compatible && <circle r={isTarget ? 7 : 5} className={`pin-halo${isTarget ? " target" : ""}`} />}
       <circle
         r={hovered || isTarget ? 4.2 : connected ? (fan > 1 ? 3.2 : 2.2) : 2.8}
-        className={`pin ${p.spec.dir}${connected ? " connected" : ""}`}
+        className={`pin ${p.spec.dir}`}
+        data-connected={connected || undefined}
         fill={connected ? color : "var(--canvas)"}
         stroke={connected ? color : p.spec.dir === "in" ? "var(--pin-in)" : "var(--pin-out)"}
         pointerEvents="none"
@@ -1193,21 +1249,6 @@ function NoteView({ note, selected, editing, onDone }: { note: Note; selected: b
   );
 }
 
-function GhostHint({ scene }: { scene: Scene }) {
-  const from = scene.pins.find((p) => p.spec.dir === "out" && scene.partById.get(p.part)?.part.kind === "switch");
-  const to = scene.pins.find((p) => p.spec.dir === "in" && scene.partById.get(p.part)?.part.kind === "led");
-  if (!from || !to) return null;
-  const d = roundedPath(routeWire(from.pos, from.dir, to.pos, to.dir).map((p) => ({ x: p.x * G, y: p.y * G })), 6);
-  return (
-    <g className="ghost-hint" pointerEvents="none">
-      <path d={d} />
-      <circle r={5}>
-        <animateMotion dur="1.6s" repeatCount="indefinite" path={d} />
-      </circle>
-    </g>
-  );
-}
-
 function ContextMenu({ menu, onClose }: { menu: { sx: number; sy: number; wx: number; wy: number; part?: string }; onClose: () => void }) {
   const t = useT();
   const sel = editor.get().selection;
@@ -1225,7 +1266,7 @@ function ContextMenu({ menu, onClose }: { menu: { sx: number; sy: number; wx: nu
   const left = Math.min(menu.sx, viewport.w - 210);
   const top = Math.min(menu.sy, viewport.h - 260);
   return (
-    <div className="ctx" style={{ left, top }} onPointerDown={(e) => e.stopPropagation()}>
+    <div className="ctx cs-canvas-overlay" style={{ "--canvas-overlay-x": `${left}px`, "--canvas-overlay-y": `${top}px` } as CSSProperties} onPointerDown={(e) => e.stopPropagation()}>
       {sel.length > 0 ? (
         <>
           {part?.kind === "chip" && (
@@ -1325,7 +1366,7 @@ function GhostLayer({ circuit, project }: { circuit: { parts: Part[] }; project:
     return placedPins(part, project).find((x) => x.spec.id === pin) ?? null;
   };
   return (
-    <g className="ghost-layer" pointerEvents="none">
+    <g data-ghost-layer="" pointerEvents="none">
       {g.wires.map((w) => {
         const a = pinAt(w.from.part, w.from.pin);
         const b = pinAt(w.to.part, w.to.pin);
@@ -1355,7 +1396,7 @@ function DieLayer() {
   return (
     <g className="die-layer" pointerEvents="none">
       {rects.map((r) => (
-        <g key={r.lane} className={r.fits ? "" : "overflow"}>
+        <g key={r.lane} className={r.fits ? "" : "forge-overflow"}>
           <rect x={r.x * G} y={r.y * G} width={r.w * G} height={r.h * G} rx={6} />
           <text x={r.x * G + 6} y={r.y * G - 4}>
             DIE {r.lane + 1} · {r.w}×{r.h}

@@ -1,8 +1,17 @@
+import type { CSSProperties } from "react";
 import { useEffect, useMemo, useState } from "react";
 import type { TopicContent } from "../content";
 import { Goal, T, useSolveWhen, useTx, type WidgetProps } from "../kit";
 import { BetaLab } from "../../beta/BetaLab";
-import { OPS, OP_BY_NAME, decode, disassemble, encodeOp, encodeOpc, fieldsOf } from "../../beta/isa";
+import {
+  OPS,
+  OP_BY_NAME,
+  decode,
+  disassemble,
+  encodeOp,
+  encodeOpc,
+  fieldsOf,
+} from "../../beta/isa";
 import { assemble } from "../../beta/asm";
 import { Beta } from "../../beta/sim";
 import { compile } from "../../beta/compiler";
@@ -23,7 +32,14 @@ const ENCODE_ROUNDS = [
   { asm: "LD(R2, 8, R1)", word: encodeOpc(0x18, 1, 2, 8) },
 ];
 
-const FIELD_COLORS: Record<string, string> = { opcode: "#7c8cff", rc: "#34f5a0", ra: "#60a5fa", rb: "#f472b6", literal: "#ffb547", unused: "#3a4258" };
+const FIELD_COLORS: Record<string, string> = {
+  opcode: "var(--accent)",
+  rc: "var(--sig-high)",
+  ra: "var(--forge-hue-blue)",
+  rb: "var(--forge-hue-pink)",
+  literal: "var(--forge-hue-amber)",
+  unused: "var(--part-stroke)",
+};
 
 function Encode({ onSolve, solved }: WidgetProps) {
   const t = useTx();
@@ -45,23 +61,62 @@ function Encode({ onSolve, solved }: WidgetProps) {
   useSolveWhen(round >= ENCODE_ROUNDS.length, onSolve, solved);
   const [showTable, setShowTable] = useState(false);
   return (
-    <div className="w">
+    <div className="forge-w">
       <Goal
-        text={round < ENCODE_ROUNDS.length ? T(`Build the 32 bits of  ${target.asm}`, `Monte os 32 bits de  ${target.asm}`, `Construis les 32 bits de  ${target.asm}`) : T("You speak machine code!", "Você fala código de máquina!", "Tu parles le langage machine !")}
+        text={
+          round < ENCODE_ROUNDS.length
+            ? T(
+                `Build the 32 bits of  ${target.asm}`,
+                `Monte os 32 bits de  ${target.asm}`,
+                `Construis les 32 bits de  ${target.asm}`,
+              )
+            : T(
+                "You speak machine code!",
+                "Você fala código de máquina!",
+                "Tu parles le langage machine !",
+              )
+        }
         done={solved}
         sub={`${Math.min(round, 3)}/3`}
       />
       <div className="sw-word">
         {fields.map((f) => (
-          <div key={f.name} className="sw-field" style={{ borderColor: FIELD_COLORS[f.name] }}>
-            <div className="sw-fname" style={{ color: FIELD_COLORS[f.name] }}>
-              {f.name} <span>= {f.name === "literal" ? ((word & 0xffff) << 16) >> 16 : (word >>> f.lo) & ((1 << (f.hi - f.lo + 1)) - 1)}</span>
+          <div
+            key={f.name}
+            className={`sw-field${true && FIELD_COLORS[f.name] != null ? " forge-layout-border-color" : ""}`}
+            style={{ "--forge-layout-border-color": FIELD_COLORS[f.name] } as CSSProperties}
+          >
+            <div
+              className={`sw-fname${true && FIELD_COLORS[f.name] != null ? " forge-layout-color" : ""}`}
+              style={{ "--forge-layout-color": FIELD_COLORS[f.name] } as CSSProperties}
+            >
+              {f.name}{" "}
+              <span>
+                ={" "}
+                {f.name === "literal"
+                  ? ((word & 0xffff) << 16) >> 16
+                  : (word >>> f.lo) & ((1 << (f.hi - f.lo + 1)) - 1)}
+              </span>
             </div>
             <div className="sw-bits">
               {Array.from({ length: f.hi - f.lo + 1 }, (_, k) => f.hi - k).map((bit) => {
                 const on = (word >>> bit) & 1;
                 return (
-                  <button key={bit} className={`sw-bit${on ? " on" : ""}`} style={on ? { background: FIELD_COLORS[f.name], borderColor: FIELD_COLORS[f.name] } : undefined} onClick={() => setWord((word ^ (1 << bit)) >>> 0)} disabled={f.name === "unused"} title={`bit ${bit}`}>
+                  <button
+                    key={bit}
+                    className={`${`sw-bit${on ? " on" : ""}`}${true && on && FIELD_COLORS[f.name] != null ? " forge-layout-background" : ""}${true && on && FIELD_COLORS[f.name] != null ? " forge-layout-border-color" : ""}`}
+                    style={
+                      on
+                        ? ({
+                            "--forge-layout-background": FIELD_COLORS[f.name],
+                            "--forge-layout-border-color": FIELD_COLORS[f.name],
+                          } as CSSProperties)
+                        : undefined
+                    }
+                    onClick={() => setWord((word ^ (1 << bit)) >>> 0)}
+                    disabled={f.name === "unused"}
+                    title={`bit ${bit}`}
+                  >
                     {on}
                   </button>
                 );
@@ -75,7 +130,7 @@ function Encode({ onSolve, solved }: WidgetProps) {
           <b>0x{word.toString(16).toUpperCase().padStart(8, "0")}</b>
           <span>{t(T("your word", "sua palavra", "ton mot"))}</span>
         </div>
-        <div className={`readout${hit ? " accent" : ""}`}>
+        <div className={`readout${hit ? " forge-accent" : ""}`}>
           <b className="sw-dis">{decode(word).op ? disassemble(word) : "—"}</b>
           <span>{t(T("what the Beta reads", "o que o Beta lê", "ce que lit le Beta"))}</span>
         </div>
@@ -92,30 +147,57 @@ function Encode({ onSolve, solved }: WidgetProps) {
           ))}
         </div>
       )}
-      <p className="w-note">{t(T("Registers are just numbers: R5 is 00101. Tap bits to set each colored field.", "Registradores são só números: R5 é 00101. Toque nos bits para preencher cada campo colorido.", "Les registres ne sont que des nombres : R5 vaut 00101. Touche les bits pour remplir chaque champ coloré."))}</p>
+      <p className="w-note">
+        {t(
+          T(
+            "Registers are just numbers: R5 is 00101. Tap bits to set each colored field.",
+            "Registradores são só números: R5 é 00101. Toque nos bits para preencher cada campo colorido.",
+            "Les registres ne sont que des nombres : R5 vaut 00101. Touche les bits pour remplir chaque champ coloré.",
+          ),
+        )}
+      </p>
     </div>
   );
 }
 
 /* ---------- L09: decode ---------- */
 
-const DECODE_WORDS = [encodeOp(0x21, 3, 1, 2), encodeOpc(0x31, 29, 29, 4), encodeOpc(0x18, 0, 29, -4), encodeOpc(0x3c, 6, 6, 2)];
+const DECODE_WORDS = [
+  encodeOp(0x21, 3, 1, 2),
+  encodeOpc(0x31, 29, 29, 4),
+  encodeOpc(0x18, 0, 29, -4),
+  encodeOpc(0x3c, 6, 6, 2),
+];
 
 function shuffleOptions(word: number) {
   const right = disassemble(word);
   const d = decode(word);
-  const set = (op: number, rc: number, ra: number, rbOrLit: number) => (d.op?.format === "op" ? encodeOp(op, rc, ra, rbOrLit) : encodeOpc(op, rc, ra, rbOrLit));
-  const other = d.op?.format === "op" || d.op?.format === "opc" ? d.opcode ^ 1 : d.opcode === 0x18 ? 0x19 : d.opcode;
+  const set = (op: number, rc: number, ra: number, rbOrLit: number) =>
+    d.op?.format === "op" ? encodeOp(op, rc, ra, rbOrLit) : encodeOpc(op, rc, ra, rbOrLit);
+  const other =
+    d.op?.format === "op" || d.op?.format === "opc"
+      ? d.opcode ^ 1
+      : d.opcode === 0x18
+        ? 0x19
+        : d.opcode;
   const second = d.op?.format === "op" ? d.rb : d.lit;
   const candidates = [
     set(other, d.rc, d.ra, second), // a sibling operation
     set(d.opcode, (d.rc + 1) % 31, d.ra, second), // wrong destination
-    d.op?.format === "op" ? set(d.opcode, d.rc, d.rb, d.ra) : set(d.opcode, d.rc, d.ra, -second || 1), // swapped / wrong constant
+    d.op?.format === "op"
+      ? set(d.opcode, d.rc, d.rb, d.ra)
+      : set(d.opcode, d.rc, d.ra, -second || 1), // swapped / wrong constant
     set(d.opcode ^ 0x10, d.rc, d.ra, second & 31), // register vs constant form
   ].map((w) => disassemble(w >>> 0));
-  const opts = [right, ...candidates.filter((x, i, a) => x !== right && a.indexOf(x) === i)].slice(0, 4);
+  const opts = [right, ...candidates.filter((x, i, a) => x !== right && a.indexOf(x) === i)].slice(
+    0,
+    4,
+  );
   // stable pseudo-shuffle so the answer isn't always first
-  return opts.map((o, i) => ({ o, k: (i * 7 + word) % 11 })).sort((x, y) => x.k - y.k).map((x) => x.o);
+  return opts
+    .map((o, i) => ({ o, k: (i * 7 + word) % 11 }))
+    .sort((x, y) => x.k - y.k)
+    .map((x) => x.o);
 }
 
 function Decode({ onSolve, solved }: WidgetProps) {
@@ -137,17 +219,43 @@ function Decode({ onSolve, solved }: WidgetProps) {
     }
   };
   return (
-    <div className="w">
-      <Goal text={T("You're the instruction decoder. What does this word mean?", "Você é o decodificador de instruções. O que esta palavra significa?", "Tu es le décodeur d’instructions. Que signifie ce mot ?")} done={solved} sub={`${Math.min(round, DECODE_WORDS.length)}/${DECODE_WORDS.length}`} />
+    <div className="forge-w">
+      <Goal
+        text={T(
+          "You're the instruction decoder. What does this word mean?",
+          "Você é o decodificador de instruções. O que esta palavra significa?",
+          "Tu es le décodeur d’instructions. Que signifie ce mot ?",
+        )}
+        done={solved}
+        sub={`${Math.min(round, DECODE_WORDS.length)}/${DECODE_WORDS.length}`}
+      />
       <div className="sw-word">
         {fieldsOf(word).map((f) => (
-          <div key={f.name} className="sw-field" style={{ borderColor: FIELD_COLORS[f.name] }}>
-            <div className="sw-fname" style={{ color: FIELD_COLORS[f.name] }}>
+          <div
+            key={f.name}
+            className={`sw-field${true && FIELD_COLORS[f.name] != null ? " forge-layout-border-color" : ""}`}
+            style={{ "--forge-layout-border-color": FIELD_COLORS[f.name] } as CSSProperties}
+          >
+            <div
+              className={`sw-fname${true && FIELD_COLORS[f.name] != null ? " forge-layout-color" : ""}`}
+              style={{ "--forge-layout-color": FIELD_COLORS[f.name] } as CSSProperties}
+            >
               {f.name}
             </div>
             <div className="sw-bits">
               {Array.from({ length: f.hi - f.lo + 1 }, (_, k) => f.hi - k).map((bit) => (
-                <span key={bit} className={`sw-bit ro${(word >>> bit) & 1 ? " on" : ""}`} style={(word >>> bit) & 1 ? { background: FIELD_COLORS[f.name], borderColor: FIELD_COLORS[f.name] } : undefined}>
+                <span
+                  key={bit}
+                  className={`${`sw-bit ro${(word >>> bit) & 1 ? " on" : ""}`}${true && (word >>> bit) & 1 && FIELD_COLORS[f.name] != null ? " forge-layout-background" : ""}${true && (word >>> bit) & 1 && FIELD_COLORS[f.name] != null ? " forge-layout-border-color" : ""}`}
+                  style={
+                    (word >>> bit) & 1
+                      ? ({
+                          "--forge-layout-background": FIELD_COLORS[f.name],
+                          "--forge-layout-border-color": FIELD_COLORS[f.name],
+                        } as CSSProperties)
+                      : undefined
+                  }
+                >
                   {(word >>> bit) & 1}
                 </span>
               ))}
@@ -166,7 +274,15 @@ function Decode({ onSolve, solved }: WidgetProps) {
           </button>
         ))}
       </div>
-      <p className="w-note">{t(T("Tip: the top 6 bits pick the operation. 1100xx… are the 'C' (constant) versions.", "Dica: os 6 bits do topo escolhem a operação. 1100xx… são as versões 'C' (constante).", "Astuce : les 6 bits du haut choisissent l’opération. 1100xx… sont les versions « C » (constante)."))}</p>
+      <p className="w-note">
+        {t(
+          T(
+            "Tip: the top 6 bits pick the operation. 1100xx… are the 'C' (constant) versions.",
+            "Dica: os 6 bits do topo escolhem a operação. 1100xx… são as versões 'C' (constante).",
+            "Astuce : les 6 bits du haut choisissent l’opération. 1100xx… sont les versions « C » (constante).",
+          ),
+        )}
+      </p>
     </div>
   );
 }
@@ -213,8 +329,16 @@ function Predict({ onSolve, solved }: WidgetProps) {
   };
   const op = OP_BY_NAME.get(q.asm.split("(")[0]!)!;
   return (
-    <div className="w">
-      <Goal text={T("Be the CPU: R1 = 6 and R2 = −3. What ends up in the destination register?", "Seja a CPU: R1 = 6 e R2 = −3. O que fica no registrador de destino?", "Sois le processeur : R1 = 6 et R2 = −3. Que contient le registre destination ?")} done={solved} sub={`${Math.min(round, PREDICT.length)}/${PREDICT.length}`} />
+    <div className="forge-w">
+      <Goal
+        text={T(
+          "Be the CPU: R1 = 6 and R2 = −3. What ends up in the destination register?",
+          "Seja a CPU: R1 = 6 e R2 = −3. O que fica no registrador de destino?",
+          "Sois le processeur : R1 = 6 et R2 = −3. Que contient le registre destination ?",
+        )}
+        done={solved}
+        sub={`${Math.min(round, PREDICT.length)}/${PREDICT.length}`}
+      />
       {round < PREDICT.length && (
         <>
           <div className="sw-instr">
@@ -241,8 +365,22 @@ function Predict({ onSolve, solved }: WidgetProps) {
               {t(T("Execute", "Executar", "Exécuter"))}
             </button>
           </div>
-          {feedback === "bad" && <p className="bad-text" style={{ margin: 0, textAlign: "center" }}>{t(T("Not quite — remember SHL by 2 multiplies by 4, and CMP gives 1 or 0.", "Quase — lembre que SHL por 2 multiplica por 4, e CMP dá 1 ou 0.", "Pas tout à fait — SHL de 2 multiplie par 4, et CMP donne 1 ou 0."))}</p>}
-          {feedback === "ok" && <p className="good" style={{ margin: 0, textAlign: "center" }}>✓ R{q.reg} = {answer}</p>}
+          {feedback === "bad" && (
+            <p className="bad-text forge-layout-margin-0 forge-layout-text-align-center">
+              {t(
+                T(
+                  "Not quite — remember SHL by 2 multiplies by 4, and CMP gives 1 or 0.",
+                  "Quase — lembre que SHL por 2 multiplica por 4, e CMP dá 1 ou 0.",
+                  "Pas tout à fait — SHL de 2 multiplie par 4, et CMP donne 1 ou 0.",
+                ),
+              )}
+            </p>
+          )}
+          {feedback === "ok" && (
+            <p className="good forge-layout-margin-0 forge-layout-text-align-center">
+              ✓ R{q.reg} = {answer}
+            </p>
+          )}
         </>
       )}
     </div>
@@ -280,21 +418,49 @@ function CompilerExplorer({ onSolve, solved }: WidgetProps) {
   useSolveWhen(ok, onSolve, solved);
   const srcLines = src.split("\n");
   return (
-    <div className="w">
-      <Goal text={T("Write a loop that makes  result = 120  (that's 5!). Watch each line of your code become instructions.", "Escreva um laço que faça  result = 120  (isso é 5!). Veja cada linha virar instruções.", "Écris une boucle qui donne  result = 120  (c’est 5 !). Regarde chaque ligne devenir des instructions.")} done={solved} />
+    <div className="forge-w">
+      <Goal
+        text={T(
+          "Write a loop that makes  result = 120  (that's 5!). Watch each line of your code become instructions.",
+          "Escreva um laço que faça  result = 120  (isso é 5!). Veja cada linha virar instruções.",
+          "Écris une boucle qui donne  result = 120  (c’est 5 !). Regarde chaque ligne devenir des instructions.",
+        )}
+        done={solved}
+      />
       <div className="sw-cx">
         <div className="sw-cx-src">
-          <div className="sw-cx-head">{t(T("Your code (mini C)", "Seu código (mini C)", "Ton code (mini C)"))}</div>
+          <div className="sw-cx-head">
+            {t(T("Your code (mini C)", "Seu código (mini C)", "Ton code (mini C)"))}
+          </div>
           <div className="sw-cx-lines">
             {srcLines.map((l, i) => (
-              <div key={i} className={hover === i + 1 ? "hot" : ""} onMouseEnter={() => setHover(i + 1)}>
+              <div
+                key={i}
+                className={hover === i + 1 ? "hot" : ""}
+                onMouseEnter={() => setHover(i + 1)}
+              >
                 <span>{i + 1}</span>
                 {l || " "}
               </div>
             ))}
           </div>
-          <textarea value={src} onChange={(e) => setSrc(e.target.value)} onKeyDown={(e) => e.stopPropagation()} spellCheck={false} rows={8} className="field" />
-          <p className="w-note">{t(T("You can use: x = expr;  while (cond) { … }  if (cond) { … } else { … }  with + − * / % == != < <= > >=", "Você pode usar: x = expr;  while (cond) { … }  if (cond) { … } else { … }  com + − * / % == != < <= > >=", "Tu peux utiliser : x = expr;  while (cond) { … }  if (cond) { … } else { … }  avec + − * / % == != < <= > >="))}</p>
+          <textarea
+            value={src}
+            onChange={(e) => setSrc(e.target.value)}
+            onKeyDown={(e) => e.stopPropagation()}
+            spellCheck={false}
+            rows={8}
+            className="field"
+          />
+          <p className="w-note">
+            {t(
+              T(
+                "You can use: x = expr;  while (cond) { … }  if (cond) { … } else { … }  with + − * / % == != < <= > >=",
+                "Você pode usar: x = expr;  while (cond) { … }  if (cond) { … } else { … }  com + − * / % == != < <= > >=",
+                "Tu peux utiliser : x = expr;  while (cond) { … }  if (cond) { … } else { … }  avec + − * / % == != < <= > >=",
+              ),
+            )}
+          </p>
         </div>
         <div className="sw-cx-asm">
           <div className="sw-cx-head">
@@ -303,7 +469,10 @@ function CompilerExplorer({ onSolve, solved }: WidgetProps) {
               <button className={mode === "naive" ? "on" : ""} onClick={() => setMode("naive")}>
                 {t(T("Naive", "Ingênuo", "Naïf"))}
               </button>
-              <button className={mode === "registers" ? "on" : ""} onClick={() => setMode("registers")}>
+              <button
+                className={mode === "registers" ? "on" : ""}
+                onClick={() => setMode("registers")}
+              >
                 {t(T("Optimised", "Otimizado", "Optimisé"))}
               </button>
             </div>
@@ -311,13 +480,21 @@ function CompilerExplorer({ onSolve, solved }: WidgetProps) {
           {c.error ? (
             <div className="bl-errors">
               <div>
-                <b>{t(T("Line", "Linha", "Ligne"))} {c.error.line}</b> {c.error.message}
+                <b>
+                  {t(T("Line", "Linha", "Ligne"))} {c.error.line}
+                </b>{" "}
+                {c.error.message}
               </div>
             </div>
           ) : (
             <pre className="sw-cx-out">
               {c.asm.split("\n").map((l, i) => (
-                <div key={i} className={`${c.origin[i] && c.origin[i] === hover ? "hot" : ""}${l.endsWith(":") ? " lbl" : ""}`} style={{ borderLeftColor: c.origin[i] ? `hsl(${(c.origin[i]! * 67) % 360} 70% 60%)` : "transparent" }} onMouseEnter={() => setHover(c.origin[i] ?? 0)}>
+                <div
+                  key={i}
+                  className={`${`${c.origin[i] && c.origin[i] === hover ? "hot" : ""}${l.endsWith(":") ? " lbl" : ""}`}${!!c.origin[i] ? " forge-layout-source-border" : ""}`}
+                  style={{ "--forge-source-hue": (c.origin[i]! * 67) % 360 } as CSSProperties}
+                  onMouseEnter={() => setHover(c.origin[i] ?? 0)}
+                >
                   {l || " "}
                 </div>
               ))}
@@ -326,7 +503,10 @@ function CompilerExplorer({ onSolve, solved }: WidgetProps) {
           {run && (
             <div className="w-row">
               {Object.entries(run.vals).map(([k, v]) => (
-                <div key={k} className={`readout${k === "result" && v === 120 ? " accent" : ""}`}>
+                <div
+                  key={k}
+                  className={`readout${k === "result" && v === 120 ? " forge-accent" : ""}`}
+                >
                   <b>{v}</b>
                   <span>{k}</span>
                 </div>
@@ -353,7 +533,11 @@ export const content: TopicContent[] = [
     sections: [
       {
         id: "encode",
-        title: { en: "Instructions are just numbers", pt: "Instruções são só números", fr: "Les instructions ne sont que des nombres" },
+        title: {
+          en: "Instructions are just numbers",
+          pt: "Instruções são só números",
+          fr: "Les instructions ne sont que des nombres",
+        },
         widget: "isa-encode",
         simple: {
           en: "A program is a list of numbers. Each 32-bit number is split into boxes: one box says what to do (add? load?), the others say which registers or what constant to use.",
@@ -366,7 +550,11 @@ export const content: TopicContent[] = [
       },
       {
         id: "decode",
-        title: { en: "Reading machine code", pt: "Lendo código de máquina", fr: "Lire le code machine" },
+        title: {
+          en: "Reading machine code",
+          pt: "Lendo código de máquina",
+          fr: "Lire le code machine",
+        },
         widget: "isa-decode",
         simple: {
           en: "The CPU reads the top bits to know which job it's doing, then uses the other boxes as register numbers. You just did exactly what the CPU's decoder does!",
@@ -394,7 +582,13 @@ export const content: TopicContent[] = [
   },
   {
     id: "asm",
-    widgets: { "asm-first": lab("asm-first"), "asm-add": lab("asm-add"), "asm-sum": lab("asm-sum"), "asm-mul": lab("asm-mul"), "asm-max": lab("asm-max") },
+    widgets: {
+      "asm-first": lab("asm-first"),
+      "asm-add": lab("asm-add"),
+      "asm-sum": lab("asm-sum"),
+      "asm-mul": lab("asm-mul"),
+      "asm-max": lab("asm-max"),
+    },
     sections: [
       {
         id: "first",
@@ -413,7 +607,10 @@ export const content: TopicContent[] = [
         id: "add",
         title: { en: "Doing arithmetic", pt: "Fazendo contas", fr: "Faire des calculs" },
         widget: "asm-add",
-        simple: { en: "Registers are the CPU's hands: it can only add numbers it's holding. ADD takes two registers and puts the answer in a third.", pt: "Registradores são as mãos da CPU: ela só soma números que está segurando. ADD pega dois registradores e coloca a resposta num terceiro." },
+        simple: {
+          en: "Registers are the CPU's hands: it can only add numbers it's holding. ADD takes two registers and puts the answer in a third.",
+          pt: "Registradores são as mãos da CPU: ela só soma números que está segurando. ADD pega dois registradores e coloca a resposta num terceiro.",
+        },
         deeper: {
           en: "Three-address ALU instructions (Rc ← Ra op Rb) let compilers avoid needless copies. The tests run your program several times with different starting registers — that's how real hardware is verified too: by many test vectors, not by one example.",
           pt: "Instruções de três endereços (Rc ← Ra op Rb) evitam cópias desnecessárias. Os testes rodam seu programa várias vezes com registradores iniciais diferentes — é assim que hardware real também é verificado: com muitos vetores de teste, não com um exemplo.",
@@ -421,9 +618,16 @@ export const content: TopicContent[] = [
       },
       {
         id: "loops",
-        title: { en: "Loops: jumping back", pt: "Laços: pulando para trás", fr: "Boucles : sauter en arrière" },
+        title: {
+          en: "Loops: jumping back",
+          pt: "Laços: pulando para trás",
+          fr: "Boucles : sauter en arrière",
+        },
         widget: "asm-sum",
-        simple: { en: "A loop is just a jump backwards. Count down, and jump back while the count isn't zero.", pt: "Um laço é só um pulo para trás. Conte para baixo e pule de volta enquanto a contagem não é zero." },
+        simple: {
+          en: "A loop is just a jump backwards. Count down, and jump back while the count isn't zero.",
+          pt: "Um laço é só um pulo para trás. Conte para baixo e pule de volta enquanto a contagem não é zero.",
+        },
         deeper: {
           en: "BEQ/BNE compute PC+4+4·offset, so loops are position-independent. Each iteration costs a branch; unrolling trades code size for fewer branches. Spot the closed form N(N+1)/2 and you'll beat par — algorithms beat micro-optimisation.",
           pt: "BEQ/BNE calculam PC+4+4·deslocamento, então laços independem da posição. Cada iteração custa um desvio; desenrolar troca tamanho de código por menos desvios. Perceba a fórmula N(N+1)/2 e você bate a meta — algoritmos vencem micro-otimização.",
@@ -431,9 +635,16 @@ export const content: TopicContent[] = [
       },
       {
         id: "mul",
-        title: { en: "Multiplying with only adding", pt: "Multiplicar só somando", fr: "Multiplier en additionnant" },
+        title: {
+          en: "Multiplying with only adding",
+          pt: "Multiplicar só somando",
+          fr: "Multiplier en additionnant",
+        },
         widget: "asm-mul",
-        simple: { en: "Multiplying is just adding many times. Early computers had no multiply instruction — programmers did exactly this.", pt: "Multiplicar é só somar várias vezes. Os primeiros computadores não tinham multiplicação — programadores faziam exatamente isso." },
+        simple: {
+          en: "Multiplying is just adding many times. Early computers had no multiply instruction — programmers did exactly this.",
+          pt: "Multiplicar é só somar várias vezes. Os primeiros computadores não tinham multiplicação — programadores faziam exatamente isso.",
+        },
         deeper: {
           en: "Repeated addition is O(value); shift-and-add is O(bits): for each bit of R2, add R1·2ⁱ if set. Hardware multipliers do the same in parallel with adder trees (Wallace/Dadda), trading area for one-cycle latency.",
           pt: "Somar repetidamente é O(valor); deslocar-e-somar é O(bits): para cada bit de R2, some R1·2ⁱ se estiver ligado. Multiplicadores em hardware fazem o mesmo em paralelo com árvores de somadores (Wallace/Dadda), trocando área por latência de um ciclo.",
@@ -443,7 +654,10 @@ export const content: TopicContent[] = [
         id: "arrays",
         title: { en: "Arrays and memory", pt: "Vetores e memória", fr: "Tableaux et mémoire" },
         widget: "asm-max",
-        simple: { en: "Memory is a long street of numbered boxes, 4 bytes each. To walk through a list, keep an address in a register and add 4 to it each step.", pt: "A memória é uma rua longa de caixas numeradas, de 4 bytes cada. Para percorrer uma lista, guarde um endereço num registrador e some 4 a cada passo." },
+        simple: {
+          en: "Memory is a long street of numbered boxes, 4 bytes each. To walk through a list, keep an address in a register and add 4 to it each step.",
+          pt: "A memória é uma rua longa de caixas numeradas, de 4 bytes cada. Para percorrer uma lista, guarde um endereço num registrador e some 4 a cada passo.",
+        },
         deeper: {
           en: "LD(Ra, offset, Rc) computes the effective address Ra + sext(offset): base+displacement addressing covers arrays (pointer increment), structs (constant offsets) and stack frames (BP-relative). Byte addressing with word-aligned loads is why indices are scaled by 4.",
           pt: "LD(Ra, deslocamento, Rc) calcula o endereço efetivo Ra + sext(deslocamento): base+deslocamento cobre vetores (incremento de ponteiro), structs (deslocamentos constantes) e quadros de pilha (relativos a BP). Endereçamento por byte com acessos alinhados é por que índices são multiplicados por 4.",
@@ -457,7 +671,11 @@ export const content: TopicContent[] = [
     sections: [
       {
         id: "explorer",
-        title: { en: "From code to instructions", pt: "Do código às instruções", fr: "Du code aux instructions" },
+        title: {
+          en: "From code to instructions",
+          pt: "Do código às instruções",
+          fr: "Du code aux instructions",
+        },
         widget: "cx-explorer",
         simple: {
           en: "A compiler is a translator: it turns lines like  x = x + 1;  into a few Beta instructions. Hover a line to see which instructions it became.",
@@ -472,7 +690,10 @@ export const content: TopicContent[] = [
         id: "beat",
         title: { en: "Beat the compiler", pt: "Vença o compilador", fr: "Bats le compilateur" },
         widget: "cx-beat",
-        simple: { en: "Computers are fast, but a careless translation wastes time. Keeping numbers in registers instead of memory makes programs several times faster.", pt: "Computadores são rápidos, mas uma tradução descuidada desperdiça tempo. Manter números em registradores em vez da memória deixa programas várias vezes mais rápidos." },
+        simple: {
+          en: "Computers are fast, but a careless translation wastes time. Keeping numbers in registers instead of memory makes programs several times faster.",
+          pt: "Computadores são rápidos, mas uma tradução descuidada desperdiça tempo. Manter números em registradores em vez da memória deixa programas várias vezes mais rápidos.",
+        },
         deeper: {
           en: "Optimising compilers do register allocation (graph colouring), common-subexpression elimination, strength reduction (n*n via adds in a loop) and loop-invariant code motion. Your hand version is what -O2 aims for; the naive compiler is roughly -O0.",
           pt: "Compiladores otimizadores fazem alocação de registradores (coloração de grafos), eliminação de subexpressões comuns, redução de força (n*n com somas num laço) e movimentação de código invariante. Sua versão à mão é o que o -O2 busca; o compilador ingênuo é mais ou menos o -O0.",
@@ -486,7 +707,11 @@ export const content: TopicContent[] = [
     sections: [
       {
         id: "call",
-        title: { en: "Calling a procedure", pt: "Chamando um procedimento", fr: "Appeler une procédure" },
+        title: {
+          en: "Calling a procedure",
+          pt: "Chamando um procedimento",
+          fr: "Appeler une procédure",
+        },
         widget: "stk-square",
         simple: {
           en: "A procedure is a mini-program you can reuse. You leave the input on a pile (the stack), jump there, and it jumps back with the answer — like leaving a note for a friend and waiting for their reply.",

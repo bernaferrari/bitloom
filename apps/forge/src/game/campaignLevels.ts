@@ -1,5 +1,8 @@
-import type { Level, SeqStep } from "./levels";
+import type { Level } from "./levels";
 import { CPU_LEVELS } from "./cpuLevels";
+import { FAST_LEVELS } from "./fastLevels";
+import { GPU_LEVELS } from "./gpuLevels";
+import { mealy, moore } from "./seq";
 
 /**
  * Campaign levels for chapters 2–5 added after the first 23 (see docs/campaign.md).
@@ -11,35 +14,6 @@ import { CPU_LEVELS } from "./cpuLevels";
  */
 
 const b = (x: boolean) => (x ? 1 : 0);
-type Ins = Record<string, number>;
-
-/** Moore machine: outputs depend on the state only. Checked after every edge and while inputs change. */
-function moore<S>(init: S, ticks: Ins[], next: (s: S, i: Ins) => S, out: (s: S) => Ins, clk = "CLK", from = 0): SeqStep[] {
-  const steps: SeqStep[] = [];
-  const cur: Ins = {};
-  let s = init;
-  ticks.forEach((set, i) => {
-    Object.assign(cur, set);
-    steps.push({ set: { [clk]: 0, ...set }, ...(i > from ? { expect: out(s) } : {}) });
-    s = next(s, { ...cur });
-    steps.push({ set: { [clk]: 1 }, ...(i >= from ? { expect: out(s) } : {}) });
-  });
-  return steps;
-}
-
-/** Mealy machine: outputs depend on the state and the inputs right now, checked before each edge (and after it, if `high`). */
-function mealy<S>(init: S, ticks: Ins[], next: (s: S, i: Ins) => S, out: (s: S, i: Ins) => Ins, high = false, clk = "CLK"): SeqStep[] {
-  const steps: SeqStep[] = [];
-  const cur: Ins = {};
-  let s = init;
-  for (const set of ticks) {
-    Object.assign(cur, set);
-    steps.push({ set: { [clk]: 0, ...set }, expect: out(s, { ...cur }) });
-    s = next(s, { ...cur });
-    steps.push({ set: { [clk]: 1 }, ...(high ? { expect: out(s, { ...cur }) } : {}) });
-  }
-  return steps;
-}
 
 const signed4 = (x: number) => (x & 8 ? x - 16 : x);
 const pop = (x: number) => [0, 1, 2, 3].reduce((n, i) => n + ((x >> i) & 1), 0);
@@ -696,4 +670,8 @@ export const CAMPAIGN_LEVELS: Record<string, Omit<Level, "id">> = {
 
   /* ---------------- Chapter 6 — Your own CPU (cpuLevels.ts) ---------------- */
   ...CPU_LEVELS,
+
+  /* ---------------- Chapters 8 and 9 — Making it fast, Toward a GPU ---------------- */
+  ...FAST_LEVELS,
+  ...GPU_LEVELS,
 };

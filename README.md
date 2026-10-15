@@ -10,6 +10,18 @@ The current title collides with another Steam game and is not locked. The screen
 
 > **Build → observe → predict → test → Make Chip → run workload → raise demand → redesign.**
 
+## Current workshop experience: Forge
+
+The current React circuit workshop and learning campaign live in `apps/forge`.
+Run `pnpm dev:forge` to open it at `http://127.0.0.1:5180`, `pnpm build:forge`
+for its production build, and `pnpm test:forge` for its tests.
+
+The Solid Studio described below remains in `apps/web`, with a separate project/simulator
+model and the verified physical-board/KiCad exchange. Forge's **Board preview** is a
+generated teaching visualization. Connecting these models through verified logical ports,
+package pins, and physical nets is capability work still ahead; camera switching is not
+that conversion. [Forge's design direction](./apps/forge/DESIGN.md) records this boundary.
+
 ## Product architecture
 
 | Pillar | Decision |

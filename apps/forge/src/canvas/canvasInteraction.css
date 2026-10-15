@@ -1,0 +1,16 @@
+.canvas.cv-top {
+  cursor: var(--canvas-cursor, default);
+}
+.canvas .wire-hit.cs-canvas-wire-hit {
+  cursor: inherit;
+}
+.cs-canvas-overlay {
+  left: var(--canvas-overlay-x);
+  top: var(--canvas-overlay-y);
+}
+.cv-factory .cv-bg {
+  background-color: var(--canvas);
+  background-image: var(--canvas-floor-image);
+  background-size: var(--canvas-floor-size);
+  background-position: var(--canvas-floor-position);
+}

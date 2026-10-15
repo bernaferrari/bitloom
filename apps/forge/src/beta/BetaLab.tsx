@@ -8,7 +8,24 @@ import { sfx } from "../ui/sound";
 import "./beta.css";
 
 const KEY = (id: string) => `forge:beta:${id}`;
-const MACRO_NAMES = new Set(["BR", "BT", "BF", "CALL", "RTN", "MOVE", "CMOVE", "PUSH", "POP", "ALLOCATE", "DEALLOCATE", "HALT", "NOP", "LONG", "WORD", "STORAGE"]);
+const MACRO_NAMES = new Set([
+  "BR",
+  "BT",
+  "BF",
+  "CALL",
+  "RTN",
+  "MOVE",
+  "CMOVE",
+  "PUSH",
+  "POP",
+  "ALLOCATE",
+  "DEALLOCATE",
+  "HALT",
+  "NOP",
+  "LONG",
+  "WORD",
+  "STORAGE",
+]);
 
 /** Syntax highlighting for UASM-style Beta assembly. */
 function highlight(src: string) {
@@ -19,23 +36,39 @@ function highlight(src: string) {
       const m = line.match(/(\/\/|\|)/);
       const code = m ? line.slice(0, m.index) : line;
       const comment = m ? `<span class="bc-c">${esc(line.slice(m.index))}</span>` : "";
-      const body = esc(code).replace(/([A-Za-z_.$][A-Za-z0-9_.$]*)(\s*:)?|(0x[0-9a-fA-F]+|\b\d+\b)/g, (all, id: string | undefined, colon: string | undefined, num: string | undefined) => {
-        if (num) return `<span class="bc-n">${num}</span>`;
-        if (!id) return all;
-        if (colon) return `<span class="bc-l">${id}</span>${colon}`;
-        const up = id.toUpperCase();
-        if (OP_BY_NAME.has(up)) return `<span class="bc-i">${id}</span>`;
-        if (MACRO_NAMES.has(up)) return `<span class="bc-m">${id}</span>`;
-        if (/^R([0-9]|[12][0-9]|3[01])$/i.test(id) || ["SP", "BP", "LP", "XP"].includes(up)) return `<span class="bc-r">${id}</span>`;
-        return id;
-      });
+      const body = esc(code).replace(
+        /([A-Za-z_.$][A-Za-z0-9_.$]*)(\s*:)?|(0x[0-9a-fA-F]+|\b\d+\b)/g,
+        (all, id: string | undefined, colon: string | undefined, num: string | undefined) => {
+          if (num) return `<span class="bc-n">${num}</span>`;
+          if (!id) return all;
+          if (colon) return `<span class="bc-l">${id}</span>${colon}`;
+          const up = id.toUpperCase();
+          if (OP_BY_NAME.has(up)) return `<span class="bc-i">${id}</span>`;
+          if (MACRO_NAMES.has(up)) return `<span class="bc-m">${id}</span>`;
+          if (/^R([0-9]|[12][0-9]|3[01])$/i.test(id) || ["SP", "BP", "LP", "XP"].includes(up))
+            return `<span class="bc-r">${id}</span>`;
+          return id;
+        },
+      );
       return body + comment;
     })
     .join("\n");
 }
 
 /** Code editor with a line gutter (errors, the line being executed). Shared by the Beta and Mini-Beta labs. */
-export function Editor({ value, onChange, errorLines, pcLine, hl = highlight }: { value: string; onChange: (v: string) => void; errorLines: Set<number>; pcLine?: number; hl?: (src: string) => string }) {
+export function Editor({
+  value,
+  onChange,
+  errorLines,
+  pcLine,
+  hl = highlight,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  errorLines: Set<number>;
+  pcLine?: number;
+  hl?: (src: string) => string;
+}) {
   const ta = useRef<HTMLTextAreaElement>(null);
   const pre = useRef<HTMLPreElement>(null);
   const gutter = useRef<HTMLDivElement>(null);
@@ -52,7 +85,10 @@ export function Editor({ value, onChange, errorLines, pcLine, hl = highlight }: 
     <div className="bl-editor">
       <div className="bl-gutter" ref={gutter}>
         {Array.from({ length: lines }, (_, i) => (
-          <div key={i} className={`${errorLines.has(i + 1) ? "err" : ""}${pcLine === i + 1 ? " pc" : ""}`}>
+          <div
+            key={i}
+            className={`${errorLines.has(i + 1) ? "err" : ""}${pcLine === i + 1 ? " pc" : ""}`}
+          >
             {pcLine === i + 1 ? "▶" : i + 1}
           </div>
         ))}
@@ -140,14 +176,23 @@ export function BetaLab({ puzzle, onSolve, solved }: WidgetProps & { puzzle: Puz
   }, [src]);
 
   const b = cpu.current;
-  const pcLine = stepping && !b.halted ? program.lines.get(b.pc) : stepping && b.last ? program.lines.get(b.last.pc) : undefined;
+  const pcLine =
+    stepping && !b.halted
+      ? program.lines.get(b.pc)
+      : stepping && b.last
+        ? program.lines.get(b.last.pc)
+        : undefined;
   const s = result ? stars(result, puzzle) : 0;
   const sp = b.regs[29]!;
   const base = puzzle.stackBase ?? 0x1000;
 
   return (
-    <div className="w">
-      <Goal text={puzzle.goal} done={solved} sub={`${t(T("Par", "Meta", "Objectif"))}: ${puzzle.par.size} ${t(T("instructions", "instruções", "instructions"))} · ${puzzle.par.cycles} ${t(T("cycles", "ciclos", "cycles"))}${best ? ` · ${"★".repeat(best)}` : ""}`} />
+    <div className="forge-w">
+      <Goal
+        text={puzzle.goal}
+        done={solved}
+        sub={`${t(T("Par", "Meta", "Objectif"))}: ${puzzle.par.size} ${t(T("instructions", "instruções", "instructions"))} · ${puzzle.par.cycles} ${t(T("cycles", "ciclos", "cycles"))}${best ? ` · ${"★".repeat(best)}` : ""}`}
+      />
       <div className="bl">
         <div className="bl-left">
           <Editor value={src} onChange={setSrc} errorLines={errorLines} pcLine={pcLine} />
@@ -155,7 +200,10 @@ export function BetaLab({ puzzle, onSolve, solved }: WidgetProps & { puzzle: Puz
             <div className="bl-errors">
               {program.errors.slice(0, 4).map((e, i) => (
                 <div key={i}>
-                  <b>{t(T("Line", "Linha", "Ligne"))} {e.line}</b> {e.message}
+                  <b>
+                    {t(T("Line", "Linha", "Ligne"))} {e.line}
+                  </b>{" "}
+                  {e.message}
                 </div>
               ))}
             </div>
@@ -164,7 +212,12 @@ export function BetaLab({ puzzle, onSolve, solved }: WidgetProps & { puzzle: Puz
             <button className="btn primary" onClick={test} disabled={program.errors.length > 0}>
               ▶ {t(T("Run tests", "Rodar testes", "Lancer les tests"))}
             </button>
-            <button className="btn" onClick={step} disabled={program.errors.length > 0} title="Step one instruction">
+            <button
+              className="btn"
+              onClick={step}
+              disabled={program.errors.length > 0}
+              title="Step one instruction"
+            >
               ⏭ {t(T("Step", "Passo", "Pas"))}
             </button>
             <button className="btn" onClick={runAll} disabled={program.errors.length > 0}>
@@ -174,7 +227,12 @@ export function BetaLab({ puzzle, onSolve, solved }: WidgetProps & { puzzle: Puz
               ↺
             </button>
             {puzzle.tests.length > 1 && (
-              <select className="bl-select" value={testIdx} onChange={(e) => setTestIdx(Number(e.target.value))} onKeyDown={(e) => e.stopPropagation()}>
+              <select
+                className="bl-select"
+                value={testIdx}
+                onChange={(e) => setTestIdx(Number(e.target.value))}
+                onKeyDown={(e) => e.stopPropagation()}
+              >
                 {puzzle.tests.map((_, i) => (
                   <option key={i} value={i}>
                     {t(T("Test", "Teste", "Test"))} {i + 1}
@@ -185,7 +243,18 @@ export function BetaLab({ puzzle, onSolve, solved }: WidgetProps & { puzzle: Puz
             <button
               className="btn ghost sm"
               onClick={() => {
-                if (confirm(t(T("Restore the starting code?", "Restaurar o código inicial?", "Restaurer le code de départ ?")))) setSrc(puzzle.starter);
+                if (
+                  confirm(
+                    t(
+                      T(
+                        "Restore the starting code?",
+                        "Restaurar o código inicial?",
+                        "Restaurer le code de départ ?",
+                      ),
+                    ),
+                  )
+                )
+                  setSrc(puzzle.starter);
               }}
             >
               {t(T("Reset code", "Restaurar", "Réinitialiser"))}
@@ -194,15 +263,26 @@ export function BetaLab({ puzzle, onSolve, solved }: WidgetProps & { puzzle: Puz
           {result && (
             <div className={`bl-result ${result.pass ? "pass" : "fail"}`}>
               <div className="bl-verdict">
-                {result.pass ? "✓ " + t(T("All tests pass!", "Todos os testes passaram!", "Tous les tests passent !")) : result.forbidden ? `✕ ${t(T("Not allowed here:", "Não permitido aqui:", "Interdit ici :"))} ${result.forbidden}` : "✕ " + t(T("Some tests fail", "Alguns testes falharam", "Certains tests échouent"))}
-                {result.pass && <span className="bl-stars">{"★".repeat(s) + "☆".repeat(3 - s)}</span>}
+                {result.pass
+                  ? "✓ " +
+                    t(T("All tests pass!", "Todos os testes passaram!", "Tous les tests passent !"))
+                  : result.forbidden
+                    ? `✕ ${t(T("Not allowed here:", "Não permitido aqui:", "Interdit ici :"))} ${result.forbidden}`
+                    : "✕ " +
+                      t(T("Some tests fail", "Alguns testes falharam", "Certains tests échouent"))}
+                {result.pass && (
+                  <span className="bl-stars">{"★".repeat(s) + "☆".repeat(3 - s)}</span>
+                )}
               </div>
               <div className="bl-score">
                 <span>
-                  <b>{result.size}</b> {t(T("instructions", "instruções", "instructions"))} {result.size <= puzzle.par.size ? "✓" : `(par ${puzzle.par.size})`}
+                  <b>{result.size}</b> {t(T("instructions", "instruções", "instructions"))}{" "}
+                  {result.size <= puzzle.par.size ? "✓" : `(par ${puzzle.par.size})`}
                 </span>
                 <span>
-                  <b>{result.cycles}</b> {t(T("cycles avg", "ciclos em média", "cycles en moyenne"))} {result.cycles <= puzzle.par.cycles ? "✓" : `(par ${puzzle.par.cycles})`}
+                  <b>{result.cycles}</b>{" "}
+                  {t(T("cycles avg", "ciclos em média", "cycles en moyenne"))}{" "}
+                  {result.cycles <= puzzle.par.cycles ? "✓" : `(par ${puzzle.par.cycles})`}
                 </span>
               </div>
               {result.results.map((r, i) => (
@@ -230,14 +310,18 @@ export function BetaLab({ puzzle, onSolve, solved }: WidgetProps & { puzzle: Puz
             <div className="bl-panel-head">
               <span>{t(T("Registers", "Registradores", "Registres"))}</span>
               <span className="mono">
-                PC 0x{b.pc.toString(16).padStart(4, "0")} · {b.cycles} {t(T("cycles", "ciclos", "cycles"))}
+                PC 0x{b.pc.toString(16).padStart(4, "0")} · {b.cycles}{" "}
+                {t(T("cycles", "ciclos", "cycles"))}
               </span>
             </div>
             <div className="bl-regs">
               {Array.from({ length: 32 }, (_, r) => {
                 const v = b.regs[r]!;
                 return (
-                  <div key={r} className={`bl-reg${changed === r ? " hot" : ""}${v ? "" : " zero"}`}>
+                  <div
+                    key={r}
+                    className={`bl-reg${changed === r ? " hot" : ""}${v ? "" : " zero"}`}
+                  >
                     <span>{regName(r)}</span>
                     <b>{v}</b>
                   </div>
@@ -246,7 +330,11 @@ export function BetaLab({ puzzle, onSolve, solved }: WidgetProps & { puzzle: Puz
             </div>
             {stepping && b.last && (
               <div className="bl-now mono">
-                {b.halted ? (b.error ? `⚠ ${b.error}` : "■ HALT") : `▶ ${disassemble(b.mem[b.pc >> 2] ?? 0, b.pc, program.labels)}`}
+                {b.halted
+                  ? b.error
+                    ? `⚠ ${b.error}`
+                    : "■ HALT"
+                  : `▶ ${disassemble(b.mem[b.pc >> 2] ?? 0, b.pc, program.labels)}`}
               </div>
             )}
           </div>
@@ -265,7 +353,9 @@ export function BetaLab({ puzzle, onSolve, solved }: WidgetProps & { puzzle: Puz
                   {Array.from({ length: n }, (_, i) => {
                     const addr = start + 4 * i;
                     const hot = stepping && (b.last?.readMem === addr || b.last?.wroteMem === addr);
-                    const ptr = Object.entries({ R1: b.regs[1], R2: b.regs[2], R3: b.regs[3] }).filter(([, v]) => v === addr).map(([k]) => k);
+                    const ptr = Object.entries({ R1: b.regs[1], R2: b.regs[2], R3: b.regs[3] })
+                      .filter(([, v]) => v === addr)
+                      .map(([k]) => k);
                     return (
                       <div key={addr} className={`bl-cell${hot ? " hot" : ""}`}>
                         <span className="mono">0x{addr.toString(16)}</span>
@@ -295,32 +385,46 @@ export function BetaLab({ puzzle, onSolve, solved }: WidgetProps & { puzzle: Puz
                   while (bp > base && bp <= sp && !seen.has(bp) && f < 64) {
                     seen.add(bp);
                     role.set(bp - 4, t(T("caller's BP", "BP de quem chamou", "BP de l’appelant")));
-                    role.set(bp - 8, t(T("return address", "endereço de retorno", "adresse de retour")));
+                    role.set(
+                      bp - 8,
+                      t(T("return address", "endereço de retorno", "adresse de retour")),
+                    );
                     role.set(bp - 12, t(T("argument", "argumento", "argument")));
                     for (let a = bp - 12; a < bp; a += 4) frameOf.set(a, f);
                     const top = f === 0 ? sp : [...seen][f - 1]! - 12;
                     for (let a = bp; a < top; a += 4) {
                       frameOf.set(a, f);
-                      if (!role.has(a)) role.set(a, t(T("saved / local", "salvo / local", "sauvé / local")));
+                      if (!role.has(a))
+                        role.set(a, t(T("saved / local", "salvo / local", "sauvé / local")));
                     }
                     bp = b.mem[(bp - 4) >> 2]! | 0;
                     f++;
                   }
-                  return Array.from({ length: Math.max(0, Math.min(40, (sp - base) / 4)) }, (_, i) => {
-                    const addr = sp - 4 - i * 4;
-                    const fr = frameOf.get(addr);
-                    return (
-                      <div key={addr} className={`bl-slot${addr === sp - 4 ? " top" : ""}${addr + 4 === b.regs[27] ? " bp" : ""}${fr !== undefined ? ` f${fr % 4}` : ""}`}>
-                        <span className="mono">0x{addr.toString(16)}</span>
-                        <b>{b.mem[addr >> 2]! | 0}</b>
-                        <em className="role">{role.get(addr) ?? ""}</em>
-                        {addr === sp - 4 && <em>← SP</em>}
-                        {addr + 4 === b.regs[27] && <em className="bp">← BP</em>}
-                      </div>
-                    );
-                  });
+                  return Array.from(
+                    { length: Math.max(0, Math.min(40, (sp - base) / 4)) },
+                    (_, i) => {
+                      const addr = sp - 4 - i * 4;
+                      const fr = frameOf.get(addr);
+                      return (
+                        <div
+                          key={addr}
+                          className={`bl-slot${addr === sp - 4 ? " forge-top" : ""}${addr + 4 === b.regs[27] ? " bp" : ""}${fr !== undefined ? ` f${fr % 4}` : ""}`}
+                        >
+                          <span className="mono">0x{addr.toString(16)}</span>
+                          <b>{b.mem[addr >> 2]! | 0}</b>
+                          <em className="role">{role.get(addr) ?? ""}</em>
+                          {addr === sp - 4 && <em>← SP</em>}
+                          {addr + 4 === b.regs[27] && <em className="bp">← BP</em>}
+                        </div>
+                      );
+                    },
+                  );
                 })()}
-                {sp <= base && <div className="w-note">{t(T("Empty — PUSH something!", "Vazia — faça PUSH!", "Vide — fais un PUSH !"))}</div>}
+                {sp <= base && (
+                  <div className="w-note">
+                    {t(T("Empty — PUSH something!", "Vazia — faça PUSH!", "Vide — fais un PUSH !"))}
+                  </div>
+                )}
               </div>
             </div>
           )}

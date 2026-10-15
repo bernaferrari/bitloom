@@ -1,0 +1,121 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { activeCircuit, editor, emptyProject, loadProject } from "../state/editor";
+import { registerSlots } from "./game/placing";
+import { keyState } from "./keys";
+import { listenEditorKeys } from "./editorShortcuts";
+
+let dispose: () => void;
+const press = (target: Element, key: string, options: KeyboardEventInit = {}) => {
+  const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...options });
+  target.dispatchEvent(event);
+  return event;
+};
+
+beforeEach(() => {
+  const project = emptyProject();
+  project.circuits[project.main]!.parts = [
+    { id: "gate", kind: "and", x: 10, y: 12, rot: 0, props: {} },
+  ];
+  loadProject(project, { fit: false });
+  editor.set({ selection: ["gate"], palette: false, shortcuts: false });
+  document.body.replaceChildren();
+  registerSlots([{ kind: "and" }, { kind: "or" }]);
+  dispose = listenEditorKeys(() => ({ x: 400, y: 300 }));
+});
+
+afterEach(() => {
+  dispose();
+  registerSlots([]);
+});
+
+describe("editor shortcuts respect native controls", () => {
+  it("leaves button activation, selection navigation and deletion to the focused control", () => {
+    const button = document.createElement("button");
+    const icon = document.createElement("span");
+    button.append(icon);
+    document.body.append(button);
+    button.focus();
+    for (const key of [" ", "Enter", "ArrowLeft", "Backspace", "Delete"]) {
+      expect(press(icon, key).defaultPrevented).toBe(false);
+    }
+    expect(keyState.space).toBe(false);
+    expect(activeCircuit().parts[0]).toMatchObject({ x: 10, y: 12, rot: 0 });
+    expect(activeCircuit().parts).toHaveLength(1);
+    expect(editor.get().view).toBe("2d");
+  });
+
+  it("does not steal editable text or modal shortcuts", () => {
+    const input = document.createElement("input");
+    const modal = document.createElement("div");
+    modal.setAttribute("role", "dialog");
+    const button = document.createElement("button");
+    modal.append(button);
+    document.body.append(input, modal);
+    press(input, "a", { ctrlKey: true });
+    press(button, "d", { metaKey: true });
+    expect(activeCircuit().parts).toHaveLength(1);
+    expect(editor.get().selection).toEqual(["gate"]);
+    expect(press(input, "k", { metaKey: true }).defaultPrevented).toBe(false);
+    expect(editor.get().palette).toBe(false);
+  });
+
+  it("keeps canvas commands and modifier shortcuts available", () => {
+    expect(press(document.body, "ArrowRight").defaultPrevented).toBe(true);
+    expect(activeCircuit().parts[0]!.x).toBe(11);
+    const button = document.createElement("button");
+    document.body.append(button);
+    expect(press(button, "d", { metaKey: true }).defaultPrevented).toBe(true);
+    expect(activeCircuit().parts).toHaveLength(2);
+  });
+
+  it("rotates a held part after picking it from a focused hotbar button", () => {
+    const button = document.createElement("button");
+    document.body.append(button);
+    button.focus();
+    editor.set({ placing: { kind: "and", rot: 0 } });
+    press(button, "r");
+    expect(editor.get().placing!.rot).toBe(1);
+  });
+
+  it("drops a held pan modifier when the window loses focus", () => {
+    expect(press(document.body, " ").defaultPrevented).toBe(true);
+    expect(keyState.space).toBe(true);
+    window.dispatchEvent(new Event("blur"));
+    expect(keyState.space).toBe(false);
+  });
+});
+
+describe("the visible hotbar owns its printed shortcuts", () => {
+  it.each(["workshop", "level"])(
+    "picks and rotates parts in a %s without switching views",
+    (mode) => {
+      editor.set((s) => ({
+        project: {
+          ...s.project,
+          ...(mode === "level" ? { levelId: "test-level" } : { workshop: true }),
+        },
+      }));
+      press(document.body, "2", { code: "Digit2" });
+      expect(editor.get().placing).toMatchObject({ kind: "or", rot: 0 });
+      expect(editor.get().view).toBe("2d");
+      press(document.body, "r");
+      expect(editor.get().placing!.rot).toBe(1);
+      press(document.body, "R", { shiftKey: true });
+      expect(editor.get().placing!.rot).toBe(0);
+      press(document.body, "2", { code: "Digit2", repeat: true });
+      expect(editor.get().placing!.kind).toBe("or");
+      press(document.body, "Escape");
+      expect(editor.get().placing).toBeNull();
+    },
+  );
+
+  it("keeps pro view keys and rotates held parts in the pro editor", () => {
+    press(document.body, "2", { code: "Digit2" });
+    expect(editor.get().view).toBe("iso");
+    editor.set({ placing: { kind: "and", rot: 0 } });
+    press(document.body, "r");
+    expect(editor.get().placing!.rot).toBe(1);
+    expect(activeCircuit().parts[0]!.rot).toBe(0);
+  });
+});

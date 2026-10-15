@@ -72,6 +72,8 @@ export interface Project {
   levelId?: string;
   /** The persistent research workshop: its palette is limited to researched parts. */
   workshop?: boolean;
+  /** A separate exploration copy. It must never advance campaign or workshop progress. */
+  sandbox?: boolean;
   updatedAt: number;
 }
 

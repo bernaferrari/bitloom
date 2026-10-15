@@ -112,7 +112,7 @@
 .soc-bar:hover i {
   background: var(--sig-bus);
 }
-.soc-bar.me i {
+.soc-bar.forge-me i {
   background: var(--sig-high);
   box-shadow: 0 0 12px rgba(52, 245, 160, 0.45);
   min-height: 4px;

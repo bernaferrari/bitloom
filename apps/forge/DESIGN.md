@@ -2,18 +2,47 @@
 
 ## The world: silicon, drawn like a map
 
-Real hardware has a natural "powers of ten": **cells on a die → a packaged chip → a board**.
-Forge uses exactly that, so the abstraction is honest and never an airplane manual:
+Build a logical circuit, inspect how its signals work, and explore the same design in space.
+The die-and-package metaphor makes this progression tangible. Keep its meaning explicit:
+logical simulation and camera projections are available; physical realizations need verified
+electrical models and pin mappings.
 
 | Level | What you see | Real-life equivalent |
 |---|---|---|
-| **Schematic** (where you build) | Calm, flat cells on a graphite die, metal traces between them | Standard cells and metal routing on silicon, drawn as a clean map |
-| **Chip** | Your selection wrapped in a package with pins | Packaging a die |
-| **Board** | Chips soldered on a PCB | The thing in your laptop |
-| **3D / 2.5D** | The same die, tilted, with depth and light | Looking at the wafer under a microscope |
+| **Schematic** (where you build) | Logical gates and signals drawn on a calm grid | A logical model; its coordinates are not manufactured standard cells or metal routing |
+| **Chip** | A reusable logical circuit with named ports | A logical interface; grouping it does not assign a physical package or supply pins |
+| **Board preview** | A generated visualization of components and connections | A teaching preview; real pads, copper layers, and manufacturing checks require an explicit realization |
+| **3D / 2.5D** | The same logical design tilted, with depth and light | A camera projection that preserves the circuit and its identities |
 
 The Workshop is the same die, with **I/O pads** (supply on the left, delivery on the right) at
-its edge — exactly where real chips talk to the world.
+its edge. These are logical source and sink terminals, rather than verified electrical pads.
+
+Forge is the current React learning/workshop experience. The older Solid Studio in `apps/web`
+has a separate project model and the verified physical-board/KiCad workflow. Those capabilities
+are not automatically inherited by Forge. The next bridge must map logical occurrence/port/bit
+identities to verified devices and numbered package pins before physical placement or routing.
+
+## 3D art direction: a precision computation kit
+
+The editable 3D view uses a finite slate work slab, pale ceramic shells, dark recessed controls,
+and restrained signal conductors. Lit geometry supplies the material and depth; transparent
+engravings supply labels and logic explanations. Preserve schematic identities, pin positions,
+and signal meaning across cameras rather than requiring pixel-identical colours.
+
+Zero and one are explicit logic values. A moving bit is an information visualization, not a
+simulation of individual charge carriers or a claim that gates contain fluid pipes. Input lanes
+remain separate until they meet a clearly marked rule stage. A shared output branch carries the
+same observed value to each reader. Screens use the same top-left-origin pixel addresses in
+2D and 3D.
+
+Motion preference and rendering quality are separate. Actual low-capability hardware and
+software rasterizers receive a cheaper renderer, while reduced motion stops explanatory
+movement and decorative Home previews. The normal renderer uses soft lighting and shadows;
+the fallback retains the same geometry, labels and simulator behavior.
+
+The first-pixel route teaches a live signal, fanout, and state using the real engine. Predictions
+are optional experiments, without penalties. Completing the small machine leads into a working
+pixel-scanning example; mastery challenges remain optional.
 
 ## Calm canvas — the rules
 

@@ -9,6 +9,9 @@
     "node": ">=22"
   },
   "scripts": {
+    "dev:forge": "pnpm --filter @signal-foundry/forge dev",
+    "build:forge": "pnpm --filter @signal-foundry/forge build",
+    "test:forge": "pnpm --filter @signal-foundry/forge test",
     "dev": "pnpm --filter @signal-foundry/web dev",
     "dev:desktop": "pnpm --filter @signal-foundry/desktop dev",
     "dev:collab": "pnpm --filter @signal-foundry/collab-server dev",
@@ -20,7 +23,7 @@
     "test:e2e:critical": "pnpm --filter @signal-foundry/web test:e2e:critical",
     "test:e2e:matrix": "pnpm --filter @signal-foundry/web test:e2e",
     "typecheck": "pnpm -r --no-bail --if-present typecheck",
-    "lint": "node scripts/check-deps.mjs && pnpm lint:oxlint && pnpm -r --no-bail --if-present lint",
+    "lint": "node scripts/check-deps.mjs && node scripts/check-forge-css-registry.mjs && pnpm lint:oxlint && pnpm -r --no-bail --if-present lint",
     "lint:oxlint": "oxlint .",
     "check:pr": "pnpm typecheck && pnpm lint && pnpm --filter @signal-foundry/web test:pr",
     "format": "oxfmt",

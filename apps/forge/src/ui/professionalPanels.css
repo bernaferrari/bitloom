@@ -1,0 +1,65 @@
+.editor:not(.gm)[data-pro-panels="closed"] {
+  grid-template-columns: 0 minmax(0, 1fr) 0;
+}
+.editor:not(.gm) {
+  position: relative;
+}
+.cs-pro-parts-panel {
+  grid-column: 1;
+  grid-row: 2 / 4;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.cs-pro-parts-panel > .forge-left {
+  flex: 1;
+  min-width: 0;
+}
+.cs-pro-properties-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.cs-pro-properties-panel > .right-panel {
+  flex: 1;
+  border-inline-start: 0;
+  overflow: visible;
+}
+.cs-pro-parts-panel[hidden],
+.cs-pro-properties-panel[hidden] {
+  display: none;
+}
+.topbar .cs-pro-panels-toggle {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  flex: none;
+}
+.editor:not(.gm) .cs-inspector-stack[data-pro-experiment="floating"] {
+  position: absolute;
+  grid-column: auto;
+  grid-row: auto;
+  top: 72px;
+  right: 16px;
+  width: min(340px, calc(100% - 32px));
+  max-height: calc(100% - 156px);
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  z-index: 14;
+}
+.editor:not(.gm) .cs-inspector-stack[data-pro-experiment="floating"][data-has-experiment="false"] {
+  display: none;
+}
+.cs-inspector-stack[data-pro-experiment="floating"] > .cs-experiment-panel {
+  border: 0;
+}
+@media (max-width: 900px) {
+  .editor:not(.gm) .cs-inspector-stack[data-pro-experiment="floating"] {
+    top: 116px;
+    max-height: calc(100% - 196px);
+  }
+}

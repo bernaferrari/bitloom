@@ -1,3 +1,5 @@
+import { layoutLength } from "../layoutStyle";
+import type { CSSProperties } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CHAPTERS, levelById } from "../game/levels";
 import { tx } from "../i18n";
@@ -13,7 +15,6 @@ import { useT } from "./useT";
 import { designScore, readRecords } from "./Hub";
 import { ORDERS, readHub } from "../game/hub";
 import { FactoryCard } from "./Factory";
-import { readStars } from "./OrderComplete";
 import { UPGRADES, factory, lineRate, upgradeState } from "../game/factory";
 
 const COL = 210;
@@ -31,14 +32,15 @@ export function Research() {
   const { state, objectives } = useResearch();
   const [hover, setHover] = useState<string | null>(null);
   const prog = researchProgress();
-  const stars = readStars();
 
   const layout = useMemo(() => {
     // chapter landmarks: each chapter starts at the column of its earliest level
     const chapters: { name: string; x: number }[] = [];
     const names = CHAPTERS[locale] ?? CHAPTERS.en;
     names.forEach((name, c) => {
-      const tiersOf = NODES.filter((n) => n.kind === "level" && levelById(n.ref)?.chapter === c).map((n) => n.tier);
+      const tiersOf = NODES.filter(
+        (n) => n.kind === "level" && levelById(n.ref)?.chapter === c,
+      ).map((n) => n.tier);
       if (tiersOf.length) chapters.push({ name, x: 40 + Math.min(...tiersOf) * COL - 14 });
     });
     chapters.sort((a, b) => a.x - b.x);
@@ -50,7 +52,8 @@ export function Research() {
       placed.push({ x: c.x, row });
       (c as { row?: number }).row = row;
     }
-    const top = TOP + Math.max(0, ...chapters.map((c) => (c as { row?: number }).row ?? 0)) * LABEL_ROW;
+    const top =
+      TOP + Math.max(0, ...chapters.map((c) => (c as { row?: number }).row ?? 0)) * LABEL_ROW;
     const byTier = new Map<number, ResearchNode[]>();
     for (const n of NODES) byTier.set(n.tier, [...(byTier.get(n.tier) ?? []), n]);
     const pos = new Map<string, { x: number; y: number }>();
@@ -75,7 +78,10 @@ export function Research() {
     const first = objectives[0] && layout.pos.get(objectives[0].id);
     const el = scroller.current;
     if (!first || !el) return;
-    el.scrollTo({ left: Math.max(0, first.x - el.clientWidth / 2 + W / 2), top: Math.max(0, first.y - el.clientHeight / 2 + H / 2) });
+    el.scrollTo({
+      left: Math.max(0, first.x - el.clientWidth / 2 + W / 2),
+      top: Math.max(0, first.y - el.clientHeight / 2 + H / 2),
+    });
     // only on open
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -91,10 +97,17 @@ export function Research() {
           <span className="wordmark">Forge</span>
         </button>
         <span className="course-title">{t("research.tree")}</span>
-        <div className="right">
+        <div className="forge-right">
           <div className="prog-pill">
             <div className="bar">
-              <i style={{ width: `${(prog.done / prog.total) * 100}%` }} />
+              <i
+                className={`${true && `${(prog.done / prog.total) * 100}%` != null ? " forge-layout-width" : ""}`}
+                style={
+                  {
+                    "--forge-layout-width": layoutLength(`${(prog.done / prog.total) * 100}%`),
+                  } as CSSProperties
+                }
+              />
             </div>
             {prog.done}/{prog.total}
           </div>
@@ -110,16 +123,38 @@ export function Research() {
           <button key={n.id} className="rs-obj" onClick={() => goToNode(n)}>
             <span>{n.icon}</span>
             <b>{tx(n.title, locale)}</b>
-            <small>{t(`research.${n.kind === "level" ? "build" : n.kind === "topic" ? "learn" : n.kind}`)}</small>
+            <small>
+              {t(
+                `research.${n.kind === "level" ? "build" : n.kind === "topic" ? "learn" : n.kind}`,
+              )}
+            </small>
             <I.arrowRight size={13} />
           </button>
         ))}
         {!objectives.length && <span className="good">🏆 {t("research.allDone")}</span>}
       </div>
       <div className="rs-canvas scroll" ref={scroller}>
-        <div className="rs-world" style={{ width: layout.width, height: layout.height }}>
+        <div
+          className={`rs-world${true && layout.width != null ? " forge-layout-width" : ""}${true && layout.height != null ? " forge-layout-height" : ""}`}
+          style={
+            {
+              "--forge-layout-width": layoutLength(layout.width),
+              "--forge-layout-height": layoutLength(layout.height),
+            } as CSSProperties
+          }
+        >
           {layout.chapters.map((c, i) => (
-            <div key={c.name} className="rs-chapter" style={{ left: c.x, height: layout.height, ["--row" as string]: (c as { row?: number }).row ?? 0 }}>
+            <div
+              key={c.name}
+              className={`rs-chapter${true && c.x != null ? " forge-layout-left" : ""}${true && layout.height != null ? " forge-layout-height" : ""}`}
+              style={
+                {
+                  "--forge-layout-left": layoutLength(c.x),
+                  "--forge-layout-height": layoutLength(layout.height),
+                  "--row": (c as { row?: number }).row ?? 0,
+                } as CSSProperties
+              }
+            >
               <span>
                 <i>{i + 1}</i> {c.name}
               </span>
@@ -138,7 +173,13 @@ export function Research() {
                 const mx = (x1 + x2) / 2;
                 const doneEdge = state.get(d) === "done";
                 const hot = highlight?.has(n.id) && highlight.has(d);
-                return <path key={`${d}-${n.id}`} d={`M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`} className={`rs-edge${doneEdge ? " done" : ""}${hot ? " hot" : ""}`} />;
+                return (
+                  <path
+                    key={`${d}-${n.id}`}
+                    d={`M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`}
+                    className={`rs-edge${doneEdge ? " done" : ""}${hot ? " hot" : ""}`}
+                  />
+                );
               }),
             )}
           </svg>
@@ -148,26 +189,39 @@ export function Research() {
             return (
               <button
                 key={n.id}
-                className={`rs-node ${s} k-${n.kind}${objIds.has(n.id) ? " objective" : ""}`}
-                style={{ left: p.x, top: p.y, width: W, height: H }}
+                className={`${`rs-node ${s} k-${n.kind}${objIds.has(n.id) ? " objective" : ""}`}${true && p.x != null ? " forge-layout-left" : ""}${true && p.y != null ? " forge-layout-top" : ""}${true && W != null ? " forge-layout-width" : ""}${true && H != null ? " forge-layout-height" : ""}`}
+                style={
+                  {
+                    "--forge-layout-left": layoutLength(p.x),
+                    "--forge-layout-top": layoutLength(p.y),
+                    "--forge-layout-width": layoutLength(W),
+                    "--forge-layout-height": layoutLength(H),
+                  } as CSSProperties
+                }
                 onMouseEnter={() => setHover(n.id)}
                 onMouseLeave={() => setHover(null)}
                 onClick={() => s !== "locked" && goToNode(n)}
-                title={n.unlocks?.length ? `${t("research.unlocks")}: ${n.unlocks.map((k) => partLabel(locale, k, LIBRARY[k]?.name ?? k)).join(", ")}` : undefined}
+                title={
+                  n.unlocks?.length
+                    ? `${t("research.unlocks")}: ${n.unlocks.map((k) => partLabel(locale, k, LIBRARY[k]?.name ?? k)).join(", ")}`
+                    : undefined
+                }
               >
                 <span className="rs-icon">{s === "locked" ? "🔒" : n.icon}</span>
                 <span className="rs-text">
-                  <small>{t(`research.${n.kind === "level" ? "build" : n.kind === "topic" ? "learn" : n.kind}`)}</small>
+                  <small>
+                    {t(
+                      `research.${n.kind === "level" ? "build" : n.kind === "topic" ? "learn" : n.kind}`,
+                    )}
+                  </small>
                   <b>{tx(n.title, locale)}</b>
-                  {n.unlocks?.length ? <em>+{n.unlocks.length} {t("research.parts")}</em> : null}
+                  {n.unlocks?.length ? (
+                    <em>
+                      +{n.unlocks.length} {t("research.parts")}
+                    </em>
+                  ) : null}
                 </span>
                 {s === "done" && <span className="rs-check">✓</span>}
-                {n.kind === "order" && stars[n.ref] ? (
-                  <span className="rs-stars" title={`${stars[n.ref]}/3`}>
-                    {"★".repeat(stars[n.ref]!)}
-                    <i>{"★".repeat(3 - stars[n.ref]!)}</i>
-                  </span>
-                ) : null}
               </button>
             );
           })}
@@ -213,8 +267,16 @@ function Records() {
       {done.map((o) => {
         const r = recs[o.id]!;
         return (
-          <span key={o.id} className="rs-rec" title={`${r.gatesPerLane} ${t("hub.gatesLane")} × ${r.critical + 1}`}>
-            <b>{o.symbol}</b> {tx(o.title, locale)} · <code>{r.gatesPerLane}g · {r.critical}d</code> <em>{designScore(r.gatesPerLane, r.critical)}</em>
+          <span
+            key={o.id}
+            className="rs-rec"
+            title={`${r.gatesPerLane} ${t("hub.gatesLane")} × ${r.critical + 1}`}
+          >
+            <b>{o.symbol}</b> {tx(o.title, locale)} ·{" "}
+            <code>
+              {r.gatesPerLane}g · {r.critical}d
+            </code>{" "}
+            <em>{designScore(r.gatesPerLane, r.critical)}</em>
           </span>
         );
       })}
