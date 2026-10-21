@@ -61,7 +61,7 @@ addStrings("fr", {
   "sim.reset": "Réinitialiser",
   "sim.speed": "Vitesse",
   "sim.slowmo": "Ralenti : un délai de porte à la fois",
-  "sim.slowmoBadge": "Ralenti · les signaux avancent d’une porte par pas",
+  "sim.slowmoBadge": "Propagation lente · une étape logique à la fois",
   "sim.settled": "stable",
   "sim.propagating": "propagation…",
   "sim.oscillating": "Oscillation — cette boucle ne se stabilise jamais",

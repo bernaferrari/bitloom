@@ -120,9 +120,12 @@ describe("numeric packets follow the visible crossing", () => {
     engine.setInput("a", 1);
     const frame = () => { const callback = next!; next = undefined; callback(wall); };
     frame();
-    const elapsed = wire.cum[apexIndex]! / 180 * 1000;
-    for (const delta of [200, 200, elapsed - 400]) { wall += delta; frame(); }
-    const packet = root.querySelector('[data-signal-packet="over"]')!;
+    let remaining = (wire.cum[apexIndex]! % 72) / 90 * 1000;
+    while (remaining > 1e-8) { const delta = Math.min(200, remaining); wall += delta; remaining -= delta; frame(); }
+    const packet = [...root.querySelectorAll('[data-signal-carrier="over"][display="inline"]')].find((element) => {
+      const at = element.getAttribute("transform")!.match(/translate\(([^ ]+) ([^)]+)\)/)!;
+      return Math.hypot(Number(at[1]) - apex.x, Number(at[2]) - apex.y) < 1e-6;
+    })!;
     expect(packet.getAttribute("data-signal-value")).toBe("1");
     const transform = packet.getAttribute("transform")!.match(/translate\(([^ ]+) ([^)]+)\)/)!;
     expect(Number(transform[1])).toBeCloseTo(apex.x); expect(Number(transform[2])).toBeCloseTo(apex.y);

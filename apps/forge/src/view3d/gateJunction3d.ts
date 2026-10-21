@@ -9,6 +9,9 @@ import type { Engine } from "../sim/engine";
 import { signalObservationParts } from "./signalExplanation3d";
 import { gateShape, S } from "./three-util";
 import { MACHINE_FINISH, MACHINE_SIGNAL, PAL } from "./tokens3d";
+import { quadraticLane } from "../render/signalConveyor";
+import { GateChannels3D } from "./gateChannels3d";
+import type { TrackPoint } from "./packets";
 
 export const JUNCTION_FACE_CAP = 16;
 export const JUNCTION_INPUT_CAP = 8;
@@ -237,6 +240,23 @@ export function junctionReadoutPins3D(face: ObservedJunction3D): string[] {
     .map((port) => port.pin);
 }
 
+/** One shared path for visible copper and moving readouts. Values rise outside the shell,
+ * then follow exposed surface conductors; no invisible diagonal through the gate body. */
+export function gateSignalPaths3D(face: ObservedJunction3D) {
+  const roads = junctionRoads3D(face);
+  const height = (face.height + .016) / S;
+  const top = (point: Vec): TrackPoint => ({ ...point, h: height });
+  const floor = (point: Vec): TrackPoint => ({ ...point, h: Math.max(.009, face.height - .11 + .009) / S });
+  const paths = roads.inputs.map((lane) => ({
+    port: lane.port, dir: "in" as const,
+    points: [floor(lane.port.position), top(lane.port.position), ...quadraticLane(lane.points).map(top)],
+  }));
+  const output = roads.invert ? [roads.invert, roads.output.at(-1)!] : roads.output;
+  return [...paths, { port: face.output, dir: "out" as const,
+    points: [...output.map(top), top(face.output.position), floor(face.output.position)],
+  }];
+}
+
 interface FaceResource {
   canvas: HTMLCanvasElement;
   context: CanvasRenderingContext2D;
@@ -271,9 +291,12 @@ export class GateJunctionFaces3D {
   private readonly readoutPins = new Map<string, ReadonlySet<string>>();
   private readonly ruleCaptions = new Set<string>();
   private disposed = false;
+  private readonly channels = new GateChannels3D();
+  private channelsDirty = true;
 
   constructor(host: HTMLElement) {
     this.group.name = "gate-junction-faces";
+    this.group.add(this.channels.group);
     this.semantics = document.createElement("div");
     this.semantics.className = "cs-junction3d-semantics";
     this.semantics.setAttribute("role", "group");
@@ -283,6 +306,7 @@ export class GateJunctionFaces3D {
   sync(faces: readonly ObservedJunction3D[], guide: string) {
     if (this.disposed) return;
     this.semantics.setAttribute("aria-label", guide);
+    if (this.active !== Math.min(faces.length, JUNCTION_FACE_CAP)) this.channelsDirty = true;
     this.active = Math.min(faces.length, JUNCTION_FACE_CAP);
     this.readoutPins.clear();
     this.ruleCaptions.clear();
@@ -309,6 +333,7 @@ export class GateJunctionFaces3D {
           map: texture,
           transparent: true,
           depthWrite: false,
+          depthTest: false,
           toneMapped: false,
         });
         const mesh = new THREE.Mesh(this.geometry, material);
@@ -341,6 +366,7 @@ export class GateJunctionFaces3D {
       ]);
       if (resource.key !== key) {
         resource.key = key;
+        this.channelsDirty = true;
         this.draw(resource);
         resource.texture.needsUpdate = true;
       }
@@ -369,55 +395,6 @@ export class GateJunctionFaces3D {
     ctx.clip();
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    const road = (points: Vec[], display?: SignalDisplay, directional = true) => {
-      const trace = () => {
-        ctx.beginPath();
-        ctx.moveTo(x(points[0]!), y(points[0]!));
-        if (points.length === 3) {
-          ctx.quadraticCurveTo(x(points[1]!), y(points[1]!), x(points[2]!), y(points[2]!));
-        } else for (const point of points.slice(1)) ctx.lineTo(x(point), y(point));
-      };
-      // A thin rim and dark recessed bed give the lane depth without a glowing billboard.
-      for (const [width, color] of [
-        [0.26, MACHINE_FINISH.edge],
-        [0.2, MACHINE_FINISH.recess],
-      ] as const) {
-        trace();
-        ctx.lineWidth = width;
-        ctx.strokeStyle = color;
-        ctx.stroke();
-      }
-      trace();
-      ctx.lineWidth = 0.065;
-      ctx.strokeStyle = display ? toneColor(display) : PAL.text3;
-      ctx.setLineDash(display?.tone === "unknown" ? [0.12, 0.1] : []);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      if (directional) {
-        const end = points.at(-1)!,
-          before = points.at(-2)!;
-        const dx = end.x - before.x,
-          dy = end.y - before.y,
-          length = Math.hypot(dx, dy);
-        if (length > 0.45) {
-          const ux = dx / length,
-            uy = dy / length,
-            tip = { x: end.x - ux * 0.17, y: end.y - uy * 0.17 };
-          ctx.beginPath();
-          ctx.moveTo(x(tip) - ux * 0.17 - uy * 0.1, y(tip) - uy * 0.17 + ux * 0.1);
-          ctx.lineTo(x(tip), y(tip));
-          ctx.lineTo(x(tip) - ux * 0.17 + uy * 0.1, y(tip) - uy * 0.17 - ux * 0.1);
-          ctx.lineWidth = 0.045;
-          ctx.stroke();
-        }
-      }
-    };
-    for (const path of roads.inputs) road(path.points, path.port.display);
-    // The pre-inversion segment has no independently observed signal: keep it neutral.
-    if (roads.invert) {
-      road([roads.output[0]!, roads.invert], undefined, false);
-      road([roads.invert, roads.output[1]!], face.output.display);
-    } else road(roads.output, face.output.display);
 
     const cx = x(roads.center),
       cy = y(roads.center);
@@ -510,6 +487,16 @@ export class GateJunctionFaces3D {
     }
     for (const id of this.visible) if (!this.nextVisible.has(id)) onVisibility?.(id, false);
     for (const id of this.nextVisible) if (!this.visible.has(id)) onVisibility?.(id, true);
+    const changed = this.visible.size !== this.nextVisible.size || [...this.visible].some((id) => !this.nextVisible.has(id));
+    if (changed || this.channelsDirty) {
+      this.channels.sync(this.pool.slice(0, this.active).filter((resource) => this.nextVisible.has(resource.face.id)).flatMap(({ face }) => {
+        const paths = gateSignalPaths3D(face).map((path) => ({ points: path.points, color: toneColor(path.port.display) }));
+        const roads = junctionRoads3D(face);
+        if (roads.invert) paths.push({ points: [roads.output[0]!, roads.invert].map((point) => ({ ...point, h: (face.height + .016) / S })), color: PAL.text3 });
+        return paths;
+      }));
+      this.channelsDirty = false;
+    }
     const previous = this.visible;
     this.visible = this.nextVisible;
     this.nextVisible = previous;
@@ -540,6 +527,7 @@ export class GateJunctionFaces3D {
     if (this.disposed) return;
     this.disposed = true;
     this.group.removeFromParent();
+    this.channels.dispose();
     for (const resource of this.pool) {
       resource.texture.dispose();
       resource.material.dispose();

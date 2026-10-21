@@ -75,7 +75,7 @@ function advance(ms: number) {
 function advanceNormally(ms: number) {
   while (now < ms) advance(Math.min(now + 100, ms));
 }
-function packets(id: string) { return host.querySelectorAll<SVGGElement>(`[data-signal-packet="${id}"][display="inline"]`); }
+function packets(id: string) { return host.querySelectorAll<SVGGElement>(`[data-signal-carrier="${id}"][display="inline"]`); }
 
 describe("2D signal explanation", () => {
   it("leaves a small idle circuit quiet and shows one focused gate readout with a readable fallback", () => {
@@ -185,7 +185,7 @@ describe("2D signal explanation", () => {
     expect(JSON.stringify(editor.get().project)).toBe(original);
   });
 
-  it("copies captured zeros down both branches while live ports already show the next value", () => {
+  it("updates both branches to the same current value without stale in-flight digits", () => {
     mount(nand());
     act(() => { engine.setInput("A", 1); engine.setInput("B", 1); });
     expect(value("G:o")).toBe("0");
@@ -193,15 +193,15 @@ describe("2D signal explanation", () => {
     act(() => engine.setInput("A", 0));
     expect(value("G:o")).toBe("1");
     advanceNormally(600);
-    expect([...packets("GY")].map((p) => p.getAttribute("data-signal-value"))).toContain("0");
-    expect([...packets("GZ")].map((p) => p.getAttribute("data-signal-value"))).toContain("0");
+    expect([...packets("GY")].map((p) => p.getAttribute("data-signal-value"))).toEqual(expect.arrayContaining(["1"]));
+    expect([...packets("GZ")].every((p) => p.getAttribute("data-signal-value") === "1")).toBe(true);
     advanceNormally(2400);
     expect(frames.size).toBe(1); // Stable observed traffic continues after captured changes arrive.
     expect(host.querySelectorAll('[data-signal-packet][display="inline"]')).toHaveLength(0);
     expect(host.querySelectorAll('[data-signal-carrier][display="inline"]').length).toBeGreaterThan(0);
   });
 
-  it("retains partial unknown bits in captured bus packets", () => {
+  it("shows current partial unknown bits on every moving bus marker", () => {
     const p = project([part("A", "switch", 4, 12), part("M", "merge", 25, 12, { bits: 4 }), part("Y", "probe", 50, 12, { bits: 4 })], [wire("AM", "A", "M", "b0"), wire("MY", "M", "Y")]);
     mount(p);
     expect(value("M:o")).toBe("XXX0");
@@ -210,10 +210,10 @@ describe("2D signal explanation", () => {
     act(() => engine.setInput("A", 0));
     expect(value("M:o")).toBe("XXX0");
     advanceNormally(600);
-    expect([...packets("MY")].map((p) => p.getAttribute("data-signal-value"))).toContain("XXX1");
+    expect([...packets("MY")].map((p) => p.getAttribute("data-signal-value"))).toContain("XXX0");
   });
 
-  it("keeps a captured explanation after a minute-long frame stall while live ports remain current", () => {
+  it("keeps live flow consistent with ports after a minute-long frame stall", () => {
     mount(nand());
     const original = JSON.stringify(editor.get().project);
     act(() => { engine.setInput("A", 1); engine.setInput("B", 1); });
@@ -224,7 +224,8 @@ describe("2D signal explanation", () => {
     act(() => engine.setInput("A", 0));
     expect(value("G:o")).toBe("1");
     advance(60_400);
-    expect([...packets("GY")].map((packet) => packet.getAttribute("data-signal-value"))).toContain("0");
+    expect([...packets("GY")].map((packet) => packet.getAttribute("data-signal-value"))).toContain("1");
+    expect(host.querySelectorAll('[data-signal-packet][display="inline"]')).toHaveLength(0);
     expect(engine.ticks).toBe(0);
     expect(JSON.stringify(editor.get().project)).toBe(original);
   });
@@ -399,7 +400,7 @@ describe("2D signal explanation", () => {
     expect(Number(position[2]) * 0.4).toBeLessThan(440);
   });
 
-  it("caps and reuses packet glyphs under repeated fanout transitions", () => {
+  it("caps and reuses live marker glyphs under repeated fanout transitions", () => {
     const parts = [part("A", "switch", 4, 20)];
     const wires: Wire[] = [];
     for (let i = 0; i < 30; i++) {
@@ -415,14 +416,14 @@ describe("2D signal explanation", () => {
     advance(600);
     act(() => engine.setInput("A", 1));
     advance(900);
-    const allocated = host.querySelectorAll(".cs-signal-packet").length;
+    const allocated = host.querySelectorAll("[data-signal-carrier]").length;
     expect(allocated).toBeGreaterThan(0);
     expect(allocated).toBeLessThanOrEqual(48);
     expect(frames.size).toBeLessThanOrEqual(1);
     advanceNormally(3000);
     act(() => engine.setInput("A", 0));
     advance(3500);
-    expect(host.querySelectorAll(".cs-signal-packet").length).toBeLessThanOrEqual(48);
+    expect(host.querySelectorAll("[data-signal-carrier]").length).toBeLessThanOrEqual(48);
     expect(JSON.stringify(editor.get().project)).toBe(original);
   });
 });

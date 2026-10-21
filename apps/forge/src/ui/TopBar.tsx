@@ -210,7 +210,7 @@ function AnalysisActions({ close, onShowCircuitDetails }: { close: () => void; o
       <button type="button" className="cs-chrome-option" aria-label={t("sim.step")} disabled={!hasClock} title={hasClock ? t("sim.step") : t("sim.needsClock")}
         onClick={() => engine.tick()}><I.step size={17} aria-hidden /><span>{t("sim.step")}</span><kbd>.</kbd></button>
       <button type="button" className="cs-chrome-option" aria-label={t("sim.slowmo")} aria-pressed={slowmo}
-        onClick={() => editor.set({ slowmo: !slowmo })}><I.snail size={17} aria-hidden /><span>{editorChromeCopy(locale, "slow")}</span>{slowmo && <I.check size={15} aria-hidden />}</button>
+        onClick={() => editor.set({ slowmo: !slowmo, ...(!slowmo ? { running: false } : {}) })}><I.snail size={17} aria-hidden /><span>{editorChromeCopy(locale, "slow")}</span>{slowmo && <I.check size={15} aria-hidden />}</button>
     </>;
 }
 
@@ -368,10 +368,12 @@ function ProjectOptions() {
 function SimControls() {
   const t = useT();
   const running = useStore(editor, (s) => s.running);
+  const slowmo = useStore(editor, (s) => s.slowmo);
+  const busy = useSyncExternalStore(engine.subscribe, () => engine.busy);
   const hasClock = useSyncExternalStore(engine.subscribe, () => engine.hasClock());
   const locale = useStore(editor, (s) => s.locale);
   const runLabel = running ? t("sim.pause") : t("sim.run");
-  const clockHelp = hasClock ? undefined : t("sim.needsClock");
+  const clockHelp = hasClock || slowmo ? undefined : t("sim.needsClock");
   return (
     <div
       className="sim-controls"
@@ -380,7 +382,7 @@ function SimControls() {
       aria-description={clockHelp}
       title={clockHelp}
     >
-      {hasClock ? (
+      {hasClock || slowmo ? (
         <>
           <button
             className={`icon-btn tip${running ? " on" : ""}`}
@@ -388,7 +390,7 @@ function SimControls() {
             data-tip={clockHelp ?? `${runLabel}  ⇧Space`}
             aria-label={runLabel}
             onClick={() => editor.set({ running: !running })}
-            disabled={!hasClock}
+            disabled={!hasClock && !slowmo}
           >
             {running ? <I.pause size={15} aria-hidden /> : <I.play size={15} aria-hidden />}
             <span className="cs-clock-label">
@@ -408,6 +410,10 @@ function SimControls() {
           {editorChromeCopy(locale, "live")}
         </span>
       )}
+      {slowmo && <button className="icon-btn tip" type="button" aria-label={editorChromeCopy(locale, "nextGate")}
+        title={editorChromeCopy(locale, "propagationHint")} disabled={!busy || running} onClick={() => engine.stepWave()}>
+        <I.step size={15} aria-hidden /><span>{editorChromeCopy(locale, "nextGate")}</span>
+      </button>}
     </div>
   );
 }

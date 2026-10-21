@@ -1,9 +1,11 @@
 import { copyFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { expect as baseExpect, test, type Page, type TestInfo } from "@playwright/test";
 import type { Project } from "../src/model/types";
 import { cameraAction, selectView } from "./editor-controls";
 import { chooseSignalMode } from "./signal-modes";
+
+const expect = baseExpect.configure({ timeout: 20_000 });
 
 type Mode = "Schematic" | "2.5D" | "3D";
 type Point = { x: number; y: number };
@@ -46,21 +48,35 @@ async function observed(page: Page) {
         states: engine.nodes.map((node: { key: string; state: Record<string, unknown> }) => ({ key: node.key, state: node.state })) } };
   });
 }
+async function sampleTraffic(page: Page, mode: Mode, duration: number): Promise<{ elapsed: number; drawn: DrawnCarrier[] }[]> {
+  return page.evaluate(async ({ mode, duration }) => {
+    const read = (): DrawnCarrier[] => {
+      if (mode !== "Schematic") {
+        const view = (window as unknown as { __forge3d: Spatial }).__forge3d;
+        return view.signals().carriers.map((carrier) => ({ ...carrier, at: view.screenOf(carrier.x, carrier.y, carrier.h) }));
+      }
+      return [...document.querySelectorAll<SVGGElement>('[data-signal-carrier][display="inline"]')].map((element) => {
+        const matrix = element.getScreenCTM()!, screen = new DOMPoint(0, 0).matrixTransform(matrix);
+        const local = element.transform.baseVal.getItem(0).matrix;
+        const id = element.getAttribute("data-signal-carrier")!, part = element.getAttribute("data-signal-carrier-part") ?? undefined;
+        return { id, ...(part ? { part, pin: id.slice(part.length + 1) } : { wire: id }), sequence: Number(element.getAttribute("data-signal-carrier-sequence")),
+          text: element.querySelector("text")?.textContent ?? "", binary: element.getAttribute("data-signal-value")!,
+          x: local.e / 10, y: local.f / 10, h: 0, at: { x: screen.x, y: screen.y } };
+      });
+    };
+    const start = performance.now(), frames: { elapsed: number; drawn: DrawnCarrier[] }[] = [];
+    do {
+      frames.push({ elapsed: performance.now() - start, drawn: read() });
+      if (!duration) break;
+      // Sample consecutive rendered frames inside the browser. Tool round trips can skip
+      // an entire short gate lane under software WebGL and falsely report missing motion.
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    } while (performance.now() - start < duration || frames.length < 12);
+    return frames;
+  }, { mode, duration });
+}
 async function carriers(page: Page, mode: Mode): Promise<DrawnCarrier[]> {
-  return page.evaluate((mode) => {
-    if (mode !== "Schematic") {
-      const view = (window as unknown as { __forge3d: Spatial }).__forge3d;
-      return view.signals().carriers.map((carrier) => ({ ...carrier, at: view.screenOf(carrier.x, carrier.y, carrier.h) }));
-    }
-    return [...document.querySelectorAll<SVGGElement>('[data-signal-carrier][display="inline"]')].map((element) => {
-      const matrix = element.getScreenCTM()!, screen = new DOMPoint(0, 0).matrixTransform(matrix);
-      const local = element.transform.baseVal.getItem(0).matrix;
-      const id = element.getAttribute("data-signal-carrier")!, part = element.getAttribute("data-signal-carrier-part") ?? undefined;
-      return { id, ...(part ? { part, pin: id.slice(part.length + 1) } : { wire: id }), sequence: Number(element.getAttribute("data-signal-carrier-sequence")),
-        text: element.querySelector("text")?.textContent ?? "", binary: element.getAttribute("data-signal-value")!,
-        x: local.e / 10, y: local.f / 10, h: 0, at: { x: screen.x, y: screen.y } };
-    });
-  }, mode);
+  return (await sampleTraffic(page, mode, 0))[0]!.drawn;
 }
 async function staticValues(page: Page, mode: Mode) {
   return page.evaluate((mode) => [...document.querySelectorAll<HTMLElement | SVGElement>(mode === "Schematic" ? "[data-signal-pin]" : "[data-signal-port]")]
@@ -128,15 +144,6 @@ async function toggleInput(page: Page, mode: Mode, touch: boolean) {
   if (touch) await page.touchscreen.tap(at.x, at.y); else await page.mouse.click(at.x, at.y);
   await clearSelection(page, mode, touch);
 }
-async function sampleTraffic(page: Page, mode: Mode, duration: number) {
-  const start = Date.now(), frames: { elapsed: number; drawn: DrawnCarrier[] }[] = [];
-  do {
-    frames.push({ elapsed: Date.now() - start, drawn: await carriers(page, mode) });
-    // This interval deliberately observes sustained traffic after the old one-trip animation expires.
-    await page.waitForTimeout(83);
-  } while (Date.now() - start < duration);
-  return frames;
-}
 function moved(frames: Awaited<ReturnType<typeof sampleTraffic>>, inside: boolean) {
   const first = new Map<string, Point>();
   for (const { drawn } of frames) for (const item of drawn) {
@@ -159,7 +166,7 @@ function clipAround(page: Page, points: Point[]): Clip {
   return { x, y, width: Math.min(size.width - x, Math.ceil(Math.max(...points.map((at) => at.x)) + 16) - x), height: Math.min(size.height - y, Math.ceil(Math.max(...points.map((at) => at.y)) + 16) - y) };
 }
 async function pixels(page: Page, clip: Clip) {
-  const png = await page.screenshot({ clip });
+  const png = await page.screenshot({ clip, timeout: 30_000 });
   const rgba = await page.evaluate(async (source) => {
     const image = new Image(); image.src = source; await image.decode();
     const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height;
@@ -179,14 +186,14 @@ function difference(a: number[], b: number[]) {
   return { mean: sum / (a.length * .75), changed };
 }
 async function evidence(page: Page, info: TestInfo, name: string) {
-  const path = info.outputPath(`${name}.png`); await page.screenshot({ path });
+  const path = info.outputPath(`${name}.png`); await page.screenshot({ path, timeout: 30_000 });
   await info.attach(name, { path, contentType: "image/png" });
   const directory = resolve(info.config.rootDir, "../../../docs/release-evidence/images"); await mkdir(directory, { recursive: true });
   await copyFile(path, resolve(directory, `forge-signal-conveyor-${name}-${info.project.name.replace("chromium-", "")}.png`));
 }
 
 for (const mode of ["Schematic", "2.5D", "3D"] as const) test(`${mode}: continuous observed bits travel through bent wires and gates without driving the simulator`, async ({ page }, info) => {
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   page.setDefaultTimeout(10_000);
   const touch = !!info.project.use.hasTouch, errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -201,7 +208,10 @@ for (const mode of ["Schematic", "2.5D", "3D"] as const) test(`${mode}: continuo
   await chooseSignalMode(page, "All signals", touch);
   if (mode === "Schematic") await page.getByRole("button", { name: "Zoom to fit", exact: true }).click();
   else {
-    await selectView(page, mode, touch); await cameraAction(page, "Fit circuit", touch);
+    await selectView(page, mode, touch);
+    // Software WebGL shader compilation can outlast the normal control timeout.
+    await expect(page.getByRole("group", { name: "Camera", exact: true }).getByRole("button", { name: "Fit circuit", exact: true })).toBeEnabled({ timeout: 20_000 });
+    await cameraAction(page, "Fit circuit", touch);
     await expect.poll(() => page.evaluate(() => (window as unknown as { __forge3d: Spatial }).__forge3d.pose().anim)).toBe(false);
   }
   await clearSelection(page, mode, touch);
@@ -211,6 +221,7 @@ for (const mode of ["Schematic", "2.5D", "3D"] as const) test(`${mode}: continuo
   await expect.poll(async () => (await carriers(page, mode)).length).toBeGreaterThan(0);
   const original = await observed(page), suffix = mode === "Schematic" ? "2d" : mode === "2.5D" ? "iso" : "3d";
   const steady = await sampleTraffic(page, mode, 4_800), all = steady.flatMap((frame) => frame.drawn), late = steady.filter((frame) => frame.elapsed >= 4_000).flatMap((frame) => frame.drawn);
+  await info.attach("steady-frames", { contentType: "application/json", body: JSON.stringify(steady) });
   expect(late.length, "traffic continues beyond the original one-trip duration").toBeGreaterThan(0);
   expect(Math.max(...late.map((item) => item.sequence))).toBeGreaterThan(Math.max(...steady[0]!.drawn.map((item) => item.sequence)));
   expect(new Set(all.filter((item) => item.part).map((item) => item.part))).toEqual(new Set(["and", "not"]));
@@ -271,5 +282,45 @@ for (const mode of ["Schematic", "2.5D", "3D"] as const) test(`${mode}: continuo
   await expect.poll(async () => (await carriers(page, mode)).length).toBeGreaterThan(0);
   expect((await observed(page)).runtime).toEqual(beforeReduced.runtime);
   await info.attach("conveyor-observations", { contentType: "application/json", body: JSON.stringify({ frames: steady.length, initial: steady[0], lateSequences: [...new Set(late.map((item) => item.sequence))], parts: [...new Set(all.map((item) => item.part).filter(Boolean))], afterInput: [...seen], pixelDeltas: deltas.map(({ mean, changed }) => ({ mean, changed })) }) });
+  // Reversing the switch must not leave historical 1s moving through an already-low gate.
+  if (mode !== "Schematic") {
+    await cameraAction(page, "Fit circuit", touch);
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __forge3d: Spatial }).__forge3d.pose().anim)).toBe(false);
+  }
+  await toggleInput(page, mode, touch);
+  await expect.poll(async () => (await observed(page)).truth).toEqual(expectedTruth(0));
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const live = await carriers(page, mode);
+  expect(live.length).toBeGreaterThan(0);
+  for (const carrier of live) {
+    const expected = carrier.part === "and" ? carrier.pin === "i0" ? "1" : "0"
+      : carrier.part === "not" ? carrier.pin === "o" ? "1" : "0"
+      : carrier.wire === "high-input" ? "1"
+      : carrier.wire === "not-light-wire" ? "1" : "0";
+    expect(carrier.binary, `current value on ${carrier.id}, without invented path delay`).toBe(expected);
+  }
+  await evidence(page, info, `live-off-${suffix}`);
+
+  // Slow propagation is a causal gate-by-gate model, paused until explicitly advanced.
+  await page.getByRole("button", { name: "Analyze", exact: true }).click();
+  await page.getByRole("button", { name: "Slow motion: one gate delay at a time", exact: true }).click();
+  await page.getByRole("dialog", { name: "Analyze", exact: true }).getByRole("button", { name: "Close", exact: true }).click();
+  await toggleInput(page, mode, touch);
+  await page.waitForTimeout(350); // More than one automatic propagation interval: paused must really hold.
+  expect((await observed(page)).truth).toEqual(expectedTruth(0));
+  const next = page.getByRole("button", { name: "Next gate step", exact: true });
+  await next.click();
+  const value = (v: number) => ({ v, u: 0 });
+  await expect.poll(async () => (await observed(page)).truth).toEqual({ ...expectedTruth(0), input: value(1) });
+  await next.click();
+  await expect.poll(async () => (await observed(page)).truth).toEqual({ ...expectedTruth(1), not: value(1), notLight: value(1) });
+  await next.click();
+  await expect.poll(async () => (await observed(page)).truth).toEqual(expectedTruth(1));
+  await toggleInput(page, mode, touch);
+  expect((await observed(page)).truth).toEqual(expectedTruth(1));
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect.poll(async () => (await observed(page)).truth).toEqual(expectedTruth(0));
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await evidence(page, info, `propagation-${suffix}`);
   expect(errors).toEqual([]);
 });

@@ -54,7 +54,7 @@ addStrings("zh-TW", {
   "sim.reset": "重設",
   "sim.speed": "速度",
   "sim.slowmo": "慢動作：一次只走一個閘延遲",
-  "sim.slowmoBadge": "慢動作 · 訊號每一步只前進一個閘",
+  "sim.slowmoBadge": "慢速傳播 · 每次一個邏輯步驟",
   "sim.settled": "已穩定",
   "sim.propagating": "傳遞中…",
   "sim.oscillating": "振盪中：這個迴路永遠不會穩定",

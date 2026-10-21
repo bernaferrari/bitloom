@@ -279,7 +279,7 @@ describe("bounded junction face resources", () => {
     const { engine, observe } = setup("nand");
     const face = observe();
     renderer.sync([face], "Inputs meet a rule; output continues");
-    const mesh = renderer.group.children[0] as THREE.Mesh<
+    const mesh = renderer.group.children.find((child) => child instanceof THREE.Mesh) as THREE.Mesh<
       THREE.PlaneGeometry,
       THREE.MeshBasicMaterial
     >;
@@ -336,9 +336,9 @@ describe("bounded junction face resources", () => {
       Array.from({ length: 100 }, () => face),
       "Junction guide",
     );
-    expect(renderer.group.children).toHaveLength(JUNCTION_FACE_CAP);
+    expect(renderer.group.children.filter((child) => child instanceof THREE.Mesh)).toHaveLength(JUNCTION_FACE_CAP);
     expect(
-      renderer.group.children.every((child) => (child as THREE.Mesh).geometry === mesh.geometry),
+      renderer.group.children.filter((child) => child instanceof THREE.Mesh).every((child) => (child as THREE.Mesh).geometry === mesh.geometry),
     ).toBe(true);
     expect(host.querySelectorAll("[role='img']")).toHaveLength(JUNCTION_FACE_CAP);
     renderer.dispose();
@@ -357,7 +357,8 @@ describe("bounded junction face resources", () => {
     const renderer = new GateJunctionFaces3D(document.createElement("div"));
     const face = setup("xor", false).observe();
     renderer.sync([face], "Junction guide");
-    expect(vi.mocked(ctx.setLineDash).mock.calls.some(([dash]) => [...dash].length > 0)).toBe(true);
+    // Unknown channels use amber physical conductors and explicit X readouts, not a painted fake road.
+    expect(face.inputs.some((input) => input.display.tone === "unknown")).toBe(true);
     expect(vi.mocked(ctx.fillText).mock.calls.some(([text]) => text === "X")).toBe(true);
     renderer.layout(false, new THREE.PerspectiveCamera(), 100);
     expect(renderer.snapshot()[0]!.visible).toBe(false);

@@ -33,7 +33,17 @@ export function conductorJointFrame(point: Vec, height: number, width: number, s
 
 export function conductorSegmentFrame(a: Vec, b: Vec, height: number, width: number, scale: number, endHeight = height) {
   const dx = (b.x - a.x) * scale, dz = (b.y - a.y) * scale, rise = endHeight - height;
-  const planar = Math.hypot(dx, dz) || 1;
+  const planarLength = Math.hypot(dx, dz);
+  if (planarLength < 1e-8 && Math.abs(rise) > 1e-8) {
+    const diameter = conductorWidth(width, scale) * scale;
+    return new THREE.Matrix4().set(
+      0, -Math.sign(rise) * CONDUCTOR_THICKNESS, 0, a.x * scale,
+      rise, 0, 0, (height + endHeight) / 2,
+      0, 0, diameter, a.y * scale,
+      0, 0, 0, 1,
+    );
+  }
+  const planar = planarLength || 1;
   const length = Math.hypot(dx, dz, rise) || 1;
   const diameter = conductorWidth(width, scale) * scale;
   // Local X follows the real rising shaft. Its shallow oval stays perpendicular to travel.

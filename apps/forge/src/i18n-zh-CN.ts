@@ -54,7 +54,7 @@ addStrings("zh-CN", {
   "sim.reset": "复位",
   "sim.speed": "速度",
   "sim.slowmo": "慢动作：每次只走一个门延迟",
-  "sim.slowmoBadge": "慢动作 · 信号每一步只前进一个门",
+  "sim.slowmoBadge": "慢速传播 · 每次一个逻辑步骤",
   "sim.settled": "已稳定",
   "sim.propagating": "传播中…",
   "sim.oscillating": "正在振荡：这个回路永远不会稳定",

@@ -42,3 +42,15 @@ export function terminalSleeveGeometry() {
   geometry.translate(-0.0275, 0, 0);
   return geometry;
 }
+
+/** A gate inspection terminal is open above: the access lead can rise visibly out of it. */
+export function openTerminalGeometry() {
+  const shape = new THREE.Shape();
+  shape.moveTo(-.025, .025); shape.lineTo(-.025, 0);
+  shape.lineTo(.025, 0); shape.lineTo(.025, .025);
+  shape.lineTo(.018, .025); shape.lineTo(.018, .004);
+  shape.lineTo(-.018, .004); shape.lineTo(-.018, .025); shape.closePath();
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: .055, bevelEnabled: false, steps: 1 });
+  geometry.rotateY(Math.PI / 2); geometry.translate(-.0275, 0, 0);
+  return geometry;
+}

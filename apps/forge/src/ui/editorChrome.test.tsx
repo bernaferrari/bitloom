@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { addPart, editor, emptyProject } from "../state/editor";
+import { addPart, editor, engine, emptyProject } from "../state/editor";
 import { LOCALES, translate } from "../i18n";
 import { PlacementActions } from "./PlacementActions";
 import { TopBar, Toolbar } from "./TopBar";
@@ -48,6 +48,26 @@ const button = (label: string) =>
   host.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
 
 describe("professional construction controls", () => {
+  it("lets a clockless circuit pause and advance one real propagation step", () => {
+    act(() => { addPart("switch", 4, 4); root.render(<TopBar panelsOpen={false} onTogglePanels={() => {}} panelsId="panels" />); });
+    const original = editor.get().project;
+    click(button("Analyze"));
+    click(button("Slow motion: one gate delay at a time"));
+    expect(editor.get().running).toBe(false);
+    const source = original.circuits[original.main]!.parts[0]!;
+    act(() => engine.setInput(source.id, 1));
+    expect(engine.value(engine.netAt(source.id, "o", "out"), 1).v).toBe(0);
+    const next = button("Next gate step");
+    expect(next).not.toBeNull();
+    expect(next.disabled).toBe(false);
+    const waves = engine.waves;
+    click(next);
+    expect(engine.waves).toBe(waves + 1);
+    expect(engine.value(engine.netAt(source.id, "o", "out"), 1).v).toBe(1);
+    expect(button("Run").disabled).toBe(false);
+    expect(editor.get().project).toBe(original);
+  });
+
   it("keeps document shortcuts working from closed toolbar disclosures", () => {
     act(() => {
       addPart("not", 5, 5);

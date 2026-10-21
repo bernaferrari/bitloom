@@ -253,11 +253,15 @@ export function Editor() {
 
 function useSlowmoLoop() {
   const slowmo = useStore(editor, (s) => s.slowmo);
+  const running = useStore(editor, (s) => s.running);
+  const screen = useStore(editor, (s) => s.screen);
   useEffect(() => {
-    if (!slowmo) return;
-    const iv = setInterval(() => engine.stepWave(), 260);
+    if (!slowmo || !running || screen !== "editor") return;
+    const iv = setInterval(() => {
+      if (!document.hidden) engine.stepWave();
+    }, 260);
     return () => clearInterval(iv);
-  }, [slowmo]);
+  }, [slowmo, running, screen]);
 }
 
 function useSimLoop() {

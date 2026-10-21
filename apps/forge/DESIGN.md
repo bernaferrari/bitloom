@@ -93,6 +93,12 @@ and analysis mapping APIs instead of truncating paths or falling back to a same-
      Dense idle overviews keep their output alive without scattering moving words everywhere.
    - The Workshop may show flowing items, because flow *is* the information there.
    - Reduced motion retains static observed values without moving words.
+   - Live markers show the current simulated net value everywhere on that net. Their travel
+     indicates direction, never a delay inferred from drawn cable length.
+   - Slow propagation starts paused and advances actual logical gate steps, manually or at a
+     readable pace. These steps are explanatory simulation updates, not calibrated nanoseconds.
+   - Exposed 3D gate channels and moving markers share one continuous elevated path, including
+     visible access leads at the terminals. A connected branch uses the cable's own thickness.
 7. **Space.** Parts align to the grid, and pins sit at grid points. Wires get rounded corners and never overlap text.
 
 ## Interaction — Figma/FigJam conventions

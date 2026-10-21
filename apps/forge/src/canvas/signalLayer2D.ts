@@ -334,33 +334,6 @@ export class SignalLayer2D {
     }
   }
 
-  private paintPacket = (packet: Packet, distance: number) => {
-    const config = this.config!;
-    const track = this.flow!.tracks[packet.track]!;
-    sampleTrack(track, distance, this.sample);
-    this.packetBox.w = 26; this.packetBox.h = 18;
-    this.packetBox.x = (this.sample.x - config.camera.x) * config.camera.zoom - 13;
-    this.packetBox.y = (this.sample.y - config.camera.y) * config.camera.zoom - 9;
-    if (this.occlusions.some((box) => overlaps(this.packetBox, box)) || this.occupied.some((box) => overlaps(this.packetBox, box))) return;
-    const unknown = packet.unknownMask ?? (packet.unknown ? mask(track.width) : 0);
-    let cached = this.packetDisplay.get(packet);
-    if (!cached || cached.value !== packet.value || cached.unknown !== unknown) {
-      cached = { value: packet.value, unknown, display: signalDisplay(packet.value, unknown, track.width) };
-      this.packetDisplay.set(packet, cached);
-    }
-    let value = this.pool[this.painted];
-    if (!value) { value = pill(this.packetGroup, "cs-signal-packet"); this.pool.push(value); }
-    const wire = this.focused!.wires[packet.track]!;
-    value.element.setAttribute("data-signal-packet", wire.wire.id);
-    if (value.binary !== cached.display.binary) {
-      show(value, cached.display);
-      sized(value, Math.max(24, cached.display.text.length * 7 + 12));
-    }
-    value.element.setAttribute("display", "inline");
-    value.element.setAttribute("transform", `translate(${this.sample.x} ${this.sample.y}) scale(${1 / config.camera.zoom})`);
-    this.painted++;
-  };
-
   private paintCarrier = (packet: ObservedPacket, distance: number) => {
     const config = this.config!;
     const track = this.conveyor!.tracks[packet.track]!;
@@ -399,9 +372,10 @@ export class SignalLayer2D {
       this.pendingObservation = false;
       this.flow?.observe(this.valueOf, this.clock.now);
     }
-    this.flow?.step(this.clock.now, this.paintPacket);
+    // Captured events belong in the trace, never overlaid as stale live signal values.
+    this.flow?.step(this.clock.now);
     this.carriersPainted = 0;
-    this.conveyor?.step(this.clock.now, this.valueOf, this.paintCarrier);
+    this.conveyor?.step(this.clock.now, this.valueOf, this.paintCarrier, "live");
     for (let i = this.carriersPainted; i < this.carrierPool.length; i++) this.carrierPool[i]!.element.setAttribute("display", "none");
     for (let i = this.painted; i < this.pool.length; i++) this.pool[i]!.element.setAttribute("display", "none");
     if (this.flow?.packets.length || this.conveyor?.tracks.length) this.raf = requestAnimationFrame(this.frame);

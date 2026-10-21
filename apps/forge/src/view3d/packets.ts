@@ -308,6 +308,7 @@ export class ObservedFlow {
   private readonly freeObservations: SharedObservation[] = [];
   private frame = 0;
   private lastTime: number | null = null;
+  private readonly currentValues = new Map<number, { v: number; u: number }>();
 
   /** Shared same-net carrier samples still visible on at least one route; bounded by the slots. */
   get observationCount() { return this.liveObservations.length; }
@@ -355,10 +356,11 @@ export class ObservedFlow {
   }
 
   /** Visitor receives reusable objects; copy fields if retaining an observation outside this frame. */
-  step(now: number, valueOf: (net: number, width: number) => { v: number; u: number }, visit: (packet: ObservedPacket, distance: number, progress: number) => void): number {
+  step(now: number, valueOf: (net: number, width: number) => { v: number; u: number }, visit: (packet: ObservedPacket, distance: number, progress: number) => void, mode: "sampled" | "live" = "sampled"): number {
     const time = Math.max(this.lastTime ?? 0, Number.isFinite(now) ? now : this.lastTime ?? 0);
     this.lastTime = time;
     const frame = ++this.frame;
+    this.currentValues.clear();
     const { speed, gap } = this.opts;
     let drawn = 0;
     for (const lane of this.lanes) {
@@ -396,6 +398,14 @@ export class ObservedFlow {
           shared.set(sequence, observation);
           this.liveObservations.push(observation);
         }
+        if (mode === "live") {
+          let current = this.currentValues.get(track.net);
+          if (!current) { current = valueOf(track.net, track.width); this.currentValues.set(track.net, current); }
+          observation.value = current.v;
+          observation.unknownMask = current.u;
+          observation.observedAt = time;
+          observation.baseline = false;
+        }
         observation.frame = frame;
         packet.sequence = sequence;
         packet.t0 = (sequence * gap + offset) / speed * 1000;
@@ -429,6 +439,7 @@ export class ObservedFlow {
     this.lastTime = null;
     this.frame = 0;
     this.observations.clear();
+    this.currentValues.clear();
     for (const observation of this.liveObservations) this.freeObservations.push(observation);
     this.liveObservations.length = 0;
     for (const lane of this.lanes) {

@@ -110,7 +110,7 @@ import { signalView } from "../state/signalView";
 import { setUserInput } from "../state/inputInteraction";
 import { signalDisplay } from "../render/signalPresentation";
 import { focusedSignalWires } from "../render/signalTrafficScope";
-import { buildSignalConveyor, quadraticLane } from "../render/signalConveyor";
+import { buildSignalConveyor } from "../render/signalConveyor";
 import { canvasOcclusions, observeCanvasControls } from "../canvas/canvasOcclusion";
 import {
   SignalGlyphs3D,
@@ -123,9 +123,9 @@ import {
   signalMotionAllowed,
 } from "./signalExplanation3d";
 import "./signalExplanation3d.css";
-import { GateJunctionFaces3D, GateJunctionModel3D, junctionRoads3D, type ObservedJunction3D } from "./gateJunction3d";
+import { GateJunctionFaces3D, GateJunctionModel3D, gateSignalPaths3D, type ObservedJunction3D } from "./gateJunction3d";
 import "./gateJunction3d.css";
-import { terminalFrame, terminalSleeveGeometry } from "./terminal3d";
+import { terminalFrame, terminalSleeveGeometry, openTerminalGeometry } from "./terminal3d";
 import { conductorJointFrame, conductorJointGeometry, conductorSegmentFrame, conductorSegmentGeometry, conductorStrokeRadius, conductorWidth } from "./conductor3d";
 import { FloorNoteLayout3D, includeFloorNoteBounds, type FloorNotePlane } from "./floorNoteLayout3d";
 import { isFirstPixelProject } from "../game/firstPixel";
@@ -390,8 +390,8 @@ function flatBatch(geo: THREE.BufferGeometry, order: number, overlay = false) {
     order,
   };
 }
-const DOT = () => flatBatch(new THREE.CircleGeometry(0.5, 20), 3);
 /** Open-ended cable entries: the wire runs through the sleeve into the housing. */
+const OPEN_TERMINAL = () => ({ geo: openTerminalGeometry(), mat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .5, metalness: .3 }), rise: false, cast: false, receive: false });
 const TERMINAL = () => ({
   geo: terminalSleeveGeometry(),
   mat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0.35 }),
@@ -1506,19 +1506,15 @@ export function Scene3D({
             const centerline: LiftedPoint[] = bridgePolyline(px, crossingSpans(px, crossings, BRIDGE_RADIUS), BRIDGE_RISE / PXW);
             renderedRoutes.set(wire.id, ribbon(centerline, shapes, width > 1 ? 7 : 4.6, 2, wire.id));
             for (const j of myJ) {
-              const r = width > 1 ? 3.8 : 3;
+              const point = { x: j.x * G, y: j.y * G };
+              const height = .009 + roofAt(point);
               shapes.push({
-                ref: batches.add(
-                  "wdot",
-                  DOT,
-                  I4,
-                  flatAt(j.x * G, j.y * G, 0.0018 + roofAt({ x: j.x * G, y: j.y * G }), r * 2),
-                  0xffffff,
-                  0,
-                  0,
-                  wire.id,
-                ),
-                make: null,
+                ref: batches.add("wjunction", () => ({
+                  geo: conductorJointGeometry(),
+                  mat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .55, metalness: .15 }),
+                  rise: false, cast: false, receive: false,
+                }), I4, conductorJointFrame(point, height, 2, PXW), 0xffffff, 0, 0, wire.id),
+                make: (width) => conductorJointFrame(point, height, width, PXW),
               });
             }
             wireEntries.set(wire.id, {
@@ -1626,7 +1622,7 @@ export function Scene3D({
               const e = pinEntries.get(pid);
               if (e) e.net = pnet;
             } else {
-              batches.add("terminal", TERMINAL, I4,
+              batches.add(gate ? "open-terminal" : "terminal", gate ? OPEN_TERMINAL : TERMINAL, I4,
                 terminalFrame(x * PXW, y * PXW, rh, pin.dir),
                 PAL.partStroke, 0, 0, pid);
               const ref = batches.add("contact", CONTACT, I4,
@@ -2654,8 +2650,8 @@ export function Scene3D({
     const configureSignalConveyor = () => {
       const faces = conveyorFaces.filter((face) => junctionFaces.isVisible(face.id));
       const key = JSON.stringify([signalTracks ? [...signalTracks] : null, faces.map((face) => [face.id, face.height])]);
-      // Stroke width also invalidates picking geometry. Only real route changes may reset the
-      // conveyor: changing a signal must preserve the values already travelling toward a gate.
+      // Stroke width also invalidates picking geometry. Only real route changes may reset
+      // carrier positions; live values can change without restarting directional motion.
       if (conveyorTrackSource === tracks && conveyorKey === key) return;
       conveyorTrackSource = tracks;
       conveyorKey = key;
@@ -2667,19 +2663,10 @@ export function Scene3D({
         const wire = wireById.get(trackWire[index]!);
         return wire && (!signalTracks || signalTracks.has(index)) ? [{ id: wire.id, track, from: wire.from, to: wire.to }] : [];
       });
-      const lanes = faces.flatMap((face) => {
-        const roads = junctionRoads3D(face);
-        const height = (face.height + .011) / S;
-        const paths = roads.inputs.map((lane) => ({ port: lane.port, dir: "in" as const,
-          points: [{ ...lane.port.position, h: .09 }, ...quadraticLane(lane.points).map((point) => ({ ...point, h: height }))] }));
-        // An inverted gate's observed output starts after its explicit inversion stage.
-        const output = roads.invert ? [roads.invert, roads.output.at(-1)!] : roads.output;
-        return [...paths, { port: face.output, dir: "out" as const,
-          points: [...output.map((point) => ({ ...point, h: height })), { ...face.output.position, h: .09 }] }].map((lane) => ({
-          id: `${face.id}:${lane.port.pin}`, part: face.id, pin: lane.port.pin, dir: lane.dir,
-          points: lane.points, net: engine.netAt(face.id, lane.port.pin, lane.dir), width: 1,
-        }));
-      });
+      const lanes = faces.flatMap((face) => gateSignalPaths3D(face).map((lane) => ({
+        id: `${face.id}:${lane.port.pin}`, part: face.id, pin: lane.port.pin, dir: lane.dir,
+        points: lane.points, net: engine.netAt(face.id, lane.port.pin, lane.dir), width: 1,
+      })));
       const built = buildSignalConveyor(wires, lanes);
       conveyorRoutes = built.routes;
       conveyor = new ObservedFlow(built.tracks, { speed: 4.5, gap: 4.8, cap: 48, perTrack: 4 });
@@ -4482,28 +4469,9 @@ export function Scene3D({
         const arrivals = flowSim.step(packetTime(now), (p, d, prog) => {
           const t = tracks[p.track]!;
           sampleTrack(t, d, smp);
-          if (signalEnabled) {
-            if (signalTravel && (!signalTracks || signalTracks.has(p.track))) {
-              const display = capturedPacketDisplay(p, t);
-              const drawn = signalGlyphs?.append(
-                display.text,
-                smp.x,
-                smp.h * S + 0.036,
-                smp.y,
-              );
-              if (import.meta.env.DEV && drawn && signalSamples.length < 8)
-                signalSamples.push({
-                  value: p.value,
-                  unknownMask: p.unknownMask ?? (p.unknown ? mask(t.width) : 0),
-                  width: t.width,
-                  text: display.text,
-                  binary: display.binary,
-                  wire: trackWire[p.track]!,
-                  x: smp.x, y: smp.y, h: smp.h * S + 0.036,
-                });
-            }
-            return;
-          }
+          // Historical packet delivery is a factory/trace concept. Live teaching markers
+          // use current net values below, so an old 1 cannot contradict an already-low gate.
+          if (signalEnabled) return;
           const bus = t.width > 1;
           const born = Math.min(1, (now - p.t0) / 160);
           const fade = Math.min(1, ((1 - prog) * t.len) / 0.7);
@@ -4553,7 +4521,7 @@ export function Scene3D({
             conveyorSamples.push({ ...route, sequence: packet.sequence, text: display.text, binary: display.binary,
               x: smp.x, y: smp.y, h: height, baseline: packet.baseline });
           }
-        });
+        }, "live");
       }
       signalGlyphs?.finish(signalTravel);
       if (pops.length) {

@@ -59,7 +59,7 @@ addStrings("hi", {
   "sim.reset": "रीसेट",
   "sim.speed": "स्पीड",
   "sim.slowmo": "स्लो मोशन: एक बार में एक गेट डिले",
-  "sim.slowmoBadge": "स्लो मोशन · हर स्टेप में सिग्नल एक गेट आगे बढ़ता है",
+  "sim.slowmoBadge": "धीमा प्रसार · एक बार में एक लॉजिक चरण",
   "sim.settled": "स्थिर",
   "sim.propagating": "फैल रहा है…",
   "sim.oscillating": "दोलन हो रहा है — यह लूप कभी स्थिर नहीं होता",
