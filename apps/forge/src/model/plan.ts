@@ -1,6 +1,7 @@
 import type { Vec } from "./types";
 import { cleanVia, routeVia, routeWire } from "./geometry";
 import { chooseRouteColumn } from "./planColumns";
+import { clearsWireBody, feedbackRoute, type WireBody } from "./feedbackRoute";
 
 /**
  * Route a whole circuit at once, the way a textbook draws it:
@@ -19,6 +20,8 @@ export interface RouteReq {
   b: Vec;
   db: Vec;
   via?: unknown;
+  /** Feedback terminals share this body; automatic routes must stay outside it. */
+  body?: WireBody;
 }
 
 export interface Hop {
@@ -82,7 +85,8 @@ export function planRoutes(reqs: RouteReq[]): RoutePlan {
   for (const r of reqs) {
     const via = r.via === undefined ? null : cleanVia(r.via);
     const manual = via && routeVia(r.a, r.da, r.b, r.db, via);
-    if (manual) routes.set(r.id, manual);
+    if (r.body) routes.set(r.id, manual && clearsWireBody(manual, r.body) ? manual : feedbackRoute(r.a, r.da, r.b, r.db, r.body));
+    else if (manual) routes.set(r.id, manual);
     else if (forward(r)) {
       const group = groups.get(r.src);
       if (group) group.push(r);

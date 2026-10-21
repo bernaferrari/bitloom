@@ -485,34 +485,17 @@ export function partDecal(t: TopInput): Decal {
       }
       case "split":
       case "merge": {
-        const isSplit = part.kind === "split";
-        const busX = isSplit ? 3 : W - 3;
-        ctx.globalAlpha = 0.85;
-        ctx.fillStyle = MACHINE_SIGNAL.bus;
-        ctx.fill(P(rr(busX - 2.5, G * 0.5, 5, H - G, 2.5)));
-        ctx.globalAlpha = 1;
+        // The physical housing is geometry; this decal only engraves contact numbers.
         for (const x of pins) {
-          if (x.width !== 1) continue;
-          ctx.strokeStyle = sigHex(sig[x.id]);
-          ctx.lineWidth = 1.3;
-          ctx.beginPath();
-          ctx.moveTo(isSplit ? busX : 0, x.at * G);
-          ctx.lineTo(isSplit ? W : busX, x.at * G);
-          ctx.stroke();
-          upright(ctx, rot, isSplit ? W - 3 : 3, x.at * G - 4, () => {
+          if (!/^b\d+$/.test(x.id)) continue;
+          upright(ctx, rot, W / 2, x.at * G, () => {
             setFont(ctx, "500 5.5px Inter, sans-serif", 0.11);
-            ctx.fillStyle = PAL.text2;
-            ctx.textAlign = isSplit ? "right" : "left";
-            ctx.textBaseline = "alphabetic";
-            ctx.fillText(x.label ?? "", isSplit ? W - 2 : 2, x.at * G - 3.5);
+            ctx.fillStyle = MACHINE_FINISH.ink;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(x.label ?? "", W / 2, x.at * G);
           });
         }
-        ctx.strokeStyle = MACHINE_SIGNAL.bus;
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.moveTo(isSplit ? 0 : busX, G);
-        ctx.lineTo(isSplit ? busX : W, G);
-        ctx.stroke();
         return;
       }
       case "mux":
@@ -555,14 +538,15 @@ export function partDecal(t: TopInput): Decal {
             ctx.fillStyle = MACHINE_FINISH.ink;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            if (title) ctx.fillText(title, cx, showMark ? cy + 20 : stored !== null ? cy - 5 : cy + 0.5);
+            if (title) ctx.fillText(title, cx, showMark ? cy + 20 : stored !== null ? cy - (part.kind === "counter" ? 15 : 5) : cy + 0.5);
             if (stored !== null) {
+              const readoutY = cy + (part.kind === "counter" ? -1 : 7);
               const readoutWidth = Math.min(W - 12, Math.max(W * 0.56, stored.length * 5.5 + 8));
               ctx.fillStyle = MACHINE_FINISH.recess;
-              ctx.fill(P(rr(cx - readoutWidth / 2, cy + 1, readoutWidth, 12, 3)));
+              ctx.fill(P(rr(cx - readoutWidth / 2, readoutY - 6, readoutWidth, 12, 3)));
               setFont(ctx, `600 9px ${MONO}`);
               ctx.fillStyle = out?.u ? PAL.x : PAL.text;
-              ctx.fillText(stored, cx, cy + 7);
+              ctx.fillText(stored, cx, readoutY);
             }
           });
           pinLabels(ctx, pins, W, H, rot);

@@ -6,6 +6,7 @@
  *
  * The SVG keeps parts, pins and interaction. Wire hit testing is geometric (see scene.pickWire).
  */
+import { busAppearance } from "../render/busAppearance";
 import { G } from "../model/types";
 import { mask } from "../model/library";
 import { formatValue } from "../render/PartBody";
@@ -409,7 +410,7 @@ export class FlowLayer {
       const bus = w.width > 1;
       const high = !bus && !u && v === 1;
       const hovered = this.hover === w.wire.id;
-      let width = belts ? (bus ? 3 : high ? 2.4 : 1.3) : bus ? 3.6 : high ? 2.3 : 1.8;
+      let width = bus ? busAppearance(w.width).stroke * (belts ? .85 : 1) : belts ? high ? 2.4 : 1.3 : high ? 2.3 : 1.8;
       if (hovered) width += 0.9;
       if (lod) width = Math.min(width, (bus ? 2 : high ? 1.4 : 1) * px) * (this.factory ? 1.8 : 1);
       const dash = u === mask(w.width) && !w.mismatch;
@@ -474,7 +475,7 @@ export class FlowLayer {
       const { v, u } = val(w);
       const bus = w.width > 1;
       const high = !bus && !u && v === 1;
-      const width = this.factory ? bus ? 3 : high ? 2.4 : 1.3 : bus ? 3.6 : high ? 2.3 : 1.8;
+      const width = bus ? busAppearance(w.width).stroke * (this.factory ? .85 : 1) : this.factory ? high ? 2.4 : 1.3 : high ? 2.3 : 1.8;
       return { color: this.color(w, v, u), width: width + (this.hover === id ? .9 : 0), bus };
     };
     const gap = this.factory ? "#0d1118" : this.pal.canvas;
@@ -485,14 +486,27 @@ export class FlowLayer {
       if (!w.bridges.length || w.x1 < r.x0 || w.x0 > r.x1 || w.y1 < r.y0 || w.y0 > r.y1) continue;
       const over = look(w.wire.id);
       if (!over) continue;
-      // Redraw the same elevated centerline used by packets and picking. A quiet separator
-      // keeps the wire below readable without painting a false junction or a second flat route.
+      // Separate only the actual crossing underneath. Outlining the whole raised span
+      // adds dark shoulders and round end caps that look like an attached fitting.
       for (const bridge of w.bridges) {
+        const xs = bridge.map(point => point.x), ys = bridge.map(point => point.y);
+        for (const hop of scene.hops) {
+          if (hop.over !== w.wire.id || Math.abs(hop.y * G - bridge[0]!.y) > .001 || hop.x * G < Math.min(...xs) || hop.x * G > Math.max(...xs)) continue;
+          const under = look(hop.under);
+          const half = (under?.width ?? 1.8) / 2 + .6;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(hop.x * G - half, Math.min(...ys) - over.width - 2, half * 2, Math.max(...ys) - Math.min(...ys) + over.width * 2 + 4);
+          ctx.clip();
+          ctx.beginPath();
+          bridge.forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
+          ctx.strokeStyle = gap;
+          ctx.lineWidth = over.width + 1.2;
+          ctx.stroke();
+          ctx.restore();
+        }
         ctx.beginPath();
         bridge.forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
-        ctx.strokeStyle = gap;
-        ctx.lineWidth = over.width + 3;
-        ctx.stroke();
         ctx.strokeStyle = over.color;
         ctx.lineWidth = over.width;
         ctx.stroke();

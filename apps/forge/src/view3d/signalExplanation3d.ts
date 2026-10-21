@@ -206,7 +206,7 @@ export function observedSignalAnnotations(
         key: `${part.id}:${pin.spec.dir}:${pin.spec.id}`,
         part: part.id,
         pin: pin.spec.id,
-        text: named ? `${name} ${display.text}` : display.text,
+        text: `${named ? `${name} ${display.text}` : display.text}${pin.spec.width > 1 ? ` · ${pin.spec.width}-bit` : ""}`,
         detail,
         tone: display.tone,
         equation: false,

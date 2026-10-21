@@ -1,7 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { G, type Note, type Part, type Vec } from "../model/types";
 import { LIBRARY, partGeom, propsOf } from "../model/library";
-import { placedPins, roundedPath, routeWire, segmentIsHorizontal } from "../model/geometry";
+import { partBounds, placedPins, roundedPath, routeWire, segmentIsHorizontal } from "../model/geometry";
 import { wheelAction } from "./wheel";
 import { hoverTip, type HoverRef } from "./hoverTip";
 import {
@@ -846,9 +846,10 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
     const a = wireDraft.pin;
     const target = wireDraft.target ? scene.pinByKey.get(`${wireDraft.target.part}:${wireDraft.target.pin}`) : undefined;
     if (wireDraft.target && !target) return null;
-    const pts = wireDraftPoints(a, { x: wireDraft.cur.x / G, y: wireDraft.cur.y / G }, target);
+    const owner = target?.part === wireDraft.from.part ? circuit.parts.find(part => part.id === wireDraft.from.part) : undefined;
+    const pts = wireDraftPoints(a, { x: wireDraft.cur.x / G, y: wireDraft.cur.y / G }, target, owner ? partBounds(owner, project) : undefined);
     return roundedPath(pts.map((p) => ({ x: p.x * G, y: p.y * G })), 6);
-  }, [wireDraft, scene]);
+  }, [wireDraft, scene, circuit, project]);
 
   /* ---------- Wire segment affordance: highlight the grabbable run, resize cursor along its normal ---------- */
   const segDrag = dragView?.type === "seg" ? dragView : null;
@@ -1005,8 +1006,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
                   const color = val ? sigColor({ ...val, w: p.spec.width }) : "var(--pin-idle)";
                   const compatible = !!wireDraft && connectionCompatibility({ ...wireDraft.from, dir: wireDraft.pin.spec.dir, width: wireDraft.pin.spec.width }, { part: p.part, pin: p.spec.id, dir: p.spec.dir, width: p.spec.width }) === "connect";
                   const isTarget = !!wireDraft?.target && wireDraft.target.part === p.part && wireDraft.target.pin === p.spec.id;
-                  const fan = p.spec.dir === "out" ? (scene.fanout.get(p.key) ?? 0) : 0;
-                  return <PinView key={p.key} pin={p} connected={connected} color={color} compatible={compatible} isTarget={isTarget} tone={isTarget ? wireTone : "ready"} hovered={hoverPin === p.key} fan={fan} zoom={z} />;
+                  return <PinView key={p.key} pin={p} connected={connected} color={color} compatible={compatible} isTarget={isTarget} tone={isTarget ? wireTone : "ready"} hovered={hoverPin === p.key} zoom={z} />;
                 }),
               )}
             </g>
@@ -1142,7 +1142,6 @@ const PinView = memo(function PinView({
   isTarget,
   tone,
   hovered,
-  fan,
   zoom,
 }: {
   pin: PinInfo;
@@ -1152,7 +1151,6 @@ const PinView = memo(function PinView({
   isTarget: boolean;
   tone: string;
   hovered: boolean;
-  fan: number;
   zoom: number;
 }) {
   return (
@@ -1160,7 +1158,7 @@ const PinView = memo(function PinView({
       <circle r={9 / zoom} className="pin-hit" data-pin={p.spec.id} data-part-of={p.part} />
       {(compatible || isTarget) && <circle r={isTarget ? 7 : 5} className={`pin-halo${isTarget ? " target" : ""}`} data-wire-tone={tone} />}
       <circle
-        r={hovered || isTarget ? 4.2 : connected ? (fan > 1 ? 3.2 : 2.2) : 2.8}
+        r={hovered || isTarget ? 3 : connected ? (p.spec.width > 1 ? 1.1 : .65) : 1.8}
         className={`pin ${p.spec.dir}`}
         data-connected={connected || undefined}
         fill={connected ? color : "var(--canvas)"}

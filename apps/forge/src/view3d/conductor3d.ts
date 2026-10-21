@@ -1,3 +1,4 @@
+import { busAppearance } from "../render/busAppearance";
 import * as THREE from "three";
 import type { Vec } from "../model/types";
 import { TERMINAL_MAX_CABLE_WIDTH } from "./terminal3d";
@@ -6,8 +7,8 @@ import { TERMINAL_MAX_CABLE_WIDTH } from "./terminal3d";
 export const CONDUCTOR_THICKNESS = 0.012;
 
 /** Keep bits narrower than bundles, including selected wires and distant previews. */
-export function conductorWidth(width: number, scale: number, signalBits = 2) {
-  return Math.min(width, TERMINAL_MAX_CABLE_WIDTH / scale * (signalBits > 1 ? 1 : .8));
+export function conductorWidth(width: number, scale: number, signalBits = 64) {
+  return Math.min(width, TERMINAL_MAX_CABLE_WIDTH / scale * busAppearance(signalBits).terminalFraction);
 }
 
 export function conductorSegmentGeometry() {

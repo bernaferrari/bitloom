@@ -1,3 +1,4 @@
+import { busAppearance } from "../render/busAppearance";
 import { G } from "../model/types";
 import { signalFocus, type SignalDetail } from "../render/signalPresentation";
 import { signalAnnotationScope, type SignalAnnotationScope } from "../render/signalAnnotationScope";
@@ -68,7 +69,7 @@ export function partScreenBox(part: PartInfo, camera: SignalCamera): ScreenBox {
   return { ...point, w: (part.x1 - part.x0) * G * camera.zoom, h: (part.y1 - part.y0) * G * camera.zoom };
 }
 
-export const BUS_WIDTH_FONT_SIZE = 6.5;
+export const BUS_WIDTH_FONT_SIZE = 8;
 
 /** One geometry for the painted slash/width and the space it reserves for other annotations. */
 export function busWidthBadge(wire: WireInfo) {
@@ -78,7 +79,7 @@ export function busWidthBadge(wire: WireInfo) {
   const distance = Math.min(12, (wire.cum[1] ?? 12) * 0.5);
   const x = a.x + (horizontal ? Math.sign(b.x - a.x) || 1 : 0) * distance;
   const y = a.y + (horizontal ? 0 : Math.sign(b.y - a.y) || 1) * distance;
-  const label = { x: x + (horizontal ? 0 : 7), y: y + (horizontal ? -8 : 0), text: String(wire.width) };
+  const label = { x: x + (horizontal ? (Math.sign(b.x - a.x) || 1) * 12 : 20), y: y + (horizontal ? -8 : 0), text: busAppearance(wire.width).label };
   // Mono glyphs are narrower than 0.65em; include a small stroke/antialias margin as well.
   const halfWidth = label.text.length * BUS_WIDTH_FONT_SIZE * 0.65 / 2 + 1;
   const left = Math.min(x - 4, label.x - halfWidth);

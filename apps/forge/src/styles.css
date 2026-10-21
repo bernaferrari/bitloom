@@ -786,7 +786,7 @@ kbd {
   cursor: crosshair;
 }
 .pin {
-  stroke-width: 1.4;
+  stroke-width: 1;
   transition: r 120ms var(--ease);
 }
 .pin-halo {

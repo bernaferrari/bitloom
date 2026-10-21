@@ -7,6 +7,7 @@ import type { Part, Project, Wire } from "../model/types";
 import { commit, editor, fitSignal, loadProject } from "../state/editor";
 import { Inspector } from "./Inspector";
 import { wireCrossingText } from "./wireCrossingCopy";
+import { partGeom } from "../model/library";
 
 let root: Root;
 let host: HTMLDivElement;
@@ -100,7 +101,8 @@ describe("wire crossing inspection", () => {
     const source = circuit.parts.find((component) => component.id === "B")!;
     source.kind = "counter";
     source.props = { bits: 1 };
-    source.x = 5;
+    // Keep the output edge at x=10 as the counter's readable footprint evolves.
+    source.x = 10 - partGeom(source, project).w;
     circuit.wires[2]!.from.pin = "q";
     circuit.parts.push(part("Maximum lamp", "led", 14, 11));
     circuit.wires.push({ ...wire("b-max", "B", "Maximum lamp"), from: { part: "B", pin: "c" } });

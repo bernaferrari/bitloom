@@ -1,3 +1,4 @@
+import { breakoutHousing, BREAKOUT_TOP } from "./breakout3d";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "../state/store";
@@ -448,14 +449,23 @@ export function Scene3D({
     let reducedMotion = motionPreference.matches;
     let lite =
       !interactive || (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4;
-    const renderer = new THREE.WebGLRenderer({
-      antialias: !lite,
+    const createRenderer = (antialias: boolean) => new THREE.WebGLRenderer({
+      antialias,
       powerPreference: lite ? "low-power" : "high-performance",
     });
+    let renderer = createRenderer(!lite);
     const gl = renderer.getContext();
     const rendererInfo = gl.getExtension("WEBGL_debug_renderer_info");
     const graphicsName = String(rendererInfo ? gl.getParameter(rendererInfo.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
     const softwareGraphics = usesSoftwareGraphics(graphicsName);
+    if (softwareGraphics && !lite) {
+      // Context antialiasing is immutable. Merely switching later passes to lite
+      // leaves software rasterizers paying for hardware-tier multisampling.
+      renderer.dispose();
+      renderer.forceContextLoss();
+      lite = true;
+      renderer = createRenderer(false);
+    }
     lite ||= softwareGraphics;
     renderer.setPixelRatio(lite ? 1 : Math.min(devicePixelRatio, 2));
     renderer.setSize(el.clientWidth, el.clientHeight);
@@ -1610,7 +1620,7 @@ export function Scene3D({
                   refs: shapes.map((s) => s.ref),
                   shapes,
                   lastW: -1,
-                  fixedW: pin.spec.width > 1 ? 2.6 : 1.4,
+                  fixedW: part.kind === "split" || part.kind === "merge" ? undefined : pin.spec.width > 1 ? 2.6 : 1.4,
                 });
               }
             }
@@ -2077,6 +2087,14 @@ export function Scene3D({
         k === "chip" ? live.current.project.circuits[String(part.props.circuit)] : undefined;
       const flatOnly = k === "split" || k === "merge";
       const T = flatOnly ? 0 : tokenThickness(k);
+      if (flatOnly) {
+        const housing = breakoutHousing(W, H, S, g.pins.filter(pin => /^b\d+$/.test(pin.id)).length,
+          capMat(MACHINE_FINISH.ceramic), sideMat(MACHINE_FINISH.base));
+        housing.traverse(child => {
+          if (child instanceof THREE.Mesh) { child.userData.partId = part.id; dyn.pickables.push(child); }
+        });
+        body.add(housing);
+      }
       if (!flatOnly) {
         const top = MACHINE_FINISH.ceramic;
         const side = MACHINE_FINISH.base;
@@ -2092,7 +2110,7 @@ export function Scene3D({
       // the top face: the 2D token drawn into a texture, refreshed when its state changes
       const mat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
       const plane = new THREE.Mesh(decalGeo, mat);
-      plane.position.set(W / 2, flatOnly ? 0.0026 : T + BEVEL + 0.0015, H / 2);
+      plane.position.set(W / 2, flatOnly ? BREAKOUT_TOP + .0015 : T + BEVEL + 0.0015, H / 2);
       plane.renderOrder = 6;
       plane.visible = false;
       body.add(plane);
@@ -3920,7 +3938,8 @@ export function Scene3D({
       }
       d.tone = tone;
       syncHint();
-      fx.setBelt(previewRoute(from, target, g), tone);
+      const feedbackOwner = target?.part === from.part ? circuit.parts.find(part => part.id === from.part) : undefined;
+      fx.setBelt(previewRoute(from, target, g, feedbackOwner ? partBounds(feedbackOwner, project) : undefined), tone);
       const rings = pins()
         .filter(ok)
         .map((p) => ({ x: p.x, y: p.y, dir: p.dir, strong: p === target, tone: p === target ? tone : "neutral" as WireTone }));

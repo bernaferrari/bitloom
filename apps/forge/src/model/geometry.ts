@@ -289,7 +289,7 @@ export function routeCircuit(circuit: Circuit, project: Project): Map<string, Ve
     const a = pinsOf(pa).find((p) => p.spec.id === w.from.pin);
     const b = pinsOf(pb).find((p) => p.spec.id === w.to.pin);
     if (!a || !b) continue;
-    reqs.push({ id: w.id, src: `${w.from.part}:${w.from.pin}`, a: a.pos, da: a.dir, b: b.pos, db: b.dir, via: w.via });
+    reqs.push({ id: w.id, src: `${w.from.part}:${w.from.pin}`, a: a.pos, da: a.dir, b: b.pos, db: b.dir, via: w.via, ...(pa.id === pb.id ? { body: partBounds(pa, project) } : {}) });
   }
   // Same plan as the editor (shared trunks, separate lanes), so every view draws identical wires.
   return planRoutes(reqs).routes;

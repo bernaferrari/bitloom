@@ -105,6 +105,11 @@ describe("2D crossing paint", () => {
       expect(painted).toContain(wire.d);
       expect(wire.d).not.toBe("M40 50 L240 50");
       expect(context.lineTo).toHaveBeenCalledWith(120, 45);
+      // The separator cuts only the wire underneath, rather than outlining the
+      // bridge's shoulders and giving it thick black end caps.
+      expect(context.clip).toHaveBeenCalled();
+      const cuts = (context.rect as ReturnType<typeof vi.fn>).mock.calls;
+      expect(cuts.some(([x, , width]) => x < 120 && x + width > 120 && width <= 3.1)).toBe(true);
       expect(context.arc).not.toHaveBeenCalled();
     } finally { layer.dispose(); }
   });

@@ -7,7 +7,7 @@
 import { planRoutes, type Hop, type RoutePlan, type RouteReq } from "../model/plan";
 import { G, type Circuit, type Part, type Project, type Side, type Vec, type Wire } from "../model/types";
 import { partGeom, type PinSpec } from "../model/library";
-import { distToPolyline, distToSegment, placedPins, rotatedSize, routeWithVia } from "../model/geometry";
+import { partBounds, distToPolyline, distToSegment, placedPins, rotatedSize, routeWithVia } from "../model/geometry";
 
 import { wirePath2D } from "./wireHops2D";
 
@@ -195,7 +195,7 @@ export function buildScene(circuit: Circuit, project: Project, prev?: Scene | nu
   for (const w of circuit.wires) {
     const a = partById.get(w.from.part)?.pins.find((p) => p.spec.id === w.from.pin);
     const b = partById.get(w.to.part)?.pins.find((p) => p.spec.id === w.to.pin);
-    if (a && b) reqs.push({ id: w.id, src: `${w.from.part}:${w.from.pin}`, a: a.pos, da: a.dir, b: b.pos, db: b.dir, via: w.via });
+    if (a && b) reqs.push({ id: w.id, src: `${w.from.part}:${w.from.pin}`, a: a.pos, da: a.dir, b: b.pos, db: b.dir, via: w.via, ...(w.from.part === w.to.part ? { body: partBounds(partById.get(w.from.part)!.part, project) } : {}) });
   }
   const plan = planRoutes(reqs);
   const hopsOf = new Map<string, Vec[]>();

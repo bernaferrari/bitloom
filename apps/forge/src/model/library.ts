@@ -797,7 +797,7 @@ const defs: PartDef[] = [
     geom: (p) => {
       const b = num(p.bits, 4);
       return {
-        w: 5,
+        w: 6,
         h: 6,
         pins: [
           { id: "en", dir: "in", side: "l", at: 1, width: 1, label: "en", pull: 1 },

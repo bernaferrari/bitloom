@@ -1,4 +1,4 @@
-import { placedPins, distToPolyline, type PlacedPin } from "../model/geometry";
+import { partBounds, placedPins, distToPolyline, type PlacedPin } from "../model/geometry";
 import { planRoutes, type RoutePlan, type RouteReq } from "../model/plan";
 import type { Circuit, Part, Project, Vec } from "../model/types";
 import { connectionCompatibility } from "../model/connection";
@@ -20,7 +20,7 @@ export function planCircuit(circuit: Circuit, project: Project): RoutePlan {
     if (!pa || !pb) continue;
     const a = pinsOfPart(pa).find((x) => x.spec.id === w.from.pin);
     const b = pinsOfPart(pb).find((x) => x.spec.id === w.to.pin);
-    if (a && b) reqs.push({ id: w.id, src: `${w.from.part}:${w.from.pin}`, a: a.pos, da: a.dir, b: b.pos, db: b.dir, via: w.via });
+    if (a && b) reqs.push({ id: w.id, src: `${w.from.part}:${w.from.pin}`, a: a.pos, da: a.dir, b: b.pos, db: b.dir, via: w.via, ...(pa.id === pb.id ? { body: partBounds(pa, project) } : {}) });
   }
   return planRoutes(reqs);
 }
@@ -101,11 +101,12 @@ export function nearestPin(pins: PinPick[], gx: number, gy: number, tol: number,
 }
 
 /** Orthogonal belt preview from a pin to a target pin, or to a free cursor point. */
-export function previewRoute(from: PinPick, to: PinPick | null, cursor: Vec): Vec[] {
+export function previewRoute(from: PinPick, to: PinPick | null, cursor: Vec, body?: ReturnType<typeof partBounds>): Vec[] {
   return wireDraftPoints(
     { pos: { x: from.x, y: from.y }, dir: { x: from.dx, y: from.dy }, spec: { dir: from.dir } },
     { x: Math.round(cursor.x * 2) / 2, y: Math.round(cursor.y * 2) / 2 },
     to ? { pos: { x: to.x, y: to.y }, dir: { x: to.dx, y: to.dy }, spec: { dir: to.dir } } : undefined,
+    body,
   );
 }
 

@@ -272,7 +272,7 @@ export class SignalLayer2D {
           value.element.setAttribute("data-signal-pin", pin.key);
           value.element.setAttribute("role", "img");
           let placed = false;
-          for (const offset of [0, -20, 20, -40, 40]) {
+          for (const offset of (pin.spec.width > 1 ? [0, -20, 20, -40, 40, -60, 60, -80, 80] : [0, -20, 20, -40, 40])) {
             const distance = width / 2 + 10;
             const x = pin.pos.x * G + (pin.dir.x * distance - pin.dir.y * offset) / zoom;
             const y = pin.pos.y * G + (pin.dir.y * distance + pin.dir.x * offset) / zoom;

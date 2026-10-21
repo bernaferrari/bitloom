@@ -1,3 +1,4 @@
+import { busAppearance } from "./busAppearance";
 import { layoutLength } from "../layoutStyle";
 import type { CSSProperties } from "react";
 import { memo } from "react";
@@ -7,6 +8,7 @@ import { mask } from "../model/library";
 import { chipCaption, chipCaptionIsSymbol } from "./chipCaption";
 import { drivenInputDisplay, numberStepperBounds } from "./inputControls";
 import { lightAppearance } from "./lightAppearance";
+import { rotateSide } from "../model/geometry";
 
 export interface Sig {
   v: number;
@@ -175,13 +177,13 @@ function Depth({ d, rot, side = "#0a0d14" }: { d: string; rot: Rot; side?: strin
  * A piece in its family colour: thickness, a tinted top face, an outline, and a thin highlight
  * along the top edge only (light comes from above the screen, whatever the rotation).
  */
-function Token({ d, hue, rot, on = false, selected, factory }: { d: string; hue: string; rot: Rot; on?: boolean; selected?: boolean; factory?: boolean }) {
-  const top = mixHex(hue, factory ? "#11151f" : "#151a26", on ? 0.5 : 0.74);
+function Token({ d, hue, rot, on = false, selected, factory, quiet = false }: { d: string; hue: string; rot: Rot; on?: boolean; selected?: boolean; factory?: boolean; quiet?: boolean }) {
+  const top = mixHex(hue, factory ? "#11151f" : "#151a26", on ? 0.5 : quiet ? .84 : .74);
   return (
     <>
       <Depth d={d} rot={rot} side={mixHex(hue, "#05070b", 0.66)} />
-      <path d={d} fill={top} stroke={selected ? "var(--accent-2)" : mixHex(hue, "#0b0e15", 0.15)} strokeWidth={selected ? 1.8 : 1.1} strokeLinejoin="round" className="forge-layout-transition-fill-120ms"  />
-      <path d={d} fill="none" stroke={`url(#token-rim-${rot})`} strokeWidth={1} pointerEvents="none" />
+      <path d={d} fill={top} stroke={selected ? "var(--accent-2)" : mixHex(hue, "#0b0e15", quiet ? .5 : .15)} strokeWidth={selected ? 1.8 : quiet ? .7 : 1.1} strokeLinejoin="round" className="forge-layout-transition-fill-120ms"  />
+      <path d={d} fill="none" stroke={`url(#token-rim-${rot})`} strokeWidth={1} opacity={quiet ? .35 : 1} pointerEvents="none" />
     </>
   );
 }
@@ -282,7 +284,8 @@ function PinLabels({ pins, W, H, rot }: { pins: PinSpec[]; W: number; H: number;
           const y = p.side === "t" ? 7 : p.side === "b" ? H - 5 : p.at * G;
           if (p.clock && p.side === "l")
             return <path key={p.id} d={`M0 ${y - 3.5} L5 ${y} L0 ${y + 3.5}`} fill="none" stroke="var(--text-3)" strokeWidth={1} />;
-          const anchor = p.side === "l" ? "start" : p.side === "r" ? "end" : "middle";
+          const side = rotateSide(p.side, rot);
+          const anchor = side === "l" ? "start" : side === "r" ? "end" : "middle";
           return (
             <Upright key={p.id} rot={rot} cx={x} cy={y}>
               <text x={x} y={y} className="pin-label" textAnchor={anchor} dominantBaseline="central">
@@ -301,7 +304,7 @@ function BoxBody({ W, H, selected, accent, factory, rot, children }: { W: number
   const hue = isHex(accent) ? accent : "#5b6478";
   return (
     <g>
-      <Token d={rr(0, 0, W, H, 5)} hue={hue} rot={rot} selected={selected} factory={factory} />
+      <Token d={rr(0, 0, W, H, 5)} hue={hue} rot={rot} selected={selected} factory={factory} quiet />
       {children}
     </g>
   );
@@ -491,23 +494,25 @@ function PartBodyImpl(p: BodyProps) {
     case "split":
     case "merge": {
       const isSplit = part.kind === "split";
-      const busX = isSplit ? 3 : W - 3;
+      const left = 3, right = W - 3;
       return (
-        <g>
-          <rect x={busX - 2.5} y={G * 0.5} width={5} height={H - G} rx={2.5} fill="var(--sig-bus)" opacity={0.85} stroke={selected ? "var(--accent)" : "none"} />
-          {pins
-            .filter((x) => x.width === 1)
-            .map((x) => (
-              <g key={x.id}>
-                <line x1={isSplit ? busX : 0} x2={isSplit ? W : busX} y1={x.at * G} y2={x.at * G} stroke={sigColor(sig[x.id])} strokeWidth={1.3} />
-                <Upright rot={rot} cx={isSplit ? W - 3 : 3} cy={x.at * G - 4}>
-                  <text x={isSplit ? W - 2 : 2} y={x.at * G - 3.5} className="pin-label tiny" textAnchor={isSplit ? "end" : "start"}>
-                    {x.label}
-                  </text>
-                </Upright>
-              </g>
-            ))}
-          <line x1={isSplit ? 0 : busX} x2={isSplit ? busX : W} y1={G} y2={G} stroke="var(--sig-bus)" strokeWidth={2.6} />
+        <g data-breakout={part.kind}>
+          <rect data-breakout-housing="" x={left} y={4} width={W - 6} height={H - 8} rx={3}
+            fill="var(--part-bg)" stroke={selected ? "var(--accent)" : "var(--part-stroke)"} strokeWidth={selected ? 1.4 : .8} />
+          {pins.filter(x => /^b\d+$/.test(x.id)).map(x => (
+            <g key={x.id}>
+              <line data-breakout-socket="" x1={isSplit ? right - 2 : 0} x2={isSplit ? W : left + 2}
+                y1={x.at * G} y2={x.at * G} stroke="var(--canvas)" strokeWidth={4} />
+              <line x1={isSplit ? right : 0} x2={isSplit ? W : left} y1={x.at * G} y2={x.at * G}
+                stroke={sigColor(sig[x.id])} strokeWidth={sig[x.id]?.v === 1 && !sig[x.id]?.u ? 2.3 : 1.8} />
+              <Upright rot={rot} cx={W / 2} cy={x.at * G}>
+                <text x={W / 2} y={x.at * G} className="pin-label tiny" textAnchor="middle" dominantBaseline="central">{x.label}</text>
+              </Upright>
+            </g>
+          ))}
+          <line data-breakout-bus-socket="" x1={isSplit ? 0 : right - 1} x2={isSplit ? left + 1 : W}
+            y1={G} y2={G} stroke="var(--canvas)" strokeWidth={6} />
+          <line x1={isSplit ? 0 : right} x2={isSplit ? left : W} y1={G} y2={G} stroke="var(--sig-bus)" strokeWidth={busAppearance(Number(props.bits ?? 4)).stroke} />
         </g>
       );
     }
@@ -551,11 +556,11 @@ function PartBodyImpl(p: BodyProps) {
       return (
         <BoxBody W={W} H={H} selected={selected} accent={hue} factory={p.factory} rot={rot}>
           <Upright rot={rot} cx={cx} cy={cy}>
-            {title && <text x={cx} y={stored !== null ? cy - 5 : cy + 0.5} textAnchor="middle" dominantBaseline="central" className={symbol ? "part-symbol" : "part-title"} fill={isHex(hue) ? hue : undefined} data-chip-caption={isChip ? p.chip?.name : undefined} aria-label={isChip ? p.chip?.name : undefined}>
+            {title && <text x={cx} y={stored !== null ? cy - (part.kind === "counter" ? 15 : 5) : cy + 0.5} textAnchor="middle" dominantBaseline="central" className={`${symbol ? "part-symbol" : "part-title"}${stored !== null ? " forge-layout-font-size" : ""}`} style={stored !== null ? ({ "--forge-layout-font-size": layoutLength(Math.min(8.5, (W - 18) / (title.length * .6))) } as CSSProperties) : undefined} fill={isHex(hue) ? hue : undefined} data-chip-caption={isChip ? p.chip?.name : undefined} aria-label={isChip ? p.chip?.name : undefined}>
               {title}
             </text>}
             {stored !== null && (
-              <text x={cx} y={cy + 7} textAnchor="middle" dominantBaseline="central" className="mono-small" fill={out?.u ? "var(--sig-x)" : "var(--text)"}>
+              <text x={cx} y={cy + (part.kind === "counter" ? -1 : 7)} textAnchor="middle" dominantBaseline="central" className="mono-small forge-layout-font-size" style={({ "--forge-layout-font-size": layoutLength(Math.min(9, (W - 8) / (stored.length * .6))) } as CSSProperties)} fill={out?.u ? "var(--sig-x)" : "var(--text)"}>
                 {stored}
               </text>
             )}
@@ -575,7 +580,7 @@ export const TITLES: Record<string, string> = {
   cmp: "=?",
   dff: "D",
   reg: "REG",
-  counter: "CTR",
+  counter: "Counter",
   ram: "RAM",
   rom: "ROM",
 };

@@ -165,15 +165,20 @@ function clipAround(page: Page, points: Point[]): Clip {
   const y = Math.max(0, Math.floor(Math.min(...points.map((at) => at.y)) - 16));
   return { x, y, width: Math.min(size.width - x, Math.ceil(Math.max(...points.map((at) => at.x)) + 16) - x), height: Math.min(size.height - y, Math.ceil(Math.max(...points.map((at) => at.y)) + 16) - y) };
 }
-async function pixels(page: Page, clip: Clip) {
-  const png = await page.screenshot({ clip, timeout: 30_000 });
-  const rgba = await page.evaluate(async (source) => {
+async function pixels(page: Page, clips: Clip[]) {
+  // One readback captures every region in the same real rendered frame. Concurrent
+  // screenshots of one software WebGL surface serialize expensive GPU readbacks.
+  const png = await page.screenshot({ timeout: 30_000 });
+  const regions = await page.evaluate(async ({ source, clips }) => {
     const image = new Image(); image.src = source; await image.decode();
-    const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height;
-    const context = canvas.getContext("2d")!; context.drawImage(image, 0, 0);
-    return [...context.getImageData(0, 0, canvas.width, canvas.height).data];
-  }, `data:image/png;base64,${png.toString("base64")}`);
-  return { rgba, png };
+    return clips.map((clip) => {
+      const canvas = document.createElement("canvas"); canvas.width = clip.width; canvas.height = clip.height;
+      const context = canvas.getContext("2d")!;
+      context.drawImage(image, clip.x, clip.y, clip.width, clip.height, 0, 0, clip.width, clip.height);
+      return { rgba: [...context.getImageData(0, 0, canvas.width, canvas.height).data], png: canvas.toDataURL("image/png").split(",")[1]! };
+    });
+  }, { source: `data:image/png;base64,${png.toString("base64")}`, clips });
+  return regions.map((region) => ({ rgba: region.rgba, png: Buffer.from(region.png, "base64") }));
 }
 function difference(a: number[], b: number[]) {
   expect(a.length).toBe(b.length);
@@ -193,7 +198,7 @@ async function evidence(page: Page, info: TestInfo, name: string) {
 }
 
 for (const mode of ["Schematic", "2.5D", "3D"] as const) test(`${mode}: continuous observed bits travel through bent wires and gates without driving the simulator`, async ({ page }, info) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   page.setDefaultTimeout(10_000);
   const touch = !!info.project.use.hasTouch, errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -209,6 +214,12 @@ for (const mode of ["Schematic", "2.5D", "3D"] as const) test(`${mode}: continuo
   if (mode === "Schematic") await page.getByRole("button", { name: "Zoom to fit", exact: true }).click();
   else {
     await selectView(page, mode, touch);
+    const graphics = await page.locator(".scene3d-gl canvas").evaluate((canvas: HTMLCanvasElement) => {
+      const gl = canvas.getContext("webgl2")!;
+      const info = gl.getExtension("WEBGL_debug_renderer_info");
+      return { name: String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)), antialias: gl.getContextAttributes()!.antialias };
+    });
+    if (/swiftshader|llvmpipe|software|softpipe/i.test(graphics.name)) expect(graphics.antialias, "software graphics must actually allocate the lightweight context").toBe(false);
     // Software WebGL shader compilation can outlast the normal control timeout.
     await expect(page.getByRole("group", { name: "Camera", exact: true }).getByRole("button", { name: "Fit circuit", exact: true })).toBeEnabled({ timeout: 20_000 });
     await cameraAction(page, "Fit circuit", touch);
@@ -256,9 +267,9 @@ for (const mode of ["Schematic", "2.5D", "3D"] as const) test(`${mode}: continuo
   // Use the drawn routes' bounded footprint, rather than racing one short-lived glyph's position.
   // Several native frames cover a full admission interval, even on a software WebGL renderer.
   const clips = [clipAround(page, bent.map((item) => item.at)), clipAround(page, all.filter((item) => item.part === "and").map((item) => item.at))];
-  const beforePixels: Awaited<ReturnType<typeof pixels>>[][] = [];
+  const beforePixels: Awaited<ReturnType<typeof pixels>>[] = [];
   for (let frame = 0; frame < 8; frame++) {
-    beforePixels.push(await Promise.all(clips.map((clip) => pixels(page, clip))));
+    beforePixels.push(await pixels(page, clips));
     await page.waitForTimeout(83);
   }
   const labels = await staticValues(page, mode), beforeReduced = await observed(page);
@@ -266,7 +277,7 @@ for (const mode of ["Schematic", "2.5D", "3D"] as const) test(`${mode}: continuo
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(async () => (await carriers(page, mode)).length).toBe(0);
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  const afterPixels = await Promise.all(clips.map((clip) => pixels(page, clip)));
+  const afterPixels = await pixels(page, clips);
   const deltas = clips.map((_, index) => beforePixels.map((frame) => ({ ...difference(frame[index]!.rgba, afterPixels[index]!.rgba), png: frame[index]!.png })).sort((a, b) => b.changed - a.changed)[0]!);
   for (const [index, name] of ["wire", "gate"].entries()) {
     expect(deltas[index]!.changed, `${name} traffic contributes actual contrasting pixels`).toBeGreaterThan(8);
