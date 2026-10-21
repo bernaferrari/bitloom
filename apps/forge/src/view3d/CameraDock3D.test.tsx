@@ -27,8 +27,13 @@ describe("discoverable camera dock", () => {
     const before = editor.get();
     render(ready);
     expect(button("Fit circuit").textContent).toContain("Fit");
-    const names = ["Fit circuit", "Fit selection", "Zoom out", "Zoom in", "Reset view angle"];
-    act(() => { for (const name of names) button(name).click(); });
+    const names = ["Fit selection", "Zoom out", "Zoom in", "Reset view angle"];
+    expect(button("Fit selection")).toBeNull();
+    act(() => button("Fit circuit").click());
+    for (const name of names) {
+      act(() => button("Camera").click());
+      act(() => button(name).click());
+    }
     expect(onAction.mock.calls.map(([action]) => action)).toEqual(["fit", "selection", "out", "in", "reset"]);
     expect(editor.get().project).toBe(before.project);
     expect(editor.get().past).toBe(before.past);
@@ -37,7 +42,9 @@ describe("discoverable camera dock", () => {
 
   it("disables unavailable actions and explains selection instead of offering a dead command", () => {
     render(EMPTY_CAMERA_AVAILABILITY);
-    expect([...container.querySelectorAll("button")].every((b) => b.disabled)).toBe(true);
+    expect(button("Fit circuit").disabled).toBe(true);
+    act(() => button("Camera").click());
+    expect(["Fit selection", "Zoom out", "Zoom in", "Reset view angle"].every((name) => button(name).disabled)).toBe(true);
     render({ ...ready, selection: false, zoomIn: false });
     expect(button("Fit selection").disabled).toBe(true);
     expect(button("Fit selection").title).toBe("Select a part or wire to focus");
@@ -52,5 +59,15 @@ describe("discoverable camera dock", () => {
     act(() => editor.set({ locale: "pt" }));
     expect(button("Enquadrar circuito").textContent).toContain("Enquadrar");
     expect(container.querySelector("[role='group']")?.getAttribute("aria-label")).toBe("Câmera");
+  });
+
+  it("describes the different board camera gestures only inside the camera disclosure", () => {
+    act(() => root.render(<CameraDock3D mode="pcb" availability={ready} onAction={onAction} />));
+    expect(container.querySelector(".cs-camera-gestures")).toBeNull();
+    act(() => button("Camera").click());
+    expect(container.querySelector(".cs-camera-gestures")?.textContent).toBe("Drag to orbit, right-drag to pan, scroll to zoom.");
+    act(() => container.querySelector("[role='dialog']")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })));
+    expect(container.querySelector(".cs-camera-gestures")).toBeNull();
+    expect(document.activeElement).toBe(button("Camera"));
   });
 });

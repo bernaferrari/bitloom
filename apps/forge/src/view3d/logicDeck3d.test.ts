@@ -13,7 +13,8 @@ describe("logic work deck", () => {
     expect(bounds.max.z).toBeCloseTo(1.7, 5);
     expect(bounds.max.y).toBeCloseTo(LOGIC_DECK_TOP, 6);
     expect(new THREE.Box3().setFromObject(deck).max.y).toBeLessThan(-0.017);
-    expect(bounds.min.y).toBeLessThan(-0.1);
+    expect(bounds.min.y).toBeLessThan(-0.06);
+    expect(bounds.min.y).toBeGreaterThan(-0.1);
   });
 
   it("keeps the decorative layer bounded on large designs and owns its disposable resources", () => {

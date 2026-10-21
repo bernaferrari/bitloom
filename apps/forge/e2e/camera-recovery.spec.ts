@@ -1,3 +1,5 @@
+import { openLegacyFlatGpu } from "./fixtures/legacy-flat-gpu";
+import { cameraAction, openCamera, selectView } from "./editor-controls";
 import AxeBuilder from "@axe-core/playwright";
 import { copyFile, mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -42,12 +44,13 @@ test("camera dock recovers the circuit and selection after native orbit, pan and
   await page.getByRole("button", { name: "Open file", exact: true }).click();
   await (await chooser).setFiles({ name: "camera.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
   await expect(page.getByRole("textbox", { name: "Circuit name", exact: true })).toHaveValue("Camera recovery");
-  await page.getByRole("button", { name: "3D", exact: true }).click();
+  await selectView(page, "3D");
   const dock = page.getByRole("group", { name: "Camera", exact: true });
   const fit = dock.getByRole("button", { name: "Fit circuit", exact: true });
   const selection = dock.getByRole("button", { name: "Fit selection", exact: true });
   await expect(fit).toBeEnabled();
   await settled(page);
+  await openCamera(page);
   await expect(selection).toBeDisabled();
   const baseline = await page.evaluate(() => {
     const s = (window as unknown as { __forge3d: CameraProofView }).__forge3d.editor.get();
@@ -59,6 +62,7 @@ test("camera dock recovers the circuit and selection after native orbit, pan and
   const gate = await point(page, 16, 2);
   if (info.project.use.hasTouch) await page.touchscreen.tap(gate.x, gate.y);
   else await page.mouse.click(gate.x, gate.y);
+  await openCamera(page);
   await expect(selection).toBeEnabled();
   await selection.click();
   await settled(page);
@@ -69,7 +73,9 @@ test("camera dock recovers the circuit and selection after native orbit, pan and
   const center = { x: canvas!.x + canvas!.width * .65, y: canvas!.y + canvas!.height * .6 };
   const beforeGesture = await pose(page);
   if (info.project.use.hasTouch) {
-    await expect(page.locator(".v3-hint")).toContainText("two fingers rotate");
+    await openCamera(page);
+    await expect(page.locator(".cs-camera-gestures")).toContainText("two fingers");
+    await page.keyboard.press("Escape");
     // Start on the selected gate, then add a second finger: this must become a camera gesture, not a part edit.
     const start = await point(page, 16, 2);
     const cdp = await context.newCDPSession(page);
@@ -99,7 +105,16 @@ test("camera dock recovers the circuit and selection after native orbit, pan and
     await settled(page);
     const afterPinch = await pose(page);
     // A one-finger floor gesture pans, including after both fingers have lifted.
-    const floor = { id: 3, x: canvas!.x + canvas!.width * .8, y: canvas!.y + canvas!.height * .16 };
+    const floorPoint = await page.evaluate((canvas) => {
+      for (const fraction of [.2, .5, .8]) {
+        const point = { x: canvas.x + canvas.width * fraction, y: canvas.y + canvas.height * .16 };
+        // Properties floats above the full-size canvas. Start and finish on the exposed floor.
+        if ([0, 80].every((offset) => document.elementFromPoint(point.x + offset, point.y)?.closest(".scene3d-gl"))) return point;
+      }
+      return null;
+    }, canvas!);
+    expect(floorPoint).not.toBeNull();
+    const floor = { id: 3, ...floorPoint! };
     await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [floor] });
     for (let step = 1; step <= 8; step++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ ...floor, x: floor.x + step * 10 }] });
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
@@ -143,10 +158,10 @@ test("camera dock recovers the circuit and selection after native orbit, pan and
     expect(p.y).toBeLessThan(canvas!.y + canvas!.height - 65);
   }
   const fitted = (await pose(page)).vh;
-  await dock.getByRole("button", { name: "Zoom in", exact: true }).click();
+  await cameraAction(page, "Zoom in");
   await settled(page);
   expect((await pose(page)).vh).toBeLessThan(fitted);
-  await dock.getByRole("button", { name: "Reset view angle", exact: true }).click();
+  await cameraAction(page, "Reset view angle");
   await settled(page);
   expect(difference((await pose(page)).dir, full.dir)).toBeLessThan(.01);
   const after = await page.evaluate(() => {
@@ -179,9 +194,7 @@ test("lesson camera recovery stays clear of Properties", async ({ page }, info) 
   await page.locator(".cs-home-more > summary").click();
   await page.getByRole("button", { name: /Play.*First wire/ }).click();
   await expect(page.locator(".lv-card")).toContainText("Make the light turn on");
-  const view3D = page.getByRole("button", { name: "3D", exact: true });
-  if (!(await view3D.isVisible())) await page.getByRole("button", { name: "View", exact: true }).click();
-  await view3D.click();
+  await selectView(page, "3D");
   const dock = page.getByRole("group", { name: "Camera", exact: true });
   const fit = dock.getByRole("button", { name: "Fit circuit", exact: true });
   await expect(fit).toBeEnabled();
@@ -232,8 +245,8 @@ test.describe("selected GPU gate framing", () => {
     test.skip(!!info.project.use.hasTouch, "Desktop captures the1280×720 GPU regression; touch recovery runs above.");
     await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
     await page.goto("/");
-    await page.getByRole("button", { name: "Open GPU: XOR shader", exact: true }).click();
-    await page.getByRole("button", { name: "3D", exact: true }).click();
+    await openLegacyFlatGpu(page);
+    await selectView(page, "3D");
     const dock = page.getByRole("group", { name: "Camera", exact: true });
     await expect(dock.getByRole("button", { name: "Fit circuit", exact: true })).toBeEnabled();
     await settled(page);
@@ -242,6 +255,7 @@ test.describe("selected GPU gate framing", () => {
     const bounds = partBounds(shader, project);
     const center = await point(page, bounds.x + bounds.w / 2, bounds.y + bounds.h / 2);
     await page.mouse.click(center.x, center.y);
+    await openCamera(page);
     const fit = dock.getByRole("button", { name: "Fit selection", exact: true });
     await expect(fit).toBeEnabled();
     const before = await pose(page);
@@ -249,7 +263,7 @@ test.describe("selected GPU gate framing", () => {
     await settled(page);
     expect(difference((await pose(page)).dir, before.dir)).toBeLessThan(.01);
     const canvas = (await page.locator(".scene3d-gl canvas").boundingBox())!;
-    expect(canvas.width).toBeLessThanOrEqual(750);
+    expect(canvas.width).toBeCloseTo((await page.locator(".stage").boundingBox())!.width, 0);
     const layout = await page.evaluate(({ rects, shaderId }) => {
       const view = (window as unknown as { __forge3d: CameraProofView }).__forge3d;
       return { pose: view.pose(), bodies: rects.map((r) => {

@@ -1,10 +1,11 @@
 import { levelById } from "../game/levels";
-import { runLevel } from "../game/runner";
+import { runLevel, type CaseResult } from "../game/runner";
+import { LIBRARY } from "../model/library";
 import { translate } from "../i18n";
 import type { Project } from "../model/types";
 import { sameElectrics } from "../sim/electrics";
 import { Engine } from "../sim/engine";
-import { editor, engine, loadProject, requestFit, type EditorState } from "./editor";
+import { editor, engine, loadProject, openCircuit, requestFit, type EditorState } from "./editor";
 import { createStore, uid } from "./store";
 import { listProjects, loadStored, saveProject } from "./storage";
 
@@ -13,7 +14,7 @@ export interface ExperimentValidationResult {
   pass: boolean;
   gates?: number;
   critical?: number;
-  cases?: number | readonly { pass: boolean }[];
+  cases?: number | readonly ({ pass: boolean } & Partial<Omit<CaseResult, "pass">>)[];
   oscillating?: boolean;
   rate?: number;
 }
@@ -23,6 +24,8 @@ export interface ExperimentValidation {
   sourceProject?: Project;
   check: (project: Project) => ExperimentValidationResult;
   targetRate?: number;
+  /** Only combinational checkers may offer one-row replay; sequential cases need their history. */
+  replayInputs?: boolean;
 }
 export interface ExperimentMeasure {
   gates: number;
@@ -34,12 +37,14 @@ export interface ExperimentCheck {
   status: "passed" | "failed" | "unchecked" | "error";
   cases: number;
   failed: number | null;
+  counterexample?: CaseResult & { index: number; output: string };
 }
 type Context = Pick<
   EditorState,
   | "project"
   | "active"
   | "trail"
+  | "instanceTrail"
   | "selection"
   | "past"
   | "future"
@@ -82,7 +87,7 @@ function inputValues() {
   return Object.fromEntries(
     engine.nodes
       .filter((node) => node.def.boundary === "input" || node.part.kind === "clock")
-      .map((node) => [node.key, engine.getInput(node.key)]),
+      .map((node) => [node.key, Number(node.state.value ?? 0)]),
   );
 }
 function context(): Context {
@@ -91,6 +96,7 @@ function context(): Context {
     project: s.project,
     active: s.active,
     trail: [...s.trail],
+    instanceTrail: [...s.instanceTrail],
     selection: [...s.selection],
     past: [...s.past],
     future: [...s.future],
@@ -120,7 +126,7 @@ function restore(c: Context) {
     slowmo: false,
   });
   engine.reset();
-  for (const [key, value] of Object.entries(inputs)) engine.setInput(key, value);
+  for (const [key, value] of Object.entries(inputs)) engine.setNodeInput(key, value);
   editor.set({ slowmo: c.slowmo });
 }
 function measure(project: Project): ExperimentMeasure {
@@ -147,11 +153,21 @@ function verify(project: Project, spec: ExperimentValidation) {
     typeof report.rate === "number" && Number.isFinite(report.rate) && report.rate >= 0
       ? report.rate
       : undefined;
+  const first = !pass && Array.isArray(report.cases)
+    ? report.cases.findIndex((row) => !row.pass && row.inputs && row.expected && row.got && Object.keys(row.expected).some((key) => row.expected![key] !== row.got![key]))
+    : -1;
+  const row = first >= 0 && Array.isArray(report.cases) ? report.cases[first] : undefined;
+  const counterexample = row?.inputs && row.expected && row.got ? {
+    inputs: { ...row.inputs }, expected: { ...row.expected }, got: { ...row.got }, pass: false,
+    index: first,
+    output: Object.keys(row.expected).find((key) => row.expected![key] !== row.got![key])!,
+  } : undefined;
   return {
     check: {
       status: pass ? ("passed" as const) : ("failed" as const),
       cases: Number(cases),
       failed,
+      ...(counterexample ? { counterexample } : {}),
     },
     rate,
   };
@@ -196,6 +212,7 @@ export function startExperiment(
       ? {
           label: translate(s.locale, "experiment.title"),
           check: (p: Project) => runLevel(level, p),
+          replayInputs: !!level.fn,
         }
       : null);
   if (!spec || s.screen !== "editor") return { ok: false, reason: "unsupported" };
@@ -263,7 +280,7 @@ export function startExperiment(
     });
     requestFit();
     engine.reset();
-    for (const [key, value] of Object.entries(before.inputs)) engine.setInput(key, value);
+    for (const [key, value] of Object.entries(before.inputs)) engine.setNodeInput(key, value);
     latest = context();
     transitioning = false;
     return { ok: true };
@@ -271,6 +288,25 @@ export function startExperiment(
     transitioning = false;
     return { ok: false, reason: "error" };
   }
+}
+
+/** Inspect a captured combinational disagreement without applying a sequential snapshot as a test. */
+export function showExperimentCounterexample() {
+  const s = editor.get(), session = experimentStore.get().session;
+  const row = session?.check.counterexample;
+  if (!session || !row || session.projectId !== s.project.id || !validation?.replayInputs || session.check.status !== "failed") return false;
+  const main = s.project.circuits[s.project.main];
+  if (!main) return false;
+  const inputs = Object.entries(row.inputs).map(([label, value]) => ({ part: main.parts.find((part) => part.label === label && LIBRARY[part.kind]?.boundary === "input"), value }));
+  if (inputs.some(({ part }) => !part)) return false;
+  openCircuit(s.project.main);
+  editor.set({ running: false, selection: main.parts.filter((part) => part.label === row.output && LIBRARY[part.kind]?.boundary === "output").map((part) => part.id) });
+  for (const { part, value } of inputs) engine.setInput(part!.id, value);
+  return true;
+}
+
+export function canShowExperimentCounterexample() {
+  return !!validation?.replayInputs;
 }
 
 /** A correctness check is tied to the exact document being measured, never to a previous edit. */

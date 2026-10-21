@@ -114,6 +114,8 @@ describe("explicit game properties", () => {
     const panel = open();
     act(() => setLabel("gate", "Renamed NAND"));
     expect(host.querySelector("[role='dialog']")).toBe(panel);
+    const settings = panel.querySelector<HTMLDetailsElement>(".cs-component-settings")!;
+    act(() => { settings.open = true; });
     const label = panel.querySelector<HTMLInputElement>("input[aria-label='Label']")!;
     expect(label.value).toBe("Renamed NAND");
     act(() => {
@@ -158,6 +160,8 @@ describe("explicit game properties", () => {
       ["Inspect Lamp, port Input", "y"],
       ["Inspect My NAND, port Y", "gate"],
     ]) {
+      const trace = panel.querySelector<HTMLDetailsElement>(".cs-inspector-trace")!;
+      if (!trace.open) act(() => { trace.open = true; trace.dispatchEvent(new Event("toggle")); });
       const link = panel.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`)!;
       expect(link).not.toBeNull();
       act(() => { link.focus(); link.click(); });

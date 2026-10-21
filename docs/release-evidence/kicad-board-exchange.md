@@ -2,6 +2,8 @@
 
 This milestone adds an editable native KiCad handoff to the physical board workspace. It does not establish full EDA parity, schematic exchange, import, or fabrication readiness. The [electronics progression](../product/seamless-electronics.md) defines the identity bridges needed to grow from digital behavior into electrical devices, packages, boards, and chip design.
 
+On 2026-10-21 the reference gate gained Forge's explicit NAND package prototype. The [seven-fixture report](forge-refinement-native-reference.json) covers that addition; the results below retain the original six-fixture milestone. See the [Forge refinement evidence](forge-refinement-2026-10-21.md) for package mapping and its limits.
+
 ## Delivered behavior
 
 Board → KiCad export → Download KiCad ZIP produces three files with one basename: `.kicad_pcb`, `.kicad_pro`, and `.kicad_dru`. Extract them together and open the project. The browser packages them locally; no external service receives the design.

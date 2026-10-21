@@ -378,7 +378,7 @@ addPartText(
     switch: "Clique pour basculer entre 0 et 1.",
     button: "Vaut 1 seulement pendant l’appui.",
     number:
-      "Une entrée sur plusieurs bits. Cliquez sur ▲ ou ▼ (moitié haute ou basse) pour compter, ou tapez la valeur dans l’inspecteur.",
+      "Une entrée sur plusieurs bits. Utilisez ▲ / ▼ pour compter. Cliquez sur la valeur pour sélectionner, ou saisissez une valeur exacte dans l’inspecteur.",
     clock: "Bascule entre 0 et 1 pendant la simulation.",
     const: "Une valeur fixe, comme relier à VCC ou à la masse.",
     led: "S’allume quand son entrée vaut 1.",

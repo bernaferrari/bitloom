@@ -23,8 +23,11 @@ import { readHub } from "../game/hub";
 import { TOPICS } from "../course/syllabus";
 import { doneCount } from "../course/progress";
 import { useHomeShowcase } from "./homeShowcase";
+import { firstPixelText } from "../game/firstPixelCopy";
 import { firstPixelCompleted, openFirstPixel } from "../state/firstPixelSession";
+import { homeText } from "./homeCopy";
 import "./firstPixel.css";
+import "./homeWorkspace.css";
 
 export function Home() {
   const t = useT();
@@ -32,6 +35,13 @@ export function Home() {
   const [projects, setProjects] = useState<ProjectMeta[]>(() =>
     listProjects().filter((p) => !p.levelId),
   );
+  const resumeProject = useMemo(() => {
+    for (const meta of projects) {
+      const project = loadStored(meta.id);
+      if (project) return project;
+    }
+    return null;
+  }, [projects]);
   const [reducedMotion, setReducedMotion] = useState(
     () => matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
@@ -45,7 +55,8 @@ export function Home() {
     objs[0];
   const research = researchProgress();
   const pixelDone = firstPixelCompleted();
-  const homeCopy = (en: string, pt: string) => (locale === "pt" ? pt : en);
+  const homeCopy = (key: Parameters<typeof homeText>[1], vars?: Record<string, string | number>) =>
+    homeText(locale, key, vars);
   const hub = useMemo(() => readHub(), []);
   useEffect(() => {
     editor.set({ fromCourse: false });
@@ -107,7 +118,7 @@ export function Home() {
   };
 
   return (
-    <div className="home">
+    <div className="home cs-home-workspace">
       <div className="home-inner">
         <section className="title-screen" ref={heroRef}>
           <div className="title-bg" aria-hidden>
@@ -142,70 +153,79 @@ export function Home() {
           <div className="title-col">
             <h1 className="title-word">FORGE</h1>
             <p className="title-tag">{t("home.tagline2")}</p>
-            {!pixelDone ? (
-              <>
+            <div className="cs-home-start-actions">
+              {resumeProject ? (
                 <button
                   className="title-continue"
-                  onClick={openFirstPixel}
-                  aria-label="Build your first pixel"
+                  onClick={() => loadProject(resumeProject)}
+                  aria-label={homeCopy("resumeNamed", { name: resumeProject.name })}
                 >
                   <span className="tc-play" aria-hidden="true">
                     ▶
                   </span>
                   <span className="tc-text">
-                    <b>{homeCopy("Build your first pixel", "Crie seu primeiro pixel")}</b>
-                    <small>
-                      {homeCopy(
-                        "A switch. A light. A little memory.",
-                        "Um interruptor. Uma luz. Um pouco de memória.",
-                      )}
-                    </small>
+                    <b>{homeCopy("resume")}</b>
+                    <small>{resumeProject.name}</small>
                   </span>
                 </button>
+              ) : !pixelDone || !next ? (
+                <>
+                  <button
+                    className="title-continue"
+                    onClick={openFirstPixel}
+                    aria-label={firstPixelText(locale, "build")}
+                  >
+                    <span className="tc-play" aria-hidden="true">
+                      ▶
+                    </span>
+                    <span className="tc-text">
+                      <b>{firstPixelText(locale, "build")}</b>
+                      <small>{firstPixelText(locale, "entryBlurb")}</small>
+                    </span>
+                  </button>
+                </>
+              ) : (
+                next && (
+                  <button className="title-continue" onClick={() => goToNode(next)}>
+                    <span className="tc-play" aria-hidden="true">
+                      ▶
+                    </span>
+                    <span className="tc-text">
+                      <b>{homeCopy("continueLearning")}</b>
+                      <small>
+                        {next.icon} {tx(next.title, locale)}
+                      </small>
+                    </span>
+                  </button>
+                )
+              )}
+              <button className="btn cs-home-new" onClick={() => loadProject(emptyProject())}>
+                <I.plus size={17} aria-hidden="true" /> {homeCopy("new")}
+              </button>
+            </div>
+            {resumeProject ? (
+              <button
+                className="cs-home-learn"
+                onClick={() => (pixelDone && next ? goToNode(next) : openFirstPixel())}
+              >
+                <I.sparkle size={15} aria-hidden="true" />
+                {pixelDone && next ? homeCopy("continueLearning") : homeCopy("learn")}
+                <I.chevron size={14} aria-hidden="true" />
+              </button>
+            ) : (
+              !pixelDone && (
                 <ol
                   className="cs-home-path"
-                  aria-label={homeCopy("Your first discoveries", "Suas primeiras descobertas")}
+                  aria-label={firstPixelText(locale, "firstDiscoveries")}
                 >
-                  <li>{homeCopy("Signal", "Sinal")}</li>
-                  <li>{homeCopy("Circuit", "Circuito")}</li>
-                  <li>{homeCopy("Pixel", "Pixel")}</li>
+                  <li>{firstPixelText(locale, "signal")}</li>
+                  <li>{firstPixelText(locale, "circuit")}</li>
+                  <li>{firstPixelText(locale, "pixel")}</li>
                 </ol>
-              </>
-            ) : (
-              next && (
-                <button className="title-continue" onClick={() => goToNode(next)}>
-                  <span className="tc-play" aria-hidden="true">
-                    ▶
-                  </span>
-                  <span className="tc-text">
-                    <b>{t("home.continue")}</b>
-                    <small>
-                      {next.icon} {tx(next.title, locale)}
-                    </small>
-                  </span>
-                </button>
               )
             )}
-            <ul className="title-menu">
-              <li>
-                <button onClick={() => loadProject(emptyProject())}>
-                  {homeCopy("Build freely", "Criar livremente")}
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() =>
-                    document
-                      .getElementById("home-examples")
-                      ?.scrollIntoView({ behavior: reducedMotion ? "instant" : "smooth" })
-                  }
-                >
-                  {t("home.examples")}
-                </button>
-              </li>
-            </ul>
             <details className="cs-home-more">
-              <summary>{homeCopy("More ways to explore", "Mais formas de explorar")}</summary>
+              <summary>{homeCopy("more")}</summary>
               <ul className="title-menu">
                 {!pixelDone && next && (
                   <li>
@@ -239,7 +259,7 @@ export function Home() {
                 </li>
                 <li>
                   <button onClick={() => editor.set({ screen: "programs" })}>
-                    {homeCopy("Program the CPU", "Programe a CPU")}
+                    {homeCopy("program")}
                   </button>
                 </li>
                 <li>
@@ -254,54 +274,50 @@ export function Home() {
                 </li>
                 {pixelDone && (
                   <li>
-                    <button onClick={openFirstPixel}>
-                      {homeCopy("Revisit your first pixel", "Revisite seu primeiro pixel")}
-                    </button>
+                    <button onClick={openFirstPixel}>{homeCopy("revisit")}</button>
                   </li>
                 )}
               </ul>
             </details>
           </div>
-          <div className="title-foot">
-            <span>{t("home.tagline3")}</span>
-          </div>
         </section>
 
-        <div className="section-title" id="home-examples">
-          <h2>{t("home.examples")}</h2>
-        </div>
-        <div className="cards">
-          {EXAMPLES.map((ex) => (
-            <ExampleCard
-              key={ex.id}
-              name={tx(ex.name, locale)}
-              blurb={tx(ex.blurb, locale)}
-              build={ex.build}
-              speed={ex.speed}
-            />
-          ))}
-        </div>
+        {resumeProject && (
+          <section className="cs-home-recents" aria-labelledby="home-recent-title">
+            <div className="section-title">
+              <h2 id="home-recent-title">{t("home.recent")}</h2>
+            </div>
+            <div className="cards">
+              {projects.map((m) => (
+                <RecentCard
+                  key={m.id}
+                  meta={m}
+                  onDelete={() => {
+                    deleteProject(m.id);
+                    setProjects(listProjects().filter((p) => !p.levelId));
+                  }}
+                />
+              ))}
+            </div>
+          </section>
+        )}
 
-        <div className="section-title">
-          <h2>{t("home.recent")}</h2>
-        </div>
-        <div className="cards">
-          <button className="card new-card" onClick={() => loadProject(emptyProject())}>
-            <span className="forge-layout-display-flex forge-layout-align-items-center forge-layout-gap-8px">
-              <I.plus size={16} /> {t("home.new")}
-            </span>
-          </button>
-          {projects.map((m) => (
-            <RecentCard
-              key={m.id}
-              meta={m}
-              onDelete={() => {
-                deleteProject(m.id);
-                setProjects(listProjects().filter((p) => !p.levelId));
-              }}
-            />
-          ))}
-        </div>
+        <section data-home-section="examples" aria-labelledby="home-examples-title">
+          <div className="section-title" id="home-examples">
+            <h2 id="home-examples-title">{t("home.examples")}</h2>
+          </div>
+          <div className="cards">
+            {EXAMPLES.map((ex) => (
+              <ExampleCard
+                key={ex.id}
+                name={tx(ex.name, locale)}
+                blurb={tx(ex.blurb, locale)}
+                build={ex.build}
+                speed={ex.speed}
+              />
+            ))}
+          </div>
+        </section>
       </div>
     </div>
   );
@@ -344,10 +360,11 @@ function ExampleCard({
 
 function RecentCard({ meta, onDelete }: { meta: ProjectMeta; onDelete: () => void }) {
   const t = useT();
+  const locale = useStore(editor, (s) => s.locale);
   const descriptionId = useId();
   const project = useMemo(() => loadStored(meta.id), [meta.id]);
   if (!project) return null;
-  const ago = timeAgo(meta.updatedAt);
+  const ago = timeAgo(meta.updatedAt, locale);
   return (
     <div className="card recent-card">
       <button
@@ -362,7 +379,7 @@ function RecentCard({ meta, onDelete }: { meta: ProjectMeta; onDelete: () => voi
         <div className="meta">
           <b>{meta.name}</b>
           <span id={descriptionId}>
-            {meta.parts} parts · {ago}
+            {homeText(locale, meta.parts === 1 ? "onePart" : "parts", { n: meta.parts })} · {ago}
           </span>
         </div>
       </button>
@@ -380,12 +397,12 @@ function RecentCard({ meta, onDelete }: { meta: ProjectMeta; onDelete: () => voi
   );
 }
 
-function timeAgo(ts: number) {
+function timeAgo(ts: number, locale: Parameters<typeof homeText>[0]) {
   const s = (Date.now() - ts) / 1000;
-  if (s < 60) return "just now";
-  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
-  return new Date(ts).toLocaleDateString();
+  if (s < 60) return homeText(locale, "justNow");
+  if (s < 3600) return homeText(locale, "minutesAgo", { n: Math.floor(s / 60) });
+  if (s < 86400) return homeText(locale, "hoursAgo", { n: Math.floor(s / 3600) });
+  return new Date(ts).toLocaleDateString(locale);
 }
 
 export function CircuitThumb({ project }: { project: Project }) {

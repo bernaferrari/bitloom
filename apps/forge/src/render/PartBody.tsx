@@ -4,6 +4,9 @@ import { memo } from "react";
 import { G, type Part, type Rot } from "../model/types";
 import type { PinSpec } from "../model/library";
 import { mask } from "../model/library";
+import { chipCaption, chipCaptionIsSymbol } from "./chipCaption";
+import { drivenInputDisplay, numberStepperBounds } from "./inputControls";
+import { lightAppearance } from "./lightAppearance";
 
 export interface Sig {
   v: number;
@@ -20,6 +23,8 @@ export interface BodyProps {
   sig: Record<string, Sig>;
   /** Value of an input part's internal state (switch, number, button). */
   input?: number;
+  /** Connected chip boundaries display their parent net instead of a manual control. */
+  inputDriven?: boolean;
   chip?: { name: string; color: string; glyph?: string };
   sigKey: string;
   /** For friendly gate words. */
@@ -311,6 +316,16 @@ function PartBodyImpl(p: BodyProps) {
   const cy = H / 2;
   const out = sig.o ?? sig.q;
 
+  if (p.inputDriven && ["switch", "button", "number"].includes(part.kind)) {
+    const display = drivenInputDisplay(out, part.kind === "number" ? Number(props.bits ?? 4) : 1);
+    const radius = part.kind === "switch" ? H / 2 : 5;
+    return <g data-driven-input={display.binary}>
+      <Depth d={rr(0, 0, W, H, radius)} rot={rot} />
+      <rect x={0} y={0} width={W} height={H} rx={radius} fill="var(--lcd-bg)" stroke={selected ? "var(--accent)" : "var(--part-stroke)"} strokeWidth={selected ? 1.6 : 1.2} />
+      <Upright rot={rot} cx={cx} cy={cy}><text x={cx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" className="mono-value" fill={display.tone === "unknown" ? "var(--sig-x)" : display.tone === "high" ? "var(--sig-high)" : display.tone === "bus" ? "var(--sig-bus)" : "var(--text-2)"}>{display.text}</text></Upright>
+    </g>;
+  }
+
   if (GATE_SHAPES.has(part.kind)) {
     const bits = Number(props.bits ?? 1);
     const on = !!out && !out.u && out.v !== 0;
@@ -355,13 +370,20 @@ function PartBodyImpl(p: BodyProps) {
     case "number": {
       const v = p.input ?? 0;
       const bits = Number(props.bits ?? 4);
+      const stepper = numberStepperBounds(W, H);
       return (
         <BoxBody W={W} H={H} selected={selected} factory={p.factory} rot={rot}>
           <text x={8} y={cy + 0.5} className="mono-value" dominantBaseline="central" fill="var(--sig-bus)">
             {formatValue(v, 0, bits, bits > 4 ? "hex" : "dec")}
           </text>
-          <path d={`M${W - 12} ${cy - 2} l3 -3 l3 3`} stroke="var(--text-3)" fill="none" strokeWidth={1.2} className="num-up" />
-          <path d={`M${W - 12} ${cy + 2} l3 3 l3 -3`} stroke="var(--text-3)" fill="none" strokeWidth={1.2} className="num-down" />
+          <g>
+            <rect x={stepper.x} y={stepper.y} width={stepper.width} height={stepper.height} rx={3} fill="var(--btn-cap)" />
+            <path d={`M${stepper.x} ${cy} h${stepper.width}`} stroke="var(--part-stroke)" strokeWidth={0.6} />
+            <rect className="num-up cs-number-step-zone" data-number-step="1" x={stepper.x} y={stepper.y} width={stepper.width} height={cy - stepper.y} />
+            <rect className="num-down cs-number-step-zone" data-number-step="-1" x={stepper.x} y={cy} width={stepper.width} height={cy - stepper.y} />
+            <path d={`M${stepper.x + stepper.width / 2 - 3} ${cy - 2} l3 -3 l3 3`} stroke="var(--text-2)" fill="none" strokeWidth={1.2} pointerEvents="none" />
+            <path d={`M${stepper.x + stepper.width / 2 - 3} ${cy + 2} l3 3 l3 -3`} stroke="var(--text-2)" fill="none" strokeWidth={1.2} pointerEvents="none" />
+          </g>
         </BoxBody>
       );
     }
@@ -388,18 +410,18 @@ function PartBodyImpl(p: BodyProps) {
       );
     }
     case "led": {
-      // A panel indicator: flat lens in a thin bezel; lit = solid colour with a soft halo. No fake gloss.
-      const s = sig.i;
-      const on = !!s && !s.u && s.v === 1;
-      const col = String(props.color ?? "#34f5a0");
-      const unknown = !!s && !!s.u;
-      const r = W / 2;
+      const signal = sig.i ?? (p.preview ? undefined : { v: 0, u: 1 });
+      const light = lightAppearance(signal, String(props.color ?? "#34f5a0"));
+      const shell = rr(0.6, 0.6, W - 1.2, H - 1.2, Math.min(W, H) * 0.23);
       return (
-        <g>
-          {on && <circle cx={cx} cy={cy} r={r * 1.9} fill={`url(#led-halo)`} className={`${(true) && (col) != null ? " forge-layout-color" : ''}`} style={({ "--forge-layout-color": col } as CSSProperties)} opacity={0.9} />}
-          <Depth d={circ(cx, cy, r - 0.6)} rot={rot} />
-          <circle cx={cx} cy={cy} r={r - 0.6} fill={p.factory ? TILE : "var(--part-bg)"} stroke={selected ? "var(--accent-2)" : unknown ? "var(--sig-x)" : on ? col : "var(--part-stroke)"} strokeWidth={selected ? 1.8 : 1.2} />
-          <circle cx={cx} cy={cy} r={r - 3.4} fill={on ? col : "var(--led-off)"} className="forge-layout-transition-fill-120ms"  />
+        <g data-light-state={light.state}>
+          <Depth d={shell} rot={rot} />
+          <path d={shell} fill={p.factory ? TILE : "var(--part-bg)"} stroke={selected ? "var(--accent-2)" : "var(--part-stroke)"} strokeWidth={selected ? 1.8 : 1.1} />
+          <path d={shell} fill="none" stroke={`url(#token-rim-${rot})`} strokeWidth={0.7} opacity={0.65} pointerEvents="none" />
+          <rect x={3.5} y={3.5} width={W - 7} height={H - 7} rx={2.5} fill={light.lens} stroke="var(--forge-paint-depth)" strokeWidth={1} className="forge-layout-transition-fill-120ms" />
+          <Upright rot={rot} cx={cx} cy={cy}>
+            <text x={cx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" className="mono-small" fill={light.ink}>{light.text}</text>
+          </Upright>
         </g>
       );
     }
@@ -522,16 +544,16 @@ function PartBodyImpl(p: BodyProps) {
     }
     default: {
       const isChip = part.kind === "chip";
-      const title = isChip ? p.chip?.glyph || p.chip?.name || "CHIP" : (TITLES[part.kind] ?? part.kind.toUpperCase());
+      const title = isChip ? chipCaption(p.chip?.name ?? "CHIP", p.chip?.glyph, W, H, rot, pins) : (TITLES[part.kind] ?? part.kind.toUpperCase());
       const hue = isChip ? p.chip?.color : BLOCK_HUE[part.kind];
       const stored = (part.kind === "reg" || part.kind === "counter") && out ? formatValue(out.v, out.u, out.w, out.w > 4 ? "hex" : "dec") : null;
-      const symbol = title.length <= 2;
+      const symbol = title !== null && (isChip ? chipCaptionIsSymbol(title) : title.length <= 2);
       return (
         <BoxBody W={W} H={H} selected={selected} accent={hue} factory={p.factory} rot={rot}>
           <Upright rot={rot} cx={cx} cy={cy}>
-            <text x={cx} y={stored !== null ? cy - 5 : cy + 0.5} textAnchor="middle" dominantBaseline="central" className={symbol ? "part-symbol" : "part-title"} fill={isHex(hue) ? hue : undefined}>
+            {title && <text x={cx} y={stored !== null ? cy - 5 : cy + 0.5} textAnchor="middle" dominantBaseline="central" className={symbol ? "part-symbol" : "part-title"} fill={isHex(hue) ? hue : undefined} data-chip-caption={isChip ? p.chip?.name : undefined} aria-label={isChip ? p.chip?.name : undefined}>
               {title}
-            </text>
+            </text>}
             {stored !== null && (
               <text x={cx} y={cy + 7} textAnchor="middle" dominantBaseline="central" className="mono-small" fill={out?.u ? "var(--sig-x)" : "var(--text)"}>
                 {stored}
@@ -589,10 +611,12 @@ export const PartBody = memo(
     a.sigKey === b.sigKey &&
     a.selected === b.selected &&
     a.input === b.input &&
+    a.inputDriven === b.inputDriven &&
     a.fbVer === b.fbVer &&
     a.locale === b.locale &&
     a.detail === b.detail &&
     a.factory === b.factory &&
+    a.preview === b.preview &&
     a.lite === b.lite &&
     a.w === b.w &&
     a.h === b.h &&
@@ -642,10 +666,6 @@ export function SvgDefs() {
           <stop offset="0.4" stopColor="var(--forge-paint-white)" stopOpacity="0" />
         </linearGradient>
       ))}
-      <radialGradient id="led-halo">
-        <stop offset="0.35" stopColor="currentColor" stopOpacity="0.35" />
-        <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-      </radialGradient>
       <radialGradient id="cv-lamp">
         <stop offset="0" stopColor="var(--sig-high)" stopOpacity="0.75" />
         <stop offset="1" stopColor="var(--sig-high)" stopOpacity="0" />
@@ -702,7 +722,7 @@ export interface LodProps {
 
 /** Zoomed-out part: a coloured rounded block, no text or pins (except a chip glyph when it still reads). */
 export const PartLod = memo(function PartLod({ kind, W, H, hue, lit, selected, glyph, showGlyph, factory }: LodProps) {
-  const round = kind === "led" ? Math.min(W, H) / 2 : kind === "switch" ? H / 2 : 4;
+  const round = kind === "led" ? Math.min(W, H) * 0.23 : kind === "switch" ? H / 2 : 4;
   if (factory) {
     const h = isHex(hue) ? hue : "#94a3b8";
     return (

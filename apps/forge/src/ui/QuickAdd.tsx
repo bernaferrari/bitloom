@@ -25,10 +25,12 @@ export function QuickAdd() {
   const listRef = useRef<HTMLUListElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastPointer = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     setText("");
     setIdx(0);
+    lastPointer.current = null;
     if (q) {
       const previous = document.activeElement;
       if (previous instanceof HTMLElement && !rootRef.current?.contains(previous))
@@ -74,6 +76,7 @@ export function QuickAdd() {
     placeFromQuickAdd(q, a.kind, a.chip?.id);
     restoreFocus();
   };
+  const clearSearch = () => { setText(""); setIdx(0); inputRef.current?.focus(); };
   const width = Math.min(360, viewport.w - 16);
   const height = Math.min(440, viewport.h - 16);
   const left = Math.max(8, Math.min(q.sx, viewport.w - width - 8));
@@ -102,6 +105,7 @@ export function QuickAdd() {
       }}
     >
       <div className="quick-add-search">
+        <I.search size={16} aria-hidden="true" />
         <input
           ref={inputRef}
           type="text"
@@ -144,13 +148,9 @@ export function QuickAdd() {
             className="quick-add-clear icon-btn"
             type="button"
             aria-label={partSearchCopy(locale, "clear")}
-            onClick={() => {
-              setText("");
-              setIdx(0);
-              inputRef.current?.focus();
-            }}
+            onClick={clearSearch}
           >
-            <I.x size={13} />
+            {partCatalogCopy(locale, "clearShort")}
           </button>
         )}
         <button
@@ -176,15 +176,22 @@ export function QuickAdd() {
             role="option"
             aria-selected={i === active}
             aria-label={it.name}
+            aria-describedby={`${id}-description-${i}`}
             className={i === active ? "on" : ""}
-            onMouseEnter={() => setIdx(i)}
+            onPointerMove={(event) => {
+              if (event.pointerType === "touch") return;
+              const previous = lastPointer.current;
+              lastPointer.current = { x: event.clientX, y: event.clientY };
+              // Filtering can move a row under a stationary cursor. Only actual movement takes over from keys.
+              if (previous ? event.clientX !== previous.x || event.clientY !== previous.y : event.movementX !== 0 || event.movementY !== 0) setIdx(i);
+            }}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => choose(it.a)}
           >
             <PartPreview kind={it.a.kind} chip={it.a.chip} />
             <div className="t">
               <b>{it.name}</b>
-              <small>
+              <small id={`${id}-description-${i}`}>
                 {it.description}
               </small>
             </div>
@@ -195,6 +202,7 @@ export function QuickAdd() {
         <div className="none" role="status">
           <b>{t("quick.none")}</b>
           <p>{partSearchCopy(locale, "searchHint")}</p>
+          <button type="button" className="cs-part-catalog-reset" onClick={clearSearch}>{partCatalogCopy(locale, "browse")}</button>
         </div>
       )}
       <footer id={`${id}-help`} className="cs-part-quick-footer">

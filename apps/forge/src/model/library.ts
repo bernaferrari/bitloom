@@ -1,4 +1,4 @@
-import type { Circuit, Part, Project, Side } from "./types";
+import { G, type Circuit, type Part, type Project, type Side } from "./types";
 
 export type PinDir = "in" | "out";
 
@@ -24,6 +24,8 @@ export type PropSpec =
 export type Category = "io" | "gates" | "wiring" | "plexers" | "arith" | "memory" | "chips";
 
 export interface EvalIO {
+  /** Compile/reset propagation establishes inputs without inventing clock edges. */
+  initializing?: boolean;
   iv: number[];
   iu: number[];
   ov: number[];
@@ -54,12 +56,18 @@ export interface PartDef {
 
 export type NodeState = Record<string, unknown> & {
   fb?: Uint8Array;
+  /** Known writes, including black. Untouched black pixels are not completed work. */
+  fbWritten?: Uint8Array;
+  fbTouched?: Uint8Array;
+  fbWriteVersion?: number;
+  fbLastWrite?: { index: number; value: number; known: boolean };
   ver?: number;
   value?: number;
   lastClk?: number;
   q?: number;
   qu?: number;
   mem?: Uint32Array;
+  memu?: Uint32Array;
 };
 
 export const mask = (w: number) => (w >= 32 ? 0xffffffff : ((1 << w) - 1) >>> 0);
@@ -67,6 +75,29 @@ const num = (v: unknown, d: number) => (typeof v === "number" ? v : d);
 
 const BITS: PropSpec = { key: "bits", label: "Bits", type: "int", min: 1, max: 32 };
 const INPUTS: PropSpec = { key: "inputs", label: "Inputs", type: "int", min: 2, max: 8 };
+
+/** Union of two possible words: a bit is known only if both possibilities agree. */
+function mergeWords(av: number, au: number, bv: number, bu: number, m: number) {
+  const u = ((au | bu | (av ^ bv)) & m) >>> 0;
+  return { v: (av & ~u & m) >>> 0, u };
+}
+
+/** X is not a clock pulse. Only transitions that may include 0 → 1 can capture. */
+function risingEdge(previous: number | undefined, clk: number): "none" | "possible" | "definite" {
+  if (previous === 0 && clk === 1) return "definite";
+  return (previous === 0 && clk === -1) || (previous === -1 && clk === 1) ? "possible" : "none";
+}
+
+function storeWord(s: NodeState, v: number, u: number, m: number, definite: boolean) {
+  const next = definite ? { v: (v & ~u & m) >>> 0, u: (u & m) >>> 0 } : mergeWords(s.q ?? 0, s.qu ?? 0, v, u, m);
+  s.q = next.v;
+  s.qu = next.u;
+}
+
+function clearWord(s: NodeState, value: number, unknown: number, m: number) {
+  if (unknown) storeWord(s, 0, 0, m, false);
+  else if (value) storeWord(s, 0, 0, m, true);
+}
 
 /* ---------- Gate helpers (4-valued per bit: 0, 1, X) ---------- */
 
@@ -188,12 +219,18 @@ const defs: PartDef[] = [
     kind: "number",
     name: "Number In",
     category: "io",
-    blurb: "A multi-bit input. Click ▲ or ▼ (top or bottom half) to count, or type the value in the inspector.",
+    blurb: "A multi-bit input. Use the ▲ / ▼ controls to count. Click the value to select, or type an exact value in the inspector.",
     keywords: "input number bus value constant multi bit word",
     defaults: { bits: 4 },
     props: [BITS],
     boundary: "input",
-    geom: (p) => ({ w: 6, h: 2, pins: [{ id: "o", dir: "out", side: "r", at: 1, width: num(p.bits, 4) }] }),
+    geom: (p) => {
+      const bits = num(p.bits, 4);
+      // Reserve the complete word and stepper area. Size by width, never by the live value.
+      const characters = bits > 4 ? Math.ceil(Math.min(bits, 32) / 4) + 2 : 2;
+      const w = Math.max(6, Math.ceil((characters * 7 + 26) / G));
+      return { w, h: 2, pins: [{ id: "o", dir: "out", side: "r", at: 1, width: bits }] };
+    },
     initState: () => ({ value: 0 }),
     evaluate(io, p, s) {
       io.ov[0] = ((s.value ?? 0) & mask(num(p.bits, 4))) >>> 0;
@@ -336,7 +373,7 @@ const defs: PartDef[] = [
         ],
       };
     },
-    initState: (p) => ({ fb: new Uint8Array(1 << (2 * num(p.res, 4))), ver: 0, lastClk: 0 }),
+    initState: (p) => ({ fb: new Uint8Array(1 << (2 * num(p.res, 4))), fbWritten: new Uint8Array(1 << (2 * num(p.res, 4))), fbTouched: new Uint8Array(1 << (2 * num(p.res, 4))), fbWriteVersion: 0, ver: 0, lastClk: 0 }),
     evaluate(io, p, s) {
       const n = 1 << num(p.res, 4);
       const fb = s.fb as Uint8Array;
@@ -348,6 +385,13 @@ const defs: PartDef[] = [
       if (edge && !io.iu[3] && io.iv[3] && !io.iu[0] && !io.iu[1]) {
         const i = (io.iv[1]! % n) * n + (io.iv[0]! % n);
         const c = io.iu[2] ? 0 : io.iv[2]!;
+        // Unknown colour currently renders dark, but cannot count as a known written pixel.
+        const written = s.fbWritten ?? (s.fbWritten = new Uint8Array(fb.length));
+        written[i] = io.iu[2] ? 0 : 1;
+        const touched = s.fbTouched ?? (s.fbTouched = new Uint8Array(fb.length));
+        touched[i] = 1;
+        s.fbLastWrite = { index: i, value: c, known: !io.iu[2] };
+        s.fbWriteVersion = (s.fbWriteVersion ?? 0) + 1;
         if (fb[i] !== c) {
           fb[i] = c;
           s.ver = ((s.ver as number) ?? 0) + 1;
@@ -690,17 +734,16 @@ const defs: PartDef[] = [
         { id: "qn", dir: "out", side: "r", at: 3, width: 1, label: "Q̅" },
       ],
     }),
-    initState: () => ({ q: 0, lastClk: 0 }),
+    initState: () => ({ q: 0, qu: 0, lastClk: 0 }),
     evaluate(io, _p, s) {
       const clk = io.iu[1] ? -1 : io.iv[1]!;
-      if (s.lastClk === 0 && clk === 1) {
-        s.q = io.iu[0] ? 0 : io.iv[0]! & 1;
-      }
+      const edge = risingEdge(s.lastClk, clk);
+      if (!io.initializing && edge !== "none") storeWord(s, io.iv[0]!, io.iu[0]!, 1, edge === "definite");
       s.lastClk = clk;
       io.ov[0] = s.q ?? 0;
-      io.ou[0] = 0;
-      io.ov[1] = (s.q ?? 0) ^ 1;
-      io.ou[1] = 0;
+      io.ou[0] = s.qu ?? 0;
+      io.ov[1] = ((s.q ?? 0) ^ 1) & ~(s.qu ?? 0);
+      io.ou[1] = s.qu ?? 0;
     },
     transistors: () => 24,
     pkg: () => "74HC74",
@@ -727,15 +770,18 @@ const defs: PartDef[] = [
         ],
       };
     },
-    initState: () => ({ q: 0, lastClk: 0 }),
+    initState: () => ({ q: 0, qu: 0, lastClk: 0 }),
     evaluate(io, p, s) {
       const m = mask(num(p.bits, 8));
       const clk = io.iu[2] ? -1 : io.iv[2]!;
-      if (!io.iu[3] && io.iv[3]) s.q = 0;
-      else if (s.lastClk === 0 && clk === 1 && !io.iu[1] && io.iv[1]) s.q = (io.iv[0]! & ~io.iu[0]! & m) >>> 0;
+      const edge = risingEdge(s.lastClk, clk);
+      if (!io.initializing) {
+        if (edge !== "none" && (io.iu[1] || io.iv[1])) storeWord(s, io.iv[0]!, io.iu[0]!, m, edge === "definite" && !io.iu[1]);
+        clearWord(s, io.iv[3]!, io.iu[3]!, m);
+      }
       s.lastClk = clk;
       io.ov[0] = s.q ?? 0;
-      io.ou[0] = 0;
+      io.ou[0] = s.qu ?? 0;
     },
     transistors: (p) => 26 * num(p.bits, 8),
     pkg: () => "74HC574",
@@ -762,17 +808,22 @@ const defs: PartDef[] = [
         ],
       };
     },
-    initState: () => ({ q: 0, lastClk: 0 }),
+    initState: () => ({ q: 0, qu: 0, lastClk: 0 }),
     evaluate(io, p, s) {
       const m = mask(num(p.bits, 4));
       const clk = io.iu[1] ? -1 : io.iv[1]!;
-      if (!io.iu[2] && io.iv[2]) s.q = 0;
-      else if (s.lastClk === 0 && clk === 1 && !io.iu[0] && io.iv[0]) s.q = (((s.q ?? 0) + 1) & m) >>> 0;
+      const edge = risingEdge(s.lastClk, clk);
+      if (!io.initializing && edge !== "none" && (io.iu[0] || io.iv[0])) {
+        // Arithmetic with an uncertain count is conservatively unknown until reset.
+        storeWord(s, ((s.q ?? 0) + 1) & m, s.qu ? m : 0, m, edge === "definite" && !io.iu[0]);
+      }
+      if (!io.initializing) clearWord(s, io.iv[2]!, io.iu[2]!, m);
       s.lastClk = clk;
       io.ov[0] = s.q ?? 0;
-      io.ou[0] = 0;
-      io.ov[1] = s.q === m ? 1 : 0;
-      io.ou[1] = 0;
+      io.ou[0] = s.qu ?? 0;
+      const knownZero = (~(s.q ?? 0) & ~(s.qu ?? 0) & m) >>> 0;
+      io.ov[1] = !s.qu && s.q === m ? 1 : 0;
+      io.ou[1] = !knownZero && s.qu ? 1 : 0;
     },
     transistors: (p) => 40 * num(p.bits, 4),
     pkg: () => "74HC161",
@@ -796,20 +847,37 @@ const defs: PartDef[] = [
         { id: "q", dir: "out", side: "r", at: 4, width: num(p.bits, 8), label: "Q" },
       ],
     }),
-    initState: (p) => ({ mem: new Uint32Array(1 << num(p.addr, 4)), lastClk: 0 }),
+    initState: (p) => ({ mem: new Uint32Array(1 << num(p.addr, 4)), memu: new Uint32Array(1 << num(p.addr, 4)), lastClk: 0 }),
     evaluate(io, p, s) {
       const m = mask(num(p.bits, 8));
       const mem = s.mem!;
+      // Legacy live states from a recompile have known contents and no mask yet.
+      const memu = (s.memu ??= new Uint32Array(mem.length));
       const clk = io.iu[3] ? -1 : io.iv[3]!;
-      if (s.lastClk === 0 && clk === 1 && !io.iu[2] && io.iv[2] && !io.iu[0]) mem[io.iv[0]! % mem.length] = io.iv[1]! & m;
-      s.lastClk = clk;
-      if (io.iu[0]) {
-        io.ov[0] = 0;
-        io.ou[0] = m;
-      } else {
-        io.ov[0] = mem[io.iv[0]! % mem.length]!;
-        io.ou[0] = 0;
+      const edge = risingEdge(s.lastClk, clk);
+      const addressMask = mem.length - 1;
+      const addressUnknown = io.iu[0]! & addressMask;
+      const address = io.iv[0]! & addressMask;
+      const matches = (i: number) => ((i ^ address) & ~addressUnknown) === 0;
+      if (!io.initializing && edge !== "none" && (io.iu[2] || io.iv[2])) {
+        const definite = edge === "definite" && !io.iu[2] && !addressUnknown;
+        const write = (i: number) => {
+          const next = definite
+            ? { v: (io.iv[1]! & ~io.iu[1]! & m) >>> 0, u: (io.iu[1]! & m) >>> 0 }
+            : mergeWords(mem[i]!, memu[i]!, io.iv[1]!, io.iu[1]!, m);
+          mem[i] = next.v;
+          memu[i] = next.u;
+        };
+        if (!addressUnknown) write(address);
+        else for (let i = 0; i < mem.length; i++) if (matches(i)) write(i);
       }
+      s.lastClk = clk;
+      let read = { v: mem[address]!, u: memu[address]! };
+      if (addressUnknown) {
+        for (let i = 0; i < mem.length; i++) if (matches(i)) read = mergeWords(read.v, read.u, mem[i]!, memu[i]!, m);
+      }
+      io.ov[0] = read.v;
+      io.ou[0] = read.u;
     },
     transistors: (p) => 6 * num(p.bits, 8) * (1 << num(p.addr, 4)),
     pkg: () => "62256",

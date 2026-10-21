@@ -1,3 +1,6 @@
+import { selectView, setPartsOpen } from "./editor-controls";
+import { openInspectorDetails } from "./inspector-details";
+import { openProjectOptions } from "./project-options";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test as base, type Locator, type Page, type TestInfo } from "@playwright/test";
 import type { Project } from "../src/model/types";
@@ -45,6 +48,7 @@ const graphOf = (project: Project | null) =>
 
 async function currentDocument(page: Page): Promise<Project> {
   const waiting = page.waitForEvent("download");
+  await openProjectOptions(page);
   await page.locator(".topbar").getByRole("button", { name: "Export", exact: true }).click();
   const download = await waiting;
   const path = await download.path();
@@ -175,6 +179,9 @@ test("first lesson stays clear, cancels a wire safely, and rewards a real connec
   await expect
     .poll(async () => (await savedProject(page, "p_level_wire"))?.circuits.c_main?.wires.length)
     .toBe(1);
+  await expect(page.locator('[data-wire-guide="flip"]')).toBeVisible();
+  const source = page.locator('.canvas [data-part="io_A"] .interactive');
+  if (info.project.use.hasTouch) await source.tap(); else await source.click();
   await expect(page.locator(".lv-win")).toContainText("Your circuit works.");
   const connected = await savedProject(page, "p_level_wire");
   expect(connected?.circuits.c_main?.wires[0]).toMatchObject({
@@ -188,7 +195,7 @@ test("first lesson stays clear, cancels a wire safely, and rewards a real connec
 test("keyboard editing, search, view switching, and saved circuits preserve the user's work", async ({
   page,
 }, info) => {
-  await page.getByRole("button", { name: "Build freely", exact: true }).click();
+  await page.getByRole("button", { name: "New circuit", exact: true }).click();
   const circuitName = page.getByRole("textbox", { name: "Circuit name", exact: true });
   const originalName = await circuitName.inputValue();
   await circuitName.fill("Discard this circuit name");
@@ -199,7 +206,7 @@ test("keyboard editing, search, view switching, and saved circuits preserve the 
   const nameBox = await circuitName.boundingBox();
   const viewsBox = await page
     .locator(".topbar")
-    .getByRole("group", { name: "View", exact: true })
+    .locator(".cs-view-trigger")
     .boundingBox();
   expect(nameBox).not.toBeNull();
   expect(viewsBox).not.toBeNull();
@@ -213,6 +220,7 @@ test("keyboard editing, search, view switching, and saved circuits preserve the 
     overlapWidth > 0 && overlapHeight > 0,
     "The circuit name must not overlap the view controls",
   ).toBe(false);
+  await setPartsOpen(page, true, !!info.project.use.hasTouch);
   const search = page.getByRole("searchbox", { name: "Search parts…", exact: true });
   await search.fill("there-is-no-such-part");
   await expect(page.locator(".parts-search-status")).toContainText("No parts match");
@@ -224,7 +232,7 @@ test("keyboard editing, search, view switching, and saved circuits preserve the 
   await expect(search).toHaveValue("");
   await expect(search).toBeFocused();
 
-  const partsTab = page.getByRole("tab", { name: "Parts", exact: true });
+  const partsTab = page.locator(".forge-left").getByRole("tab", { name: "Parts", exact: true });
   await partsTab.focus();
   await partsTab.press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Layers", exact: true })).toBeFocused();
@@ -236,10 +244,12 @@ test("keyboard editing, search, view switching, and saved circuits preserve the 
   const nand = page.locator(".forge-left").getByRole("button", { name: "NAND", exact: true });
   await expect(nand).toBeFocused();
   await nand.press("Space");
-  await expect(nand).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".cs-pro-workspace-panels")).toBeHidden();
+  await expect(page.locator(".cs-placement-actions")).toBeFocused();
   await page.keyboard.press("Escape");
-  await expect(nand).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator(".cs-placement-actions")).toHaveCount(0);
   await expect(page.locator(".canvas [data-part]")).toHaveCount(0);
+  await setPartsOpen(page, true, !!info.project.use.hasTouch);
   await nand.press("Space");
   const canvas = page.locator(".canvas");
   const area = await canvas.boundingBox();
@@ -254,6 +264,7 @@ test("keyboard editing, search, view switching, and saved circuits preserve the 
     .toBe(1);
   const placedGraph = graphOf(await savedProject(page, "Refinement circuit"));
 
+  await openInspectorDetails(page, "settings", !!info.project.use.hasTouch);
   const label = page.getByRole("textbox", { name: "Label", exact: true });
   await label.fill("Discard this draft");
   await label.press("Escape");
@@ -307,19 +318,16 @@ test("keyboard editing, search, view switching, and saved circuits preserve the 
   expect(graphOf(await currentDocument(page))).toEqual(completedGraph);
 
   for (const name of ["2.5D", "3D", "Board preview"]) {
-    const button = page.locator(".topbar").getByRole("button", { name, exact: true });
-    await button.click();
-    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await selectView(page, name, !!info.project.use.hasTouch);
+    await expect(page.locator(".cs-view-trigger")).toContainText(name === "Board preview" ? "Board" : name);
     await expect(page.locator(".scene3d-gl canvas")).toBeVisible();
     expect(graphOf(await savedProject(page, "Refinement circuit"))).toEqual(completedGraph);
     expect(graphOf(await currentDocument(page))).toEqual(completedGraph);
   }
-  await page.locator(".topbar").getByRole("button", { name: "Schematic", exact: true }).click();
+  await selectView(page, "Schematic", !!info.project.use.hasTouch);
   await expect(canvas).toBeVisible();
   await expect(page.locator(".scene3d")).toHaveCount(0);
-  await expect(
-    page.locator(".topbar").getByRole("button", { name: "Schematic", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".cs-view-trigger")).toContainText("2D");
   expect(graphOf(await savedProject(page, "Refinement circuit"))).toEqual(completedGraph);
   expect(graphOf(await currentDocument(page))).toEqual(completedGraph);
 

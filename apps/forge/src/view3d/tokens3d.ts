@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { BLOCK_HUE, GATE_HUE, SEG_PATHS, TITLES, circ, formatValue, gateGeom, hexSegments, mixHex, rr, type Sig } from "../render/PartBody";
 import { mask, type PinSpec } from "../model/library";
 import { G, type Part, type Rot } from "../model/types";
+import { drivenInputDisplay, numberStepperBounds } from "../render/inputControls";
+import { chipCaption, chipCaptionIsSymbol } from "../render/chipCaption";
 
 /*
  * One circuit across views: silhouettes and port positions follow the schematic, while lit
@@ -43,13 +45,16 @@ export const PAL = {
   bed: "#0d1118",
 };
 
-/** Shared physical finishes; signal colours stay separate from the machine housing. */
+/** One cool-grey finish ramp, derived in OKLCH (H240°) and serialized for Three/mixHex.
+ * Engraving stays darkest; a readable graphite skirt joins the ceramic cap to the work surface.
+ * Signal colours remain independent of this permanent housing treatment.
+ */
 export const MACHINE_FINISH = {
-  ceramic: "#b9c5cd",
-  base: "#344353",
-  ink: "#243846",
-  secondary: "#415866",
-  edge: "#8295a1",
+  ceramic: "#b3c0c9",
+  base: "#42525e",
+  ink: "#202f39",
+  secondary: "#354653",
+  edge: "#6f808c",
   recess: "#17252e",
 };
 
@@ -148,10 +153,10 @@ function upright(ctx: CanvasRenderingContext2D, rot: Rot, cx: number, cy: number
 function rim(ctx: CanvasRenderingContext2D, d: Path2D, rot: Rot, W: number, H: number) {
   const [x1, y1, x2, y2] = ([[0, 0, 0, 1], [0, 0, 1, 0], [0, 1, 0, 0], [1, 0, 0, 0]] as const)[rot];
   const g = ctx.createLinearGradient(x1 * W, y1 * H, x2 * W, y2 * H);
-  g.addColorStop(0, "rgba(255,255,255,0.38)");
+  g.addColorStop(0, "rgba(255,255,255,0.22)");
   g.addColorStop(0.4, "rgba(255,255,255,0)");
   ctx.strokeStyle = g;
-  ctx.lineWidth = 1;
+  ctx.lineWidth = 0.8;
   ctx.stroke(d);
 }
 
@@ -166,7 +171,7 @@ function token(ctx: CanvasRenderingContext2D, d: string, hue: string, rot: Rot, 
 }
 
 function pinLabels(ctx: CanvasRenderingContext2D, pins: PinSpec[], W: number, H: number, rot: Rot, tiny = false) {
-  setFont(ctx, `500 ${tiny ? 5.5 : 6}px Inter, sans-serif`, 0.12);
+  setFont(ctx, `600 ${tiny ? 5.75 : 6.25}px Inter, sans-serif`, 0.1);
   ctx.fillStyle = MACHINE_FINISH.secondary;
   ctx.textBaseline = "middle";
   for (const p of pins) {
@@ -243,7 +248,8 @@ export interface TopInput {
   pins: PinSpec[];
   sig: Record<string, Sig>;
   input?: number;
-  chip?: { name: string; color?: string; glyph?: string };
+  inputDriven?: boolean;
+  chip?: { name: string; color?: string; glyph?: string; machineRole?: "scan" | "color" };
   factory?: boolean;
 }
 
@@ -253,12 +259,16 @@ export function topKey(t: TopInput) {
     .filter(([k]) => sigShown(t, k))
     .map(([k, v]) => `${k}${v.v}.${v.u}`)
     .join(",");
-  return `${t.part.kind}|${t.w}|${t.h}|${t.part.rot}|${JSON.stringify(t.props)}|${t.input ?? ""}|${s}|${t.chip?.name ?? ""}|${t.chip?.color ?? ""}|${t.chip?.glyph ?? ""}|${t.factory ? 1 : 0}`;
+  return `${t.part.kind}|${t.w}|${t.h}|${t.part.rot}|${JSON.stringify(t.props)}|${t.inputDriven ? "driven" : t.input ?? ""}|${s}|${t.chip?.name ?? ""}|${t.chip?.color ?? ""}|${t.chip?.glyph ?? ""}|${t.chip?.machineRole ?? ""}|${t.factory ? 1 : 0}`;
 }
 
 /** Only the signals a top face actually shows (so busy internal pins never force a redraw). */
 export function sigShown(t: TopInput, pin: string) {
   switch (t.part.kind) {
+    case "switch":
+    case "number":
+    case "button":
+      return !!t.inputDriven && pin === "o";
     case "clock":
       return pin === "o";
     case "led":
@@ -292,6 +302,21 @@ export function partDecal(t: TopInput): Decal {
       token(ctx, rr(0, 0, W, H, 5), hue, rot, W, H);
       extra?.();
     };
+    if (t.inputDriven && ["switch", "button", "number"].includes(part.kind)) {
+      const display = drivenInputDisplay(sig.o, part.kind === "number" ? Number(props.bits ?? 4) : 1);
+      const radius = part.kind === "switch" ? H / 2 : 5;
+      token(ctx, rr(0, 0, W, H, radius), "#5b6478", rot, W, H);
+      ctx.fillStyle = MACHINE_FINISH.recess;
+      ctx.fill(P(rr(3, 3, W - 6, H - 6, Math.max(2, radius - 3))));
+      upright(ctx, rot, cx, cy, () => {
+        setFont(ctx, `600 11px ${MONO}`);
+        ctx.fillStyle = display.tone === "unknown" ? MACHINE_SIGNAL.x : display.tone === "high" ? MACHINE_SIGNAL.high : display.tone === "bus" ? MACHINE_SIGNAL.bus : MACHINE_SIGNAL.low;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(display.text, cx, cy + 0.5);
+      });
+      return;
+    }
     switch (part.kind) {
       case "switch": {
         const on = (t.input ?? 0) === 1;
@@ -343,10 +368,16 @@ export function partDecal(t: TopInput): Decal {
           ctx.textAlign = "left";
           ctx.textBaseline = "middle";
           ctx.fillText(formatValue(t.input ?? 0, 0, bits, bits > 4 ? "hex" : "dec"), 8, cy + 0.5);
+          const stepper = numberStepperBounds(W, H);
+          ctx.fillStyle = PAL.btnCap;
+          ctx.fill(P(rr(stepper.x, stepper.y, stepper.width, stepper.height, 3)));
+          ctx.strokeStyle = MACHINE_FINISH.edge;
+          ctx.lineWidth = 0.6;
+          ctx.stroke(P(`M${stepper.x} ${cy} h${stepper.width}`));
           ctx.strokeStyle = PAL.text2;
           ctx.lineWidth = 1.2;
-          ctx.stroke(P(`M${W - 12} ${cy - 2} l3 -3 l3 3`));
-          ctx.stroke(P(`M${W - 12} ${cy + 2} l3 3 l3 -3`));
+          ctx.stroke(P(`M${stepper.x + stepper.width / 2 - 3} ${cy - 2} l3 -3 l3 3`));
+          ctx.stroke(P(`M${stepper.x + stepper.width / 2 - 3} ${cy + 2} l3 3 l3 -3`));
         });
         return;
       }
@@ -494,18 +525,37 @@ export function partDecal(t: TopInput): Decal {
       }
       default: {
         const isChip = part.kind === "chip";
-        const title = isChip ? t.chip?.glyph || t.chip?.name || "CHIP" : (TITLES[part.kind] ?? part.kind.toUpperCase());
+        const title = isChip ? chipCaption(t.chip?.name ?? "CHIP", t.chip?.glyph, W, H, rot, pins) : (TITLES[part.kind] ?? part.kind.toUpperCase());
         const hue = blockHue(part, t.chip?.color);
         const out = sig.o ?? sig.q;
         const stored = (part.kind === "reg" || part.kind === "counter") && out ? formatValue(out.v, out.u, out.w, out.w > 4 ? "hex" : "dec") : null;
-        const symbol = title.length <= 2;
+        const symbol = title !== null && (isChip ? chipCaptionIsSymbol(title) : title.length <= 2);
         box(hue, () => {
           upright(ctx, rot, cx, cy, () => {
+            const purpose = t.chip?.machineRole;
+            const showMark = !!purpose && W >= 54 && H >= 48;
+            if (showMark) {
+              // Permanent purpose markings, independent of the gate's transient signal colour.
+              ctx.fillStyle = MACHINE_FINISH.recess;
+              ctx.fill(P(rr(cx - 17, cy - 19, 34, 29, 5)));
+              if (purpose === "scan") {
+                ctx.strokeStyle = mixHex(hue, "#ffffff", .22);
+                ctx.lineWidth = 1.5; ctx.lineCap = "round"; ctx.lineJoin = "round";
+                ctx.stroke(P(`M${cx - 11} ${cy - 12} h22 v7 h-22 v7 h22`));
+                ctx.fillStyle = MACHINE_SIGNAL.high;
+                ctx.fill(P(circ(cx + 11, cy + 2, 2)));
+              } else {
+                for (const [index, color] of ["#df8a83", "#80c6a3", "#80b6dc"].entries()) {
+                  ctx.fillStyle = color;
+                  ctx.fill(P(rr(cx - 12 + index * 9, cy - 13, 6, 16, 2)));
+                }
+              }
+            }
             setFont(ctx, symbol ? "600 15px Inter, sans-serif" : "700 8.5px Inter, sans-serif", symbol ? 0 : 0.51);
             ctx.fillStyle = MACHINE_FINISH.ink;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillText(title, cx, stored !== null ? cy - 5 : cy + 0.5);
+            if (title) ctx.fillText(title, cx, showMark ? cy + 20 : stored !== null ? cy - 5 : cy + 0.5);
             if (stored !== null) {
               const readoutWidth = Math.min(W - 12, Math.max(W * 0.56, stored.length * 5.5 + 8));
               ctx.fillStyle = MACHINE_FINISH.recess;
@@ -614,9 +664,10 @@ export function cornerGeometry(len: number, thick: number) {
 }
 
 /** A note, drawn like the 2D margin annotation (amber rule on the left, 8.5px text, 140px wide). */
+export const NOTE_FONT_PX = 8.5;
 export function noteDecal(text: string): Decal {
   const W = 14 * G;
-  const font = "400 8.5px Inter, sans-serif";
+  const font = `400 ${NOTE_FONT_PX}px Inter, sans-serif`;
   const probe = document.createElement("canvas").getContext("2d")!;
   probe.font = font;
   const lines: string[] = [];

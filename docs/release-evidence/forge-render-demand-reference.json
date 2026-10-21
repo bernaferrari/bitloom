@@ -1,0 +1,183 @@
+{
+  "source": ".local/render-demand-spatial-wires-final.log",
+  "scope": "Small reduced-motion interactive Forge scenes; normal motion and Workshop remain continuous. Draws count actual renderer.info.render.frame changes, not RAF callbacks.",
+  "baseline": [
+    {
+      "scenario": "settled 3D before fix",
+      "before": 45,
+      "after": 51,
+      "elapsedMs": 1195
+    },
+    {
+      "scenario": "held invalid 3D draft before fix",
+      "before": 46,
+      "after": 50,
+      "elapsedMs": 1427
+    }
+  ],
+  "checks": [
+    {
+      "project": "chromium-1440x900",
+      "measurements": [
+        {
+          "mode": "2.5D",
+          "scenario": "idle draw",
+          "before": 3,
+          "after": 3,
+          "elapsed": 1001.0999999642372,
+          "graphics": {
+            "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+            "software": true,
+            "lite": true
+          },
+          "calls": 24
+        },
+        {
+          "mode": "2.5D",
+          "scenario": "keyboard selection outside canvas",
+          "before": 4,
+          "after": 4,
+          "elapsed": 1000.8000000119209
+        },
+        {
+          "mode": "2.5D",
+          "scenario": "held invalid draft",
+          "before": 9,
+          "after": 10,
+          "elapsed": 1001
+        }
+      ]
+    },
+    {
+      "project": "chromium-1440x900",
+      "measurements": [
+        {
+          "mode": "3D",
+          "scenario": "idle draw",
+          "before": 3,
+          "after": 3,
+          "elapsed": 1001.5,
+          "graphics": {
+            "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+            "software": true,
+            "lite": true
+          },
+          "calls": 24
+        },
+        {
+          "mode": "3D",
+          "scenario": "keyboard selection outside canvas",
+          "before": 4,
+          "after": 4,
+          "elapsed": 1000.6999999880791
+        },
+        {
+          "mode": "3D",
+          "scenario": "held invalid draft",
+          "before": 10,
+          "after": 10,
+          "elapsed": 1001.6999999880791
+        }
+      ]
+    },
+    {
+      "project": "chromium-800x1280-touch",
+      "measurements": [
+        {
+          "mode": "2.5D",
+          "scenario": "idle draw",
+          "before": 3,
+          "after": 3,
+          "elapsed": 1001.1000000238419,
+          "graphics": {
+            "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+            "software": true,
+            "lite": true
+          },
+          "calls": 24
+        },
+        {
+          "mode": "2.5D",
+          "scenario": "keyboard selection outside canvas",
+          "before": 4,
+          "after": 4,
+          "elapsed": 1000.8000000119209
+        },
+        {
+          "mode": "2.5D",
+          "scenario": "held invalid draft",
+          "before": 14,
+          "after": 14,
+          "elapsed": 1001.6999999880791
+        }
+      ]
+    },
+    {
+      "project": "chromium-800x1280-touch",
+      "measurements": [
+        {
+          "mode": "3D",
+          "scenario": "idle draw",
+          "before": 3,
+          "after": 3,
+          "elapsed": 1001.8999999761581,
+          "graphics": {
+            "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+            "software": true,
+            "lite": true
+          },
+          "calls": 24
+        },
+        {
+          "mode": "3D",
+          "scenario": "keyboard selection outside canvas",
+          "before": 4,
+          "after": 4,
+          "elapsed": 1000.5
+        },
+        {
+          "mode": "3D",
+          "scenario": "held invalid draft",
+          "before": 11,
+          "after": 11,
+          "elapsed": 1001
+        }
+      ]
+    }
+  ],
+  "wakeChecks": [
+    "input/output changes",
+    "Escape cancels held draft",
+    "camera zoom",
+    "viewport resize"
+  ],
+  "unresolvedSeparateObservation": {
+    "issue": "sf-nj8.35",
+    "workflow": "Desktop 3D endpoint repair, Undo, then Shift-click source and lamp to move the connected selection",
+    "expectedSelectionContains": [
+      "wire",
+      "source",
+      "lamp"
+    ],
+    "observedSelectionContains": [
+      "wire",
+      "lamp"
+    ],
+    "combinedRun": {
+      "passed": 13,
+      "failed": 1
+    },
+    "diagnosticRepeats": {
+      "passed": 3,
+      "failed": 0,
+      "sourcePortDistancePx": 85.9,
+      "pointerTarget": "canvas",
+      "resultingDrag": "part"
+    },
+    "cleanUninstrumentedRepeats": {
+      "passed": 3,
+      "failed": 0
+    },
+    "cause": "Unproven; no guessed fix or artificial interaction delay was added."
+  }
+}

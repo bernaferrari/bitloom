@@ -1,11 +1,9 @@
 import type { CSSProperties } from "react";
-import { setUserInput } from "../state/inputInteraction";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   CATEGORY_ORDER,
   LIBRARY,
   chipBoundary,
-  mask,
   partName,
   propsOf,
   type PropSpec,
@@ -36,8 +34,18 @@ import { I } from "./icons";
 import { PartPreview, useAvailable } from "./PartPreview";
 import { usePartText, useT } from "./useT";
 import { openChipDialog } from "./Overlays";
-import { SignalInspector } from "./SignalInspector";
+import { SignalInspector, requestSignalInspectorFocus } from "./SignalInspector";
+import { PixelInspector } from "./PixelInspector";
+import { PicturePanel } from "./PicturePanel";
 import { signalInspectorText, signalRuleKey } from "./signalInspectorCopy";
+import { workbenchEntryCopy } from "./workbenchEntryCopy";
+import { WireCrossingDetails } from "./WireCrossingDetails";
+import { NandPackagePanel } from "./NandPackagePanel";
+import { MemoryInspector } from "./MemoryInspector";
+import { SignalWatchControls, SignalWatchPanel } from "./SignalWatches";
+import { InputValueEditor } from "./InputValueEditor";
+import { IntegerSetting } from "./IntegerSetting";
+import { inputValueCopy } from "./inputValueCopy";
 
 const LED_COLORS = [
   "#34f5a0",
@@ -70,6 +78,7 @@ export function Inspector() {
       ) : (
         <CircuitInspector />
       )}
+      <SignalWatchPanel />
     </aside>
   );
 }
@@ -84,8 +93,9 @@ function useStats() {
   return engine.stats();
 }
 
-function CircuitInspector() {
+export function CircuitInspector() {
   const t = useT();
+  const locale = useStore(editor, (s) => s.locale);
   const project = useStore(editor, (s) => s.project);
   const active = useStore(editor, (s) => s.active);
   const trail = useStore(editor, (s) => s.trail);
@@ -115,8 +125,8 @@ function CircuitInspector() {
         </div>
       </div>
 
-      <div className="insp-section">
-        <span className="label">{t("inspector.stats")}</span>
+      <details className="insp-section cs-circuit-stats">
+        <summary>{workbenchEntryCopy(locale, "stats")}</summary>
         <div className="stats">
           <div className="stat">
             <b>{stats.gates}</b>
@@ -142,7 +152,9 @@ function CircuitInspector() {
           </div>
         </div>
         {stats.loops && <span className="hint">↻ {t("inspector.loops")}</span>}
-      </div>
+      </details>
+
+      <NandPackagePanel />
 
       {isChip && (
         <>
@@ -236,7 +248,10 @@ function CircuitInspector() {
 function PartInspector({ part }: { part: Part }) {
   const t = useT();
   const pt = usePartText();
+  const locale = useStore(editor, (s) => s.locale);
   const project = useStore(editor, (s) => s.project);
+  const active = useStore(editor, (s) => s.active);
+  const instanceTrail = useStore(editor, (s) => s.instanceTrail);
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const def = LIBRARY[part.kind];
   const chip = part.kind === "chip" ? project.circuits[String(part.props.circuit)] : undefined;
@@ -249,6 +264,7 @@ function PartInspector({ part }: { part: Part }) {
       ? pt.blurb(part.kind, def.blurb)
       : "";
   const isInput = part.kind === "switch" || part.kind === "number";
+  const parentDriven = engine.inputIsDriven(part.id);
   const bits = Number(props.bits ?? 1);
   const hasLiveRule = signalRuleKey(part.kind, Number(props.inputs ?? 1)) !== null;
 
@@ -261,41 +277,50 @@ function PartInspector({ part }: { part: Part }) {
         <div className="cs-inspector-identity">
           <h3>{part.label || name}</h3>
           {part.label && part.label !== name && <p>{name}</p>}
-          {!hasLiveRule && blurb && <p>{blurb}</p>}
+          {!hasLiveRule && !parentDriven && !isInput && blurb && <p>{blurb}</p>}
         </div>
       </div>
 
+      {isInput && !parentDriven && <InputValueEditor key={`${project.id}:${active}:${instanceTrail.join("/")}:${part.id}`} id={part.id} bits={part.kind === "number" ? bits : 1} />}
+      {parentDriven && <ParentInputSource part={part} />}
       <SignalInspector part={part} />
+      <PicturePanel inline partId={part.id} />
+      <PixelInspector part={part} />
+      <NandPackagePanel partId={part.id} />
 
-      <div className="insp-section">
-        {!part.locked && part.kind !== "chip" && <KindField part={part} />}
-        <div className="row">
-          <span>{t("inspector.label")}</span>
-          <TextField
-            label={t("inspector.label")}
-            value={part.label ?? ""}
-            onCommit={(v) => setLabel(part.id, v)}
-            placeholder="—"
-          />
+      <details className="cs-component-settings">
+        <summary>{signalInspectorText(locale, "settings")}</summary>
+        <div className="insp-section">
+          {!part.locked && part.kind !== "chip" && <KindField part={part} />}
+          <div className="row">
+            <span>{t("inspector.label")}</span>
+            <TextField
+              label={t("inspector.label")}
+              value={part.label ?? ""}
+              onCommit={(v) => setLabel(part.id, v)}
+              placeholder="—"
+            />
+          </div>
+          {!part.locked &&
+            def?.props.map((spec) => (
+              <PropField key={spec.key} spec={spec} part={part} value={props[spec.key]} />
+            ))}
         </div>
-        {!part.locked &&
-          def?.props.map((spec) => (
-            <PropField key={spec.key} spec={spec} part={part} value={props[spec.key]} />
-          ))}
-      </div>
+        {!part.locked && (
+          <div className="actions">
+            <button className="btn" onClick={() => rotateSelection(1)}>
+              <I.rotate size={14} /> {t("inspector.rotate")} <kbd>R</kbd>
+            </button>
+            <button className="btn danger" aria-label={t("home.delete")} onClick={deleteSelection}>
+              <I.trash size={14} />
+            </button>
+          </div>
+        )}
+      </details>
 
       <PartTruth part={part} />
-
-      {isInput && (
-        <div className="insp-section">
-          <span className="label">{t("inspector.value")}</span>
-          {part.kind === "number" ? (
-            <BitsEditor id={part.id} bits={bits} />
-          ) : (
-            <BitsEditor id={part.id} bits={1} />
-          )}
-        </div>
-      )}
+      <MemoryInspector part={part} />
+      <SignalWatchControls part={part} />
 
       {chip && (
         <div className="insp-section">
@@ -305,16 +330,6 @@ function PartInspector({ part }: { part: Part }) {
         </div>
       )}
 
-      {!part.locked && (
-        <div className="actions">
-          <button className="btn" onClick={() => rotateSelection(1)}>
-            <I.rotate size={14} /> {t("inspector.rotate")} <kbd>R</kbd>
-          </button>
-          <button className="btn danger" aria-label={t("home.delete")} onClick={deleteSelection}>
-            <I.trash size={14} />
-          </button>
-        </div>
-      )}
       {part.locked && <p className="hint">🔒 {t("toast.locked")}</p>}
     </div>
   );
@@ -328,6 +343,32 @@ function roleOf(kind: string): "source" | "sink" | "logic" {
   if (!pins.some((x) => x.dir === "in")) return "source";
   if (!pins.some((x) => x.dir === "out")) return "sink";
   return "logic";
+}
+
+/** A boundary input belongs to this exact chip occurrence, not the first matching definition. */
+function ParentInputSource({ part }: { part: Part }) {
+  const locale = useStore(editor, (state) => state.locale);
+  const project = useStore(editor, (state) => state.project);
+  const active = useStore(editor, (state) => state.active);
+  const trail = useStore(editor, (state) => state.trail);
+  const instances = useStore(editor, (state) => state.instanceTrail);
+  const parentId = trail.at(-1), instanceId = instances.at(-1);
+  const parent = parentId ? project.circuits[parentId] : undefined;
+  const instance = parent?.parts.find((component) => component.id === instanceId && component.kind === "chip" && component.props.circuit === active);
+  const source = instance && parent?.wires.find((wire) => wire.to.part === instance.id && wire.to.pin === part.id);
+  const target = source && parent?.parts.find((component) => component.id === source.from.part);
+  const destination = target ?? instance;
+  return <div className="insp-section">
+    <p className="cs-inspector-signal-note">{signalInspectorText(locale, "drivenByParent")}</p>
+    {!target && instance && <p className="cs-inspector-signal-note">{inputValueCopy(locale, "parentUnconnected")}</p>}
+    {destination && <button className="btn" type="button" onClick={() => {
+      const latest = editor.get();
+      if (latest.project !== project || latest.active !== active || latest.instanceTrail !== instances || latest.trail !== trail) return;
+      requestSignalInspectorFocus(destination.id);
+      exitChip();
+      editor.set({ selection: [destination.id] });
+    }}><I.arrowLeft size={14} />{inputValueCopy(locale, target ? "parentSource" : "parentInput")}</button>}
+  </div>;
 }
 
 /** Change the part's type in place: position and still-matching wires are kept (see changeKind). */
@@ -371,86 +412,11 @@ function KindField({ part }: { part: Part }) {
   );
 }
 
-function BitsEditor({ id, bits }: { id: string; bits: number }) {
-  const v = engine.getInput(id);
-  const [text, setText] = useState(String(v));
-  useEffect(() => setText(String(v)), [v]);
-  return (
-    <>
-      <div className="bits-editor">
-        {Array.from({ length: bits }, (_, i) => bits - 1 - i).map((b) => (
-          <button
-            key={b}
-            className={(v >> b) & 1 ? "on" : ""}
-            aria-label={`Bit ${b}`}
-            aria-pressed={!!((v >> b) & 1)}
-            onClick={() => setUserInput(id, (v ^ (1 << b)) >>> 0)}
-            title={`bit ${b}`}
-          >
-            {(v >> b) & 1}
-          </button>
-        ))}
-      </div>
-      {bits > 1 && (
-        <div className="row">
-          <span>Dec / 0x hex</span>
-          <input
-            className="field"
-            aria-label="Dec / 0x hex"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              e.stopPropagation();
-              if (e.key === "Enter") (e.target as HTMLInputElement).blur();
-            }}
-            onBlur={() => {
-              const n = text.trim().toLowerCase().startsWith("0x")
-                ? parseInt(text, 16)
-                : parseInt(text, 10);
-              if (!Number.isNaN(n)) setUserInput(id, (n & mask(bits)) >>> 0);
-            }}
-          />
-        </div>
-      )}
-    </>
-  );
-}
-
 function PropField({ spec, part, value }: { spec: PropSpec; part: Part; value: unknown }) {
   if (spec.type === "int") {
-    const v = Number(value ?? spec.min);
-    const set = (n: number) =>
-      setProp(part.id, spec.key, Math.min(spec.max, Math.max(spec.min, n)));
-    return (
-      <div className="row">
-        <span>{spec.label}</span>
-        <div className="stepper">
-          <button
-            aria-label={`${spec.label} −`}
-            disabled={v <= spec.min}
-            onClick={() => set(v - 1)}
-          >
-            −
-          </button>
-          <input
-            aria-label={spec.label}
-            value={v}
-            onChange={(e) => {
-              const n = parseInt(e.target.value, 10);
-              if (!Number.isNaN(n)) set(n);
-            }}
-            onKeyDown={(e) => e.stopPropagation()}
-          />
-          <button
-            aria-label={`${spec.label} +`}
-            disabled={v >= spec.max}
-            onClick={() => set(v + 1)}
-          >
-            +
-          </button>
-        </div>
-      </div>
-    );
+    return <IntegerSetting label={spec.label} value={Number(value ?? spec.min)} min={spec.min} max={spec.max} onCommit={(next) => {
+      if (activeCircuit().parts.find((component) => component.id === part.id) === part) setProp(part.id, spec.key, next);
+    }} />;
   }
   if (spec.type === "select") {
     return (
@@ -705,6 +671,7 @@ function WireInspector({ id }: { id: string }) {
           </p>
         </div>
       </div>
+      <WireCrossingDetails wireId={id} />
       <div className="actions">
         <button className="btn danger" onClick={deleteSelection}>
           <I.trash size={14} /> Delete
@@ -787,7 +754,5 @@ function PartTruth({ part }: { part: Part }) {
       </table>
     </div>
   );
-  return signalRuleKey(part.kind, ins.length)
-    ? <details className="cs-inspector-truth"><summary>{signalInspectorText(locale, "truthTable")}</summary>{table}</details>
-    : table;
+  return <details className="cs-inspector-truth"><summary>{signalInspectorText(locale, "truthTable")}</summary>{table}</details>;
 }

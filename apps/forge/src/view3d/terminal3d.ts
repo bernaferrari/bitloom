@@ -1,6 +1,12 @@
 import * as THREE from "three";
 import type { Vec } from "../model/types";
 
+const INNER_HALF_WIDTH = 0.018;
+const BEVEL = 0.002;
+export const TERMINAL_CABLE_MARGIN = 0.001;
+/** The bevel extends into the opening; leave visible clearance on both sides. */
+export const TERMINAL_MAX_CABLE_WIDTH = 2 * (INNER_HALF_WIDTH - BEVEL - TERMINAL_CABLE_MARGIN);
+
 /** A lead enters a low, open-ended sleeve along the pin's actual routing direction.
  * No decorative holes facing the sky: the conductor passes through the opening.
  */
@@ -22,14 +28,14 @@ export function terminalSleeveGeometry() {
   shape.lineTo(-0.025, 0.032);
   shape.lineTo(0.025, 0.032);
   shape.lineTo(0.025, 0);
-  shape.lineTo(0.018, 0);
-  shape.lineTo(0.018, 0.025);
-  shape.lineTo(-0.018, 0.025);
-  shape.lineTo(-0.018, 0);
+  shape.lineTo(INNER_HALF_WIDTH, 0);
+  shape.lineTo(INNER_HALF_WIDTH, 0.025);
+  shape.lineTo(-INNER_HALF_WIDTH, 0.025);
+  shape.lineTo(-INNER_HALF_WIDTH, 0);
   shape.closePath();
   const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.055, bevelEnabled: true, bevelSegments: 1,
-    steps: 1, bevelSize: 0.002, bevelThickness: 0.002,
+    depth: 0.055, bevelEnabled: true, bevelSegments: 3,
+    steps: 1, bevelSize: BEVEL, bevelThickness: BEVEL,
   });
   // Shape X becomes world Z; extrusion Z becomes the cable's X axis.
   geometry.rotateY(Math.PI / 2);

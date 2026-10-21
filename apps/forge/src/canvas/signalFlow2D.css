@@ -22,6 +22,7 @@
 .cs-signal-pill[data-tone="unknown"] rect { stroke: var(--sig-x); }
 .cs-signal-equation text { font-size: 11px; font-weight: 500; }
 .cs-signal-packet rect { fill: var(--canvas); }
+.cs-signal-pill[data-signal-carrier] rect { fill: var(--canvas); }
 .cs-signal-focus-hint {
   fill: var(--text-2);
   font: 12px Inter, ui-sans-serif, system-ui, sans-serif;

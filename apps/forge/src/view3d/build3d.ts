@@ -1,6 +1,8 @@
-import { placedPins, routeWire, distToPolyline, type PlacedPin } from "../model/geometry";
+import { placedPins, distToPolyline, type PlacedPin } from "../model/geometry";
 import { planRoutes, type RoutePlan, type RouteReq } from "../model/plan";
 import type { Circuit, Part, Project, Vec } from "../model/types";
+import { connectionCompatibility } from "../model/connection";
+import { wireDraftPoints } from "../model/wireDraftRoute";
 
 /** Route every wire the way the 2D canvas does (shared trunks, junction dots, crossing hops). */
 export function planCircuit(circuit: Circuit, project: Project): RoutePlan {
@@ -23,37 +25,7 @@ export function planCircuit(circuit: Circuit, project: Project): RoutePlan {
   return planRoutes(reqs);
 }
 
-/**
- * The 2D wire path (roundedPath, radius r) as a polyline: each corner becomes a short quadratic arc.
- * Points in the same units as the input.
- */
-export function roundPolyline(points: Vec[], r: number, steps = 4): Vec[] {
-  if (points.length < 3) return points.slice();
-  const out: Vec[] = [points[0]!];
-  for (let i = 1; i < points.length - 1; i++) {
-    const p0 = points[i - 1]!;
-    const p1 = points[i]!;
-    const p2 = points[i + 1]!;
-    const l1 = Math.hypot(p1.x - p0.x, p1.y - p0.y);
-    const l2 = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-    const rr = Math.min(r, l1 / 2, l2 / 2);
-    if (rr <= 1e-6) {
-      out.push(p1);
-      continue;
-    }
-    const a = { x: p1.x - ((p1.x - p0.x) / l1) * rr, y: p1.y - ((p1.y - p0.y) / l1) * rr };
-    const b = { x: p1.x + ((p2.x - p1.x) / l2) * rr, y: p1.y + ((p2.y - p1.y) / l2) * rr };
-    out.push(a);
-    for (let k = 1; k < steps; k++) {
-      const t = k / steps;
-      const u = 1 - t;
-      out.push({ x: u * u * a.x + 2 * u * t * p1.x + t * t * b.x, y: u * u * a.y + 2 * u * t * p1.y + t * t * b.y });
-    }
-    out.push(b);
-  }
-  out.push(points[points.length - 1]!);
-  return out;
-}
+export { roundPolyline } from "../model/wireCrossings";
 
 /** Split a polyline's horizontal runs around hop points (gap of ±r), returning the pieces. */
 export function cutHops(points: Vec[], hops: Vec[], r: number): Vec[][] {
@@ -109,8 +81,8 @@ export function pinsOf(circuit: Circuit, project: Project): PinPick[] {
   return out;
 }
 
-/** Same rule as the 2D editor: opposite direction, different part. */
-export const canConnect = (from: { part: string; dir: "in" | "out" }, to: { part: string; dir: "in" | "out" }) => to.dir !== from.dir && to.part !== from.part;
+/** The same constant-time port policy used by the schematic and actual connection edits. */
+export const canConnect = (from: Pick<PinPick, "part" | "pin" | "dir" | "width">, to: Pick<PinPick, "part" | "pin" | "dir" | "width">) => connectionCompatibility(from, to) === "connect";
 
 /** Nearest pin within `tol` grid units of (gx, gy), optionally filtered. */
 export function nearestPin(pins: PinPick[], gx: number, gy: number, tol: number, accept?: (p: PinPick) => boolean): PinPick | null {
@@ -130,17 +102,11 @@ export function nearestPin(pins: PinPick[], gx: number, gy: number, tol: number,
 
 /** Orthogonal belt preview from a pin to a target pin, or to a free cursor point. */
 export function previewRoute(from: PinPick, to: PinPick | null, cursor: Vec): Vec[] {
-  const a = { x: from.x, y: from.y };
-  const da = { x: from.dx, y: from.dy };
-  if (to) {
-    const b = { x: to.x, y: to.y };
-    const db = { x: to.dx, y: to.dy };
-    return from.dir === "out" ? routeWire(a, da, b, db) : routeWire(b, db, a, da).reverse();
-  }
-  const end = { x: Math.round(cursor.x * 2) / 2, y: Math.round(cursor.y * 2) / 2 };
-  const back = { x: -da.x, y: -da.y };
-  const db = Math.abs(end.x - a.x) > Math.abs(end.y - a.y) ? { x: Math.sign(a.x - end.x) || back.x, y: 0 } : { x: 0, y: Math.sign(a.y - end.y) || back.y };
-  return routeWire(a, da, end, db);
+  return wireDraftPoints(
+    { pos: { x: from.x, y: from.y }, dir: { x: from.dx, y: from.dy }, spec: { dir: from.dir } },
+    { x: Math.round(cursor.x * 2) / 2, y: Math.round(cursor.y * 2) / 2 },
+    to ? { pos: { x: to.x, y: to.y }, dir: { x: to.dx, y: to.dy }, spec: { dir: to.dir } } : undefined,
+  );
 }
 
 export interface FootRect {
@@ -213,4 +179,33 @@ export function dropPose(ms: number, height = 0.55): { y: number; sx: number; sy
   const u = Math.min(1, (ms - DROP_FALL) / DROP_SETTLE);
   const sq = 0.3 * (1 - u) * (1 - u) * Math.cos(u * Math.PI * 2.2);
   return { y: 0, sx: 1 + sq * 0.5, sy: 1 - sq, impact: true, done: u >= 1 };
+}
+
+export interface ProjectedWirePoint extends Vec {
+  depth: number;
+  /** Visible half-width of the shaft ending at this point, in screen pixels. */
+  strokeRadius?: number;
+}
+
+/** Actual stroke coverage has front-depth priority; forgiving empty space uses nearest distance. */
+export function projectedWireUnder(routes: ReadonlyMap<string, readonly ProjectedWirePoint[]>, x: number, y: number, tolerance: number): string | null {
+  let nearest: string | null = null, distance = tolerance;
+  let visible: string | null = null, frontDepth = Infinity, strokeDistance = Infinity;
+  for (const [id, points] of routes) {
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1]!, b = points[i]!;
+      if (a.depth < -1 || a.depth > 1 || b.depth < -1 || b.depth > 1) continue;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const lengthSq = dx * dx + dy * dy;
+      const t = lengthSq ? Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / lengthSq)) : 0;
+      const d = Math.hypot(x - a.x - t * dx, y - a.y - t * dy);
+      const z = a.depth + (b.depth - a.depth) * t;
+      const radius = b.strokeRadius ?? .5;
+      if (d <= radius && (z < frontDepth - 1e-7 || (Math.abs(z - frontDepth) <= 1e-7 && d < strokeDistance))) {
+        visible = id; frontDepth = z; strokeDistance = d;
+      }
+      if (d <= tolerance && d < distance) { nearest = id; distance = d; }
+    }
+  }
+  return visible ?? nearest;
 }

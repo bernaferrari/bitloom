@@ -1,5 +1,6 @@
 import { LIBRARY, chipGeom, mask, partGeom, propsOf, type EvalIO, type NodeState, type PartDef } from "../model/library";
 import type { Circuit, Part, PinRef, Project } from "../model/types";
+import { ExplanationRecorder, type CapturedSignal, type CapturedOutput, type EvaluationEvent } from "./explanation";
 
 interface Ctx {
   circuit: Circuit;
@@ -68,10 +69,16 @@ export class Engine {
   traces: Trace[] = [];
   history: Sample[] = [];
   historyLimit = 400;
+  readonly explanation = new ExplanationRecorder();
+  private action = 0;
+  private delta = 0;
   private dirty: number[] = [];
   private dirtyFlag = new Uint8Array(0);
   private listeners = new Set<() => void>();
   private outNet = new Map<string, number>();
+  private compiledContext: { project: string; circuit: string } | null = null;
+  private viewedContext: Ctx | null = null;
+  private viewedPath: readonly string[] = [];
   private io: EvalIO = { iv: [], iu: [], ov: [], ou: [] };
 
   subscribe = (fn: () => void) => {
@@ -86,7 +93,22 @@ export class Engine {
   }
 
   compile(project: Project, rootId: string) {
-    const prev = this.nodeByKey;
+    // Net indices are rebuilt even for an edit in the same project. Never retain stale causes.
+    this.explanation.clear();
+    this.delta = 0;
+    // Stable part IDs belong to one project/circuit, not to every opened document.
+    // Ordinary edits preserve runtime; changing that identity starts a fresh machine.
+    const sameContext = this.compiledContext?.project === project.id && this.compiledContext.circuit === rootId;
+    if (!sameContext) this.explanation.stop();
+    const prev = sameContext ? this.nodeByKey : new Map<string, SimNode>();
+    this.compiledContext = { project: project.id, circuit: rootId };
+    if (!sameContext) {
+      this.ticks = 0;
+      this.waves = 0;
+      this.history = [];
+      this.lastWave.clear();
+      this.oscillating = false;
+    }
     const rootCircuit = project.circuits[rootId];
     this.nodes = [];
     this.nodeByKey = new Map();
@@ -153,6 +175,7 @@ export class Engine {
 
     this.root = makeCtx(rootCircuit, "");
     collect(this.root, [rootId]);
+    this.viewedContext = this.root;
 
     for (const node of this.nodes) {
       const g = node.def.geom(node.props);
@@ -188,8 +211,55 @@ export class Engine {
     this.dirtyFlag = new Uint8Array(this.nodes.length);
     this.dirty = [];
     for (let i = 0; i < this.nodes.length; i++) this.mark(i);
-    this.buildTraces();
+    this.setViewPath(this.viewedPath);
+    this.initializeNets();
+  }
+
+  /** Establish net values without treating synthetic all-X nets as real clock edges. */
+  private initializeNets() {
+    this.io.initializing = true;
+    try { this.settle(true); }
+    finally { this.io.initializing = false; }
+    // Apply asynchronous clears against settled inputs, never the synthetic startup X values.
+    this.nodes.forEach((node, index) => {
+      if (node.part.kind === "reg" || node.part.kind === "counter") this.mark(index);
+    });
     this.settle(true);
+  }
+
+  /** Inspect one placed instance while its complete parent machine keeps running. */
+  setViewPath(path: readonly string[]) {
+    let ctx = this.root;
+    if (!ctx) return;
+    const resolved: string[] = [];
+    for (const id of path) {
+      const child = ctx.children.get(id);
+      if (!child) break;
+      ctx = child;
+      resolved.push(id);
+    }
+    this.viewedPath = resolved;
+    this.viewedContext = ctx;
+    this.buildTraces();
+  }
+
+  /** Runtime for a visible part. Canonical instance keys remain available in nodeByKey. */
+  nodeAt(partId: string) {
+    return this.nodeByKey.get(`${this.viewedContext?.path ?? ""}${partId}`);
+  }
+
+  /** Map a flattened analysis result onto the component visible at this level of the machine. */
+  visiblePartId(key: string) {
+    const ctx = this.viewedContext;
+    if (!ctx || !key.startsWith(ctx.path)) return null;
+    const id = key.slice(ctx.path.length).split("/")[0]!;
+    return ctx.parts.has(id) ? id : null;
+  }
+
+  /** Boundary inputs in a placed chip are driven by their parent, not a local test switch. */
+  inputIsDriven(partId: string) {
+    const ctx = this.viewedContext;
+    return !!ctx?.parent && LIBRARY[ctx.parts.get(partId)?.kind ?? ""]?.boundary === "input";
   }
 
   private resolveSource(ctx: Ctx, partId: string, pinId: string, depth: number): number {
@@ -219,10 +289,11 @@ export class Engine {
     return this.outNet.get(`${ctx.path}${partId}:${pinId}`) ?? -1;
   }
 
-  /** Net carrying the value at a pin of a part in the root circuit (inputs follow their wire). */
+  /** Net at a visible part's pin, including the exact instance's parent connections. */
   netAt(partId: string, pinId: string, dir: "in" | "out"): number {
-    if (!this.root) return -1;
-    return dir === "out" ? this.resolveOutput(this.root, partId, pinId, 0) : this.resolveSource(this.root, partId, pinId, 0);
+    const ctx = this.viewedContext;
+    if (!ctx) return -1;
+    return dir === "out" ? this.resolveOutput(ctx, partId, pinId, 0) : this.resolveSource(ctx, partId, pinId, 0);
   }
 
   value(net: number, width: number) {
@@ -243,7 +314,9 @@ export class Engine {
     const pendingNet: number[] = [];
     const pendingV: number[] = [];
     const pendingU: number[] = [];
+    const evaluations: { event: Omit<EvaluationEvent, "id">; nets: number[] }[] = [];
     const wave = this.dirty;
+    this.delta++;
     this.dirty = [];
     for (const i of wave) this.dirtyFlag[i] = 0;
     for (const i of wave) {
@@ -262,7 +335,18 @@ export class Engine {
         }
       }
       io.ov.length = io.ou.length = node.outs.length;
+      const capture = this.explanation.enabled && !io.initializing;
+      const pinGeometry = capture ? node.def.geom(node.props).pins : undefined;
+      const capturedInputs: CapturedSignal[] | undefined = pinGeometry?.filter((pin) => pin.dir === "in").map((pin, index) => ({
+        pin: pin.label || pin.id, width: pin.width, v: io.iv[index]!, u: io.iu[index]!,
+        cause: this.explanation.source(node.ins[index]!),
+      }));
+      const beforeStored = node.state.ver;
+      const beforeWrite = node.state.fbWriteVersion;
       node.def.evaluate!(io, node.props, node.state);
+      const capturedOutputs: CapturedOutput[] | undefined = capture ? [] : undefined;
+      const changedNets: number[] | undefined = capture ? [] : undefined;
+      const outputPins = pinGeometry?.filter((pin) => pin.dir === "out");
       for (let k = 0; k < node.outs.length; k++) {
         const net = node.outs[k]!;
         const m = mask(this.netWidth[net]!);
@@ -272,9 +356,32 @@ export class Engine {
           pendingNet.push(net);
           pendingV.push(nv);
           pendingU.push(nu);
+          if (capture) {
+            const pin = outputPins![k]!;
+            capturedOutputs!.push({ pin: pin.label || pin.id, width: pin.width, v: nv, u: nu,
+              before: { v: this.v[net]!, u: this.u[net]! } });
+            changedNets!.push(net);
+          }
         }
       }
+      if (capture && (changedNets!.length || beforeStored !== node.state.ver || beforeWrite !== node.state.fbWriteVersion)) {
+        const path: string[] = [];
+        let context = node.ctx;
+        while (context.parent) {
+          path.unshift(context.parent.parts.get(context.instanceId!)?.label || context.circuit.name);
+          context = context.parent;
+        }
+        path.unshift(context.circuit.name);
+        evaluations.push({ event: { tick: this.ticks, delta: this.delta, action: this.action,
+          key: node.key, circuit: node.ctx.circuit.id, part: node.part.id, kind: node.part.kind,
+          label: node.part.label || node.def.name, path, inputs: capturedInputs!, outputs: capturedOutputs!,
+          stored: beforeStored !== node.state.ver || beforeWrite !== node.state.fbWriteVersion || undefined,
+          pixel: beforeWrite !== node.state.fbWriteVersion && node.state.fbLastWrite
+            ? { ...(node.state.fbLastWrite as { index: number; value: number; known: boolean }) } : undefined }, nets: changedNets! });
+      }
     }
+    // A delta evaluates every gate against the previous wave. Publish causes only afterwards.
+    for (const evaluation of evaluations) this.explanation.append(evaluation.event, evaluation.nets);
     this.lastWave = new Set(pendingNet);
     for (let k = 0; k < pendingNet.length; k++) {
       const net = pendingNet[k]!;
@@ -329,10 +436,21 @@ export class Engine {
     this.emit();
   }
 
-  /** Change an input part's value at the root (switch, button, number). */
+  /** Change an editable input in the visible workbench (switch, button, number). */
   setInput(key: string, value: number) {
-    const node = this.nodeByKey.get(key);
+    if (this.inputIsDriven(key)) return;
+    this.updateInput(this.nodeAt(key), value);
+  }
+
+  /** Restore a canonical machine input without confusing it with a same-named visible pin. */
+  setNodeInput(key: string, value: number) {
+    this.updateInput(this.nodeByKey.get(key), value);
+  }
+
+  private updateInput(node: SimNode | undefined, value: number) {
     if (!node) return;
+    this.action++;
+    this.delta = 0;
     node.state.value = value >>> 0;
     this.mark(this.nodes.indexOf(node));
     this.settle();
@@ -341,7 +459,8 @@ export class Engine {
   }
 
   getInput(key: string) {
-    return (this.nodeByKey.get(key)?.state.value as number | undefined) ?? 0;
+    if (this.inputIsDriven(key)) return this.value(this.netAt(key, "o", "out"), 32).v;
+    return (this.nodeAt(key)?.state.value as number | undefined) ?? 0;
   }
 
   hasClock() {
@@ -350,6 +469,8 @@ export class Engine {
 
   /** Half a clock period: every clock flips. */
   tick() {
+    this.action++;
+    this.delta = 0;
     this.nodes.forEach((n, i) => {
       if (n.part.kind === "clock") {
         n.state.value = (n.state.value ?? 0) ^ 1;
@@ -364,6 +485,9 @@ export class Engine {
 
   /** Reset all memory (flip-flops, registers, RAM) and clocks; keep switch positions. */
   reset() {
+    this.explanation.clear();
+    this.action++;
+    this.delta = 0;
     this.nodes.forEach((n, i) => {
       // Keep held input values, but re-drive their nets after every net is cleared below.
       if (n.part.kind !== "switch" && n.part.kind !== "number") n.state = n.def.initState?.(n.props) ?? {};
@@ -375,7 +499,7 @@ export class Engine {
     }
     this.ticks = 0;
     this.history = [];
-    this.settle(true);
+    this.initializeNets();
     this.record();
     this.emit();
   }
@@ -388,7 +512,7 @@ export class Engine {
 
   private buildTraces() {
     const traces: Trace[] = [];
-    const parts = [...this.root.circuit.parts].sort((a, b) => a.y - b.y || a.x - b.x);
+    const parts = [...(this.viewedContext ?? this.root).circuit.parts].sort((a, b) => a.y - b.y || a.x - b.x);
     const order = (k: string) => (k === "clock" ? 0 : LIBRARY[k]?.boundary === "input" ? 1 : 2);
     parts.sort((a, b) => order(a.kind) - order(b.kind));
     let counters: Record<string, number> = {};
@@ -402,7 +526,7 @@ export class Engine {
       counters[p.kind] = (counters[p.kind] ?? 0) + 1;
       const fallback = p.kind === "clock" ? "clk" : `${def.name.toLowerCase()} ${counters[p.kind]}`;
       const width = net >= 0 ? this.netWidth[net]! : 1;
-      traces.push({ key: p.id, label: p.label || fallback, width, net, kind: p.kind });
+      traces.push({ key: `${this.viewedContext?.path ?? ""}${p.id}`, label: p.label || fallback, width, net, kind: p.kind });
     }
     counters = {};
     const sameTraces =

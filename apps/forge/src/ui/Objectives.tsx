@@ -116,7 +116,7 @@ export function ObjectivesHUD() {
   if (project.levelId || project.workshop) return null;
   if (!open)
     return (
-      <button className="obj-mini" onClick={() => setOpen(true)}>
+      <button className="obj-mini" type="button" aria-label={`${t("research.objectives")}: ${objs.length}`} onClick={() => setOpen(true)}>
         🎯 {objs.length}
       </button>
     );
@@ -124,10 +124,10 @@ export function ObjectivesHUD() {
     <div className="obj-hud">
       <div className="obj-head">
         <span>🎯 {t("research.objectives")}</span>
-        <button className="icon-btn" onClick={() => editor.set({ screen: "research" })} title={t("research.tree")}>
+        <button className="icon-btn" type="button" aria-label={t("research.tree")} onClick={() => editor.set({ screen: "research" })} title={t("research.tree")}>
           <I.layers size={14} />
         </button>
-        <button className="icon-btn" onClick={() => setOpen(false)}>
+        <button className="icon-btn" type="button" aria-label={t("gm.close")} onClick={() => setOpen(false)}>
           <I.chevronDown size={14} />
         </button>
       </div>

@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { G, type Circuit, type Part } from "../model/types";
 import { LIBRARY, chipGeom } from "../model/library";
+import { dependsOn } from "../model/chipDependencies";
 import { PartBody } from "../render/PartBody";
 import { levelById } from "../game/levels";
 import { unlockedParts, useResearchVersion } from "../game/research";
@@ -55,14 +56,4 @@ export function useAvailable(): Available[] {
   const chips = Object.values(project.circuits).filter((c) => c.isChip && c.id !== active && !dependsOn(project.circuits, c.id, active));
   const prims = level ? level.allowed : project.workshop ? [...unlockedParts()].filter((k) => LIBRARY[k]) : Object.keys(LIBRARY);
   return [...prims.map((kind) => ({ kind })), ...chips.map((chip) => ({ kind: "chip", chip }))];
-}
-
-/** True when circuit `id` (transitively) contains `target` — placing it would recurse. */
-function dependsOn(circuits: Record<string, Circuit>, id: string, target: string, seen = new Set<string>()): boolean {
-  if (id === target) return true;
-  if (seen.has(id)) return false;
-  seen.add(id);
-  const c = circuits[id];
-  if (!c) return false;
-  return c.parts.some((p) => p.kind === "chip" && dependsOn(circuits, String(p.props.circuit), target, seen));
 }

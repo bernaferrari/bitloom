@@ -32,7 +32,7 @@ beforeEach(() => {
   vi.stubGlobal("matchMedia", () => ({ get matches() { return reduced; }, addEventListener: (_: string, callback: () => void) => motionListeners.add(callback), removeEventListener: (_: string, callback: () => void) => motionListeners.delete(callback) }));
   vi.stubGlobal("ResizeObserver", class { constructor(callback: () => void) { resize = callback; } observe() {} disconnect() {} });
   editor.set({ locale: "en", sound: false, slowmo: false });
-  signalView.set({ enabled: true });
+  signalView.set({ enabled: true, detail: "contextual" });
   host = document.createElement("div");
   host.className = "editor";
   document.body.append(host);
@@ -54,7 +54,9 @@ function project(parts: Part[], wires: Wire[]): Project {
 function nand(floating = false) {
   return project([part("A", "switch", 4, 12), part("B", "switch", 4, 25), part("G", "nand", 25, 12), part("Y", "led", 50, 12), part("Z", "led", 50, 26)], [wire("AG", "A", "G", "i0"), ...(!floating ? [wire("BG", "B", "G", "i1")] : []), wire("GY", "G", "Y"), wire("GZ", "G", "Z")]);
 }
-function mount(p: Project, selection: string[] = [], zoom = 1) {
+// Most cases exercise deliberate full instrumentation; contextual policy is explicit below.
+function mount(p: Project, selection: string[] = [], zoom = 1, detail: "contextual" | "all" = "all") {
+  signalView.set({ detail });
   loadProject(p, { fit: false });
   for (const node of engine.nodes) if (node.def.boundary === "input") engine.setInput(node.key, 0);
   engine.reset();
@@ -76,6 +78,38 @@ function advanceNormally(ms: number) {
 function packets(id: string) { return host.querySelectorAll<SVGGElement>(`[data-signal-packet="${id}"][display="inline"]`); }
 
 describe("2D signal explanation", () => {
+  it("leaves a small idle circuit quiet and shows one focused gate readout with a readable fallback", () => {
+    const p = nand();
+    mount(p, [], 1.5, "contextual");
+    advanceNormally(3200);
+    expect(host.querySelectorAll("[data-signal-pin], [data-signal-equation], [data-gate-junction], [data-signal-carrier][display=inline]")).toHaveLength(0);
+    expect(frames.size).toBe(0);
+    expect(host.querySelector(".cs-signal-focus-hint")?.textContent).toBe("");
+    mount(p, ["G"], 1.5, "contextual");
+    expect(host.querySelectorAll("[data-gate-junction]")).toHaveLength(1);
+    expect(host.querySelectorAll('[data-signal-pin^="G:"], [data-signal-equation="G"]')).toHaveLength(0);
+    expect(host.querySelector('[data-gate-junction="G"]')?.getAttribute("aria-label")).toContain("0, 0 → 1");
+    mount(p, ["G"], 1, "contextual");
+    expect(host.querySelectorAll("[data-gate-junction]")).toHaveLength(0);
+    expect(value("G:o")).toBe("1");
+    expect(host.querySelector('[data-signal-equation="G"]')).not.toBeNull();
+  });
+
+  it("keeps a steady observed zero moving around wire bends and into a gate without a simulator event", () => {
+    mount(nand(), [], 1.5);
+    const before = { project: JSON.stringify(editor.get().project), version: engine.version, history: structuredClone(engine.history) };
+    advanceNormally(3200);
+    const carriers = host.querySelectorAll<SVGGElement>('[data-signal-carrier][display="inline"]');
+    expect(carriers.length).toBeGreaterThan(0);
+    expect([...carriers].some((carrier) => carrier.getAttribute("data-signal-value") === "0")).toBe(true);
+    expect(host.querySelector('[data-signal-carrier-part="G"][display="inline"]')).not.toBeNull();
+    const at = [...carriers].map((carrier) => carrier.getAttribute("transform"));
+    advanceNormally(3300);
+    expect([...host.querySelectorAll('[data-signal-carrier][display="inline"]')].map((carrier) => carrier.getAttribute("transform"))).not.toEqual(at);
+    expect({ project: JSON.stringify(editor.get().project), version: engine.version, history: engine.history }).toEqual(before);
+    expect(frames.size).toBe(1);
+  });
+
   it("shows actual zero and X at a visible AND junction, without changing the document or taking over its ports", () => {
     const p = nand(true);
     p.circuits.main!.parts.find((part) => part.id === "G")!.kind = "and";
@@ -87,8 +121,9 @@ describe("2D signal explanation", () => {
     expect(face.querySelector('[data-junction-pin="G:i1"]')?.getAttribute("data-junction-value")).toBe("X");
     expect(face.querySelector('[data-junction-output="true"]')?.textContent).toBe("0");
     expect(face.getAttribute("pointer-events")).toBe("none");
-    expect(value("G:o")).toBe("0");
-    expect(host.querySelector('[data-signal-equation="G"]')?.textContent).toContain("Both · 0 AND X → 0");
+    expect(port("G:o")).toBeNull();
+    expect(host.querySelector('[data-signal-equation="G"]')).toBeNull();
+    expect(face.getAttribute("aria-label")).toContain("0, X → 0");
     const lane = face.querySelector('[data-junction-pin="G:i1"]');
     act(() => engine.setInput("A", 1));
     expect(face.getAttribute("data-gate-output")).toBe("X");
@@ -101,7 +136,8 @@ describe("2D signal explanation", () => {
     mount(nand(), [], 1.5);
     const face = host.querySelector<SVGGElement>('[data-gate-junction="G"]')!;
     expect(face.querySelector('[data-junction-inversion]')?.textContent).toBe("¬");
-    expect(host.querySelector('[data-signal-equation="G"]')?.textContent).toContain("Both · Then invert");
+    expect(host.querySelector('[data-signal-equation="G"]')).toBeNull();
+    expect(face.getAttribute("aria-label")).toContain("Both · Then invert");
     act(() => { engine.setSlowmo(true); engine.setInput("A", 1); engine.setInput("B", 1); engine.stepWave(); });
     expect(face.querySelector('[data-junction-pin="G:i0"]')?.getAttribute("data-junction-value")).toBe("1");
     expect(face.querySelector('[data-junction-pin="G:i1"]')?.getAttribute("data-junction-value")).toBe("1");
@@ -160,8 +196,9 @@ describe("2D signal explanation", () => {
     expect([...packets("GY")].map((p) => p.getAttribute("data-signal-value"))).toContain("0");
     expect([...packets("GZ")].map((p) => p.getAttribute("data-signal-value"))).toContain("0");
     advanceNormally(2400);
-    expect(frames.size).toBe(0);
+    expect(frames.size).toBe(1); // Stable observed traffic continues after captured changes arrive.
     expect(host.querySelectorAll('[data-signal-packet][display="inline"]')).toHaveLength(0);
+    expect(host.querySelectorAll('[data-signal-carrier][display="inline"]').length).toBeGreaterThan(0);
   });
 
   it("retains partial unknown bits in captured bus packets", () => {
@@ -277,7 +314,7 @@ describe("2D signal explanation", () => {
     expect(frames.size).toBe(0);
     hidden = false;
     act(() => document.dispatchEvent(new Event("visibilitychange")));
-    expect(frames.size).toBe(0);
+    expect(frames.size).toBe(1);
   });
 
   it("cleans up listeners and frames when the presentation preference is switched off", () => {
@@ -292,18 +329,34 @@ describe("2D signal explanation", () => {
     expect(frames.size).toBe(0);
     act(() => signalView.set({ enabled: true }));
     expect(value("G:o")).toBe("0");
-    expect(frames.size).toBe(0);
+    expect(frames.size).toBe(1);
   });
 
-  it("asks for a focus on large designs and limits rendering to a selected neighbourhood", () => {
+  it("keeps the large overview quiet and limits rendering to a selected neighbourhood", () => {
     const p = buildBenchProject(200);
-    mount(p);
+    mount(p, [], 1, "contextual");
     expect(host.querySelectorAll("[data-signal-pin]")).toHaveLength(0);
-    expect(host.textContent).toContain("Select a component to follow its signals.");
-    mount(p, ["L0_x0"]);
+    expect(host.querySelector(".cs-signal-focus-hint")?.textContent).toBe("");
+    mount(p, ["L0_x0"], 1, "contextual");
     expect(host.querySelectorAll("[data-signal-pin]").length).toBeGreaterThan(0);
     expect(host.querySelectorAll("[data-signal-pin]").length).toBeLessThanOrEqual(128);
     expect(host.querySelector('[data-signal-pin^="L1_"]')).toBeNull();
+  });
+
+  it("keeps dense overviews calm and reveals real partial-unknown transport with All", () => {
+    const p = project([part("A", "switch", 4, 12), part("M", "merge", 25, 12, { bits: 4 }), part("Y", "probe", 50, 12, { bits: 4 }),
+      ...Array.from({ length: 6 }, (_, index) => part(`spare${index}`, "const", 3 + index * 5, 40))], [wire("AM", "A", "M", "b0"), wire("MY", "M", "Y")]);
+    mount(p, [], 1, "contextual");
+    expect(host.querySelectorAll("[data-signal-pin]")).toHaveLength(0);
+    act(() => engine.setInput("A", 1));
+    advanceNormally(600);
+    expect(packets("MY")).toHaveLength(0);
+    expect(frames.size).toBe(0);
+    act(() => signalView.set({ detail: "all" }));
+    expect(value("M:o")).toBe("XXX1");
+    act(() => engine.setInput("A", 0));
+    advanceNormally(1200);
+    expect([...packets("MY")].map((packet) => packet.getAttribute("data-signal-value"))).toContain("XXX0");
   });
 
   it("keeps annotations out of the lesson card when its disclosure grows", () => {
@@ -324,7 +377,7 @@ describe("2D signal explanation", () => {
     mount(p, [], 0.4);
     expect(host.querySelectorAll("[data-signal-pin]")).toHaveLength(0);
     expect(host.textContent).toContain("Zoom in to read signal values.");
-    mount(p, ["G"], 0.4);
+    mount(p, ["G"], 0.4, "contextual");
     expect(host.querySelectorAll('[data-signal-pin^="G:"]').length).toBeGreaterThan(0);
     expect(host.querySelector('[data-signal-pin="A:o"]')).toBeNull();
     act(() => { engine.setInput("A", 1); engine.setInput("B", 1); });

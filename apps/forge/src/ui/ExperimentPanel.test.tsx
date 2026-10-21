@@ -84,6 +84,12 @@ describe("optional experiment panel", () => {
       container.querySelector("[data-experiment-check]")!.getAttribute("data-experiment-check"),
     ).toBe("failed");
     expect(button("Keep version").disabled).toBe(true);
+    const difference = container.querySelector("[data-experiment-counterexample]")!;
+    expect(difference.textContent).toContain("Show what changed");
+    expect(difference.textContent).toContain("A=0");
+    expect(difference.textContent).toContain("Expected");
+    click("Inspect these inputs on canvas");
+    expect(engine.getInput("a")).toBe(0);
     click("Return to original");
     expect(editor.get().project).toEqual(original);
     expect(editor.get().view).toBe("iso");

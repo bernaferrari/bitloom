@@ -1,0 +1,76 @@
+.cs-workbench-welcome {
+  width: min(400px, calc(100% - 40px));
+  gap: 16px;
+}
+.cs-workbench-welcome-mark {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--accent-2);
+  background: var(--panel);
+}
+.cs-workbench-welcome h3 {
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.cs-workbench-welcome p {
+  max-width: 34ch;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.cs-workbench-welcome .btn {
+  min-height: 44px;
+  padding-inline: 18px;
+  justify-content: center;
+  white-space: normal;
+}
+.cs-workbench-starter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: 12px;
+}
+.cs-workbench-canvas-hint {
+  margin-top: -6px;
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.cs-workbench-add kbd { margin-left: 6px; padding: 1px 5px; border: 1px solid currentColor; border-radius: 4px; font-size: 11px; line-height: 1.4; }
+.cs-workbench-welcome .cs-workbench-starter-action { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px; border: 1px solid var(--line); border-radius: 12px; text-align: start; }
+.cs-workbench-starter-action > span { display: flex; flex: 1; flex-direction: column; gap: 5px; min-width: 0; }
+.cs-workbench-starter-action strong { font-size: 13px; font-weight: 500; color: var(--text); }
+.cs-workbench-starter-action small { color: var(--text-2); font-size: 12px; line-height: 1.5; }
+.cs-workbench-starter-action > svg:last-child { flex-shrink: 0; color: var(--text-3); }
+.cs-workbench-starter-sketch { flex: 0 0 132px; width: 132px; height: 54px; }
+.cs-workbench-starter-sketch text { fill: var(--text-2); font: 11px var(--mono); }
+.cs-workbench-starter-sketch .cs-workbench-sketch-label { font-size: 8px; }
+.cs-workbench-sketch-wire { fill: none; stroke: var(--text-3); stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round; }
+.cs-workbench-sketch-part { fill: var(--panel); stroke: var(--text-3); stroke-width: 1.5px; }
+.cs-workbench-sketch-switch { fill: var(--text-3); }
+.cs-workbench-sketch-gate { fill: var(--panel); stroke: var(--accent-2); stroke-width: 1.5px; }
+.cs-workbench-welcome button:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+@media (hover: none) { .cs-workbench-canvas-hint, .cs-workbench-add kbd { display: none; } }
+@media (max-width: 520px) { .cs-workbench-starter-sketch { flex-basis: 100px; width: 100px; } }
+.cs-circuit-stats > summary {
+  display: list-item;
+  min-height: 44px;
+  padding-block: 12px;
+  cursor: pointer;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.cs-circuit-stats > .stats { margin-top: 4px; }
+@media (max-height: 560px) {
+  .cs-workbench-welcome { gap: 10px; }
+  .cs-workbench-welcome-mark, .cs-workbench-starter-sketch, .cs-workbench-canvas-hint { display: none; }
+  .cs-workbench-starter { margin-top: 0; }
+}

@@ -2,6 +2,7 @@ import type { Circuit, Project } from "../model/types";
 import { editor, toast } from "./editor";
 import { repairProject } from "./saves";
 import { translate } from "../i18n";
+import { readCircuitDemo, type CircuitDemo } from "../model/circuitDemo";
 
 const INDEX = "forge:projects";
 const PROGRESS = "forge:progress";
@@ -132,21 +133,28 @@ async function inflate(b64: string) {
   return new Response(stream).text();
 }
 
-export async function shareLink(p: Project) {
-  const data = await deflate(JSON.stringify({ ...p, levelId: undefined }));
+export async function shareLink(p: Project, demo?: CircuitDemo) {
+  const project = { ...p, levelId: undefined };
+  const data = await deflate(JSON.stringify(demo ? { forgeDemo: 1, project, demo } : project));
   return `${location.origin}${location.pathname}#c=${data}`;
 }
 
-export async function readShareHash(): Promise<Project | null> {
+export async function readSharedCircuit(): Promise<{ project: Project; demo: CircuitDemo | null } | null> {
   const m = location.hash.match(/^#c=(.+)$/);
   if (!m) return null;
   try {
-    const p = JSON.parse(await inflate(m[1]!)) as Project;
+    const payload = JSON.parse(await inflate(m[1]!));
+    const p = (payload?.forgeDemo === 1 ? payload.project : payload) as Project;
     if (!p.circuits || !p.main) return null;
-    return { ...p, id: "p_" + Math.random().toString(36).slice(2, 9), updatedAt: Date.now() };
+    return { project: { ...p, id: "p_" + Math.random().toString(36).slice(2, 9), updatedAt: Date.now() }, demo: payload?.forgeDemo === 1 ? readCircuitDemo(payload.demo) : null };
   } catch {
     return null;
   }
+}
+
+/** Existing consumers keep receiving ordinary editable projects for either link format. */
+export async function readShareHash(): Promise<Project | null> {
+  return (await readSharedCircuit())?.project ?? null;
 }
 
 export function downloadJson(p: Project) {

@@ -13,6 +13,7 @@ import {
   inspectBoard,
   type BoardDocument,
 } from "../packages/project-model/src/index.ts";
+import { realizeNand } from "../apps/forge/src/model/nandPackage.ts";
 
 type Fixture = {
   name: string;
@@ -163,7 +164,13 @@ const fourLayer: BoardDocument = {
     locked: index === 1,
   })),
 };
+const nand = realizeNand({ id: "nand-reference", name: "NAND package", main: "main", updatedAt: 0,
+  circuits: { main: { id: "main", name: "Main", notes: [], wires: [], parts: [
+    { id: "gate", kind: "nand", props: {}, rot: 0, x: 0, y: 0 },
+  ] } } }, "main", "gate");
+if (!nand) throw new Error("The logical NAND package mapping failed its source validation");
 const fixtures: Fixture[] = [
+  { name: "forge-nand-package", board: nand.board, drc: "connected" },
   { name: "crossing", board: crossing, drc: "connected" },
   { name: "bottom-rotations", board: bottom, drc: "parse" },
   { name: "four-layer-spans", board: fourLayer, drc: "parse" },

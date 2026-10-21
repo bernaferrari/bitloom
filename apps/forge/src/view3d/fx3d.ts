@@ -1,6 +1,9 @@
 import * as THREE from "three";
 import type { PinSpec } from "../model/library";
-import type { Rot, Vec } from "../model/types";
+import type { Rot } from "../model/types";
+import { roundPolyline } from "../model/wireCrossings";
+import { conductorJointFrame, conductorJointGeometry, conductorSegmentFrame, conductorSegmentGeometry } from "./conductor3d";
+import { makeTrack, sampleTrack, type Sample, type Track, type TrackPoint } from "./packets";
 import { S, extrude, gateShape, roundedRectShape } from "./three-util";
 
 /*
@@ -25,6 +28,38 @@ export const PIN_OUT = new THREE.Color("#fcd34d");
 const OK = new THREE.Color("#34f5a0");
 const BAD = new THREE.Color("#ff5a6a");
 const SEL = new THREE.Color("#8b9cff");
+export type WireTone = "neutral" | "ready" | "replace" | "invalid";
+
+export const PREVIEW_CABLE_HEIGHT = 0.009;
+const PREVIEW_CABLE_WIDTH = 0.2;
+const PREVIEW_MARKER_OFFSET = 0.007;
+export interface BeltPreviewOptions {
+  /** A production centerline already includes its rounded bends and real bridge/roof heights. */
+  rounded?: boolean;
+}
+
+/** The same corner radius as a committed cable; explicit rising vertices retain their clearance. */
+export function previewCableTrack(points: readonly TrackPoint[], options: BeltPreviewOptions = {}): Track {
+  const normalized: TrackPoint[] = [];
+  for (const point of points) {
+    const previous = normalized.at(-1), h = point.h ?? PREVIEW_CABLE_HEIGHT / S;
+    if (previous && Math.hypot(point.x - previous.x, point.y - previous.y, h - previous.h!) < 1e-8) continue;
+    normalized.push({ x: point.x, y: point.y, h });
+  }
+  if (options.rounded || normalized.length < 3) return makeTrack(normalized, -1, 1);
+  const rounded: TrackPoint[] = [normalized[0]!];
+  for (let i = 1; i < normalized.length - 1; i++) {
+    const a = normalized[i - 1]!, corner = normalized[i]!, b = normalized[i + 1]!;
+    if (Math.abs(a.h! - corner.h!) > 1e-8 || Math.abs(corner.h! - b.h!) > 1e-8) {
+      rounded.push(corner);
+      continue;
+    }
+    const bend = roundPolyline([a, corner, b], 0.6);
+    for (const point of bend.slice(1, -1)) rounded.push({ ...point, h: corner.h });
+  }
+  rounded.push(normalized.at(-1)!);
+  return makeTrack(rounded, -1, 1);
+}
 
 /** A rounded outline with a soft inner glow; tinted per use. */
 let frameTex: THREE.CanvasTexture | null = null;
@@ -115,9 +150,10 @@ export class BuildFx {
 
   /* belt preview */
   private belt: THREE.InstancedMesh;
+  private beltJoints: THREE.InstancedMesh;
   private beltDots: THREE.InstancedMesh;
-  private beltPts: Vec[] | null = null;
-  private beltLen = 0;
+  private beltTrack: Track | null = null;
+  private beltSample: Sample = { x: 0, y: 0, dx: 1, dy: 0, h: 0 };
   private beltColor = new THREE.Color();
 
   /* selection frames */
@@ -149,11 +185,17 @@ export class BuildFx {
     this.rings.renderOrder = 8;
     this.rings.setColorAt(0, new THREE.Color());
 
-    this.belt = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.35, transparent: true, opacity: 0.85, roughness: 0.4 }), 64);
+    const cableMaterial = new THREE.MeshStandardMaterial({ color: SEL, emissive: SEL, emissiveIntensity: 0.25, roughness: 0.55, metalness: 0.15 });
+    this.belt = new THREE.InstancedMesh(conductorSegmentGeometry(), cableMaterial, 64);
+    this.belt.name = "wire-preview-conductor";
     this.belt.count = 0;
     this.belt.frustumCulled = false;
-    this.belt.setColorAt(0, new THREE.Color());
-    this.beltDots = new THREE.InstancedMesh(new THREE.BoxGeometry(0.03, 0.03, 0.03), new THREE.MeshBasicMaterial({ color: 0xffffff }), 48);
+    this.beltJoints = new THREE.InstancedMesh(conductorJointGeometry(), cableMaterial, 64);
+    this.beltJoints.name = "wire-preview-joints";
+    this.beltJoints.count = 0;
+    this.beltJoints.frustumCulled = false;
+    this.beltDots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 10, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), 48);
+    this.beltDots.name = "wire-preview-markers";
     this.beltDots.count = 0;
     this.beltDots.frustumCulled = false;
 
@@ -176,7 +218,7 @@ export class BuildFx {
       m.frustumCulled = false;
       m.setColorAt(0, new THREE.Color());
     }
-    this.group.add(this.rings, this.belt, this.beltDots, this.frames, this.box, this.dustRing, this.dustPuff);
+    this.group.add(this.rings, this.belt, this.beltJoints, this.beltDots, this.frames, this.box, this.dustRing, this.dustPuff);
   }
 
   /* ---------- Ghost ---------- */
@@ -249,34 +291,46 @@ export class BuildFx {
   /* ---------- Pins ---------- */
 
   /** Rings on pins (wire targets, hovered pins). `strong` ones pulse bigger. */
-  setRings(list: { x: number; y: number; dir: "in" | "out"; strong?: boolean; ok?: boolean }[]) {
-    this.ringData = list.slice(0, 4096).map((r) => ({ x: r.x, y: r.y, c: r.ok ? OK : r.dir === "in" ? PIN_IN : PIN_OUT, strong: !!r.strong }));
+  setRings(list: { x: number; y: number; dir: "in" | "out"; strong?: boolean; ok?: boolean; tone?: WireTone }[]) {
+    this.ringData = list.slice(0, 4096).map((r) => ({ x: r.x, y: r.y, c: r.tone === "invalid" ? BAD : r.tone === "replace" ? PIN_OUT : r.ok || r.tone === "ready" ? OK : r.dir === "in" ? PIN_IN : PIN_OUT, strong: !!r.strong }));
   }
 
   /* ---------- Belt preview ---------- */
 
-  setBelt(pts: Vec[] | null, ok = false) {
-    this.beltPts = pts && pts.length > 1 ? pts : null;
-    this.beltColor.copy(ok ? OK : SEL);
-    let len = 0;
-    if (this.beltPts) for (let i = 1; i < this.beltPts.length; i++) len += Math.hypot(this.beltPts[i]!.x - this.beltPts[i - 1]!.x, this.beltPts[i]!.y - this.beltPts[i - 1]!.y);
-    this.beltLen = len;
-    const n = this.beltPts ? Math.min(this.beltPts.length - 1, 64) : 0;
-    const d = this.dummy;
-    for (let i = 0; i < n; i++) {
-      const a = this.beltPts![i]!;
-      const b = this.beltPts![i + 1]!;
-      const l = Math.hypot(b.x - a.x, b.y - a.y) * S;
-      d.position.set(((a.x + b.x) / 2) * S, 0.022, ((a.y + b.y) / 2) * S);
-      d.rotation.set(0, -Math.atan2(b.y - a.y, b.x - a.x), 0);
-      d.scale.set(l + 0.04, 0.012, 0.04);
-      d.updateMatrix();
-      this.belt.setMatrixAt(i, d.matrix);
-      this.belt.setColorAt(i, this.beltColor);
+  setBelt(pts: readonly TrackPoint[] | null, ok: boolean | WireTone = false, options: BeltPreviewOptions = {}) {
+    const track = pts ? previewCableTrack(pts, options) : null;
+    this.beltTrack = track && track.len > 0 ? track : null;
+    this.beltColor.copy(ok === "invalid" ? BAD : ok === "replace" ? PIN_OUT : ok === true || ok === "ready" ? OK : SEL);
+    const points = this.beltTrack?.pts ?? [];
+    this.belt = this.beltCapacity(this.belt, Math.max(0, points.length - 1));
+    this.beltJoints = this.beltCapacity(this.beltJoints, points.length);
+    const material = this.belt.material as THREE.MeshStandardMaterial;
+    material.color.copy(this.beltColor);
+    material.emissive.copy(this.beltColor);
+    for (let i = 0; i < points.length; i++) {
+      const point = points[i]!;
+      this.beltJoints.setMatrixAt(i, conductorJointFrame(point, point.h! * S, PREVIEW_CABLE_WIDTH, S));
+      if (!i) continue;
+      const a = points[i - 1]!;
+      this.belt.setMatrixAt(i - 1, conductorSegmentFrame(a, point, a.h! * S, PREVIEW_CABLE_WIDTH, S, point.h! * S));
     }
-    this.belt.count = n;
+    this.belt.count = Math.max(0, points.length - 1);
+    this.beltJoints.count = points.length;
     this.belt.instanceMatrix.needsUpdate = true;
-    if (this.belt.instanceColor) this.belt.instanceColor.needsUpdate = true;
+    this.beltJoints.instanceMatrix.needsUpdate = true;
+    this.beltDots.count = 0;
+  }
+
+  /** Long previews keep their endpoint instead of silently truncating at the original 64 runs. */
+  private beltCapacity(mesh: THREE.InstancedMesh, required: number) {
+    if (mesh.instanceMatrix.count >= required) return mesh;
+    const grown = new THREE.InstancedMesh(mesh.geometry, mesh.material, Math.max(required, mesh.instanceMatrix.count * 2));
+    grown.name = mesh.name;
+    grown.frustumCulled = false;
+    this.group.remove(mesh);
+    this.group.add(grown);
+    mesh.dispose();
+    return grown;
   }
 
   /* ---------- Selection ---------- */
@@ -341,24 +395,24 @@ export class BuildFx {
 
   /* ---------- Per frame ---------- */
 
-  update(now: number, dt: number) {
+  update(now: number, dt: number, reducedMotion = false) {
     const d = this.dummy;
     // ghost glides to its cell and hovers
     if (this.ghost.visible) {
-      const k = 1 - Math.exp(-dt * 28);
+      const k = reducedMotion ? 1 : 1 - Math.exp(-dt * 28);
       this.ghostAt.lerp(this.ghostTo, k);
       this.ghost.position.copy(this.ghostAt);
-      this.ghost.position.y = 0.05 + Math.sin(now / 260) * 0.012;
+      this.ghost.position.y = reducedMotion ? 0.05 : 0.05 + Math.sin(now / 260) * 0.012;
       const col = this.ghostValid ? this.ghostHue : BAD;
       this.ghostMat.color.copy(col);
       this.ghostMat.emissive.copy(col);
-      this.ghostMat.opacity = 0.36 + Math.sin(now / 180) * 0.06;
+      this.ghostMat.opacity = reducedMotion ? 0.36 : 0.36 + Math.sin(now / 180) * 0.06;
       this.ghostEdge.color.copy(col).lerp(new THREE.Color(1, 1, 1), 0.45);
       (this.ghostFoot.material as THREE.MeshBasicMaterial).color.copy(col);
       this.ghostFoot.position.y = 0.006 - this.ghost.position.y;
     }
     // A restrained focus rim; ordinary sockets stay still.
-    const pulse = 1 + Math.sin(now / 260) * 0.05;
+    const pulse = reducedMotion ? 1 : 1 + Math.sin(now / 260) * 0.05;
     const n = this.ringData.length;
     for (let i = 0; i < n; i++) {
       const r = this.ringData[i]!;
@@ -374,27 +428,18 @@ export class BuildFx {
       this.rings.instanceMatrix.needsUpdate = true;
       this.rings.instanceColor!.needsUpdate = true;
     }
-    // little packets running along the belt preview
-    if (this.beltPts && this.beltLen > 0) {
-      const pts = this.beltPts;
+    // Neutral direction markers share the cable centerline; a preview has no simulated bit value.
+    if (!reducedMotion && this.beltTrack) {
+      const track = this.beltTrack;
       const spacing = 1.2;
-      const count = Math.min(48, Math.max(1, Math.floor(this.beltLen / spacing)));
-      const off = ((now / 1000) * 6) % spacing;
+      const count = Math.min(48, Math.max(1, Math.ceil(track.len / spacing)));
+      const pitch = track.len / count;
+      const off = ((now / 1000) * 6) % pitch;
       for (let i = 0; i < count; i++) {
-        let dist = off + i * spacing;
-        let j = 1;
-        for (; j < pts.length; j++) {
-          const l = Math.hypot(pts[j]!.x - pts[j - 1]!.x, pts[j]!.y - pts[j - 1]!.y);
-          if (dist <= l) break;
-          dist -= l;
-        }
-        const a = pts[Math.min(j, pts.length - 1) - 1]!;
-        const b = pts[Math.min(j, pts.length - 1)]!;
-        const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-        const t = Math.min(1, dist / l);
-        d.position.set((a.x + (b.x - a.x) * t) * S, 0.042, (a.y + (b.y - a.y) * t) * S);
-        d.rotation.set(0, now / 400, 0);
-        d.scale.setScalar(1);
+        const point = sampleTrack(track, off + i * pitch, this.beltSample);
+        d.position.set(point.x * S, point.h! * S + PREVIEW_MARKER_OFFSET, point.y * S);
+        d.rotation.set(0, -Math.atan2(point.dy, point.dx), 0);
+        d.scale.set(0.024, 0.008, 0.012);
         d.updateMatrix();
         this.beltDots.setMatrixAt(i, d.matrix);
       }
@@ -405,7 +450,7 @@ export class BuildFx {
     // selection frames breathe
     (this.frames.material as THREE.MeshBasicMaterial).opacity = 0.95;
     // dust
-    this.dust = this.dust.filter((p) => now - p.t0 < 650);
+    this.dust = reducedMotion ? [] : this.dust.filter((p) => now - p.t0 < 650);
     let nr = 0;
     let np = 0;
     for (const p of this.dust) {
@@ -440,6 +485,7 @@ export class BuildFx {
   dispose() {
     this.group.traverse((o) => {
       const m = o as THREE.Mesh;
+      if (m instanceof THREE.InstancedMesh) m.dispose();
       m.geometry?.dispose();
       const mat = m.material as THREE.Material | undefined;
       mat?.dispose();

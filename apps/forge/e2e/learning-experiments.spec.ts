@@ -1,3 +1,6 @@
+import { selectView, setPartsOpen } from "./editor-controls";
+import { chooseSignalMode, expectNoSignalTraffic } from "./signal-modes";
+import { openProjectOptions, closeProjectOptions } from "./project-options";
 import AxeBuilder from "@axe-core/playwright";
 import { copyFile, mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -43,9 +46,10 @@ async function openHomeRoute(page: Page, name: string | RegExp) {
 }
 
 async function expectFreshSignalsOn(page: Page) {
-  const signals = page.getByRole("button", { name: "Hide signal values", exact: true });
-  await expect(signals).toHaveAttribute("aria-pressed", "true");
-  await expect(signals).toContainText("Signals");
+  const signals = page.getByRole("button", { name: "Signals · On selection", exact: true });
+  await expect(signals).toHaveAttribute("aria-expanded", "false");
+  await expect(signals).toHaveText("Signals");
+  await expect(signals).not.toHaveClass(/\bon\b/);
   // A default is not an explicit preference: turning it off remains the user's choice.
   expect(await stored(page, "forge:signal-view")).toBeNull();
 }
@@ -132,7 +136,7 @@ function junctionLesson(): Project {
   };
 }
 
-async function openSignalLesson(page: Page, motion = false) {
+async function openSignalLesson(page: Page, motion = false, detail: "all" | "contextual" = "all") {
   // Exercise the actual supported file picker/import route, rather than injecting editor state.
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open file", exact: true }).click();
@@ -166,17 +170,20 @@ async function openSignalLesson(page: Page, motion = false) {
     const initialStage = await page.locator(".stage").boundingBox();
     expect(initialStage!.width).toBeGreaterThan(page.viewportSize()!.width * 0.8);
     const source = await center(page.locator('.canvas [data-part="a"] .interactive'));
-    const show = page.getByRole("button", { name: "Show panels", exact: true });
-    await expect(show).toHaveAttribute("aria-expanded", "false");
-    await show.click();
+    await setPartsOpen(page, true);
     await expect(page.getByRole("searchbox", { name: "Search parts…", exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Hide panels", exact: true }).click();
+    await setPartsOpen(page, false);
     await expect(page.getByRole("searchbox", { name: "Search parts…", exact: true })).toBeHidden();
     const restoredSource = await center(page.locator('.canvas [data-part="a"] .interactive'));
     expect(restoredSource.x).toBeCloseTo(source.x, 0);
     expect(restoredSource.y).toBeCloseTo(source.y, 0);
   }
   await expectFreshSignalsOn(page);
+  await expect(page.locator("[data-signal-pin], [data-signal-equation], [data-gate-junction]")).toHaveCount(0);
+  await expectNoSignalTraffic(page, "Schematic");
+  if (detail === "contextual") return false;
+  // These lessons inspect the entire truth table/transport. Full instrumentation is deliberate.
+  await chooseSignalMode(page, "All signals");
   if (!motion && page.viewportSize()!.width <= 960) {
     // Start with the usable full canvas, then deliberately exercise its low-zoom reading guidance.
     for (let step = 0; step < 4; step++)
@@ -197,6 +204,26 @@ async function openSignalLesson(page: Page, motion = false) {
     await expect(page.locator('[data-signal-pin="a:o"]')).toBeVisible();
   }
   return compact;
+}
+
+async function expectObserved2DPort(page: Page, key: string, value: string) {
+  await expect.poll(() => page.locator(`[data-signal-pin="${key}"], [data-junction-pin="${key}"]`).evaluateAll((elements) => elements.map((element) => element.getAttribute("data-signal-value") ?? element.getAttribute("data-junction-value")))).toContain(value);
+}
+
+async function expectNand2D(page: Page, input: string, output: string) {
+  for (const pin of ["i0", "i1"]) await expectObserved2DPort(page, `gate:${pin}`, input);
+  await expectObserved2DPort(page, "gate:o", output);
+  // A readable gate body owns its explanation; a distant body keeps the external fallback.
+  await expect(page.locator('[data-gate-junction="gate"]:visible, [data-signal-equation="gate"]:visible')).toHaveCount(1);
+}
+
+async function expectNand3D(page: Page, input: string, output: string) {
+  await expect.poll(() => page.evaluate(({ input, output }) => {
+    const view = (window as unknown as { __forge3d: { junctions(): { id: string; visible: boolean; inputs: string[]; output: string }[] } }).__forge3d;
+    const face = view.junctions().find((candidate) => candidate.id === "gate" && candidate.visible);
+    if (face) return face.inputs.every((value) => value === input) && face.inputs.length === 2 && face.output === output;
+    return [...document.querySelectorAll<HTMLElement>('[data-signal-part="gate"].cs-signal3d-equation')].some((element) => !element.hidden && element.textContent?.includes(`NOT (${input} AND ${input}) → ${output}`));
+  }, { input, output })).toBe(true);
 }
 
 async function signalDocument(page: Page) {
@@ -640,6 +667,38 @@ test("Workshop checks a real paused line below quota and explores its captured c
   await evidence(page, info, "returned-workshop");
 });
 
+test("explicit signal modes preserve a schematic learning circuit and its undo history", async ({ page }, info) => {
+  await openSignalLesson(page, false, "contextual");
+  await expect(page.locator(".scene3d-gl canvas")).toHaveCount(0);
+  await expect.poll(() => signalDocument(page)).not.toBeNull();
+  const original = await signalDocument(page);
+  const layer = page.locator('[data-signal-flow="2d"]');
+  await expect(layer.locator("[data-signal-pin], [data-gate-junction], [data-signal-equation]")).toHaveCount(0);
+  await expectNoSignalTraffic(page, "Schematic");
+  for (const mode of ["All signals", "Hidden", "On selection"] as const) {
+    await chooseSignalMode(page, mode, !!info.project.use.hasTouch);
+    if (mode === "Hidden") {
+      await expect(layer).toHaveCount(0);
+      expect(await stored(page, "forge:signal-view")).toBe("off");
+    } else if (mode === "All signals") {
+      await expect(layer.locator('[data-signal-pin="a:o"]')).toHaveAttribute("data-signal-value", "0");
+      expect(await stored(page, "forge:signal-view")).toBe("on");
+      expect(await stored(page, "forge:signal-detail")).toBe("all");
+    } else {
+      await expect(layer).toHaveCount(1);
+      await expect(layer.locator("[data-signal-pin], [data-gate-junction], [data-signal-equation]")).toHaveCount(0);
+      await expectNoSignalTraffic(page, "Schematic");
+      expect(await stored(page, "forge:signal-view")).toBe("on");
+      expect(await stored(page, "forge:signal-detail")).toBe("contextual");
+    }
+    await expect(page.locator(".cs-pro-toolbar").getByRole("button", { name: "Undo", exact: true })).toBeDisabled();
+    await expect(page.locator(".cs-pro-toolbar").getByRole("button", { name: "Redo", exact: true })).toBeDisabled();
+    expect(await signalDocument(page)).toEqual(original);
+    await expect(page.locator(".scene3d-gl canvas")).toHaveCount(0);
+  }
+  await evidence(page, info, "signal-mode-controls-2d");
+});
+
 test("real signal values explain NAND in 2D, remain static for reduced motion, and preserve native 3D wiring", async ({
   page,
 }, info) => {
@@ -649,11 +708,8 @@ test("real signal values explain NAND in 2D, remain static for reduced motion, a
   const layer = page.locator('[data-signal-flow="2d"]');
   await expect(layer).toBeVisible();
   await expect(layer.locator('[data-signal-pin="a:o"]')).toHaveAttribute("data-signal-value", "0");
-  await expect(layer.locator('[data-signal-equation="gate"]')).toContainText("NOT (0 AND 0) → 1");
-  await expect(layer.locator('[data-signal-pin="floating:o"]')).toHaveAttribute(
-    "data-signal-value",
-    "X",
-  );
+  await expectNand2D(page, "0", "1");
+  await expectObserved2DPort(page, "floating:o", "X");
   if (!compact) {
     await expect(layer.locator('[data-signal-pin="y:i"]')).toHaveAttribute(
       "data-signal-value",
@@ -673,7 +729,7 @@ test("real signal values explain NAND in 2D, remain static for reduced motion, a
   await page.locator('.canvas [data-part="a"] .interactive').click();
   await page.keyboard.press("ControlOrMeta+A");
   await expect(layer.locator('[data-signal-pin="a:o"]')).toHaveAttribute("data-signal-value", "1");
-  await expect(layer.locator('[data-signal-equation="gate"]')).toContainText("NOT (1 AND 1) → 0");
+  await expectNand2D(page, "1", "0");
   if (compact) {
     // At readable zoom, move to the neighboring output instead of demanding the entire diagram fit at once.
     const stage = await page.locator(".stage").boundingBox();
@@ -692,7 +748,7 @@ test("real signal values explain NAND in 2D, remain static for reduced motion, a
     );
   }
   await expect(layer.locator('[data-signal-pin="y:i"]')).toHaveAttribute("data-signal-value", "0");
-  await expect(layer.locator('[data-signal-packet][display="inline"]')).toHaveCount(0);
+  await expectNoSignalTraffic(page, "Schematic");
   await evidence(page, info, "signal-values-2d");
 
   // Remove the output using the ordinary editor shortcut, then reconnect with labels on in 2.5D.
@@ -701,14 +757,12 @@ test("real signal values explain NAND in 2D, remain static for reduced motion, a
   await page.mouse.click(output.x - Math.sign(output.x - gate.x) * 30, output.y);
   await page.keyboard.press("Delete");
   await expect.poll(async () => (await signalDocument(page))?.circuits.main?.wires.length).toBe(2);
-  await page.locator(".topbar").getByRole("button", { name: "2.5D", exact: true }).click();
+  await selectView(page, "2.5D");
   const surface = page.locator(".scene3d-gl canvas");
   await expect(surface).toBeVisible();
   const projected = page.locator(".cs-signal3d-layer");
   await expect(projected).toBeVisible();
-  await expect(projected.locator('[data-signal-part="gate"].cs-signal3d-equation')).toContainText(
-    "NOT (1 AND 1) → 0",
-  );
+  await expectNand3D(page, "1", "0");
   const from = await projectedPin(page, "gate", "o");
   const to = await projectedPin(page, "y", "i");
   await page.mouse.move(from.x, from.y);
@@ -725,10 +779,8 @@ test("real signal values explain NAND in 2D, remain static for reduced motion, a
   );
   await evidence(page, info, "signal-values-25d");
 
-  await page.locator(".topbar").getByRole("button", { name: "3D", exact: true }).click();
-  await expect(
-    page.locator(".topbar").getByRole("button", { name: "3D", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
+  await selectView(page, "3D");
+  await expect(page.locator(".cs-view-trigger")).toHaveAccessibleName("View 3D");
   await expect
     .poll(() =>
       page.evaluate(
@@ -738,9 +790,8 @@ test("real signal values explain NAND in 2D, remain static for reduced motion, a
       ),
     )
     .toBe(false);
-  const port = projected.locator('[data-signal-part="gate"].cs-signal3d-port:visible').first();
-  await expect(port).toBeVisible();
-  const transform = await port.evaluate((element) => (element as HTMLElement).style.transform);
+  await expectNand3D(page, "1", "0");
+  const direction = await page.evaluate(() => (window as unknown as { __forge3d: { pose(): { dir: number[] } } }).__forge3d.pose().dir);
   const area = await surface.boundingBox();
   expect(area).not.toBeNull();
   await page.mouse.move(area!.x + area!.width * 0.78, area!.y + area!.height * 0.88);
@@ -750,20 +801,11 @@ test("real signal values explain NAND in 2D, remain static for reduced motion, a
   await page.mouse.up();
   await page.keyboard.up("Alt");
   await expect
-    .poll(() => port.evaluate((element) => (element as HTMLElement).style.transform))
-    .not.toBe(transform);
+    .poll(() => page.evaluate((before) => Math.hypot(...(window as unknown as { __forge3d: { pose(): { dir: number[] } } }).__forge3d.pose().dir.map((value, index) => value - before[index]!)), direction))
+    .toBeGreaterThan(.001);
   await page.mouse.wheel(0, -180);
-  await expect(port).toBeVisible();
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          (
-            window as unknown as { __forge3d?: { signals(): { glyphs: number } } }
-          ).__forge3d?.signals().glyphs,
-      ),
-    )
-    .toBe(0);
+  await expectNand3D(page, "1", "0");
+  await expectNoSignalTraffic(page, "3D");
   expect((await signalDocument(page))?.circuits.main?.wires).toEqual(circuit.wires);
   await graphicsEvidence(page, info, "nand-3d-graphics");
   await evidence(page, info, "signal-values-3d");
@@ -838,7 +880,7 @@ test.describe("signal motion is explicitly enabled", () => {
     await observed2D.dispose();
     await evidence(page, info, "captured-signal-packets");
     const original = graph(await signalDocument(page));
-    await page.locator(".topbar").getByRole("button", { name: "3D", exact: true }).click();
+    await selectView(page, "3D");
     await expect(page.locator(".cs-signal3d-layer")).toBeVisible();
     await expect
       .poll(() =>
@@ -902,9 +944,10 @@ test.describe("signal motion is explicitly enabled", () => {
     });
     await observed.dispose();
     await evidence(page, info, "captured-signal-packets-3d");
-    await page.getByRole("button", { name: "Hide signal values", exact: true }).click();
+    await chooseSignalMode(page, "Hidden", !!info.project.use.hasTouch);
     await expect(layer).toHaveCount(0);
     await expect(page.locator(".cs-signal3d-layer")).toBeHidden();
+    await expectNoSignalTraffic(page, "3D");
     expect(graph(await signalDocument(page))).toEqual(original);
   });
 });
@@ -915,11 +958,20 @@ test.describe("readable motion at overview", () => {
     test.setTimeout(150_000);
     await page.getByRole("button", { name: "Open GPU: XOR shader", exact: true }).click();
     await expect(page.getByRole("textbox", { name: "Circuit name", exact: true })).toHaveValue("GPU: XOR shader");
+    await openProjectOptions(page);
     await expect(page.getByRole("combobox", { name: "Speed", exact: true })).toHaveValue("250");
-    await page.locator(".topbar").getByRole("button", { name: "3D", exact: true }).click();
+    await closeProjectOptions(page);
+    await selectView(page, "3D");
     await expect(page.locator(".scene3d-gl canvas")).toBeVisible({ timeout: 30_000 });
     await expect.poll(() => page.evaluate(() => (window as unknown as { __forge3d?: { pose(): { anim: boolean } } }).__forge3d?.pose().anim)).toBe(false);
+    await openProjectOptions(page);
     await expect.poll(async () => Number(await page.locator('[title="Clock cycles"]').textContent()), { timeout: 20_000 }).toBeGreaterThanOrEqual(512);
+    await closeProjectOptions(page);
+    await expect(page.getByRole("button", { name: "Signals · On selection", exact: true })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __forge3d: { signals(): { labels: number } } }).__forge3d.signals().labels)).toBe(0);
+    await expectNoSignalTraffic(page, "3D");
+    await chooseSignalMode(page, "All signals", !!info.project.use.hasTouch);
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __forge3d: { signals(): { labels: number } } }).__forge3d.signals().labels)).toBeGreaterThan(0);
     const samples = await page.evaluate(async () => {
       type Box = { x: number; y: number; w: number; h: number };
       const view = (window as unknown as { __forge3d: { signals(): { labels: number; words: (Box & { text: string; tilePx: number })[]; labelBoxes: Box[] } } }).__forge3d;
@@ -965,13 +1017,13 @@ test("gate junction roads show actual AND OR XOR truth and unknown values in eve
     "Gate junctions",
   );
   await expectFreshSignalsOn(page);
+  await chooseSignalMode(page, "All signals", !!info.project.use.hasTouch);
 
   const gates = ["and", "or", "xor", "nand"] as const;
   const rules = { and: "both", or: "any", xor: "different", nand: "both" };
   const source = (part: string) => page.locator(`.canvas [data-part="${part}"] .interactive`);
   const observe2D = async (a: string, b: string, outputs: readonly string[]) => {
-    // Keep all four independently observed junctions in focus after each real source action.
-    await page.keyboard.press("ControlOrMeta+A");
+    // Explicit All mode keeps all four independently observed junctions readable.
     for (const [index, gate] of gates.entries()) {
       const face = page.locator(`[data-gate-junction="${gate}"]`);
       await expect(face).toBeVisible();
@@ -1024,7 +1076,6 @@ test("gate junction roads show actual AND OR XOR truth and unknown values in eve
     outputs: readonly string[],
     b: readonly string[] = gates.map(() => "X"),
   ) => {
-    await page.keyboard.press("ControlOrMeta+A");
     await expect
       .poll(() =>
         page.evaluate(() => {
@@ -1075,7 +1126,7 @@ test("gate junction roads show actual AND OR XOR truth and unknown values in eve
     }
   };
 
-  await page.locator(".topbar").getByRole("button", { name: "2.5D", exact: true }).click();
+  await selectView(page, "2.5D");
   await expect(page.locator(".scene3d-gl canvas")).toBeVisible();
   if (page.viewportSize()!.width === 1024) {
     // The narrower desktop rail intentionally fits below the close-detail threshold; zoom to read.
@@ -1085,7 +1136,7 @@ test("gate junction roads show actual AND OR XOR truth and unknown values in eve
   }
   await observe3D("0", ["0", "X", "X", "1"]);
   await evidence(page, info, "junction-unknown-25d");
-  await page.locator(".topbar").getByRole("button", { name: "3D", exact: true }).click();
+  await selectView(page, "3D");
   await expect
     .poll(() =>
       page.evaluate(
@@ -1095,6 +1146,8 @@ test("gate junction roads show actual AND OR XOR truth and unknown values in eve
       ),
     )
     .toBe(false);
+  // The ordinary source-click regression stays On selection, independent of the global truth proof.
+  await chooseSignalMode(page, "On selection", !!info.project.use.hasTouch);
   const switchCenter = await page.evaluate(() =>
     (
       window as unknown as {
@@ -1105,11 +1158,17 @@ test("gate junction roads show actual AND OR XOR truth and unknown values in eve
     ).__forge3d.screenOf(2, 2, 0.075),
   );
   await page.mouse.click(switchCenter.x, switchCenter.y);
-  // Source selection must retain its connected gates without a select-all workaround.
-  for (const gate of gates)
-    await expect(page.locator(`[data-junction-part="${gate}"]`)).toHaveCount(1);
-  await observe3D("1", ["X", "1", "X", "X"]);
+  // Source selection shows only the receiving inputs and real results. Full road
+  // explanations belong to an explicitly selected gate or deliberate All mode.
+  await expect(page.locator("[data-junction-part]:not([hidden])")).toHaveCount(0);
+  for (const [index, gate] of gates.entries()) {
+    await expect(page.locator(`[data-signal-port="${gate}:in:i0"]:visible`)).toHaveText("A 1");
+    await expect(page.locator(`[data-signal-port="${gate}:out:o"]:visible`)).toHaveText(`Y ${["X", "1", "X", "X"][index]}`);
+    await expect(page.locator(`[data-signal-port="${gate}:in:i1"]:visible`)).toHaveCount(0);
+  }
   await evidence(page, info, "junction-unknown-3d");
+  await chooseSignalMode(page, "All signals", !!info.project.use.hasTouch);
+  await observe3D("1", ["X", "1", "X", "X"]);
   // The inset roads do not intercept the renderer's real pin raycast and wiring gesture.
   const from = await projectedPin(page, "a", "o");
   const to = await projectedPin(page, "and", "i1");
@@ -1123,7 +1182,8 @@ test("gate junction roads show actual AND OR XOR truth and unknown values in eve
   await expect.poll(async () => (await document())?.circuits.main?.wires.length).toBe(4);
   await observe3D("1", ["X", "1", "X", "X"]);
   expect(graph((await document())!)).toEqual(original);
-  await page.getByRole("button", { name: "Hide signal values", exact: true }).click();
+  await chooseSignalMode(page, "Hidden", !!info.project.use.hasTouch);
   await expect(page.locator(".cs-junction3d-semantics")).toBeHidden();
+  await expectNoSignalTraffic(page, "3D");
   expect(graph((await document())!)).toEqual(original);
 });

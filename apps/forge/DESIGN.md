@@ -44,13 +44,37 @@ The first-pixel route teaches a live signal, fanout, and state using the real en
 are optional experiments, without penalties. Completing the small machine leads into a working
 pixel-scanning example; mastery challenges remain optional.
 
+## Learn one relationship, then open the machine
+
+The first lesson starts with only a switch and a light. Connecting and operating them earns an
+explicit Continue action that introduces the screen and its support parts in one undoable edit.
+The original circuit remains intact. Supporting explanations start closed; the next action stays
+visible. Additional parts, signal settings and analysis remain reachable from Tools in the same editor.
+
+The GPU overview is three real components: Scan positions, Compute colour and Display. Its chips
+contain the actual scanner and editable shader, rather than decorative groups over a flat graph.
+Double-clicking or double-tapping a chip opens it in both schematic and spatial views.
+
+Opening a placed chip inspects that exact instance within the running parent machine. The engine
+keeps one compiled simulation root and resolves visible part IDs through an instance path. Counter
+and framebuffer state survive navigation and ordinary edits; reused instances keep distinct state
+and waveform identity. Parent-driven boundaries show observed values, including unknowns, as
+read-only plates. An unused definition can still run as a standalone test bench with editable inputs.
+Canonical runtime keys and visible part IDs are separate: use the engine's context-aware lookup
+and analysis mapping APIs instead of truncating paths or falling back to a same-named root component.
+
 ## Calm canvas — the rules
 
 1. **One voice per element.** At default zoom a part shows at most one short label. Everything
-   else (friendly word, blurb, values on internal pins) lives in the hover card.
+   else appears when inspecting it. A gate Inspector has one rule and one labeled live equation;
+   port types, widths and traces open deliberately. Connection errors remain direct.
 2. **Values only where people look.** Inputs and outputs (switches, numbers, lights, displays) show
-   values. Wires show *state* by colour, not by text. Bus values appear on hover, or in one pill
-   at the driver when zoomed in.
+   values. Every overview stays quiet, including small primitive lessons. Selecting a component
+   reveals its attached signal transport; operating an input includes the immediate gate's result,
+   and selecting a wire reveals that exact route. A readable gate face replaces only the outside
+   values and rule it actually explains; narrow or foreshortened faces retain readable fallbacks.
+   Static values keep their own bounded port scope. All signals remains a deliberate option.
+   A floating unknown never becomes a displayed zero.
 3. **Colour budget.**
    - Graphite UI and substrate.
    - Each part family has one muted hue at rest.
@@ -65,8 +89,10 @@ pixel-scanning example; mastery challenges remain optional.
 6. **Motion has a job.**
    - A signal changes with a short 120 ms fade.
    - Placement takes 180 ms.
-   - Nothing loops forever on the schematic.
+   - Explanatory flow follows the inspected route; whole-circuit transport is an explicit choice.
+     Dense idle overviews keep their output alive without scattering moving words everywhere.
    - The Workshop may show flowing items, because flow *is* the information there.
+   - Reduced motion retains static observed values without moving words.
 7. **Space.** Parts align to the grid, and pins sit at grid points. Wires get rounded corners and never overlap text.
 
 ## Interaction — Figma/FigJam conventions

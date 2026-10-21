@@ -1,0 +1,580 @@
+{
+  "schema": "signal-foundry-kicad-native-reference-v1",
+  "manifest": ".local/forge-refinement-native/manifest.json",
+  "status": "pass",
+  "fixtureCount": 7,
+  "cliVersion": "10.0.6",
+  "drc": [
+    {
+      "fixture": "forge-nand-package",
+      "exitCode": 0,
+      "counts": {},
+      "unrouted": 0,
+      "includedSeverities": [
+        "error",
+        "warning"
+      ],
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch"
+      ],
+      "report": ".local/forge-refinement-native/forge-nand-package/native-drc.json"
+    },
+    {
+      "fixture": "crossing",
+      "exitCode": 0,
+      "counts": {},
+      "unrouted": 0,
+      "includedSeverities": [
+        "error",
+        "warning"
+      ],
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch"
+      ],
+      "report": ".local/forge-refinement-native/crossing/native-drc.json"
+    },
+    {
+      "fixture": "bottom-rotations",
+      "exitCode": 0,
+      "counts": {},
+      "unrouted": 0,
+      "includedSeverities": [
+        "error",
+        "warning"
+      ],
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch"
+      ],
+      "report": ".local/forge-refinement-native/bottom-rotations/native-drc.json"
+    },
+    {
+      "fixture": "four-layer-spans",
+      "exitCode": 5,
+      "counts": {
+        "drill_out_of_range": 2,
+        "track_dangling": 8,
+        "via_dangling": 4
+      },
+      "unrouted": 10,
+      "includedSeverities": [
+        "error",
+        "warning"
+      ],
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch"
+      ],
+      "report": ".local/forge-refinement-native/four-layer-spans/native-drc.json"
+    },
+    {
+      "fixture": "unrouted-control",
+      "exitCode": 5,
+      "counts": {
+        "via_dangling": 2
+      },
+      "unrouted": 1,
+      "includedSeverities": [
+        "error",
+        "warning"
+      ],
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch"
+      ],
+      "report": ".local/forge-refinement-native/unrouted-control/native-drc.json"
+    },
+    {
+      "fixture": "short-control",
+      "exitCode": 5,
+      "counts": {
+        "tracks_crossing": 1,
+        "via_dangling": 2
+      },
+      "unrouted": 0,
+      "includedSeverities": [
+        "error",
+        "warning"
+      ],
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch"
+      ],
+      "report": ".local/forge-refinement-native/short-control/native-drc.json"
+    },
+    {
+      "fixture": "tight-rule-control",
+      "exitCode": 5,
+      "counts": {
+        "track_width": 4
+      },
+      "unrouted": 0,
+      "includedSeverities": [
+        "error",
+        "warning"
+      ],
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch"
+      ],
+      "report": ".local/forge-refinement-native/tight-rule-control/native-drc.json"
+    }
+  ],
+  "geometry": {
+    "schema": "signal-foundry-kicad-native-reference-v1",
+    "status": "pass",
+    "fixtures": [
+      {
+        "fixture": "forge-nand-package",
+        "status": "pass",
+        "devices": 7,
+        "pads": 21,
+        "segments": 19,
+        "vias": 0,
+        "copperLayers": 2,
+        "thicknessMm": 1.5999999999999999,
+        "viaSpans": [],
+        "nativeReadback": ".local/forge-refinement-native/forge-nand-package/native-readback.kicad_pcb",
+        "footprintAttributes": [
+          {
+            "reference": "U1",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "J1",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "J2",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "J3",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "J4",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "J5",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "C1",
+            "nativeAttributes": 0
+          }
+        ],
+        "checked": [
+          "source-provenance",
+          "logical-bindings",
+          "escaped-Unicode",
+          "net-ownership",
+          "world-pad-position",
+          "rectangular-orientation",
+          "pad-size-drill-layer-span",
+          "track-geometry-width-lock",
+          "via-geometry-drill-span-lock",
+          "outline",
+          "stackup-material-thickness-order",
+          "native-project-minimum-rules"
+        ]
+      },
+      {
+        "fixture": "crossing",
+        "status": "pass",
+        "devices": 4,
+        "pads": 4,
+        "segments": 4,
+        "vias": 2,
+        "copperLayers": 2,
+        "thicknessMm": 1.5999999999999999,
+        "viaSpans": [
+          {
+            "id": "via-west",
+            "copperLayers": [
+              "top",
+              "bottom"
+            ],
+            "nativeType": 4
+          },
+          {
+            "id": "via-east",
+            "copperLayers": [
+              "top",
+              "bottom"
+            ],
+            "nativeType": 4
+          }
+        ],
+        "nativeReadback": ".local/forge-refinement-native/crossing/native-readback.kicad_pcb",
+        "footprintAttributes": [
+          {
+            "reference": "J1",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "J2",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "J3",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "J4",
+            "nativeAttributes": 0
+          }
+        ],
+        "checked": [
+          "source-provenance",
+          "logical-bindings",
+          "escaped-Unicode",
+          "net-ownership",
+          "world-pad-position",
+          "rectangular-orientation",
+          "pad-size-drill-layer-span",
+          "track-geometry-width-lock",
+          "via-geometry-drill-span-lock",
+          "outline",
+          "stackup-material-thickness-order",
+          "native-project-minimum-rules"
+        ]
+      },
+      {
+        "fixture": "bottom-rotations",
+        "status": "pass",
+        "devices": 5,
+        "pads": 10,
+        "segments": 0,
+        "vias": 0,
+        "copperLayers": 2,
+        "thicknessMm": 1.5999999999999999,
+        "viaSpans": [],
+        "nativeReadback": ".local/forge-refinement-native/bottom-rotations/native-readback.kicad_pcb",
+        "footprintAttributes": [
+          {
+            "reference": "U1\u03a9",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "U2\u03a9",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "U3\u03a9",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "U4\u03a9",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "U5\u03a9",
+            "nativeAttributes": 0
+          }
+        ],
+        "checked": [
+          "source-provenance",
+          "logical-bindings",
+          "escaped-Unicode",
+          "net-ownership",
+          "world-pad-position",
+          "rectangular-orientation",
+          "pad-size-drill-layer-span",
+          "track-geometry-width-lock",
+          "via-geometry-drill-span-lock",
+          "outline",
+          "stackup-material-thickness-order",
+          "native-project-minimum-rules"
+        ]
+      },
+      {
+        "fixture": "four-layer-spans",
+        "status": "pass",
+        "devices": 4,
+        "pads": 4,
+        "segments": 8,
+        "vias": 4,
+        "copperLayers": 4,
+        "thicknessMm": 1.5999999999999999,
+        "viaSpans": [
+          {
+            "id": "through",
+            "copperLayers": [
+              "top",
+              "inner-1",
+              "inner-2",
+              "bottom"
+            ],
+            "nativeType": 4
+          },
+          {
+            "id": "blind-top",
+            "copperLayers": [
+              "top",
+              "inner-1"
+            ],
+            "nativeType": 2
+          },
+          {
+            "id": "buried",
+            "copperLayers": [
+              "inner-1",
+              "inner-2"
+            ],
+            "nativeType": 2
+          },
+          {
+            "id": "blind-bottom",
+            "copperLayers": [
+              "inner-2",
+              "bottom"
+            ],
+            "nativeType": 2
+          }
+        ],
+        "nativeReadback": ".local/forge-refinement-native/four-layer-spans/native-readback.kicad_pcb",
+        "footprintAttributes": [
+          {
+            "reference": "J1",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "J2",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "J3",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "J4",
+            "nativeAttributes": 0
+          }
+        ],
+        "checked": [
+          "source-provenance",
+          "logical-bindings",
+          "escaped-Unicode",
+          "net-ownership",
+          "world-pad-position",
+          "rectangular-orientation",
+          "pad-size-drill-layer-span",
+          "track-geometry-width-lock",
+          "via-geometry-drill-span-lock",
+          "outline",
+          "stackup-material-thickness-order",
+          "native-project-minimum-rules"
+        ]
+      },
+      {
+        "fixture": "unrouted-control",
+        "status": "pass",
+        "devices": 4,
+        "pads": 4,
+        "segments": 3,
+        "vias": 2,
+        "copperLayers": 2,
+        "thicknessMm": 1.5999999999999999,
+        "viaSpans": [
+          {
+            "id": "via-west",
+            "copperLayers": [
+              "top",
+              "bottom"
+            ],
+            "nativeType": 4
+          },
+          {
+            "id": "via-east",
+            "copperLayers": [
+              "top",
+              "bottom"
+            ],
+            "nativeType": 4
+          }
+        ],
+        "nativeReadback": ".local/forge-refinement-native/unrouted-control/native-readback.kicad_pcb",
+        "footprintAttributes": [
+          {
+            "reference": "J1",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "J2",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "J3",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "J4",
+            "nativeAttributes": 0
+          }
+        ],
+        "checked": [
+          "source-provenance",
+          "logical-bindings",
+          "escaped-Unicode",
+          "net-ownership",
+          "world-pad-position",
+          "rectangular-orientation",
+          "pad-size-drill-layer-span",
+          "track-geometry-width-lock",
+          "via-geometry-drill-span-lock",
+          "outline",
+          "stackup-material-thickness-order",
+          "native-project-minimum-rules"
+        ]
+      },
+      {
+        "fixture": "short-control",
+        "status": "pass",
+        "devices": 4,
+        "pads": 4,
+        "segments": 4,
+        "vias": 2,
+        "copperLayers": 2,
+        "thicknessMm": 1.5999999999999999,
+        "viaSpans": [
+          {
+            "id": "via-west",
+            "copperLayers": [
+              "top",
+              "bottom"
+            ],
+            "nativeType": 4
+          },
+          {
+            "id": "via-east",
+            "copperLayers": [
+              "top",
+              "bottom"
+            ],
+            "nativeType": 4
+          }
+        ],
+        "nativeReadback": ".local/forge-refinement-native/short-control/native-readback.kicad_pcb",
+        "footprintAttributes": [
+          {
+            "reference": "J1",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "J2",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "J3",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "J4",
+            "nativeAttributes": 0
+          }
+        ],
+        "checked": [
+          "source-provenance",
+          "logical-bindings",
+          "escaped-Unicode",
+          "net-ownership",
+          "world-pad-position",
+          "rectangular-orientation",
+          "pad-size-drill-layer-span",
+          "track-geometry-width-lock",
+          "via-geometry-drill-span-lock",
+          "outline",
+          "stackup-material-thickness-order",
+          "native-project-minimum-rules"
+        ]
+      },
+      {
+        "fixture": "tight-rule-control",
+        "status": "pass",
+        "devices": 4,
+        "pads": 4,
+        "segments": 4,
+        "vias": 2,
+        "copperLayers": 2,
+        "thicknessMm": 1.5999999999999999,
+        "viaSpans": [
+          {
+            "id": "via-west",
+            "copperLayers": [
+              "top",
+              "bottom"
+            ],
+            "nativeType": 4
+          },
+          {
+            "id": "via-east",
+            "copperLayers": [
+              "top",
+              "bottom"
+            ],
+            "nativeType": 4
+          }
+        ],
+        "nativeReadback": ".local/forge-refinement-native/tight-rule-control/native-readback.kicad_pcb",
+        "footprintAttributes": [
+          {
+            "reference": "J1",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "J2",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "J3",
+            "nativeAttributes": 0
+          },
+          {
+            "reference": "J4",
+            "nativeAttributes": 0
+          }
+        ],
+        "checked": [
+          "source-provenance",
+          "logical-bindings",
+          "escaped-Unicode",
+          "net-ownership",
+          "world-pad-position",
+          "rectangular-orientation",
+          "pad-size-drill-layer-span",
+          "track-geometry-width-lock",
+          "via-geometry-drill-span-lock",
+          "outline",
+          "stackup-material-thickness-order",
+          "native-project-minimum-rules"
+        ]
+      }
+    ],
+    "engineVersion": "10.0.6"
+  }
+}

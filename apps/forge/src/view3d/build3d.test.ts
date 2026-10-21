@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { DROP_FALL, DROP_SETTLE, canConnect, cutHops, dropPose, nearestPin, overlaps, pinsOf, planCircuit, previewRoute, rectUnder, rectsInBox, roundPolyline, wireUnder, type PinPick } from "./build3d";
+import { DROP_FALL, DROP_SETTLE, canConnect, cutHops, dropPose, nearestPin, overlaps, pinsOf, planCircuit, previewRoute, rectUnder, rectsInBox, roundPolyline, projectedWireUnder, wireUnder, type PinPick } from "./build3d";
 import { ROOF_H, flatHubLayout, roofHeight } from "./hubFlat3d";
 import { Batches } from "./three-util";
 import type { Circuit, Project } from "../model/types";
@@ -34,11 +34,14 @@ describe("3D build: pins and wiring", () => {
     expect(pins.filter((p) => p.part === "b" && p.dir === "in").every((p) => p.dx === -1)).toBe(true);
   });
 
-  it("only connects opposite directions on different parts (like the 2D editor)", () => {
+  it("shares exact pin, direction and width compatibility with the schematic, including feedback", () => {
     const from = pin("a", "o", "out", 5, 2);
     expect(canConnect(from, pin("b", "i0", "in", 10, 1))).toBe(true);
-    expect(canConnect(from, pin("a", "i0", "in", 0, 1))).toBe(false);
+    expect(canConnect(from, pin("a", "i0", "in", 0, 1))).toBe(true);
     expect(canConnect(from, pin("b", "o", "out", 15, 2))).toBe(false);
+    expect(canConnect(from, from)).toBe(false);
+    expect(canConnect({ ...from, width: 8 }, pin("b", "i0", "in", 10, 1))).toBe(false);
+    expect(canConnect({ ...from, width: 8 }, { ...pin("b", "i0", "in", 10, 1), width: 8 })).toBe(true);
   });
 
   it("finds the nearest accepted pin within tolerance", () => {
@@ -56,10 +59,12 @@ describe("3D build: pins and wiring", () => {
     expect(r[r.length - 1]).toEqual({ x: 10, y: 1 });
     // dragging backwards from an input still draws output → input order on screen
     const back = previewRoute(b, a, { x: 0, y: 0 });
-    expect(back[0]).toEqual({ x: 10, y: 1 });
-    expect(back[back.length - 1]).toEqual({ x: 5, y: 2 });
+    expect(back).toEqual(r);
     const free = previewRoute(a, null, { x: 9.3, y: 6.1 });
     expect(free[free.length - 1]).toEqual({ x: 9.5, y: 6 });
+    const reverseFree = previewRoute(b, null, { x: 3.3, y: 6.1 });
+    expect(reverseFree[0]).toEqual({ x: 3.5, y: 6 });
+    expect(reverseFree.at(-1)).toEqual({ x: 10, y: 1 });
   });
 });
 
@@ -87,6 +92,35 @@ describe("3D build: footprints", () => {
     expect(wireUnder(routes, 5, 0.2, 0.5)).toBe("w");
     expect(wireUnder(routes, 5, 2, 0.5)).toBeNull();
   });
+  it("picks the visible raised wire after projection, with front depth winning an exact overlap", () => {
+    const paths = new Map([
+      ["under", [{ x: 50, y: 10, depth: .6 }, { x: 50, y: 90, depth: .6 }]],
+      ["over", [{ x: 10, y: 40, depth: .5 }, { x: 50, y: 30, depth: .4 }, { x: 90, y: 40, depth: .5 }]],
+    ]);
+    expect(projectedWireUnder(paths, 50, 30, 7)).toBe("over");
+    expect(projectedWireUnder(paths, 50, 65, 7)).toBe("under");
+    expect(projectedWireUnder(paths, 50, 110, 7)).toBeNull();
+    expect(projectedWireUnder(new Map([["clipped", [{ x: 10, y: 10, depth: 2 }, { x: 20, y: 10, depth: 2 }]]]), 15, 10, 7)).toBeNull();
+  });
+
+  it("picks a foreground stroke covering a back centerline despite fractional screen offset", () => {
+    const paths = new Map([
+      ["back", [{ x: -10, y: 0, depth: .4, strokeRadius: 1 }, { x: 10, y: 0, depth: .4, strokeRadius: 1 }]],
+      ["front", [{ x: .3, y: -10, depth: -.4, strokeRadius: 1 }, { x: .3, y: 10, depth: -.4, strokeRadius: 1 }]],
+    ]);
+    expect(projectedWireUnder(paths, 0, 0, 7)).toBe("front");
+    expect(projectedWireUnder(new Map([...paths].reverse()), 0, 0, 7)).toBe("front");
+  });
+  it("does not grant foreground depth priority throughout the forgiving hit area", () => {
+    const paths = new Map([
+      ["back", [{ x: -10, y: 0, depth: .4, strokeRadius: 1 }, { x: 10, y: 0, depth: .4, strokeRadius: 1 }]],
+      ["front", [{ x: 3, y: -10, depth: -.4, strokeRadius: 1 }, { x: 3, y: 10, depth: -.4, strokeRadius: 1 }]],
+    ]);
+    expect(projectedWireUnder(paths, 0, 0, 7)).toBe("back");
+    // Neither stroke covers this point: the closest centerline remains easiest to acquire.
+    expect(projectedWireUnder(paths, .5, 2, 7)).toBe("back");
+  });
+
 });
 
 describe("3D build: drop animation", () => {

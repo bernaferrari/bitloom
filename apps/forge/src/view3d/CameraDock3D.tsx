@@ -5,6 +5,7 @@ import { useStore } from "../state/store";
 import { I } from "../ui/icons";
 import type { CameraAction, CameraAvailability } from "./cameraActions";
 import "./cameraDock3d.css";
+import { ChromeDisclosure } from "../ui/ChromeDisclosure";
 
 const COPY = {
   camera: { en: "Camera", pt: "Câmera", fr: "Caméra", hi: "कैमरा", "zh-TW": "相機", "zh-CN": "相机" },
@@ -15,6 +16,10 @@ const COPY = {
   in: { en: "Zoom in", pt: "Aproximar", fr: "Zoom avant", hi: "ज़ूम इन", "zh-TW": "放大", "zh-CN": "放大" },
   out: { en: "Zoom out", pt: "Afastar", fr: "Zoom arrière", hi: "ज़ूम आउट", "zh-TW": "縮小", "zh-CN": "缩小" },
   reset: { en: "Reset view angle", pt: "Restaurar ângulo", fr: "Rétablir l’angle de vue", hi: "दृश्य कोण रीसेट करें", "zh-TW": "重設檢視角度", "zh-CN": "重置视角" },
+  gestures: { en: "Drag the floor to pan, right-drag to orbit, scroll to zoom.", pt: "Arraste o chão para mover, use o botão direito para orbitar e role para ampliar.", fr: "Glissez le sol pour déplacer, glissez avec le bouton droit pour tourner, défilez pour zoomer.", hi: "पैन के लिए फ़र्श खींचें, घूमने के लिए दायाँ बटन खींचें, ज़ूम के लिए स्क्रॉल करें।", "zh-TW": "拖曳地板可平移，按住右鍵拖曳可旋轉，捲動可縮放。", "zh-CN": "拖动地板可平移，按住右键拖动可旋转，滚动可缩放。" },
+  touchGestures: { en: "Drag the floor to pan. Use two fingers to rotate or pinch to zoom.", pt: "Arraste o chão para mover. Use dois dedos para girar ou pinçar para ampliar.", fr: "Glissez le sol pour déplacer. Tournez avec deux doigts ou pincez pour zoomer.", hi: "पैन के लिए फ़र्श खींचें। दो उँगलियों से घुमाएँ या पिंच करके ज़ूम करें।", "zh-TW": "拖曳地板可平移。雙指旋轉或捏合縮放。", "zh-CN": "拖动地板可平移。双指旋转或捏合缩放。" },
+  boardGestures: { en: "Drag to orbit, right-drag to pan, scroll to zoom.", pt: "Arraste para orbitar, use o botão direito para mover e role para ampliar.", fr: "Glissez pour tourner, glissez avec le bouton droit pour déplacer, défilez pour zoomer.", hi: "घूमने के लिए खींचें, पैन के लिए दायाँ बटन खींचें, ज़ूम के लिए स्क्रॉल करें।", "zh-TW": "拖曳可旋轉，按住右鍵拖曳可平移，捲動可縮放。", "zh-CN": "拖动可旋转，按住右键拖动可平移，滚动可缩放。" },
+  boardTouchGestures: { en: "Drag to orbit. Use two fingers to pan or pinch to zoom.", pt: "Arraste para orbitar. Use dois dedos para mover ou pinçar para ampliar.", fr: "Glissez pour tourner. Déplacez avec deux doigts ou pincez pour zoomer.", hi: "घूमने के लिए खींचें। दो उँगलियों से पैन करें या पिंच करके ज़ूम करें।", "zh-TW": "拖曳可旋轉。雙指平移或捏合縮放。", "zh-CN": "拖动可旋转。双指平移或捏合缩放。" },
 } satisfies Record<string, Text>;
 
 export function useTouchCamera() {
@@ -29,27 +34,30 @@ export function useTouchCamera() {
   return touch;
 }
 
-export function CameraDock3D({ availability, onAction }: { availability: CameraAvailability; onAction: (action: CameraAction) => void }) {
+export function CameraDock3D({ availability, onAction, mode = "3d" }: { availability: CameraAvailability; onAction: (action: CameraAction) => void; mode?: "iso" | "3d" | "pcb" }) {
   const locale = useStore(editor, (s) => s.locale);
   const touch = useTouchCamera();
   const mod = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
   const label = (key: keyof typeof COPY) => tx(COPY[key], locale);
-  const button = (action: CameraAction, name: string, enabled: boolean, icon: React.ReactNode, shortcut?: string, visible?: string, hint = name) => (
-    <button type="button" className="cs-camera-action" aria-label={name} disabled={!availability.ready || !enabled}
+  const button = (action: CameraAction, name: string, enabled: boolean, icon: React.ReactNode, shortcut?: string, visible = name, hint = name, close?: () => void) => (
+    <button type="button" className={action === "fit" ? "cs-camera-action" : "cs-chrome-option"} aria-label={name} disabled={!availability.ready || !enabled}
       data-tip={`${hint}${shortcut && !touch ? ` · ${shortcut}` : ""}`} title={hint}
-      onClick={() => onAction(action)}>
+      onClick={() => { onAction(action); close?.(); }}>
       {icon}{visible && <span>{visible}</span>}
     </button>
   );
   return (
     <div className="cs-camera-dock" role="group" aria-label={label("camera")}>
       {button("fit", label("circuit"), availability.content, <I.fit size={17} aria-hidden />, "Shift+1", label("fit"))}
-      {button("selection", label("selection"), availability.selection, <I.select size={17} aria-hidden />, "Shift+2", undefined, availability.selection ? label("selection") : label("select"))}
-      <span className="cs-camera-divider" aria-hidden />
-      {button("out", label("out"), availability.zoomOut, <I.minus size={17} aria-hidden />, `${mod}−`)}
-      {button("in", label("in"), availability.zoomIn, <I.plus size={17} aria-hidden />, `${mod}+`)}
-      <span className="cs-camera-divider" aria-hidden />
-      {button("reset", label("reset"), availability.content, <I.reset size={17} aria-hidden />)}
+      <ChromeDisclosure label={label("camera")} triggerClassName="cs-camera-trigger" trigger={<span>{label("camera")}</span>}>
+        {(close) => <>
+          {button("selection", label("selection"), availability.selection, <I.select size={17} aria-hidden />, "Shift+2", undefined, availability.selection ? label("selection") : label("select"), close)}
+          {button("out", label("out"), availability.zoomOut, <I.minus size={17} aria-hidden />, `${mod}−`, undefined, undefined, close)}
+          {button("in", label("in"), availability.zoomIn, <I.plus size={17} aria-hidden />, `${mod}+`, undefined, undefined, close)}
+          {button("reset", label("reset"), availability.content, <I.reset size={17} aria-hidden />, undefined, undefined, undefined, close)}
+          <p className="cs-camera-gestures">{label(mode === "pcb" ? touch ? "boardTouchGestures" : "boardGestures" : touch ? "touchGestures" : "gestures")}</p>
+        </>}
+      </ChromeDisclosure>
     </div>
   );
 }

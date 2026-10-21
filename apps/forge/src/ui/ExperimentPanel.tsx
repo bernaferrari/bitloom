@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { editor } from "../state/editor";
+import { experimentText } from "../game/experimentCopy";
 import {
   checkExperiment,
+  canShowExperimentCounterexample,
   experimentStore,
   keepExperiment,
   returnToOriginal,
   startExperiment,
+  showExperimentCounterexample,
   type ExperimentGoal,
   type ExperimentResult,
   type ExperimentValidation,
@@ -52,6 +55,8 @@ export function ExperimentPanel({
   }
   if (session.projectId !== projectId) return null;
   const status = session.check.status;
+  const counterexample = session.check.counterexample;
+  const text = (key: Parameters<typeof experimentText>[1]) => experimentText(locale, key);
   const statusText =
     status === "passed"
       ? t("experiment.passed", { n: session.check.cases })
@@ -75,6 +80,18 @@ export function ExperimentPanel({
       <p className="cs-experiment-status" role="status" data-experiment-check={status}>
         {statusText}
       </p>
+      {status === "failed" && counterexample && (
+        <details className="cs-experiment-comparison" data-experiment-counterexample>
+          <summary>{text("difference")}</summary>
+          <p className="cs-experiment-note">{text("captured")}</p>
+          <p className="cs-experiment-inputs"><strong>{text("input")}</strong> {Object.entries(counterexample.inputs).map(([name, value]) => `${name}=${value}`).join(" · ")}</p>
+          <table>
+            <thead><tr><th scope="col">{text("output")}</th><th scope="col">{text("expected")}</th><th scope="col">{text("actual")}</th></tr></thead>
+            <tbody>{Object.entries(counterexample.expected).map(([name, expected]) => <tr key={name} data-different={expected !== counterexample.got[name]}><th scope="row">{name}</th><td>{expected}</td><td>{counterexample.got[name] ?? "X"}</td></tr>)}</tbody>
+          </table>
+          {canShowExperimentCounterexample() && <button className="btn ghost" type="button" onClick={showExperimentCounterexample}>{text("apply")}</button>}
+        </details>
+      )}
       <p className="cs-experiment-note">
         {t(session.goal === "smaller" ? "experiment.areaNote" : "experiment.pathNote", {
           n: session.goal === "smaller" ? session.current.gates : session.current.critical,

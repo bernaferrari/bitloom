@@ -53,7 +53,7 @@ describe("explicit 3D camera recovery", () => {
 
   it.each([0, 1, 2, 3] as const)("contains the real four-bit GPU shader's sleeves and port words in a narrow canvas at rotation%s", (rot) => {
     const circuit = EXAMPLES.find((example) => example.id === "gpu")!.build();
-    const shader = { ...circuit.circuits[circuit.main]!.parts.find((part) => part.label === "shader")!, rot };
+    const shader = { ...Object.values(circuit.circuits).flatMap((definition) => definition.parts).find((part) => part.label === "shader")!, rot };
     const bounds = partBounds(shader, circuit);
     const body = { x0: bounds.x, y0: bounds.y, x1: bounds.x + bounds.w, y1: bounds.y + bounds.h, top: .11 };
     const points = componentCameraPoints(body, placedPins(shader, circuit));

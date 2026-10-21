@@ -2,26 +2,35 @@ import { layoutLength } from "../layoutStyle";
 import type { CSSProperties } from "react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { LIBRARY, mask } from "../model/library";
-import { editor, engine, type BottomTab } from "../state/editor";
+import { editor, engine, openCircuit, type BottomTab } from "../state/editor";
 import { useStore } from "../state/store";
 import { Engine } from "../sim/engine";
-import { toVerilog } from "../export/verilog";
+import { exportVerilog } from "../export/verilog";
 import { formatValue } from "../render/PartBody";
 import { I } from "./icons";
 import { kmapLayout, literalCount, minimize, toExpression } from "../logic/boolean";
 import { useT } from "./useT";
+import { editorChromeCopy } from "./editorChromeCopy";
+import { signalInspectorText } from "./signalInspectorCopy";
 
 export function BottomPanel() {
   const t = useT();
   const tab = useStore(editor, (s) => s.bottom);
+  const locale = useStore(editor, (s) => s.locale);
+  const game = useStore(editor, (s) => !!(s.project.workshop || s.project.levelId));
   const tabs: { id: BottomTab; icon: keyof typeof I }[] = [
     { id: "waves", icon: "waves" },
     { id: "table", icon: "table" },
     { id: "verilog", icon: "code" },
   ];
+  if (!tab) return null;
+  const close = () => {
+    editor.set({ bottom: null });
+    document.querySelector<HTMLButtonElement>(".cs-analyze-trigger, .cs-learning-tools")?.focus();
+  };
   return (
-    <section className="forge-bottom">
-      <div className="bottom-tabs">
+    <section className="forge-bottom" aria-label={t(`bottom.${tab}`)}>
+      {game ? <div className="bottom-tabs">
         {tabs.map((x) => {
           const Icon = I[x.icon];
           return (
@@ -35,19 +44,15 @@ export function BottomPanel() {
           );
         })}
         <div className="forge-layout-flex-1" />
-        {tab && (
-          <button className="icon-btn" onClick={() => editor.set({ bottom: null })}>
+          <button className="icon-btn" aria-label={editorChromeCopy(locale, "closeAnalysis")} onClick={close}>
             <I.chevronDown size={15} />
           </button>
-        )}
-      </div>
-      {tab && (
+      </div> : <div className="cs-analysis-heading"><h2>{t(`bottom.${tab}`)}</h2><button type="button" className="icon-btn" aria-label={editorChromeCopy(locale, "closeAnalysis")} onClick={close}><I.x size={17} /></button></div>}
         <div className="bottom-body">
           {tab === "waves" && <Waves />}
           {tab === "table" && <TruthTable />}
           {tab === "verilog" && <Verilog />}
         </div>
-      )}
     </section>
   );
 }
@@ -206,6 +211,7 @@ function Waves() {
 
 function TruthTable() {
   const t = useT();
+  const locale = useStore(editor, (s) => s.locale);
   const project = useStore(editor, (s) => s.project);
   const active = useStore(editor, (s) => s.active);
   useSyncExternalStore(engine.subscribe, engine.getVersion);
@@ -256,7 +262,8 @@ function TruthTable() {
         <p>{t(data.error!)}</p>
       </div>
     );
-  const live = data.inputs.map((p) => engine.getInput(p.id));
+  const readOnly = data.inputs.some((part) => engine.inputIsDriven(part.id));
+  const live = data.inputs.map((part) => engine.value(engine.netAt(part.id, "o", "out"), part.kind === "number" ? Number(part.props.bits ?? 4) : 1));
   const name = (p: (typeof data.inputs)[number]) => p.label || LIBRARY[p.kind]?.name || "";
   // Variable names, one per input bit, most significant first (matches row order).
   const varNames: string[] = [];
@@ -299,7 +306,8 @@ function TruthTable() {
             {t("bottom.sequential")}
           </p>
         )}
-        <table className="truth">
+        {readOnly && <p className="hint forge-layout-padding-6px-12px forge-layout-margin-0">{signalInspectorText(locale, "drivenByParent")}</p>}
+        <table className="truth" data-read-only={readOnly || undefined}>
           <thead>
             <tr>
               {data.inputs.map((p) => (
@@ -314,13 +322,13 @@ function TruthTable() {
           </thead>
           <tbody>
             {data.rows.map((r, i) => {
-              const isLive = r.ins.every((v, k) => v === live[k]);
+              const isLive = r.ins.every((v, k) => live[k]!.u === 0 && v === live[k]!.v);
               return (
                 <tr
                   key={i}
                   className={isLive ? "live" : ""}
-                  onClick={() => data.inputs.forEach((p, k) => engine.setInput(p.id, r.ins[k]!))}
-                  title="Click to apply these inputs"
+                  onClick={readOnly ? undefined : () => data.inputs.forEach((p, k) => engine.setInput(p.id, r.ins[k]!))}
+                  title={readOnly ? undefined : "Click to apply these inputs"}
                 >
                   {r.ins.map((v, k) => (
                     <td key={k} className={v ? "v1" : ""}>
@@ -431,22 +439,50 @@ function Verilog() {
   const t = useT();
   const project = useStore(editor, (s) => s.project);
   const active = useStore(editor, (s) => s.active);
+  const locale = useStore(editor, (s) => s.locale);
   const [copied, setCopied] = useState(false);
-  const src = useMemo(() => toVerilog(project, active), [project, active]);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const result = useMemo(() => exportVerilog(project, active), [project, active]);
+  const blocked = result.source === null;
+  const pt = locale === "pt";
   return (
     <div className="scroll forge-layout-position-absolute forge-layout-inset-0">
+      <section className="insp-section" aria-label={pt ? "Cobertura da exportação" : "Export coverage"}>
+        <p className="hint" role="status">{blocked
+          ? pt ? "Corrija os itens abaixo antes de exportar." : "Resolve the items below before exporting."
+          : `${result.coverage.supportedComponents}/${result.coverage.components} ${pt ? "componentes cobertos" : "components covered"} · ${result.coverage.circuits} ${pt ? "circuitos" : "circuits"}`}</p>
+        {result.diagnostics.length > 0 && <details open={blocked}>
+          <summary>{blocked ? pt ? "Exportação indisponível" : "Export unavailable" : pt ? "Notas sobre a simulação" : "Simulation notes"} ({result.diagnostics.length})</summary>
+          <ul>{result.diagnostics.map((diagnostic, index) => <li key={`${diagnostic.code}:${diagnostic.circuitId}:${diagnostic.partId || diagnostic.wireId || index}`}>
+            <p>{diagnostic.message}</p>
+            {project.circuits[diagnostic.circuitId] && (diagnostic.partId || diagnostic.wireId) && <button type="button" className="btn sm" onClick={() => {
+              openCircuit(diagnostic.circuitId);
+              editor.set({ selection: [diagnostic.partId || diagnostic.wireId!] });
+            }}>{pt ? "Inspecionar" : "Inspect"} {project.circuits[diagnostic.circuitId]!.parts.find((part) => part.id === diagnostic.partId)?.label || diagnostic.partId || diagnostic.wireId}</button>}
+          </li>)}</ul>
+        </details>}
       <button
-        className="btn sm copy-btn"
+        type="button"
+        className="btn sm"
+        disabled={blocked}
         onClick={async () => {
-          await navigator.clipboard.writeText(src);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 1200);
+          if (result.source === null) return;
+          try {
+            await navigator.clipboard.writeText(result.source);
+            setCopied(true);
+            setCopyFailed(false);
+            setTimeout(() => setCopied(false), 1200);
+          } catch {
+            setCopyFailed(true);
+          }
         }}
       >
         {copied ? <I.check size={13} /> : <I.copy size={13} />}{" "}
         {copied ? t("bottom.copied") : t("bottom.copy")}
       </button>
-      <pre className="code" dangerouslySetInnerHTML={{ __html: highlight(src) }} />
+      {copyFailed && <p className="hint" role="status">{pt ? "Não foi possível copiar. Selecione e copie o código abaixo." : "Copy failed. Select and copy the code below."}</p>}
+      </section>
+      {result.source !== null && <pre className="code" dangerouslySetInnerHTML={{ __html: highlight(result.source) }} />}
     </div>
   );
 }

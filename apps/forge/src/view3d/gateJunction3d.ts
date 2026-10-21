@@ -3,15 +3,17 @@ import { partBounds, placedPins, rotateLocal, type PlacedPin } from "../model/ge
 import { partGeom } from "../model/library";
 import type { Part, Project, Vec } from "../model/types";
 import { gateJunction, type GateJunction, type JunctionRule } from "../render/gateJunction";
-import { observedPinValue, signalDisplay, type SignalDisplay } from "../render/signalPresentation";
+import { observedPinValue, signalDisplay, type SignalDisplay, type SignalDetail } from "../render/signalPresentation";
+import { signalAnnotationScope, signalRuleInScope } from "../render/signalAnnotationScope";
 import type { Engine } from "../sim/engine";
-import { focusedSignalParts } from "./signalExplanation3d";
+import { signalObservationParts } from "./signalExplanation3d";
 import { gateShape, S } from "./three-util";
 import { MACHINE_FINISH, MACHINE_SIGNAL, PAL } from "./tokens3d";
 
 export const JUNCTION_FACE_CAP = 16;
 export const JUNCTION_INPUT_CAP = 8;
-export const JUNCTION_CLOSE_GRID_PX = 24;
+export const JUNCTION_CLOSE_GRID_PX = 32;
+export const JUNCTION_TEXT_MIN_PX = 10;
 
 interface JunctionPort {
   pin: string;
@@ -37,6 +39,9 @@ interface JunctionCopy {
   name?: (part: Part) => string;
   rule?: (rule: JunctionRule) => string;
   invert?: string;
+  detail?: SignalDetail;
+  visiblePart?: (part: Part) => boolean;
+  visibilityKey?: number;
 }
 
 interface EligibleJunction {
@@ -63,18 +68,17 @@ export class GateJunctionModel3D {
     heightOf: (part: string) => number,
     copy: JunctionCopy = {},
   ): ObservedJunction3D[] {
-    const selection = JSON.stringify(selected);
+    const selection = JSON.stringify([selected, copy.detail, copy.visibilityKey]);
     if (project !== this.project || circuitId !== this.circuitId || selection !== this.selection) {
       this.project = project;
       this.circuitId = circuitId;
       this.selection = selection;
       this.eligible = [];
       const circuit = project.circuits[circuitId];
-      // No geometry walk or engine observation for large circuits until the user focuses a part/wire.
-      if (circuit && (selected.length || circuit.parts.length <= 32)) {
-        const focus = focusedSignalParts(project, circuitId, selected);
-        for (const part of circuit.parts) {
-          if (focus && !focus.has(part.id)) continue;
+      if (circuit) {
+        const scope = signalAnnotationScope(project, circuitId, selected, copy.detail);
+        for (const part of signalObservationParts(project, circuitId, selected, copy.detail, copy.visiblePart)) {
+          if (!signalRuleInScope(scope, part.id)) continue;
           const pins = placedPins(part, project);
           const inputs = pins.filter((pin) => pin.spec.dir === "in");
           const outputs = pins.filter((pin) => pin.spec.dir === "out");
@@ -225,6 +229,14 @@ export function junctionValueAnchor3D(face: ObservedJunction3D, port: JunctionPo
   return null;
 }
 
+/** The inset paints values only where the body has room for a complete numeral. */
+export function junctionReadoutPins3D(face: ObservedJunction3D): string[] {
+  if (face.inputs.length === 1) return [];
+  return [...face.inputs, ...(!face.rule.inverted ? [face.output] : [])]
+    .filter((port) => junctionValueAnchor3D(face, port) !== null)
+    .map((port) => port.pin);
+}
+
 interface FaceResource {
   canvas: HTMLCanvasElement;
   context: CanvasRenderingContext2D;
@@ -256,6 +268,8 @@ export class GateJunctionFaces3D {
   private visible = new Set<string>();
   private nextVisible = new Set<string>();
   private active = 0;
+  private readonly readoutPins = new Map<string, ReadonlySet<string>>();
+  private readonly ruleCaptions = new Set<string>();
   private disposed = false;
 
   constructor(host: HTMLElement) {
@@ -270,9 +284,13 @@ export class GateJunctionFaces3D {
     if (this.disposed) return;
     this.semantics.setAttribute("aria-label", guide);
     this.active = Math.min(faces.length, JUNCTION_FACE_CAP);
+    this.readoutPins.clear();
+    this.ruleCaptions.clear();
     this.semantics.hidden = this.active === 0;
     for (let index = 0; index < this.active; index++) {
       const face = faces[index]!;
+      this.readoutPins.set(face.id, new Set(junctionReadoutPins3D(face)));
+      if (face.inputs.length > 1) this.ruleCaptions.add(face.id);
       let resource = this.pool[index];
       if (!resource) {
         const canvas = document.createElement("canvas");
@@ -470,7 +488,8 @@ export class GateJunctionFaces3D {
     // At a grazing angle the planar rule becomes a sliver. Its screen-space
     // equation is the readable fallback, even when the camera is nearby.
     this.group.visible =
-      enabled && pixelsPerGrid >= JUNCTION_CLOSE_GRID_PX && Math.abs(this.forward.y) >= 0.32;
+      enabled && pixelsPerGrid >= JUNCTION_CLOSE_GRID_PX && Math.abs(this.forward.y) >= 0.32 &&
+      pixelsPerGrid * 0.48 * Math.abs(this.forward.y) >= JUNCTION_TEXT_MIN_PX;
     this.nextVisible.clear();
     if (this.group.visible) {
       for (let index = 0; index < this.active; index++) {
@@ -512,6 +531,11 @@ export class GateJunctionFaces3D {
     return this.group.visible && this.visible.has(id);
   }
 
+  /** Match visual subtraction to actual readable face content, including inversion exceptions. */
+  explains(id: string, pin?: string) {
+    return this.isVisible(id) && (pin === undefined ? this.ruleCaptions.has(id) : !!this.readoutPins.get(id)?.has(pin));
+  }
+
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
@@ -524,6 +548,8 @@ export class GateJunctionFaces3D {
     this.group.clear();
     this.geometry.dispose();
     this.pool.length = 0;
+    this.readoutPins.clear();
+    this.ruleCaptions.clear();
     this.active = 0;
     this.visible.clear();
     this.nextVisible.clear();

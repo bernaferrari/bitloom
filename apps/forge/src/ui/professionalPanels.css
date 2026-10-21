@@ -1,65 +1,110 @@
-.editor:not(.gm)[data-pro-panels="closed"] {
+.editor:not(.gm)[data-pro-panels] {
+  position: relative;
   grid-template-columns: 0 minmax(0, 1fr) 0;
 }
-.editor:not(.gm) {
-  position: relative;
-}
-.cs-pro-parts-panel {
-  grid-column: 1;
-  grid-row: 2 / 4;
+.cs-pro-workspace-panels {
   display: flex;
-  min-width: 0;
+  flex-direction: column;
+  position: absolute;
+  top: 12px;
+  bottom: var(--context-panel-bottom-inset, 96px);
+  right: 12px;
+  width: min(320px, calc(100% - 24px));
   min-height: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
   overflow: hidden;
+  z-index: 14;
 }
-.cs-pro-parts-panel > .forge-left {
+.cs-pro-workspace-panels[data-context-card="true"] {
+  bottom: auto;
+  max-height: calc(100% - var(--context-panel-bottom-inset, 96px) - 12px);
+  overflow-y: auto;
+  /* Opaque scrolling and sticky surfaces can cut a compositor hole in the WebGL canvas behind them.
+     Keep the surface slightly translucent; text and controls retain their full opacity. */
+  background: color-mix(in srgb, var(--panel) 99%, transparent);
+}
+.cs-pro-workspace-panels[data-context-card="true"][style] {
+  left: var(--context-panel-x);
+  right: auto;
+  top: var(--context-panel-y);
+  width: var(--context-panel-width);
+  max-height: var(--context-panel-height);
+}
+.cs-pro-workspace-panels[hidden],
+.cs-pro-parts-panel[hidden],
+.cs-pro-properties-panel[hidden] { display: none; }
+.cs-pro-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.cs-pro-workspace-panels[data-context-card="true"] > .cs-pro-panel-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: inherit;
+}
+.cs-pro-panel-header > strong {
+  flex: 1;
+  padding-inline: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.cs-pro-panel-tabs { display: flex; flex: 1; min-width: 0; gap: 4px; }
+.cs-pro-panel-tabs button {
   flex: 1;
   min-width: 0;
+  min-height: 44px;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
 }
+.cs-pro-panel-tabs button[aria-selected="true"] { background: var(--panel-2); color: var(--text); }
+.cs-pro-panel-header > .icon-btn { width: 44px; min-width: 44px; height: 44px; }
+.editor:not(.gm) .cs-pro-workspace-panels > .cs-inspector-stack {
+  position: static;
+  grid-column: auto;
+  grid-row: auto;
+  width: auto;
+  min-height: 0;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  flex: 1;
+  overflow: visible;
+}
+.editor:not(.gm) .cs-pro-workspace-panels[data-context-card="true"] > .cs-inspector-stack {
+  flex: none;
+  min-height: auto;
+}
+.cs-pro-parts-panel,
 .cs-pro-properties-panel {
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-width: 0;
   min-height: 0;
+}
+.cs-pro-parts-panel > .forge-left {
+  flex: 1;
+  min-width: 0;
+  border: 0;
 }
 .cs-pro-properties-panel > .right-panel {
   flex: 1;
   border-inline-start: 0;
   overflow: visible;
 }
-.cs-pro-parts-panel[hidden],
-.cs-pro-properties-panel[hidden] {
-  display: none;
-}
-.topbar .cs-pro-panels-toggle {
-  width: 44px;
-  min-width: 44px;
-  height: 44px;
-  min-height: 44px;
-  flex: none;
-}
-.editor:not(.gm) .cs-inspector-stack[data-pro-experiment="floating"] {
-  position: absolute;
-  grid-column: auto;
-  grid-row: auto;
-  top: 72px;
-  right: 16px;
-  width: min(340px, calc(100% - 32px));
-  max-height: calc(100% - 156px);
-  border: 1px solid var(--line-2);
-  border-radius: 14px;
-  box-shadow: var(--shadow);
-  z-index: 14;
-}
-.editor:not(.gm) .cs-inspector-stack[data-pro-experiment="floating"][data-has-experiment="false"] {
-  display: none;
-}
-.cs-inspector-stack[data-pro-experiment="floating"] > .cs-experiment-panel {
-  border: 0;
-}
-@media (max-width: 900px) {
-  .editor:not(.gm) .cs-inspector-stack[data-pro-experiment="floating"] {
-    top: 116px;
-    max-height: calc(100% - 196px);
-  }
-}
+.cs-pro-workspace-panels .cs-experiment-panel { flex: none; }
+.cs-pro-workspace-panels[data-active-panel="experiment"] .cs-experiment-panel { border: 0; }

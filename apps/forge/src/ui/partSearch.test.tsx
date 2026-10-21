@@ -73,6 +73,24 @@ function openQuickAdd() {
 }
 
 describe("parts panel keyboard workflows", () => {
+  it("retains the search and category while visiting Layers without starting placement", () => {
+    act(() => root.render(<LeftPanel />));
+    const input = host.querySelector<HTMLInputElement>('[role="searchbox"]')!;
+    const category = host.querySelector<HTMLSelectElement>('[aria-label="Filter parts by category"]')!;
+    act(() => { category.value = "memory"; category.dispatchEvent(new Event("change", { bubbles: true })); });
+    type(input, "flip");
+    const body = host.querySelector<HTMLElement>(".cs-part-catalog")!;
+    body.scrollTop = 160;
+    const tabs = host.querySelectorAll<HTMLButtonElement>('.panel-tabs [role="tab"]');
+    act(() => tabs[1]!.click());
+    act(() => tabs[0]!.click());
+    expect(host.querySelector('[role="searchbox"]')).toBe(input);
+    expect(input.value).toBe("flip");
+    expect(category.value).toBe("memory");
+    expect(body.scrollTop).toBe(160);
+    expect(editor.get().placing).toBeNull();
+    expect(editor.get().past).toEqual([]);
+  });
   it("links tabs to panels, moves focus with arrow keys, and makes layers native controls", () => {
     act(() => root.render(<LeftPanel />));
     const parts = host.querySelector<HTMLButtonElement>('[role="tab"][aria-selected="true"]')!;
@@ -176,6 +194,51 @@ describe("parts panel keyboard workflows", () => {
     expect(activeCircuit().parts).toHaveLength(1);
   });
 
+  it("reveals matches hidden by a category without clearing the query or starting placement", () => {
+    act(() => root.render(<LeftPanel />));
+    const before = editor.get().project;
+    const filter = host.querySelector<HTMLSelectElement>('[aria-label="Filter parts by category"]')!;
+    act(() => { filter.value = "memory"; filter.dispatchEvent(new Event("change", { bubbles: true })); });
+    const search = host.querySelector<HTMLInputElement>('[role="searchbox"]')!;
+    type(search, "in");
+    const limited = host.querySelectorAll(".part-card-place").length;
+    expect(limited).toBeGreaterThan(0);
+    const otherMatches = host.querySelector<HTMLButtonElement>(".cs-part-catalog-more")!;
+    expect(otherMatches.textContent).toMatch(/\d+ more in other categories/);
+    act(() => otherMatches.click());
+    expect(filter.value).toBe("all");
+    expect(search.value).toBe("in");
+    expect(document.activeElement).toBe(search);
+    expect(host.querySelectorAll(".part-card-place").length).toBeGreaterThan(limited);
+    expect(editor.get().placing).toBeNull();
+    expect(editor.get().project).toBe(before);
+    expect(editor.get().past).toEqual([]);
+  });
+
+  it("offers a clear route back to the full catalog when no category contains the query", () => {
+    act(() => root.render(<LeftPanel />));
+    const filter = host.querySelector<HTMLSelectElement>('[aria-label="Filter parts by category"]')!;
+    act(() => { filter.value = "memory"; filter.dispatchEvent(new Event("change", { bubbles: true })); });
+    const search = host.querySelector<HTMLInputElement>('[role="searchbox"]')!;
+    type(search, "no-such-component");
+    const browse = host.querySelector<HTMLButtonElement>(".cs-part-catalog-reset")!;
+    expect(browse.textContent).toBe("Browse all parts");
+    act(() => browse.click());
+    expect(search.value).toBe("");
+    expect(filter.value).toBe("all");
+    expect(document.activeElement).toBe(search);
+    expect(host.querySelectorAll(".part-card-place").length).toBeGreaterThan(12);
+    expect(editor.get().placing).toBeNull();
+  });
+
+  it("resets catalog scroll when a new query is entered", () => {
+    act(() => root.render(<LeftPanel />));
+    const body = host.querySelector<HTMLElement>(".cs-part-catalog")!;
+    body.scrollTop = 500;
+    type(host.querySelector<HTMLInputElement>('[role="searchbox"]')!, "NAND");
+    expect(body.scrollTop).toBe(0);
+  });
+
   it("keeps exact matches first across categories and places the displayed first result on Enter", () => {
     act(() => root.render(<LeftPanel />));
     const search = host.querySelector<HTMLInputElement>('[role="searchbox"]')!;
@@ -192,6 +255,57 @@ describe("parts panel keyboard workflows", () => {
 });
 
 describe("quick add keyboard workflows", () => {
+  const option = (name: string) => host.querySelector<HTMLElement>(`[role="option"][aria-label="${name}"]`)!;
+  const pointer = (target: Element, x: number, y: number, movement = 0) => {
+    const event = new MouseEvent("pointermove", { bubbles: true, clientX: x, clientY: y });
+    Object.defineProperties(event, { pointerType: { value: "mouse" }, movementX: { value: movement }, movementY: { value: movement } });
+    act(() => target.dispatchEvent(event));
+  };
+  it("uses the same functional search as the catalog and adds only after the explicit Enter action", () => {
+    act(() => root.render(<LeftPanel />));
+    const search = host.querySelector<HTMLInputElement>('[role="searchbox"]')!;
+    type(search, "data selector");
+    expect(host.querySelector(".part-card-place")?.getAttribute("aria-label")).toBe("Multiplexer");
+    expect(editor.get().placing).toBeNull();
+    expect(editor.get().past).toEqual([]);
+    const { input } = openQuickAdd();
+    type(input, "exclusive or");
+    expect(option("XOR").getAttribute("aria-selected")).toBe("true");
+    expect(activeCircuit().parts).toHaveLength(1);
+    expect(editor.get().past).toEqual([]);
+    key(input, "Enter");
+    expect(activeCircuit().parts.map((part) => part.kind)).toEqual(["switch", "xor"]);
+    expect(editor.get().past).toHaveLength(1);
+  });
+
+  it("keeps keyboard search and arrows authoritative until the pointer actually moves", () => {
+    const { input } = openQuickAdd();
+    pointer(option("Light"), 40, 40, 10);
+    expect(option("Light").getAttribute("aria-selected")).toBe("true");
+    type(input, "and");
+    pointer(option("NAND"), 40, 40);
+    expect(option("AND").getAttribute("aria-selected")).toBe("true");
+    key(input, "ArrowDown");
+    pointer(option("AND"), 40, 40);
+    expect(option("NAND").getAttribute("aria-selected")).toBe("true");
+    key(input, "ArrowUp");
+    key(input, "Enter");
+    expect(activeCircuit().parts.at(-1)?.kind).toBe("and");
+  });
+
+  it("forgets the prior popup pointer position on reopen before a zero-motion event", () => {
+    const { input } = openQuickAdd();
+    type(input, "and");
+    pointer(option("NAND"), 40, 40, 10);
+    key(input, "Escape");
+    act(() => editor.set({ quickAdd: { sx: 100, sy: 80, wx: 12, wy: 10 } }));
+    const reopened = host.querySelector<HTMLInputElement>('[role="combobox"]')!;
+    type(reopened, "and");
+    pointer(option("NAND"), 90, 80);
+    expect(option("AND").getAttribute("aria-selected")).toBe("true");
+    expect(editor.get().past).toEqual([]);
+  });
+
   it("lets an IME commit search text before Enter can place a part", () => {
     const { input } = openQuickAdd();
     type(input, "nand");
@@ -247,6 +361,25 @@ describe("quick add keyboard workflows", () => {
     key(clear, "Escape");
     expect(editor.get().quickAdd).toBeNull();
     expect(document.activeElement).toBe(trigger);
+    expect(activeCircuit().parts).toHaveLength(1);
+  });
+
+  it("exposes full option descriptions and distinguishes clearing a search from closing the popup", () => {
+    const { input } = openQuickAdd();
+    type(input, "nand");
+    const option = host.querySelector<HTMLElement>('[role="option"]')!;
+    const description = document.getElementById(option.getAttribute("aria-describedby")!);
+    expect(description?.textContent).toContain("0 only when every input is 1.");
+    const clear = host.querySelector<HTMLButtonElement>('[aria-label="Clear search"]')!;
+    expect(clear.textContent).toBe("Clear");
+    expect(host.querySelector<HTMLButtonElement>('[aria-label="Close"]')).not.toBeNull();
+    type(input, "not-a-component");
+    const browse = host.querySelector<HTMLButtonElement>(".cs-part-catalog-reset")!;
+    expect(browse.textContent).toBe("Browse all parts");
+    act(() => browse.click());
+    expect(input.value).toBe("");
+    expect(editor.get().quickAdd).not.toBeNull();
+    expect(document.activeElement).toBe(input);
     expect(activeCircuit().parts).toHaveLength(1);
   });
 

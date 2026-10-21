@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { tx } from "../i18n";
 import {
   FIRST_PIXEL_COPY,
@@ -8,13 +8,16 @@ import {
   newFirstPixelWatch,
   observeFirstPixel,
 } from "../game/firstPixel";
-import { EXAMPLES } from "../game/examples";
-import { editor, engine, loadProject } from "../state/editor";
-import { recordFirstPixelCompleted } from "../state/firstPixelSession";
+import { firstPixelText } from "../game/firstPixelCopy";
+import { pictureText } from "../game/pictureCopy";
+import { editor, engine, undo } from "../state/editor";
+import { startPictureActivity } from "../state/pictureActivity";
+import { introduceFirstPixelDisplay, recordFirstPixelCompleted } from "../state/firstPixelSession";
 import { setUserInput } from "../state/inputInteraction";
 import { signalView, toggleSignalView } from "../state/signalView";
 import { useStore } from "../state/store";
 import { openCircuitNavigator } from "./CircuitNavigator";
+import { rememberModalOpener } from "./useModalDialog";
 import { I } from "./icons";
 import "./firstPixel.css";
 
@@ -28,26 +31,53 @@ function FirstPixelGuide() {
   const active = useStore(editor, (s) => s.active);
   const locale = useStore(editor, (s) => s.locale);
   const signals = useStore(signalView, (s) => s.enabled);
+  const canUndo = useStore(editor, (s) => s.past.length > 0);
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const watch = useRef({ id: project.id, value: newFirstPixelWatch() });
   if (watch.current.id !== project.id)
     watch.current = { id: project.id, value: newFirstPixelWatch() };
   const guide = useRef<HTMLElement>(null);
+  const navigatorButton = useRef<HTMLButtonElement>(null);
+  const detailsId = useId();
   const [prediction, setPrediction] = useState<"stays" | "follows" | null>(null);
   const [revealed, setRevealed] = useState(false);
-  const [minimized, setMinimized] = useState(false);
+  const [predictionPixels, setPredictionPixels] = useState<number[] | null>(null);
+  const [predictionChanged, setPredictionChanged] = useState(false);
+  // Begin with one task on every screen; supporting explanations remain available.
+  const [minimized, setMinimized] = useState(true);
   const [finished, setFinished] = useState(false);
+  const [launchError, setLaunchError] = useState(false);
   useEffect(() => {
     setPrediction(null);
     setRevealed(false);
-    setMinimized(false);
+    setPredictionPixels(null);
+    setPredictionChanged(false);
+    setMinimized(true);
     setFinished(false);
+    setLaunchError(false);
   }, [project.id]);
   const isLesson = isFirstPixelProject(project) && active === project.main;
   const observation = isLesson
     ? observeFirstPixel(engine, project.circuits[active]!, watch.current.value)
     : null;
   const complete = observation?.stage === "complete";
+  useEffect(() => {
+    if (!predictionPixels || !observation) return;
+    if (observation.repair || !observation.lightConnected || !observation.colorConnected || !observation.writeConnected) {
+      setPredictionPixels(null);
+      return;
+    }
+    if (observation.lightLit || observation.color !== 0) return;
+    const retained = predictionPixels.length === observation.pixels.length && predictionPixels.every((value, index) => value === observation.pixels[index]);
+    setRevealed(retained);
+    setPredictionChanged(!retained);
+    setPredictionPixels(null);
+  }, [predictionPixels, observation]);
+  const instructionKey = `${observation?.stage}:${JSON.stringify(observation?.repair)}`;
+  useEffect(() => {
+    // Keep the next instruction visible after returning from wiring, without moving keyboard focus.
+    if (guide.current) guide.current.scrollTop = 0;
+  }, [instructionKey]);
   useEffect(() => {
     if (complete) {
       recordFirstPixelCompleted();
@@ -57,112 +87,155 @@ function FirstPixelGuide() {
   if (!observation) return null;
   const step = FIRST_PIXEL_STEPS.find((candidate) => candidate.id === observation.stage);
   const achieved = finished || complete;
-  const copy = (en: string, pt: string) => (locale === "pt" ? pt : en);
+  const text = (key: Parameters<typeof firstPixelText>[1], vars?: Record<string, string | number>) => firstPixelText(locale, key, vars);
+  const repair = observation.repair;
+  const predictionReady = !repair && observation.painted > 0 && observation.lightLit && observation.colorConnected && observation.writeConnected;
+  const predictionHint = predictionPixels ? text("predictionPending") : predictionChanged ? text("predictionChanged") : observation.painted === 0 ? text("preparePixel") : !observation.lightLit ? text("prepareSignal") : null;
+  const repairText = repair
+    ? repair.kind === "missing" ? text("repairMissing", { name: repair.name })
+      : repair.kind === "address" ? text("repairAddress", { pin: repair.pin, bits: repair.bits })
+      : text(repair.kind === "write" ? "repairWrite" : repair.kind === "enable" ? "repairEnable" : "repairColor")
+    : null;
+  const connection = !repair && !achieved && observation.stage === "light" && !observation.lightConnected
+    ? { from: "SIGNAL", to: "LIGHT" }
+    : !repair && !achieved && observation.stage === "branch" ? { from: "SIGNAL", to: "PIXELS · C" }
+    : null;
+  const inspectRepair = () => {
+    if (!repair || repair.kind === "missing") return;
+    const current = editor.get();
+    // Do not navigate a stale guide after another project has opened.
+    if (current.project.id !== project.id || current.active !== active || !current.project.circuits[active]?.parts.some((part) => part.id === repair.part)) return;
+    editor.set({ selection: [repair.part] });
+    // The repair action disappears once fixed; return to the guide’s durable wiring control.
+    rememberModalOpener(navigatorButton.current);
+    openCircuitNavigator();
+  };
   return (
     <section
       ref={guide}
       className={`cs-first-pixel${minimized ? " cs-first-pixel-mini" : ""}`}
       role="region"
-      aria-label="First pixel"
+      aria-label={text("region")}
       data-first-pixel-stage={observation.stage}
       data-first-pixel-painted={observation.painted}
     >
       <header>
         <div>
           <span className="cs-first-pixel-eyebrow">
-            {copy("A small machine, built by you", "Uma pequena máquina, feita por você")}
+            {text("progress", { n: achieved ? observation.total : Math.min(observation.completed + 1, observation.total), total: observation.total })}
           </span>
           <h2>
             {achieved
               ? tx(FIRST_PIXEL_COPY.complete, locale)
+              : observation.stage === "extend" ? text("lightSuccess")
               : tx(step?.title ?? FIRST_PIXEL_COPY.name, locale)}
           </h2>
         </div>
         <button
-          className="icon-btn"
+          className="icon-btn cs-first-pixel-details-toggle"
           type="button"
           aria-expanded={!minimized}
-          aria-label={minimized ? "Expand first pixel guide" : "Minimize first pixel guide"}
+          aria-controls={detailsId}
+          aria-label={text(minimized ? "expand" : "minimize")}
+          title={text(minimized ? "expand" : "minimize")}
           onClick={() => setMinimized(!minimized)}
         >
-          {minimized ? <I.plus size={17} /> : <I.minus size={17} />}
+          <I.chevronDown size={18} aria-hidden="true" />
         </button>
       </header>
-      {!minimized && (
-        <>
-          <ol
-            className="cs-first-pixel-steps"
-            aria-label={copy("Your discoveries", "Suas descobertas")}
-          >
-            {FIRST_PIXEL_STEPS.map((item, index) => (
-              <li
-                key={item.id}
-                aria-current={observation.stage === item.id ? "step" : undefined}
-                data-done={index < observation.completed}
-              >
-                <span aria-hidden="true">{index < observation.completed ? "✓" : index + 1}</span>
-                {tx(item.title, locale)}
-              </li>
-            ))}
-          </ol>
           <p className="cs-first-pixel-instruction" role="status">
-            {achieved
-              ? copy(
-                  "Your screen has its first stored pixel. Try a prediction, then draw more.",
-                  "Sua tela tem o primeiro pixel guardado. Faça uma previsão e depois desenhe mais.",
-                )
-              : tx(
-                  !observation.writeConnected && observation.stage === "store"
-                    ? {
-                        en: "Reconnect WRITE to the screen’s clock input, then press WRITE.",
-                        pt: "Reconecte WRITE à entrada de clock da tela e aperte WRITE.",
-                      }
-                    : step!.instruction,
-                  locale,
-                )}
+            {repairText ?? (achieved && observation.stage === "complete"
+              ? text("achieved")
+              : observation.stage === "extend" ? text("extendInstruction")
+              : observation.stage === "light" && observation.lightConnected ? text("turnSignalOn")
+              : tx(step?.instruction ?? FIRST_PIXEL_COPY.explore, locale))}
           </p>
-          {achieved ? (
-            <>
-              {!observation.writeConnected && (
-                <p className="cs-first-pixel-learning" role="status">
-                  {copy(
-                    "WRITE is disconnected. Reconnect it to the clock input to store pixels on a button press.",
-                    "WRITE está desconectado. Reconecte à entrada de clock para guardar pixels ao apertar o botão.",
-                  )}
-                </p>
+      {connection && (
+        <div className="cs-first-pixel-connection">
+          <div role="group" aria-label={text("connection", connection)}>
+            <span><small>{text("output")}</small><strong>{connection.from}</strong></span>
+            <I.arrowRight size={18} aria-hidden="true" />
+            <span><small>{text("input")}</small><strong>{connection.to}</strong></span>
+          </div>
+          <p>{text("dragHint")}</p>
+        </div>
+      )}
+          {repair && (
+            <div className="cs-first-pixel-tools">
+              {repair.kind === "missing" || repair.kind === "color" ? canUndo && (
+                <button type="button" className="btn" onClick={() => { undo(); navigatorButton.current?.focus(); }}>{text("undo")}</button>
+              ) : (
+                <button type="button" className="btn" onClick={inspectRepair}>
+                  {text("inspect", { name: "PIXELS" })}
+                </button>
               )}
+            </div>
+          )}
+      {achieved && (
               <div className="cs-first-pixel-result">
                 <div
                   className="cs-first-pixel-display"
                   role="img"
-                  aria-label={`${observation.painted} stored ${observation.painted === 1 ? "pixel" : "pixels"}`}
-                  style={{ "--pixel-side": observation.size } as CSSProperties}
+                  aria-label={text(observation.painted === 1 ? "oneStored" : "manyStored", { n: observation.painted })}
+                  style={{ "--pixel-side": observation.size, "--pixel-gap": observation.size > 8 ? "1px" : "3px" } as CSSProperties}
                 >
-                  {observation.pixels.slice(0, 256).map((value, index) => (
+                  {observation.pixels.map((value, index) => (
                     <span key={index} data-lit={value !== 0} />
                   ))}
                 </div>
                 <p>
-                  {copy("This is the screen’s real memory.", "Esta é a memória real da tela.")}
+                  {text("memory")}
                   <strong>
-                    {observation.painted}{" "}
-                    {copy(
-                      observation.painted === 1 ? "pixel stored" : "pixels stored",
-                      observation.painted === 1 ? "pixel guardado" : "pixels guardados",
-                    )}
+                    {text(observation.painted === 1 ? "oneStored" : "manyStored", { n: observation.painted })}
                   </strong>
                 </p>
               </div>
+      )}
+      <div className="cs-first-pixel-actions">
+        {observation.stage === "extend" && !repair && (
+          <button
+            type="button"
+            className="btn primary"
+            onClick={() => {
+              if (introduceFirstPixelDisplay(project.id)) navigatorButton.current?.focus();
+            }}
+          >
+            {text("continueScreen")} <I.arrowRight size={15} aria-hidden="true" />
+          </button>
+        )}
+        {achieved && (
+              <button
+                type="button"
+                className="btn primary"
+                onClick={() => {
+                  setLaunchError(!startPictureActivity());
+                }}
+              >
+                {pictureText(locale, "title")}{" "}
+                <I.arrowRight size={15} aria-hidden="true" />
+              </button>
+        )}
+        <button
+          ref={navigatorButton}
+          type="button"
+          className={`btn${!achieved && !repair && observation.stage !== "extend" ? " primary" : " ghost"}`}
+          aria-haspopup="dialog"
+          onClick={openCircuitNavigator}
+        >
+          <I.layers size={15} aria-hidden="true" /> {text("keyboard")}
+        </button>
+      </div>
+      {launchError && <p className="cs-first-pixel-learning" role="alert">{pictureText(locale, "storage")}</p>}
+      {achieved && (
+        <>
               {!revealed && (
                 <details className="cs-first-pixel-help">
-                  <summary>{copy("Try a prediction", "Faça uma previsão")}</summary>
+                  <summary>{text("predict")}</summary>
                   <fieldset className="cs-first-pixel-prediction">
                     <legend>
-                      {copy(
-                        "Before you try: turn SIGNAL off. What happens?",
-                        "Antes de testar: desligue SIGNAL. O que acontece?",
-                      )}
+                      {text("question")}
                     </legend>
+                    {predictionHint && <p className="cs-first-pixel-learning" id={`prediction-hint-${project.id}`} role="status">{predictionHint}</p>}
                     <label>
                       <input
                         type="radio"
@@ -170,7 +243,7 @@ function FirstPixelGuide() {
                         checked={prediction === "stays"}
                         onChange={() => setPrediction("stays")}
                       />
-                      {copy("The pixel stays", "O pixel fica")}
+                      {text("stays")}
                     </label>
                     <label>
                       <input
@@ -179,74 +252,68 @@ function FirstPixelGuide() {
                         checked={prediction === "follows"}
                         onChange={() => setPrediction("follows")}
                       />
-                      {copy("The pixel turns off too", "O pixel também apaga")}
+                      {text("follows")}
                     </label>
                     <button
                       type="button"
                       className="btn"
-                      disabled={
-                        !prediction ||
-                        !observation.lightConnected ||
-                        !observation.colorConnected ||
-                        !observation.writeConnected
-                      }
+                      disabled={!prediction || !predictionReady || !!predictionPixels}
+                      aria-describedby={predictionHint ? `prediction-hint-${project.id}` : undefined}
                       onClick={() => {
+                        const current = editor.get();
+                        if (current.project.id !== project.id || current.active !== active || !prediction) return;
+                        const live = observeFirstPixel(engine, current.project.circuits[active]!, watch.current.value);
+                        if (live.repair || !live.lightLit || live.painted === 0 || !live.colorConnected || !live.writeConnected) return;
+                        setPredictionPixels(live.pixels);
+                        setPredictionChanged(false);
                         setUserInput(FIRST_PIXEL_IDS.signal, 0);
-                        setRevealed(true);
                         if (guide.current) guide.current.scrollTop = 0;
                       }}
                     >
-                      {copy("Try it on my circuit", "Testar no meu circuito")}
+                      {text("tryCircuit")}
                     </button>
                   </fieldset>
                 </details>
               )}
               {revealed && (
                 <p className="cs-first-pixel-learning">
-                  {copy(
-                    "The light follows SIGNAL immediately. The stored pixel waits for WRITE. That difference is memory.",
-                    "A luz segue SIGNAL imediatamente. O pixel guardado espera WRITE. Essa diferença é memória.",
-                  )}
+                  {text("reveal")}
                 </p>
               )}
-              <button
-                type="button"
-                className="btn primary"
-                onClick={() => {
-                  const example = EXAMPLES.find((entry) => entry.id === "gpu")!;
-                  loadProject(example.build());
-                  editor.set({ running: true, speed: example.speed ?? 250 });
-                }}
-              >
-                {copy("Explore a pixel machine", "Explore uma máquina de pixels")}{" "}
-                <I.arrowRight size={15} />
-              </button>
-            </>
-          ) : (
-            <p className="cs-first-pixel-learning">{tx(step!.learned, locale)}</p>
-          )}
-          <div className="cs-first-pixel-tools">
-            <button type="button" className="btn ghost" onClick={openCircuitNavigator}>
-              <I.layers size={15} />
-              {copy("Connect with keyboard", "Conectar pelo teclado")}
-            </button>
-            {!signals && (
-              <button type="button" className="btn ghost" onClick={toggleSignalView}>
-                {copy("Show signals", "Mostrar sinais")}
-              </button>
-            )}
-          </div>
-          <details className="cs-first-pixel-help">
-            <summary>{copy("How do I connect?", "Como conectar?")}</summary>
-            <p>
-              {copy(
-                "Drag from SIGNAL’s output to LIGHT’s input. Later, drag from that same output to C on the screen. You can also connect ports in the Circuit navigator, in any view.",
-                "Arraste da saída de SIGNAL até a entrada de LIGHT. Depois, arraste da mesma saída até C na tela. Você também pode conectar as portas no navegador de circuitos, em qualquer vista.",
-              )}
-            </p>
-          </details>
         </>
       )}
+      <div id={detailsId} className="cs-first-pixel-details" hidden={minimized}>
+          <ol
+            className="cs-first-pixel-steps"
+            aria-label={text("discoveries")}
+          >
+            {FIRST_PIXEL_STEPS.filter((_, index) => achieved || index <= observation.completed).map((item, index) => (
+              <li
+                key={item.id}
+                aria-current={!achieved && observation.stage === item.id ? "step" : undefined}
+                data-done={achieved || index < observation.completed}
+              >
+                <span aria-hidden="true">{achieved || index < observation.completed ? "✓" : index + 1}</span>
+                {tx(item.title, locale)}
+              </li>
+            ))}
+          </ol>
+        {!achieved && (
+          <details className="cs-first-pixel-help">
+            <summary>{text("why")}</summary>
+            <p className="cs-first-pixel-learning">{tx(step?.learned ?? (observation.stage === "extend" ? FIRST_PIXEL_STEPS[0]!.learned : FIRST_PIXEL_COPY.explore), locale)}</p>
+          </details>
+        )}
+        {!signals && (
+          <button type="button" className="btn ghost" onClick={toggleSignalView}>{text("showSignals")}</button>
+        )}
+          <details className="cs-first-pixel-help">
+            <summary>{text("howConnect")}</summary>
+            <p>
+              {text("connectionHelp")}
+            </p>
+          </details>
+      </div>
     </section>
   );
 }

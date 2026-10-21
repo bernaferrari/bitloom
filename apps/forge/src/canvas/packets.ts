@@ -7,6 +7,8 @@ import { mask } from "../model/library";
 import { intersects, pointAtLength, type Rect, type Scene, type SceneNets, type WireInfo } from "./scene";
 import type { Vec } from "../model/types";
 
+export { conveyorPhase } from "../render/signalTransport";
+
 /** Never keep more than this many packets alive. */
 export const PACKET_CAP = 400;
 /** World pixels per second (≈ 0.4 s for a typical 10-cell route at zoom 1). */

@@ -1,6 +1,7 @@
 import type { Text } from "../i18n";
 import type { Circuit, Part, Project, Rot } from "../model/types";
 import { uid } from "../state/store";
+import { buildGpuProject } from "./gpuExample";
 
 class Builder {
   parts: Part[] = [];
@@ -40,39 +41,10 @@ export const EXAMPLES: Example[] = [
   {
     id: "gpu",
     accent: "#d946ef",
-    speed: 250,
+    speed: 32,
     name: { en: "GPU: XOR shader", pt: "GPU: shader XOR", hi: "GPU: XOR शेडर", "zh-TW": "GPU：XOR 著色器", "zh-CN": "GPU：XOR 着色器" },
     blurb: { en: "A raster scanner and a pixel shader paint a screen.", pt: "Um varredor e um shader de pixel pintam a tela.", hi: "एक रास्टर स्कैनर और एक पिक्सेल शेडर मिलकर स्क्रीन रंगते हैं।", "zh-TW": "光柵掃描器和像素著色器一起把畫面畫出來。", "zh-CN": "光栅扫描器和像素着色器一起把屏幕画出来。" },
-    build: () =>
-      project("GPU: XOR shader", (b) => {
-        const clk = b.part("clock", 0, 8, {}, "clk");
-        const ctr = b.part("counter", 6, 6, { bits: 8 }, "raster");
-        const sp = b.part("split", 13, 7, { bits: 8 });
-        const mx = b.part("merge", 20, 5, { bits: 4 }, "X");
-        const my = b.part("merge", 24, 8, { bits: 4 }, "Y");
-        for (let i = 0; i < 4; i++) {
-          b.wire(sp, `b${i}`, mx, `b${i}`);
-          b.wire(sp, `b${i + 4}`, my, `b${i}`);
-        }
-        const shader = b.part("xor", 29, 10, { bits: 4 }, "shader");
-        const s4 = b.part("split", 36, 11, { bits: 4 });
-        const col = b.part("merge", 40, 11, { bits: 3 }, "RGB");
-        for (let i = 0; i < 3; i++) b.wire(s4, `b${i + 1}`, col, `b${i}`);
-        const scr = b.part("screen", 45, 4, { res: 4, color: "rgb" });
-        b.wire(clk, "o", ctr, "clk");
-        b.wire(ctr, "q", sp, "i");
-        b.wire(mx, "o", shader, "i0");
-        b.wire(my, "o", shader, "i1");
-        b.wire(shader, "o", s4, "i");
-        b.wire(col, "o", scr, "c");
-        b.wire(mx, "o", scr, "x");
-        b.wire(my, "o", scr, "y");
-        b.wire(clk, "o", scr, "clk");
-        b.note(0, 2, "1 · Scan positions");
-        b.note(27, 6, "2 · Compute colour");
-        b.note(46, 1, "3 · Store pixels");
-        b.note(28, 18, "Try AND instead of XOR.");
-      }),
+    build: buildGpuProject,
   },
   {
     id: "half-adder",

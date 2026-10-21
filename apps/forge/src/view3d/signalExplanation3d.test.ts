@@ -2,7 +2,9 @@
 import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
 import type { Part, Project, Wire } from "../model/types";
+import { placedPins } from "../model/geometry";
 import { Engine } from "../sim/engine";
+import { SelectionBoundsAccumulator } from "../render/selectionBounds";
 import { DEFAULT_FLOW, PacketFlow, makeTrack } from "./packets";
 import {
   SIGNAL_CHARACTER_CAP,
@@ -52,7 +54,7 @@ describe("3D observed explanations", () => {
       unknown: [...engine.u],
       states: engine.nodes.map((node) => structuredClone(node.state)),
     };
-    const labels = observedSignalAnnotations(project, "main", engine, [], () => 0.2);
+    const labels = observedSignalAnnotations(project, "main", engine, [], () => 0.2, { detail: "all" });
     expect(labels.find((label) => label.key === "gate:in:i0")?.text).toContain("1");
     expect(labels.find((label) => label.key === "gate:in:i1")?.text).toContain("X");
     expect(labels.find((label) => label.key === "gate:equation")?.text).toBe("1 XOR X → X");
@@ -63,7 +65,7 @@ describe("3D observed explanations", () => {
     }).toEqual(before);
     engine.setInput("a", 0);
     expect(
-      observedSignalAnnotations(project, "main", engine, [], () => 0.2).find(
+      observedSignalAnnotations(project, "main", engine, [], () => 0.2, { detail: "all" }).find(
         (label) => label.key === "a:out:o",
       )?.text,
     ).toContain("0");
@@ -101,9 +103,26 @@ describe("3D observed explanations", () => {
     expect(labels.find((label) => label.key === "adder:in:a")?.text).toContain("XXXX");
   });
 
+  it("anchors every label to the rotated physical pin and the actual floor or workshop roof", () => {
+    const gate = { ...part("gate", "xor"), x: 12, y: 8, rot: 1 as const };
+    const project = projectFor([gate], []);
+    const engine = new Engine();
+    engine.compile(project, "main");
+    const labels = observedSignalAnnotations(project, "main", engine, [gate.id], () => 0.2, {
+      portHeight: (x, y) => (x + y) / 100,
+    });
+    for (const pin of placedPins(gate, project)) {
+      const label = labels.find((item) => item.key === `gate:${pin.spec.dir}:${pin.spec.id}`)!;
+      expect(label.anchor).toEqual({ ...pin.pos, height: (pin.pos.x + pin.pos.y) / 100 + 0.028 });
+      expect(label.x === pin.pos.x && label.y === pin.pos.y).toBe(false);
+    }
+    expect(observedSignalAnnotations(project, "main", engine, [gate.id], () => 0.2)[0]!.anchor?.height).toBe(0.028);
+  });
+
   it("focuses both endpoints of a selected wire and remains bounded on large circuits", () => {
     const parts = Array.from({ length: 220 }, (_, index) => part(`part${index}`, "const"));
-    const project = projectFor(parts, [wire("selected-wire", "part10", "o", "part20", "o")]);
+    parts[20] = part("part20", "not");
+    const project = projectFor(parts, [wire("selected-wire", "part10", "o", "part20", "i0")]);
     const engine = new Engine();
     engine.compile(project, project.main);
     expect(observedSignalAnnotations(project, "main", engine, [], () => 0.2)).toEqual([]);
@@ -126,7 +145,7 @@ describe("3D observed explanations", () => {
         parts.map((candidate) => candidate.id),
         () => 0.2,
       ),
-    ).toHaveLength(SIGNAL_PART_CAP);
+    ).toHaveLength(SIGNAL_PART_CAP + 2);
   });
 
   it("keeps connected gate observations when a selected source is toggled, without expanding recursively", () => {
@@ -138,13 +157,58 @@ describe("3D observed explanations", () => {
     engine.compile(project, "main");
     const observe = () => observedSignalAnnotations(project, "main", engine, ["a"], () => 0.2);
     expect(focusedSignalParts(project, "main", ["a"])).toEqual(new Set(["a", "gate"]));
-    expect(observe().find((label) => label.key === "gate:equation")?.text).toBe("NOT 0 → 1");
+    expect(observe().find((label) => label.key === "gate:out:o")?.text).toBe("Y 1");
+    expect(observe().map((label) => label.key)).toEqual(["a:out:o", "gate:in:i0", "gate:out:o", "gate:equation"]);
     engine.setInput("a", 1);
     const labels = observe();
     expect(labels.find((label) => label.key === "gate:in:i0")?.text).toContain("1");
     expect(labels.find((label) => label.key === "gate:out:o")?.text).toContain("0");
-    expect(labels.find((label) => label.key === "gate:equation")?.text).toBe("NOT 1 → 0");
+    expect(labels.filter((label) => label.equation).map((label) => label.part)).toEqual(["gate"]);
     expect(labels.some((label) => label.part === "next")).toBe(false);
+  });
+
+  it("keeps a selected gate to its own values and suppresses only an actually explained equation", () => {
+    const project = projectFor([part("a", "switch"), part("gate", "xor"), part("split", "split")], [wire("input", "a", "o", "gate", "i0"), wire("result", "gate", "o", "split", "i")]);
+    const engine = new Engine(); engine.compile(project, "main");
+    const observe = (explainedParts?: readonly string[]) => observedSignalAnnotations(project, "main", engine, ["gate"], () => .2, { explainedParts });
+    const labels = observe();
+    expect(labels.map((label) => label.key)).toEqual(["gate:in:i0", "gate:in:i1", "gate:out:o", "gate:equation"]);
+    expect(labels.find((label) => label.key === "gate:in:i1")?.text).toBe("B X");
+    const explained = observe(["gate"]);
+    expect(explained).toEqual(labels.filter((label) => !label.equation));
+    expect(observe(["a"])).toEqual(labels);
+    expect(observe()).toEqual(labels);
+  });
+
+  it("a wire reveals only its exact endpoint values, including a splitter input", () => {
+    const project = projectFor([part("a", "switch"), part("gate", "xor"), part("split", "split")], [wire("input", "a", "o", "gate", "i0"), wire("result", "gate", "o", "split", "i")]);
+    const engine = new Engine(); engine.compile(project, "main");
+    const labels = observedSignalAnnotations(project, "main", engine, ["result"], () => .2);
+    expect(labels.map((label) => label.key)).toEqual(["gate:out:o", "split:in:i"]);
+    expect(labels.every((label) => !label.equation && label.detail.includes("X"))).toBe(true);
+  });
+
+  it("describes every real gate input even when only one receiving port is in focus", () => {
+    const project = projectFor([part("a", "switch"), part("gate", "or")], [wire("input", "a", "o", "gate", "i0")]);
+    const engine = new Engine(); engine.compile(project, "main");
+    const labels = observedSignalAnnotations(project, "main", engine, ["a"], () => .2);
+    expect(labels.find((label) => label.key === "gate:in:i1")).toBeUndefined();
+    expect(labels.find((label) => label.key === "gate:equation")?.text).toBe("0 OR X → X");
+  });
+
+  it("source consequences retain real unknown output transitions without unrelated inputs or split branches", () => {
+    const project = projectFor([part("a", "switch"), part("gate", "or"), { ...part("split", "split"), props: { bits: 4 } }, part("next", "not")], [wire("input", "a", "o", "gate", "i0"), wire("fork", "a", "o", "split", "i"), wire("result", "gate", "o", "next", "i0")]);
+    const engine = new Engine(); engine.compile(project, "main");
+    const selected = ["a"];
+    const observe = () => observedSignalAnnotations(project, "main", engine, selected, () => .2);
+    const expected = ["a:out:o", "gate:in:i0", "gate:out:o", "gate:equation", "split:in:i"];
+    expect(observe().map((label) => label.key)).toEqual(expected);
+    expect(observe().find((label) => label.key === "gate:out:o")?.text).toBe("Y X");
+    engine.setInput("a", 1);
+    const before = { v: [...engine.v], u: [...engine.u], ticks: engine.ticks, states: engine.nodes.map((node) => structuredClone(node.state)) };
+    expect(observe().find((label) => label.key === "gate:out:o")?.text).toBe("Y 1");
+    expect(observe().map((label) => label.key)).toEqual(expected);
+    expect({ v: [...engine.v], u: [...engine.u], ticks: engine.ticks, states: engine.nodes.map((node) => node.state) }).toEqual(before);
   });
 
   it("prioritizes selected parts and bounds a large fanout neighbourhood", () => {
@@ -231,6 +295,21 @@ describe("bounded renderer resources", () => {
     height: 0.2,
   });
 
+  it("reports only actual placed selected-port boxes, with exact wire endpoints and hidden state respected", () => {
+    const labels = new SignalLabels3D(document.createElement("div"));
+    labels.sync([annotation("A 1"), { ...annotation("B 0"), key: "other", part: "other" }, { ...annotation("1 XOR 0 → 1"), key: "rule", equation: true }]);
+    labels.layout(true, (item) => ({ x: item.key === "other" ? 300 : 100, y: item.equation ? 150 : 60, z: 0 }), 500, 300);
+    const bounds = new SelectionBoundsAccumulator();
+    labels.includeSelectedPorts(new Set(["gate"]), bounds);
+    for (const key of ["x", "y", "w", "h"] as const) expect(bounds.value![key]).toBeCloseTo(labels.occupied[0]![key], 8);
+    bounds.reset(); labels.includeSelectedPorts(new Set(), bounds, new Set(["other"]));
+    for (const key of ["x", "y", "w", "h"] as const) expect(bounds.value![key]).toBeCloseTo(labels.occupied[1]![key], 8);
+    labels.layout(false, () => ({ x: 100, y: 60, z: 0 }), 500, 300);
+    bounds.reset(); labels.includeSelectedPorts(new Set(["gate", "other"]), bounds);
+    expect(bounds.value).toBeNull();
+    labels.dispose();
+  });
+
   it("reuses pooled labels, hides far/offscreen text and removes the layer on teardown", () => {
     const host = document.createElement("div");
     const labels = new SignalLabels3D(host);
@@ -276,6 +355,8 @@ describe("bounded renderer resources", () => {
       }),
       110,
       95,
+      undefined,
+      [{ x: 0, y: 0, w: 110, h: 36 }],
     );
     const shownPorts = labels.billboards.querySelectorAll<HTMLElement>(
       ".cs-signal3d-port:not([hidden])",
@@ -287,6 +368,38 @@ describe("bounded renderer resources", () => {
     expect(labels.element.getAttribute("role")).toBe("group");
     expect(labels.element.getAttribute("aria-label")).toBe("Signal values");
     expect(labels.element.querySelector('[role="img"][aria-label="8b · 10101010"]')).not.toBeNull();
+    labels.dispose();
+  });
+
+  it("moves an equation above its body when the dock blocks every lower row and restores the preferred row when clear", () => {
+    const labels = new SignalLabels3D(document.createElement("div"));
+    labels.sync([{ ...annotation("NOT 0 → 1"), key: "equation", equation: true, detail: "NOT · NOT 0 → 1" }]);
+    const equation = labels.billboards.querySelector<HTMLElement>(".cs-signal3d-equation")!;
+    const semantic = labels.element.querySelector<HTMLElement>('[role="img"]')!;
+    const body = { x: 160, y: 100, w: 80, h: 50 };
+    const dock = { x: 0, y: 150, w: 400, h: 150 };
+    const project = () => ({ x: 200, y: 125, z: 0, body });
+    labels.layout(true, project, 400, 300);
+    expect(equation.hidden).toBe(false);
+    expect(labels.occupied[0]!.y).toBe(body.y + body.h + 4);
+    const preferred = { ...labels.occupied[0]! };
+
+    labels.layout(true, project, 400, 300, undefined, [dock]);
+    expect(equation.hidden).toBe(false);
+    expect(labels.occupied[0]).toEqual(dock);
+    const above = labels.occupied[1]!;
+    expect(above.y + above.h).toBeLessThan(body.y);
+    expect(above.y + above.h).toBeLessThan(dock.y);
+    expect(semantic.hidden).toBe(false);
+    expect(semantic.getAttribute("aria-label")).toBe("NOT · NOT 0 → 1");
+
+    labels.layout(true, project, 400, 300, undefined, [{ x: 0, y: 0, w: 400, h: 300 }]);
+    expect(equation.hidden).toBe(true);
+    expect(semantic.hidden).toBe(false);
+    labels.layout(true, project, 400, 300, undefined, []);
+    expect(equation.hidden).toBe(false);
+    expect(labels.occupied).toEqual([preferred]);
+    expect(labels.billboards.querySelector(".cs-signal3d-equation")).toBe(equation);
     labels.dispose();
   });
 
@@ -310,20 +423,39 @@ describe("bounded renderer resources", () => {
     expect(projection.project({ ...label, x: 40, y: 100 }).z).toBe(Infinity);
   });
 
-  it("removes duplicate equations while a detailed gate face is visible and restores them when it is culled", () => {
+  it("projects the physical sleeve independently of the higher floating label position", () => {
+    const camera = new THREE.PerspectiveCamera(40, 2, 0.01, 100);
+    camera.position.set(1, 2, 5);
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld();
+    const projection = new SignalProjection3D();
+    projection.setCamera(camera, 400, 200);
+    const label = { ...annotation("Y 1"), anchor: { x: 2, y: 3, height: .028 } };
+    const screen = projection.project(label);
+    const physical = new THREE.Vector3(.2, .028, .3).project(camera);
+    expect(screen.anchorX).toBeCloseTo((physical.x + 1) * 200);
+    expect(screen.anchorY).toBeCloseTo((1 - physical.y) * 100);
+    expect(screen.anchorY).not.toBeCloseTo(screen.y);
+    expect(projection.project(annotation("A 0")).anchorX).toBeUndefined();
+  });
+
+  it("uses one value channel while a detailed gate face is readable and restores external fallbacks", () => {
     const host = document.createElement("div");
     const labels = new SignalLabels3D(host);
     labels.sync([
-      annotation("A 1"),
+      { ...annotation("A 1"), pin: "i0" },
+      { ...annotation("Y 1"), key: "output", pin: "o" },
       { ...annotation("1 AND 1 → 1"), key: "equation", equation: true },
     ]);
     const project = (item: SignalAnnotation) => ({ x: 120, y: item.equation ? 100 : 30, z: 0 });
-    labels.layout(true, project, 250, 200, () => true);
-    expect(labels.billboards.querySelector<HTMLElement>(".cs-signal3d-port")!.hidden).toBe(false);
+    labels.layout(true, project, 250, 200, (_part, pin) => pin !== "o");
+    expect(labels.billboards.querySelector<HTMLElement>(".cs-signal3d-port")!.hidden).toBe(true);
+    expect(labels.billboards.querySelector<HTMLElement>('[data-signal-port="output"]')!.hidden).toBe(false);
     expect(labels.billboards.querySelector<HTMLElement>(".cs-signal3d-equation")!.hidden).toBe(true);
     // Visual subtraction must not remove the accessible explanation.
-    expect(labels.element.querySelectorAll('[role="img"]:not([hidden])')).toHaveLength(2);
+    expect(labels.element.querySelectorAll('[role="img"]:not([hidden])')).toHaveLength(3);
     labels.layout(true, project, 250, 200, () => false);
+    expect(labels.billboards.querySelector<HTMLElement>(".cs-signal3d-port")!.hidden).toBe(false);
     expect(labels.billboards.querySelector<HTMLElement>(".cs-signal3d-equation")!.hidden).toBe(false);
     labels.dispose();
   });
@@ -337,8 +469,9 @@ describe("bounded renderer resources", () => {
     const output = labels.billboards.querySelector<HTMLElement>('[data-signal-part="gate"]')!;
     expect(output.hidden).toBe(false);
     const box = labels.occupied[0]!;
-    expect(box.y + box.h).toBeLessThan(70);
-    expect(box.x).toBeGreaterThanOrEqual(130);
+    // Below the body is closer to this port than the first free row above its neighbour.
+    expect(box.y).toBe(134);
+    expect(box.x + box.w / 2).toBe(130);
     expect(box.x + box.w).toBeLessThanOrEqual(400);
     labels.dispose();
   });
@@ -353,6 +486,32 @@ describe("bounded renderer resources", () => {
     const box = labels.occupied[0]!;
     expect(box.y).toBeGreaterThan(180);
     expect(box.y + box.h).toBeLessThanOrEqual(260);
+    labels.dispose();
+  });
+
+  it("ties a displaced Y value back to its exact sleeve and pools/hides the quiet leader with the label", () => {
+    const labels = new SignalLabels3D(document.createElement("div"));
+    const output = annotation("Y 1010");
+    labels.sync([output, { ...annotation("i 1010"), key: "neighbor", part: "neighbor" }]);
+    const project = (item: SignalAnnotation) => item.part === "neighbor"
+      ? { x: 200, y: 100, z: 0, body: { x: 135, y: 20, w: 120, h: 140 } }
+      : { x: 130, y: 100, z: 0, anchorX: 130, anchorY: 100, body: { x: 50, y: 50, w: 80, h: 130 } };
+    labels.layout(true, project, 400, 260);
+    const leader = labels.leaders.querySelector("path")!;
+    expect(leader.hasAttribute("hidden")).toBe(false);
+    expect(leader.getAttribute("d")).toBe("M130.0,100.0 L130.0,184.0");
+    expect(labels.leaders.getAttribute("aria-hidden")).toBe("true");
+    expect(labels.element.querySelectorAll('[role="img"]')).toHaveLength(2);
+    labels.sync([{ ...output, text: "Y 1111" }]);
+    labels.layout(true, project, 400, 260);
+    expect(labels.leaders.querySelector("path")).toBe(leader);
+    expect(labels.leaders.querySelectorAll("path")).toHaveLength(2);
+    // Removing the neighbouring body allows a nearby label without a leader.
+    expect(labels.leaders.querySelectorAll("path:not([hidden])")).toHaveLength(0);
+    labels.layout(false, project, 400, 260);
+    expect(labels.leaders.hasAttribute("hidden")).toBe(true);
+    labels.layout(true, () => ({ x: 600, y: 100, z: 0 }), 400, 260);
+    expect(leader.hasAttribute("hidden")).toBe(true);
     labels.dispose();
   });
 
@@ -409,19 +568,55 @@ describe("readable projected signal traffic", () => {
     return view;
   };
 
-  it("requires a readable atlas character and uses actual depth for perspective words", () => {
+  it("keeps portrait-fit traffic readable without hiding 15px words or enlarging distant overview traffic", () => {
+    const perspective = new THREE.PerspectiveCamera(38, 800 / 1180, .01, 100);
+    perspective.position.set(0, 0, 8);
+    perspective.lookAt(0, 0, 0);
+    const glyphs = new SignalGlyphs3D(new THREE.Texture());
+    glyphs.begin({ camera: perspective, width: 800, height: 1180 });
+    expect(glyphs.append("10", 0, 0, 0)).toBe(true);
+    glyphs.finish(true);
+    const word = glyphs.words()[0]!;
+    expect(word.tilePx).toBeCloseTo(18);
+    expect(word.tilePx * 44 / 64).toBeGreaterThanOrEqual(12);
+    // Read the exact values uploaded to the production shader, including whole-word spacing.
+    const shader = glyphs.mesh.material as THREE.ShaderMaterial;
+    const geometry = glyphs.mesh.geometry;
+    const size = geometry.getAttribute("position").getY(0) * 2;
+    const scale = geometry.getAttribute("glyphScale").getX(0);
+    const offsets = geometry.getAttribute("glyphOffset");
+    const worldHeight = size * scale;
+    const worldWidth = (size + offsets.getX(1) - offsets.getX(0)) * scale;
+    const pixelsPerWorld = 1180 / (2 * 8 * Math.tan(THREE.MathUtils.degToRad(19)));
+    expect(worldHeight * pixelsPerWorld).toBeCloseTo(word.h, 4);
+    expect(worldWidth * pixelsPerWorld).toBeCloseTo(word.w, 4);
+    expect(shader.vertexShader).toContain("glyphScale");
+    perspective.position.z = 18;
+    glyphs.begin({ camera: perspective, width: 800, height: 1180 });
+    expect(glyphs.append("1", 0, 0, 0)).toBe(false);
+    glyphs.finish(true);
+    expect(glyphs.mesh.count).toBe(0);
+    glyphs.dispose();
+  });
+
+  it("preserves a readable atlas character with bounded scaling and uses actual perspective depth", () => {
     const layout = new SignalWordLayout3D();
     layout.begin(camera(5), 800, 600);
+    expect(layout.place("1", 0, 0, 0)).toBe(true);
+    expect(layout.words[0]!.scale).toBe(2);
+    layout.begin(camera(6), 800, 600);
     expect(layout.place("1", 0, 0, 0)).toBe(false);
     layout.begin(camera(), 800, 600);
     expect(layout.place("1", 0, 0, 0)).toBe(true);
+    expect(layout.words[0]!.scale).toBe(1);
     expect(layout.words[0]!.tilePx).toBeCloseTo(SIGNAL_GLYPH_MIN_TILE_PX);
     expect(layout.words[0]!.tilePx * 44 / 64).toBeGreaterThanOrEqual(12);
     const perspective = new THREE.PerspectiveCamera(45, 4 / 3, 0.01, 100);
     perspective.position.set(0, 0, 5);
     perspective.lookAt(0, 0, 0);
     layout.begin(perspective, 800, 600);
-    expect(layout.place("1", 0, 0, 0)).toBe(false);
+    expect(layout.place("1", 0, 0, 0)).toBe(true);
+    layout.begin(perspective, 800, 600);
     expect(layout.place("1", 0, 0, 30)).toBe(true);
     expect(layout.place("1", 0, 0, 60)).toBe(false);
   });
@@ -449,12 +644,34 @@ describe("readable projected signal traffic", () => {
     expect(layout.place("0xDEADBEEF", 15, 0, 0)).toBe(false);
   });
 
+  it("keeps an admitted continuous carrier visible while crossing a static label or another lane", () => {
+    const glyphs = new SignalGlyphs3D(new THREE.Texture());
+    const view = camera();
+    glyphs.begin({ camera: view, width: 800, height: 600, blockers: [{ x: 0, y: 0, w: 800, h: 600 }] });
+    expect(glyphs.append("0", 0, 0, 0, { continuous: true })).toBe(true);
+    expect(glyphs.append("1", .02, 0, 0, { continuous: true })).toBe(true);
+    glyphs.finish(true);
+    expect(glyphs.mesh.count).toBe(2);
+    expect(glyphs.words().map((word) => word.text)).toEqual(["0", "1"]);
+    glyphs.dispose();
+  });
+
+  it("keeps continuous bits compact at close zoom instead of growing into large floating signs", () => {
+    const glyphs = new SignalGlyphs3D(new THREE.Texture());
+    glyphs.begin({ camera: camera(.8), width: 800, height: 600 });
+    expect(glyphs.append("1", 0, 0, 0, { continuous: true })).toBe(true);
+    glyphs.finish(true);
+    expect(glyphs.words()[0]!.tilePx).toBeGreaterThanOrEqual(18);
+    expect(glyphs.words()[0]!.tilePx).toBeLessThanOrEqual(24);
+    glyphs.dispose();
+  });
+
   it("omits unreadable/overlapping glyphs while keeping static values available", () => {
     const labels = new SignalLabels3D(document.createElement("div"));
     labels.sync([{ key: "A", part: "A", text: "A 1", detail: "A 1", tone: "high", equation: false, x: 0, y: 0, height: 0 }]);
     labels.layout(true, () => ({ x: 400, y: 300, z: 0 }), 800, 600);
     const glyphs = new SignalGlyphs3D(new THREE.Texture());
-    glyphs.begin({ camera: camera(5), width: 800, height: 600, blockers: labels.occupied });
+    glyphs.begin({ camera: camera(6), width: 800, height: 600, blockers: labels.occupied });
     expect(glyphs.append("1", 3, 0, 0)).toBe(false);
     glyphs.finish(true);
     expect(glyphs.mesh.count).toBe(0);

@@ -1,0 +1,26 @@
+import type { Vec } from "../model/types";
+import { roundedPath } from "../model/geometry";
+import { bridgePolyline, crossingSpans, roundWirePolyline } from "../model/wireCrossings";
+
+const RADIUS = 6;
+const HEIGHT = 5;
+
+export interface WirePath2D {
+  points: Vec[];
+  path: string;
+  /** The same elevated spans, redrawn last so the crossing underneath stays visually separate. */
+  bridges: Vec[][];
+}
+
+const projected = (points: ReturnType<typeof bridgePolyline>): Vec[] => points.map((point) => ({ x: point.x, y: point.y - point.lift }));
+const pathOf = (points: Vec[]) => points.map((point, index) => `${index ? "L" : "M"}${point.x} ${point.y}`).join(" ");
+
+/** One schematic centerline for paint, selection, picking and both signal animation layers. */
+export function wirePath2D(points: Vec[], hops: Vec[]): WirePath2D {
+  if (!hops.length) return { points, path: roundedPath(points, 6), bridges: [] };
+  const rounded = roundWirePolyline(points, hops, 6);
+  const spans = crossingSpans(rounded, hops, RADIUS);
+  const displayed = projected(bridgePolyline(rounded, spans, HEIGHT));
+  const bridges = spans.map((span) => projected(bridgePolyline([{ x: span.x0, y: span.y }, { x: span.x1, y: span.y }], [span], HEIGHT)));
+  return { points: displayed, path: pathOf(displayed), bridges };
+}

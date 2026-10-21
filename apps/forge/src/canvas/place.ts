@@ -1,9 +1,24 @@
-import { G } from "../model/types";
-import { LIBRARY, chipGeom, partGeom } from "../model/library";
-import { activeCircuit, addPart, connect, editor, type QuickAdd } from "../state/editor";
+import { G, type Part } from "../model/types";
+import { LIBRARY, chipGeom, partName } from "../model/library";
+import { partBounds } from "../model/geometry";
+import { activeCircuit, addPart, addPartConnected, editor, toast, type QuickAdd } from "../state/editor";
 import { sfx } from "../ui/sound";
+import { resolveConnectionPort } from "../model/connection";
+import { connectionMessage } from "../ui/connectionCopy";
+import { quickConnectionWarning } from "../ui/quickConnectionCopy";
+import { partLabel } from "../i18n";
 
 export const viewport = { w: 800, h: 600 };
+
+/** Open the same part picker from the canvas welcome and the construction toolbar. */
+export function openPartPicker() {
+  const cam = editor.get().camera;
+  editor.set({ placing: null, quickAdd: {
+    sx: viewport.w / 2 - 150, sy: viewport.h / 2 - 160,
+    wx: (cam.x + viewport.w / 2 / cam.zoom) / G,
+    wy: (cam.y + viewport.h / 2 / cam.zoom) / G,
+  } });
+}
 
 function sizeOf(kind: string, chipId?: string) {
   if (kind === "chip") {
@@ -12,6 +27,49 @@ function sizeOf(kind: string, chipId?: string) {
   }
   const def = LIBRARY[kind]!;
   return def.geom(def.defaults);
+}
+
+/** Find the closest clear integer top-left, without scanning empty grid cells or changing the camera. */
+function automaticPosition(x: number, y: number, size: { w: number; h: number }) {
+  const state = editor.get();
+  const gap = 1;
+  // Each rectangle describes the integer top-left positions that would overlap an existing body + gap.
+  const blocked = activeCircuit(state).parts.map((part) => {
+    const bounds = partBounds(part, state.project);
+    return {
+      x0: Math.floor(bounds.x - size.w - gap) + 1,
+      x1: Math.ceil(bounds.x + bounds.w + gap) - 1,
+      y0: Math.floor(bounds.y - size.h - gap) + 1,
+      y1: Math.ceil(bounds.y + bounds.h + gap) - 1,
+    };
+  });
+  if (!blocked.some((box) => x >= box.x0 && x <= box.x1 && y >= box.y0 && y <= box.y1)) return { x, y };
+
+  // A nearest free point has the original x or touches a forbidden rectangle's vertical edge.
+  // At each such x, merging blocked y intervals gives the closest free y directly.
+  const columns = [...new Set([x, ...blocked.flatMap((box) => [box.x0 - 1, box.x1 + 1])])]
+    .sort((a, b) => Math.abs(a - x) - Math.abs(b - x) || b - a);
+  let best = { x, y };
+  let distance = Infinity;
+  for (const column of columns) {
+    const dx2 = (column - x) ** 2;
+    if (dx2 > distance) break;
+    const intervals = blocked.filter((box) => column >= box.x0 && column <= box.x1).sort((a, b) => a.y0 - b.y0);
+    const merged: { y0: number; y1: number }[] = [];
+    for (const interval of intervals) {
+      const last = merged.at(-1);
+      if (last && interval.y0 <= last.y1 + 1) last.y1 = Math.max(last.y1, interval.y1);
+      else merged.push({ y0: interval.y0, y1: interval.y1 });
+    }
+    const band = merged.find((interval) => y >= interval.y0 && y <= interval.y1);
+    const row = band ? y - (band.y0 - 1) < band.y1 + 1 - y ? band.y0 - 1 : band.y1 + 1 : y;
+    const d2 = dx2 + (row - y) ** 2;
+    if (d2 < distance) {
+      best = { x: column, y: row };
+      distance = d2;
+    }
+  }
+  return best;
 }
 
 /** Place a part centred on a world point (grid units). */
@@ -38,9 +96,12 @@ export function placeFromQuickAdd(q: QuickAdd, kind: string, chipId?: string) {
   const g = sizeOf(kind, chipId);
   let x = Math.round(q.wx - g.w / 2);
   let y = Math.round(q.wy - g.h / 2);
+  const before = editor.get();
+  const source = q.from && resolveConnectionPort(before.project, activeCircuit(before), q.from);
+  const want = (source?.pin.dir ?? q.from?.dir) === "out" ? "in" : "out";
+  const opposite = q.from ? g.pins.filter((pin) => pin.dir === want) : [];
+  const pin = opposite.find((pin) => pin.width === source?.pin.width) ?? opposite[0];
   if (q.from) {
-    const want = q.from.dir === "out" ? "in" : "out";
-    const pin = g.pins.find((p) => p.dir === want);
     if (pin) {
       // Align the matching pin with the drop point.
       const px = pin.side === "l" ? 0 : pin.side === "r" ? g.w : pin.at;
@@ -48,18 +109,24 @@ export function placeFromQuickAdd(q: QuickAdd, kind: string, chipId?: string) {
       x = Math.round(q.wx - px);
       y = Math.round(q.wy - py);
     }
+  } else {
+    const position = automaticPosition(x, y, g);
+    x = position.x;
+    y = position.y;
   }
-  const id = addPart(kind, x, y, kind === "chip" ? { circuit: chipId! } : {});
+  const props: Part["props"] = kind === "chip" ? { circuit: chipId! } : {};
   if (q.from) {
+    const { part, assessment } = addPartConnected(kind, x, y, props, { from: q.from, pin: pin?.id ?? "" });
     const s = editor.get();
-    const part = activeCircuit(s).parts.find((p) => p.id === id)!;
-    const want = q.from.dir === "out" ? "in" : "out";
-    const pin = partGeom(part, s.project).pins.find((p) => p.dir === want);
-    if (pin) {
-      connect(q.from, { part: id, pin: pin.id, dir: pin.dir });
-      editor.set({ selection: [id] });
+    if (assessment.ok) {
+      sfx("connect");
+    } else {
+      const name = kind === "chip" ? partName(part, s.project) : partLabel(s.locale, kind, partName(part, s.project));
+      toast(quickConnectionWarning(s.locale, name, connectionMessage(s.locale, assessment)), "warn");
     }
-    sfx("connect");
-  } else sfx("drop");
+  } else {
+    addPart(kind, x, y, props);
+    sfx("drop");
+  }
   editor.set({ quickAdd: null });
 }

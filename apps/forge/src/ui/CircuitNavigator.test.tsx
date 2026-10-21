@@ -80,16 +80,54 @@ afterEach(() => {
 });
 
 describe("circuit navigator native controls", () => {
+  it("uses the same port names in visible headings, values, actions, and driver banners", () => {
+    expect(host.querySelector(".cs-navigator-ports strong")!.textContent).toBe("Output");
+    click("Start wire at A Output");
+    expect(host.querySelector(".cs-navigator-source")!.textContent).toContain("A · Output");
+    choose("g");
+    expect([...host.querySelectorAll(".cs-navigator-ports strong")].map((node) => node.textContent)).toEqual(["A", "B", "Output"]);
+    expect(button("Connect to Gate A").disabled).toBe(false);
+    for (const row of host.querySelectorAll(".cs-navigator-ports li")) {
+      const label = row.querySelector("strong")!.textContent!;
+      expect(row.querySelector("output")!.getAttribute("aria-label")).toBe(`Gate ${label} value`);
+      expect(row.querySelector("button")!.getAttribute("aria-label")).toContain(`Gate ${label}`);
+    }
+    choose("y");
+    expect(host.querySelector(".cs-navigator-ports strong")!.textContent).toBe("Input");
+    expect(host.querySelector(".cs-navigator-ports small")!.textContent).toBe("From B · Output");
+  });
+
+  it.each(["en", "pt", "fr", "hi", "zh-TW", "zh-CN"] as const)("matches visible port and action wording in %s", (locale) => {
+    act(() => editor.set({ locale }));
+    const source = host.querySelector(".cs-navigator-ports li")!;
+    const sourceName = source.querySelector("strong")!.textContent!;
+    const start = source.querySelector<HTMLButtonElement>("button")!;
+    expect(start.getAttribute("aria-label")).toContain(sourceName);
+    expect(start.getAttribute("aria-label")).toContain(start.textContent!.trim());
+    act(() => start.click());
+    choose("g");
+    for (const row of host.querySelectorAll(".cs-navigator-ports li")) {
+      const name = row.querySelector("strong")!.textContent!;
+      expect(row.querySelector("output")!.getAttribute("aria-label")).toContain(`Gate ${name}`);
+      for (const action of row.querySelectorAll<HTMLButtonElement>("button")) {
+        expect(action.getAttribute("aria-label")).toContain(`Gate ${name}`);
+        expect(action.getAttribute("aria-label")).toContain(action.textContent!.trim());
+      }
+    }
+    expect(activeCircuit().wires).toHaveLength(1);
+    expect(editor.get().past).toHaveLength(0);
+  });
+
   it("retains the chosen source while browsing components and connects through shared undo history", () => {
     expect(document.activeElement).toBe(host.querySelector("select"));
     expect(button("Undo").disabled).toBe(true);
     expect(button("Redo").disabled).toBe(true);
-    click("Start wire at A o");
+    click("Start wire at A Output");
     expect(document.activeElement).toBe(host.querySelector("select"));
     choose("b");
     choose("g");
-    expect(host.querySelector(".cs-navigator-source")!.textContent).toContain("A · o");
-    click("Connect to Gate i0");
+    expect(host.querySelector(".cs-navigator-source")!.textContent).toContain("A · Output");
+    click("Connect to Gate A");
     expect(activeCircuit().wires).toContainEqual(expect.objectContaining({
       from: { part: "a", pin: "o" }, to: { part: "g", pin: "i0" },
     }));
@@ -107,26 +145,55 @@ describe("circuit navigator native controls", () => {
   });
 
   it("replaces one input driver and restores it when undone; disconnect is also undoable", () => {
-    click("Start wire at A o");
+    click("Start wire at A Output");
     choose("y");
-    click("Replace connection to Y i");
+    expect(host.querySelector(".cs-navigator-ports")!.textContent).toContain("Replaces B · Output");
+    expect(host.querySelector(".cs-navigator-ports")!.textContent).toContain("Undo restores the previous connection");
+    expect(activeCircuit().wires[0]!.id).toBe("original");
+    click("Replace connection to Y Input");
     expect(activeCircuit().wires).toHaveLength(1);
     expect(activeCircuit().wires[0]!.from).toEqual({ part: "a", pin: "o" });
     click("Undo");
     expect(activeCircuit().wires[0]!.id).toBe("original");
-    click("Disconnect Y i");
+    click("Disconnect Y Input");
     expect(activeCircuit().wires).toHaveLength(0);
     click("Undo");
     expect(activeCircuit().wires[0]!.id).toBe("original");
   });
 
+  it("identifies an existing connection without offering a redundant edit or undo claim", () => {
+    choose("b");
+    click("Start wire at B Output");
+    choose("y");
+    expect(button("Already connected to Y Input").disabled).toBe(true);
+    expect(button("Already connected to Y Input").textContent).toBe("Connected");
+    expect(host.querySelector(".cs-navigator-ports")!.textContent).toContain("These ports are already connected");
+    expect(button("Undo").disabled).toBe(true);
+    expect(activeCircuit().wires[0]!.id).toBe("original");
+  });
+
+  it("reassesses a destination whose width changes at activation without replacing any driver", () => {
+    choose("n");
+    click("Start wire at Byte Output");
+    choose("p8");
+    button("Connect to Wide Input").addEventListener("click", () => {
+      commit((circuit) => ({ ...circuit, parts: circuit.parts.map((part) => part.id === "p8" ? { ...part, props: { bits: 4 } } : part) }));
+    }, { capture: true, once: true });
+    click("Connect to Wide Input");
+    expect(activeCircuit().wires).toHaveLength(1);
+    expect(activeCircuit().wires[0]!.id).toBe("original");
+    expect(editor.get().past).toHaveLength(1); // Only the external width edit is undoable.
+    expect(host.querySelector('[role="status"]')!.textContent).toContain("Output is 8 bits; input needs 4 bits");
+    expect(button("Connect to Wide Input").disabled).toBe(true);
+  });
+
   it("rechecks a source removed before activation instead of creating a dangling wire", () => {
-    click("Start wire at A o");
+    click("Start wire at A Output");
     choose("g");
-    button("Connect to Gate i0").addEventListener("click", () => {
+    button("Connect to Gate A").addEventListener("click", () => {
       commit((circuit) => ({ ...circuit, parts: circuit.parts.filter((part) => part.id !== "a") }));
     }, { capture: true, once: true });
-    click("Connect to Gate i0");
+    click("Connect to Gate A");
     expect(activeCircuit().parts.some((part) => part.id === "a")).toBe(false);
     expect(activeCircuit().wires).toHaveLength(1);
     expect(activeCircuit().wires[0]!.id).toBe("original");
@@ -138,8 +205,8 @@ describe("circuit navigator native controls", () => {
     click("Toggle B · 0");
     expect(engine.getInput("b")).toBe(1);
     choose("y");
-    expect(host.querySelector('output[aria-label="Y i value"]')!.textContent).toBe("1");
-    expect(host.querySelector('output[aria-label="Y i value"]')!.getAttribute("aria-live")).toBe("off");
+    expect(host.querySelector('output[aria-label="Y Input value"]')!.textContent).toBe("1");
+    expect(host.querySelector('output[aria-label="Y Input value"]')!.getAttribute("aria-live")).toBe("off");
   });
 
   it("uses the source bit width for numeric bounds and rejects mismatched destinations", () => {
@@ -156,15 +223,17 @@ describe("circuit navigator native controls", () => {
     expect(engine.getInput("n")).toBe(0);
     enterValue("5.9");
     expect(engine.getInput("n")).toBe(5);
-    click("Start wire at Byte o");
+    click("Start wire at Byte Output");
     choose("p4");
-    expect(button("Connect to Narrow i").disabled).toBe(true);
-    const hint = button("Connect to Narrow i").getAttribute("aria-describedby");
-    expect(document.getElementById(hint!)!.textContent).toContain("Required input width: 8 bits");
-    expect(document.getElementById(hint!)!.textContent).toContain("splitter or merger");
+    expect(button("Connect to Narrow Input").disabled).toBe(true);
+    const hint = button("Connect to Narrow Input").getAttribute("aria-describedby");
+    const explanation = hint!.split(" ").map((id) => document.getElementById(id)!.textContent).join(" ");
+    expect(explanation).toContain("Required input width: 8 bits");
+    expect(explanation).toContain("splitter or merger");
+    expect(explanation).toContain("Output is 8 bits; input needs 4 bits");
     choose("p8");
-    expect(button("Connect to Wide i").disabled).toBe(false);
-    click("Connect to Wide i");
+    expect(button("Connect to Wide Input").disabled).toBe(false);
+    click("Connect to Wide Input");
     expect(activeCircuit().wires).toContainEqual(expect.objectContaining({
       from: { part: "n", pin: "o" }, to: { part: "p8", pin: "i" },
     }));
@@ -174,10 +243,10 @@ describe("circuit navigator native controls", () => {
     act(() => editor.set({ locale: "pt" }));
     expect(host.querySelector("h2")!.textContent).toBe("Navegador de circuitos");
     expect(host.querySelector("label")!.textContent).toBe("Componente");
-    click("Começar fio em A o");
+    click("Começar fio em A Saída");
     expect(document.activeElement).toBe(host.querySelector("select"));
     choose("g");
-    click("Conectar a Gate i0");
+    click("Conectar a Gate A");
     expect(activeCircuit().wires).toContainEqual(expect.objectContaining({
       from: { part: "a", pin: "o" }, to: { part: "g", pin: "i0" },
     }));
@@ -206,7 +275,7 @@ describe("circuit navigator native controls", () => {
     click("Start wire at Edge detector Pulse");
     choose("y");
     expect(host.querySelector(".cs-navigator-source")!.textContent).toContain("Edge detector · Pulse");
-    click("Replace connection to Y i");
+    click("Replace connection to Y Input");
     expect(host.querySelector('[role="status"]')!.textContent).toContain("Connected Edge detector · Pulse to Y");
     expect(host.querySelector(".cs-navigator-ports small")!.textContent).toContain("From Edge detector");
     act(() => commit((circuit) => ({ ...circuit, parts: circuit.parts.map((part) => part.id === "edge-instance" ? { ...part, label: "Keyboard edge" } : part) })));

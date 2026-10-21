@@ -19,9 +19,13 @@ describe("signal explanation values", () => {
     expect(gateEquation("not", ["X"], "X")).toBe("NOT X → X");
     expect(gateEquation("dff", ["1"], "0")).toBeNull();
   });
-  it("keeps large unselected designs quiet and supports focused explanation", () => {
-    expect(signalFocus(32, [])).toBeNull();
-    expect([...signalFocus(1000, [])!]).toEqual([]);
-    expect([...signalFocus(1000, ["selected"])!]).toEqual(["selected"]);
+  it("keeps every contextual overview quiet and supports explicit focused or All explanation", () => {
+    expect(signalFocus([])).toEqual(new Set());
+    expect(signalFocus(["stage"])).toEqual(new Set(["stage"]));
+    const selected = Object.freeze(["a", "b", "a"]);
+    expect([...signalFocus(selected)!]).toEqual(["a", "b"]);
+    expect(selected).toEqual(["a", "b", "a"]);
+    expect(signalFocus(["selected"], "all")).toBeNull();
+    expect(signalFocus([], "all")).toBeNull();
   });
 });

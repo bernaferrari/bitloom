@@ -93,12 +93,12 @@ describe("a broken CPU gets a helpful reason, at the first cycle that went wrong
     expect(failureText(lv.cpu!.find((x) => !x.pass)!)).toContain("OUT should be 7 but your CPU shows 8");
   });
 
-  it("a PC that never loads: 'PC didn't advance'", () => {
+  it("a PC with disconnected data reports the unknown value it actually captured", () => {
     const p = withReference("breath");
     const pc = pcReg(p);
     main(p).wires = main(p).wires.filter((w) => !(w.to.part === pc.id && w.to.pin === "d"));
     const r = runCpu(p, words(`LDI(7, R0)\nOUT(R0)`), []);
-    expect(failureText(r)).toBe("On cycle 1 (LDI(7, R0) at address 0), PC didn't advance: it stayed at 0. It should go on to 1. Every clock edge, PC should load PC + 1 (unless a branch is taken).");
+    expect(failureText(r)).toBe("On cycle 1 (LDI(7, R0) at address 0), PC should go on to 1, but your CPU went to X (no value).");
   });
 
   it("no reset: the program starts in the wrong place", () => {

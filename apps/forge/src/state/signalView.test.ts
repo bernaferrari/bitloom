@@ -12,6 +12,7 @@ describe("signal presentation preference", () => {
   it("shows signals for a fresh learner without writing a preference on their behalf", async () => {
     const { signalView } = await import("./signalView");
     expect(signalView.get().enabled).toBe(true);
+    expect(signalView.get().detail).toBe("contextual");
     expect(localStorage.getItem("forge:signal-view")).toBeNull();
   });
 
@@ -48,5 +49,17 @@ describe("signal presentation preference", () => {
     expect(signalView.get().enabled).toBe(false);
     toggleSignalView();
     expect(signalView.get().enabled).toBe(true);
+  });
+
+  it("persists explicit detail separately and migrates the legacy off preference", async () => {
+    localStorage.setItem("forge:signal-view", "off");
+    const { signalView, setSignalDetail } = await import("./signalView");
+    expect(signalView.get()).toEqual({ enabled: false, detail: "contextual" });
+    setSignalDetail("all");
+    expect(signalView.get()).toEqual({ enabled: true, detail: "all" });
+    setSignalDetail("hidden");
+    expect(signalView.get()).toEqual({ enabled: false, detail: "all" });
+    vi.resetModules();
+    expect((await import("./signalView")).signalView.get()).toEqual({ enabled: false, detail: "all" });
   });
 });

@@ -53,6 +53,15 @@ function setup(kind: string, connected = true) {
 afterEach(() => vi.restoreAllMocks());
 
 describe("observed road junction semantics", () => {
+  it("keeps gate roads for a selected gate or its operated input, while selected wires stay exact", () => {
+    const { project, engine } = setup("xor");
+    expect(observedJunctions3D(project, "main", engine, ["gate"], () => .2).map((face) => face.id)).toEqual(["gate"]);
+    expect(observedJunctions3D(project, "main", engine, ["a"], () => .2).map((face) => face.id)).toEqual(["gate"]);
+    expect(observedJunctions3D(project, "main", engine, ["a-gate"], () => .2)).toEqual([]);
+    expect(observedJunctions3D(project, "main", engine, [], () => .2)).toEqual([]);
+    expect(observedJunctions3D(project, "main", engine, ["a"], () => .2, { detail: "all" }).map((face) => face.id)).toEqual(["gate"]);
+  });
+
   it("shows actual 0/1/X lanes and output without changing any simulation state", () => {
     const { engine, observe } = setup("and", false);
     const before = {
@@ -125,7 +134,7 @@ describe("observed road junction semantics", () => {
     ]);
     const engine = new Engine();
     engine.compile(project, "main");
-    const faces = observedJunctions3D(project, "main", engine, [], () => 0.2);
+    const faces = observedJunctions3D(project, "main", engine, [], () => 0.2, { detail: "all" });
     expect(faces.map((face) => face.id)).toEqual(["many"]);
     expect(faces[0]!.rule.rule).toBe("all");
   });
@@ -225,6 +234,18 @@ describe("observed road junction semantics", () => {
       }),
     );
     expect(model.observe(noWalk, "main", engine, [], () => 0.2)).toEqual([]);
+  });
+
+  it("applies All visibility and selection before the face budget, and refreshes a paused view revision", () => {
+    const project = projectFor(Array.from({ length: 100 }, (_, index) => part(`gate${index}`, "nand")));
+    const engine = new Engine(); engine.compile(project, "main");
+    const model = new GateJunctionModel3D();
+    const all = model.observe(project, "main", engine, ["gate99"], () => .2, { detail: "all" });
+    expect(all[0]!.id).toBe("gate99"); expect(all).toHaveLength(JUNCTION_FACE_CAP);
+    const firstView = model.observe(project, "main", engine, [], () => .2, { detail: "all", visibilityKey: 1, visiblePart: (part) => part.id === "gate98" });
+    expect(firstView.map((face) => face.id)).toEqual(["gate98"]);
+    const secondView = model.observe(project, "main", engine, [], () => .2, { detail: "all", visibilityKey: 2, visiblePart: (part) => part.id === "gate99" });
+    expect(secondView.map((face) => face.id)).toEqual(["gate99"]);
   });
 });
 

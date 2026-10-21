@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planRoutes, type RouteReq } from "./plan";
+import { findHops, planRoutes, type RouteReq } from "./plan";
 import type { Vec } from "./types";
 
 const R = { x: 1, y: 0 };
@@ -53,5 +53,51 @@ describe("route planning", () => {
   it("keeps manual waypoints", () => {
     const p = planRoutes([{ ...req("w", "A", { x: 0, y: 0 }, { x: 10, y: 6 }), via: [{ x: 3, y: 0 }, { x: 3, y: 6 }] }]);
     expect(p.routes.get("w")!.some((v) => v.x === 3)).toBe(true);
+  });
+
+  it("jumps every coincident branch of a signal over an independent crossing", () => {
+    const p = planRoutes([
+      req("near", "A", { x: 0, y: 3 }, { x: 10, y: 3 }),
+      req("far", "A", { x: 0, y: 3 }, { x: 12, y: 3 }),
+      { ...req("vertical", "B", { x: 5, y: 0 }, { x: 5, y: 8 }), da: { x: 0, y: 1 }, db: { x: 0, y: -1 } },
+    ]);
+    expect(p.hops).toEqual([
+      { x: 5, y: 3, over: "near", under: "vertical" },
+      { x: 5, y: 3, over: "far", under: "vertical" },
+    ]);
+  });
+});
+
+describe("crossing detection", () => {
+  const crossing = (x: number, horizontalEnd = 10) => {
+    const reqs = [req("horizontal", "A", { x: 0, y: 3.25 }, { x: horizontalEnd, y: 3.25 }), req("vertical", "B", { x, y: 0 }, { x, y: 8 })];
+    return { reqs, routes: new Map(reqs.map((r) => [r.id, [r.a, r.b]])) };
+  };
+
+  it("keeps the exact position of a fractional manual crossing", () => {
+    const { reqs, routes } = crossing(5.25);
+    expect(findHops(reqs, routes)).toEqual([{ x: 5.25, y: 3.25, over: "horizontal", under: "vertical" }]);
+  });
+
+  it("does not invent crossings by rounding a column inside the horizontal run", () => {
+    const { reqs, routes } = crossing(10.25, 10.1);
+    expect(findHops(reqs, routes)).toEqual([]);
+  });
+
+  it("detects an interior crossing close to a corner without treating the corner as a crossing", () => {
+    const { reqs, routes } = crossing(4.9, 5);
+    routes.set("horizontal", [{ x: 0, y: 3.25 }, { x: 5, y: 3.25 }, { x: 5, y: 7 }]);
+    expect(findHops(reqs, routes)).toEqual([{ x: 4.9, y: 3.25, over: "horizontal", under: "vertical" }]);
+    routes.set("vertical", [{ x: 5, y: 0 }, { x: 5, y: 8 }]);
+    expect(findHops(reqs, routes)).toEqual([]);
+  });
+
+  it("does not jump same-source branches or duplicate a hop over a shared vertical trunk", () => {
+    const { reqs, routes } = crossing(5);
+    reqs.push(req("vertical-branch", "B", { x: 5, y: -2 }, { x: 5, y: 9 }));
+    routes.set("vertical-branch", [{ x: 5, y: -2 }, { x: 5, y: 9 }]);
+    expect(findHops(reqs, routes)).toEqual([{ x: 5, y: 3.25, over: "horizontal", under: "vertical" }]);
+    for (const r of reqs) r.src = "A";
+    expect(findHops(reqs, routes)).toEqual([]);
   });
 });

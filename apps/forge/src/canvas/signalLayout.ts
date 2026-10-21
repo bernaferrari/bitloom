@@ -1,6 +1,8 @@
 import { G } from "../model/types";
-import { signalFocus } from "../render/signalPresentation";
-import { intersects, viewRect, type PartInfo, type Scene, type WireInfo } from "./scene";
+import { signalFocus, type SignalDetail } from "../render/signalPresentation";
+import { signalAnnotationScope, type SignalAnnotationScope } from "../render/signalAnnotationScope";
+import { focusedSignalWires } from "../render/signalTrafficScope";
+import { intersects, viewRect, type PartInfo, type PinInfo, type Scene, type WireInfo } from "./scene";
 
 export const SIGNAL_PART_CAP = 32;
 export const SIGNAL_PIN_CAP = 128;
@@ -8,22 +10,38 @@ export const SIGNAL_PACKET_CAP = 48;
 
 export interface SignalCamera { x: number; y: number; zoom: number }
 export interface ScreenBox { x: number; y: number; w: number; h: number }
-export interface SignalSelection { parts: PartInfo[]; wires: WireInfo[]; focus: Set<string> | null }
+export interface SignalSelection { parts: PartInfo[]; wires: WireInfo[]; focus: Set<string> | null; scope: SignalAnnotationScope | null }
 
-/** A selected wire explains its endpoints; a selected component explains one connected neighbourhood. */
-export function focusedSignals(scene: Scene, selected: readonly string[], camera: SignalCamera, width: number, height: number): SignalSelection {
+export function signalPinLabelWidth(pin: PinInfo, fanout: number) {
+  const chars = pin.spec.width <= 4 ? pin.spec.width : Math.max(Math.ceil(pin.spec.width / 4) + 2, 7);
+  return Math.max(24, chars * 7 + 12) + (fanout > 1 ? String(fanout).length * 7 + 21 : 0);
+}
+
+/** Transport follows inspected routes; annotation context stays selection-specific. */
+export function focusedSignals(scene: Scene, selected: readonly string[], camera: SignalCamera, width: number, height: number, detail: SignalDetail = "contextual"): SignalSelection {
   const ids = new Set(selected.filter((id) => scene.partById.has(id)));
   for (const id of selected) {
     const wire = scene.wireById.get(id);
     if (wire) { ids.add(wire.wire.from.part); ids.add(wire.wire.to.part); }
   }
-  const focus = signalFocus(scene.parts.length, [...ids]);
-  if (focus?.size === 0) return { parts: [], wires: [], focus };
-  const neighbourhood = focus ? new Set([...focus].slice(0, SIGNAL_PART_CAP)) : null;
+  const focus = signalFocus([...ids], detail);
+  const scope = signalAnnotationScope(scene.project, scene.circuit.id, selected, detail);
+  const quiet = focus?.size === 0;
+  const priority = new Set(ids);
+  for (const wire of scene.wires) if (ids.has(wire.wire.from.part) || ids.has(wire.wire.to.part)) {
+    priority.add(wire.wire.from.part); priority.add(wire.wire.to.part);
+    if (focus?.size) {
+      if (focus.size < SIGNAL_PART_CAP && scene.partById.has(wire.wire.from.part)) focus.add(wire.wire.from.part);
+      if (focus.size < SIGNAL_PART_CAP && scene.partById.has(wire.wire.to.part)) focus.add(wire.wire.to.part);
+    }
+  }
+  const traffic = focusedSignalWires(scene.circuit, selected, focus);
+  const neighbourhood = focus?.size ? new Set([...focus].slice(0, SIGNAL_PART_CAP)) : null;
   const wires: WireInfo[] = [];
   const view = viewRect(camera, width, height, 20);
   for (const wire of scene.wires) {
-    if (focus && !focus.has(wire.wire.from.part) && !focus.has(wire.wire.to.part)) continue;
+    if (traffic && !traffic.has(wire.wire.id)) continue;
+    if (focus?.size && !focus.has(wire.wire.from.part) && !focus.has(wire.wire.to.part)) continue;
     if (!intersects(wire, view)) continue;
     if (neighbourhood) {
       if (neighbourhood.size < SIGNAL_PART_CAP) neighbourhood.add(wire.wire.from.part);
@@ -32,9 +50,9 @@ export function focusedSignals(scene: Scene, selected: readonly string[], camera
     }
     wires.push(wire);
   }
-  const parts = scene.parts.filter((part) => (!neighbourhood || neighbourhood.has(part.part.id)) && intersects(part, view));
-  parts.sort((a, b) => Number(!!focus?.has(b.part.id)) - Number(!!focus?.has(a.part.id)));
-  return { parts: parts.slice(0, SIGNAL_PART_CAP), wires, focus };
+  const parts = quiet ? [] : scene.parts.filter((part) => (scope ? scope.parts.has(part.part.id) : !neighbourhood || neighbourhood.has(part.part.id)) && intersects(part, view));
+  parts.sort((a, b) => (ids.has(b.part.id) ? 2 : priority.has(b.part.id) ? 1 : 0) - (ids.has(a.part.id) ? 2 : priority.has(a.part.id) ? 1 : 0));
+  return { parts: parts.slice(0, SIGNAL_PART_CAP), wires, focus, scope };
 }
 
 export function screenPoint(x: number, y: number, camera: SignalCamera) {
@@ -48,4 +66,30 @@ export function overlaps(a: ScreenBox, b: ScreenBox, gap = 2) {
 export function partScreenBox(part: PartInfo, camera: SignalCamera): ScreenBox {
   const point = screenPoint(part.x0 * G, part.y0 * G, camera);
   return { ...point, w: (part.x1 - part.x0) * G * camera.zoom, h: (part.y1 - part.y0) * G * camera.zoom };
+}
+
+export const BUS_WIDTH_FONT_SIZE = 6.5;
+
+/** One geometry for the painted slash/width and the space it reserves for other annotations. */
+export function busWidthBadge(wire: WireInfo) {
+  const a = wire.px[0]!;
+  const b = wire.px[1] ?? a;
+  const horizontal = Math.abs(b.y - a.y) < 0.01;
+  const distance = Math.min(12, (wire.cum[1] ?? 12) * 0.5);
+  const x = a.x + (horizontal ? Math.sign(b.x - a.x) || 1 : 0) * distance;
+  const y = a.y + (horizontal ? 0 : Math.sign(b.y - a.y) || 1) * distance;
+  const label = { x: x + (horizontal ? 0 : 7), y: y + (horizontal ? -8 : 0), text: String(wire.width) };
+  // Mono glyphs are narrower than 0.65em; include a small stroke/antialias margin as well.
+  const halfWidth = label.text.length * BUS_WIDTH_FONT_SIZE * 0.65 / 2 + 1;
+  const left = Math.min(x - 4, label.x - halfWidth);
+  const top = Math.min(y - 4.5, label.y - BUS_WIDTH_FONT_SIZE / 2 - 1);
+  const right = Math.max(x + 4, label.x + halfWidth);
+  const bottom = Math.max(y + 4.5, label.y + BUS_WIDTH_FONT_SIZE / 2 + 1);
+  return { x, y, label, bounds: { x: left, y: top, w: right - left, h: bottom - top } };
+}
+
+export function busWidthBadgeBox(wire: WireInfo, camera: SignalCamera): ScreenBox | null {
+  if (camera.zoom < 1 || wire.width <= 1 || wire.len <= 40 || wire.mismatch) return null;
+  const { bounds } = busWidthBadge(wire);
+  return { ...screenPoint(bounds.x, bounds.y, camera), w: bounds.w * camera.zoom, h: bounds.h * camera.zoom };
 }

@@ -2,12 +2,14 @@ import { useContext, useId, useLayoutEffect, useMemo, useRef, useState, useSyncE
 import { LIBRARY, partGeom, partName, type PinSpec } from "../model/library";
 import type { Part, PinRef } from "../model/types";
 import { gateEquation, observedPinValue, signalDisplay } from "../render/signalPresentation";
+import { signalValueText, type SignalValueFormat } from "../render/signalValueFormat";
 import { editor, engine } from "../state/editor";
-import { useStore } from "../state/store";
+import { createStore, useStore } from "../state/store";
 import { signalInspectorText, signalRuleKey, type SignalInspectorCopyKey } from "./signalInspectorCopy";
 import { usePartText } from "./useT";
 import { InspectorNavigationContext } from "./inspectorNavigation";
 import "./signalInspector.css";
+import { SignalHistory } from "./SignalHistory";
 
 interface Connection {
   part: Part;
@@ -18,18 +20,24 @@ interface Connection {
 }
 interface Port { pin: PinSpec; connections: Connection[] }
 let pendingFocus: string | null = null;
+export function requestSignalInspectorFocus(partId: string) { pendingFocus = partId; }
+/** Presentation follows signal navigation without entering the document's undo history. */
+export const signalInspectorFormat = createStore<{ format: SignalValueFormat }>({ format: "auto" });
 
 /** Observe the same circuit the canvas simulates; no rules are evaluated in this view. */
 export function SignalInspector({ part }: { part: Part }) {
   const project = useStore(editor, (state) => state.project);
   const active = useStore(editor, (state) => state.active);
   const locale = useStore(editor, (state) => state.locale);
+  const instancePath = useStore(editor, (state) => state.instanceTrail);
+  const format = useStore(signalInspectorFormat, (state) => state.format);
   const navigateWithinInspector = useContext(InspectorNavigationContext);
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const pt = usePartText();
   const circuit = project.circuits[active]!;
   const section = useRef<HTMLElement>(null);
   const title = useId();
+  const fallbackHint = useId();
   const text = (key: SignalInspectorCopyKey, vars?: Record<string, string | number>) => signalInspectorText(locale, key, vars);
   const nameOf = (component: Part) => component.label || (component.kind === "chip" ? partName(component, project) : pt.name(component.kind, LIBRARY[component.kind]?.name ?? component.kind));
   const pinName = (component: Part, pin: PinSpec | undefined, fallback: string) => {
@@ -74,12 +82,14 @@ export function SignalInspector({ part }: { part: Part }) {
 
   const observed = ports.map((port) => {
     const value = observedPinValue(engine, part.id, port.pin);
-    return { ...port, value, display: signalDisplay(value.v, value.u, port.pin.width) };
+    return { ...port, value, display: signalDisplay(value.v, value.u, port.pin.width), text: signalValueText(value.v, value.u, port.pin.width, format) };
   });
   const inputs = observed.filter((port) => port.pin.dir === "in");
   const output = observed.find((port) => port.pin.dir === "out");
   const rule = signalRuleKey(part.kind, inputs.length);
-  const equation = rule && output ? gateEquation(part.kind, inputs.map((port) => port.display.text), output.display.text) : null;
+  const equation = rule && output ? gateEquation(part.kind, inputs.map((port) => port.text), output.text) : null;
+  const hasBuses = observed.some((port) => port.pin.width > 1);
+  const showsFallback = (format === "hex" || format === "decimal") && observed.some((port) => port.value.u !== 0 && port.pin.width > 1);
   const visiblePorts = observed.slice(0, 6);
   if (output && !visiblePorts.includes(output)) visiblePorts[visiblePorts.length - 1] = output;
   const visibleIds = new Set(visiblePorts.map((port) => port.pin.id));
@@ -95,42 +105,76 @@ export function SignalInspector({ part }: { part: Part }) {
   const renderConnection = (connection: Connection, input: boolean, key: string) => {
     const neighborName = nameOf(connection.part);
     const neighborPort = pinName(connection.part, connection.pin, connection.ref.pin);
-    const mismatch = connection.sourceWidth !== connection.targetWidth;
     return <li key={key}>
       <button type="button" className="cs-inspector-neighbor" aria-label={text("inspect", { name: neighborName, port: neighborPort })} onClick={() => follow(connection.part)}>
         <span aria-hidden="true">{input ? "←" : "→"}</span><span>{text(input ? "from" : "to", { name: neighborName, port: neighborPort })}</span>
       </button>
-      {mismatch && <p className="cs-inspector-width-hint" data-signal-width-mismatch>{text("mismatch", { from: connection.sourceWidth, to: connection.targetWidth })}</p>}
     </li>;
   };
   const renderPort = (port: typeof observed[number]) => {
     const label = pinName(part, port.pin, port.pin.id);
-    const input = port.pin.dir === "in";
     return <li key={port.pin.id} className="cs-inspector-port">
-      <div className="cs-inspector-port-heading"><span><strong>{label}</strong><small>{text(input ? "input" : "output")} · {port.pin.width === 1 ? text("bit") : text("bits", { n: port.pin.width })}</small></span>
-        <output aria-live="off" aria-label={text("value", { part: nameOf(part), port: label })} data-signal-port-value={port.pin.id} data-tone={port.display.tone} title={port.display.text}>{port.display.binary}</output>
-      </div>
-      {port.connections.length ? <>
-        <ul className="cs-inspector-connections">{port.connections.slice(0, 3).map((connection, index) => renderConnection(connection, input, String(index)))}</ul>
-        {port.connections.length > 3 && <MoreSignals key={`${part.id}:${port.pin.id}`} label={text("moreConnections", { n: port.connections.length - 3 })}>
-          {() => <ul className="cs-inspector-connections">{port.connections.slice(3).map((connection, index) => renderConnection(connection, input, String(index)))}</ul>}
-        </MoreSignals>}
-      </> : <p className="cs-inspector-unconnected">{text(input ? port.pin.pull === undefined ? "unconnected" : "defaultInput" : "unused")}</p>}
+      <div className={`cs-inspector-port-heading${port.text.length > 16 ? " cs-inspector-port-wide" : ""}`}><strong>{label}</strong>{renderValue(port)}</div>
     </li>;
   };
+  const renderValue = (port: typeof observed[number]) => <output aria-live="off" aria-label={text("value", { part: nameOf(part), port: pinName(part, port.pin, port.pin.id) })} aria-describedby={showsFallback && port.value.u !== 0 && port.pin.width > 1 ? fallbackHint : undefined} data-signal-port-value={port.pin.id} data-tone={port.display.tone} title={port.display.binary}>{port.text}</output>;
+  const renderOperand = (port: typeof observed[number]) => <span key={port.pin.id} className="cs-inspector-operand"><small>{pinName(part, port.pin, port.pin.id)}</small>{renderValue(port)}</span>;
+  const operation = ["not", "buf"].includes(part.kind) ? null : part.kind.replace(/^n(and|or)$/, "$1").replace("xnor", "xor").toUpperCase();
+  const inverted = ["nand", "nor", "xnor"].includes(part.kind);
+  const hiddenIssues = new Map<string, { labels: string[]; mismatch: boolean }>();
+  if (!equation) for (const port of morePorts) {
+    const label = pinName(part, port.pin, port.pin.id);
+    const add = (message: string, mismatch: boolean) => {
+      const group = hiddenIssues.get(message);
+      if (group) { if (!group.labels.includes(label)) group.labels.push(label); }
+      else hiddenIssues.set(message, { labels: [label], mismatch });
+    };
+    if (port.pin.dir === "in" && !port.connections.length && port.pin.pull === undefined) add(text("unconnected"), false);
+    for (const connection of port.connections) if (connection.sourceWidth !== connection.targetWidth) add(text("mismatch", { from: connection.sourceWidth, to: connection.targetWidth }), true);
+  }
   if (!ports.length) return null;
   return <section ref={section} className="insp-section cs-inspector-signals" tabIndex={-1} aria-labelledby={title}>
-    <h4 id={title}>{text("title")}</h4>
-    {rule && <p className="cs-inspector-rule">{text(rule)}</p>}
-    {rule && ports.some((port) => port.pin.width > 1) && <p className="cs-inspector-signal-note">{text("bitwise")}</p>}
-    {equation && <code className="cs-inspector-equation" data-signal-observed-equation>{equation}</code>}
-    <ul className="cs-inspector-ports">{visiblePorts.map(renderPort)}</ul>
-    {morePorts.length > 0 && <MoreSignals key={part.id} label={text("morePorts", { n: morePorts.length })}>{() => <ul className="cs-inspector-ports">{morePorts.map(renderPort)}</ul>}</MoreSignals>}
+    <div className="cs-inspector-signal-header">
+      <h4 id={title}>{text("title")}</h4>
+      {hasBuses && <select className="field cs-inspector-format" aria-label={text("format")} value={format} onChange={(event) => signalInspectorFormat.set({ format: event.target.value as SignalValueFormat })}>
+        {(["auto", "binary", "hex", "decimal"] as const).map((choice) => <option key={choice} value={choice}>{text(choice)}</option>)}
+      </select>}
+    </div>
+    {rule && <p className="cs-inspector-rule">{text(rule)}{hasBuses && <> {text("bitwise")}</>}</p>}
+    {equation && output ? <div className="cs-inspector-equation" data-signal-observed-equation={equation} role="group" aria-label={equation}>
+      {(inverted || part.kind === "not") && <span className="cs-inspector-operation">{inverted ? "NOT (" : "NOT"}</span>}
+      {inputs.map((port, index) => <span key={port.pin.id} className="cs-inspector-expression">{index > 0 && operation && <span className="cs-inspector-operation">{operation}</span>}{renderOperand(port)}</span>)}
+      {inverted && <span className="cs-inspector-operation">)</span>}<span className="cs-inspector-operation" aria-hidden="true">→</span>{renderOperand(output)}
+    </div> : <>
+      <ul className="cs-inspector-ports">{visiblePorts.map(renderPort)}</ul>
+      {morePorts.length > 0 && <MoreSignals key={part.id} label={text("morePorts", { n: morePorts.length })}>{() => <ul className="cs-inspector-ports">{morePorts.map(renderPort)}</ul>}</MoreSignals>}
+    </>}
+    {(equation ? observed : visiblePorts).map((port) => {
+      const floating = port.pin.dir === "in" && !port.connections.length && port.pin.pull === undefined;
+      const mismatches = port.connections.filter((connection) => connection.sourceWidth !== connection.targetWidth);
+      return floating || mismatches.length ? <div key={port.pin.id} className="cs-inspector-port-issue"><strong>{pinName(part, port.pin, port.pin.id)}</strong>
+        {floating && <p className="cs-inspector-unconnected">{text("unconnected")}</p>}
+        {mismatches.map((connection, index) => <p key={index} className="cs-inspector-width-hint" data-signal-width-mismatch>{text("mismatch", { from: connection.sourceWidth, to: connection.targetWidth })}</p>)}
+      </div> : null;
+    })}
+    {[...hiddenIssues].map(([message, issue]) => <div key={message} className="cs-inspector-port-issue"><strong>{issue.labels.join(", ")}</strong><p className={issue.mismatch ? "cs-inspector-width-hint" : "cs-inspector-unconnected"} data-signal-width-mismatch={issue.mismatch ? "" : undefined}>{message}</p></div>)}
+    <MoreSignals key={`ports:${part.id}`} label={text("portDetails")} className="cs-inspector-port-details">{() => <>
+      <ul className="cs-inspector-port-metadata">{observed.map((port) => <li key={port.pin.id}><strong>{pinName(part, port.pin, port.pin.id)}</strong><span>{text(port.pin.dir === "in" ? "input" : "output")} · {port.pin.width === 1 ? text("bit") : text("bits", { n: port.pin.width })}{port.pin.dir === "in" && !port.connections.length && port.pin.pull !== undefined ? ` · ${text("defaultInput")}` : ""}</span></li>)}</ul>
+    </>}</MoreSignals>
+    {observed.some((port) => port.connections.length > 0) && <MoreSignals className="cs-inspector-trace" key={`trace:${part.id}`} label={text("trace")}>
+      {() => observed.filter((port) => port.connections.length > 0).map((port) => <div key={port.pin.id} className="cs-inspector-trace-port">
+        <strong>{pinName(part, port.pin, port.pin.id)}</strong>
+        <ul className="cs-inspector-connections">{port.connections.slice(0, 3).map((connection, index) => renderConnection(connection, port.pin.dir === "in", String(index)))}</ul>
+        {port.connections.length > 3 && <MoreSignals label={text("moreConnections", { n: port.connections.length - 3 })}>{() => <ul className="cs-inspector-connections">{port.connections.slice(3).map((connection, index) => renderConnection(connection, port.pin.dir === "in", String(index)))}</ul>}</MoreSignals>}
+      </div>)}
+    </MoreSignals>}
     {observed.some((port) => port.value.u !== 0) && <p className="cs-inspector-signal-note">{text("unknown")}</p>}
+    {showsFallback && <p className="cs-inspector-signal-note" id={fallbackHint}>{text("unknownFormat")}</p>}
+    <SignalHistory key={`${project.id}:${active}:${instancePath.join("/")}:${part.id}`} part={part} />
   </section>;
 }
 
-function MoreSignals({ label, children }: { label: string; children: () => ReactNode }) {
+function MoreSignals({ label, children, className = "" }: { label: string; children: () => ReactNode; className?: string }) {
   const [open, setOpen] = useState(false);
-  return <details className="cs-inspector-signal-details" onToggle={(event) => setOpen(event.currentTarget.open)}><summary>{label}</summary>{open && children()}</details>;
+  return <details className={`cs-inspector-signal-details${className ? ` ${className}` : ""}`} onToggle={(event) => setOpen(event.currentTarget.open)}><summary>{label}</summary>{open && children()}</details>;
 }

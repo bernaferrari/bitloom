@@ -1,24 +1,49 @@
 .cs-inspector-identity { min-width: 0; overflow-wrap: anywhere; }
 .cs-inspector-signals { gap: 12px; min-width: 0; outline-offset: 4px; }
+.cs-inspector-signals:focus-visible { outline: 2px solid var(--text); border-radius: 8px; }
 .cs-inspector-signals h4 { margin: 0; font-size: 14px; font-weight: 600; }
+.cs-inspector-signal-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.cs-inspector-format.field { width: 108px; min-width: 0; min-height: 44px; font-size: 16px; }
 .cs-inspector-rule { margin: 0; color: var(--text); font-size: 14px; line-height: 1.5; }
 .cs-inspector-signal-note { margin: 0; color: var(--text-2); font-size: 12px; line-height: 1.5; }
-.cs-inspector-equation { display: block; padding: 10px; border-radius: 8px; background: var(--panel-2); color: var(--text); font: 600 14px/1.6 var(--mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cs-inspector-equation { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding-block: 4px; color: var(--text); font: 600 14px/1.6 var(--mono); font-variant-numeric: tabular-nums; }
+.cs-inspector-expression { display: contents; }
+.cs-inspector-operand { display: flex; flex-direction: column; gap: 4px; min-width: 0; max-width: 100%; }
+.cs-inspector-operand > small { color: var(--text-2); font: 500 12px/1.4 var(--sans, sans-serif); }
+.cs-inspector-operation { align-self: end; padding-block: 4px; color: var(--text-2); font-size: 12px; font-weight: 500; }
 .cs-inspector-ports, .cs-inspector-connections { margin: 0; padding: 0; list-style: none; }
-.cs-inspector-port { padding-block: 12px; border-block-start: 1px solid var(--line); }
-.cs-inspector-port-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.cs-inspector-port-heading > span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.cs-inspector-port-heading strong { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
-.cs-inspector-port-heading small { color: var(--text-2); font-size: 11px; }
-.cs-inspector-port-heading output { padding: 4px 7px; border-radius: 5px; background: var(--panel-2); color: var(--text); font: 600 14px/1.5 var(--mono); font-variant-numeric: tabular-nums; text-align: end; overflow-wrap: anywhere; min-width: 0; max-width: 70%; }
-.cs-inspector-port-heading output[data-tone="high"] { color: var(--sig-high); }
-.cs-inspector-port-heading output[data-tone="bus"] { color: var(--sig-bus); }
-.cs-inspector-port-heading output[data-tone="unknown"] { color: var(--sig-x); }
-.cs-inspector-neighbor { display: flex; align-items: center; gap: 8px; padding: 6px 0; min-height: 44px; width: 100%; color: var(--text-2); text-align: start; font-size: 12px; line-height: 1.5; }
+.cs-inspector-ports { border: 0; }
+.cs-inspector-port { padding: 9px 0; border-block-start: 1px solid var(--line); }
+.cs-inspector-port:first-child { border-block-start: 0; }
+.cs-inspector-port-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cs-inspector-port-heading > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; }
+.cs-inspector-port-heading strong { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.cs-inspector-port-heading small { color: var(--text-2); font-size: 12px; }
+.cs-inspector-port-heading output, .cs-inspector-operand output { padding: 4px 7px; border-radius: 5px; background: var(--panel-2); color: var(--text); font: 600 14px/1.5 var(--mono); font-variant-numeric: tabular-nums; text-align: end; overflow-wrap: anywhere; min-width: 0; }
+.cs-inspector-port-heading output { max-width: 65%; }
+.cs-inspector-operand output { text-align: start; }
+.cs-inspector-port-wide { flex-wrap: wrap; }
+.cs-inspector-port-wide output { flex-basis: 100%; max-width: 100%; text-align: start; }
+.cs-inspector-signals output[data-tone="high"] { color: var(--sig-high); }
+.cs-inspector-signals output[data-tone="bus"] { color: var(--sig-bus); }
+.cs-inspector-signals output[data-tone="unknown"] { color: var(--sig-x); }
+.cs-inspector-neighbor { display: flex; align-items: center; gap: 8px; padding: 8px 4px; border-radius: 6px; min-height: 44px; width: 100%; color: var(--text-2); text-align: start; font-size: 12px; line-height: 1.5; }
 .cs-inspector-neighbor > span:last-child { overflow-wrap: anywhere; }
-.cs-inspector-neighbor:hover { color: var(--accent-2); }
+.cs-inspector-neighbor:hover { color: var(--accent-2); background: var(--panel-2); }
 .cs-inspector-neighbor:active { color: var(--text); }
-.cs-inspector-unconnected { margin: 8px 0 0; color: var(--text-2); font-size: 12px; line-height: 1.5; }
-.cs-inspector-width-hint { margin: 0 0 8px; color: var(--sig-x); font-size: 12px; line-height: 1.5; }
-.cs-inspector-signal-details summary, .cs-inspector-truth > summary { cursor: pointer; min-height: 44px; padding-block: 12px; color: var(--text-2); font-size: 12px; line-height: 1.5; }
+.cs-inspector-unconnected { margin: 0; color: var(--text-2); font-size: 12px; line-height: 1.5; }
+.cs-inspector-width-hint { margin: 0; color: var(--sig-x); font-size: 12px; line-height: 1.5; }
+.cs-inspector-port-issue { display: grid; gap: 4px; padding: 8px 10px; border-inline-start: 2px solid var(--sig-x); border-radius: 0 6px 6px 0; background: var(--panel-2); }
+.cs-inspector-port-issue > strong { font-size: 12px; font-weight: 600; }
+.cs-inspector-port-details { border-block-start: 1px solid var(--line); }
+.cs-inspector-port-metadata { display: grid; gap: 10px; margin: 0; padding: 4px 0 10px; list-style: none; }
+.cs-inspector-port-metadata > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.cs-inspector-port-metadata strong { font-weight: 500; }
+.cs-inspector-port-metadata span { color: var(--text-2); }
+.cs-inspector-signal-details summary, .cs-inspector-truth > summary, .cs-inspector-trace > summary, .cs-component-settings > summary { cursor: pointer; min-height: 44px; box-sizing: border-box; padding-block: 12px; color: var(--text-2); font-size: 13px; line-height: 1.5; }
 .cs-inspector-truth { border-block-start: 1px solid var(--line); }
+.cs-inspector-trace, .cs-component-settings { border-block-start: 1px solid var(--line); }
+.cs-inspector-trace-port { padding-block: 5px; }
+.cs-inspector-trace-port > strong { font-size: 12px; font-weight: 500; color: var(--text-2); }
+.cs-component-settings > .insp-section { padding-top: 4px; border: 0; }
+.cs-component-settings > summary:focus-visible, .cs-inspector-signal-details > summary:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 5px; }

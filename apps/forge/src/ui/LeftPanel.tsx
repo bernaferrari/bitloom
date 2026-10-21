@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CATEGORY_ORDER, LIBRARY, partName, type Category } from "../model/library";
 import { editor, openCircuit } from "../state/editor";
 import { useStore } from "../state/store";
@@ -9,7 +9,7 @@ import { cancelPlacing, startPlacing } from "./game/placing";
 import { usePartText, useT } from "./useT";
 import { partSearchCopy } from "./partSearchCopy";
 import { searchPartCatalog } from "./partCatalog";
-import { partCatalogCopy, partCatalogCount } from "./partCatalogCopy";
+import { partCatalogCopy, partCatalogCount, partCatalogMore } from "./partCatalogCopy";
 import "./partCatalog.css";
 
 export const DND_TYPE = "application/x-forge-part";
@@ -68,7 +68,7 @@ export function LeftPanel() {
           id={`${id}-${name}-panel`}
           aria-labelledby={`${id}-${name}-tab`}
         >
-          {tab === name && (name === "parts" ? <PartsTab /> : <LayersTab />)}
+          {name === "parts" ? <PartsTab /> : tab === "layers" ? <LayersTab /> : null}
         </div>
       ))}
     </aside>
@@ -83,6 +83,7 @@ function PartsTab() {
   const [category, setCategory] = useState<Category | "all">("all");
   const searchRef = useRef<HTMLInputElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const toolsRef = useRef<HTMLDivElement>(null);
   const available = useAvailable();
   const inLevel = useStore(editor, (s) => !!s.project.levelId);
   const categories = CATEGORY_ORDER.filter((cat) => available.some((a) => (a.chip ? "chips" : LIBRARY[a.kind]!.category) === cat) || (cat === "chips" && !inLevel));
@@ -93,14 +94,25 @@ function PartsTab() {
     chipDescription: partCatalogCopy(locale, "chip"),
   }), [available, q, pt, t, locale]);
   const filtered = activeCategory === "all" ? matches : matches.filter((item) => item.category === activeCategory);
+  const hiddenMatches = q.trim() && activeCategory !== "all" ? matches.length - filtered.length : 0;
   const groupOrder = available.some((a) => a.chip) ? ["chips" as const, ...CATEGORY_ORDER.filter((cat) => cat !== "chips")] : CATEGORY_ORDER;
   const groups = groupOrder.map((cat) => [cat, filtered.filter((item) => item.category === cat)] as const).filter(([cat, items]) => items.length || (cat === "chips" && !q.trim() && !inLevel && (activeCategory === "all" || activeCategory === "chips")));
   const sections = q.trim()
     ? [{ key: "results", label: partCatalogCopy(locale, "results"), items: filtered }].filter((section) => section.items.length)
     : groups.map(([cat, items]) => ({ key: cat, label: t(`cat.${cat}`), items }));
 
+  useEffect(() => { if (bodyRef.current) bodyRef.current.scrollTop = 0; }, [q, activeCategory]);
+  const searchAll = () => { setCategory("all"); searchRef.current?.focus(); };
+  const browseAll = () => { setQ(""); setCategory("all"); searchRef.current?.focus(); };
+
   return (
-    <div className="panel-body scroll cs-part-catalog" ref={bodyRef} onKeyDown={(e) => {
+    <div className="panel-body scroll cs-part-catalog" ref={bodyRef} onFocus={(e) => {
+      const button = (e.target as HTMLElement).closest<HTMLButtonElement>(".part-card-place");
+      if (!button) return;
+      // Native Tab and arrow navigation share the actual sticky-header clearance.
+      bodyRef.current?.style.setProperty("--catalog-tools-height", `${(toolsRef.current?.offsetHeight ?? 0) + 8}px`);
+      button.scrollIntoView({ block: "nearest" });
+    }} onKeyDown={(e) => {
       const target = e.target as HTMLElement;
       if (!target.closest(".part-card-place")) return;
       const buttons = [...bodyRef.current!.querySelectorAll<HTMLButtonElement>(".part-card-place")];
@@ -110,9 +122,9 @@ function PartsTab() {
       e.preventDefault();
       e.stopPropagation();
       if (next < 0) searchRef.current?.focus();
-      else { buttons[next]?.focus(); buttons[next]?.scrollIntoView({ block: "nearest" }); }
+      else buttons[next]?.focus({ preventScroll: true });
     }}>
-      <div className="cs-part-catalog-tools">
+      <div className="cs-part-catalog-tools" ref={toolsRef}>
       <div className="search">
         <I.search size={14} />
         <input
@@ -134,13 +146,13 @@ function PartsTab() {
               setQ("");
             } else if (e.key === "ArrowDown") {
               e.preventDefault();
-              bodyRef.current?.querySelector<HTMLButtonElement>(".part-card-place")?.focus();
+              bodyRef.current?.querySelector<HTMLButtonElement>(".part-card-place")?.focus({ preventScroll: true });
             } else if (e.key === "Enter") {
               const first = sections[0]?.items[0];
               if (first) {
                 e.preventDefault();
                 startPlacing(first.a);
-                bodyRef.current?.querySelector<HTMLButtonElement>(".part-card-place")?.focus();
+                bodyRef.current?.querySelector<HTMLButtonElement>(".part-card-place")?.focus({ preventScroll: true });
               }
             }
           }}
@@ -165,18 +177,21 @@ function PartsTab() {
       </select>}
       <p className="cs-part-catalog-count" aria-live="polite" aria-atomic="true">{partCatalogCount(locale, filtered.length)}</p>
       </div>
+      {hiddenMatches > 0 && filtered.length > 0 && <button type="button" className="cs-part-catalog-more" onClick={searchAll}>{partCatalogMore(locale, hiddenMatches)}<I.arrowRight size={14} aria-hidden="true" /></button>}
       {q.trim() && filtered.length === 0 && (
         <div className="empty-chips parts-search-status" role="status">
           <b>{t("quick.none")}</b>
           <p>{partSearchCopy(locale, "searchHint")}</p>
-          {activeCategory !== "all" && <button type="button" className="cs-part-catalog-reset" onClick={() => { setCategory("all"); searchRef.current?.focus(); }}>{partCatalogCopy(locale, "reset")}</button>}
+          {hiddenMatches > 0
+            ? <button type="button" className="cs-part-catalog-reset" onClick={searchAll}>{partCatalogCopy(locale, "reset")}</button>
+            : <button type="button" className="cs-part-catalog-reset" onClick={browseAll}>{partCatalogCopy(locale, "browse")}</button>}
         </div>
       )}
       {inLevel && !available.length && <div className="empty-chips">{t("left.wiresOnly")}</div>}
       {sections.map(({ key, label, items }) => (
         <div className="cat" key={key}>
           <div className="cat-head">
-            <span className="label">{label}</span><span className="k">{items.length || ""}</span>
+            <span className="label">{label}</span>{!q.trim() && <span className="k">{items.length || ""}</span>}
           </div>
           {key === "chips" && !items.length ? (
             <div className="empty-chips">{t("left.noChips")}</div>

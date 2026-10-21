@@ -1,12 +1,13 @@
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { G } from "../model/types";
+import { validNandRealization } from "../model/nandPackage";
+import type { ScreenBox } from "../canvas/signalLayout";
 import { Canvas2D, screenToWorld } from "../canvas/Canvas2D";
-import { placeAt } from "../canvas/place";
-import { commit, editor, engine, requestFit, setView } from "../state/editor";
+import { openPartPicker, placeAt } from "../canvas/place";
+import { editor, engine, setView } from "../state/editor";
 import { useStore } from "../state/store";
 import { beginCanvasPointer, listenCanvasActivity } from "../state/canvasActivity";
 import { Scene3D, preload3D } from "../view3d/LazyScene3D";
-import { starterCircuit } from "../game/examples";
 import { BottomPanel } from "./BottomPanel";
 import { DND_TYPE, LeftPanel } from "./LeftPanel";
 import { LevelPanel } from "./LevelPanel";
@@ -18,8 +19,7 @@ import { QuickAdd } from "./QuickAdd";
 import { Toolbar, TopBar } from "./TopBar";
 import { keyState } from "./keys";
 import { listenEditorKeys } from "./editorShortcuts";
-import { tr, useT } from "./useT";
-import { levelById } from "../game/levels";
+import { tr } from "./useT";
 import { I } from "./icons";
 import { Hotbar } from "./game/Hotbar";
 import { OrderHud } from "./game/OrderHud";
@@ -30,9 +30,14 @@ import { finishPlacement } from "./game/placementMode";
 import { GameProperties } from "./game/GameProperties";
 import { CircuitNavigator } from "./CircuitNavigator";
 import { FirstPixelPanel } from "./FirstPixelPanel";
+import { PicturePanel } from "./PicturePanel";
+import { DemoPanel } from "./DemoPanel";
 import { isFirstPixelProject } from "../game/firstPixel";
+import { WorkbenchEmptyState } from "./WorkbenchEmptyState";
+import { PlacementActions } from "./PlacementActions";
 
 const lastPointer = { x: 0, y: 0 };
+const PhysicalBoardPreview = lazy(() => import("../view3d/PhysicalBoardPreview").then((module) => ({ default: module.PhysicalBoardPreview })));
 
 export function Editor() {
   const view = useStore(editor, (s) => s.view);
@@ -43,7 +48,16 @@ export function Editor() {
   const game = !!project.workshop || !!project.levelId;
   const workshop = !!project.workshop;
   const firstPixel = isFirstPixelProject(project);
-  const panels = useProfessionalPanels(firstPixel);
+  const physical = validNandRealization(project.nandRealization) ? project.nandRealization : null;
+  const panels = useProfessionalPanels();
+  const [inspectedParts, setInspectedParts] = useState<string[]>([]);
+  const [selectionBounds, setSelectionBounds] = useState<ScreenBox | null>(null);
+  const report2DSelection = useCallback((bounds: ScreenBox | null) => {
+    if (editor.get().view === "2d") setSelectionBounds(bounds);
+  }, []);
+  const report3DSelection = useCallback((bounds: ScreenBox | null) => {
+    if (editor.get().view !== "2d") setSelectionBounds(bounds);
+  }, []);
   const panelsId = useId();
   const placing = useStore(editor, (s) => s.placing);
   const ready3d = useStore(editor, (s) => s.view3dReady);
@@ -58,6 +72,7 @@ export function Editor() {
   useSlowmoLoop();
   const [bom, setBom] = useState<[string, number][]>([]);
   const stageRef = useRef<HTMLElement>(null);
+  const pointerStartedOnCanvas = useRef(false);
   // order details: open on roomy screens, tucked away on phones
   // details start open only for brand-new players (they hold the how-to); the HUD covers the rest
   // details start closed: the order bar and the ghost on the floor say what to do; "!" opens them when needed
@@ -77,8 +92,10 @@ export function Editor() {
     <div
       className={`editor${game ? " gm" : ""}${game && placing ? " gm-placing" : ""}${!game && placing ? " ix-placing" : ""}`}
       data-pro-panels={game ? undefined : panels.open ? "open" : "closed"}
+      data-inspected-parts={game || !inspectedParts.length ? undefined : inspectedParts.join(" ")}
+      data-selection-bounds={game || !selectionBounds ? undefined : JSON.stringify(selectionBounds)}
     >
-      {game ? <WorkshopTopBar /> : <TopBar panelsOpen={panels.open} onTogglePanels={panels.toggle} panelsId={panelsId} />}
+      {game ? <WorkshopTopBar /> : <TopBar panelsOpen={panels.open} onTogglePanels={panels.toggle} onShowCircuitDetails={panels.showDetails} panelsId={panelsId} />}
       {game ? (
         drawer && (
           <div className="gm-drawer">
@@ -92,9 +109,7 @@ export function Editor() {
             <LeftPanel />
           </div>
         )
-      ) : (
-        <ProfessionalPanels open={panels.open} id={panelsId} />
-      )}
+      ) : null}
       <main
         className="stage"
         ref={stageRef}
@@ -104,6 +119,7 @@ export function Editor() {
           lastPointer.y = p.y;
         }}
         onPointerDownCapture={(e) => {
+          pointerStartedOnCanvas.current = !!(e.target as Element).closest(".canvas, .scene3d-gl");
           beginCanvasPointer(e.pointerId);
           // Holding a hotbar part: a left click on the canvas stamps it; middle-drag / space-drag still pan.
           const s = editor.get();
@@ -120,6 +136,16 @@ export function Editor() {
           const w = screenToWorld(s.camera, p.x, p.y);
           const id = placeHeld(w.x / G, w.y / G);
           finishPlacement(id, e.shiftKey);
+        }}
+        onClickCapture={(e) => {
+          const fromCanvas = pointerStartedOnCanvas.current;
+          pointerStartedOnCanvas.current = false;
+          // A selection can reveal its Inspector under a lifted finger. Its compatibility click
+          // still belongs to the canvas gesture, rather than a newly exposed panel control.
+          if (fromCanvas && e.detail > 0 && !(e.target as Element).closest(".canvas, .scene3d-gl")) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
         }}
         onDoubleClickCapture={(e) => {
           // stamping quickly must not open quick-add
@@ -149,28 +175,32 @@ export function Editor() {
           placeAt(kind, w.x / G, w.y / G, chip);
         }}
       >
+        {!game && <ProfessionalPanels open={panels.open} detailsOpen={panels.detailsOpen} id={panelsId} onClose={panels.close} onShowParts={panels.show} onInspectorSelectionChange={setInspectedParts} selectionBounds={selectionBounds} />}
         {/* One world: the 2D canvas stays mounted (underneath) while the 3D view loads, and mounts early while the
             3D camera flies back to top-down, so a view switch never re-fits or flashes. Same tree slot either way. */}
         {(view === "2d" || leaving2d || (!ready3d && viewFrom === "2d" && view !== "pcb")) && (
-          <Canvas2D />
+          <Canvas2D explainedParts={inspectedParts} onSelectionBoundsChange={report2DSelection} />
         )}
         {view === "2d" ? (
           <>
-            {!game && <EmptyState />}
+            {!game && <WorkbenchEmptyState />}
             <QuickAdd />
-            <Toolbar game={game} />
+            {game && <Toolbar game />}
             {placing && <PlacementGhost stage={stageRef} />}
           </>
         ) : (
           <>
-            <Scene3D
+            {view === "pcb" && physical ? <Suspense fallback={null}><PhysicalBoardPreview board={physical.board} /></Suspense> : <Scene3D
               project={project}
               circuitId={active}
               engine={engine}
               mode={view}
               onStats={setBom}
-            />
-            {view === "pcb" && bom.length > 0 && (
+              explainedParts={inspectedParts}
+              onSelectionBoundsChange={report3DSelection}
+              toolbar={!game && view !== "pcb" ? <Toolbar onAdd={panels.show} /> : undefined}
+            />}
+            {view === "pcb" && !physical && bom.length > 0 && (
               <div className="pcb-legend">
                 <b>{tr("board.previewParts")}</b>
                 {bom.map(([name, n]) => (
@@ -183,10 +213,14 @@ export function Editor() {
             )}
           </>
         )}
+        {!game && view === "2d" && <Toolbar onAdd={openPartPicker} />}
+        {!game && <PlacementActions />}
         <LevelPanel />
         <FirstPixelPanel />
+        <PicturePanel />
+        <DemoPanel />
         {/* in the game layout the goal card / order bar carry the objective; the HUD would collide with the hotbar */}
-        {view === "2d" && !game && !firstPixel && <ObjectivesHUD />}
+        {view === "2d" && !game && !firstPixel && !project.pictureActivity && <ObjectivesHUD />}
         {game ? (
           <>
             {workshop && active === project.main && (
@@ -217,34 +251,6 @@ export function Editor() {
   );
 }
 
-function EmptyState() {
-  const t = useT();
-  const project = useStore(editor, (s) => s.project);
-  const active = useStore(editor, (s) => s.active);
-  const c = project.circuits[active]!;
-  if (c.parts.length || c.notes.length || levelById(project.levelId)) return null;
-  return (
-    <div className="empty">
-      <h3>{t("empty.title")}</h3>
-      <p>{t("empty.body")}</p>
-      <button
-        className="btn"
-        onClick={() => {
-          const s = starterCircuit();
-          commit((c) => ({
-            ...c,
-            parts: [...c.parts, ...s.parts],
-            wires: [...c.wires, ...s.wires],
-          }));
-          requestFit();
-        }}
-      >
-        <I.sparkle size={14} /> {t("empty.starter")}
-      </button>
-    </div>
-  );
-}
-
 function useSlowmoLoop() {
   const slowmo = useStore(editor, (s) => s.slowmo);
   useEffect(() => {
@@ -270,7 +276,7 @@ function useSimLoop() {
       last = now;
       let n = 0;
       if (engine.slowmo) acc = Math.min(acc, 1);
-      while (acc >= 1 && n < 64 && !(engine.slowmo && engine.busy)) {
+      while (acc >= 1 && n < 64 && editor.get().running && !(engine.slowmo && engine.busy)) {
         engine.tick();
         acc -= 1;
         n++;

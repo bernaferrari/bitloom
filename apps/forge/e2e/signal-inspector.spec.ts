@@ -1,3 +1,5 @@
+import { selectView, openCircuitNavigator } from "./editor-controls";
+import { openInspectorDetails } from "./inspector-details";
 import { copyFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
@@ -72,31 +74,34 @@ test("the Inspector follows a live four-bit shader without moving the camera or 
   await activate(page.getByRole("button", { name: "Open file", exact: true }), touch);
   await (await file).setFiles({ name: "shader.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
   await expect(page.getByRole("textbox", { name: "Circuit name", exact: true })).toHaveValue(fixture.name);
-  await activate(page.locator(".topbar").getByRole("button", { name: "Schematic", exact: true }), touch);
-  if (await page.getByRole("button", { name: "Show panels", exact: true }).isVisible())
-    await activate(page.getByRole("button", { name: "Show panels", exact: true }), touch);
+  await selectView(page, "Schematic", touch);
 
-  const navigator = page.getByRole("button", { name: "Circuit navigator", exact: true });
   const dialog = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
   const components = dialog.getByRole("combobox", { name: "Component", exact: true });
-  await activate(navigator, touch);
+  await openCircuitNavigator(page, touch);
   await components.selectOption("x");
   await dialog.getByRole("spinbutton", { name: "Input value", exact: true }).fill("7");
   await components.selectOption("y");
   await dialog.getByRole("spinbutton", { name: "Input value", exact: true }).fill("3");
   await components.selectOption("shader");
   await activate(dialog.getByRole("button", { name: "Back to circuit", exact: true }), touch);
-  const inspector = page.locator(".cs-pro-properties-panel .right-panel");
+  const inspector = page.locator('.cs-pro-properties-panel[data-contextual-inspector="true"] .right-panel');
   const signals = inspector.getByRole("region", { name: "Live signals", exact: true });
   const equation = signals.locator("[data-signal-observed-equation]");
-  await expect(equation).toHaveText("0111 XOR 0011 → 0100");
+  await expect(equation).toHaveAttribute("data-signal-observed-equation", "0111 XOR 0011 → 0100");
   await expect(signals.locator('[data-signal-port-value="i0"]')).toHaveText("0111");
   await expect(signals.locator('[data-signal-port-value="i1"]')).toHaveText("0011");
   await expect(signals.locator('[data-signal-port-value="o"]')).toHaveText("0100");
-  await expect(signals).toContainText("Applies separately to each bit position.");
+  await expect(signals.locator("[data-signal-port-value]")).toHaveCount(3);
+  const ports = signals.locator(".cs-inspector-port-details");
+  await expect(ports).not.toHaveAttribute("open", "");
+  await expect(signals.locator(".cs-inspector-rule")).toContainText("Applies separately to each bit position.");
+  await activate(ports.locator("summary"), touch);
+  await expect(ports).toContainText("Input · 4 bits");
 
   // One deliberate document edit establishes history. Following a signal must
   // preserve that exact entry, rather than merely leave an empty history empty.
+  await openInspectorDetails(page, "settings", touch);
   const label = inspector.getByRole("textbox", { name: "Label", exact: true });
   await label.fill("shader · colour");
   await label.press("Tab");
@@ -104,27 +109,31 @@ test("the Inspector follows a live four-bit shader without moving the camera or 
   await expect.poll(async () => (await storedProject(page))?.includes("shader · colour")).toBe(true);
   const before = (await storedProject(page))!;
 
-  await activate(page.locator(".topbar").getByRole("button", { name: "3D", exact: true }), touch);
+  await selectView(page, "3D", touch);
   await expect(page.locator(".scene3d-gl canvas")).toBeVisible({ timeout: 30_000 });
   await expect.poll(async () => (await cameraPose(page) as { anim?: boolean } | undefined)?.anim).toBe(false);
   const pose = await cameraPose(page);
   await evidence(page, info, "signal-inspector-3d");
   await accessibility(page, info, "signal-inspector-3d");
 
+  await openInspectorDetails(page, "trace", touch);
   await activate(signals.getByRole("button", { name: "Inspect X, port Output", exact: true }), touch);
   await expect(inspector.locator(".insp-head h3")).toHaveText("X");
   await expect(signals).toBeFocused();
-  const input = inspector.getByRole("textbox", { name: "Dec / 0x hex", exact: true });
+  const input = inspector.getByRole("textbox", { name: "Input value", exact: true });
   await input.fill("5");
+  await openInspectorDetails(page, "trace", touch);
   await activate(signals.getByRole("button", { name: "Inspect shader · colour, port A", exact: true }), touch);
-  await expect(equation).toHaveText("0101 XOR 0011 → 0110");
+  await expect(equation).toHaveAttribute("data-signal-observed-equation", "0101 XOR 0011 → 0110");
   await expect(signals).toBeFocused();
+  await openInspectorDetails(page, "trace", touch);
   await activate(signals.getByRole("button", { name: "Inspect Colour, port Input", exact: true }), touch);
   await expect(inspector.locator(".insp-head h3")).toHaveText("Colour");
   await expect(signals.locator('[data-signal-port-value="i"]')).toHaveText("0110");
   await expect(signals).toBeFocused();
+  await openInspectorDetails(page, "trace", touch);
   await activate(signals.getByRole("button", { name: "Inspect shader · colour, port Y", exact: true }), touch);
-  await expect(equation).toHaveText("0101 XOR 0011 → 0110");
+  await expect(equation).toHaveAttribute("data-signal-observed-equation", "0101 XOR 0011 → 0110");
   expectUnmovedCamera(await cameraPose(page), pose);
   expect(await storedProject(page)).toBe(before);
   expect(await inspector.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
@@ -136,7 +145,7 @@ test("the Inspector follows a live four-bit shader without moving the camera or 
   await evidence(page, info, "signal-inspector-live");
   await accessibility(page, info, "signal-inspector-live");
 
-  await activate(navigator, touch);
+  await openCircuitNavigator(page, touch);
   await expect(dialog.getByRole("button", { name: "Undo", exact: true })).toBeEnabled();
   await expect(dialog.getByRole("button", { name: "Redo", exact: true })).toBeDisabled();
   await activate(dialog.getByRole("button", { name: "Undo", exact: true }), touch);
@@ -144,7 +153,7 @@ test("the Inspector follows a live four-bit shader without moving the camera or 
   await expect(dialog.getByRole("button", { name: "Redo", exact: true })).toBeEnabled();
   await activate(dialog.getByRole("button", { name: "Back to circuit", exact: true }), touch);
   await expect(inspector.locator(".insp-head h3")).toHaveText("shader");
-  await expect(equation).toHaveText("0101 XOR 0011 → 0110");
+  await expect(equation).toHaveAttribute("data-signal-observed-equation", "0101 XOR 0011 → 0110");
   expect(errors).toEqual([]);
 });
 
@@ -158,8 +167,7 @@ test("Workshop Properties stays open while a learner follows connected ports", a
   await activate(page.getByRole("button", { name: "Open file", exact: true }), touch);
   await (await file).setFiles({ name: "workshop-shader.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ ...fixture, workshop: true })) });
   await expect(page.locator(".editor.gm")).toBeVisible();
-  const navigator = page.getByRole("button", { name: "Circuit navigator", exact: true });
-  await activate(navigator, touch);
+  await openCircuitNavigator(page, touch);
   const dialog = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
   const components = dialog.getByRole("combobox", { name: "Component", exact: true });
   await components.selectOption("x");
@@ -168,9 +176,7 @@ test("Workshop Properties stays open while a learner follows connected ports", a
   await dialog.getByRole("spinbutton", { name: "Input value", exact: true }).fill("3");
   await components.selectOption("shader");
   await activate(dialog.getByRole("button", { name: "Back to circuit", exact: true }), touch);
-  const view3D = page.getByRole("button", { name: "3D", exact: true });
-  if (!(await view3D.isVisible())) await activate(page.getByRole("button", { name: "View", exact: true }), touch);
-  await activate(view3D, touch);
+  await selectView(page, "3D", touch);
   await expect(page.locator(".scene3d-gl canvas")).toBeVisible({ timeout: 30_000 });
   await expect.poll(async () => (await cameraPose(page) as { anim?: boolean } | undefined)?.anim).toBe(false);
   const pose = await cameraPose(page);
@@ -178,15 +184,18 @@ test("Workshop Properties stays open while a learner follows connected ports", a
   await activate(trigger, touch);
   const panel = page.getByRole("dialog", { name: "Properties", exact: true });
   const signals = panel.getByRole("region", { name: "Live signals", exact: true });
-  await expect(signals.locator("[data-signal-observed-equation]")).toHaveText("0111 XOR 0011 → 0100");
+  await expect(signals.locator("[data-signal-observed-equation]")).toHaveAttribute("data-signal-observed-equation", "0111 XOR 0011 → 0100");
+  await openInspectorDetails(page, "trace", touch);
   await activate(signals.getByRole("button", { name: "Inspect X, port Output", exact: true }), touch);
   await expect(panel).toBeVisible();
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
   await expect(panel.locator(".insp-head h3")).toHaveText("X");
   await expect(signals).toBeFocused();
+  await openInspectorDetails(page, "trace", touch);
   await activate(signals.getByRole("button", { name: "Inspect shader, port A", exact: true }), touch);
   await expect(panel.locator(".insp-head h3")).toHaveText("shader");
   await expect(signals).toBeFocused();
+  await openInspectorDetails(page, "trace", touch);
   await activate(signals.getByRole("button", { name: "Inspect Colour, port Input", exact: true }), touch);
   await expect(panel.locator(".insp-head h3")).toHaveText("Colour");
   await expect(signals.locator('[data-signal-port-value="i"]')).toHaveText("0100");
@@ -200,7 +209,7 @@ test("Workshop Properties stays open while a learner follows connected ports", a
   await activate(trigger, touch);
   await expect(panel.locator(".insp-head h3")).toHaveText("Colour");
   await activate(panel.getByRole("button", { name: "Close", exact: true }), touch);
-  await activate(navigator, touch);
+  await openCircuitNavigator(page, touch);
   await expect(dialog.getByRole("button", { name: "Undo", exact: true })).toBeDisabled();
   await expect(dialog.getByRole("button", { name: "Redo", exact: true })).toBeDisabled();
   await activate(dialog.getByRole("button", { name: "Back to circuit", exact: true }), touch);

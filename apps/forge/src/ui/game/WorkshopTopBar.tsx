@@ -159,7 +159,7 @@ export function WorkshopTopBar() {
           })}
         </div>
         {/* phones: one button that opens the view picker */}
-        <SignalToggle />
+        <SignalToggle onOpen={() => setPop(null)} />
         <CircuitNavigatorButton />
         <button
           className={`gm-round gm-views-compact tip${pop === "view" ? " on" : ""}`}

@@ -1,7 +1,7 @@
 .cs-camera-dock {
   position: absolute;
   right: 14px;
-  bottom: 14px;
+  top: 14px;
   z-index: 6;
   display: flex;
   align-items: center;
@@ -12,6 +12,47 @@
   background: var(--workspace-panel, #18222d);
   color: var(--text-2);
   box-shadow: var(--workspace-shadow, 0 6px 18px #0003);
+}
+.cs-camera-dock:has(.cs-chrome-panel) { z-index: 16; }
+.cs-camera-trigger { padding-inline: 10px; }
+.cs-camera-gestures { margin: 6px 10px 8px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--text-2); font-size: 12px; line-height: 1.6; }
+.cs-3d-construction-dock {
+  position: absolute;
+  bottom: 16px;
+  left: 12px;
+  right: 12px;
+  margin-inline: auto;
+  max-width: calc(100% - 24px);
+  width: max-content;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  z-index: 6;
+}
+.cs-3d-construction-dock:has(.cs-chrome-panel) { z-index: 16; }
+.cs-3d-construction-dock > .toolbar.cs-pro-toolbar,
+.cs-3d-construction-dock > .cs-camera-dock {
+  position: static;
+  transform: none;
+  width: max-content;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.cs-3d-construction-dock > .cs-camera-dock { border-inline-start: 1px solid var(--line); padding-inline-start: 4px; margin-inline-start: 4px; }
+.scene3d:has(.cs-wire-preview) .cs-3d-construction-dock { visibility: hidden; }
+@media (max-width: 600px) {
+  .cs-3d-construction-dock { flex-direction: column; }
+  .cs-3d-construction-dock > .cs-camera-dock { border-inline-start: 0; border-top: 1px solid var(--line); padding-inline-start: 0; margin-inline-start: 0; margin-block-start: 4px; padding-block-start: 4px; }
+  .stage:has(.cs-3d-construction-dock) { --context-panel-bottom-inset: 128px; }
 }
 .cs-camera-action {
   position: relative;
@@ -53,7 +94,7 @@
   .cs-camera-action:enabled:hover { background: var(--workspace-hover, #ffffff0c); color: var(--text); }
   .cs-camera-action:enabled:hover::after { visibility: visible; transition-delay: 300ms; }
 }
-.gm .cs-camera-dock { left: 14px; right: auto; bottom: 132px; }
+.gm .cs-camera-dock { left: 14px; right: auto; top: auto; bottom: 132px; }
 @media (max-width: 400px) {
   .cs-camera-action:first-child span { max-width: 44px; overflow: hidden; text-overflow: ellipsis; }
 }

@@ -26,8 +26,44 @@ describe("shared component catalog search", () => {
   it("finds symbolic chip glyphs without turning punctuation-only queries into suggestions", () => {
     for (const glyph of ["⊕", "⚡", "🧠"]) {
       const chip: Available = { kind: "chip", chip: { id: glyph, name: "Symbolic chip", glyph, isChip: true, parts: [], wires: [], notes: [] } };
-      expect(searchPartCatalog([...available, chip], glyph, text).map((item) => item.a)).toEqual([chip]);
+      expect(searchPartCatalog([...available, chip], glyph, text).map((item) => item.a)).toEqual(glyph === "⊕" ? [chip, { kind: "xor" }] : [chip]);
     }
     expect(searchPartCatalog(available, "???", text)).toEqual([]);
+  });
+  it("recognizes exact logic operators without treating arbitrary punctuation as a search", () => {
+    for (const [query, kind] of [["∧", "and"], ["&&", "and"], ["∨", "or"], ["||", "or"], ["¬", "not"], ["!", "not"], ["⊕", "xor"], ["^", "xor"], ["⊙", "xnor"]])
+      expect(searchPartCatalog(available, query!, text).map((item) => item.a.kind), query).toEqual([kind]);
+    for (const query of ["???", "...", "()", "~??"]) expect(searchPartCatalog(available, query, text)).toEqual([]);
+  });
+  it("keeps a recognized function from matching its opposite through incidental substrings", () => {
+    expect(searchPartCatalog(available, "exclusive or", text).map((item) => item.a.kind)).toEqual(["xor"]);
+    expect(searchPartCatalog(available, "exclusive nor", text).map((item) => item.a.kind)).toEqual(["xnor"]);
+    expect(searchPartCatalog(available, "multiplexor", text).map((item) => item.a.kind)).toEqual(["mux"]);
+    expect(searchPartCatalog([{ kind: "xnor" }], "exclusive or", text)).toEqual([]);
+    expect(searchPartCatalog([{ kind: "demux" }], "multiplexor", text)).toEqual([]);
+    const chip: Available = { kind: "chip", chip: { id: "fast", name: "Fast data selector", isChip: true, parts: [], wires: [], notes: [] } };
+    expect(searchPartCatalog([...available, chip], "data selector", text).map((item) => item.a)).toEqual([{ kind: "mux" }, chip]);
+  });
+  it("finds familiar compound names and technical functions without guessing a configuration", () => {
+    for (const [query, kind] of [
+      ["flipflop", "dff"], ["D-FF", "dff"], ["pushbutton", "button"], ["fulladder", "add"],
+      ["exclusive or", "xor"], ["data selector", "mux"], ["remember a bit", "dff"],
+      ["random access memory", "ram"], ["read-only memory", "rom"], ["not and", "nand"],
+      ["inversor", "not"], ["lâmpada", "led"], ["ＮＡＮＤ", "nand"], ["nandgate", "nand"],
+    ]) expect(searchPartCatalog(available, query!, text)[0]?.a.kind, query).toBe(kind);
+    expect(searchPartCatalog(available, "74HC08", text)).toEqual([]);
+    expect(searchPartCatalog(available, "32 bit register", text)).toEqual([]);
+  });
+  it("keeps exact reusable chip names ahead of aliases and respects the supplied part restrictions", () => {
+    const chip: Available = { kind: "chip", chip: { id: "selector", name: "Data selector", glyph: "SEL", isChip: true, parts: [], wires: [], notes: [] } };
+    expect(searchPartCatalog([...available, chip], "data selector", text).slice(0, 2).map((item) => item.a)).toEqual([chip, { kind: "mux" }]);
+    expect(searchPartCatalog([{ kind: "switch" }, { kind: "and" }], "remember a bit", text)).toEqual([]);
+    expect(searchPartCatalog([{ kind: "switch" }, { kind: "and" }], "exclusive or", text)).toEqual([]);
+  });
+  it("supports borrowed technical names and everyday words alongside localized catalog labels", () => {
+    const french = { ...text, name: (kind: string) => kind === "not" ? "NON" : kind === "mux" ? "Multiplexeur" : kind, blurb: () => "Composant logique", category: () => "Portes" };
+    for (const query of ["NOT gate", "inverter gate", "inverseur"]) expect(searchPartCatalog(available, query, french)[0]?.a.kind).toBe("not");
+    expect(searchPartCatalog(available, "choisir une entrée", french)[0]?.a.kind).toBe("mux");
+    expect(searchPartCatalog(available, "选择输入", text)[0]?.a.kind).toBe("mux");
   });
 });

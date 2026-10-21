@@ -738,7 +738,7 @@ const blurbPt: Dict = {
   switch: "Clique para alternar entre 0 e 1.",
   button: "Fica em 1 só enquanto pressionado.",
   number:
-    "Entrada de vários bits. Clique em ▲ ou ▼ (metade de cima ou de baixo) para contar, ou digite o valor no inspetor.",
+    "Entrada de vários bits. Use os controles ▲ / ▼ para contar. Clique no valor para selecionar ou digite um valor exato no inspetor.",
   clock: "Alterna entre 0 e 1 enquanto a simulação roda.",
   const: "Um valor fixo, como ligar ao VCC ou GND.",
   led: "Acende quando a entrada é 1.",

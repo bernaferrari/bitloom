@@ -9,7 +9,8 @@ const Journey = lazy(() => import("./ui/Journey").then((m) => ({ default: m.Jour
 const Programs = lazy(() => import("./cpu8/ProgramScreen").then((m) => ({ default: m.ProgramScreen })));
 import { editor, loadProject } from "./state/editor";
 import { useStore } from "./state/store";
-import { readShareHash } from "./state/storage";
+import { readSharedCircuit } from "./state/storage";
+import { receiveDemo } from "./state/circuitDemo";
 import { Home } from "./ui/Home";
 import { Confetti, Toasts } from "./ui/Overlays";
 import { notifyProgress } from "./ui/Objectives";
@@ -26,9 +27,10 @@ export function App() {
 
   useEffect(() => {
     notifyProgress();
-    readShareHash().then((p) => {
-      if (p) {
-        loadProject(p);
+    readSharedCircuit().then((shared) => {
+      if (shared) {
+        loadProject(shared.project);
+        if (shared.demo) receiveDemo(shared.project, shared.demo);
         history.replaceState(null, "", location.pathname);
       }
     });

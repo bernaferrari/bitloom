@@ -1,3 +1,4 @@
+import { openCircuitNavigator, selectView } from "./editor-controls";
 import { expect, test } from "@playwright/test";
 
 test("wires a real half adder with keyboard controls, live values and undo", async ({ page }) => {
@@ -13,9 +14,8 @@ test("wires a real half adder with keyboard controls, live values and undo", asy
   await page.keyboard.press("Enter");
   await expect(page.getByRole("textbox", { name: "Circuit name", exact: true })).toHaveValue("Half adder");
 
-  const trigger = page.getByRole("button", { name: "Circuit navigator", exact: true });
-  await trigger.focus();
-  await page.keyboard.press("Enter");
+  const trigger = page.locator(".cs-analyze-trigger");
+  await openCircuitNavigator(page);
   const dialog = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
   await expect(dialog).toBeVisible();
   const components = dialog.getByRole("combobox", { name: "Component", exact: true });
@@ -27,9 +27,9 @@ test("wires a real half adder with keyboard controls, live values and undo", asy
   await page.keyboard.press("Enter");
   await expect(dialog.getByRole("button", { name: "Toggle A · 1", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(dialog.getByRole("button", { name: "Start wire at A o", exact: true })).toBeFocused();
+  await expect(dialog.getByRole("button", { name: "Start wire at A Output", exact: true })).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(dialog.locator(".cs-navigator-source")).toContainText("A · o");
+  await expect(dialog.locator(".cs-navigator-source")).toContainText("A · Output");
 
   // Starting a wire immediately returns to component selection for the destination.
   await expect(components).toBeFocused();
@@ -45,18 +45,18 @@ test("wires a real half adder with keyboard controls, live values and undo", asy
   await expect(components.locator("option:checked")).toContainText("Sum");
   await components.selectOption({ index: 5 });
   await expect(components.locator("option:checked")).toContainText("Carry");
-  const value = dialog.getByLabel("Carry i value", { exact: true });
+  const value = dialog.getByLabel("Carry Input value", { exact: true });
   await expect(value).toHaveText("0");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
-  await expect(dialog.getByRole("button", { name: "Replace connection to Carry i", exact: true })).toBeFocused();
+  await expect(dialog.getByRole("button", { name: "Replace connection to Carry Input", exact: true })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(components).toBeFocused();
   await expect(value).toHaveText("1");
   await expect(dialog.locator(".cs-navigator-source")).toHaveCount(0);
 
   await page.keyboard.press("Tab");
-  await expect(dialog.getByRole("button", { name: "Disconnect Carry i", exact: true })).toBeFocused();
+  await expect(dialog.getByRole("button", { name: "Disconnect Carry Input", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(dialog.getByRole("button", { name: "Undo", exact: true })).toBeFocused();
   await page.keyboard.press("Enter");
@@ -66,7 +66,7 @@ test("wires a real half adder with keyboard controls, live values and undo", asy
   await page.keyboard.press("Enter");
   await expect(value).toHaveText("1");
 
-  await dialog.getByRole("button", { name: "Disconnect Carry i", exact: true }).focus();
+  await dialog.getByRole("button", { name: "Disconnect Carry Input", exact: true }).focus();
   await page.keyboard.press("Enter");
   await expect(components).toBeFocused();
   await expect(value).toHaveText("X");
@@ -93,8 +93,8 @@ test("keeps long signal names and their wiring controls inside a phone-sized nav
   const file = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open file", exact: true }).click();
   await (await file).setFiles({ name: "long-label.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
-  await page.locator(".topbar").getByRole("button", { name: "Schematic", exact: true }).click();
-  await page.getByRole("button", { name: "Circuit navigator", exact: true }).click();
+  await selectView(page, "Schematic");
+  await openCircuitNavigator(page);
   await page.setViewportSize({ width: 390, height: 844 });
   const dialog = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
   const components = dialog.getByRole("combobox", { name: "Component", exact: true });
@@ -102,7 +102,7 @@ test("keeps long signal names and their wiring controls inside a phone-sized nav
   const toggle = dialog.getByRole("button", { name: `Toggle ${label} · 0`, exact: true });
   await expect(toggle).toBeVisible();
   expect(await dialog.locator(".cs-navigator-dialog").evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
-  await dialog.getByRole("button", { name: `Start wire at ${label} o`, exact: true }).click();
+  await dialog.getByRole("button", { name: `Start wire at ${label} Output`, exact: true }).click();
   await expect(components).toBeFocused();
   await expect(dialog.locator(".cs-navigator-source")).toContainText(label);
   expect(await dialog.locator(".cs-navigator-dialog").evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
@@ -112,7 +112,7 @@ test("keeps long signal names and their wiring controls inside a phone-sized nav
   expect(bounds.x).toBeGreaterThanOrEqual(0);
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(390);
   await components.selectOption("sink");
-  await dialog.getByRole("button", { name: "Connect to Lamp i", exact: true }).click();
-  await expect(dialog.getByLabel("Lamp i value", { exact: true })).toHaveText("0");
+  await dialog.getByRole("button", { name: "Connect to Lamp Input", exact: true }).click();
+  await expect(dialog.getByLabel("Lamp Input value", { exact: true })).toHaveText("0");
   await expect(dialog.getByRole("button", { name: "Undo", exact: true })).toBeEnabled();
 });

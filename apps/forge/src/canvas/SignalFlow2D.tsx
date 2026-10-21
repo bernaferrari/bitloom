@@ -11,12 +11,12 @@ import "./signalFlow2D.css";
 import "./gateRoadSvg2D.css";
 
 /** Values are simulator observations. The animation never writes inputs or computes gate outputs. */
-export function SignalFlow2D({ scene, nets, camera, width, height, selection }: { scene: Scene; nets: SceneNets; camera: SignalCamera; width: number; height: number; selection: readonly string[] }) {
+export function SignalFlow2D({ scene, nets, camera, width, height, selection, explainedParts }: { scene: Scene; nets: SceneNets; camera: SignalCamera; width: number; height: number; selection: readonly string[]; explainedParts?: readonly string[] }) {
   const enabled = useStore(signalView, (state) => state.enabled);
+  const detail = useStore(signalView, (state) => state.detail);
   const t = useT();
   const values = t("signal.values");
   const observed = t("signal.observed");
-  const focusHint = t("signal.focusHint");
   const fanout = t("signal.fanout", { n: "{n}" });
   const legend = t("signal.legend");
   const illustration = t("signal.illustration");
@@ -31,7 +31,7 @@ export function SignalFlow2D({ scene, nets, camera, width, height, selection }: 
   const invert = t("junction.invert");
   const guide = t("junction.guide");
   const junction = useMemo<GateRoadCopy>(() => ({ rules: { both, all, any, different, flip, pass }, invert, guide, observed }), [both, all, any, different, flip, pass, invert, guide, observed]);
-  const copy = useMemo(() => ({ values, observed, focusHint, fanout, legend, illustration, clocked, zoomHint, junction }), [values, observed, focusHint, fanout, legend, illustration, clocked, zoomHint, junction]);
+  const copy = useMemo(() => ({ values, observed, fanout, legend, illustration, clocked, zoomHint, junction }), [values, observed, fanout, legend, illustration, clocked, zoomHint, junction]);
   const root = useRef<SVGGElement>(null);
   const layer = useRef<SignalLayer2D | null>(null);
   useLayoutEffect(() => {
@@ -41,7 +41,7 @@ export function SignalFlow2D({ scene, nets, camera, width, height, selection }: 
     return () => { current.dispose(); layer.current = null; };
   }, [enabled]);
   useLayoutEffect(() => {
-    layer.current?.configure({ scene, nets, camera, width, height, selection, copy });
-  }, [enabled, scene, nets, camera, width, height, selection, copy]);
+    layer.current?.configure({ scene, nets, camera, width, height, selection, explainedParts, detail, copy });
+  }, [enabled, detail, scene, nets, camera, width, height, selection, explainedParts, copy]);
   return enabled ? <g ref={root} className="cs-signal-flow" data-signal-flow="2d" pointerEvents="none" role="group" aria-label={values} /> : null;
 }

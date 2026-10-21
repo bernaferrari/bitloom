@@ -33,13 +33,14 @@ export function useModalDialog(open: boolean, onClose: () => void) {
     const isTop = () => [...openDialogs].at(-1) === dialog;
     const touch =
       typeof matchMedia === "function" && matchMedia("(hover: none) and (pointer: coarse)").matches;
+    const keyboardOpening = document.activeElement instanceof HTMLElement && document.activeElement.matches(":focus-visible");
     const preferred = () =>
-      touch
+      touch && !keyboardOpening
         ? dialog
         : (dialog.querySelector<HTMLElement>("[data-modal-autofocus]") ??
           focusableWithin(dialog)[0] ??
           dialog);
-    // Let the native dialog focus its shell first, so touch devices never open a keyboard unexpectedly.
+    // Touch taps keep the shell focused; an attached keyboard follows the normal autofocus path.
     dialog.setAttribute("autofocus", "");
     if (!dialog.open) dialog.showModal();
     dialog.removeAttribute("autofocus");

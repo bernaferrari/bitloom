@@ -1,10 +1,14 @@
 import { sameElectrics } from "../sim/electrics";
 import { LIBRARY, chipBoundary, partGeom } from "../model/library";
 import { partBounds } from "../model/geometry";
-import type { Circuit, Note, Part, PinRef, Project, Rot, ViewMode, Wire } from "../model/types";
+import type { Circuit, Part, PinRef, Project, Rot, ViewMode, Wire } from "../model/types";
 import { Engine } from "../sim/engine";
 import { createStore, uid } from "./store";
 import { detectLocale, type Locale } from "../i18n";
+import { captureSelection, preparePaste, pasteWouldRecurse, type SelectionClipboard } from "./clipboard";
+import { recursivePasteWarning } from "./clipboardCopy";
+import { assessConnection, samePin, type ConnectionRef } from "../model/connection";
+import { firstInstancePath, simulationContext } from "../model/circuitNavigation";
 
 export interface Camera {
   x: number;
@@ -33,6 +37,8 @@ export interface EditorState {
   project: Project;
   active: string;
   trail: string[];
+  /** Concrete placed chips behind the visible definition; distinguishes reused instances. */
+  instanceTrail: string[];
   selection: string[];
   tool: Tool;
   view: ViewMode;
@@ -93,6 +99,7 @@ export const editor = createStore<EditorState>({
   project: initial,
   active: initial.main,
   trail: [],
+  instanceTrail: [],
   selection: [],
   tool: "select",
   view: "2d",
@@ -126,17 +133,19 @@ export const engine = new Engine();
 
 /* ---------- Engine sync ---------- */
 
-let compiledFor: { project: Project | null; active: string } = { project: null, active: "" };
+let compiledFor: { project: Project | null; active: string; root: string; instances: readonly string[] } = { project: null, active: "", root: "", instances: [] };
 editor.subscribe(() => {
   const s = editor.get();
-  if (s.project !== compiledFor.project || s.active !== compiledFor.active) {
+  if (s.project !== compiledFor.project || s.active !== compiledFor.active || s.instanceTrail !== compiledFor.instances) {
+    const context = simulationContext(s.project, s.active, s.trail, s.instanceTrail);
     // moving or re-routing things doesn't change what the circuit computes: skip the recompile
-    const same = s.active === compiledFor.active && sameElectrics(compiledFor.project, s.project);
-    compiledFor = { project: s.project, active: s.active };
+    const same = s.project.id === compiledFor.project?.id && context.root === compiledFor.root && sameElectrics(compiledFor.project, s.project);
+    compiledFor = { project: s.project, active: s.active, root: context.root, instances: s.instanceTrail };
     if (!same) {
-      engine.compile(s.project, s.active);
-      engine.notify();
+      engine.compile(s.project, context.root);
     }
+    engine.setViewPath(context.path);
+    engine.notify();
   }
   if (engine.slowmo !== s.slowmo) engine.setSlowmo(s.slowmo);
 });
@@ -205,7 +214,7 @@ export function undo() {
     project: prev,
     past: s.past.slice(0, -1),
     future: [s.project, ...s.future],
-    active: prev.circuits[s.active] ? s.active : prev.main,
+    ...historyNavigation(s, prev),
   });
 }
 
@@ -217,8 +226,18 @@ export function redo() {
     project: next,
     future: s.future.slice(1),
     past: [...s.past, s.project],
-    active: next.circuits[s.active] ? s.active : next.main,
+    ...historyNavigation(s, next),
   });
+}
+
+/** Undo can remove the chip being inspected, or the placement that led into it. */
+function historyNavigation(s: EditorState, project: Project) {
+  const active = project.circuits[s.active] ? s.active : project.main;
+  if (active === project.main) return { active, trail: [], instanceTrail: [] };
+  const context = simulationContext(project, active, s.trail, s.instanceTrail);
+  if (!s.instanceTrail.length || context.path.length === s.instanceTrail.length) return { active };
+  const path = firstInstancePath(project, active);
+  return { active, trail: path?.circuits ?? [project.main], instanceTrail: path?.instances ?? [] };
 }
 
 /* ---------- Toasts ---------- */
@@ -231,14 +250,34 @@ export function toast(text: string, tone: Toast["tone"] = "info") {
 
 /* ---------- Parts & wires ---------- */
 
-export function addPart(kind: string, x: number, y: number, props: Part["props"] = {}, rot: Rot = 0): string {
+function createPart(kind: string, x: number, y: number, props: Part["props"], rot: Rot, circuit: Circuit): Part {
   const id = uid("n_");
   const def = LIBRARY[kind];
   const part: Part = { id, kind, x: Math.round(x), y: Math.round(y), rot, props: def ? { ...props } : props };
-  const label = autoLabel(kind, activeCircuit());
+  const label = autoLabel(kind, circuit);
   if (label) part.label = label;
-  commit((c) => ({ ...c, parts: [...c.parts, part] }), { selection: [id] });
-  return id;
+  return part;
+}
+
+export function addPart(kind: string, x: number, y: number, props: Part["props"] = {}, rot: Rot = 0): string {
+  const part = createPart(kind, x, y, props, rot, activeCircuit());
+  commit((c) => ({ ...c, parts: [...c.parts, part] }), { selection: [part.id] });
+  return part.id;
+}
+
+/** A picker choice creates its part and optional wire atomically, with a single Undo/Redo. */
+export function addPartConnected(kind: string, x: number, y: number, props: Part["props"], connection: { from: ConnectionRef; pin: string }) {
+  const state = editor.get();
+  const circuit = activeCircuit(state);
+  const part = createPart(kind, x, y, props, 0, circuit);
+  let next = { ...circuit, parts: [...circuit.parts, part] };
+  const assessment = assessConnection(state.project, next, connection.from, { part: part.id, pin: connection.pin });
+  if (assessment.ok && assessment.from && assessment.to) {
+    const wire: Wire = { id: uid("w_"), from: assessment.from.ref, to: assessment.to.ref };
+    next = { ...next, wires: [...next.wires.filter((existing) => !samePin(existing.to, wire.to)), wire] };
+  }
+  commit(() => next, { selection: [part.id] });
+  return { part, assessment };
 }
 
 /**
@@ -330,14 +369,15 @@ export function addChip(circuitId: string, x: number, y: number) {
 
 /** Connect two pins; direction is normalised so wires always run output → input. */
 export function connect(a: PinRef & { dir: "in" | "out" }, b: PinRef & { dir: "in" | "out" }) {
-  if (a.dir === b.dir) return false;
-  const from = a.dir === "out" ? a : b;
-  const to = a.dir === "out" ? b : a;
-  if (from.part === to.part && from.pin === to.pin) return false;
-  const wire: Wire = { id: uid("w_"), from: { part: from.part, pin: from.pin }, to: { part: to.part, pin: to.pin } };
+  const s = editor.get();
+  const assessment = assessConnection(s.project, activeCircuit(s), a, b);
+  const { from, to, existing } = assessment;
+  if (!assessment.ok || !from || !to) return false;
+  if (assessment.status === "already-connected") return true;
+  const wire: Wire = existing ?? { id: uid("w_"), from: from.ref, to: to.ref };
   commit((c) => ({
     ...c,
-    wires: [...c.wires.filter((w) => !(w.to.part === to.part && w.to.pin === to.pin)), wire],
+    wires: [...c.wires.filter((w) => !samePin(w.to, to.ref)), wire],
   }));
   return true;
 }
@@ -368,17 +408,18 @@ function withVia(w: Wire, via: Wire["via"]): Wire {
  * The manual route is dropped (it belonged to the old pins). An input keeps a single driver.
  */
 export function reattachWire(id: string, end: "from" | "to", pin: PinRef) {
-  const c = activeCircuit();
+  const s = editor.get();
+  const c = activeCircuit(s);
   const w = c.wires.find((x) => x.id === id);
   if (!w) return false;
-  if (w[end].part === pin.part && w[end].pin === pin.pin) return false;
-  const next: Wire = withVia({ ...w, [end]: { part: pin.part, pin: pin.pin } }, undefined);
-  if (next.from.part === next.to.part && next.from.pin === next.to.pin) return false;
+  if (samePin(w[end], pin)) return false;
+  const assessment = assessConnection(s.project, c, end === "from" ? pin : w.from, end === "to" ? pin : w.to, { ignoreWireId: id });
+  if (!assessment.ok || !assessment.from || !assessment.to) return false;
+  const next: Wire = withVia({ ...w, from: assessment.from.ref, to: assessment.to.ref }, undefined);
   commit((c) => ({
     ...c,
     wires: c.wires
-      .filter((x) => x.id === id || !(x.to.part === next.to.part && x.to.pin === next.to.pin))
-      .filter((x) => x.id === id || !(x.from.part === next.from.part && x.from.pin === next.from.pin && x.to.part === next.to.part && x.to.pin === next.to.pin))
+      .filter((x) => x.id === id || !samePin(x.to, next.to))
       .map((x) => (x.id === id ? next : x)),
   }));
   return true;
@@ -462,47 +503,45 @@ export function pruneDanglingWires() {
 
 /* ---------- Clipboard ---------- */
 
-let clipboard: { parts: Part[]; wires: Wire[]; notes: Note[] } | null = null;
+let clipboard: SelectionClipboard | null = null;
 
 export function copySelection() {
   const s = editor.get();
-  const sel = new Set(s.selection);
-  const c = activeCircuit(s);
-  const parts = c.parts.filter((p) => sel.has(p.id));
-  const ids = new Set(parts.map((p) => p.id));
-  clipboard = {
-    parts,
-    wires: c.wires.filter((w) => ids.has(w.from.part) && ids.has(w.to.part)),
-    notes: c.notes.filter((n) => sel.has(n.id)),
-  };
-  return parts.length + clipboard.notes.length;
+  const next = captureSelection(s.project, activeCircuit(s), s.selection);
+  if (!next) return 0;
+  clipboard = next;
+  return next.parts.length + next.notes.length;
 }
 
 export function paste(offset = 2) {
   if (!clipboard) return;
-  const map = new Map<string, string>();
-  const parts = clipboard.parts.map((p) => {
-    const id = uid("n_");
-    map.set(p.id, id);
-    return { ...p, id, x: p.x + offset, y: p.y + offset, locked: false };
-  });
-  const wires = clipboard.wires.map(
-    (w): Wire => ({
-      id: uid("w_"),
-      from: { part: map.get(w.from.part)!, pin: w.from.pin },
-      to: { part: map.get(w.to.part)!, pin: w.to.pin },
-      ...(w.via ? { via: shiftVia(w.via, offset, offset) } : {}),
-    }),
-  );
-  const notes = clipboard.notes.map((n) => ({ ...n, id: uid("t_"), x: n.x + offset, y: n.y + offset }));
-  commit((c) => ({ ...c, parts: [...c.parts, ...parts], wires: [...c.wires, ...wires], notes: [...c.notes, ...notes] }), {
-    selection: [...parts.map((p) => p.id), ...notes.map((n) => n.id)],
-  });
-  clipboard = { parts, wires, notes };
+  const next = applyPaste(clipboard, offset);
+  if (next) clipboard = next;
 }
 
-export function duplicateSelection() {
-  if (copySelection()) paste(2);
+function applyPaste(source: SelectionClipboard, offset: number): SelectionClipboard | null {
+  const s = editor.get();
+  const next = preparePaste(source, s.project, offset);
+  if (pasteWouldRecurse(next, s.project, s.active)) {
+    toast(recursivePasteWarning(s.locale), "warn");
+    return null;
+  }
+  const { parts, wires, notes } = next;
+  commit((c, p) => ({
+    ...p,
+    circuits: {
+      ...p.circuits,
+      ...next.circuits,
+      [c.id]: { ...c, parts: [...c.parts, ...parts], wires: [...c.wires, ...wires], notes: [...c.notes, ...notes] },
+    },
+  }), { selection: [...parts.map((part) => part.id), ...notes.map((note) => note.id)] });
+  return next;
+}
+
+export function duplicateSelection(offset = 2) {
+  const s = editor.get();
+  const source = captureSelection(s.project, activeCircuit(s), s.selection);
+  if (source) applyPaste(source, offset);
 }
 
 export function selectAll() {
@@ -660,14 +699,16 @@ export function enterChip(partId: string) {
   if (!part || part.kind !== "chip") return;
   const cid = String(part.props.circuit);
   if (!s.project.circuits[cid]) return;
-  editor.set({ active: cid, trail: [...s.trail, s.active], selection: [] });
+  editor.set({ active: cid, trail: [...s.trail, s.active], instanceTrail: [...s.instanceTrail, partId], selection: [] });
   requestFit();
 }
 
 export function openCircuit(id: string) {
   const s = editor.get();
   if (!s.project.circuits[id] || id === s.active) return;
-  editor.set({ active: id, trail: id === s.project.main ? [] : [s.project.main], selection: [] });
+  const ancestor = s.trail.indexOf(id);
+  const path = firstInstancePath(s.project, id);
+  editor.set({ active: id, trail: ancestor >= 0 ? s.trail.slice(0, ancestor) : path?.circuits ?? [s.project.main], instanceTrail: ancestor >= 0 ? s.instanceTrail.slice(0, Math.max(0, s.instanceTrail.length - (s.trail.length - ancestor))) : path?.instances ?? [], selection: [] });
   requestFit();
 }
 
@@ -675,7 +716,7 @@ export function exitChip() {
   const s = editor.get();
   const back = s.trail[s.trail.length - 1];
   if (!back) return;
-  editor.set({ active: back, trail: s.trail.slice(0, -1), selection: [] });
+  editor.set({ active: back, trail: s.trail.slice(0, -1), instanceTrail: s.instanceTrail.slice(0, -1), selection: [] });
   requestFit();
 }
 
@@ -734,6 +775,7 @@ export function loadProject(project: Project, opts: { fit?: boolean } = {}) {
     project,
     active: project.main,
     trail: [],
+    instanceTrail: [],
     selection: [],
     past: [],
     future: [],

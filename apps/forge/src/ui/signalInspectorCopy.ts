@@ -3,6 +3,16 @@ import type { Locale } from "../i18n";
 type Translations = readonly [string, string, string, string, string, string];
 const copy = {
   title: ["Live signals", "Sinais ao vivo", "Signaux en direct", "लाइव सिग्नल", "即時訊號", "实时信号"],
+  settings: ["Component settings", "Configurações da peça", "Réglages du composant", "पुर्ज़े की सेटिंग", "元件設定", "元件设置"],
+  trace: ["Trace connections", "Seguir conexões", "Suivre les connexions", "कनेक्शन का पता लगाएँ", "追蹤接線", "追踪接线"],
+  portDetails: ["Port details", "Detalhes das portas", "Détails des ports", "पोर्ट विवरण", "接腳詳情", "引脚详情"],
+  drivenByParent: ["Driven by the parent circuit. Change its source outside this chip.", "Controlado pelo circuito principal. Altere a fonte fora deste chip.", "Piloté par le circuit parent. Modifie sa source à l’extérieur de cette puce.", "मूल सर्किट से संचालित। इस चिप के बाहर इसका स्रोत बदलें।", "由上層電路驅動。請在此晶片外部變更其來源。", "由上层电路驱动。请在此芯片外部更改其来源。"],
+  format: ["Signal value format", "Formato dos valores dos sinais", "Format des valeurs des signaux", "सिग्नल मान का प्रारूप", "訊號值格式", "信号值格式"],
+  auto: ["Auto", "Auto", "Auto", "स्वतः", "自動", "自动"],
+  binary: ["Binary", "Binário", "Binaire", "बाइनरी", "二進位", "二进制"],
+  hex: ["Hex", "Hex", "Hex", "हेक्स", "十六進位", "十六进制"],
+  decimal: ["Decimal", "Decimal", "Décimal", "दशमलव", "十進位", "十进制"],
+  unknownFormat: ["Unknown bits stay in binary so you can see exactly what is missing.", "Bits desconhecidos ficam em binário para mostrar exatamente o que falta.", "Les bits inconnus restent en binaire pour voir exactement ce qui manque.", "अज्ञात बिट बाइनरी में रहते हैं ताकि आप देख सकें कि क्या अज्ञात है।", "未知位元保留二進位顯示，讓你看清楚哪些位元尚未確定。", "未知位保留二进制显示，让你看清哪些位尚未确定。"],
   input: ["Input", "Entrada", "Entrée", "इनपुट", "輸入", "输入"],
   output: ["Output", "Saída", "Sortie", "आउटपुट", "輸出", "输出"],
   bit: ["1 bit", "1 bit", "1 bit", "1 बिट", "1 位元", "1 位"],

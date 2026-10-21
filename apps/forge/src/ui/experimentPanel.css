@@ -57,3 +57,5 @@
 .cs-experiment-panel [role="alert"] {
   color: var(--sig-x);
 }
+.cs-experiment-inputs { margin-block: 8px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cs-experiment-comparison tr[data-different="true"] td:last-child { color: var(--sig-x); font-weight: 600; }

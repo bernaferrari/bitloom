@@ -1,4 +1,4 @@
-import { err, ok, type Result } from "@signal-foundry/core";
+import { err, type Result } from "@signal-foundry/core";
 import type { ProjectDocument, ValidationIssue } from "./types";
 import { validateProject } from "./validate";
 import { canonicalizeBoard } from "./boardCodec";

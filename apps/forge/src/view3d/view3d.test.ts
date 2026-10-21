@@ -30,6 +30,18 @@ describe("packet tracks", () => {
     expect([d.x, d.y]).toEqual([0, 0]);
   });
 
+  it("carries signal packets up the real bridge instead of straight through the under-wire", () => {
+    const t = makeTrack([
+      { x: 0, y: 2, h: 0 },
+      { x: 1, y: 2, h: .55 },
+      { x: 2, y: 2, h: 0 },
+    ], 1, 1);
+    expect(t.len).toBeCloseTo(2 * Math.hypot(1, .55));
+    expect(sampleTrack(t, t.len / 2).h).toBeCloseTo(.55);
+    expect(sampleTrack(t, t.len / 4).h).toBeCloseTo(.275);
+    expect(sampleTrack(t, t.len).h).toBe(0);
+  });
+
   it("long belts speed up so trips stay short; short belts stay calm", () => {
     expect(speedFor(3, DEFAULT_FLOW)).toBe(DEFAULT_FLOW.speed);
     expect(speedFor(200, DEFAULT_FLOW)).toBeCloseTo(200 / (DEFAULT_FLOW.maxTrip / 1000));

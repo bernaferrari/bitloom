@@ -1,0 +1,20 @@
+import { tx, type Locale, type Text } from "../i18n";
+
+const copy = {
+  title: { en: "Why this pixel?", pt: "Por que este pixel?", fr: "Pourquoi ce pixel ?", hi: "यह पिक्सेल क्यों?", "zh-TW": "為什麼是這個像素？", "zh-CN": "为什么是这个像素？" },
+  hint: { en: "Choose a stored pixel. Compare its memory with the values arriving now.", pt: "Escolha um pixel armazenado. Compare sua memória com os valores que chegam agora.", fr: "Choisis un pixel mémorisé. Compare sa mémoire aux valeurs qui arrivent maintenant.", hi: "सहेजा पिक्सेल चुनें। उसकी मेमोरी की अभी आ रहे मानों से तुलना करें।", "zh-TW": "選擇已儲存的像素，比較記憶內容與目前收到的數值。", "zh-CN": "选择已存储的像素，比较记忆内容与当前收到的数值。" },
+  map: { en: "Stored pixel map. Arrow keys move the selection.", pt: "Mapa de pixels armazenados. As setas movem a seleção.", fr: "Carte des pixels mémorisés. Les flèches déplacent la sélection.", hi: "सहेजे पिक्सेल का मानचित्र। तीर कुंजियों से चयन बदलें।", "zh-TW": "已儲存的像素圖。方向鍵可移動選取位置。", "zh-CN": "已存储的像素图。方向键可移动选择位置。" },
+  stored: { en: "Stored at", pt: "Armazenado em", fr: "Mémorisé en", hi: "यहाँ सहेजा", "zh-TW": "儲存位置", "zh-CN": "存储位置" },
+  untouched: { en: "Untouched · shown black", pt: "Não escrito · exibido preto", fr: "Non écrit · affiché noir", hi: "अलिखित · काला दिखता है", "zh-TW": "尚未寫入 · 顯示為黑色", "zh-CN": "尚未写入 · 显示为黑色" },
+  unknown: { en: "Unknown colour · shown dark", pt: "Cor desconhecida · exibida escura", fr: "Couleur inconnue · affichée sombre", hi: "अज्ञात रंग · गहरा दिखता है", "zh-TW": "色彩未知 · 顯示為暗色", "zh-CN": "颜色未知 · 显示为暗色" },
+  now: { en: "Arriving now", pt: "Chegando agora", fr: "Arrive maintenant", hi: "अभी आ रहा है", "zh-TW": "目前收到", "zh-CN": "当前收到" },
+  memory: { en: "Current inputs can address a different pixel. The display keeps earlier writes.", pt: "As entradas atuais podem apontar para outro pixel. A tela mantém as escritas anteriores.", fr: "Les entrées actuelles peuvent viser un autre pixel. L’écran conserve les écritures précédentes.", hi: "मौजूदा इनपुट दूसरे पिक्सेल का पता दे सकते हैं। डिस्प्ले पुराने लेखन रखता है।", "zh-TW": "目前輸入可能指向另一個像素。螢幕會保留先前寫入的內容。", "zh-CN": "当前输入可能指向另一个像素。屏幕会保留先前写入的内容。" },
+  missing: { en: "No retained write explanation for this address. Record its next write to inspect the actual inputs and gates.", pt: "Não há explicação de escrita guardada para este endereço. Grave a próxima escrita para ver as entradas e portas reais.", fr: "Aucune explication conservée pour cette adresse. Enregistre sa prochaine écriture pour voir les vraies entrées et portes.", hi: "इस पते का लेखन स्पष्टीकरण नहीं बचा है। वास्तविक इनपुट और गेट देखने के लिए अगला लेखन रिकॉर्ड करें।", "zh-TW": "此位址沒有保留的寫入解釋。記錄下一次寫入，即可檢查實際輸入與邏輯閘。", "zh-CN": "此地址没有保留的写入解释。记录下一次写入，即可检查实际输入与逻辑门。" },
+  explain: { en: "Explain recorded write", pt: "Explicar escrita gravada", fr: "Expliquer l’écriture enregistrée", hi: "दर्ज लेखन समझें", "zh-TW": "解釋已記錄的寫入", "zh-CN": "解释已记录的写入" },
+  capture: { en: "Capture next write · pause", pt: "Capturar próxima escrita · pausar", fr: "Capturer la prochaine écriture · pause", hi: "अगला लेखन कैप्चर करें · रोकें", "zh-TW": "擷取下次寫入 · 暫停", "zh-CN": "捕获下次写入 · 暂停" },
+  waiting: { en: "Waiting for this address. Run or step the clock; the simulation will pause when this pixel is written.", pt: "Esperando este endereço. Execute ou avance o clock; a simulação pausa quando este pixel for escrito.", fr: "En attente de cette adresse. Lance ou avance l’horloge ; la simulation s’arrêtera à son écriture.", hi: "इस पते की प्रतीक्षा है। क्लॉक चलाएँ या कदम बढ़ाएँ; इस पिक्सेल के लिखते ही सिमुलेशन रुकेगा।", "zh-TW": "正在等待此位址。執行或逐步推進時脈；寫入此像素時，模擬會暫停。", "zh-CN": "正在等待此地址。运行或逐步推进时钟；写入此像素时，模拟会暂停。" },
+  cancel: { en: "Cancel capture", pt: "Cancelar captura", fr: "Annuler la capture", hi: "कैप्चर रद्द करें", "zh-TW": "取消擷取", "zh-CN": "取消捕获" },
+  historical: { en: "Recorded write · historical", pt: "Escrita gravada · histórico", fr: "Écriture enregistrée · historique", hi: "दर्ज लेखन · ऐतिहासिक", "zh-TW": "已記錄的寫入 · 歷史資料", "zh-CN": "已记录的写入 · 历史数据" },
+} satisfies Record<string, Text>;
+
+export const pixelInspectorText = (locale: Locale, key: keyof typeof copy) => tx(copy[key], locale);

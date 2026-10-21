@@ -1,0 +1,106 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { LOCALES, translate } from "../i18n";
+import { editor, engine, emptyCircuit, emptyProject, loadProject, openCircuit, redo, undo } from "../state/editor";
+import { WorkbenchEmptyState } from "./WorkbenchEmptyState";
+import { workbenchEntryCopy } from "./workbenchEntryCopy";
+
+let root: Root, host: HTMLDivElement;
+const button = (name: string) => [...host.querySelectorAll<HTMLButtonElement>("button")].find((item) => item.getAttribute("aria-label") === name)!;
+
+beforeEach(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.useFakeTimers(); localStorage.clear();
+  const project = emptyProject("A blank machine"), chip = { ...emptyCircuit("Reusable chip"), id: "reusable", isChip: true };
+  project.circuits[chip.id] = chip;
+  loadProject(project, { fit: false });
+  editor.set({ locale: "en", view: "2d", running: false, slowmo: false, sound: false });
+  host = document.createElement("div"); document.body.append(host); root = createRoot(host);
+  act(() => root.render(<WorkbenchEmptyState />));
+});
+afterEach(() => {
+  act(() => root.unmount()); host.remove();
+  editor.set({ screen: "home" }); vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals();
+});
+
+describe("an empty, usable workbench", () => {
+  it.each(LOCALES)("keeps the primary action and optional starter understandable in $name", ({ id }) => {
+    act(() => editor.set({ locale: id }));
+    const add = button(translate(id, "tool.add"));
+    expect(add.getAttribute("aria-keyshortcuts")).toBe("/");
+    expect(add.querySelector("kbd")?.getAttribute("aria-hidden")).toBe("true");
+    const starter = button(workbenchEntryCopy(id, "starter"));
+    expect(document.getElementById(starter.getAttribute("aria-describedby")!)?.textContent).toBe(workbenchEntryCopy(id, "starterHint"));
+    expect(host.querySelector(".cs-workbench-starter-sketch")?.getAttribute("aria-hidden")).toBe("true");
+    expect(editor.get().project.circuits[editor.get().active]!.parts).toHaveLength(0);
+    expect(editor.get().past).toHaveLength(0);
+  });
+
+  it("opens the actual part picker without changing the blank document or camera", () => {
+    const before = editor.get();
+    act(() => button("Add part").click());
+    expect(editor.get().quickAdd).not.toBeNull();
+    expect(editor.get().project).toBe(before.project);
+    expect(editor.get().camera).toBe(before.camera);
+    expect(editor.get().past).toBe(before.past);
+  });
+
+  it("adds a working AND example once, preserves the project, and returns to blank with one Undo", () => {
+    const original = editor.get().project, chip = original.circuits.reusable;
+    const start = button("Try an AND circuit");
+    act(() => { start.click(); start.click(); });
+    const state = editor.get(), circuit = state.project.circuits[state.active]!;
+    expect(state.project.id).toBe(original.id);
+    expect(state.project.name).toBe(original.name);
+    expect(state.project.circuits.reusable).toBe(chip);
+    expect(state.past).toHaveLength(1);
+    expect(circuit.parts).toHaveLength(4);
+    expect(circuit.wires).toHaveLength(3);
+    const a = circuit.parts.find((part) => part.label === "A")!, b = circuit.parts.find((part) => part.label === "B")!, light = circuit.parts.find((part) => part.kind === "led")!;
+    for (const [av, bv, expected] of [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 1]]) {
+      engine.setInput(a.id, av!); engine.setInput(b.id, bv!);
+      expect(engine.value(engine.netAt(light.id, "i", "in"), 1)).toEqual({ v: expected, u: 0 });
+    }
+    act(() => undo());
+    expect(editor.get().project).toBe(original);
+    expect(host.querySelector("section")).not.toBeNull();
+    act(() => redo());
+    expect(editor.get().project.circuits[state.active]!.parts).toHaveLength(4);
+    expect(editor.get().project.circuits.reusable).toBe(chip);
+  });
+
+  it("ignores a queued starter activation after a different project opens", () => {
+    const start = button("Try an AND circuit"), other = emptyProject("Another project");
+    act(() => { loadProject(other, { fit: false }); start.click(); });
+    expect(editor.get().project).toBe(other);
+    expect(other.circuits[other.main]!.parts).toHaveLength(0);
+    expect(editor.get().past).toHaveLength(0);
+  });
+
+  it("ignores a queued starter activation after another sheet in the same project opens", () => {
+    const project = editor.get().project, other = emptyCircuit("Other sheet");
+    act(() => editor.set({ project: { ...project, circuits: { ...project.circuits, [other.id]: other } } }));
+    const start = button("Try an AND circuit");
+    act(() => { openCircuit(other.id); start.click(); });
+    expect(editor.get().active).toBe(other.id);
+    expect(editor.get().project.circuits[other.id]!.parts).toHaveLength(0);
+    expect(editor.get().past).toHaveLength(0);
+  });
+
+  it("does not apply a queued starter after leaving the editor", () => {
+    const start = button("Try an AND circuit"), before = editor.get().project;
+    act(() => { editor.set({ screen: "home" }); start.click(); });
+    expect(editor.get().project).toBe(before);
+    expect(editor.get().past).toHaveLength(0);
+  });
+
+  it("does not seed behind an open part picker or claim the 2D double-click shortcut in a spatial view", () => {
+    const start = button("Try an AND circuit"), before = editor.get().project;
+    act(() => { button("Add part").click(); start.click(); });
+    expect(editor.get().project).toBe(before);
+    act(() => editor.set({ quickAdd: null, view: "3d" }));
+    expect(host.querySelector(".cs-workbench-canvas-hint")).toBeNull();
+  });
+});

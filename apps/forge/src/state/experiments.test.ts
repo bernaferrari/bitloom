@@ -12,6 +12,7 @@ import {
   keepExperiment,
   returnToOriginal,
   startExperiment,
+  showExperimentCounterexample,
 } from "./experiments";
 import { listProjects, loadStored, saveProject } from "./storage";
 
@@ -68,6 +69,31 @@ afterEach(() => {
 });
 
 describe("safe optimization experiments", () => {
+  it("retains the first useful disagreement and applies only captured combinational inputs", () => {
+    startExperiment("smaller");
+    removeOutputWire();
+    checkExperiment();
+    const row = experimentStore.get().session!.check.counterexample!;
+    expect(row).toMatchObject({ inputs: { A: 0 }, expected: { Y: 1 }, got: { Y: "X" }, output: "Y", index: 0 });
+    const before = editor.get().project;
+    expect(showExperimentCounterexample()).toBe(true);
+    expect(editor.get().project).toBe(before);
+    expect(engine.getInput("a")).toBe(0);
+    expect(editor.get().selection).toEqual(["y"]);
+    undo();
+    expect(experimentStore.get().session!.check.counterexample).toBeUndefined();
+    redo();
+    expect(experimentStore.get().session!.check.counterexample).toEqual(row);
+  });
+
+  it("shows sequential disagreements without pretending one input row reproduces their history", () => {
+    let altered = false;
+    startExperiment("faster", { label: "Sequential check", check: () => ({ pass: !altered, cases: [{ pass: !altered, inputs: { A: 1 }, expected: { Y: 0 }, got: { Y: altered ? 1 : 0 } }] }) });
+    altered = true;
+    checkExperiment();
+    expect(experimentStore.get().session!.check.counterexample?.got).toEqual({ Y: 1 });
+    expect(showExperimentCounterexample()).toBe(false);
+  });
   it("distinguishes repeated saved copies and protected baselines without changing localized names", () => {
     const source = structuredClone(editor.get().project);
     const spec = levelById("not")!;

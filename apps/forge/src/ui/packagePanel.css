@@ -1,0 +1,20 @@
+.cs-package-panel { border-block-start: 1px solid var(--line); font-size: 12px; line-height: 1.6; }
+.cs-package-panel summary { min-height: 44px; box-sizing: border-box; padding-block: 12px; cursor: pointer; color: var(--text-2); font-size: 13px; }
+.cs-package-panel summary:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 5px; }
+.cs-package-panel p { margin: 0 0 12px; color: var(--text-2); }
+.cs-package-panel a { color: var(--accent-2); text-decoration: underline; text-underline-offset: 3px; }
+.cs-package-actions, .cs-package-layers { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 8px; }
+.cs-package-panel .btn { min-height: 44px; }
+.cs-package-layers [aria-pressed="true"] { background: var(--panel-2); color: var(--text); }
+.cs-package-map { display: block; width: 100%; height: auto; margin-block: 10px; border-radius: 8px; }
+.cs-package-substrate { fill: #173b36; }
+.cs-package-top { fill: none; stroke: #ddb871; stroke-linejoin: round; }
+.cs-package-bottom { fill: none; stroke: #80b6cd; stroke-linejoin: round; }
+.cs-package-body { fill: #1b232b; stroke: #73818d; stroke-width: .15; }
+.cs-package-notch { fill: none; stroke: #73818d; stroke-width: .2; }
+.cs-package-chip-name { fill: #c6d0d9; font: 1.5px var(--mono); text-anchor: middle; }
+.cs-package-pad { fill: #cda65d; }
+.cs-package-hole { fill: #0c2422; }
+.cs-package-port-name { fill: #dfebe3; font: 1.4px var(--mono); text-anchor: end; }
+.cs-package-bindings { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 12px; padding: 0; list-style: none; color: var(--text-2); font: 11px/1.5 var(--mono); }
+.cs-package-panel .cs-package-warning { color: var(--sig-x); }

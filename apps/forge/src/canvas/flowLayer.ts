@@ -9,9 +9,10 @@
 import { G } from "../model/types";
 import { mask } from "../model/library";
 import { formatValue } from "../render/PartBody";
-import { isLod, viewRect, visibleWires, type Rect, type Scene, type SceneNets, type WireInfo } from "./scene";
+import { isLod, pointAtLength, viewRect, visibleWires, type Rect, type Scene, type SceneNets, type WireInfo } from "./scene";
 import { PacketSystem, packetPos, type Arrival } from "./packets";
 import { emitDelivery, laneOf } from "./flowEvents";
+import { BUS_WIDTH_FONT_SIZE, busWidthBadge } from "./signalLayout";
 
 interface Cam {
   x: number;
@@ -473,37 +474,29 @@ export class FlowLayer {
       const { v, u } = val(w);
       const bus = w.width > 1;
       const high = !bus && !u && v === 1;
-      return { color: this.color(w, v, u), width: bus ? 3.6 : high ? 2.3 : 1.8, bus };
+      const width = this.factory ? bus ? 3 : high ? 2.4 : 1.3 : bus ? 3.6 : high ? 2.3 : 1.8;
+      return { color: this.color(w, v, u), width: width + (this.hover === id ? .9 : 0), bus };
     };
-    const R = 4.5;
     const gap = this.factory ? "#0d1118" : this.pal.canvas;
     ctx.save();
-    ctx.lineCap = "butt";
-    for (const h of scene.hops) {
-      if (!inside(h.x, h.y)) continue;
-      const over = look(h.over);
-      const under = look(h.under);
-      if (!over || !under) continue;
-      const cx = h.x * G;
-      const cy = h.y * G;
-      // cut the horizontal run, keep the vertical one whole, then bridge over it
-      ctx.strokeStyle = gap;
-      ctx.lineWidth = over.width + 3;
-      ctx.beginPath();
-      ctx.moveTo(cx - R, cy);
-      ctx.lineTo(cx + R, cy);
-      ctx.stroke();
-      ctx.strokeStyle = under.color;
-      ctx.lineWidth = under.width;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - R - 1);
-      ctx.lineTo(cx, cy + R + 1);
-      ctx.stroke();
-      ctx.strokeStyle = over.color;
-      ctx.lineWidth = over.width;
-      ctx.beginPath();
-      ctx.arc(cx, cy, R, Math.PI, 0);
-      ctx.stroke();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (const w of scene.wires) {
+      if (!w.bridges.length || w.x1 < r.x0 || w.x0 > r.x1 || w.y1 < r.y0 || w.y0 > r.y1) continue;
+      const over = look(w.wire.id);
+      if (!over) continue;
+      // Redraw the same elevated centerline used by packets and picking. A quiet separator
+      // keeps the wire below readable without painting a false junction or a second flat route.
+      for (const bridge of w.bridges) {
+        ctx.beginPath();
+        bridge.forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
+        ctx.strokeStyle = gap;
+        ctx.lineWidth = over.width + 3;
+        ctx.stroke();
+        ctx.strokeStyle = over.color;
+        ctx.lineWidth = over.width;
+        ctx.stroke();
+      }
     }
     for (const j of scene.junctions) {
       if (!inside(j.x, j.y)) continue;
@@ -584,30 +577,15 @@ export class FlowLayer {
       const w = this.flowWires[wi]!;
       const out = w.width > 1 ? bus : one;
       const a = w.width > 1 ? 3.2 : 2.1; // half-width of the chevron
-      const { px, cum } = w;
       const end = w.len - 4;
-      let s = 4 + phase;
-      for (let i = 1; i < px.length && s < end; i++) {
-        const segEnd = cum[i]!;
-        const segStart = cum[i - 1]!;
-        const l = segEnd - segStart;
-        if (l <= 0.01) continue;
-        const p0 = px[i - 1]!;
-        const p1 = px[i]!;
-        const dx = (p1.x - p0.x) / l;
-        const dy = (p1.y - p0.y) / l;
-        while (s < segEnd && s < end) {
-          // keep chevrons off the rounded corners
-          if (s - segStart > 3 && segEnd - s > 3) {
-            const k = s - segStart;
-            const x = p0.x + dx * k;
-            const y = p0.y + dy * k;
-            out.moveTo(x - dx * 1.4 + dy * a, y - dy * 1.4 - dx * a);
-            out.lineTo(x + dx * 1.4, y + dy * 1.4);
-            out.lineTo(x - dx * 1.4 - dy * a, y - dy * 1.4 + dx * a);
-          }
-          s += gap;
-        }
+      for (let s = 4 + phase; s < end; s += gap) {
+        const point = pointAtLength(w, s);
+        const before = pointAtLength(w, s - .6), after = pointAtLength(w, s + .6);
+        const length = Math.hypot(after.x - before.x, after.y - before.y) || 1;
+        const dx = (after.x - before.x) / length, dy = (after.y - before.y) / length;
+        out.moveTo(point.x - dx * 1.4 + dy * a, point.y - dy * 1.4 - dx * a);
+        out.lineTo(point.x + dx * 1.4, point.y + dy * 1.4);
+        out.lineTo(point.x - dx * 1.4 - dy * a, point.y - dy * 1.4 + dx * a);
       }
     }
     ctx.lineWidth = 1.3;
@@ -622,14 +600,7 @@ export class FlowLayer {
   }
 
   private widthBadge(ctx: CanvasRenderingContext2D, w: WireInfo, color: string) {
-    const a = w.px[0]!;
-    const b = w.px[1] ?? a;
-    const horiz = Math.abs(b.y - a.y) < 0.01;
-    const sx = horiz ? Math.sign(b.x - a.x) || 1 : 0;
-    const sy = horiz ? 0 : Math.sign(b.y - a.y) || 1;
-    const d = Math.min(12, (w.cum[1] ?? 12) * 0.5);
-    const x = a.x + sx * d;
-    const y = a.y + sy * d;
+    const { x, y, label } = busWidthBadge(w);
     ctx.save();
     ctx.strokeStyle = color;
     ctx.lineWidth = 1.2;
@@ -637,10 +608,12 @@ export class FlowLayer {
     ctx.moveTo(x - 3, y + 3.5);
     ctx.lineTo(x + 3, y - 3.5);
     ctx.stroke();
-    ctx.font = "700 6.5px JetBrains Mono, ui-monospace, Menlo, monospace";
+    ctx.font = `700 ${BUS_WIDTH_FONT_SIZE}px JetBrains Mono, ui-monospace, Menlo, monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
     ctx.fillStyle = color;
     ctx.globalAlpha = 0.9;
-    ctx.fillText(String(w.width), x + (horiz ? 0 : 7), y + (horiz ? -8 : 0));
+    ctx.fillText(label.text, label.x, label.y);
     ctx.restore();
   }
 

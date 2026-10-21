@@ -1,3 +1,4 @@
+import { selectView, setPartsOpen } from "./editor-controls";
 import { copyFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
@@ -18,6 +19,11 @@ async function accessibility(page: Page, info: TestInfo, name: string) {
   expect(result.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
 }
 
+async function showParts(page: Page) {
+  await setPartsOpen(page, true);
+  await expect(page.locator(".cs-part-catalog")).toBeVisible();
+}
+
 test("the catalog finds exact parts, exposes every quick-add match, and keeps reusable chips discoverable", async ({ page }, info) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -26,10 +32,10 @@ test("the catalog finds exact parts, exposes every quick-add match, and keeps re
     localStorage.setItem("forge:locale", "en");
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Build freely", exact: true }).click();
-  await page.locator(".topbar").getByRole("button", { name: "Schematic", exact: true }).click();
+  await page.getByRole("button", { name: "New circuit", exact: true }).click();
+  await selectView(page, "Schematic");
   const search = page.getByRole("searchbox", { name: "Search parts…", exact: true });
-  if (!(await search.isVisible())) await page.locator(".cs-pro-panels-toggle").click();
+  await showParts(page);
   await expect(search).toBeVisible();
   await evidence(page, info, "part-catalog");
   await accessibility(page, info, "part-catalog");
@@ -48,13 +54,16 @@ test("the catalog finds exact parts, exposes every quick-add match, and keeps re
   await evidence(page, info, "part-catalog-search");
   await search.press("Enter");
   await expect(page.locator(".part-card-place").first()).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".part-card-place").first()).toBeFocused();
+  if (await page.locator(".cs-pro-workspace-panels").getAttribute("data-compact") === "true") await expect(page.locator(".cs-placement-actions")).toBeFocused();
+  else await expect(page.locator(".part-card-place").first()).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.locator(".part-card-place").first()).toHaveAttribute("aria-pressed", "false");
+  await showParts(page);
   await search.press("Enter");
   const canvas = page.locator(".canvas");
   await canvas.click({ position: { x: 120, y: 180 } });
   await expect(page.locator(".canvas [data-part]")).toHaveCount(1);
+  await showParts(page);
   await search.fill("");
 
   // A category in the sidebar does not constrain the independently opened quick add.
@@ -86,6 +95,7 @@ test("the catalog finds exact parts, exposes every quick-add match, and keeps re
   const chipName = "Arithmetic and display controller";
   await page.getByRole("textbox", { name: "Chip name", exact: true }).fill(chipName);
   await page.getByRole("button", { name: "Create chip", exact: true }).click();
+  await showParts(page);
   await category.selectOption("all");
   await expect(page.locator(".part-card-place").first()).toHaveAccessibleName(chipName);
   const name = page.locator(".cs-part-card-name").first();
@@ -95,6 +105,8 @@ test("the catalog finds exact parts, exposes every quick-add match, and keeps re
   const editBounds = await openChip.boundingBox();
   expect(editBounds!.width).toBeGreaterThanOrEqual(44);
   expect(editBounds!.height).toBeGreaterThanOrEqual(44);
+  const placeBounds = await page.getByRole("button", { name: chipName, exact: true }).boundingBox();
+  expect(placeBounds!.x + placeBounds!.width).toBeLessThanOrEqual(editBounds!.x + 0.5);
   const editIconBounds = await openChip.locator("svg").boundingBox();
   expect(editIconBounds!.width).toBe(14);
   expect(editIconBounds!.height).toBe(14);

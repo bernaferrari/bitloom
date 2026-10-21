@@ -3,6 +3,7 @@ import type { Project } from "../model/types";
 import { formatValue, friendlyName } from "../render/PartBody";
 import { partBlurb, partLabel, type Locale } from "../i18n";
 import type { Scene, SceneNets } from "./scene";
+import { bodyExplanationVisible } from "../render/selectionBounds";
 
 /** What the pointer rests on. The card's text is derived from the live scene on every render (see hoverTip). */
 export interface HoverRef {
@@ -25,7 +26,7 @@ type Value = (net: number, width: number) => { v: number; u: number };
  * Hover card text, computed from the *current* scene and signal values — never a snapshot taken when the pointer
  * arrived. Deleting, replacing, relabelling or undoing the hovered thing updates the card or removes it (null).
  */
-export function hoverTip(h: HoverRef | null, scene: Scene, nets: SceneNets, project: Project, locale: Locale, value: Value): HoverText | null {
+export function hoverTip(h: HoverRef | null, scene: Scene, nets: SceneNets, project: Project, locale: Locale, value: Value, explainedParts?: readonly string[]): HoverText | null {
   if (!h) return null;
   if (h.kind === "pin") {
     const pp = scene.pinByKey.get(h.id);
@@ -50,6 +51,7 @@ export function hoverTip(h: HoverRef | null, scene: Scene, nets: SceneNets, proj
     const val = value(nets.wire[wire.idx] ?? -1, width);
     return { text: formatValue(val.v, val.u, width, width > 4 ? "hex" : "dec"), sub: width > 1 ? `${width}-bit bus · ${formatValue(val.v, val.u, width, "bin")}` : undefined };
   }
+  if (!bodyExplanationVisible(h.id, explainedParts)) return null;
   const info = scene.partById.get(h.id);
   if (!info) return null;
   const part = info.part;

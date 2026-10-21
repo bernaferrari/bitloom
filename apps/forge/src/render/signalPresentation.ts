@@ -2,6 +2,7 @@ import type { PinSpec } from "../model/library";
 import type { Engine } from "../sim/engine";
 
 export type SignalTone = "low" | "high" | "bus" | "unknown";
+export type SignalDetail = "contextual" | "all";
 export interface SignalDisplay {
   text: string;
   binary: string;
@@ -67,7 +68,8 @@ export function gateEquation(
   return `${["nand", "nor", "xnor"].includes(kind) ? `NOT (${expression})` : expression} → ${output}`;
 }
 
-/** Keep explanation traffic readable and bounded on large designs. */
-export function signalFocus(partCount: number, selected: readonly string[]): Set<string> | null {
-  return selected.length ? new Set(selected) : partCount <= 32 ? null : new Set();
+/** Contextual detail follows an explicit selection at every circuit size; All is deliberate. */
+export function signalFocus(selected: readonly string[], detail: SignalDetail = "contextual"): Set<string> | null {
+  if (detail === "all") return null;
+  return new Set(selected);
 }

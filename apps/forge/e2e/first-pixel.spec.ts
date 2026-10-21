@@ -1,3 +1,4 @@
+import { selectView } from "./editor-controls";
 import { copyFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
@@ -6,7 +7,7 @@ import { FIRST_PIXEL_IDS as ids } from "../src/game/firstPixel";
 import type { Project } from "../src/model/types";
 
 async function center(locator: Locator) {
-  await expect(locator).toBeVisible();
+  await expect(locator).toBeInViewport({ ratio: 1 });
   const bounds = await locator.boundingBox();
   expect(bounds).not.toBeNull();
   return { x: bounds!.x + bounds!.width / 2, y: bounds!.y + bounds!.height / 2 };
@@ -71,9 +72,11 @@ test("a switch becomes a real stored screen pixel, with optional drawing instead
   const panel = page.getByRole("region", { name: "First pixel", exact: true });
   await expect(panel).toBeVisible();
   await expect(panel).toHaveAttribute("data-first-pixel-stage", "light");
-  const schematic = page.locator(".topbar").getByRole("button", { name: "Schematic", exact: true });
-  await schematic.click();
-  await expect(schematic).toHaveAttribute("aria-pressed", "true");
+  await selectView(page, "Schematic");
+  await expect(page.locator(".cs-view-trigger")).toHaveAccessibleName("View 2D");
+  await expect(page.locator('.canvas [data-part]')).toHaveCount(2);
+  await expect(page.locator(`.canvas [data-part="${ids.screen}"]`)).toHaveCount(0);
+  await expect(panel.locator('.cs-first-pixel-details')).toBeHidden();
   await evidence(page, info, "first-pixel-start");
   await accessibility(page, info, "first-pixel-start");
   await wire(page, ids.light, "i", !!info.project.use.hasTouch);
@@ -81,7 +84,13 @@ test("a switch becomes a real stored screen pixel, with optional drawing instead
   const source = page.locator(`.canvas [data-part="${ids.signal}"] .interactive`);
   if (info.project.use.hasTouch) await source.tap();
   else await source.click();
+  await expect(panel).toHaveAttribute("data-first-pixel-stage", "extend");
+  await expect(page.locator('.canvas [data-part]')).toHaveCount(2);
+  await panel.getByRole("button", { name: "Continue · add a screen", exact: true }).click();
   await expect(panel).toHaveAttribute("data-first-pixel-stage", "branch");
+  await expect(page.locator('.canvas [data-part]')).toHaveCount(6);
+  await expect(source.locator(".switch-text")).toHaveText("1");
+  await expect(page.locator(".cs-pro-workspace-panels[data-open='true']")).toHaveCount(0);
   await wire(page, ids.screen, "c", !!info.project.use.hasTouch);
   await expect(panel).toHaveAttribute("data-first-pixel-stage", "store");
   await expect(panel).toHaveAttribute("data-first-pixel-painted", "0");
@@ -92,7 +101,7 @@ test("a switch becomes a real stored screen pixel, with optional drawing instead
   await expect(panel).toHaveAttribute("data-first-pixel-stage", "complete");
   await expect(panel).toContainText("You made a pixel.");
   await expect(panel).toHaveAttribute("data-first-pixel-painted", "1");
-  await expect(panel.getByRole("button", { name: "Explore a pixel machine", exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(panel.getByRole("button", { name: "Make a picture", exact: true })).toBeInViewport({ ratio: 1 });
   await accessibility(page, info, "first-pixel-complete");
   await expect(source.locator(".switch-text")).toHaveText("1");
   await panel.getByText("Try a prediction", { exact: true }).click();
@@ -126,7 +135,7 @@ test("a switch becomes a real stored screen pixel, with optional drawing instead
   expect(saved.workshop).toBeUndefined();
   expect(await page.evaluate(() => localStorage.getItem("forge:progress"))).toBeNull();
 
-  await page.locator(".topbar").getByRole("button", { name: "3D", exact: true }).click();
+  await selectView(page, "3D");
   await expect(page.locator(".scene3d-gl canvas")).toBeVisible({ timeout: 30_000 });
   await expect(panel).toHaveAttribute("data-first-pixel-painted", "2");
   await expect.poll(() => page.evaluate(() => (window as unknown as { __forge3d?: { pose(): { anim: boolean } } }).__forge3d?.pose().anim)).toBe(false);
@@ -144,14 +153,26 @@ test("a switch becomes a real stored screen pixel, with optional drawing instead
     expect(corner.y).toBeGreaterThanOrEqual(stage!.y + 4);
     expect(corner.y).toBeLessThanOrEqual(stage!.y + stage!.height - 4);
   }
-  await panel.getByRole("button", { name: "Explore a pixel machine", exact: true }).click();
+  await panel.getByRole("button", { name: "Make a picture", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Circuit name", exact: true })).toHaveValue("GPU: XOR shader");
   await expect(panel).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
-  await expect.poll(async () => Number(await page.locator('[title="Clock cycles"]').textContent()), { timeout: 15_000 }).toBeGreaterThanOrEqual(512);
+  // Quiet chrome does not expose a permanent clock counter. Observe the actual running engine.
+  await expect.poll(() => page.evaluate(async () => {
+    const source = performance.getEntriesByType("resource").map((entry) => entry.name).find((name) => /\/src\/state\/editor\.ts(?:\?|$)/.test(name))!;
+    const { engine } = await import(source);
+    return engine.ticks;
+  }), { timeout: 15_000 }).toBeGreaterThanOrEqual(512);
+  await expect.poll(() => page.evaluate(async () => {
+    const source = performance.getEntriesByType("resource").map((entry) => entry.name).find((name) => /\/src\/state\/editor\.ts(?:\?|$)/.test(name))!;
+    const { editor, engine } = await import(source);
+    const state = editor.get();
+    const display = state.project.circuits[state.project.main].parts.find((part: { kind: string }) => part.kind === "screen");
+    return [...engine.nodeByKey.get(display.id).state.fb as Uint8Array].filter((pixel) => pixel !== 0).length;
+  })).toBeGreaterThan(0);
   await expect.poll(() => page.evaluate(() => (window as unknown as { __forge3d?: { pose(): { anim: boolean } } }).__forge3d?.pose().anim)).toBe(false);
   await evidence(page, info, "first-pixel-gpu");
-  await page.locator(".topbar").getByRole("button", { name: "3D", exact: true }).click();
+  await selectView(page, "3D");
   await expect(page.locator(".scene3d-gl canvas")).toBeVisible({ timeout: 30_000 });
   await expect.poll(() => page.evaluate(() => (window as unknown as { __forge3d?: { pose(): { anim: boolean } } }).__forge3d?.pose().anim)).toBe(false);
   await evidence(page, info, "first-pixel-gpu-3d");

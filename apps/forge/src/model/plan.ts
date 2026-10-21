@@ -24,7 +24,7 @@ export interface RouteReq {
 export interface Hop {
   x: number;
   y: number;
-  /** Wire whose horizontal segment hops over. */
+  /** Wire whose horizontal segment hops over. Coincident fanout branches each need their own hop. */
   over: string;
   /** Wire running underneath (vertical). */
   under: string;
@@ -157,7 +157,7 @@ export function findHops(reqs: RouteReq[], routes: Map<string, Vec[]>): Hop[] {
       const p = pts[i - 1]!;
       const q = pts[i]!;
       if (same(p.x, q.x) && !same(p.y, q.y)) {
-        const x = Math.round(p.x);
+        const x = p.x;
         const segment = { y0: Math.min(p.y, q.y), y1: Math.max(p.y, q.y), id };
         const column = vert.get(x);
         if (column) column.push(segment);
@@ -165,14 +165,27 @@ export function findHops(reqs: RouteReq[], routes: Map<string, Vec[]>): Hop[] {
       } else if (same(p.y, q.y) && !same(p.x, q.x)) horiz.push({ y: p.y, x0: Math.min(p.x, q.x), x1: Math.max(p.x, q.x), id });
     }
   }
+  const columns = [...vert.keys()].sort((a, b) => a - b);
   const hops: Hop[] = [];
   const seen = new Set<string>();
   for (const h of horiz) {
-    for (let x = Math.ceil(h.x0 + EPS); x <= Math.floor(h.x1 - EPS); x++) {
+    // Visit actual route columns: manual routes can use fractional coordinates. Searching these
+    // columns also avoids walking every grid cell when a wire spans a large empty canvas.
+    let lo = 0;
+    let hi = columns.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (columns[mid]! <= h.x0 + EPS) lo = mid + 1;
+      else hi = mid;
+    }
+    for (let i = lo; i < columns.length && columns[i]! < h.x1 - EPS; i++) {
+      const x = columns[i]!;
       for (const v of vert.get(x) ?? []) {
         if (!(h.y > v.y0 + EPS && h.y < v.y1 - EPS)) continue;
         if (srcOf.get(v.id) === srcOf.get(h.id)) continue;
-        const key = `${x},${h.y}`;
+        // Every drawn branch must lift. Deduplicating only by position leaves a coincident branch
+        // flat across the crossing and makes the jump look connected again.
+        const key = JSON.stringify([h.id, x, h.y]);
         if (seen.has(key)) continue;
         seen.add(key);
         hops.push({ x, y: h.y, over: h.id, under: v.id });

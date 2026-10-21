@@ -1,0 +1,138 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Part, Project, Wire } from "../model/types";
+import { activeCircuit, editor, engine, enterChip, loadProject, redo, setProp, undo } from "../state/editor";
+import { Inspector } from "./Inspector";
+import { parseNumericDraft } from "./inputValue";
+
+let host: HTMLDivElement, root: Root;
+function part(id: string, kind: string, props: Part["props"] = {}): Part { return { id, kind, label: id, props, x: 0, y: 0, rot: 0 }; }
+function fixture(parts: Part[], wires: Wire[] = []): Project { return { id: "input-editing", name: "Inputs", main: "main", updatedAt: 1, circuits: { main: { id: "main", name: "Main", notes: [], parts, wires } } }; }
+function mount(project: Project, selected: string) {
+  loadProject(project, { fit: false }); engine.reset();
+  for (const component of project.circuits.main!.parts) if (["number", "switch"].includes(component.kind)) engine.setInput(component.id, 0);
+  editor.set({ locale: "en", selection: [selected], sound: false, running: false });
+  act(() => root.render(<Inspector />));
+}
+function field(name: string) { return [...host.querySelectorAll<HTMLInputElement>("input")].find((input) => input.getAttribute("aria-label") === name || host.querySelector(`label[for="${CSS.escape(input.id)}"]`)?.textContent === name)!; }
+function type(input: HTMLInputElement, text: string) { act(() => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, text); input.dispatchEvent(new Event("input", { bubbles: true })); }); }
+function key(input: HTMLInputElement, key: string) { act(() => input.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, cancelable: true, key }))); }
+function blur(input: HTMLInputElement) { act(() => input.dispatchEvent(new FocusEvent("focusout", { bubbles: true }))); }
+function button(name: string) { return [...host.querySelectorAll<HTMLButtonElement>("button")].find((node) => node.getAttribute("aria-label") === name || node.textContent === name)!; }
+beforeEach(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true); localStorage.clear(); host = document.createElement("div"); document.body.append(host); root = createRoot(host);
+});
+afterEach(() => { act(() => root.unmount()); host.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+
+describe("complete numeric drafts", () => {
+  it("accepts exact unsigned words and rejects partial, fractional and overflowing text", () => {
+    for (const [text, value] of [["255", 255], ["0xFF", 255], ["0b1010_0011", 163], ["0xFFFF_FFFF", 4294967295]] as const)
+      expect(parseNumericDraft(text, 0, 4294967295)).toEqual({ ok: true, value });
+    for (const text of ["12oops", "1.5", "1e2", "0x", "0b102", "", "-1", "1__0"])
+      expect(parseNumericDraft(text, 0, 255)).toEqual({ ok: false, reason: "syntax" });
+    expect(parseNumericDraft("256", 0, 255)).toEqual({ ok: false, reason: "range" });
+  });
+
+  it("never prunes a wired splitter while a complete width is being typed", () => {
+    const wires: Wire[] = Array.from({ length: 8 }, (_, index) => ({ id: `w${index}`, from: { part: "split", pin: `b${index}` }, to: { part: `y${index}`, pin: "i" } }));
+    mount(fixture([part("split", "split", { bits: 8 }), ...Array.from({ length: 8 }, (_, index) => part(`y${index}`, "led"))], wires), "split");
+    const bits = field("Bits"), before = editor.get();
+    type(bits, ""); type(bits, "1");
+    expect(activeCircuit().wires).toBe(before.project.circuits.main!.wires);
+    expect(editor.get().past).toBe(before.past);
+    type(bits, "16"); key(bits, "Enter"); blur(bits);
+    expect(activeCircuit().parts[0]!.props.bits).toBe(16);
+    expect(activeCircuit().wires).toEqual(wires);
+    expect(editor.get().past).toHaveLength(1);
+    act(undo);
+    expect(activeCircuit().parts[0]!.props.bits).toBe(8);
+    expect(activeCircuit().wires).toEqual(wires);
+    act(redo);
+    expect(activeCircuit().parts[0]!.props.bits).toBe(16);
+    expect(activeCircuit().wires).toEqual(wires);
+  });
+
+  it("keeps invalid property drafts visible, cancels without editing, and applies a deliberate step once", () => {
+    mount(fixture([part("n", "number", { bits: 8 })]), "n");
+    const bits = field("Bits"), before = editor.get();
+    type(bits, "0"); blur(bits);
+    expect(bits.value).toBe("0"); expect(bits.getAttribute("aria-invalid")).toBe("true");
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain("1 to 32");
+    expect(editor.get().project).toBe(before.project);
+    key(bits, "Escape"); expect(bits.value).toBe("8");
+    expect(host.querySelector('[role="alert"]')).toBeNull();
+    act(() => button("Bits +").click());
+    expect(activeCircuit().parts[0]!.props.bits).toBe(9);
+    expect(editor.get().past).toHaveLength(1);
+  });
+});
+
+describe("live source controls", () => {
+  it("puts an explicit 0/1 action before inspection tools and updates the real signal", () => {
+    mount(fixture([part("a", "switch"), part("y", "led")], [{ id: "w", from: { part: "a", pin: "o" }, to: { part: "y", pin: "i" } }]), "a");
+    const before = editor.get(), input = host.querySelector(".cs-input-editor")!, signals = host.querySelector(".cs-inspector-signals")!;
+    expect(input.compareDocumentPosition(signals) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const toggle = button("Set to 1 · Bit 0"); expect(toggle).toBeTruthy();
+    act(() => toggle.click());
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    expect(engine.value(engine.netAt("y", "i", "in"), 1)).toMatchObject({ v: 1, u: 0 });
+    expect(editor.get().project).toBe(before.project); expect(editor.get().past).toBe(before.past);
+  });
+
+  it("applies complete decimal, hex and binary input without silently truncating mistakes", () => {
+    mount(fixture([part("n", "number", { bits: 8 })]), "n");
+    const input = field("Input value"), before = editor.get();
+    type(input, "0xA5"); key(input, "Enter"); expect(engine.getInput("n")).toBe(165);
+    type(input, "12garbage"); blur(input);
+    expect(engine.getInput("n")).toBe(165); expect(input.getAttribute("aria-invalid")).toBe("true");
+    type(input, "256"); key(input, "Enter");
+    expect(engine.getInput("n")).toBe(165); expect(host.querySelector('[role="alert"]')?.textContent).toContain("0 to 255");
+    key(input, "Escape"); expect(input.value).toBe("165");
+    type(input, "0b1010_0011"); blur(input); expect(engine.getInput("n")).toBe(163);
+    expect(editor.get().project).toBe(before.project); expect(editor.get().past).toBe(before.past);
+  });
+
+  it("keeps the top bit unsigned and preserves a dirty draft while the live input changes", () => {
+    mount(fixture([part("n", "number", { bits: 32 })]), "n");
+    const input = field("Input value");
+    act(() => button("Bit 31").click()); expect(engine.getInput("n")).toBe(2147483648);
+    type(input, "0xFFFF_FFFF");
+    act(() => engine.setInput("n", 17)); expect(input.value).toBe("0xFFFF_FFFF");
+    key(input, "Enter"); expect(engine.getInput("n")).toBe(4294967295);
+    act(() => button("Bit 31").click()); expect(engine.getInput("n")).toBe(2147483647);
+    act(() => setProp("n", "bits", 8));
+    expect(input.value).toBe("255");
+    expect(engine.value(engine.netAt("n", "o", "out"), 8)).toMatchObject({ v: 255, u: 0 });
+    act(() => button("Bit 7").click()); expect(engine.getInput("n")).toBe(127);
+  });
+});
+
+describe("input sources across chip occurrences", () => {
+  function hierarchy(connected = true, kind = "number") {
+    const project = fixture([part("a", "number", { bits: 4 }), part("b", "number", { bits: 4 }), part("left", "chip", { circuit: "child" }), part("right", "chip", { circuit: "child" })], connected ? [
+      { id: "left-wire", from: { part: "a", pin: "o" }, to: { part: "left", pin: "boundary" } },
+      { id: "right-wire", from: { part: "b", pin: "o" }, to: { part: "right", pin: "boundary" } },
+    ] : []);
+    project.circuits.child = { id: "child", name: "Child", isChip: true, notes: [], parts: [part("boundary", kind, { bits: 4 })], wires: [] };
+    loadProject(project, { fit: false }); engine.setInput("a", 3); engine.setInput("b", 10); enterChip("right");
+    editor.set({ locale: "en", selection: ["boundary"] }); act(() => root.render(<Inspector />));
+  }
+  it("finds the source of the actual containing occurrence without circuit or Undo changes", () => {
+    hierarchy(); const before = editor.get();
+    expect(host.querySelector(".cs-input-editor")).toBeNull();
+    act(() => button("Find source in parent").click());
+    expect(editor.get().active).toBe("main"); expect(editor.get().selection).toEqual(["b"]);
+    expect(document.activeElement).toBe(host.querySelector(".cs-inspector-signals"));
+    expect(engine.getInput("b")).toBe(10);
+    expect(editor.get().project).toBe(before.project); expect(editor.get().past).toBe(before.past);
+  });
+  it("offers the containing chip when an unconnected parent input has no source to follow", () => {
+    hierarchy(false, "button");
+    expect(host.textContent).toContain("This input has no source in the parent circuit.");
+    expect(host.querySelector(".cs-input-editor")).toBeNull();
+    act(() => button("Inspect parent input").click());
+    expect(editor.get().active).toBe("main"); expect(editor.get().selection).toEqual(["right"]);
+  });
+});

@@ -1,10 +1,12 @@
 import { mask } from "../model/library";
 import { G } from "../model/types";
-import { gateEquation, signalDisplay, type SignalDisplay } from "../render/signalPresentation";
+import { gateEquation, signalDisplay, type SignalDisplay, type SignalDetail } from "../render/signalPresentation";
+import { signalPortInScope, signalRuleInScope } from "../render/signalAnnotationScope";
 import { TeachingClock } from "../render/teachingClock";
-import { DEFAULT_FLOW, makeTrack, PacketFlow, sampleTrack, type Packet, type Sample } from "../view3d/packets";
-import { focusedSignals, overlaps, partScreenBox, screenPoint, SIGNAL_PACKET_CAP, SIGNAL_PIN_CAP, type ScreenBox, type SignalCamera, type SignalSelection } from "./signalLayout";
-import type { PinInfo, Scene, SceneNets } from "./scene";
+import { DEFAULT_FLOW, makeTrack, ObservedFlow, PacketFlow, sampleTrack, type ObservedPacket, type Packet, type Sample } from "../view3d/packets";
+import { buildSignalConveyor, quadraticLane, trimConveyorLane } from "../render/signalConveyor";
+import { busWidthBadgeBox, focusedSignals, overlaps, partScreenBox, screenPoint, signalPinLabelWidth, SIGNAL_PACKET_CAP, SIGNAL_PIN_CAP, type ScreenBox, type SignalCamera, type SignalSelection } from "./signalLayout";
+import { viewRect, visibleParts, visibleWires, type PinInfo, type Scene, type SceneNets } from "./scene";
 import { canvasOcclusions, observeCanvasControls } from "./canvasOcclusion";
 import { gateRoadFaces, observeGateRoad } from "./gateRoad2D";
 import { GateRoadFace2D, type GateRoadCopy } from "./gateRoadSvg2D";
@@ -23,7 +25,9 @@ export interface SignalConfiguration {
   width: number;
   height: number;
   selection: readonly string[];
-  copy: { values: string; observed: string; focusHint: string; fanout: string; legend: string; illustration: string; clocked: string; zoomHint: string; junction: GateRoadCopy };
+  explainedParts?: readonly string[];
+  detail?: SignalDetail;
+  copy: { values: string; observed: string; fanout: string; legend: string; illustration: string; clocked: string; zoomHint: string; junction: GateRoadCopy };
 }
 interface Pill { element: SVGGElement; rect: SVGRectElement; text: SVGTextElement; title: SVGTitleElement; binary: string }
 interface PortPill { pin: PinInfo; pill: Pill; width: number }
@@ -62,6 +66,13 @@ export class SignalLayer2D {
   private junctions: GateRoadFace2D[] = [];
   private pool: Pill[] = [];
   private flow: PacketFlow | null = null;
+  private conveyor: ObservedFlow | null = null;
+  private conveyorRoutes: ReturnType<typeof buildSignalConveyor>["routes"] = [];
+  private conveyorKey = "";
+  private conveyorScene: Scene | null = null;
+  private conveyorNets: SceneNets | null = null;
+  private carrierPool: Pill[] = [];
+  private carriersPainted = 0;
   private clock = new TeachingClock();
   private pendingObservation = false;
   private motion: MediaQueryList | null = null;
@@ -78,12 +89,14 @@ export class SignalLayer2D {
   private valuesGroup = node("g");
   private junctionGroup = node("g");
   private packetGroup = node("g");
+  private carrierGroup = node("g");
   private hint = node("text");
   private description = node("desc");
 
   constructor(private root: SVGGElement, private engine: ObservedEngine) {
-    root.append(this.description, this.junctionGroup, this.valuesGroup, this.packetGroup, this.hint);
+    root.append(this.description, this.junctionGroup, this.carrierGroup, this.valuesGroup, this.packetGroup, this.hint);
     this.packetGroup.setAttribute("aria-hidden", "true");
+    this.carrierGroup.setAttribute("aria-hidden", "true");
     this.hint.setAttribute("class", "cs-signal-focus-hint");
     this.unsubscribe = engine.subscribe(this.onEngine);
     if (typeof matchMedia === "function") {
@@ -100,10 +113,12 @@ export class SignalLayer2D {
     this.description.textContent = `${config.copy.legend} ${config.copy.clocked} ${config.copy.illustration}.`;
     this.compiled = this.engine.nodes;
     const previousFocus = this.focused;
-    this.focused = focusedSignals(config.scene, config.selection, config.camera, config.width, config.height);
+    this.focused = focusedSignals(config.scene, config.selection, config.camera, config.width, config.height, config.detail);
     const reset = !old || old.scene !== config.scene || old.nets !== config.nets || old.selection !== config.selection || !previousFocus || previousFocus.wires.length !== this.focused.wires.length || previousFocus.wires.some((wire, index) => wire !== this.focused!.wires[index]);
     if (reset) {
-      this.clearMotion();
+      const sameRoutes = !!old && old.scene === config.scene && old.nets === config.nets && !!previousFocus &&
+        previousFocus.wires.length === this.focused.wires.length && previousFocus.wires.every((wire, index) => wire === this.focused!.wires[index]);
+      this.clearMotion(sameRoutes);
       this.flow = new PacketFlow(this.focused.wires.map((wire) => makeTrack(wire.px, config.nets.wire[wire.idx] ?? -1, wire.width)), { ...DEFAULT_FLOW, cap: SIGNAL_PACKET_CAP, perTrack: 3, speed: 180, maxTrip: 1400, minGap: 12 });
       this.flow.observe(this.valueOf, this.clock.now);
     }
@@ -130,14 +145,18 @@ export class SignalLayer2D {
     const value = this.valueOf(net, pin.spec.width);
     return signalDisplay(value.v, value.u, pin.spec.width);
   }
-  private moving() { return !this.reduced && !document.hidden && !!this.config && this.config.camera.zoom >= 0.55; }
-  private clearMotion() {
+  private moving() { return !this.reduced && !document.hidden && !!this.config && this.config.camera.zoom >= 0.55 && !!this.focused?.wires.length; }
+  private clearMotion(preserveConveyor = false) {
     cancelAnimationFrame(this.raf);
     this.raf = 0;
     this.flow?.clear();
     this.pendingObservation = false;
-    this.clock.reset(performance.now());
+    if (!preserveConveyor) this.clock.reset(performance.now());
     for (const p of this.pool) p.element.setAttribute("display", "none");
+    if (!preserveConveyor) {
+      for (const p of this.carrierPool) p.element.setAttribute("display", "none");
+      this.conveyor?.clear();
+    }
   }
   private onMotion = () => {
     this.reduced = !!this.motion?.matches;
@@ -161,6 +180,35 @@ export class SignalLayer2D {
   private baseline() {
     this.flow?.observe(this.valueOf, this.clock.now);
     this.flow?.clear();
+    this.startConveyor();
+  }
+
+  private startConveyor() {
+    if (!this.moving() || !this.conveyor || this.raf) return;
+    this.clock.rebase(performance.now());
+    this.raf = requestAnimationFrame(this.frame);
+  }
+
+  private configureConveyor() {
+    const config = this.config!;
+    const faces = this.junctions.map((face) => face.geometry);
+    const key = JSON.stringify([this.focused!.wires.map((wire) => wire.wire.id), faces.map((face) => face.part.part.id)]);
+    if (this.conveyorScene === config.scene && this.conveyorNets === config.nets && this.conveyorKey === key) return;
+    this.conveyorScene = config.scene;
+    this.conveyorNets = config.nets;
+    this.conveyorKey = key;
+    const lanes = faces.flatMap((face) => [...face.inputs, face.output].map((lane) => {
+      const output = lane === face.output;
+      // An inverted gate exposes its actual output after the inversion, never an invented intermediate value.
+      const points = output && face.inversion ? [face.inversion, lane.points.at(-1)!] : lane.points;
+      return { id: `${face.part.part.id}:${lane.pin.spec.id}`, part: face.part.part.id, pin: lane.pin.spec.id,
+        dir: lane.pin.spec.dir, net: config.nets.pin[lane.pin.idx] ?? -1, width: lane.pin.spec.width,
+        points: trimConveyorLane(quadraticLane(points), output ? 7 : 0, output ? 0 : 7) };
+    }));
+    const built = buildSignalConveyor(this.focused!.wires.map((wire) => ({ id: wire.wire.id,
+      track: makeTrack(wire.px, config.nets.wire[wire.idx] ?? -1, wire.width), from: wire.wire.from, to: wire.wire.to })), lanes);
+    this.conveyorRoutes = built.routes;
+    this.conveyor = new ObservedFlow(built.tracks, { speed: 90, gap: 72, cap: SIGNAL_PACKET_CAP, perTrack: 4 });
   }
 
   private collectOcclusions() {
@@ -187,7 +235,13 @@ export class SignalLayer2D {
     const config = this.config;
     if (!config || !this.focused) return;
     this.occlusions = this.collectOcclusions();
-    this.occupied = this.focused.parts.map((part) => partScreenBox(part, config.camera));
+    this.occupied = visibleParts(config.scene, viewRect(config.camera, config.width, config.height, 20)).map((part) => partScreenBox(part, config.camera));
+    // Width marks are painted below the SVG. Reserve their geometry here so live values cannot cover them.
+    // Keeping this reserve while hover temporarily replaces a width mark also prevents port-label jumps.
+    for (const wire of visibleWires(config.scene, viewRect(config.camera, config.width, config.height, 24))) {
+      const badge = busWidthBadgeBox(wire, config.camera);
+      if (badge) this.occupied.push(badge);
+    }
     this.valuesGroup.replaceChildren();
     this.junctionGroup.replaceChildren();
     this.ports = [];
@@ -196,7 +250,7 @@ export class SignalLayer2D {
     const zoom = config.camera.zoom;
     const visibleRules = new Map<string, string>();
     if (zoom >= 1.5 && this.focused.parts.length) {
-      for (const geometry of gateRoadFaces(this.focused.parts)) {
+      for (const geometry of gateRoadFaces(this.focused.parts.filter((part) => signalRuleInScope(this.focused!.scope, part.part.id)))) {
         const box = partScreenBox(geometry.part, config.camera);
         if (box.x < 4 || box.y < 4 || box.x + box.w > config.width - 4 || box.y + box.h > config.height - 4 || this.occlusions.some((other) => overlaps(box, other))) continue;
         const face = new GateRoadFace2D(this.junctionGroup, geometry, config.copy.junction);
@@ -207,16 +261,18 @@ export class SignalLayer2D {
     if (zoom >= 0.55 || this.focused.focus?.size) {
       for (const part of this.focused.parts) {
         if (zoom < 0.75 && !this.focused.focus?.has(part.part.id)) continue;
+        // A readable gate face already carries the same port observations.
+        if (visibleRules.has(part.part.id)) continue;
         for (const pin of part.pins) {
+          if (!signalPortInScope(this.focused.scope, part.part.id, pin.spec.id)) continue;
           if (this.ports.length >= SIGNAL_PIN_CAP) break;
           const fan = pin.spec.dir === "out" ? config.scene.fanout.get(pin.key) ?? 0 : 0;
-          const chars = pin.spec.width <= 4 ? pin.spec.width : Math.max(Math.ceil(pin.spec.width / 4) + 2, 7);
-          const width = Math.max(24, chars * 7 + 12) + (fan > 1 ? String(fan).length * 7 + 21 : 0);
+          const width = signalPinLabelWidth(pin, fan);
           const value = pill(this.valuesGroup);
           value.element.setAttribute("data-signal-pin", pin.key);
           value.element.setAttribute("role", "img");
           let placed = false;
-          for (const offset of [0, -20, 20]) {
+          for (const offset of [0, -20, 20, -40, 40]) {
             const distance = width / 2 + 10;
             const x = pin.pos.x * G + (pin.dir.x * distance - pin.dir.y * offset) / zoom;
             const y = pin.pos.y * G + (pin.dir.y * distance + pin.dir.x * offset) / zoom;
@@ -227,6 +283,9 @@ export class SignalLayer2D {
         }
       }
       if (zoom >= 1) for (const part of this.focused.parts) {
+        if (visibleRules.has(part.part.id)) continue;
+        if (!signalRuleInScope(this.focused.scope, part.part.id)) continue;
+        if (config.explainedParts?.includes(part.part.id)) continue;
         const inputs = part.pins.filter((pin) => pin.spec.dir === "in");
         const output = part.pins.find((pin) => pin.spec.dir === "out");
         if (!output || inputs.length > 3 || part.pins.some((pin) => pin.spec.width !== 1)) continue;
@@ -242,14 +301,16 @@ export class SignalLayer2D {
         else value.element.remove();
       }
     }
-    const hintText = !this.focused.parts.length ? config.copy.focusHint : !this.ports.length && zoom < 0.75 ? config.copy.zoomHint : "";
+    const hintText = this.focused.parts.length && !this.ports.length && zoom < 0.75 ? config.copy.zoomHint : "";
     this.hint.textContent = hintText;
     const hintWidth = Math.min(config.width - 36, hintText.length * 6.5);
     const hintY = [config.height - 22, config.height - 108, config.height / 2].find((y) => this.canPlace({ x: 18, y: y - 14, w: hintWidth, h: 18 }));
-    this.hint.setAttribute("display", hintY === undefined ? "none" : "inline");
+    this.hint.setAttribute("display", !hintText || hintY === undefined ? "none" : "inline");
     this.hint.setAttribute("transform", `translate(${config.camera.x + 18 / zoom} ${config.camera.y + (hintY ?? 0) / zoom}) scale(${1 / zoom})`);
     this.updateValues();
+    this.configureConveyor();
     if (!this.moving()) this.clearMotion();
+    else this.startConveyor();
   }
 
   private updateValues() {
@@ -277,6 +338,7 @@ export class SignalLayer2D {
     const config = this.config!;
     const track = this.flow!.tracks[packet.track]!;
     sampleTrack(track, distance, this.sample);
+    this.packetBox.w = 26; this.packetBox.h = 18;
     this.packetBox.x = (this.sample.x - config.camera.x) * config.camera.zoom - 13;
     this.packetBox.y = (this.sample.y - config.camera.y) * config.camera.zoom - 9;
     if (this.occlusions.some((box) => overlaps(this.packetBox, box)) || this.occupied.some((box) => overlaps(this.packetBox, box))) return;
@@ -298,6 +360,36 @@ export class SignalLayer2D {
     value.element.setAttribute("transform", `translate(${this.sample.x} ${this.sample.y}) scale(${1 / config.camera.zoom})`);
     this.painted++;
   };
+
+  private paintCarrier = (packet: ObservedPacket, distance: number) => {
+    const config = this.config!;
+    const track = this.conveyor!.tracks[packet.track]!;
+    sampleTrack(track, distance, this.sample);
+    const point = screenPoint(this.sample.x, this.sample.y, config.camera);
+    this.packetBox.x = point.x - 9; this.packetBox.y = point.y - 9;
+    this.packetBox.w = this.packetBox.h = 18;
+    // Real UI can cover a lane. Labels and component footprints must not make admitted traffic blink off.
+    if (point.x < -18 || point.y < -18 || point.x > config.width + 18 || point.y > config.height + 18 ||
+      this.occlusions.some((box) => overlaps(this.packetBox, box))) return;
+    const unknown = packet.unknownMask ?? (packet.unknown ? mask(track.width) : 0);
+    let cached = this.packetDisplay.get(packet);
+    if (!cached || cached.value !== packet.value || cached.unknown !== unknown) {
+      cached = { value: packet.value, unknown, display: signalDisplay(packet.value, unknown, track.width) };
+      this.packetDisplay.set(packet, cached);
+    }
+    const display = cached.display;
+    let value = this.carrierPool[this.carriersPainted];
+    if (!value) { value = pill(this.carrierGroup); value.rect.setAttribute("rx", "9"); this.carrierPool.push(value); }
+    const route = this.conveyorRoutes[packet.track]!;
+    value.element.setAttribute("data-signal-carrier", route.id);
+    value.element.setAttribute("data-signal-carrier-sequence", String(packet.sequence));
+    if (route.part) value.element.setAttribute("data-signal-carrier-part", route.part);
+    else value.element.removeAttribute("data-signal-carrier-part");
+    if (value.binary !== display.binary) { show(value, display); sized(value, Math.max(18, display.text.length * 7 + 8)); }
+    value.element.setAttribute("display", "inline");
+    value.element.setAttribute("transform", `translate(${this.sample.x} ${this.sample.y}) scale(${1 / config.camera.zoom})`);
+    this.carriersPainted++;
+  };
   private frame = (now: number) => {
     this.raf = 0;
     if (!this.moving()) { this.clearMotion(); return; }
@@ -308,7 +400,10 @@ export class SignalLayer2D {
       this.flow?.observe(this.valueOf, this.clock.now);
     }
     this.flow?.step(this.clock.now, this.paintPacket);
+    this.carriersPainted = 0;
+    this.conveyor?.step(this.clock.now, this.valueOf, this.paintCarrier);
+    for (let i = this.carriersPainted; i < this.carrierPool.length; i++) this.carrierPool[i]!.element.setAttribute("display", "none");
     for (let i = this.painted; i < this.pool.length; i++) this.pool[i]!.element.setAttribute("display", "none");
-    if (this.flow?.packets.length) this.raf = requestAnimationFrame(this.frame);
+    if (this.flow?.packets.length || this.conveyor?.tracks.length) this.raf = requestAnimationFrame(this.frame);
   };
 }

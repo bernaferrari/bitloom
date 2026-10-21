@@ -87,13 +87,16 @@ export const CHECKS: Record<string, (c: Ctx) => Progress> = {
       if (n.part.kind !== "screen" || !n.state.fb) continue;
       const fb = n.state.fb as Uint8Array;
       if (fb.length < 256) continue;
-      const nz = [...fb].filter((x) => x).length;
-      if (nz > painted) {
-        painted = nz;
-        colors = new Set(fb).size;
+      const written = n.state.fbWritten;
+      const count = written?.reduce((sum, value) => sum + (value ? 1 : 0), 0) ?? 0;
+      const colorCount = new Set([...fb].filter((_, index) => written?.[index])).size;
+      if (count > painted || (count === painted && colorCount > colors)) {
+        painted = count;
+        colors = colorCount;
       }
+      if (count === fb.length && colorCount >= 3) return { done: true, detail: `${count}/${fb.length} px · ${colorCount} colours` };
     }
-    return { done: painted >= 128 && colors >= 3, detail: `${painted} px · ${colors} colours` };
+    return { done: false, detail: `${painted} written px · ${colors} colours` };
   },
 };
 

@@ -13,8 +13,8 @@ export const LOGIC_DECK_TOP = -0.018;
 const MARGIN = 3;
 const ETCH_HEIGHT = LOGIC_DECK_TOP + 0.0002;
 const COLORS = {
-  face: "#273647",
-  side: "#132131",
+  face: "#1b2938",
+  side: "#101b27",
   seam: "#6c8299",
   grid: "#8a9bac",
   registration: "#a3b5c5",
@@ -49,7 +49,7 @@ export function buildLogicDeck(bounds: LogicDeckBounds): THREE.Group {
   const height = (padded.y1 - padded.y0) * S;
   const bevel = 0.009;
   const radius = Math.min(0.12, width / 5, height / 5);
-  const bodyGeometry = extrude(roundedRectShape(width - bevel * 2, height - bevel * 2, radius - bevel), 0.085, bevel);
+  const bodyGeometry = extrude(roundedRectShape(width - bevel * 2, height - bevel * 2, radius - bevel), 0.045, bevel);
   bodyGeometry.computeBoundingBox();
   const body = new THREE.Mesh(bodyGeometry, [
     new THREE.MeshStandardMaterial({ color: COLORS.face, metalness: 0.16, roughness: 0.78 }),

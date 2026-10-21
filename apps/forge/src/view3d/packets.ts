@@ -1,4 +1,7 @@
 import type { Vec } from "../model/types";
+import { conveyorPhase } from "../render/signalTransport";
+
+export { conveyorPhase } from "../render/signalTransport";
 
 /**
  * Shapez-style item flow, independent of three.js so it can be tested.
@@ -9,8 +12,11 @@ import type { Vec } from "../model/types";
  * travel through the factory.
  */
 
+/** Optional elevation uses the same units as X/Y. Ordinary schematic tracks remain flat. */
+export interface TrackPoint extends Vec { h?: number }
+
 export interface Track {
-  pts: Vec[];
+  pts: TrackPoint[];
   /** Cumulative length at each point. */
   cum: number[];
   len: number;
@@ -18,12 +24,14 @@ export interface Track {
   width: number;
   /** Id of the hub delivery terminal this belt feeds, if any. */
   sink?: string;
+  /** Distance from the beginning of an adjoining route; keeps illustrative carriers in phase. */
+  phaseOffset?: number;
 }
 
-export function makeTrack(pts: Vec[], net: number, width: number, sink?: string): Track {
+export function makeTrack(pts: TrackPoint[], net: number, width: number, sink?: string): Track {
   const cum = [0];
   for (let i = 1; i < pts.length; i++)
-    cum.push(cum[i - 1]! + Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.y - pts[i - 1]!.y));
+    cum.push(cum[i - 1]! + Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.y - pts[i - 1]!.y, (pts[i]!.h ?? 0) - (pts[i - 1]!.h ?? 0)));
   return { pts, cum, len: cum[cum.length - 1] ?? 0, net, width, sink };
 }
 
@@ -33,6 +41,8 @@ export interface Sample {
   /** Unit direction of travel. */
   dx: number;
   dy: number;
+  /** Elevation above the local surface, in track units. */
+  h?: number;
 }
 
 /** Position and heading at distance d along a track (clamped). */
@@ -44,12 +54,14 @@ export function sampleTrack(
   const { pts, cum } = t;
   if (pts.length === 0) {
     out.x = out.y = out.dy = 0;
+    out.h = 0;
     out.dx = 1;
     return out;
   }
   if (pts.length === 1 || d <= 0) {
     out.x = pts[0]!.x;
     out.y = pts[0]!.y;
+    out.h = pts[0]!.h ?? 0;
     segDir(pts, 1, out);
     return out;
   }
@@ -69,16 +81,26 @@ export function sampleTrack(
   const k = l > 0 ? Math.min(1, (d - cum[lo - 1]!) / l) : 1;
   out.x = a.x + (b.x - a.x) * k;
   out.y = a.y + (b.y - a.y) * k;
+  out.h = (a.h ?? 0) + ((b.h ?? 0) - (a.h ?? 0)) * k;
   segDir(pts, lo, out);
   return out;
 }
 
 function segDir(pts: Vec[], i: number, out: Sample) {
-  const a = pts[Math.max(0, i - 1)]!;
-  const b = pts[Math.min(pts.length - 1, i)]!;
-  const l = Math.hypot(b.x - a.x, b.y - a.y);
-  out.dx = l > 0 ? (b.x - a.x) / l : 1;
-  out.dy = l > 0 ? (b.y - a.y) / l : 0;
+  // Rounded paths may repeat endpoints. Keep the neighboring real heading instead of
+  // turning a stationary sample east for one frame at a vertical start/end or join.
+  for (let j = Math.max(1, i); j < pts.length; j++) {
+    const a = pts[j - 1]!, b = pts[j]!;
+    const length = Math.hypot(b.x - a.x, b.y - a.y);
+    if (length > 0) { out.dx = (b.x - a.x) / length; out.dy = (b.y - a.y) / length; return; }
+  }
+  for (let j = Math.min(i - 1, pts.length - 1); j > 0; j--) {
+    const a = pts[j - 1]!, b = pts[j]!;
+    const length = Math.hypot(b.x - a.x, b.y - a.y);
+    if (length > 0) { out.dx = (b.x - a.x) / length; out.dy = (b.y - a.y) / length; return; }
+  }
+  out.dx = 1;
+  out.dy = 0;
 }
 
 export interface Packet {
@@ -231,6 +253,188 @@ export class PacketFlow {
   clear() {
     this.packets.length = 0;
     this.onTrack.fill(0);
+  }
+}
+
+export interface ObservedFlowOptions {
+  /** Global budget, including all wires and gate lanes in this observation. */
+  cap: number;
+  perTrack: number;
+  /** Route units per second; constant around turns and across adjoining routes. */
+  speed: number;
+  /** Minimum spacing. The constructor may increase it consistently across the entire flow. */
+  gap: number;
+}
+
+export const DEFAULT_OBSERVED_FLOW: ObservedFlowOptions = { cap: 400, perTrack: 12, speed: 7, gap: 3.2 };
+
+export interface ObservedPacket extends Packet {
+  /** Stable, bounded object-pool identity. Reused only after the previous carrier leaves. */
+  slot: number;
+  /** Integer carrier identity, shared across adjoining routes with matching phase offsets. */
+  sequence: number;
+  /** Real presentation time at which this value was observed, not a simulated propagation time. */
+  observedAt: number;
+  /** Initial route seeding represents the current observation, not fabricated earlier history. */
+  baseline: boolean;
+}
+
+interface ObservationLane {
+  track: number;
+  slots: ObservedPacket[];
+  initialized: boolean;
+}
+
+interface SharedObservation {
+  net: number;
+  sequence: number;
+  value: number;
+  unknownMask: number;
+  observedAt: number;
+  baseline: boolean;
+  frame: number;
+}
+
+/** Periodic source observations for a steady conveyor, separate from captured change events.
+ * A carrier retains its observed value until it leaves. Initial seeding makes a stable circuit
+ * immediately readable; subsequent carriers latch real source samples without altering the engine.
+ * The host gates frames for visibility/reduced motion, and can clear an observation epoch on resume.
+ */
+export class ObservedFlow {
+  readonly opts: ObservedFlowOptions;
+  private readonly lanes: ObservationLane[] = [];
+  private readonly observations = new Map<number, Map<number, SharedObservation>>();
+  private readonly liveObservations: SharedObservation[] = [];
+  private readonly freeObservations: SharedObservation[] = [];
+  private frame = 0;
+  private lastTime: number | null = null;
+
+  /** Shared same-net carrier samples still visible on at least one route; bounded by the slots. */
+  get observationCount() { return this.liveObservations.length; }
+
+  constructor(public readonly tracks: Track[], options: ObservedFlowOptions = DEFAULT_OBSERVED_FLOW) {
+    const cap = Number.isFinite(options.cap) ? Math.max(0, Math.floor(options.cap)) : 0;
+    const perTrack = Number.isFinite(options.perTrack) ? Math.max(0, Math.floor(options.perTrack)) : 0;
+    const speed = Number.isFinite(options.speed) ? Math.max(0, options.speed) : 0;
+    let gap = Number.isFinite(options.gap) && options.gap > 0 ? options.gap : DEFAULT_OBSERVED_FLOW.gap;
+    this.opts = { cap, perTrack, speed, gap };
+    if (!cap || !perTrack || !speed) return;
+
+    const eligible = tracks.flatMap((track, index) => track.net >= 0 && track.len > 0 && Number.isFinite(track.len) ? [index] : []);
+    // Over budget, keep a stable spread across the diagram. Rotating routes every frame
+    // would itself make carriers disappear halfway through an otherwise unchanged wire.
+    const selected = eligible.length > cap ? Array.from({ length: cap }, (_, index) => eligible[Math.floor(index * eligible.length / cap)]!) : eligible;
+    const countAt = (spacing: number) => selected.reduce((count, index) => count + Math.ceil(tracks[index]!.len / spacing), 0);
+    // A quotient such as 7.000000000000001 must not allocate an eighth pooled slot.
+    for (const index of selected) gap = Math.max(gap, tracks[index]!.len / perTrack * (1 + Number.EPSILON));
+    if (countAt(gap) > cap) {
+      let low = gap, high = gap * 2;
+      while (countAt(high) > cap) high *= 2;
+      // One common spacing preserves phase continuity across wires and gate lanes.
+      for (let iteration = 0; iteration < 40; iteration++) {
+        const middle = (low + high) / 2;
+        if (countAt(middle) > cap) low = middle; else high = middle;
+      }
+      gap = high;
+    }
+    this.opts.gap = gap;
+    let slot = 0;
+    for (const index of selected) {
+      const count = Math.ceil(tracks[index]!.len / gap);
+      const slots = Array.from({ length: count }, (): ObservedPacket => ({
+        track: index, t0: 0, speed, value: 0, unknown: false, unknownMask: 0,
+        slot: slot++, sequence: Number.NaN, observedAt: 0, baseline: true,
+      }));
+      this.lanes.push({ track: index, slots, initialized: false });
+    }
+    // Before a frame finishes, both its old and new sequences may be needed: a source
+    // visit must not evict an older observation before a downstream lane can receive it.
+    for (let index = 0; index < slot * 2; index++) this.freeObservations.push({
+      net: -1, sequence: 0, value: 0, unknownMask: 0, observedAt: 0, baseline: true, frame: -1,
+    });
+  }
+
+  /** Visitor receives reusable objects; copy fields if retaining an observation outside this frame. */
+  step(now: number, valueOf: (net: number, width: number) => { v: number; u: number }, visit: (packet: ObservedPacket, distance: number, progress: number) => void): number {
+    const time = Math.max(this.lastTime ?? 0, Number.isFinite(now) ? now : this.lastTime ?? 0);
+    this.lastTime = time;
+    const frame = ++this.frame;
+    const { speed, gap } = this.opts;
+    let drawn = 0;
+    for (const lane of this.lanes) {
+      const track = this.tracks[lane.track]!;
+      if (track.net < 0 || !lane.slots.length) continue;
+      const offset = track.phaseOffset ?? 0;
+      const phase = conveyorPhase(time, speed, gap, offset);
+      const newest = Math.floor((time * speed / 1000 - offset) / gap);
+      let shared = this.observations.get(track.net);
+      let read = false, value = 0, unknown = 0;
+      for (let index = 0; index < lane.slots.length; index++) {
+        const distance = phase + index * gap;
+        if (distance >= track.len) break;
+        const sequence = newest - index;
+        const slot = ((sequence % lane.slots.length) + lane.slots.length) % lane.slots.length;
+        const packet = lane.slots[slot]!;
+        let observation = shared?.get(sequence);
+        if (!observation) {
+          if (!shared) { shared = new Map(); this.observations.set(track.net, shared); }
+          observation = this.freeObservations.pop()!;
+          observation.net = track.net;
+          observation.sequence = sequence;
+          if (packet.sequence === sequence) {
+            observation.value = packet.value;
+            observation.unknownMask = packet.unknownMask ?? 0;
+            observation.observedAt = packet.observedAt;
+            observation.baseline = packet.baseline;
+          } else {
+            if (!read) { const observed = valueOf(track.net, track.width); value = observed.v; unknown = observed.u; read = true; }
+            observation.value = value;
+            observation.unknownMask = unknown;
+            observation.observedAt = time;
+            observation.baseline = !lane.initialized;
+          }
+          shared.set(sequence, observation);
+          this.liveObservations.push(observation);
+        }
+        observation.frame = frame;
+        packet.sequence = sequence;
+        packet.t0 = (sequence * gap + offset) / speed * 1000;
+        packet.observedAt = observation.observedAt;
+        packet.baseline = observation.baseline;
+        packet.value = observation.value;
+        packet.unknown = observation.unknownMask !== 0;
+        packet.unknownMask = observation.unknownMask;
+        visit(packet, distance, distance / track.len);
+        drawn++;
+      }
+      lane.initialized = true;
+    }
+    let kept = 0;
+    for (let index = 0; index < this.liveObservations.length; index++) {
+      const observation = this.liveObservations[index]!;
+      if (observation.frame === frame) this.liveObservations[kept++] = observation;
+      else {
+        const shared = this.observations.get(observation.net)!;
+        shared.delete(observation.sequence);
+        if (!shared.size) this.observations.delete(observation.net);
+        this.freeObservations.push(observation);
+      }
+    }
+    this.liveObservations.length = kept;
+    return drawn;
+  }
+
+  /** Preserve the bounded pool but start a fresh, explicitly seeded observation on the next frame. */
+  clear() {
+    this.lastTime = null;
+    this.frame = 0;
+    this.observations.clear();
+    for (const observation of this.liveObservations) this.freeObservations.push(observation);
+    this.liveObservations.length = 0;
+    for (const lane of this.lanes) {
+      lane.initialized = false;
+      for (const packet of lane.slots) packet.sequence = Number.NaN;
+    }
   }
 }
 

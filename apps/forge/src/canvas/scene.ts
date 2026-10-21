@@ -7,7 +7,9 @@
 import { planRoutes, type Hop, type RoutePlan, type RouteReq } from "../model/plan";
 import { G, type Circuit, type Part, type Project, type Side, type Vec, type Wire } from "../model/types";
 import { partGeom, type PinSpec } from "../model/library";
-import { distToPolyline, distToSegment, placedPins, rotatedSize, roundedPath, routeWithVia } from "../model/geometry";
+import { distToPolyline, distToSegment, placedPins, rotatedSize, routeWithVia } from "../model/geometry";
+
+import { wirePath2D } from "./wireHops2D";
 
 export type Geom = ReturnType<typeof partGeom>;
 
@@ -41,8 +43,12 @@ export interface WireInfo {
   wire: Wire;
   /** Route in grid units. */
   pts: Vec[];
-  /** Route in world pixels. */
+  /** Rendered centerline in world pixels, including crossing bridges. */
   px: Vec[];
+  /** Crossing points in grid units, retained to invalidate an otherwise unchanged route. */
+  hops: Vec[];
+  /** Visible overpass spans, redrawn over crossing wires without changing connectivity. */
+  bridges: Vec[][];
   /** Rounded SVG path in world pixels (also used to build a canvas Path2D). */
   d: string;
   /** Cumulative pixel length at each route point; last entry = total length. */
@@ -118,20 +124,21 @@ function longestRunMid(pts: Vec[]): Vec | null {
 
 const samePts = (p: Vec[], q: Vec[]) => p.length === q.length && p.every((v, i) => v.x === q[i]!.x && v.y === q[i]!.y);
 
-function wireInfo(wire: Wire, from: PartInfo, to: PartInfo, prev: WireInfo | undefined, planned: Vec[] | undefined): WireInfo | null {
+function wireInfo(wire: Wire, from: PartInfo, to: PartInfo, prev: WireInfo | undefined, planned: Vec[] | undefined, hops: Vec[]): WireInfo | null {
   const a = from.pins.find((p) => p.spec.id === wire.from.pin);
   const b = to.pins.find((p) => p.spec.id === wire.to.pin);
   if (!a || !b) return null;
   const pts = planned ?? routeWithVia(a.pos, a.dir, b.pos, b.dir, wire.via);
-  if (prev && prev.wire === wire && prev.from === from && prev.to === to && samePts(prev.pts, pts)) return prev;
-  const px = pts.map((p) => ({ x: p.x * G, y: p.y * G }));
+  if (prev && prev.wire === wire && prev.from === from && prev.to === to && samePts(prev.pts, pts) && samePts(prev.hops, hops)) return prev;
+  const visual = wirePath2D(pts.map((p) => ({ x: p.x * G, y: p.y * G })), hops.map((p) => ({ x: p.x * G, y: p.y * G })));
+  const px = visual.points;
   const cum = [0];
   let x0 = Infinity,
     y0 = Infinity,
     x1 = -Infinity,
     y1 = -Infinity;
-  for (let i = 0; i < pts.length; i++) {
-    const p = pts[i]!;
+  for (let i = 0; i < px.length; i++) {
+    const p = { x: px[i]!.x / G, y: px[i]!.y / G };
     if (p.x < x0) x0 = p.x;
     if (p.y < y0) y0 = p.y;
     if (p.x > x1) x1 = p.x;
@@ -143,7 +150,9 @@ function wireInfo(wire: Wire, from: PartInfo, to: PartInfo, prev: WireInfo | und
     wire,
     pts,
     px,
-    d: roundedPath(px, 6),
+    d: visual.path,
+    hops,
+    bridges: visual.bridges,
     cum,
     len: cum[cum.length - 1]!,
     x0,
@@ -189,6 +198,12 @@ export function buildScene(circuit: Circuit, project: Project, prev?: Scene | nu
     if (a && b) reqs.push({ id: w.id, src: `${w.from.part}:${w.from.pin}`, a: a.pos, da: a.dir, b: b.pos, db: b.dir, via: w.via });
   }
   const plan = planRoutes(reqs);
+  const hopsOf = new Map<string, Vec[]>();
+  for (const hop of plan.hops) {
+    const list = hopsOf.get(hop.over);
+    if (list) list.push({ x: hop.x, y: hop.y });
+    else hopsOf.set(hop.over, [{ x: hop.x, y: hop.y }]);
+  }
   const wires: WireInfo[] = [];
   const wireById = new Map<string, WireInfo>();
   const fanout = new Map<string, number>();
@@ -203,7 +218,7 @@ export function buildScene(circuit: Circuit, project: Project, prev?: Scene | nu
     const from = partById.get(w.from.part);
     const to = partById.get(w.to.part);
     if (!from || !to) continue;
-    let info = wireInfo(w, from, to, reuse?.wireById.get(w.id), plan.routes.get(w.id));
+    let info = wireInfo(w, from, to, reuse?.wireById.get(w.id), plan.routes.get(w.id), hopsOf.get(w.id) ?? []);
     if (!info) continue;
     if (info.idx !== wires.length && info.idx !== -1) info = { ...info };
     info.idx = wires.length;
@@ -278,11 +293,17 @@ export function visiblePins(parts: PartInfo[]): PinInfo[] {
 export function pickWire(scene: Scene, p: Vec, tol: number): WireInfo | null {
   let best: WireInfo | null = null;
   let bestD = tol;
+  let bestBridge = false;
+  const pixel = { x: p.x * G, y: p.y * G };
   for (const w of scene.wires) {
     if (p.x < w.x0 - tol || p.x > w.x1 + tol || p.y < w.y0 - tol || p.y > w.y1 + tol) continue;
-    const d = distToPolyline(p, w.pts);
-    if (d <= bestD) {
+    const d = distToPolyline(pixel, w.px) / G;
+    if (d > tol) continue;
+    // The bridge is painted above its crossing. Pick that visible stroke in its separator gap.
+    const bridge = w.bridges.some((path) => distToPolyline(pixel, path) <= Math.min(tol * G, 3));
+    if (!best || (bridge && !bestBridge) || (bridge === bestBridge && d <= bestD)) {
       bestD = d;
+      bestBridge = bridge;
       best = w;
     }
   }

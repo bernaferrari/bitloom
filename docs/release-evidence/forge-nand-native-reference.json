@@ -1,0 +1,29 @@
+{
+  "engine": "10.0.6",
+  "pads": 21,
+  "trackSegments": 19,
+  "nets": 5,
+  "u1PinNets": {
+    "1": "A",
+    "10": "GND",
+    "11": "",
+    "12": "GND",
+    "13": "GND",
+    "14": "+3V3",
+    "2": "B",
+    "3": "Y",
+    "4": "GND",
+    "5": "GND",
+    "6": "",
+    "7": "GND",
+    "8": "",
+    "9": "GND"
+  },
+  "platedDrillMm": 0.8,
+  "drcViolations": 0,
+  "unconnectedItems": 0,
+  "limits": [
+    "Prototype footprint and assembly require review",
+    "Board-only exchange, no KiCad schematic or analog model"
+  ]
+}

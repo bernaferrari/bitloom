@@ -1,0 +1,23 @@
+.cs-debug-tools > summary { cursor: pointer; min-height: 44px; align-content: center; }
+.cs-debug-tools > label { display: block; margin-block: 12px 6px; }
+.cs-debug-controls { display: flex; gap: 8px; }
+.cs-debug-controls select { min-width: 0; flex: 1; }
+.cs-debug-watch-panel { overflow-wrap: anywhere; }
+.cs-debug-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cs-debug-heading h4 { margin: 0; }
+.cs-debug-heading > span { color: var(--text-2); font-size: 11px; }
+.cs-debug-watch-list { list-style: none; margin: 12px 0; padding: 0; }
+.cs-debug-watch-list > li { display: flex; align-items: center; gap: 8px; padding-block: 6px; border-bottom: 1px solid var(--line); }
+.cs-debug-watch-list code { max-width: 112px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.cs-debug-watch-name { min-width: 0; min-height: 44px; flex: 1; border: 0; background: transparent; color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+.cs-debug-watch-name small { display: block; color: var(--text-2); font-size: 10px; overflow-wrap: anywhere; }
+.cs-debug-watch-name:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+.cs-debug-history-label { display: grid; gap: 6px; margin-block: 12px; }
+.cs-debug-memory-controls { display: flex; gap: 8px; align-items: center; margin-block: 12px; }
+.cs-debug-memory-controls input { min-width: 0; width: 100%; }
+.cs-debug-controls select, .cs-debug-history-label select, .cs-debug-memory-controls input { font-size: 16px; }
+.cs-debug-memory-table { width: 100%; border-collapse: collapse; font: 11px/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+.cs-debug-memory-table th, .cs-debug-memory-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.cs-debug-memory-table td { overflow-wrap: anywhere; }
+.cs-debug-memory-table tr[aria-current="true"] { background: var(--accent-bg); }
+.cs-debug-memory-pages { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; }

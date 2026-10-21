@@ -8,6 +8,17 @@
   left: var(--canvas-overlay-x);
   top: var(--canvas-overlay-y);
 }
+.cs-number-step-zone {
+  fill: transparent;
+}
+.cs-number-step-zone:hover {
+  fill: var(--text-3);
+  fill-opacity: .16;
+}
+.cs-number-step-zone:active {
+  fill: var(--accent);
+  fill-opacity: .3;
+}
 .cv-factory .cv-bg {
   background-color: var(--canvas);
   background-image: var(--canvas-floor-image);

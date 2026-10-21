@@ -39,7 +39,9 @@ function road(parent: SVGGElement, lane: GateRoadLane, at = lane.valueAt): RoadV
   group.setAttribute("data-junction-pin", lane.pin.key);
   const path = node("path");
   path.setAttribute("class", "cs-junction-road");
-  path.setAttribute("d", lane.points.map((point, index) => `${index ? "L" : "M"}${point.x} ${point.y}`).join(" "));
+  path.setAttribute("d", lane.points.length === 3
+    ? `M${lane.points[0]!.x} ${lane.points[0]!.y} Q${lane.points[1]!.x} ${lane.points[1]!.y} ${lane.points[2]!.x} ${lane.points[2]!.y}`
+    : lane.points.map((point, index) => `${index ? "L" : "M"}${point.x} ${point.y}`).join(" "));
   group.append(path);
   parent.append(group);
   return { group, text: text(group, at, "cs-junction-value", "") };

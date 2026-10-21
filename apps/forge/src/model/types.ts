@@ -61,6 +61,8 @@ export interface Circuit {
   isChip?: boolean;
   /** Short mnemonic printed on the chip body. */
   glyph?: string;
+  /** Purposeful overview artwork; independent of editable names and logic behavior. */
+  machineRole?: "scan" | "color";
 }
 
 export interface Project {
@@ -74,7 +76,20 @@ export interface Project {
   workshop?: boolean;
   /** A separate exploration copy. It must never advance campaign or workshop progress. */
   sandbox?: boolean;
+  /** Optional, resumable guidance attached to a real editable graphics machine. */
+  pictureActivity?: {
+    version: 1;
+    compute: string;
+    shader: string;
+    display: string;
+    stage: "predict" | "edit" | "observe" | "create" | "finished";
+    prediction?: "fewer" | "same" | "more";
+    baseline?: string;
+    origin?: string;
+  };
   updatedAt: number;
+  /** An explicit prototype realization; electrical edits require mapping review before export. */
+  nandRealization?: import("./nandPackage").NandRealization;
 }
 
 export type ViewMode = "2d" | "iso" | "3d" | "pcb";

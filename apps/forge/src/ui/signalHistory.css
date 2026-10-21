@@ -1,0 +1,36 @@
+.cs-signal-history { border-block-start: 1px solid var(--line); }
+.cs-signal-history > summary { cursor: pointer; min-height: 44px; padding-block: 12px; box-sizing: border-box; color: var(--text-2); font-size: 13px; line-height: 1.5; }
+.cs-signal-history > summary:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 5px; }
+.cs-signal-history p, .cs-signal-history small { color: var(--text-2); font-size: 12px; line-height: 1.6; }
+.cs-signal-history p { margin: 0 0 10px; }
+.cs-signal-history-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 8px; }
+.cs-signal-history-actions .btn, .cs-signal-history-capture > .btn { min-height: 44px; }
+.cs-signal-history-capture { display: grid; gap: 8px; padding: 12px; margin-block: 12px; background: var(--panel-2); border-radius: 10px; }
+.cs-signal-history-caption { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.cs-signal-history-caption > strong { font-weight: 500; }
+.cs-signal-history-capture h5 { margin: 0; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.cs-signal-history-capture h5:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 3px; }
+.cs-signal-history-section { font-size: 12px; font-weight: 500; color: var(--text-2); }
+.cs-signal-history-inputs { display: grid; gap: 4px; list-style: none; padding: 0; margin: 0; }
+.cs-signal-history-input { display: flex; align-items: center; gap: 8px; min-height: 44px; width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--text); font: inherit; font-size: 12px; text-align: start; }
+button.cs-signal-history-input { cursor: pointer; border-color: var(--line); background: var(--panel); transition: background-color 150ms ease-out; }
+button.cs-signal-history-input:hover { background: var(--panel-2); }
+button.cs-signal-history-input:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.cs-signal-history-input > span:first-child { display: grid; gap: 2px; min-width: 0; margin-inline-end: auto; }
+.cs-signal-history-input small { overflow-wrap: anywhere; }
+.cs-signal-history-input code { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.cs-signal-history-input > span:last-child:not(:first-child) { color: var(--text-2); }
+.cs-signal-history-output { display: grid; gap: 8px; border-block-start: 1px solid var(--line); padding-block-start: 6px; }
+.cs-signal-history-output > span { color: var(--text-2); font-size: 12px; }
+.cs-signal-history-output > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12px; }
+.cs-signal-history-output code { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.cs-signal-history code[data-tone="high"] { color: var(--sig-high); }
+.cs-signal-history code[data-tone="bus"] { color: var(--sig-bus); }
+.cs-signal-history code[data-tone="unknown"] { color: var(--sig-x); }
+.cs-signal-history-metadata { border-block-start: 1px solid var(--line); margin-block-start: 4px; }
+.cs-signal-history-metadata > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 12px; color: var(--text-2); }
+.cs-signal-history-metadata > summary::after { content: "+"; margin-inline-start: auto; }
+.cs-signal-history-metadata[open] > summary::after { content: "−"; }
+.cs-signal-history-metadata > summary:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 4px; }
+.cs-signal-history-metadata p { margin-block-start: 8px; }
+@media (prefers-reduced-motion: reduce) { button.cs-signal-history-input { transition: none; } }

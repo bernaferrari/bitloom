@@ -244,6 +244,24 @@ export class Batches {
   private parent: THREE.Object3D | null = null;
   private dirty = new Set<Batch>();
 
+  /** Bounds follow actual GPU transforms; Three recomputes them lazily before culling. */
+  private writeMatrix(b: Batch, i: number, matrix: THREE.Matrix4) {
+    const mesh = b.mesh;
+    if (!mesh) return;
+    const current = mesh.instanceMatrix.array;
+    const offset = i * 16;
+    // Compare at GPU precision so an unchanged animation/reset does not dirty the whole batch.
+    let changed = false;
+    for (let index = 0; index < 16; index++) {
+      if (current[offset + index] !== Math.fround(matrix.elements[index]!)) { changed = true; break; }
+    }
+    if (!changed) return;
+    mesh.setMatrixAt(i, matrix);
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.boundingSphere = null;
+    mesh.boundingBox = null;
+  }
+
   add(key: string, make: () => { geo: THREE.BufferGeometry; mat: THREE.Material | THREE.Material[]; rise?: boolean; cast?: boolean; receive?: boolean; order?: number }, pre: THREE.Matrix4, post: THREE.Matrix4, color: THREE.ColorRepresentation, emit: THREE.ColorRepresentation = 0, delay = 0, partId?: string): [Batch, number] {
     let b = this.map.get(key);
     if (!b) {
@@ -261,12 +279,14 @@ export class Batches {
       if (!b.mesh) this.alloc(b, 16);
       else if (i >= b.capacity) this.alloc(b, b.capacity * 2);
       const mesh = b.mesh!;
-      mesh.setMatrixAt(i, tmpM.multiplyMatrices(pre, post));
+      this.writeMatrix(b, i, tmpM.multiplyMatrices(pre, post));
       mesh.setColorAt(i, tmpC.set(color));
       tmpC.set(emit);
       b.emitAttr!.setXYZ(i, tmpC.r, tmpC.g, tmpC.b);
       mesh.count = Math.max(mesh.count, i + 1);
-      mesh.instanceMatrix.needsUpdate = true;
+      // A reused identity transform may be unchanged while the instance count expands.
+      mesh.boundingSphere = null;
+      mesh.boundingBox = null;
       mesh.instanceColor!.needsUpdate = true;
       b.emitAttr!.needsUpdate = true;
       this.dirty.add(b);
@@ -345,8 +365,7 @@ export class Batches {
       if (!it || it.dead) continue;
       it.dead = true;
       b.free.push(i);
-      b.mesh?.setMatrixAt(i, ZERO);
-      if (b.mesh) b.mesh.instanceMatrix.needsUpdate = true;
+      this.writeMatrix(b, i, ZERO);
       this.dirty.add(b);
     }
   }
@@ -360,8 +379,7 @@ export class Batches {
       if (!it || it.dead || it.hidden || !b.mesh) continue;
       if (local) tmpM.multiplyMatrices(it.pre, local).multiply(it.post);
       else tmpM.multiplyMatrices(it.pre, it.post);
-      b.mesh.setMatrixAt(i, tmpM);
-      b.mesh.instanceMatrix.needsUpdate = true;
+      this.writeMatrix(b, i, tmpM);
     }
   }
 
@@ -371,8 +389,7 @@ export class Batches {
     if (!it || it.dead || !it.hidden === shown) return;
     it.hidden = !shown;
     if (!b.mesh) return;
-    b.mesh.setMatrixAt(i, shown ? tmpM.multiplyMatrices(it.pre, it.post) : ZERO);
-    b.mesh.instanceMatrix.needsUpdate = true;
+    this.writeMatrix(b, i, shown ? tmpM.multiplyMatrices(it.pre, it.post) : ZERO);
   }
 
   /** Replace one instance's local transform (e.g. a wire getting thicker when it carries a 1). */
@@ -381,8 +398,7 @@ export class Batches {
     if (!it || it.dead) return;
     it.post = post;
     if (!b.mesh || it.hidden) return;
-    b.mesh.setMatrixAt(i, tmpM.multiplyMatrices(it.pre, post));
-    b.mesh.instanceMatrix.needsUpdate = true;
+    this.writeMatrix(b, i, tmpM.multiplyMatrices(it.pre, post));
   }
 
   /** Refresh culling bounds after live edits. */
@@ -404,9 +420,8 @@ export class Batches {
         const k = done ? 1 : Math.max(0.001, curve(t));
         tmpS.makeScale(1, k, 1);
         tmpM.multiplyMatrices(it.pre, tmpS).multiply(it.post);
-        b.mesh.setMatrixAt(i, tmpM);
+        this.writeMatrix(b, i, tmpM);
       }
-      b.mesh.instanceMatrix.needsUpdate = true;
     }
     if (done) this.settled = true;
     return !done;
