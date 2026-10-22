@@ -1,4 +1,8 @@
-import { breakoutHousing, BREAKOUT_TOP } from "./breakout3d";
+import { canOpenGateCircuit } from "../model/gateCircuit";
+import { openGateCircuit } from "../state/gateCircuit";
+import { createRelayGate3D, relayGateSupported } from "./relayGate3d";
+import { carveComponentEntrances, componentEntrances, componentInspectionInset } from "./componentEntrances3d";
+import { breakoutHousing, breakoutChannels, BREAKOUT_TOP } from "./breakout3d";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "../state/store";
@@ -53,7 +57,6 @@ import { DND_TYPE } from "../ui/LeftPanel";
 import { sfx } from "../ui/sound";
 import { BuildFx, type GhostSpec } from "./fx3d";
 import {
-  GATES as GATE_KINDS,
   PAL,
   MACHINE_FINISH,
   MACHINE_SIGNAL,
@@ -111,10 +114,10 @@ import { signalView } from "../state/signalView";
 import { setUserInput } from "../state/inputInteraction";
 import { signalDisplay } from "../render/signalPresentation";
 import { focusedSignalWires } from "../render/signalTrafficScope";
+import { SignalDirection3D } from "./signalDirection3d";
 import { buildSignalConveyor } from "../render/signalConveyor";
 import { canvasOcclusions, observeCanvasControls } from "../canvas/canvasOcclusion";
 import {
-  SignalGlyphs3D,
   SignalLabels3D,
   SignalProjection3D,
   capturedPacketDisplay,
@@ -126,7 +129,6 @@ import {
 import "./signalExplanation3d.css";
 import { GateJunctionFaces3D, GateJunctionModel3D, gateSignalPaths3D, type ObservedJunction3D } from "./gateJunction3d";
 import "./gateJunction3d.css";
-import { terminalFrame, terminalSleeveGeometry, openTerminalGeometry } from "./terminal3d";
 import { conductorJointFrame, conductorJointGeometry, conductorSegmentFrame, conductorSegmentGeometry, conductorStrokeRadius, conductorWidth } from "./conductor3d";
 import { FloorNoteLayout3D, includeFloorNoteBounds, type FloorNotePlane } from "./floorNoteLayout3d";
 import { isFirstPixelProject } from "../game/firstPixel";
@@ -274,6 +276,7 @@ interface Dyn {
     dOn?: [Batch, number];
     on?: boolean;
     junctionHidden?: boolean;
+    covers?: [Batch, number][];
   }[];
   /** Flat wire traces (and gate input stubs): coloured by state, thicker when they carry a 1. */
   belts: {
@@ -301,6 +304,8 @@ interface Dyn {
   /** Billboarded name tags shown when zoomed in. */
   tags: THREE.Object3D[];
   /** Top faces drawn like the 2D tokens; redrawn when their state changes. */
+  relays: { pid: string; part: Part; view: ReturnType<typeof createRelayGate3D> }[];
+  breakouts: { pid: string; part: Part; holder: THREE.Group; view: ReturnType<typeof breakoutChannels> }[];
   decals: {
     pid?: string;
     part: Part;
@@ -326,6 +331,8 @@ const PART_LISTS = [
   "gates",
   "rects",
   "decals",
+  "breakouts",
+  "relays",
 ] as const;
 
 const emptyDyn = (): Dyn => ({
@@ -344,6 +351,8 @@ const emptyDyn = (): Dyn => ({
   rects: [],
   tags: [],
   decals: [],
+  breakouts: [],
+  relays: [],
 });
 
 /* ---------- Flat floor marks (wires, dots, pins), in 2D px ---------- */
@@ -391,18 +400,6 @@ function flatBatch(geo: THREE.BufferGeometry, order: number, overlay = false) {
     order,
   };
 }
-/** Open-ended cable entries: the wire runs through the sleeve into the housing. */
-const OPEN_TERMINAL = () => ({ geo: openTerminalGeometry(), mat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .5, metalness: .3 }), rise: false, cast: false, receive: false });
-const TERMINAL = () => ({
-  geo: terminalSleeveGeometry(),
-  mat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0.35 }),
-  rise: false, cast: false, receive: false,
-});
-const CONTACT = () => ({
-  geo: new THREE.BoxGeometry(0.065, 0.012, 0.018),
-  mat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45, metalness: 0.25 }),
-  rise: false, cast: false, receive: false,
-});
 
 export function Scene3D({
   project,
@@ -439,6 +436,14 @@ export function Scene3D({
   useEffect(() => {
     const el = host.current!;
     const chipTaps = new TouchChipActivation();
+    const canEnterPart = (id: string) => {
+      const part = partOf(id);
+      return !!part && (part.kind === "chip" || (!part.locked && canOpenGateCircuit(part)));
+    };
+    const openPart = (id: string) => {
+      if (partOf(id)?.kind === "chip") enterChip(id);
+      else openGateCircuit(id);
+    };
     const chipTapContext = () => {
       const s = editor.get();
       return { project: s.project, location: JSON.stringify([s.active, s.instanceTrail]) };
@@ -485,7 +490,7 @@ export function Scene3D({
     const observedSignalView = new THREE.Matrix4();
     const signalPartBox = new THREE.Box3();
     let signalVisibilityKey = 0;
-    let signalGlyphs: SignalGlyphs3D | null = null;
+    let signalDirections: SignalDirection3D | null = null;
     let signalParts: Set<string> | null = null;
     let signalTracks: Set<number> | null = null;
     let signalLocale = editor.get().locale;
@@ -500,6 +505,7 @@ export function Scene3D({
       y: number;
       h: number;
     }[] = [];
+    const breakoutSamples: { part: string; bit: number; text: string; x: number; y: number }[] = [];
     const conveyorSamples: { id: string; wire?: string; part?: string; pin?: string; sequence: number;
       text: string; binary: string; x: number; y: number; h: number; baseline: boolean }[] = [];
 
@@ -1574,12 +1580,6 @@ export function Scene3D({
       }
       if (!pcb) {
         // Cable entries preserve the schematic pin position and routing direction.
-        const connected = new Set<string>();
-        for (const w of circuit.wires) {
-          const k = `${w.from.part}:${w.from.pin}`;
-          connected.add(k);
-          connected.add(`${w.to.part}:${w.to.pin}`);
-        }
         for (const part of circuit.parts) {
           let placed;
           try {
@@ -1587,7 +1587,6 @@ export function Scene3D({
           } catch {
             continue;
           }
-          const gate = GATE_KINDS.has(part.kind);
           for (const pin of placed) {
             const key = `${part.id}:${pin.spec.id}`;
             const x = pin.pos.x * G;
@@ -1595,7 +1594,7 @@ export function Scene3D({
             {
               // Continue the conductor inward, including through the curved inlet
               // of OR/XOR. Both source and sink terminals physically meet a lead.
-              const len = gate && pin.spec.dir === "in" && part.kind !== "not" && part.kind !== "buf" ? 12 : 4;
+              const len = part.kind === "split" || part.kind === "merge" ? 4 : 10;
               const sid = `stub:${key}`;
               const snet = engine.netAt(part.id, pin.spec.id, pin.spec.dir);
               if (keep(sid, JSON.stringify([x, y, len, pin.dir, pin.spec.width]))) {
@@ -1620,25 +1619,8 @@ export function Scene3D({
                   refs: shapes.map((s) => s.ref),
                   shapes,
                   lastW: -1,
-                  fixedW: part.kind === "split" || part.kind === "merge" ? undefined : pin.spec.width > 1 ? 2.6 : 1.4,
                 });
               }
-            }
-            const pid = `pin:${key}`;
-            const conn = connected.has(key);
-            const pnet = conn ? engine.netAt(part.id, pin.spec.id, pin.spec.dir) : -1;
-            const rh = roofAt({ x, y });
-            if (keep(pid, JSON.stringify([x, y, rh, conn, pin.dir, pin.spec.width]))) {
-              const e = pinEntries.get(pid);
-              if (e) e.net = pnet;
-            } else {
-              batches.add(gate ? "open-terminal" : "terminal", gate ? OPEN_TERMINAL : TERMINAL, I4,
-                terminalFrame(x * PXW, y * PXW, rh, pin.dir),
-                PAL.partStroke, 0, 0, pid);
-              const ref = batches.add("contact", CONTACT, I4,
-                terminalFrame(x * PXW, y * PXW, rh + 0.009, pin.dir),
-                conn ? 0xffffff : PAL.pinIn, 0, 0, pid);
-              if (conn) pinEntries.set(pid, { ref, net: pnet, w: pin.spec.width });
             }
           }
         }
@@ -1951,8 +1933,8 @@ export function Scene3D({
       const refs: [Batch, number][] = [];
       refs.push(
         batches.add(
-          `gate:${k}:${W.toFixed(3)}:${H.toFixed(3)}`,
-          () => ({ geo: extrude(gateShape(k, W, H), GATE_T, BEVEL), mat: bodyMats() }),
+          `gate:${k}:${W.toFixed(3)}:${H.toFixed(3)}:${JSON.stringify(g.pins.map(pin => [pin.side, pin.at]))}`,
+          () => ({ geo: carveComponentEntrances(extrude(gateShape(k, W, H), GATE_T, BEVEL), componentEntrances(g.pins, W, H), { inspectionHeight: GATE_T + BEVEL, inspectionInset: componentInspectionInset(W) }), mat: bodyMats() }),
           cur.pre,
           cur.bodyM,
           top,
@@ -1963,18 +1945,16 @@ export function Scene3D({
       );
       if (k === "nand" || k === "nor" || k === "xnor" || k === "not") {
         // the inverting bubble: a little puck as thick as the gate (top face drawn by the decal)
-        const post = cur.bodyM
-          .clone()
-          .multiply(new THREE.Matrix4().makeTranslation(W - 0.035, GATE_T / 2, H / 2));
         refs.push(
           batches.add(
-            "bubble",
-            () => ({
-              geo: new THREE.CylinderGeometry(0.03, 0.03, GATE_T + BEVEL * 2, 24),
-              mat: [bodyMats()[1]!, capMat("#ffffff"), capMat("#ffffff")],
-            }),
+            `bubble:${W}:${H}`,
+            () => {
+              const geometry = new THREE.CylinderGeometry(.03, .03, GATE_T + BEVEL * 2, 24).translate(W - .035, GATE_T / 2, H / 2);
+              for (const group of geometry.groups) group.materialIndex = group.materialIndex === 1 ? 0 : 1;
+              return { geo: carveComponentEntrances(geometry, componentEntrances(g.pins.filter(pin => pin.dir === "out"), W, H)), mat: bodyMats() };
+            },
             cur.pre,
-            post,
+            cur.bodyM,
             top,
             0,
             cur.delay,
@@ -1994,7 +1974,7 @@ export function Scene3D({
         batches.add(
           `xorback:${W.toFixed(3)}:${H.toFixed(3)}`,
           () => ({
-            geo: extrude(sh, GATE_T * 0.9, 0.004),
+            geo: carveComponentEntrances(extrude(sh, GATE_T * .9, .004), componentEntrances(g.pins.filter(pin => pin.dir === "in"), W, H)),
             mat: [capMat("#ffffff"), bodyMats()[1]!],
           }),
           cur.pre,
@@ -2035,9 +2015,15 @@ export function Scene3D({
           cur.id,
         );
       };
+      const covers = componentEntrances(g.pins, W, H).map(entrance => batches.add("inspection-cover",
+        () => ({ geo: new THREE.CircleGeometry(.0205, 20).rotateX(-Math.PI / 2), mat: capMat("#ffffff") }),
+        cur.pre, cur.bodyM.clone().multiply(new THREE.Matrix4().makeTranslation(
+          entrance.x - entrance.dx * componentInspectionInset(W), GATE_T + BEVEL + .0002, entrance.z - entrance.dz * componentInspectionInset(W))),
+        top, 0, cur.delay, cur.id));
       const dOff = decal(false);
       const dOn = decal(true);
       const junctionHidden = junctionFaces.isVisible(part.id);
+      for (const cover of covers) batches.setShown(cover[0], cover[1], !junctionHidden);
       batches.setShown(dOff[0], dOff[1], !junctionHidden);
       batches.setShown(dOn[0], dOn[1], false);
       const outPin = g.pins.find((x) => x.dir === "out");
@@ -2051,6 +2037,7 @@ export function Scene3D({
         dOn,
         on: false,
         junctionHidden,
+        covers,
       });
     };
 
@@ -2063,6 +2050,15 @@ export function Scene3D({
       H: number,
     ) => {
       const k = part.kind;
+      if (relayGateSupported(k, Number(propsOf(part).bits ?? 1))) {
+        const view = createRelayGate3D(k, W, H, g.pins, { cachedGeo, shared,
+          label: text => labelTexture(text, { color: MACHINE_FINISH.ceramic, font: "600 56px Inter, sans-serif", w: 256, h: 80 }),
+        });
+        view.group.traverse(child => { if (child instanceof THREE.Mesh) child.userData.partId = part.id; });
+        body.add(view.group); dyn.pickables.push(...view.pickables);
+        dyn.relays.push({ pid: part.id, part, view });
+        return view.topHeight;
+      }
       if (GATES.has(k)) {
         buildGate(part, g, W, H);
         return;
@@ -2094,13 +2090,16 @@ export function Scene3D({
           if (child instanceof THREE.Mesh) { child.userData.partId = part.id; dyn.pickables.push(child); }
         });
         body.add(housing);
+        const view = breakoutChannels(W, S, g.pins.filter(pin => /^b\d+$/.test(pin.id)).length, k === "merge");
+        body.add(view.group);
+        dyn.breakouts.push({ pid: part.id, part, holder: body, view });
       }
       if (!flatOnly) {
         const top = MACHINE_FINISH.ceramic;
         const side = MACHINE_FINISH.base;
         const { shape, dx, dz } = silhouette(k, W, H);
-        const geo = cachedGeo(`tok:${k}:${W.toFixed(3)}:${H.toFixed(3)}:${T}`, () =>
-          extrude(shape, T, BEVEL).translate(dx, 0, dz),
+        const geo = cachedGeo(`tok:${k}:${W.toFixed(3)}:${H.toFixed(3)}:${T}:${JSON.stringify(g.pins.map(pin => [pin.side, pin.at]))}`, () =>
+          carveComponentEntrances(extrude(shape, T, BEVEL).translate(dx, 0, dz), componentEntrances(g.pins, W, H)),
         );
         const mesh = new THREE.Mesh(geo, [capMat(top), sideMat(side)]);
         mesh.userData.partId = part.id;
@@ -2646,6 +2645,8 @@ export function Scene3D({
           rule: (rule) => translate(locale, `junction.${rule}`),
           invert: translate(locale, "junction.invert"),
         });
+      const relayIds = new Set(dyn.relays.map(relay => relay.pid));
+      conveyorFaces = conveyorFaces.filter(face => !relayIds.has(face.id));
       junctionFaces.sync(
         conveyorFaces,
         translate(locale, "junction.guide"),
@@ -2694,6 +2695,13 @@ export function Scene3D({
       dirty = false;
       const pcb = currentMode === "pcb";
       refreshInstanced();
+      for (const relay of dyn.relays) {
+        const outputPin = partGeom(relay.part, live.current.project).pins.find(pin => pin.dir === "out")!;
+        relay.view.update(relay.view.inputPins.map(pin => engine.value(engine.netAt(relay.pid, pin.id, "in"), 1)),
+          engine.value(engine.netAt(relay.pid, outputPin.id, "out"), 1), !reducedMotion);
+      }
+      for (const entry of dyn.breakouts) entry.view.update(entry.view.paths.map((_, bit) =>
+        engine.value(engine.netAt(entry.part.id, `b${bit}`, entry.part.kind === "split" ? "out" : "in"), 1)));
       syncSignalAnnotations();
       if (
         flowSim &&
@@ -3814,7 +3822,7 @@ export function Scene3D({
       // The second tap keeps the first chip's identity if a contextual panel shifts its body.
       // Initial port gestures keep their normal priority over body selection.
       const touchChip = e.pointerType === "touch" && !inputSelectionModifier(e) && !end && !pin
-        ? chipTaps.begin(e, body ? partOf(body)?.kind === "chip" ? body : false : null, chipTapContext()) : null;
+        ? chipTaps.begin(e, body ? canEnterPart(body) ? body : false : null, chipTapContext()) : null;
       if (e.pointerType === "touch" && !touchChip) chipTaps.cancel();
       if (end && !touchChip) {
         const wire = activeCircuit().wires.find((candidate) => candidate.id === end.wire)!;
@@ -4093,12 +4101,12 @@ export function Scene3D({
       }
       if (drag && ptr)
         processDrag({ clientX: e.clientX, clientY: e.clientY, shiftKey: e.shiftKey });
-      const chipTap = e.pointerType === "touch" && drag?.t === "part" && !drag.moved && partOf(drag.id)?.kind === "chip";
+      const chipTap = e.pointerType === "touch" && drag?.t === "part" && !drag.moved && canEnterPart(drag.id);
       endDrag(e);
       if (e.pointerType === "touch") {
         const id = chipTap ? chipTaps.end(e, chipTapContext()) : null;
         if (!chipTap) chipTaps.cancel();
-        if (id && partOf(id)?.kind === "chip") enterChip(id);
+        if (id && canEnterPart(id)) openPart(id);
       }
     };
     const onCancel = (e: PointerEvent) => {
@@ -4125,7 +4133,7 @@ export function Scene3D({
       if (chipTaps.suppressMouse(e)) return;
       if (placing) return;
       const id = pickAny(e);
-      if (id && partOf(id)?.kind === "chip") enterChip(id);
+      if (id && canEnterPart(id)) openPart(id);
       else if (id && !clickable(id, e)) focusPart(id);
       else if (!id) reframe();
     };
@@ -4286,7 +4294,8 @@ export function Scene3D({
           };
         else if (a.kind === "land") pose = dropPose(DROP_FALL - 80 + ms * 1.4, 0.07);
         else pose = dropPose(ms);
-        if (reducedMotion) pose = { y: 0, sx: 1, sy: 1, impact: true, done: true };
+        // Editor components remain seated on the board; only their mechanisms move.
+        if (reducedMotion || (interactive && !workshop)) pose = { y: 0, sx: 1, sy: 1, impact: false, done: true };
         const cx = ((r.x1 - r.x0) * S) / 2;
         const cz = ((r.y1 - r.y0) * S) / 2;
         animM
@@ -4332,6 +4341,7 @@ export function Scene3D({
       const gate = dyn.gates.find((candidate) => candidate.id === id);
       if (!gate?.dOff || !gate.dOn) return;
       gate.junctionHidden = visible;
+      for (const cover of gate.covers ?? []) batches.setShown(cover[0], cover[1], !visible);
       batches.setShown(gate.dOff[0], gate.dOff[1], !gate.on && !visible);
       batches.setShown(gate.dOn[0], gate.dOn[1], !!gate.on && !visible);
     };
@@ -4408,6 +4418,7 @@ export function Scene3D({
         if (!observedSignalView.equals(signalViewMatrix)) dirty = true;
       }
       if (dirty) refresh();
+      for (const relay of dyn.relays) relay.view.advance(dt, reducedMotion);
       const pixelsPerGrid =
         camera === ortho
           ? (el.clientHeight * ortho.zoom * S) / (ortho.top - ortho.bottom)
@@ -4434,26 +4445,27 @@ export function Scene3D({
       signalLabels.layout(explainClose, signalProjection.project, el.clientWidth, el.clientHeight,
         (id, pin) => junctionFaces.explains(id, pin), signalOcclusions);
       syncSelectionBounds();
-      if (explainClose && !reducedMotion && !signalGlyphs) {
-        signalGlyphs = new SignalGlyphs3D();
-        scene.add(signalGlyphs.mesh);
+      if (explainClose && !reducedMotion && !signalDirections) {
+        signalDirections = new SignalDirection3D();
+        scene.add(signalDirections.mesh);
       }
-      signalGlyphs?.begin({ camera, width: el.clientWidth, height: el.clientHeight, blockers: signalLabels.occupied });
+      signalDirections?.begin();
       signalSamples.length = 0;
       conveyorSamples.length = 0;
+      breakoutSamples.length = 0;
       processPointer();
       // parts rise out of the board after a rebuild
       const since = now - builtAt;
       if (dyn.risers.length) {
         let busy = false;
         for (const r of dyn.risers) {
-          const t = reducedMotion ? 1 : Math.min(1, Math.max(0, (since - r.delay) / 420));
+          const t = reducedMotion || (interactive && !workshop) ? 1 : Math.min(1, Math.max(0, (since - r.delay) / 420));
           if (t < 1) busy = true;
           r.obj.scale.y = Math.max(0.001, riseCurve(t));
         }
         if (!busy) dyn.risers = [];
       }
-      batches.rise(reducedMotion ? Infinity : since, riseCurve);
+      batches.rise(reducedMotion || (interactive && !workshop) ? Infinity : since, riseCurve);
       if (anims.size) runAnims(now, dt);
       fx.update(now, dt, reducedMotion);
       // signal particles flowing along live wires
@@ -4533,16 +4545,35 @@ export function Scene3D({
           const track = conveyor!.tracks[packet.track]!;
           sampleTrack(track, distance, smp);
           const display = capturedPacketDisplay(packet, track);
-          const height = smp.h * S + .036;
-          if (!signalGlyphs?.append(display.text, smp.x, height, smp.y, { continuous: true })) return;
+          const height = smp.h * S + .0065;
+          if (!signalDirections?.append(smp.x * S, height, smp.y * S, smp.dx, 0, smp.dy, !packet.unknown && packet.value !== 0)) return;
           if (import.meta.env.DEV) {
             const route = conveyorRoutes[packet.track]!;
-            conveyorSamples.push({ ...route, sequence: packet.sequence, text: display.text, binary: display.binary,
+            conveyorSamples.push({ ...route, sequence: packet.sequence, text: "", binary: display.binary,
               x: smp.x, y: smp.y, h: height, baseline: packet.baseline });
           }
-        }, "live");
+        }, "synchronized");
       }
-      signalGlyphs?.finish(signalTravel);
+      let breakoutGlyphBudget = 48;
+      if (signalTravel) for (const entry of dyn.breakouts) {
+        if (breakoutGlyphBudget <= 0) break;
+        if (signalView.get().detail !== "all" && !selSet.has(entry.pid)) continue;
+        entry.view.paths.forEach((path, bit) => {
+          const value = engine.value(engine.netAt(entry.part.id, `b${bit}`, entry.part.kind === "split" ? "out" : "in"), 1);
+          const phase = (packetTime(now) / 2600) % 1;
+          const point = path.getPointAt(entry.part.kind === "merge" ? 1 - phase : phase);
+          if (point.x <= .058 || point.x >= .142 || breakoutGlyphBudget <= 0) return;
+          breakoutGlyphBudget--;
+          point.y += .0015;
+          entry.holder.localToWorld(point);
+          const text = value.u ? "X" : String(value.v & 1);
+          const tangent = path.getTangentAt(entry.part.kind === "merge" ? 1 - phase : phase).transformDirection(entry.holder.matrixWorld);
+          if (entry.part.kind === "merge") tangent.negate();
+          if (signalDirections?.append(point.x, point.y, point.z, tangent.x, tangent.y, tangent.z, !value.u && value.v !== 0) && import.meta.env.DEV)
+            breakoutSamples.push({ part: entry.pid, bit, text, x: point.x, y: point.z });
+        });
+      }
+      signalDirections?.finish(signalTravel);
       if (pops.length) {
         pops = pops.filter((p) => now - p.t0 < 700);
         pops.forEach((p, i) => {
@@ -4634,7 +4665,7 @@ export function Scene3D({
         flowSim = new PacketFlow(tracks, { ...DEFAULT_FLOW, cap: PACKET_CAP });
         flowSim.observe((net, width) => engine.value(net, width), packetTime(performance.now()));
       }
-      signalGlyphs?.finish(false);
+      signalDirections?.finish(false);
       if (!signalEnabled) signalLabels.element.hidden = true;
       markDirty();
     });
@@ -4644,7 +4675,7 @@ export function Scene3D({
       if (reducedMotion) {
         flowSim?.clear();
         pops = [];
-        signalGlyphs?.finish(false);
+        signalDirections?.finish(false);
       }
       markDirty();
     };
@@ -4652,7 +4683,7 @@ export function Scene3D({
       resetTeachingTrace();
       flowSim?.clear();
       pops = [];
-      signalGlyphs?.finish(false);
+      signalDirections?.finish(false);
       if (document.hidden) signalLabels.element.hidden = true;
       else markDirty();
       if (document.hidden) junctionFaces.layout(false, camera, 0, anims, showJunctionFace);
@@ -4682,6 +4713,7 @@ export function Scene3D({
           id, points: points.map((point) => ({ x: point.x, y: point.y, h: (point.h ?? 0) * S })),
           track: tracks[trackWire.indexOf(id)],
         })),
+        relays: () => dyn.relays.map(relay => ({ id: relay.pid, ...relay.view.group.userData.relay, angles: relay.view.inputPins.map((_, index) => { const pivot = relay.view.group.getObjectByName(`relay-contact-${index}`)!; return Math.abs(relay.part.kind === "and" ? pivot.rotation.x : pivot.rotation.z); }) })),
         ioHardware: () => dyn.hardware.map((hardware) => {
           const object = hardware.view.group;
           object.updateWorldMatrix(true, true);
@@ -4711,17 +4743,18 @@ export function Scene3D({
         })),
         noteDeckBounds: () => baseGroup.getObjectByName("logic-work-deck")?.userData.bounds,
         signals: () => ({
+          breakoutCarriers: breakoutSamples.map(sample => ({ ...sample })),
           enabled: signalEnabled,
           motionReady: teachingActive,
           labels:
             signalLabels.element.hidden || signalLabels.billboards.hidden
               ? 0
               : signalLabels.element.querySelectorAll("[data-signal-port]:not([hidden])").length,
-          glyphs: signalGlyphs?.mesh.count ?? 0,
-          words: signalGlyphs?.words().map((word) => ({ ...word })) ?? [],
+          glyphs: signalDirections?.mesh.count ?? 0,
+          words: [],
           labelBoxes: signalLabels.occupied.map((box) => ({ ...box })),
           captured: signalSamples.map((sample) => ({ ...sample })),
-          carriers: signalGlyphs?.mesh.visible ? conveyorSamples.map((sample) => ({ ...sample })) : [],
+          carriers: signalDirections?.mesh.visible ? conveyorSamples.map((sample) => ({ ...sample })) : [],
         }),
         pose: () => {
           const p = currentPose();
@@ -4742,6 +4775,7 @@ export function Scene3D({
           placing,
           controls: controls.enabled,
           hovered,
+          partMotion: [...holders].map(([id, holder]) => ({ id, lift: holder.matrixAutoUpdate ? 0 : holder.matrix.elements[13]! - holder.position.y, scaleY: holder.scale.y })),
           anims: [...anims.entries()].map(([k, a]) => [k, a.kind, Math.round(a.ms ?? -1)]),
         }),
       };
@@ -4774,7 +4808,7 @@ export function Scene3D({
       stopSignalControlObservation();
       signalLabels.dispose();
       junctionFaces.dispose();
-      signalGlyphs?.dispose();
+      signalDirections?.dispose();
       unsubEditor();
       endDrag(null, true);
       el.removeEventListener("pointerdown", onDownCapture, { capture: true });

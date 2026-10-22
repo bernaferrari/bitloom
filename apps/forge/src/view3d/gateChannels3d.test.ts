@@ -30,8 +30,11 @@ describe("exposed gate channels", () => {
       const second = path.points[input ? 1 : path.points.length - 2]!;
       expect(first.x).toBe(path.port.position.x); expect(first.y).toBe(path.port.position.y);
       expect(first.h).toBeCloseTo(.09);
-      expect(second.x).toBe(first.x); expect(second.y).toBe(first.y);
-      expect(second.h).toBeCloseTo(1.26);
+      expect(Math.hypot(second.x - first.x, second.y - first.y)).toBeCloseTo(1.5);
+      expect(second.h).toBeCloseTo(.09);
+      const access = path.points[input ? 2 : path.points.length - 3]!;
+      expect(access.x).toBeCloseTo(second.x); expect(access.y).toBeCloseTo(second.y);
+      expect(access.h).toBeCloseTo(1.26);
     }
     const channels = new GateChannels3D();
     channels.sync(paths.map((path) => ({ points: path.points, color: "#d6ae6c" })));
@@ -41,7 +44,7 @@ describe("exposed gate channels", () => {
     expect(matrix.determinant()).toBeGreaterThan(0);
     const first = new THREE.Vector3(-.5, 0, 0).applyMatrix4(matrix);
     const last = new THREE.Vector3(.5, 0, 0).applyMatrix4(matrix);
-    expect(first.y).toBeCloseTo(.009); expect(last.y).toBeCloseTo(.126);
+    expect(first.y).toBeCloseTo(.009); expect(last.y).toBeCloseTo(.009);
     const color = new THREE.Color(); mesh.getColorAt(0, color);
     expect(color.getHexString()).toBe("d6ae6c");
     channels.sync([]); expect(mesh.count).toBe(0);

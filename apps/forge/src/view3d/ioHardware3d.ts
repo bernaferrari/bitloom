@@ -1,3 +1,4 @@
+import { carveComponentEntrances } from "./componentEntrances3d";
 import * as THREE from "three";
 import { lightAppearance } from "../render/lightAppearance";
 import { MACHINE_FINISH } from "./tokens3d";
@@ -104,7 +105,8 @@ export function createIOHardware3D({ kind, w, h, color, driven = false }: {
   const stateColors = appearances.map((appearance) => new THREE.Color(appearance.lens));
   const lensMaterial = new THREE.MeshStandardMaterial({ roughness: 0.31, metalness: 0, emissiveIntensity: 0 });
   ownedMaterials.push(lensMaterial);
-  const base = mesh("housing", geometry("housing", () => roundedSolid(w - 0.008 * scale, h - 0.008 * scale, 0.064 * scale, 0.034 * scale, 0.005 * scale)), finish("base", 0.62, 0.15));
+  const base = mesh("housing", geometry("housing", () => carveComponentEntrances(roundedSolid(w - 0.008 * scale, h - 0.008 * scale, 0.064 * scale, 0.034 * scale, 0.005 * scale),
+    [{ x: (kind === "led" ? 0 : w) - .004 * scale, z: h / 2 - .004 * scale, dx: kind === "led" ? -1 : 1, dz: 0 }], { offsetY: .002 * scale })), finish("base", 0.62, 0.15));
   base.position.set(0.004 * scale, 0.002 * scale, 0.004 * scale);
   const openingW = (kind === "led" ? 0.140 : 0.282) * scale;
   const openingH = 0.140 * scale;

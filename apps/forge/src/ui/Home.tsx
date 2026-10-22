@@ -1,6 +1,6 @@
 import { tx } from "../i18n";
 import { useEffect, useId, useMemo, useState } from "react";
-import { G, type Project } from "../model/types";
+import { G, type Project, type ViewMode } from "../model/types";
 import { partGeom, propsOf } from "../model/library";
 import { partBounds, roundedPath, routeCircuit } from "../model/geometry";
 import { PartBody, SvgDefs, rotTransform } from "../render/PartBody";
@@ -314,6 +314,7 @@ export function Home() {
                 blurb={tx(ex.blurb, locale)}
                 build={ex.build}
                 speed={ex.speed}
+                initialView={ex.initialView}
               />
             ))}
           </div>
@@ -328,11 +329,13 @@ function ExampleCard({
   blurb,
   build,
   speed,
+  initialView,
 }: {
   name: string;
   blurb: string;
   build: () => Project;
   speed?: number;
+  initialView?: ViewMode;
 }) {
   const t = useT();
   const descriptionId = useId();
@@ -343,7 +346,7 @@ function ExampleCard({
       aria-label={`${t("home.open")} ${name}`}
       aria-describedby={descriptionId}
       onClick={() => {
-        loadProject(build());
+        loadProject(build(), { view: initialView });
         editor.set({ running: true, ...(speed ? { speed } : {}) });
       }}
     >

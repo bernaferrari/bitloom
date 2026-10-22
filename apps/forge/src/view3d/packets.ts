@@ -356,7 +356,7 @@ export class ObservedFlow {
   }
 
   /** Visitor receives reusable objects; copy fields if retaining an observation outside this frame. */
-  step(now: number, valueOf: (net: number, width: number) => { v: number; u: number }, visit: (packet: ObservedPacket, distance: number, progress: number) => void, mode: "sampled" | "live" = "sampled"): number {
+  step(now: number, valueOf: (net: number, width: number) => { v: number; u: number }, visit: (packet: ObservedPacket, distance: number, progress: number) => void, mode: "sampled" | "live" | "synchronized" = "sampled"): number {
     const time = Math.max(this.lastTime ?? 0, Number.isFinite(now) ? now : this.lastTime ?? 0);
     this.lastTime = time;
     const frame = ++this.frame;
@@ -366,6 +366,21 @@ export class ObservedFlow {
     for (const lane of this.lanes) {
       const track = this.tracks[lane.track]!;
       if (track.net < 0 || !lane.slots.length) continue;
+      if (mode === "synchronized") {
+        // These are live value annotations, not simulated particles. One shared
+        // presentation cycle prevents drawing length from masquerading as delay.
+        let current = this.currentValues.get(track.net);
+        if (!current) { current = valueOf(track.net, track.width); this.currentValues.set(track.net, current); }
+        const packet = lane.slots[0]!;
+        const cycle = time / 1800, progress = cycle - Math.floor(cycle);
+        packet.sequence = Math.floor(cycle); packet.t0 = packet.sequence * 1800;
+        packet.observedAt = time; packet.baseline = false;
+        packet.value = current.v; packet.unknownMask = current.u; packet.unknown = current.u !== 0;
+        visit(packet, progress * track.len, progress);
+        drawn++;
+        lane.initialized = true;
+        continue;
+      }
       const offset = track.phaseOffset ?? 0;
       const phase = conveyorPhase(time, speed, gap, offset);
       const newest = Math.floor((time * speed / 1000 - offset) / gap);

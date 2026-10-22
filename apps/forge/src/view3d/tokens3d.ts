@@ -488,12 +488,12 @@ export function partDecal(t: TopInput): Decal {
         // The physical housing is geometry; this decal only engraves contact numbers.
         for (const x of pins) {
           if (!/^b\d+$/.test(x.id)) continue;
-          upright(ctx, rot, W / 2, x.at * G, () => {
-            setFont(ctx, "500 5.5px Inter, sans-serif", 0.11);
+          upright(ctx, rot, (part.kind === "split" ? W - 4.2 : 4.2), x.at * G, () => {
+            setFont(ctx, `600 ${(x.label?.length ?? 1) > 1 ? 2.2 : 3.5}px Inter, sans-serif`, 0);
             ctx.fillStyle = MACHINE_FINISH.ink;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillText(x.label ?? "", W / 2, x.at * G);
+            ctx.fillText(x.label ?? "", (part.kind === "split" ? W - 4.2 : 4.2), x.at * G);
           });
         }
         return;

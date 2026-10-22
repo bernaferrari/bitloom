@@ -1,5 +1,5 @@
 import type { Text } from "../i18n";
-import type { Circuit, Part, Project, Rot } from "../model/types";
+import type { Circuit, Part, Project, Rot, ViewMode } from "../model/types";
 import { uid } from "../state/store";
 import { buildGpuProject } from "./gpuExample";
 
@@ -35,6 +35,8 @@ export interface Example {
   accent: string;
   /** Suggested clock speed in Hz. */
   speed?: number;
+  /** Preferred first view for examples whose teaching mechanism is spatial. */
+  initialView?: ViewMode;
 }
 
 export const EXAMPLES: Example[] = [
@@ -153,6 +155,27 @@ export const EXAMPLES: Example[] = [
         b.wire(cmp, "gt", gt, "i");
         b.note(0, 12, "Click ▲ or ▼ on A or B to change them.");
       }),
+  },
+  {
+    id: "relay-lab",
+    accent: "#80b6cd",
+    initialView: "3d",
+    name: { en: "Relay lab", pt: "Laboratório de relés", fr: "Atelier de relais", hi: "रिले प्रयोगशाला", "zh-TW": "繼電器實驗室", "zh-CN": "继电器实验室" },
+    blurb: { en: "Move real contacts to understand AND, OR and NOT.", pt: "Mova contatos para entender AND, OR e NOT.", fr: "Manipulez des contacts pour comprendre AND, OR et NOT.", hi: "संपर्क चलाकर AND, OR और NOT को समझें।", "zh-TW": "操作接點，理解 AND、OR 與 NOT。", "zh-CN": "操作触点，理解 AND、OR 和 NOT。" },
+    build: () => project("Relay lab", b => {
+      for (const [kind, y, outputName] of [["and", 0, "Both"], ["or", 8, "Either"], ["not", 16, "Opposite"]] as const) {
+        const a = b.part("switch", 0, y, {}, "A");
+        const gate = b.part(kind, 8, y, { bits: 1 });
+        const lamp = b.part("led", 18, y + (kind === "not" ? 0 : 1), {}, outputName);
+        b.wire(a, "o", gate, "i0");
+        if (kind !== "not") {
+          const inputB = b.part("switch", 0, y + 4, {}, "B");
+          b.wire(inputB, "o", gate, "i1");
+        }
+        b.wire(gate, "o", lamp, "i");
+      }
+      b.note(0, 21, "Toggle the inputs. Follow +5 V through the contacts to the output.");
+    }),
   },
 ];
 

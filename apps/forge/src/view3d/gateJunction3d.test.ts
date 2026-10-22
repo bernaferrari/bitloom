@@ -152,8 +152,8 @@ describe("observed road junction semantics", () => {
         const pin = actual.find((candidate) => candidate.spec.id === road.port.pin)!;
         expect(road.port.position).toEqual(pin.pos);
         expect(road.points[0]).toEqual({
-          x: pin.pos.x - pin.dir.x * 0.32,
-          y: pin.pos.y - pin.dir.y * 0.32,
+          x: pin.pos.x - pin.dir.x * 1.5,
+          y: pin.pos.y - pin.dir.y * 1.5,
         });
         expect(road.points.at(-1)).not.toEqual(roads.center);
         expect(road.points.at(-1)!.x).toBeGreaterThanOrEqual(roads.center.x - roads.station.w / 2);

@@ -16,6 +16,7 @@ type Spatial = {
   screenOf(x: number, y: number, h?: number): Point;
   signals(): { carriers: Carrier[] };
   junctions(): { id: string; visible: boolean }[];
+  relays(): { id: string; contacts: (number | string)[]; actualOutput: number | string }[];
   ioHardware(): { id: string; at: Point }[];
 };
 type Clip = { x: number; y: number; width: number; height: number };
@@ -101,7 +102,10 @@ async function clearSelection(page: Page, mode: Mode, touch: boolean) {
 }
 async function readableGateFaces(page: Page, mode: Mode, touch: boolean) {
   if (mode === "Schematic") return;
-  const visible = () => page.evaluate(() => (window as unknown as { __forge3d: Spatial }).__forge3d.junctions().filter((face) => face.visible).map((face) => face.id).sort());
+  const visible = () => page.evaluate(() => {
+    const view = (window as unknown as { __forge3d: Spatial }).__forge3d;
+    return [...view.junctions().filter(face => face.visible).map(face => face.id), ...view.relays().map(relay => relay.id)].sort();
+  });
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   for (let attempt = 0; attempt < 6 && (await visible()).length < 2; attempt++) {
     await cameraAction(page, "Zoom in", touch);
@@ -182,13 +186,13 @@ async function pixels(page: Page, clips: Clip[]) {
 }
 function difference(a: number[], b: number[]) {
   expect(a.length).toBe(b.length);
-  let sum = 0, changed = 0;
+  let sum = 0, changed = 0, changedSum = 0;
   for (let i = 0; i < a.length; i += 4) {
     const delta = Math.abs(a[i]! - b[i]!) + Math.abs(a[i + 1]! - b[i + 1]!) + Math.abs(a[i + 2]! - b[i + 2]!);
     sum += delta;
-    if (delta > 48) changed++;
+    if (delta > 48) { changed++; changedSum += delta; }
   }
-  return { mean: sum / (a.length * .75), changed };
+  return { mean: sum / (a.length * .75), changed, contrast: changedSum / Math.max(1, changed * 3) };
 }
 async function evidence(page: Page, info: TestInfo, name: string) {
   const path = info.outputPath(`${name}.png`); await page.screenshot({ path, timeout: 30_000 });
@@ -197,7 +201,7 @@ async function evidence(page: Page, info: TestInfo, name: string) {
   await copyFile(path, resolve(directory, `forge-signal-conveyor-${name}-${info.project.name.replace("chromium-", "")}.png`));
 }
 
-for (const mode of ["Schematic", "2.5D", "3D"] as const) test(`${mode}: continuous observed bits travel through bent wires and gates without driving the simulator`, async ({ page }, info) => {
+for (const mode of ["Schematic", "2.5D", "3D"] as const) test(`${mode}: direction markers follow bent wires while live values remain independent of motion`, async ({ page }, info) => {
   test.setTimeout(300_000);
   page.setDefaultTimeout(10_000);
   const touch = !!info.project.use.hasTouch, errors: string[] = [];
@@ -235,10 +239,17 @@ for (const mode of ["Schematic", "2.5D", "3D"] as const) test(`${mode}: continuo
   await info.attach("steady-frames", { contentType: "application/json", body: JSON.stringify(steady) });
   expect(late.length, "traffic continues beyond the original one-trip duration").toBeGreaterThan(0);
   expect(Math.max(...late.map((item) => item.sequence))).toBeGreaterThan(Math.max(...steady[0]!.drawn.map((item) => item.sequence)));
-  expect(new Set(all.filter((item) => item.part).map((item) => item.part))).toEqual(new Set(["and", "not"]));
+  if (mode === "Schematic") expect(new Set(all.filter(item => item.part).map(item => item.part))).toEqual(new Set(["and", "not"]));
+  else {
+    // Physical relays use input coils and powered contacts, not consumable bit tokens inside the housing.
+    expect(all.filter(item => item.part)).toEqual([]);
+    expect(await page.evaluate(() => (window as unknown as { __forge3d: Spatial }).__forge3d.relays().map(relay => ({ id: relay.id, contacts: relay.contacts, output: relay.actualOutput })))).toEqual([
+      { id: "and", contacts: [1, 0], output: 0 }, { id: "not", contacts: [1], output: 1 },
+    ]);
+  }
   expect(new Set(all.map((item) => item.binary))).toEqual(new Set(["0", "1"]));
   expect(moved(steady, false), "the same drawn wire carrier moves through space").toBe(true);
-  expect(moved(steady, true), "the same drawn carrier moves inside a gate").toBe(true);
+  if (mode === "Schematic") expect(moved(steady, true), "the same drawn carrier moves inside a schematic gate").toBe(true);
   const bent = all.filter((item) => item.wire === "high-input" && !item.part);
   expect(Math.max(...bent.map((item) => item.x)) - Math.min(...bent.map((item) => item.x)), "wire traffic follows the horizontal leg").toBeGreaterThan(2);
   expect(Math.max(...bent.map((item) => item.y)) - Math.min(...bent.map((item) => item.y)), "wire traffic follows the vertical leg").toBeGreaterThan(2);
@@ -258,7 +269,7 @@ for (const mode of ["Schematic", "2.5D", "3D"] as const) test(`${mode}: continuo
   const changed = await observed(page), seen = new Set<string>();
   await expect.poll(async () => {
     for (const carrier of await carriers(page, mode)) seen.add(`${carrier.id}=${carrier.binary}`);
-    return ["low-input=1", "and:o=1", "not:o=0", "not-light-wire=0"].every((key) => seen.has(key));
+    return (mode === "Schematic" ? ["low-input=1", "and:o=1", "not:o=0", "not-light-wire=0"] : ["low-input=1", "and-light-wire=1", "not-light-wire=0"]).every(key => seen.has(key));
   }, { timeout: 12_000, intervals: [83, 83, 83] }).toBe(true);
   expect(changed.project).toEqual(original.project); expect(changed.past).toBe(original.past); expect(changed.future).toBe(original.future);
   expect((await observed(page)).runtime).toEqual(changed.runtime);
@@ -266,7 +277,7 @@ for (const mode of ["Schematic", "2.5D", "3D"] as const) test(`${mode}: continuo
 
   // Use the drawn routes' bounded footprint, rather than racing one short-lived glyph's position.
   // Several native frames cover a full admission interval, even on a software WebGL renderer.
-  const clips = [clipAround(page, bent.map((item) => item.at)), clipAround(page, all.filter((item) => item.part === "and").map((item) => item.at))];
+  const clips = [clipAround(page, bent.map(item => item.at)), ...(mode === "Schematic" ? [clipAround(page, all.filter(item => item.part === "and").map(item => item.at))] : [])];
   const beforePixels: Awaited<ReturnType<typeof pixels>>[] = [];
   for (let frame = 0; frame < 8; frame++) {
     beforePixels.push(await pixels(page, clips));
@@ -279,9 +290,10 @@ for (const mode of ["Schematic", "2.5D", "3D"] as const) test(`${mode}: continuo
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const afterPixels = await pixels(page, clips);
   const deltas = clips.map((_, index) => beforePixels.map((frame) => ({ ...difference(frame[index]!.rgba, afterPixels[index]!.rgba), png: frame[index]!.png })).sort((a, b) => b.changed - a.changed)[0]!);
-  for (const [index, name] of ["wire", "gate"].entries()) {
+  for (const [index, name] of (mode === "Schematic" ? ["wire", "gate"] : ["wire"]).entries()) {
     expect(deltas[index]!.changed, `${name} traffic contributes actual contrasting pixels`).toBeGreaterThan(8);
-    expect(deltas[index]!.mean, `${name} traffic differs from the same static circuit`).toBeGreaterThan(.12);
+    // Narrow channel inlays should contrast locally, not fill the old floating-label footprint.
+    expect(deltas[index]!.contrast, `${name} direction markers contrast against their cable`).toBeGreaterThan(24);
     await info.attach(`${name}-carrier-pixels`, { body: deltas[index]!.png, contentType: "image/png" });
     await info.attach(`${name}-static-pixels`, { body: afterPixels[index]!.png, contentType: "image/png" });
   }

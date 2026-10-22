@@ -1,3 +1,6 @@
+import { canOpenGateCircuit } from "../model/gateCircuit";
+import { openGateCircuit } from "../state/gateCircuit";
+import { relayGateSupported, relayTeaching } from "../render/relayTeaching";
 import type { CSSProperties } from "react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
@@ -267,6 +270,8 @@ function PartInspector({ part }: { part: Part }) {
   const parentDriven = engine.inputIsDriven(part.id);
   const bits = Number(props.bits ?? 1);
   const hasLiveRule = signalRuleKey(part.kind, Number(props.inputs ?? 1)) !== null;
+  const view = useStore(editor, s => s.view);
+  const relayCopy = (view === "3d" || view === "iso") && relayGateSupported(part.kind, bits) ? relayTeaching(part.kind, locale) : null;
 
   return (
     <div className="insp">
@@ -284,6 +289,16 @@ function PartInspector({ part }: { part: Part }) {
       {isInput && !parentDriven && <InputValueEditor key={`${project.id}:${active}:${instanceTrail.join("/")}:${part.id}`} id={part.id} bits={part.kind === "number" ? bits : 1} />}
       {parentDriven && <ParentInputSource part={part} />}
       <SignalInspector part={part} />
+      {relayCopy && <section className="insp-section" data-relay-explanation="" aria-label={relayCopy.title}>
+        <h4>{relayCopy.title}</h4>
+        <p>{relayCopy.description}</p>
+        <p className="hint">{relayCopy.ideal}</p>
+      </section>}
+      {!part.locked && canOpenGateCircuit(part) && <section className="insp-section">
+        <button type="button" className="btn" onClick={() => openGateCircuit(part.id)}>
+          <I.chip size={14} /> {({ en: "Open as circuit", pt: "Abrir como circuito", fr: "Ouvrir en circuit", hi: "सर्किट के रूप में खोलें", "zh-TW": "展開為電路", "zh-CN": "展开为电路" })[locale]}
+        </button>
+      </section>}
       <PicturePanel inline partId={part.id} />
       <PixelInspector part={part} />
       <NandPackagePanel partId={part.id} />

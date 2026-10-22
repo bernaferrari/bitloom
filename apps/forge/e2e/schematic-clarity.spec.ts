@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { mkdir, copyFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { selectView } from "./editor-controls";
+import { chooseSignalMode } from "./signal-modes";
+import { cameraAction, selectView } from "./editor-controls";
 import { buildScene } from "../src/canvas/scene";
 import type { Project } from "../src/model/types";
 
@@ -68,4 +69,30 @@ test("counter labels fit and crossing shoulders have no dark fitting", async ({ 
   await expect(fit).toBeEnabled({ timeout: 30_000 }); await fit.click();
   await expect.poll(() => page.evaluate(() => (window as any).__forge3d.pose().anim)).toBe(false);
   await page.screenshot({ path: resolve(directory, `forge-breakout-3d-${info.project.name}.png`) });
+  await chooseSignalMode(page, "All signals", !!info.project.use.hasTouch);
+  const contact = await page.evaluate(() => (window as any).__forge3d.screenOf(22, 1.37, .032));
+  await page.mouse.click(contact.x, contact.y);
+  await cameraAction(page, "Fit selection", !!info.project.use.hasTouch);
+  await expect.poll(() => page.evaluate(() => (window as any).__forge3d.pose().anim)).toBe(false);
+  await page.screenshot({ path: resolve(directory, `forge-breakout-cutaway-${info.project.name}.png`) });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect.poll(() => page.evaluate(() => (window as any).__forge3d.signals().breakoutCarriers.length), { timeout: 20_000 }).toBeGreaterThan(0);
+  const samples = await page.evaluate(() => new Promise<any[]>(resolve => {
+    const seen: any[] = []; const start = performance.now();
+    const read = () => {
+      seen.push(...(window as any).__forge3d.signals().breakoutCarriers);
+      if (performance.now() - start < 3000) requestAnimationFrame(read); else resolve(seen);
+    }; requestAnimationFrame(read);
+  }));
+  const own = samples.filter(sample => sample.part === "split");
+  expect(own.length).toBeGreaterThan(0);
+  for (const sample of own) expect(sample.text).toBe(sample.bit % 2 === 0 ? "1" : "0");
+  const first = own[0]!;
+  expect(own.some(sample => sample.bit === first.bit && Math.hypot(sample.x - first.x, sample.y - first.y) > .003)).toBe(true);
+  await page.screenshot({ path: resolve(directory, `forge-breakout-flow-${info.project.name}.png`) });
+  await chooseSignalMode(page, "Hidden", !!info.project.use.hasTouch);
+  const close = page.getByRole("button", { name: "Close panel", exact: true });
+  if (await close.isVisible()) await close.click();
+  await page.mouse.click(30, page.viewportSize()!.height - 130);
+  await page.screenshot({ path: resolve(directory, `forge-breakout-tunnels-${info.project.name}.png`) });
 });

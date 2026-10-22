@@ -96,8 +96,8 @@ describe("2D bus annotations share visible space", () => {
   });
 });
 
-describe("numeric packets follow the visible crossing", () => {
-  it("carries an observed 1 over the bridge instead of through the other wire", () => {
+describe("direction markers follow the visible crossing", () => {
+  it("keeps a direction marker on the bridge with its live state in metadata", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
     let next: FrameRequestCallback | undefined;
     vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { next = callback; return 1; });
@@ -120,13 +120,14 @@ describe("numeric packets follow the visible crossing", () => {
     engine.setInput("a", 1);
     const frame = () => { const callback = next!; next = undefined; callback(wall); };
     frame();
-    let remaining = (wire.cum[apexIndex]! % 72) / 90 * 1000;
+    let remaining = wire.cum[apexIndex]! / wire.len * 1800;
     while (remaining > 1e-8) { const delta = Math.min(200, remaining); wall += delta; remaining -= delta; frame(); }
     const packet = [...root.querySelectorAll('[data-signal-carrier="over"][display="inline"]')].find((element) => {
       const at = element.getAttribute("transform")!.match(/translate\(([^ ]+) ([^)]+)\)/)!;
       return Math.hypot(Number(at[1]) - apex.x, Number(at[2]) - apex.y) < 1e-6;
     })!;
     expect(packet.getAttribute("data-signal-value")).toBe("1");
+    expect(packet.querySelector("text")?.textContent).toBe("");
     const transform = packet.getAttribute("transform")!.match(/translate\(([^ ]+) ([^)]+)\)/)!;
     expect(Number(transform[1])).toBeCloseTo(apex.x); expect(Number(transform[2])).toBeCloseTo(apex.y);
     expect(apex.y).toBe(45);

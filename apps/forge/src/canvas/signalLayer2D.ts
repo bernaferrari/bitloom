@@ -358,9 +358,11 @@ export class SignalLayer2D {
     value.element.setAttribute("data-signal-carrier-sequence", String(packet.sequence));
     if (route.part) value.element.setAttribute("data-signal-carrier-part", route.part);
     else value.element.removeAttribute("data-signal-carrier-part");
-    if (value.binary !== display.binary) { show(value, display); sized(value, Math.max(18, display.text.length * 7 + 8)); }
+    if (value.binary !== display.binary) show(value, display, "");
+    value.rect.setAttribute("x", "-2.5"); value.rect.setAttribute("y", "-.65");
+    value.rect.setAttribute("width", "5"); value.rect.setAttribute("height", "1.3"); value.rect.setAttribute("rx", ".65");
     value.element.setAttribute("display", "inline");
-    value.element.setAttribute("transform", `translate(${this.sample.x} ${this.sample.y}) scale(${1 / config.camera.zoom})`);
+    value.element.setAttribute("transform", `translate(${this.sample.x} ${this.sample.y}) rotate(${Math.atan2(this.sample.dy, this.sample.dx) * 180 / Math.PI}) scale(${1 / config.camera.zoom})`);
     this.carriersPainted++;
   };
   private frame = (now: number) => {
@@ -375,7 +377,7 @@ export class SignalLayer2D {
     // Captured events belong in the trace, never overlaid as stale live signal values.
     this.flow?.step(this.clock.now);
     this.carriersPainted = 0;
-    this.conveyor?.step(this.clock.now, this.valueOf, this.paintCarrier, "live");
+    this.conveyor?.step(this.clock.now, this.valueOf, this.paintCarrier, "synchronized");
     for (let i = this.carriersPainted; i < this.carrierPool.length; i++) this.carrierPool[i]!.element.setAttribute("display", "none");
     for (let i = this.painted; i < this.pool.length; i++) this.pool[i]!.element.setAttribute("display", "none");
     if (this.flow?.packets.length || this.conveyor?.tracks.length) this.raf = requestAnimationFrame(this.frame);

@@ -75,7 +75,8 @@ export function tagTexture(text: string, accent = "#7c8cff") {
 export function gateShape(kind: string, W: number, H: number) {
   const s = new THREE.Shape();
   const bubble = kind === "nand" || kind === "nor" || kind === "xnor" || kind === "not";
-  const bw = bubble ? W - 0.07 : W;
+  // The shell overlaps its inversion cap; there is no floating puck or air gap at the outlet.
+  const bw = bubble ? W - 0.055 : W;
   if (kind === "and" || kind === "nand") {
     const r = H / 2;
     s.moveTo(0, 0);

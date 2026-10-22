@@ -117,3 +117,17 @@ describe("physical input and indicator hardware", () => {
     expect(a.pickables.length).toBeLessThanOrEqual(6);
   });
 });
+
+it.each(["led", "switch", "button"] as const)("opens a genuine recessed cable entrance in the %s housing", kind => {
+  const owned = resources(), w = kind === "led" ? .2 : .4;
+  const view = createIOHardware3D({ kind, w, h: .2 }, owned.callbacks);
+  view.group.updateMatrixWorld(true);
+  const outward = kind === "led" ? -1 : 1, x = kind === "led" ? 0 : w;
+  const ray = (height: number) => new THREE.Raycaster(new THREE.Vector3(x + outward * .03, height, .1), new THREE.Vector3(-outward, 0, 0), 0, .12).intersectObject(view.group, true);
+  expect(ray(.009)).toHaveLength(0);
+  expect(ray(.045).length).toBeGreaterThan(0);
+  owned.geometries.forEach(geometry => geometry.dispose());
+  owned.materials.forEach(material => material.dispose());
+  owned.textures.forEach(texture => texture.dispose());
+  view.ownedMaterials.forEach(material => material.dispose());
+});

@@ -1,3 +1,5 @@
+import { canOpenGateCircuit } from "../model/gateCircuit";
+import { openGateCircuit } from "../state/gateCircuit";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { G, type Note, type Part, type Vec } from "../model/types";
 import { LIBRARY, partGeom, propsOf } from "../model/library";
@@ -773,6 +775,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
       const id = partEl.getAttribute("data-part")!;
       const part = partOf(id);
       if (part?.kind === "chip") enterChip(id);
+      else if (part && canOpenGateCircuit(part)) openGateCircuit(id);
       return;
     }
     const noteEl = target.closest("[data-note]");

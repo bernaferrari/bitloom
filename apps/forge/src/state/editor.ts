@@ -770,7 +770,8 @@ export function finishView(camera?: Camera) {
   editor.set({ view: to, viewFrom: s.view, viewLeaving: null, quickAdd: null, view3dReady: false, ...(camera ? { camera } : {}) });
 }
 
-export function loadProject(project: Project, opts: { fit?: boolean } = {}) {
+export function loadProject(project: Project, opts: { fit?: boolean; view?: ViewMode } = {}) {
+  const view = opts.view ?? "2d";
   editor.set({
     project,
     active: project.main,
@@ -781,10 +782,11 @@ export function loadProject(project: Project, opts: { fit?: boolean } = {}) {
     future: [],
     screen: "editor",
     quickAdd: null,
-    view: "2d",
+    view,
     placing: null,
     partsDrawer: false,
-    viewFrom: "2d",
+    viewFrom: view,
+    view3dReady: false,
     viewLeaving: null,
   });
   if (opts.fit !== false) requestFit();

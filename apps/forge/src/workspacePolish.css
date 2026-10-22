@@ -661,3 +661,8 @@ dialog.scrim.cs-native-modal::backdrop {
     transition: none;
   }
 }
+
+/* Relay teaching copy follows the compact rhythm of the live signal readout. */
+[data-relay-explanation] { font-size: 12px; line-height: 1.5; }
+[data-relay-explanation] > :is(h4, p) { margin: 0; }
+[data-relay-explanation] > h4 { font-size: 12px; }

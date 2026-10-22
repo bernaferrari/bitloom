@@ -1,3 +1,4 @@
+import { componentInspectionInset } from "./componentEntrances3d";
 import * as THREE from "three";
 import { partBounds, placedPins, rotateLocal, type PlacedPin } from "../model/geometry";
 import { partGeom } from "../model/library";
@@ -168,13 +169,17 @@ export function junctionRoads3D(face: ObservedJunction3D) {
     x: face.bounds.x + face.bounds.w / 2,
     y: face.bounds.y + face.bounds.h / 2,
   };
+  const first = face.inputs[0]!;
+  const span = Math.abs((face.output.position.x - first.position.x) * first.direction.x +
+    (face.output.position.y - first.position.y) * first.direction.y) * S;
+  const inset = componentInspectionInset(span) / S;
   const inside = (port: JunctionPort) => ({
-    x: port.position.x - port.direction.x * 0.32,
-    y: port.position.y - port.direction.y * 0.32,
+    x: port.position.x - port.direction.x * inset,
+    y: port.position.y - port.direction.y * inset,
   });
   const unary = face.inputs.length === 1;
   const station = {
-    w: unary ? 0.96 : face.rule.rule === "different" ? 2.18 : 1.72,
+    w: unary ? 0.48 : face.rule.rule === "different" ? 2.18 : 1.72,
     h: unary ? 0.84 : Math.max(1.1, (face.inputs.length - 1) * 0.38 + 0.4),
   };
   const terminal = (point: Vec) => {
@@ -240,8 +245,7 @@ export function junctionReadoutPins3D(face: ObservedJunction3D): string[] {
     .map((port) => port.pin);
 }
 
-/** One shared path for visible copper and moving readouts. Values rise outside the shell,
- * then follow exposed surface conductors; no invisible diagonal through the gate body. */
+/** One shared path: enter the housing horizontally, rise through an inspection well, then follow the exposed logic cutaway. */
 export function gateSignalPaths3D(face: ObservedJunction3D) {
   const roads = junctionRoads3D(face);
   const height = (face.height + .016) / S;
@@ -249,11 +253,11 @@ export function gateSignalPaths3D(face: ObservedJunction3D) {
   const floor = (point: Vec): TrackPoint => ({ ...point, h: Math.max(.009, face.height - .11 + .009) / S });
   const paths = roads.inputs.map((lane) => ({
     port: lane.port, dir: "in" as const,
-    points: [floor(lane.port.position), top(lane.port.position), ...quadraticLane(lane.points).map(top)],
+    points: [floor(lane.port.position), floor(lane.points[0]!), ...quadraticLane(lane.points).map(top)],
   }));
   const output = roads.invert ? [roads.invert, roads.output.at(-1)!] : roads.output;
   return [...paths, { port: face.output, dir: "out" as const,
-    points: [...output.map(top), top(face.output.position), floor(face.output.position)],
+    points: [...output.map(top), floor(output.at(-1)!), floor(face.output.position)],
   }];
 }
 
