@@ -91,10 +91,9 @@ function floorTile(P: number) {
     const k = P / 32;
     const svg =
       `<svg xmlns='http://www.w3.org/2000/svg' width='${P}' height='${P}' viewBox='0 0 ${P} ${P}'>` +
-      `<rect width='${P}' height='${P}' fill='#0b0f16'/>` +
-      `<rect x='${k}' y='${k}' width='${P - 2 * k}' height='${P - 2 * k}' rx='${k * 1.6}' fill='#11161f'/>` +
-      `<path d='M${k * 2.5} ${k * 1.7} H${P - k * 2.5}' stroke='#ffffff' stroke-opacity='0.04' stroke-width='${k * 0.7}'/>` +
-      `<circle cx='${k * 3}' cy='${k * 3}' r='${k * 0.7}' fill='#1b2230'/><circle cx='${P - k * 3}' cy='${P - k * 3}' r='${k * 0.7}' fill='#1b2230'/>` +
+      `<rect width='${P}' height='${P}' fill='#ebe7dd'/>` +
+      `<rect x='${k}' y='${k}' width='${P - 2 * k}' height='${P - 2 * k}' rx='${k * 1.6}' fill='#f1eee6'/>` +
+      `<circle cx='${k * 3}' cy='${k * 3}' r='${k * 0.7}' fill='#ddd7c9'/><circle cx='${P - k * 3}' cy='${P - k * 3}' r='${k * 0.7}' fill='#ddd7c9'/>` +
       `</svg>`;
     t = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
     tiles.set(P, t);
@@ -107,7 +106,7 @@ export function floorStyle(cam: { x: number; y: number; zoom: number }): React.C
   const P = cam.zoom < 0.5 ? G * 16 : G * 4;
   const s = P * cam.zoom;
   return {
-    backgroundColor: "#0a0d13",
+    backgroundColor: "#ebe7dd",
     backgroundImage: floorTile(P),
     backgroundSize: `${s}px ${s}px`,
     backgroundPosition: `${-cam.x * cam.zoom}px ${-cam.y * cam.zoom}px`,
@@ -123,35 +122,35 @@ export function FloorDefs({ zoom }: { zoom: number }) {
         <circle cx={0} cy={0} r={Math.max(0.6, 1 / zoom)} fill="var(--grid-dot)" />
       </pattern>
       <pattern id="cv-die-plate" width={G * 2} height={G * 2} patternUnits="userSpaceOnUse">
-        <rect width={G * 2} height={G * 2} fill="var(--forge-paint-floor-panel)" />
-        <path d={`M0 0.5 H${G * 2} M0.5 0 V${G * 2}`} stroke="var(--forge-paint-floor-line)" strokeWidth={1} />
+        <rect width={G * 2} height={G * 2} fill="var(--cs-floor-plate)" />
+        <path d={`M0 0.5 H${G * 2} M0.5 0 V${G * 2}`} stroke="var(--cs-floor-line)" strokeWidth={1} />
       </pattern>
       <pattern id="cv-hazard-red" width={14} height={14} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
         <rect width={7} height={14} fill="var(--sig-err)" />
       </pattern>
       <pattern id="cv-vent" width={6} height={10} patternUnits="userSpaceOnUse">
         <rect width={6} height={10} fill="var(--forge-paint-transparent)" />
-        <rect x={1} width={2.4} height={10} fill="var(--forge-paint-floor-shadow)" />
+        <rect x={1} width={2.4} height={10} fill="var(--cs-floor-vent)" />
       </pattern>
       <linearGradient id="cv-bld-in" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="var(--forge-paint-chip-start)" />
-        <stop offset="1" stopColor="var(--forge-paint-chip-end)" />
+        <stop offset="0" stopColor="var(--cs-depot-top)" />
+        <stop offset="1" stopColor="var(--cs-depot-in)" />
       </linearGradient>
       <linearGradient id="cv-bld-out" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="var(--forge-paint-io-start)" />
-        <stop offset="1" stopColor="var(--forge-paint-io-end)" />
+        <stop offset="0" stopColor="var(--cs-depot-top)" />
+        <stop offset="1" stopColor="var(--cs-depot-out)" />
       </linearGradient>
       <linearGradient id="cv-die-top" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stopColor="var(--forge-paint-white)" stopOpacity="0.05" />
         <stop offset="1" stopColor="var(--forge-paint-black)" stopOpacity="0.12" />
       </linearGradient>
       <radialGradient id="cv-port-in">
-        <stop offset="0" stopColor="var(--forge-paint-chip-glow)" stopOpacity="0.55" />
-        <stop offset="1" stopColor="var(--forge-paint-chip-glow)" stopOpacity="0" />
+        <stop offset="0" stopColor="var(--sig-bus)" stopOpacity="0.3" />
+        <stop offset="1" stopColor="var(--sig-bus)" stopOpacity="0" />
       </radialGradient>
       <radialGradient id="cv-port-out">
-        <stop offset="0" stopColor="var(--forge-paint-io-glow)" stopOpacity="0.55" />
-        <stop offset="1" stopColor="var(--forge-paint-io-glow)" stopOpacity="0" />
+        <stop offset="0" stopColor="var(--sig-high)" stopOpacity="0.3" />
+        <stop offset="1" stopColor="var(--sig-high)" stopOpacity="0" />
       </radialGradient>
     </defs>
   );
@@ -305,7 +304,7 @@ export const HubBuildings = memo(function HubBuildings({ layout, symbol }: { lay
       const now = performance.now();
       if (now - (last.get(d.part) ?? -1e9) < 140) return;
       last.set(d.part, now);
-      const color = d.width > 1 ? "#5ac8fa" : d.value ? "#34f5a0" : "#a3abbe";
+      const color = d.width > 1 ? "#2f7fd8" : d.value ? "#1fa971" : "#9aa1ab";
       root.querySelector<SVGGElement>(`[data-slot="${CSS.escape(d.part)}"] .cv-slot-glow`)?.animate(
         [
           { transform: "scale(1.9)", opacity: 1 },

@@ -3,6 +3,7 @@ import { editor } from "../state/editor";
 import { useStore } from "../state/store";
 import { parseNumericDraft, type NumericDraft } from "./inputValue";
 import { inputValueCopy } from "./inputValueCopy";
+import { bitWidthSentence, inspectorText } from "./inspectorCopy";
 import "./inputValueEditor.css";
 
 /** Shape-changing settings commit complete drafts, so intermediate digits cannot prune wires. */
@@ -37,5 +38,25 @@ export function IntegerSetting({ label, value, min, max, onCommit }: { label: st
       <button type="button" aria-label={`${label} +`} disabled={value >= max} onClick={() => commitValue(Math.min(max, value + 1))}>+</button>
     </div>
     {error && <p className="cs-input-error" id={errorId} role="alert">{text(error === "range" ? "invalidRange" : "syntax")}</p>}
+  </div>;
+}
+
+const WIDTH_PRESETS = [1, 4, 8, 16, 32];
+
+/** Bit width as one obvious control: common widths in one tap, "Custom" for the rest, and a plain sentence. */
+export function BitWidthSetting({ value, min, max, note, onCommit }: { value: number; min: number; max: number; note?: string; onCommit: (value: number) => void }) {
+  const locale = useStore(editor, (state) => state.locale);
+  const presets = WIDTH_PRESETS.filter((n) => n >= min && n <= max);
+  const [custom, setCustom] = useState(!presets.includes(value));
+  const labelId = useId();
+  const label = inspectorText(locale, "bits");
+  return <div className="cs-bit-width" role="group" aria-labelledby={labelId}>
+    <span id={labelId} className="cs-bit-width-label">{label}</span>
+    <div className="cs-bit-width-seg">
+      {presets.map((n) => <button key={n} type="button" aria-label={`${label}: ${n}`} aria-pressed={!custom && value === n} onClick={() => { setCustom(false); if (n !== value) onCommit(n); }}>{n}</button>)}
+      <button type="button" aria-pressed={custom} onClick={() => setCustom(true)}>{inspectorText(locale, "custom")}</button>
+    </div>
+    {custom && <IntegerSetting label={label} value={value} min={min} max={max} onCommit={onCommit} />}
+    <p className="cs-bit-width-sentence">{bitWidthSentence(locale, value)}{note ? ` ${note}` : ""}</p>
   </div>;
 }

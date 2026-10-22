@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { roundPolyline } from "../model/wireCrossings";
 import { PREVIEW_CABLE_HEIGHT, BuildFx, previewCableTrack } from "./fx3d";
 import { CONDUCTOR_THICKNESS } from "./conductor3d";
-import { sampleTrack, type TrackPoint } from "./packets";
+import type { TrackPoint } from "./packets";
 import { S } from "./three-util";
 
 const route = [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 3 }];
@@ -54,23 +54,14 @@ describe("rounded spatial wire previews", () => {
     geometry.dispose();
   });
 
-  it("moves aligned rounded parcels on that same curved track, including its final stretch", () => {
-    const fx = setup(), track = previewCableTrack(route);
-    fx.setBelt(route); fx.update(625, .016);
-    const markers = meshOf(fx, "wire-preview-markers");
-    expect(markers.geometry).toBeInstanceOf(THREE.SphereGeometry);
-    const pitch = track.len / markers.count, offset = (625 / 1000 * 6) % pitch;
-    for (let i = 0; i < markers.count; i++) {
-      const sample = sampleTrack(track, offset + i * pitch), position = pointAt(markers, i);
-      expect(position.x).toBeCloseTo(sample.x * S); expect(position.z).toBeCloseTo(sample.y * S);
-      expect(position.y).toBeCloseTo(sample.h! * S + .007);
-      const matrix = new THREE.Matrix4(); markers.getMatrixAt(i, matrix);
-      const direction = new THREE.Vector3(1, 0, 0).transformDirection(matrix);
-      expect(direction.x).toBeCloseTo(sample.dx); expect(direction.z).toBeCloseTo(sample.dy);
+  it("shows a preview as one steady cable: nothing travels along a wire", () => {
+    const fx = setup();
+    fx.setBelt(route);
+    for (const now of [100, 625, 1200]) {
+      fx.update(now, .016);
+      expect(meshOf(fx, "wire-preview-markers").count).toBe(0);
     }
-    const short = [{ x: 0, y: 0 }, { x: .5, y: 0 }];
-    fx.setBelt(short); fx.update(80, .016);
-    expect(pointAt(markers, 0).x).toBeCloseTo(.048);
+    expect(meshOf(fx, "wire-preview-conductor").count).toBe(previewCableTrack(route).pts.length - 1);
   });
 
   it("preserves real lift vertices and accepts already-rounded production paths without resmoothing", () => {
@@ -95,12 +86,11 @@ describe("rounded spatial wire previews", () => {
     fx.setBelt(route); expect(meshOf(fx, "wire-preview-conductor").count).toBe(previewCableTrack(route).pts.length - 1);
   });
 
-  it("clears canceled and degenerate previews and removes motion for reduced-motion users", () => {
+  it("clears canceled and degenerate previews", () => {
     const fx = setup();
     for (const points of [route, [route[0]!, route[0]!, ...route.slice(1)]]) {
       fx.setBelt(points); fx.update(100, .016);
-      expect(meshOf(fx, "wire-preview-markers").count).toBeGreaterThan(0);
-      fx.update(200, .016, true); expect(meshOf(fx, "wire-preview-markers").count).toBe(0);
+      expect(meshOf(fx, "wire-preview-conductor").count).toBeGreaterThan(0);
     }
     for (const points of [null, [], [{ x: 0, y: 0 }, { x: 0, y: 0 }]]) {
       fx.setBelt(points); fx.update(100, .016);

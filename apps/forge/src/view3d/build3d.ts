@@ -1,4 +1,4 @@
-import { partBounds, placedPins, distToPolyline, type PlacedPin } from "../model/geometry";
+import { partBounds, placedPins, distToPolyline, routeObstacles, type PlacedPin } from "../model/geometry";
 import { planRoutes, type RoutePlan, type RouteReq } from "../model/plan";
 import type { Circuit, Part, Project, Vec } from "../model/types";
 import { connectionCompatibility } from "../model/connection";
@@ -22,7 +22,8 @@ export function planCircuit(circuit: Circuit, project: Project): RoutePlan {
     const b = pinsOfPart(pb).find((x) => x.spec.id === w.to.pin);
     if (a && b) reqs.push({ id: w.id, src: `${w.from.part}:${w.from.pin}`, a: a.pos, da: a.dir, b: b.pos, db: b.dir, via: w.via, ...(pa.id === pb.id ? { body: partBounds(pa, project) } : {}) });
   }
-  return planRoutes(reqs);
+  // Same obstacles as the 2D board, so a wire never takes a different road in 3D.
+  return planRoutes(reqs, routeObstacles(circuit, project));
 }
 
 export { roundPolyline } from "../model/wireCrossings";

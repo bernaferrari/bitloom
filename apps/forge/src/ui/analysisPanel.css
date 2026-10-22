@@ -1,0 +1,72 @@
+/* Bottom analysis panel (free build): Timeline, Truth table and Verilog on the light paper. */
+.editor:not(.gm) > .forge-bottom {
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: 0 -4px 16px rgba(31, 37, 48, 0.05);
+}
+.cs-analysis-heading .cs-analysis-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.cs-analysis-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+}
+.cs-analysis-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.cs-analysis-tabs button:hover { color: var(--text); }
+.cs-analysis-tabs button[aria-pressed="true"] { background: var(--panel); color: var(--text); box-shadow: var(--shadow-1); }
+.cs-analysis-tabs button:focus-visible { outline: none; box-shadow: var(--focus); }
+.editor:not(.gm) > .forge-bottom .bottom-body { height: 248px; border-top: 0; }
+.forge-bottom .empty p { margin: 0; color: var(--text-2); font-size: var(--text-sm); }
+
+.forge-bottom .truth { font: var(--text-sm) var(--mono); font-variant-numeric: tabular-nums; }
+.forge-bottom .truth th { padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--panel); color: var(--text-2); font: 600 var(--text-xs) var(--font); }
+.forge-bottom .truth th.out { color: var(--text); }
+.forge-bottom .truth td { padding: 5px 14px; color: var(--text-3); }
+.forge-bottom .truth td.v1 { color: var(--text); font-weight: 600; }
+.forge-bottom .truth td.out.v1 { color: var(--sig-high); font-weight: 700; }
+.forge-bottom .truth tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--panel-2) 55%, transparent); }
+.forge-bottom .truth:not([data-read-only]) tr:hover td { background: var(--panel-2); }
+.forge-bottom .truth tr.live td { background: var(--accent-bg); }
+.forge-bottom .truth tr.live td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.forge-bottom .truth td.sep, .forge-bottom .truth th.sep { border-left: 1px solid var(--line-2); }
+
+.forge-bottom .algebra { gap: 16px; padding: 14px 16px; border-left: 1px solid var(--line); background: var(--panel); }
+.forge-bottom .alg-expr { color: var(--text); font: 600 var(--text-sm) var(--mono); }
+.forge-bottom .alg-expr b { color: var(--text); }
+.forge-bottom .alg-meta { color: var(--text-3); font-size: var(--text-xs); }
+.forge-bottom .kmap td { border-color: var(--line-2); color: var(--text-3); }
+.forge-bottom .kmap td.one { background: color-mix(in srgb, var(--sig-high) 14%, transparent); color: var(--sig-high); }
+.forge-bottom .kmap td.dc { color: var(--sig-x); }
+
+.forge-bottom .code {
+  margin: 0 16px 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--canvas);
+  color: var(--text);
+  font: var(--text-xs) / 1.65 var(--mono);
+}
+.forge-bottom .code .kw { color: var(--accent-2); font-weight: 600; }
+.forge-bottom .code .cm { color: var(--text-3); }
+.forge-bottom .code .num { color: #b45f06; }
+.forge-bottom .insp-section { padding: 12px 16px; }
+.forge-bottom .insp-section .btn { align-self: flex-start; }

@@ -3,7 +3,7 @@ import type { PinSpec } from "../model/library";
 import type { Rot } from "../model/types";
 import { roundPolyline } from "../model/wireCrossings";
 import { conductorJointFrame, conductorJointGeometry, conductorSegmentFrame, conductorSegmentGeometry } from "./conductor3d";
-import { makeTrack, sampleTrack, type Sample, type Track, type TrackPoint } from "./packets";
+import { makeTrack, type Track, type TrackPoint } from "./packets";
 import { S, extrude, gateShape, roundedRectShape } from "./three-util";
 
 /*
@@ -23,16 +23,17 @@ export const FAMILY_HUE: Record<string, string> = {
   memory: "#b78bff",
   chips: "#ffd23f",
 };
-export const PIN_IN = new THREE.Color("#7dd3fc");
-export const PIN_OUT = new THREE.Color("#fcd34d");
-const OK = new THREE.Color("#34f5a0");
-const BAD = new THREE.Color("#ff5a6a");
-const SEL = new THREE.Color("#8b9cff");
+/** Pins are wiring affordances: the one action colour (--accent), outputs a shade deeper. */
+export const PIN_IN = new THREE.Color("#4352d6");
+export const PIN_OUT = new THREE.Color("#2a36a8");
+const OK = new THREE.Color("#1fa971");
+const BAD = new THREE.Color("#e5484d");
+const SEL = new THREE.Color("#4352d6");
+const WHITE = new THREE.Color(1, 1, 1);
 export type WireTone = "neutral" | "ready" | "replace" | "invalid";
 
 export const PREVIEW_CABLE_HEIGHT = 0.009;
 const PREVIEW_CABLE_WIDTH = 0.2;
-const PREVIEW_MARKER_OFFSET = 0.007;
 export interface BeltPreviewOptions {
   /** A production centerline already includes its rounded bends and real bridge/roof heights. */
   rounded?: boolean;
@@ -134,8 +135,8 @@ export class BuildFx {
   /* placement hologram */
   private ghost = new THREE.Group();
   private ghostBody = new THREE.Group();
-  private ghostMat = new THREE.MeshStandardMaterial({ color: 0x8b7bff, emissive: 0x8b7bff, emissiveIntensity: 0.55, transparent: true, opacity: 0.42, depthWrite: false, roughness: 0.3, metalness: 0.1 });
-  private ghostEdge = new THREE.LineBasicMaterial({ color: 0xc4bbff, transparent: true, opacity: 0.95 });
+  private ghostMat = new THREE.MeshStandardMaterial({ color: 0x4352d6, emissive: 0x4352d6, emissiveIntensity: 0.12, transparent: true, opacity: 0.3, depthWrite: false, roughness: 0.5, metalness: 0 });
+  private ghostEdge = new THREE.LineBasicMaterial({ color: 0x4352d6, transparent: true, opacity: 0.9 });
   private ghostFoot: THREE.Mesh;
   private ghostKey = "";
   private ghostAt = new THREE.Vector3();
@@ -153,7 +154,6 @@ export class BuildFx {
   private beltJoints: THREE.InstancedMesh;
   private beltDots: THREE.InstancedMesh;
   private beltTrack: Track | null = null;
-  private beltSample: Sample = { x: 0, y: 0, dx: 1, dy: 0, h: 0 };
   private beltColor = new THREE.Color();
 
   /* selection frames */
@@ -174,18 +174,18 @@ export class BuildFx {
     this.group.add(this.ghost);
     this.ghost.add(this.ghostBody);
     this.ghost.visible = false;
-    this.ghostFoot = new THREE.Mesh(flat(new THREE.PlaneGeometry(1, 1)), new THREE.MeshBasicMaterial({ map: frameTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0x8b7bff }));
+    this.ghostFoot = new THREE.Mesh(flat(new THREE.PlaneGeometry(1, 1)), new THREE.MeshBasicMaterial({ map: frameTexture(), transparent: true, depthWrite: false, opacity: 0.6, color: 0x4352d6 }));
     this.ghostFoot.renderOrder = 2;
     this.ghost.add(this.ghostFoot);
 
     const ringGeo = flat(new THREE.RingGeometry(0.035, 0.039, 4, 1, Math.PI / 4));
-    this.rings = new THREE.InstancedMesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }), 4096);
+    this.rings = new THREE.InstancedMesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }), 4096);
     this.rings.count = 0;
     this.rings.frustumCulled = false;
     this.rings.renderOrder = 8;
     this.rings.setColorAt(0, new THREE.Color());
 
-    const cableMaterial = new THREE.MeshStandardMaterial({ color: SEL, emissive: SEL, emissiveIntensity: 0.25, roughness: 0.55, metalness: 0.15 });
+    const cableMaterial = new THREE.MeshStandardMaterial({ color: SEL, emissive: SEL, emissiveIntensity: 0.15, roughness: 0.55, metalness: 0 });
     this.belt = new THREE.InstancedMesh(conductorSegmentGeometry(), cableMaterial, 64);
     this.belt.name = "wire-preview-conductor";
     this.belt.count = 0;
@@ -200,7 +200,7 @@ export class BuildFx {
     this.beltDots.frustumCulled = false;
 
     // selection = four focus corners in the accent colour (the 2D canvas's .sel-corners), 8 bars per part
-    this.frames = new THREE.InstancedMesh(flat(new THREE.PlaneGeometry(1, 1)), new THREE.MeshBasicMaterial({ color: "#a5b0ff", transparent: true, depthWrite: false }), 8 * 1024);
+    this.frames = new THREE.InstancedMesh(flat(new THREE.PlaneGeometry(1, 1)), new THREE.MeshBasicMaterial({ color: "#4352d6", transparent: true, depthWrite: false, toneMapped: false }), 8 * 1024);
     this.frames.count = 0;
     this.frames.frustumCulled = false;
     this.frames.renderOrder = 9;
@@ -256,7 +256,8 @@ export class BuildFx {
       const fd = (spec.rot % 2 ? spec.w : spec.h) * S;
       this.ghostFoot.scale.set(fw + 0.08, 1, fd + 0.08);
       this.ghostFoot.position.set(fw / 2, 0.006, fd / 2);
-      this.ghostHue.set(FAMILY_HUE[spec.family] ?? "#8b7bff");
+      // One action colour for every family; red only when the spot is taken.
+      this.ghostHue.copy(SEL);
     }
     if (!this.ghost.visible) this.ghostShown = false;
     this.ghost.visible = !this.ghostHidden;
@@ -402,17 +403,17 @@ export class BuildFx {
       const k = reducedMotion ? 1 : 1 - Math.exp(-dt * 28);
       this.ghostAt.lerp(this.ghostTo, k);
       this.ghost.position.copy(this.ghostAt);
-      this.ghost.position.y = reducedMotion ? 0.05 : 0.05 + Math.sin(now / 260) * 0.012;
+      this.ghost.position.y = 0.05;
       const col = this.ghostValid ? this.ghostHue : BAD;
       this.ghostMat.color.copy(col);
       this.ghostMat.emissive.copy(col);
-      this.ghostMat.opacity = reducedMotion ? 0.36 : 0.36 + Math.sin(now / 180) * 0.06;
-      this.ghostEdge.color.copy(col).lerp(new THREE.Color(1, 1, 1), 0.45);
+      this.ghostMat.opacity = 0.34;
+      this.ghostEdge.color.copy(col).multiplyScalar(0.7);
       (this.ghostFoot.material as THREE.MeshBasicMaterial).color.copy(col);
       this.ghostFoot.position.y = 0.006 - this.ghost.position.y;
     }
     // A restrained focus rim; ordinary sockets stay still.
-    const pulse = reducedMotion ? 1 : 1 + Math.sin(now / 260) * 0.05;
+    const pulse = 1;
     const n = this.ringData.length;
     for (let i = 0; i < n; i++) {
       const r = this.ringData[i]!;
@@ -421,32 +422,15 @@ export class BuildFx {
       d.scale.setScalar(r.strong ? 1.2 * pulse : 1);
       d.updateMatrix();
       this.rings.setMatrixAt(i, d.matrix);
-      this.rings.setColorAt(i, this.tmp.copy(r.c).multiplyScalar(r.strong ? 1.1 : 0.75));
+      this.rings.setColorAt(i, this.tmp.copy(r.c).lerp(WHITE, r.strong ? 0 : 0.35));
     }
     this.rings.count = n;
     if (n) {
       this.rings.instanceMatrix.needsUpdate = true;
       this.rings.instanceColor!.needsUpdate = true;
     }
-    // Neutral direction markers share the cable centerline; a preview has no simulated bit value.
-    if (!reducedMotion && this.beltTrack) {
-      const track = this.beltTrack;
-      const spacing = 1.2;
-      const count = Math.min(48, Math.max(1, Math.ceil(track.len / spacing)));
-      const pitch = track.len / count;
-      const off = ((now / 1000) * 6) % pitch;
-      for (let i = 0; i < count; i++) {
-        const point = sampleTrack(track, off + i * pitch, this.beltSample);
-        d.position.set(point.x * S, point.h! * S + PREVIEW_MARKER_OFFSET, point.y * S);
-        d.rotation.set(0, -Math.atan2(point.dy, point.dx), 0);
-        d.scale.set(0.024, 0.008, 0.012);
-        d.updateMatrix();
-        this.beltDots.setMatrixAt(i, d.matrix);
-      }
-      this.beltDots.count = count;
-      this.beltDots.instanceMatrix.needsUpdate = true;
-      (this.beltDots.material as THREE.MeshBasicMaterial).color.copy(this.beltColor).multiplyScalar(1.4);
-    } else this.beltDots.count = 0;
+    // A preview is one colour along its whole length: no travelling markers (a wire has no delay).
+    this.beltDots.count = 0;
     // selection frames breathe
     (this.frames.material as THREE.MeshBasicMaterial).opacity = 0.95;
     // dust

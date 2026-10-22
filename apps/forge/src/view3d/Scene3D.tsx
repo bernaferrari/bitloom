@@ -1,4 +1,7 @@
 import { canOpenGateCircuit } from "../model/gateCircuit";
+import { circuitTiming, pathTo } from "../sim/timing";
+import { TimingOverlay3D } from "./timing3d";
+import { TimingTip, type TipTiming } from "./TimingTip";
 import { openGateCircuit } from "../state/gateCircuit";
 import { createRelayGate3D, relayGateSupported } from "./relayGate3d";
 import { carveComponentEntrances, componentEntrances, componentInspectionInset } from "./componentEntrances3d";
@@ -30,7 +33,7 @@ import {
   routeCircuit,
 } from "../model/geometry";
 import type { Engine } from "../sim/engine";
-import { GATE_HUE, formatValue } from "../render/PartBody";
+import { GATE_HUE, formatValue, friendlyName } from "../render/PartBody";
 import { ORDERS, readHub } from "../game/hub";
 import { dies, ghost } from "../game/ghost";
 import { hubLive } from "../game/hubLive";
@@ -63,7 +66,9 @@ import {
   NOTE_FONT_PX,
   dotFloorTexture,
   floorLabel,
+  gateCaptionDecal,
   gateDecal,
+  isPackage,
   noteDecal,
   partDecal,
   plateFloorTexture,
@@ -98,7 +103,6 @@ import {
 } from "./three-util";
 import {
   DEFAULT_FLOW,
-  ObservedFlow,
   PacketFlow,
   makeTrack,
   packetColor,
@@ -114,27 +118,25 @@ import { signalView } from "../state/signalView";
 import { setUserInput } from "../state/inputInteraction";
 import { signalDisplay } from "../render/signalPresentation";
 import { focusedSignalWires } from "../render/signalTrafficScope";
-import { SignalDirection3D } from "./signalDirection3d";
-import { buildSignalConveyor } from "../render/signalConveyor";
 import { canvasOcclusions, observeCanvasControls } from "../canvas/canvasOcclusion";
 import {
   SignalLabels3D,
   SignalProjection3D,
-  capturedPacketDisplay,
   focusedSignalParts,
   observedSignalAnnotations,
   observedPinValue,
   signalMotionAllowed,
 } from "./signalExplanation3d";
 import "./signalExplanation3d.css";
-import { GateJunctionFaces3D, GateJunctionModel3D, gateSignalPaths3D, type ObservedJunction3D } from "./gateJunction3d";
+import { GateJunctionFaces3D } from "./gateJunction3d";
 import "./gateJunction3d.css";
-import { conductorJointFrame, conductorJointGeometry, conductorSegmentFrame, conductorSegmentGeometry, conductorStrokeRadius, conductorWidth } from "./conductor3d";
+import { CONDUCTOR_THICKNESS, conductorJointFrame, conductorJointGeometry, conductorSegmentFrame, conductorSegmentGeometry, conductorStrokeRadius, conductorWidth } from "./conductor3d";
+import { busAppearance, RIBBON_MAX_BITS, RIBBON_SHEATH, ribbonPitch } from "../render/busAppearance";
 import { FloorNoteLayout3D, includeFloorNoteBounds, type FloorNotePlane } from "./floorNoteLayout3d";
 import { isFirstPixelProject } from "../game/firstPixel";
 import { inputActionAt, inputSelectionModifier, type InputAction, type InputModifiers } from "../render/inputControls";
 import { fitLearningPose } from "./learningCamera";
-import { buildLogicDeck } from "./logicDeck3d";
+import { buildLogicDeck, LOGIC_DECK_BOTTOM } from "./logicDeck3d";
 import { framebufferTexelOffset } from "./framebufferSurface";
 import { usesSoftwareGraphics } from "./renderQuality";
 import { CameraDock3D, useTouchCamera } from "./CameraDock3D";
@@ -286,6 +288,8 @@ interface Dyn {
     refs: [Batch, number][];
     shapes?: BeltShape[];
     lastW?: number;
+    /** Ribbon cables (2–8 bits): one printed strand per bit, recoloured with the bit's value. */
+    strands?: [Batch, number][][];
     fixedW?: number;
     last?: string;
   }[];
@@ -420,7 +424,8 @@ export function Scene3D({
   const [hint, setHint] = useState<Hint>("view");
   const [wirePreview, setWirePreview] = useState<WirePreviewState | null>(null);
   const [vignette, setVignette] = useState(false);
-  const [tip, setTip] = useState<{ title: string; role: string; value: string } | null>(null);
+  const [tip, setTip] = useState<{ title: string; role: string; value: string; timing?: TipTiming } | null>(null);
+  const tipLocale = useStore(editor, (state) => state.locale);
   const [cameraAvailability, setCameraAvailability] = useState(EMPTY_CAMERA_AVAILABILITY);
   const tipRef = useRef<HTMLDivElement>(null);
   const live = useRef({ project, circuitId, explainedParts, onSelectionBoundsChange });
@@ -428,7 +433,8 @@ export function Scene3D({
   const api = useRef<{
     rebuild: (p: Project, id: string, m: Mode3D, animate?: boolean) => void;
     update: (p: Project, id: string) => void;
-    setMode: (m: Mode3D, animate: boolean, how?: "frame" | "keep" | "from2d" | "none") => void;
+    setMode: (m: Mode3D, animate: boolean, how?: "frame" | "keep" | "from2d" | "none" | "dive-in" | "dive-out", focus?: string) => void;
+    diveInto: (partId: string, open: () => void) => void;
     refresh: () => void;
     cameraAction: (action: CameraAction) => void;
   } | null>(null);
@@ -474,14 +480,14 @@ export function Scene3D({
     lite ||= softwareGraphics;
     renderer.setPixelRatio(lite ? 1 : Math.min(devicePixelRatio, 2));
     renderer.setSize(el.clientWidth, el.clientHeight);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    // Neutral tone mapping keeps the board's exact paper, white and signal colours under daylight.
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.toneMappingExposure = 1;
     renderer.shadowMap.enabled = !lite;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     el.appendChild(renderer.domElement);
     const signalLabels = new SignalLabels3D(el);
     const signalProjection = new SignalProjection3D();
-    const junctionModel = new GateJunctionModel3D();
     const junctionFaces = new GateJunctionFaces3D(el);
     let signalEnabled = interactive && signalView.get().enabled;
     let signalDetail = signalView.get().detail;
@@ -489,8 +495,6 @@ export function Scene3D({
     const signalViewMatrix = new THREE.Matrix4();
     const observedSignalView = new THREE.Matrix4();
     const signalPartBox = new THREE.Box3();
-    let signalVisibilityKey = 0;
-    let signalDirections: SignalDirection3D | null = null;
     let signalParts: Set<string> | null = null;
     let signalTracks: Set<number> | null = null;
     let signalLocale = editor.get().locale;
@@ -516,23 +520,25 @@ export function Scene3D({
     const envTex = environment ? pmrem.fromScene(environment, 0.04).texture : null;
     environment?.dispose();
     scene.environment = envTex;
-    scene.environmentIntensity = 0.65;
+    scene.environmentIntensity = 0.3;
 
     const aspect = el.clientWidth / Math.max(1, el.clientHeight);
     const persp = new THREE.PerspectiveCamera(38, aspect, 0.01, 200);
     const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, -100, 200);
     let camera: THREE.Camera = persp;
 
-    const hemi = new THREE.HemisphereLight(0xc6dce9, 0x263039, 0.9);
+    // Soft daylight: a bright sky, warm bounce from the paper, one gentle sun for contact shadows.
+    const hemi = new THREE.HemisphereLight(0xffffff, 0xd9d2c4, 0.68);
     scene.add(hemi);
-    const sun = new THREE.DirectionalLight(0xfff2dc, 2.4);
+    const sun = new THREE.DirectionalLight(0xfff6ea, 1.3);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.01;
+    sun.shadow.radius = 4;
     scene.add(sun, sun.target);
-    // cool rim light from behind: lifts silhouettes off the dark floor (no shadows, nearly free)
-    const rim = new THREE.DirectionalLight(0xb9d5ec, 1.1);
+    // a faint cool fill from the opposite side keeps the shaded faces from going grey
+    const rim = new THREE.DirectionalLight(0xeef3ff, 0.25);
     scene.add(rim, rim.target);
 
     const controls = new OrbitControls(persp, renderer.domElement);
@@ -682,11 +688,6 @@ export function Scene3D({
     // Workshop layers that update independently of a full rebuild.
     let batches = new Batches();
     let flowSim: PacketFlow | null = null;
-    let conveyor: ObservedFlow | null = null;
-    let conveyorRoutes: ReturnType<typeof buildSignalConveyor>["routes"] = [];
-    let conveyorFaces: ObservedJunction3D[] = [];
-    let conveyorKey = "";
-    let conveyorTrackSource: Track[] | null = null;
     let tracks: Track[] = [];
     /** Supply lane feeding each track (null if not fed straight from the hub). */
     let trackLane: (number | null)[] = [];
@@ -699,7 +700,6 @@ export function Scene3D({
       teachingClock.reset(wallTime);
       teachingActive = false;
       flowSim?.clear();
-      conveyor?.clear();
       flowSim?.observe((net, width) => engine.value(net, width), teachingClock.now);
       flowSim?.clear();
     };
@@ -716,9 +716,9 @@ export function Scene3D({
 
     // Hover highlight: a glowing frame around the part under the cursor.
     const hoverMat = new THREE.LineBasicMaterial({
-      color: 0xa5b0ff,
+      color: 0x4352d6,
       transparent: true,
-      opacity: 0.95,
+      opacity: 0.55,
     });
     const hoverBox = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)),
@@ -728,17 +728,29 @@ export function Scene3D({
     const hoverGlow = new THREE.Mesh(
       new THREE.PlaneGeometry(1, 1),
       new THREE.MeshBasicMaterial({
-        color: 0x7c8cff,
+        color: 0x4352d6,
         transparent: true,
-        opacity: 0.16,
+        opacity: 0.08,
         depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        toneMapped: false,
       }),
     );
     hoverGlow.rotation.x = -Math.PI / 2;
     hoverGlow.visible = false;
     scene.add(hoverBox, hoverGlow);
     let hovered: string | null = null;
+    const timingOverlay = new TimingOverlay3D(S);
+    scene.add(timingOverlay.group);
+    const timingNow = () => {
+      const circuit = live.current.project.circuits[live.current.circuitId];
+      return circuit ? circuitTiming(circuit, live.current.project) : null;
+    };
+    let skylineOn = false;
+    const syncSkyline = () => {
+      skylineOn = editor.get().timingView;
+      timingOverlay.showSkyline(dyn.rects, skylineOn && currentMode !== "pcb" ? timingNow() : null);
+      markDirty();
+    };
 
     const disposeGroup = (g: THREE.Object3D, keepGeo?: Set<THREE.BufferGeometry>) => {
       g.traverse((o) => {
@@ -832,10 +844,6 @@ export function Scene3D({
       geoCache = new Map();
       disposeWorkshop();
       flowSim = null;
-      conveyor = null;
-      conveyorKey = "";
-      conveyorTrackSource = null;
-      conveyorFaces = [];
       teachingClock.reset(performance.now());
       teachingActive = false;
       tracks = [];
@@ -871,6 +879,7 @@ export function Scene3D({
       }
       builtAt = animate ? performance.now() : -1e9;
       onBuilt.all();
+      syncSkyline();
       perf.lastRebuildMs = performance.now() - t0;
     };
 
@@ -929,6 +938,7 @@ export function Scene3D({
       onBuilt.parts(fresh);
       perf.updates++;
       perf.lastUpdateMs = performance.now() - t0;
+      syncSkyline();
       return fresh;
     };
 
@@ -1150,20 +1160,21 @@ export function Scene3D({
       tex.needsUpdate = true;
       const floor = new THREE.Mesh(
         new THREE.PlaneGeometry(SIZE, SIZE),
-        workshop ? new THREE.MeshBasicMaterial({ map: tex, depthWrite: true }) : new THREE.MeshStandardMaterial({ color: 0x0e1720, roughness: 0.95, metalness: 0.05 }),
+        // The desk is unlit and exactly the page colour, so the board sits on the screen, not in a room.
+        workshop ? new THREE.MeshBasicMaterial({ map: tex, depthWrite: true }) : new THREE.MeshBasicMaterial({ color: PAL.desk, toneMapped: false }),
       );
       floor.rotation.x = -Math.PI / 2;
-      floor.position.y = workshop ? 0 : -0.16;
+      floor.position.y = workshop ? 0 : LOGIC_DECK_BOTTOM;
       floor.renderOrder = -10;
       floor.userData.tex = tex;
       baseGroup.add(floor);
       if (!lite) {
         const shade = new THREE.Mesh(
           new THREE.PlaneGeometry(SIZE, SIZE),
-          new THREE.ShadowMaterial({ opacity: workshop ? 0.42 : 0.28, depthWrite: false }),
+          new THREE.ShadowMaterial({ opacity: workshop ? 0.2 : 0.16, depthWrite: false, color: 0x4a4234 }),
         );
         shade.rotation.x = -Math.PI / 2;
-        shade.position.y = workshop ? 0.0004 : -0.1596;
+        shade.position.y = workshop ? 0.0004 : LOGIC_DECK_BOTTOM + 0.0004;
         shade.receiveShadow = true;
         shade.renderOrder = -9;
         baseGroup.add(shade);
@@ -1387,7 +1398,7 @@ export function Scene3D({
               segKey + "j",
               () => ({
                 geo: conductorJointGeometry(),
-                mat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0.15 }),
+                mat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0 }),
                 rise: false, cast: false, receive: false,
               }),
               I4,
@@ -1451,8 +1462,8 @@ export function Scene3D({
               segKey + ((a.lift ?? 0) || (q.lift ?? 0) ? "bridge" : ""),
               () => ({
                 geo: conductorSegmentGeometry(),
-                mat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0.15 }),
-                rise: false, cast: !!((a.lift ?? 0) || (q.lift ?? 0)), receive: false,
+                mat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0 }),
+                rise: false, cast: !workshop || !!((a.lift ?? 0) || (q.lift ?? 0)), receive: false,
               }),
               I4,
               conductorSegmentFrame(a, q, y + a.h, 2, PXW, y + q.h),
@@ -1478,6 +1489,21 @@ export function Scene3D({
         return pts.map((q) => ({ x: q.x / G, y: q.y / G, h: (y + q.h) / S }));
       };
       const parts = new Map(circuit.parts.map((x) => [x.id, x]));
+      // Clock lines read like a road with lane marks (the 2D board's ticks): every branch of a signal
+      // that comes from a clock or reaches a clock input.
+      const clockSources = new Set<string>();
+      if (!pcb && !workshop) for (const wire of circuit.wires) {
+        const target = parts.get(wire.to.part);
+        const reachesClock = target ? partGeom(target, p).pins.some((pin) => pin.id === wire.to.pin && pin.clock) : false;
+        if (parts.get(wire.from.part)?.kind === "clock" || reachesClock) clockSources.add(`${wire.from.part}:${wire.from.pin}`);
+      }
+      /** Flat marks printed on a cable's top (strands, cores, clock ticks): exact, unlit board colours. */
+      const printed = (key: string, order: number) => () => ({
+        geo: new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+        mat: new THREE.MeshBasicMaterial({ color: 0xffffff, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+        rise: false, cast: false, receive: false, order, key,
+      });
+      const cableTop = (lift: number) => 0.009 + lift * PXW + CONDUCTOR_THICKNESS / 2 + 0.0004;
       for (const wire of circuit.wires) {
         const pts = routes.get(wire.id);
         if (!pts || pts.length < 2) continue;
@@ -1510,7 +1536,8 @@ export function Scene3D({
           // Preserve the schematic footprint, raising only the conductor at independent crossings.
           const myHops = hopsOver.get(wire.id) ?? [];
           const myJ = junctionsOf.get(wire.id) ?? [];
-          if (keep(wire.id, JSON.stringify([pts, myHops, myJ, width, workshop]))) {
+          const clock = clockSources.has(`${wire.from.part}:${wire.from.pin}`) && width === 1;
+          if (keep(wire.id, JSON.stringify([pts, myHops, myJ, width, workshop, clock]))) {
             const e = wireEntries.get(wire.id);
             if (e) e.net = net;
             const existing = previousRendered.get(wire.id);
@@ -1520,18 +1547,60 @@ export function Scene3D({
             const crossings = myHops.map((h) => ({ x: h.x * G, y: h.y * G }));
             const px = roundWirePolyline(pts.map((q) => ({ x: q.x * G, y: q.y * G })), crossings, 6);
             const centerline: LiftedPoint[] = bridgePolyline(px, crossingSpans(px, crossings, BRIDGE_RADIUS), BRIDGE_RISE / PXW);
-            renderedRoutes.set(wire.id, ribbon(centerline, shapes, width > 1 ? 7 : 4.6, 2, wire.id));
+            renderedRoutes.set(wire.id, ribbon(centerline, shapes, workshop ? width > 1 ? 7 : 4.6 : 0, 2, wire.id));
             for (const j of myJ) {
               const point = { x: j.x * G, y: j.y * G };
               const height = .009 + roofAt(point);
               shapes.push({
                 ref: batches.add("wjunction", () => ({
                   geo: conductorJointGeometry(),
-                  mat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .55, metalness: .15 }),
+                  mat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .5, metalness: 0 }),
                   rise: false, cast: false, receive: false,
                 }), I4, conductorJointFrame(point, height, 2, PXW), 0xffffff, 0, 0, wire.id),
                 make: (width) => conductorJointFrame(point, height, width, PXW),
               });
+            }
+            let strands: [Batch, number][][] | undefined;
+            const look = busAppearance(width);
+            if (!workshop && width > 1 && width <= RIBBON_MAX_BITS) {
+              // A ribbon cable: blue sheath, paper core, one strand per bit (src/canvas/flowLayer.ts).
+              const pitch = ribbonPitch(width);
+              strands = Array.from({ length: width }, () => []);
+              for (let i = 1; i < centerline.length; i++) {
+                const a = centerline[i - 1]!, b = centerline[i]!;
+                const len = Math.hypot(b.x - a.x, b.y - a.y);
+                if (len < 1e-6) continue;
+                const nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
+                const h = cableTop(((a.lift ?? 0) + (b.lift ?? 0)) / 2);
+                const strip = (offset: number, across: number) => new THREE.Matrix4().compose(
+                  _v.set(((a.x + b.x) / 2 + nx * offset) * PXW, h, ((a.y + b.y) / 2 + ny * offset) * PXW),
+                  _q.setFromAxisAngle(UP, -Math.atan2(b.y - a.y, b.x - a.x)),
+                  _sc.set((len + across * 0.5) * PXW, 1, across * PXW),
+                );
+                shapes.push({ ref: batches.add("ribbon-core", printed("ribbon-core", 3), I4, strip(0, look.stroke - RIBBON_SHEATH * 2), PAL.canvas, 0, 0, wire.id), make: null });
+                for (let bit = 0; bit < width; bit++) {
+                  const offset = (bit - (width - 1) / 2) * pitch;
+                  strands[bit]!.push(batches.add("ribbon-strand", printed("ribbon-strand", 4), I4, strip(offset, pitch * 0.64), MACHINE_SIGNAL.low, 0, 0, wire.id));
+                }
+              }
+            }
+            if (clock) {
+              // Fine paper ticks across the cable every 10 px, like lane marks on a road.
+              let carry = 5;
+              for (let i = 1; i < centerline.length; i++) {
+                const a = centerline[i - 1]!, b = centerline[i]!;
+                const len = Math.hypot(b.x - a.x, b.y - a.y);
+                if (len < 1e-6) continue;
+                for (let d = carry; d < len; d += 10) {
+                  const t = d / len;
+                  batches.add("clock-tick", printed("clock-tick", 4), I4, new THREE.Matrix4().compose(
+                    _v.set((a.x + (b.x - a.x) * t) * PXW, cableTop((a.lift ?? 0) + ((b.lift ?? 0) - (a.lift ?? 0)) * t), (a.y + (b.y - a.y) * t) * PXW),
+                    _q.setFromAxisAngle(UP, -Math.atan2(b.y - a.y, b.x - a.x)),
+                    _sc.set(1 * PXW, 1, look.stroke * 0.92 * PXW),
+                  ), "#ffffff", 0, 0, wire.id);
+                }
+                carry = ((carry - len) % 10 + 10) % 10;
+              }
             }
             wireEntries.set(wire.id, {
               id: wire.id,
@@ -1540,6 +1609,7 @@ export function Scene3D({
               refs: shapes.map((x) => x.ref),
               shapes,
               lastW: -1,
+              strands,
             });
           }
           {
@@ -1800,7 +1870,8 @@ export function Scene3D({
           const bw = b.w * G;
           const bh = b.h * G;
           const lx = left ? -6 - d.w / 2 : right ? bw + 6 + d.w / 2 : bw / 2;
-          const ly = left || right ? bh / 2 : -6 - 4.5;
+          // A label above a part sits behind it in 3D: step back by the part's height so it stays visible.
+          const ly = left || right ? bh / 2 : -6 - 4.5 - (dyn.rects.at(-1)?.top ?? 0) / PXW * 0.6;
           const lm = new THREE.Mesh(
             decalGeo,
             new THREE.MeshBasicMaterial({ map: d.tex, transparent: true, depthWrite: false }),
@@ -1858,12 +1929,12 @@ export function Scene3D({
     };
     /** Unlit top cap: the exact 2D fill colour from any angle. */
     const capMat = (hex: string) =>
-      shared(`cap${hex}`, () => new THREE.MeshStandardMaterial({ color: hex, roughness: 0.48, metalness: 0.16 }));
+      shared(`cap${hex}`, () => new THREE.MeshStandardMaterial({ color: hex, roughness: 0.55, metalness: 0 }));
     /** Lit sides: the token's darker band, shaded by the sun so the piece reads as an object. */
     const sideMat = (hex: string) =>
       shared(
         `side${hex}`,
-        () => new THREE.MeshStandardMaterial({ color: hex, roughness: 0.6, metalness: 0.12 }),
+        () => new THREE.MeshStandardMaterial({ color: hex, roughness: 0.62, metalness: 0 }),
       );
     const decalGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
     const tokenT = (k: string) =>
@@ -1927,7 +1998,7 @@ export function Scene3D({
         shared(
           "gateside",
           () =>
-            new THREE.MeshStandardMaterial({ color: 0x596d7b, roughness: 0.62, metalness: 0.2 }),
+            new THREE.MeshStandardMaterial({ color: MACHINE_FINISH.base, roughness: 0.62, metalness: 0 }),
         ),
       ];
       const refs: [Batch, number][] = [];
@@ -1974,12 +2045,12 @@ export function Scene3D({
         batches.add(
           `xorback:${W.toFixed(3)}:${H.toFixed(3)}`,
           () => ({
-            geo: carveComponentEntrances(extrude(sh, GATE_T * .9, .004), componentEntrances(g.pins.filter(pin => pin.dir === "in"), W, H)),
+            geo: carveComponentEntrances(extrude(sh, workshop ? GATE_T * .9 : GATE_T, workshop ? .004 : BEVEL), componentEntrances(g.pins.filter(pin => pin.dir === "in"), W, H)),
             mat: [capMat("#ffffff"), bodyMats()[1]!],
           }),
           cur.pre,
           cur.bodyM,
-          workshop ? hue : "#81949d",
+          workshop ? hue : MACHINE_FINISH.ceramic,
           0,
           cur.delay,
           cur.id,
@@ -2002,7 +2073,7 @@ export function Scene3D({
           `gdecal:${k}:${g.w}:${g.h}:${part.rot}:${bits}:${on ? 1 : 0}:${workshop ? 1 : 0}`,
           () => ({
             geo: decalGeo.clone(),
-            mat: new THREE.MeshBasicMaterial({ map: d.tex, transparent: true, depthWrite: false }),
+            mat: new THREE.MeshBasicMaterial({ map: d.tex, transparent: true, depthWrite: false, toneMapped: false }),
             cast: false,
             receive: false,
             order: 6,
@@ -2022,6 +2093,28 @@ export function Scene3D({
         top, 0, cur.delay, cur.id));
       const dOff = decal(false);
       const dOn = decal(true);
+      // The plain word under the symbol ("both", "flip"), printed on the paper and always upright.
+      const caption = workshop ? "" : friendlyName(k, editor.get().locale);
+      if (caption) {
+        const d = gateCaptionDecal(caption);
+        const at = new THREE.Vector3(W / 2, 0, H + 6.5 * PXW).applyMatrix4(cur.bodyM);
+        batches.add(
+          `gcap:${caption}`,
+          () => ({
+            geo: decalGeo.clone(),
+            mat: new THREE.MeshBasicMaterial({ map: d.tex, transparent: true, depthWrite: false, toneMapped: false }),
+            cast: false,
+            receive: false,
+            order: 3,
+          }),
+          cur.pre,
+          new THREE.Matrix4().compose(new THREE.Vector3(at.x, 0.0026, at.z), new THREE.Quaternion(), new THREE.Vector3(d.w * PXW, 1, d.h * PXW)),
+          0xffffff,
+          0,
+          cur.delay,
+          cur.id,
+        );
+      }
       const junctionHidden = junctionFaces.isVisible(part.id);
       for (const cover of covers) batches.setShown(cover[0], cover[1], !junctionHidden);
       batches.setShown(dOff[0], dOff[1], !junctionHidden);
@@ -2050,7 +2143,8 @@ export function Scene3D({
       H: number,
     ) => {
       const k = part.kind;
-      if (relayGateSupported(k, Number(propsOf(part).bits ?? 1))) {
+      // The relay mechanism is a teaching model a circuit asks for; every other gate is the board's white block.
+      if (part.props.mechanism === "relay" && relayGateSupported(k, Number(propsOf(part).bits ?? 1))) {
         const view = createRelayGate3D(k, W, H, g.pins, { cachedGeo, shared,
           label: text => labelTexture(text, { color: MACHINE_FINISH.ceramic, font: "600 56px Inter, sans-serif", w: 256, h: 80 }),
         });
@@ -2065,7 +2159,7 @@ export function Scene3D({
       }
       if (k === "led" || k === "switch" || k === "button") {
         const driven = k !== "led" && engine.inputIsDriven(part.id);
-        const view = createIOHardware3D({ kind: k, w: W, h: H, color: String(propsOf(part).color ?? PAL.high), driven }, {
+        const view = createIOHardware3D({ kind: k, w: W, h: H, color: String(propsOf(part).color ?? PAL.bulbOn), driven }, {
           cachedGeo,
           shared,
           label: (text, color) => labelTexture(text, { color, font: "700 80px JetBrains Mono, monospace", w: 128, h: 128 }),
@@ -2095,8 +2189,10 @@ export function Scene3D({
         dyn.breakouts.push({ pid: part.id, part, holder: body, view });
       }
       if (!flatOnly) {
-        const top = MACHINE_FINISH.ceramic;
-        const side = MACHINE_FINISH.base;
+        // White blocks like the 2D board; the chips you make are black IC packages.
+        const pkg = isPackage(k) && !workshop;
+        const top = pkg ? MACHINE_FINISH.packageTop : MACHINE_FINISH.ceramic;
+        const side = pkg ? MACHINE_FINISH.package : MACHINE_FINISH.base;
         const { shape, dx, dz } = silhouette(k, W, H);
         const geo = cachedGeo(`tok:${k}:${W.toFixed(3)}:${H.toFixed(3)}:${T}:${JSON.stringify(g.pins.map(pin => [pin.side, pin.at]))}`, () =>
           carveComponentEntrances(extrude(shape, T, BEVEL).translate(dx, 0, dz), componentEntrances(g.pins, W, H)),
@@ -2107,7 +2203,7 @@ export function Scene3D({
         dyn.pickables.push(mesh);
       }
       // the top face: the 2D token drawn into a texture, refreshed when its state changes
-      const mat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
+      const mat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false });
       const plane = new THREE.Mesh(decalGeo, mat);
       plane.position.set(W / 2, flatOnly ? BREAKOUT_TOP + .0015 : T + BEVEL + 0.0015, H / 2);
       plane.renderOrder = 6;
@@ -2502,25 +2598,22 @@ export function Scene3D({
                   ? "high"
                   : "low";
         const picked = selSet.has(bt.id);
-        const tag = picked ? "sel" : st;
+        const tag = (picked ? "sel" : st) + (bt.strands ? `${v}.${u}` : "");
         if (tag === bt.last) continue;
         bt.last = tag;
+        if (bt.strands)
+          bt.strands.forEach((refs, bit) => {
+            const strand = (u >>> bit) & 1 ? WIRE.x : (v >>> bit) & 1 ? WIRE.high : WIRE.low;
+            for (const [b, i] of refs) beltBatches.setColor(b, i, strand);
+          });
         const col = picked ? BELT_SEL : WIRE[st];
         // the 2D canvas widths (workshop belts are a little slimmer, on a dark bed)
         // the title-screen showcase is seen from far away: thicker traces so the circuit still reads
-        const w = conductorWidth(
-          (bt.fixedW ??
-            (workshop
-              ? bt.width > 1
-                ? 3
-                : st === "high"
-                  ? 2.4
-                  : 1.3
-              : bt.width > 1
-                ? 3.6
-                : st === "high"
-                  ? 2.3
-                  : 1.8) + (picked ? 0.9 : 0)) * (interactive ? 1 : 2.4), PXW, bt.width);
+        // The board: wires are roads. One thickness for every bit, and a bus as wide as its capacity
+        // (busAppearance tiers 2–4, 5–8, 9–16, 17+), exactly as on the 2D board.
+        const w = workshop
+          ? conductorWidth((bt.fixedW ?? (bt.width > 1 ? 3 : st === "high" ? 2.4 : 1.3)) + (picked ? 0.9 : 0), PXW, bt.width)
+          : ((bt.fixedW ?? busAppearance(bt.width).stroke) + (picked ? 0.9 : 0)) * (interactive ? 1 : 1.6);
         const resize = w !== bt.lastW;
         if (resize) wireGeometryRevision++;
         bt.lastW = w;
@@ -2609,10 +2702,6 @@ export function Scene3D({
         signalLabels.sync([]);
         junctionFaces.sync([], "");
         signalParts = signalTracks = null;
-        conveyor = null;
-        conveyorKey = "";
-        conveyorTrackSource = null;
-        conveyorFaces = [];
         return;
       }
       const { project: p, circuitId: id } = live.current;
@@ -2627,7 +2716,7 @@ export function Scene3D({
       if (signalDetail === "all") {
         camera.updateMatrixWorld();
         signalViewMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-        if (!observedSignalView.equals(signalViewMatrix)) { observedSignalView.copy(signalViewMatrix); signalVisibilityKey++; }
+        if (!observedSignalView.equals(signalViewMatrix)) observedSignalView.copy(signalViewMatrix);
         signalFrustum.setFromProjectionMatrix(signalViewMatrix);
         visiblePart = (part) => {
           const rect = bounds.get(part.id);
@@ -2638,19 +2727,7 @@ export function Scene3D({
         };
       }
       const locale = editor.get().locale;
-      conveyorFaces = junctionModel.observe(p, id, engine, selected, heightOf, {
-          detail: signalDetail, visiblePart, visibilityKey: signalVisibilityKey,
-          name: (part) =>
-            part.label ?? partLabel(locale, part.kind, LIBRARY[part.kind]?.name ?? part.kind),
-          rule: (rule) => translate(locale, `junction.${rule}`),
-          invert: translate(locale, "junction.invert"),
-        });
-      const relayIds = new Set(dyn.relays.map(relay => relay.pid));
-      conveyorFaces = conveyorFaces.filter(face => !relayIds.has(face.id));
-      junctionFaces.sync(
-        conveyorFaces,
-        translate(locale, "junction.guide"),
-      );
+      junctionFaces.sync([], "");
       signalLabels.sync(
         observedSignalAnnotations(p, id, engine, selected, heightOf, {
           detail: signalDetail, visiblePart, explainedParts: live.current.explainedParts,
@@ -2665,30 +2742,6 @@ export function Scene3D({
           description: `${translate(locale, "signal.legend")} ${translate(locale, "signal.illustration")}`,
         },
       );
-    };
-    const configureSignalConveyor = () => {
-      const faces = conveyorFaces.filter((face) => junctionFaces.isVisible(face.id));
-      const key = JSON.stringify([signalTracks ? [...signalTracks] : null, faces.map((face) => [face.id, face.height])]);
-      // Stroke width also invalidates picking geometry. Only real route changes may reset
-      // carrier positions; live values can change without restarting directional motion.
-      if (conveyorTrackSource === tracks && conveyorKey === key) return;
-      conveyorTrackSource = tracks;
-      conveyorKey = key;
-      const { project: p, circuitId: id } = live.current;
-      const circuit = p.circuits[id];
-      if (!circuit) { conveyor = null; return; }
-      const wireById = new Map(circuit.wires.map((wire) => [wire.id, wire]));
-      const wires = tracks.flatMap((track, index) => {
-        const wire = wireById.get(trackWire[index]!);
-        return wire && (!signalTracks || signalTracks.has(index)) ? [{ id: wire.id, track, from: wire.from, to: wire.to }] : [];
-      });
-      const lanes = faces.flatMap((face) => gateSignalPaths3D(face).map((lane) => ({
-        id: `${face.id}:${lane.port.pin}`, part: face.id, pin: lane.port.pin, dir: lane.dir,
-        points: lane.points, net: engine.netAt(face.id, lane.port.pin, lane.dir), width: 1,
-      })));
-      const built = buildSignalConveyor(wires, lanes);
-      conveyorRoutes = built.routes;
-      conveyor = new ObservedFlow(built.tracks, { speed: 4.5, gap: 4.8, cap: 48, perTrack: 4 });
     };
     const refresh = () => {
       drawRequested = true;
@@ -2751,7 +2804,7 @@ export function Scene3D({
         l.mat.emissiveIntensity = on ? 3.2 : 0;
         if (l.light) l.light.intensity = on ? 0.35 : 0;
       }
-      for (const hardware of dyn.hardware) hardware.view.update(engine.value(hardware.net, 1));
+      for (const hardware of dyn.hardware) hardware.view.update(engine.value(hardware.net, 1), !reducedMotion);
       for (const c of dyn.clocks) {
         const { v } = engine.value(c.net, 1);
         c.mat.emissiveIntensity = v ? 2.2 : 0;
@@ -2909,9 +2962,9 @@ export function Scene3D({
       const target =
         currentMode === "pcb" || !(f.x1 > f.x0) ? center : new THREE.Vector3(fx, 0, fz);
       // light from the top of the screen (north), like the 2D tokens: shadows and dark side bands fall down-screen
-      sun.position.copy(target).add(new THREE.Vector3(-r * 0.25, r * 2.6, -r * 1.0));
+      sun.position.copy(target).add(workshop ? new THREE.Vector3(-r * 0.25, r * 2.6, -r * 1.0) : new THREE.Vector3(-r * 1.1, r * 2.2, -r * 0.45));
       sun.target.position.copy(target);
-      rim.position.copy(target).add(new THREE.Vector3(r * 1.4, r * 0.9, -r * 1.6));
+      rim.position.copy(target).add(workshop ? new THREE.Vector3(r * 1.4, r * 0.9, -r * 1.6) : new THREE.Vector3(r * 1.4, r * 1.2, r * 1.2));
       rim.target.position.copy(target);
       const sc = sun.shadow.camera as THREE.OrthographicCamera;
       sc.left = -r * 1.6;
@@ -2936,8 +2989,8 @@ export function Scene3D({
      * - "keep": same spot and scale, only the angle changes (2.5D ↔ 3D);
      * - "from2d": start exactly where the 2D canvas was looking, top-down, then tilt up.
      */
-    type How = "frame" | "keep" | "from2d" | "none";
-    const setMode = (m: Mode3D, animate: boolean, how: How = animate ? "frame" : "none") => {
+    type How = "frame" | "keep" | "from2d" | "none" | "dive-in" | "dive-out";
+    const setMode = (m: Mode3D, animate: boolean, how: How = animate ? "frame" : "none", focus?: string) => {
       chipTaps.cancel();
       const before = how === "keep" ? currentPose() : null;
       currentMode = m;
@@ -2968,17 +3021,22 @@ export function Scene3D({
       controls.minZoom = 0.5;
       controls.maxZoom = 16;
       fitShadow();
-      // the schematic's own colours: no tone curve outside the board, so the top faces match the 2D canvas
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      // the board's own colours in daylight; only the dark PCB keeps its film look
+      const daylight = m !== "pcb";
+      renderer.toneMapping = daylight ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
       grade.uniforms.uAmount!.value = m === "pcb" ? 1 : 0;
       grade.uniforms.uVig!.value = m === "pcb" ? 0.45 : 0;
-      setVignette(workshop && m !== "pcb");
-      const bg = m === "pcb" ? 0x0b0d12 : workshop ? 0x0a0d13 : 0x101820;
+      setVignette(false);
+      const bg = m === "pcb" ? 0x0b0d12 : new THREE.Color(workshop ? PAL.floorGap : PAL.desk).getHex();
       scene.background = new THREE.Color(bg);
       scene.fog = m === "pcb" ? null : new THREE.Fog(bg, radius * 7, radius * 18);
-      // light should read as lit, not radioactive
-      bloom.strength = !interactive ? 0.3 : m === "pcb" ? 0.3 : workshop ? 0.28 : 0.12;
-      hemi.intensity = workshop ? 0.65 : 0.9;
+      bloom.strength = m === "pcb" ? 0.3 : 0;
+      hemi.intensity = daylight ? 0.68 : 0.65;
+      hemi.color.set(daylight ? 0xffffff : 0xc6dce9);
+      hemi.groundColor.set(daylight ? 0xd9d2c4 : 0x263039);
+      sun.intensity = daylight ? 1.3 : 2.4;
+      rim.intensity = daylight ? 0.25 : 1.1;
+      scene.environmentIntensity = daylight ? 0.3 : 0.65;
       anim = animate
         ? {
             t0: performance.now(),
@@ -3001,6 +3059,21 @@ export function Scene3D({
         anim = null;
         const top = topPoseFrom2D();
         startPose(top, modePose(m, top), 750);
+      } else if (how === "dive-in" || how === "dive-out") {
+        // Opening a chip: the camera arrives inside, close to the middle, and pulls back until the
+        // whole inner circuit (running live for this exact instance) fits. Backing out starts on
+        // the chip you were inside and pulls back to the whole circuit.
+        anim = null;
+        const points = cameraPoints();
+        if (points.length) {
+          const seed: Pose = { target: center.clone(), dir: poseFor(m).dir.clone(), vh: radius, fov: pose.fov };
+          const end = frameCameraPose(seed, points, el.clientWidth, el.clientHeight, cameraRegion());
+          const chip = how === "dive-out" && focus ? dyn.rects.find((rect) => rect.id === focus) : undefined;
+          const start: Pose = chip
+            ? { target: new THREE.Vector3(((chip.x0 + chip.x1) / 2) * S, 0, ((chip.y0 + chip.y1) / 2) * S), dir: end.dir.clone(), vh: Math.max(chip.x1 - chip.x0, chip.y1 - chip.y0) * S * 1.4, fov: end.fov }
+            : { ...end, target: end.target.clone(), dir: end.dir.clone(), vh: end.vh * 0.22 };
+          startPose(start, end, 720);
+        }
       }
       // the schematic is calm (DESIGN.md): wires show state by colour, no particles
       flow.visible = false;
@@ -3050,6 +3123,16 @@ export function Scene3D({
       );
     };
     const reframe = () => cameraAction("fit");
+    /** Double-clicking a chip in 3D dives into it: a short flight onto its lid, then the inside opens. */
+    const diveInto = (id: string, open: () => void) => {
+      const r = dyn.rects.find((x) => x.id === id);
+      if (!r || reducedMotion || !interactive) { open(); return; }
+      const from = currentPose();
+      const size = Math.max(r.x1 - r.x0, r.y1 - r.y0) * S;
+      const to: Pose = { target: new THREE.Vector3(((r.x0 + r.x1) / 2) * S, r.top, ((r.y0 + r.y1) / 2) * S), dir: from.dir.clone(), vh: size * 1.1, fov: from.fov };
+      startPose(from, to, 360, open);
+      markDirty();
+    };
 
     /* ---------- Camera poses: switching views is only a camera move ---------- */
 
@@ -3065,6 +3148,7 @@ export function Scene3D({
     /** "Top-down" leans 8.6° toward the viewer: a 20 px tall piece shows the same 3 px side band as a 2D token. */
     const TOP_TILT = THREE.MathUtils.degToRad(8.6);
     const TOP_DIR = new THREE.Vector3(0, Math.cos(TOP_TILT), Math.sin(TOP_TILT));
+    const ISO_DIR = new THREE.Vector3(0.7, 1.15, 1).normalize();
     /** A perspective camera this narrow is indistinguishable from the 2D canvas (dolly-zoom start). */
     const NEAR_ORTHO = 1.5;
     const orthoBase = () => radius * 1.44;
@@ -3293,11 +3377,14 @@ export function Scene3D({
       } else {
         const points = cameraPoints(action === "selection");
         if (!points.length) return;
-        const seed = action === "reset" ? { ...intended, dir: poseFor(currentMode).dir } : intended;
+        // Reset returns to the mode's own angle; Top looks straight down like the 2D board; Iso is a
+        // classic three-quarter view. Each frames the whole circuit.
+        const dir = action === "reset" ? poseFor(currentMode).dir : action === "top" ? TOP_DIR.clone() : action === "iso" ? ISO_DIR.clone() : null;
+        const seed = dir ? { ...intended, dir } : intended;
         // A focused port word can be about100px wide. Leave it outside the body with room to read.
         to = frameCameraPose(seed, points, el.clientWidth, el.clientHeight, cameraRegion(), action === "selection" ? { x: 112, y: 48 } : undefined);
       }
-      startPose(from, to, 280);
+      startPose(from, to, action === "reset" || action === "top" || action === "iso" ? 450 : 280);
       markDirty();
     };
     let availabilityKey = "";
@@ -3543,7 +3630,32 @@ export function Scene3D({
           return shown.length > 1 ? `${pin.label ?? pin.id}=${txt}` : txt;
         })
         .join("  ");
-      return { title, role, value: value ? `${outs.length ? "out" : "in"} ${value}` : "" };
+      const timing = timingNow();
+      const own = timing?.parts.get(id);
+      const nameFor = (pid: string) => {
+        const p2 = partOf(pid);
+        if (!p2) return "";
+        if (p2.label) return p2.label;
+        if (GATES.has(p2.kind)) return p2.kind.toUpperCase();
+        if (p2.kind === "chip") return proj.circuits[String(p2.props.circuit)]?.name ?? "";
+        return partLabel(locale, p2.kind, LIBRARY[p2.kind]?.name ?? p2.kind);
+      };
+      const chain = timing && own ? pathTo(timing.parts, id) : [];
+      return {
+        title,
+        role,
+        value: value ? `${outs.length ? "out" : "in"} ${value}` : "",
+        timing: timing && own && !role
+          ? {
+              ownPs: own.ownPs,
+              readyPs: own.readyPs,
+              role: own.role,
+              slowestPs: timing.slowestPs,
+              onSlowestPath: timing.slowestPs > 0 && timing.path.includes(id),
+              chain: chain.map((pid) => ({ id: pid, name: nameFor(pid), ownPs: timing.parts.get(pid)?.ownPs ?? 0 })),
+            }
+          : undefined,
+      };
     };
     let lastTip = "";
     const updateTip = () => {
@@ -3557,7 +3669,9 @@ export function Scene3D({
       if (id === hovered) return;
       hovered = id;
       const r = id ? dyn.rects.find((x) => x.id === id) : undefined;
-      hoverBox.visible = hoverGlow.visible = !!r;
+      // Hover is a soft accent tint on the paper under the part (no wireframe box).
+      hoverBox.visible = false;
+      hoverGlow.visible = !!r;
       if (r) {
         const w = (r.x1 - r.x0) * S + 0.03;
         const d = (r.y1 - r.y0) * S + 0.03;
@@ -3568,6 +3682,8 @@ export function Scene3D({
         hoverGlow.scale.set(w + 0.14, d + 0.14, 1);
         hoverGlow.position.set(cx, 0.014, cz);
       }
+      const timing = id && r && currentMode !== "pcb" ? timingNow() : null;
+      timingOverlay.showChain(dyn.rects, timing && id ? pathTo(timing.parts, id) : []);
       markDirty();
       updateTip();
     };
@@ -3697,6 +3813,7 @@ export function Scene3D({
         markDirty();
       }
       if (s.viewLeaving === "2d" && interactive && currentMode !== "pcb") leaveTo2D();
+      if (s.timingView !== skylineOn) syncSkyline();
       const pl = s.placing ?? null;
       if (pl !== placing) {
         chipTaps.cancel();
@@ -4133,7 +4250,7 @@ export function Scene3D({
       if (chipTaps.suppressMouse(e)) return;
       if (placing) return;
       const id = pickAny(e);
-      if (id && canEnterPart(id)) openPart(id);
+      if (id && canEnterPart(id)) diveInto(id, () => openPart(id));
       else if (id && !clickable(id, e)) focusPart(id);
       else if (!id) reframe();
     };
@@ -4419,6 +4536,7 @@ export function Scene3D({
       }
       if (dirty) refresh();
       for (const relay of dyn.relays) relay.view.advance(dt, reducedMotion);
+      for (const hardware of dyn.hardware) if (hardware.view.advance(dt)) drawRequested = true;
       const pixelsPerGrid =
         camera === ortho
           ? (el.clientHeight * ortho.zoom * S) / (ortho.top - ortho.bottom)
@@ -4427,6 +4545,12 @@ export function Scene3D({
               Math.max(0.01, camera.position.distanceTo(controls.target)) *
               Math.tan(THREE.MathUtils.degToRad(persp.fov / 2)));
       const explainClose = signalEnabled && currentMode !== "pcb" && pixelsPerGrid >= 9;
+      // Ribbon strands only when each one is clearly wider than a pixel; otherwise one solid blue cable.
+      const strandsVisible = pixelsPerGrid / G * 0.8 >= 3.2;
+      for (const key of ["ribbon-core", "ribbon-strand"]) {
+        const mesh = beltBatches.map.get(key)?.mesh;
+        if (mesh && mesh.visible !== strandsVisible) { mesh.visible = strandsVisible; drawRequested = true; }
+      }
       const teachingVisible =
         !workshop &&
         signalMotionAllowed(explainClose, reducedMotion, document.hidden) &&
@@ -4436,8 +4560,8 @@ export function Scene3D({
       } else if (teachingActive) resetTeachingTrace(now);
       teachingActive = teachingVisible;
       if (explainClose) signalProjection.setCamera(camera, el.clientWidth, el.clientHeight);
-      junctionFaces.layout(explainClose, camera, pixelsPerGrid, anims, showJunctionFace);
-      if (explainClose) configureSignalConveyor();
+      // Gate faces stay the board's symbol; the inner wiring is one click away in the inspector.
+      junctionFaces.layout(false, camera, pixelsPerGrid, anims, showJunctionFace);
       if (signalOcclusionsDirty) {
         signalOcclusions = canvasOcclusions(el);
         signalOcclusionsDirty = false;
@@ -4445,11 +4569,8 @@ export function Scene3D({
       signalLabels.layout(explainClose, signalProjection.project, el.clientWidth, el.clientHeight,
         (id, pin) => junctionFaces.explains(id, pin), signalOcclusions);
       syncSelectionBounds();
-      if (explainClose && !reducedMotion && !signalDirections) {
-        signalDirections = new SignalDirection3D();
-        scene.add(signalDirections.mesh);
-      }
-      signalDirections?.begin();
+      // A net has one value everywhere: nothing travels along a cable. Only the workshop's
+      // delivery belts carry items (above); the board shows signals by cable colour alone.
       signalSamples.length = 0;
       conveyorSamples.length = 0;
       breakoutSamples.length = 0;
@@ -4488,7 +4609,6 @@ export function Scene3D({
         flow.instanceMatrix.needsUpdate = true;
       }
       // workshop: packets ride the belts, deliveries pop
-      const signalTravel = signalMotionAllowed(explainClose, reducedMotion, document.hidden);
       bitPackets.visible = busPackets.visible = workshop && !signalEnabled && !reducedMotion;
       popMesh.visible = workshop && !reducedMotion;
       if (
@@ -4540,40 +4660,6 @@ export function Scene3D({
           if (pops.length > POPS) pops.shift();
         }
       }
-      if (signalTravel && conveyor) {
-        conveyor.step(packetTime(now), (net, width) => engine.value(net, width), (packet, distance) => {
-          const track = conveyor!.tracks[packet.track]!;
-          sampleTrack(track, distance, smp);
-          const display = capturedPacketDisplay(packet, track);
-          const height = smp.h * S + .0065;
-          if (!signalDirections?.append(smp.x * S, height, smp.y * S, smp.dx, 0, smp.dy, !packet.unknown && packet.value !== 0)) return;
-          if (import.meta.env.DEV) {
-            const route = conveyorRoutes[packet.track]!;
-            conveyorSamples.push({ ...route, sequence: packet.sequence, text: "", binary: display.binary,
-              x: smp.x, y: smp.y, h: height, baseline: packet.baseline });
-          }
-        }, "synchronized");
-      }
-      let breakoutGlyphBudget = 48;
-      if (signalTravel) for (const entry of dyn.breakouts) {
-        if (breakoutGlyphBudget <= 0) break;
-        if (signalView.get().detail !== "all" && !selSet.has(entry.pid)) continue;
-        entry.view.paths.forEach((path, bit) => {
-          const value = engine.value(engine.netAt(entry.part.id, `b${bit}`, entry.part.kind === "split" ? "out" : "in"), 1);
-          const phase = (packetTime(now) / 2600) % 1;
-          const point = path.getPointAt(entry.part.kind === "merge" ? 1 - phase : phase);
-          if (point.x <= .058 || point.x >= .142 || breakoutGlyphBudget <= 0) return;
-          breakoutGlyphBudget--;
-          point.y += .0015;
-          entry.holder.localToWorld(point);
-          const text = value.u ? "X" : String(value.v & 1);
-          const tangent = path.getTangentAt(entry.part.kind === "merge" ? 1 - phase : phase).transformDirection(entry.holder.matrixWorld);
-          if (entry.part.kind === "merge") tangent.negate();
-          if (signalDirections?.append(point.x, point.y, point.z, tangent.x, tangent.y, tangent.z, !value.u && value.v !== 0) && import.meta.env.DEV)
-            breakoutSamples.push({ part: entry.pid, bit, text, x: point.x, y: point.z });
-        });
-      }
-      signalDirections?.finish(signalTravel);
       if (pops.length) {
         pops = pops.filter((p) => now - p.t0 < 700);
         pops.forEach((p, i) => {
@@ -4623,7 +4709,7 @@ export function Scene3D({
       // Outside the board, render straight to the canvas: blending then happens in sRGB, exactly like the
       // 2D canvas composites its translucent paint (lanes, halos, text edges). The board keeps its bloom.
       // the title-screen showcase gets a gentle bloom so lit traces glow; the editor stays exact
-      if (lite || (currentMode !== "pcb" && interactive)) renderer.render(scene, camera);
+      if (lite || currentMode !== "pcb") renderer.render(scene, camera);
       else composer.render();
       perf.draws++;
       // the first frame is on screen: the 2D canvas kept underneath can go
@@ -4644,7 +4730,7 @@ export function Scene3D({
     });
     ro.observe(el);
 
-    api.current = { rebuild, update, setMode, refresh, cameraAction };
+    api.current = { rebuild, update, setMode, refresh, cameraAction, diveInto };
     // coming from the 2D canvas: no "rise" (the parts were already there), start on its exact frame
     const from2d = interactive && mode !== "pcb" && editor.get().viewFrom === "2d";
     rebuild(project, circuitId, mode, !from2d);
@@ -4665,7 +4751,6 @@ export function Scene3D({
         flowSim = new PacketFlow(tracks, { ...DEFAULT_FLOW, cap: PACKET_CAP });
         flowSim.observe((net, width) => engine.value(net, width), packetTime(performance.now()));
       }
-      signalDirections?.finish(false);
       if (!signalEnabled) signalLabels.element.hidden = true;
       markDirty();
     });
@@ -4675,15 +4760,13 @@ export function Scene3D({
       if (reducedMotion) {
         flowSim?.clear();
         pops = [];
-        signalDirections?.finish(false);
-      }
+        }
       markDirty();
     };
     const onSignalVisibility = () => {
       resetTeachingTrace();
       flowSim?.clear();
       pops = [];
-      signalDirections?.finish(false);
       if (document.hidden) signalLabels.element.hidden = true;
       else markDirty();
       if (document.hidden) junctionFaces.layout(false, camera, 0, anims, showJunctionFace);
@@ -4750,11 +4833,11 @@ export function Scene3D({
             signalLabels.element.hidden || signalLabels.billboards.hidden
               ? 0
               : signalLabels.element.querySelectorAll("[data-signal-port]:not([hidden])").length,
-          glyphs: signalDirections?.mesh.count ?? 0,
+          glyphs: 0,
           words: [],
           labelBoxes: signalLabels.occupied.map((box) => ({ ...box })),
           captured: signalSamples.map((sample) => ({ ...sample })),
-          carriers: signalDirections?.mesh.visible ? conveyorSamples.map((sample) => ({ ...sample })) : [],
+          carriers: [] as typeof conveyorSamples,
         }),
         pose: () => {
           const p = currentPose();
@@ -4808,7 +4891,6 @@ export function Scene3D({
       stopSignalControlObservation();
       signalLabels.dispose();
       junctionFaces.dispose();
-      signalDirections?.dispose();
       unsubEditor();
       endDrag(null, true);
       el.removeEventListener("pointerdown", onDownCapture, { capture: true });
@@ -4838,6 +4920,7 @@ export function Scene3D({
       hoverBox.geometry.dispose();
       hoverMat.dispose();
       hoverGlow.geometry.dispose();
+      timingOverlay.dispose();
       (hoverGlow.material as THREE.Material).dispose();
       composer.dispose();
       renderer.dispose();
@@ -4863,6 +4946,18 @@ export function Scene3D({
     const modeChanged = lastMode.current !== mode;
     const instanceChanged = lastInstances.current !== signalInstances;
     const pcbToggle = modeChanged && (lastMode.current === "pcb" || mode === "pcb");
+    const before = lastInstances.current, after = signalInstances;
+    const diveIn = idChanged && after.length === before.length + 1 && before.every((part, i) => after[i] === part);
+    const diveOut = idChanged && before.length === after.length + 1 && after.every((part, i) => before[i] === part);
+    if ((diveIn || diveOut) && !pcbToggle) {
+      a.rebuild(project, circuitId, mode, false);
+      a.setMode(mode, true, diveIn ? "dive-in" : "dive-out", diveOut ? before.at(-1) : undefined);
+      lastMode.current = mode;
+      lastProject.current = project;
+      lastId.current = circuitId;
+      lastInstances.current = signalInstances;
+      return;
+    }
     if (idChanged || pcbToggle) a.rebuild(project, circuitId, mode);
     // Two placed occurrences share a circuit definition but have different parent nets.
     // Rebind their instruments and wires without moving the camera or replaying an entrance.
@@ -4885,7 +4980,7 @@ export function Scene3D({
       {interactive && (toolbar ? <div className="cs-3d-construction-dock">{toolbar}<CameraDock3D mode={mode} availability={cameraAvailability} onAction={(action) => api.current?.cameraAction(action)} /></div> : <CameraDock3D mode={mode} availability={cameraAvailability} onAction={(action) => api.current?.cameraAction(action)} />)}
       <div
         ref={tipRef}
-        className={`v3-tip${true && (tip ? undefined : "none") != null ? " forge-layout-display" : ""}`}
+        className={`v3-tip${tip ? "" : " forge-layout-display"}`}
         style={{ "--forge-layout-display": tip ? undefined : "none" } as CSSProperties}
         aria-hidden={!tip}
       >
@@ -4898,6 +4993,7 @@ export function Scene3D({
             )}
             <b>{tip.title}</b>
             {tip.value && <span>{tip.value}</span>}
+            {tip.timing && <TimingTip timing={tip.timing} locale={tipLocale} />}
           </>
         )}
       </div>

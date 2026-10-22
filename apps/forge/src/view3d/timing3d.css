@@ -1,0 +1,64 @@
+/* The time story in the 3D hover card. Amber = waiting, the part itself in accent. */
+.cs-timing-tip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 220px;
+  max-width: 280px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  white-space: normal;
+}
+.cs-timing-tip p {
+  margin: 0;
+}
+.cs-timing-lead {
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+.cs-timing-lead span,
+.cs-timing-fun,
+.cs-timing-note {
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+.cs-timing-ready {
+  color: var(--text-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.cs-timing-bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  margin-top: 2px;
+  border-radius: 4px;
+  background: var(--panel-3);
+  overflow: hidden;
+}
+.cs-timing-seg {
+  flex: none;
+  min-width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--sig-x) 55%, var(--panel));
+}
+.cs-timing-seg.cs-timing-self {
+  background: var(--accent);
+}
+.cs-timing-scale {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-3);
+  font: 500 10px var(--mono);
+}
+.cs-timing-waits {
+  color: var(--text-2);
+  font-size: var(--text-xs);
+}
+.cs-timing-slowest {
+  color: var(--sig-x);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}

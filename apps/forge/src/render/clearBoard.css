@@ -1,0 +1,560 @@
+/*
+ * The clear schematic: one board that reads the same to a child and to an engineer.
+ * Standard gate shapes in white with a dark outline, thick wires that are green for 1 and grey
+ * for 0, toggle switches and round bulbs. The 2.5D and 3D views reuse these tokens.
+ * Global defaults live in src/theme.css; this scope pins the board look wherever it is used.
+ */
+.cs-clear-board {
+  --canvas: #f7f5ef;
+  --grid-dot: #d9d5c9;
+  --part-bg: #ffffff;
+  --part-stroke: #2c3442;
+  --gate-fill: #ffffff;
+  --gate-stroke: #2c3442;
+  --gate-ink: #2c3442;
+  --gate-caption: #7a7f88;
+  --sig-high: #1fa971;
+  --sig-high-ink: #ffffff;
+  --sig-low: #c3c8d0;
+  --sig-bus: #2f7fd8;
+  --sig-x: #d98a00;
+  --sig-err: #e5484d;
+  --sig-none: #cdd1d8;
+  --pin-idle: #8a909a;
+  --pin-in: #8a909a;
+  --pin-out: #5f6670;
+  --knob: #ffffff;
+  --knob-on: #ffffff;
+  --btn-cap: #e3e6eb;
+  --switch-off-bg: #d5d9e0;
+  --switch-on-bg: #1fa971;
+  --switch-on-ink: #ffffff;
+  --led-off: #e6e8ec;
+  --bulb-on: #ffc93c;
+  --bulb-off: #e6e8ec;
+  --bulb-rim: #9aa1ab;
+  --bulb-ink-off: #6b717b;
+  --text: #2c3442;
+  --text-2: #4b5260;
+  --text-3: #7a7f88;
+  --panel: #ffffff;
+  --panel-2: #f1efe8;
+  --line: #e4e0d6;
+  --line-2: #cfcabd;
+  --accent: #4f5bd5;
+  --accent-2: #4f5bd5;
+  --accent-bg: rgba(79, 91, 213, 0.12);
+  --forge-paint-depth: rgba(44, 52, 66, 0.1);
+  --forge-paint-shadow: rgba(44, 52, 66, 0.06);
+}
+
+.canvas-wrap.cs-clear-board:not(.cv-factory) .cv-bg,
+svg.cs-clear-board {
+  background: var(--canvas);
+}
+
+.cs-gate-caption {
+  font: 500 7px Inter, sans-serif;
+  fill: var(--gate-caption);
+  pointer-events: none;
+}
+.cs-clear-board .gate-name {
+  font-weight: 700;
+}
+
+/* ---------- Board-only tokens (parts, displays, pins); global so previews and thumbnails match ---------- */
+:root {
+  --switch-off-rim: #b4bac4;
+  --switch-on-rim: #178a5c;
+  --switch-off-ink: #6b717b;
+  --knob-rim: rgba(31, 37, 48, 0.22);
+  --knob-shadow: rgba(31, 37, 48, 0.16);
+  --btn-cap: #e9ecf0;
+  --btn-skirt: #9aa1ab;
+  --btn-rim: #8a909a;
+  --btn-rim-on: #137a50;
+  --btn-shine: rgba(255, 255, 255, 0.9);
+  --sig-high-bg: #e3f5ec;
+  --sig-high-text: #137a50;
+  --sig-x-text: #a86a00;
+  --bulb-x: #fdf3dd;
+  --bulb-rim-on: rgba(31, 37, 48, 0.28);
+  --lcd-bg: #1d2430;
+  --lcd-rim: #0f141c;
+  --lcd-ink: #7dffc4;
+  --lcd-bus: #8cc4ff;
+  --lcd-dim: #8b95a5;
+  --seg-off: #2b3340;
+}
+
+/* ---------- Type on the board: one family, a few sizes, nothing under 10 px on screen ---------- */
+.cs-clear-board .gate-name,
+.cv-factory .gate-name {
+  font: 700 8px Inter, sans-serif;
+  letter-spacing: 0.05em;
+}
+.cs-clear-board .part-title,
+.cv-factory .part-title {
+  font: 700 8.5px Inter, sans-serif;
+  letter-spacing: 0.05em;
+  fill: var(--text);
+}
+.cs-clear-board .part-symbol {
+  font: 600 15px Inter, sans-serif;
+  fill: var(--text);
+}
+.cs-clear-board .pin-label,
+.cv-factory .pin-label {
+  font: 500 7px Inter, sans-serif;
+  fill: var(--text-2);
+  letter-spacing: 0.01em;
+  pointer-events: none;
+}
+.cs-clear-board .pin-label.tiny,
+.cv-factory .pin-label.tiny {
+  font-size: 6.5px;
+  font-family: var(--mono);
+  fill: var(--text-3);
+}
+.cs-clear-board .switch-text {
+  font: 700 8px var(--mono);
+}
+.cs-clear-board .tag-name {
+  font: 700 8px var(--mono);
+}
+/* Names of inputs and outputs: never smaller than 10 px on screen, even zoomed out. */
+.canvas-wrap .part-label {
+  font: 500 max(9.5px, calc(10.5px / var(--canvas-zoom, 1))) Inter, sans-serif;
+  fill: var(--text-2);
+  letter-spacing: 0.01em;
+}
+.cs-port-count {
+  font: 700 7px var(--mono);
+  fill: var(--sig-bus);
+  paint-order: stroke;
+  stroke: var(--canvas);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+}
+/* Mid zoom: pin names, plain words and port counts would be under 10 px — they step aside. */
+.canvas.cs-zoom-mid .pin-label,
+.canvas.cs-zoom-mid .cs-gate-caption,
+.canvas.cs-zoom-mid .cs-port-count,
+.canvas.cs-zoom-far .pin-label,
+.canvas.cs-zoom-far .cs-gate-caption,
+.canvas.cs-zoom-far .cs-port-count,
+.canvas.cs-zoom-far .gate-name,
+.canvas.cs-zoom-far .gate-bits,
+.canvas.cs-zoom-far .switch-text,
+.canvas.cs-zoom-far .tag-name,
+.canvas.cs-zoom-far .part-title,
+.canvas.cs-zoom-far .mono-small,
+.canvas.cs-zoom-overview .pin-label,
+.canvas.cs-zoom-overview .cs-gate-caption,
+.canvas.cs-zoom-overview .cs-port-count,
+.canvas.cs-zoom-overview .gate-name,
+.canvas.cs-zoom-overview .gate-bits,
+.canvas.cs-zoom-overview .switch-text,
+.canvas.cs-zoom-overview .tag-name,
+.canvas.cs-zoom-overview .part-title,
+.canvas.cs-zoom-overview .mono-small,
+.canvas.cs-zoom-overview .mono-value {
+  display: none;
+}
+
+/* ---------- Parts: flat, no glow, no lift; hover is a faint shadow, selection a frame ---------- */
+.cs-clear-board .cv-lift {
+  transition: filter 140ms var(--ease);
+}
+.cs-clear-board .part:hover .cv-lift {
+  transform: none;
+  filter: drop-shadow(0 1px 2px rgba(31, 37, 48, 0.16));
+}
+.cs-clear-board .part.selected .cv-lift,
+.cs-clear-board .part.selected:hover .cv-lift {
+  filter: none;
+}
+.cs-sel-outline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+.cs-sel-handle {
+  fill: var(--part-bg);
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+.cs-sel-frame {
+  animation: cs-sel-in 120ms var(--ease);
+}
+@keyframes cs-sel-in {
+  from {
+    opacity: 0;
+  }
+}
+.cs-clear-board .marquee {
+  fill: var(--accent-bg);
+  stroke: var(--accent);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.cs-clear-board .crit-ring {
+  fill: none;
+  stroke: #e08a2e;
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+.cs-clear-board .lock-badge circle {
+  fill: var(--panel);
+  stroke: var(--line-2);
+}
+
+/* ---------- Pins: a dot for one bit, a port bar for a cable; both grow when pointed at ---------- */
+.cs-clear-board .pin,
+.cv-factory .pin {
+  transition: r 120ms var(--ease);
+}
+.cs-clear-board .pin-halo,
+.cv-factory .pin-halo {
+  fill: var(--accent-bg);
+  stroke: var(--accent);
+  stroke-width: 1;
+  opacity: 0.9;
+  animation: none;
+}
+.cs-clear-board .pin-halo.target {
+  stroke-width: 1.8;
+  fill: rgba(31, 169, 113, 0.14);
+}
+.canvas-wrap .pin-halo.cs-pin-misfit {
+  stroke: var(--sig-x);
+  stroke-dasharray: 2.5 2;
+  fill: rgba(217, 138, 0, 0.12);
+}
+.cs-width-misfit rect {
+  fill: #fff8eb;
+  stroke: var(--sig-x);
+}
+.cs-width-misfit text {
+  font-family: Inter, sans-serif;
+  font-weight: 600;
+  fill: var(--sig-x-text);
+}
+
+/* ---------- Wires drawn in SVG: the draft and the grabbable segment ---------- */
+.cs-clear-board .wire-draft {
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  stroke-dasharray: 6 4;
+  stroke-linecap: round;
+  animation: none;
+  opacity: 0.9;
+}
+.cs-clear-board .wire-draft[data-wire-width="bus"] {
+  stroke: var(--sig-bus);
+  stroke-width: 4.4;
+}
+.cs-clear-board .wire-draft[data-wire-tone="ready"] {
+  stroke: var(--sig-high);
+  stroke-dasharray: none;
+}
+.cs-clear-board .wire-draft[data-wire-tone="invalid"] {
+  stroke: var(--sig-x);
+  stroke-dasharray: 3 3;
+}
+.cs-clear-board .ix-seg-hover {
+  stroke: var(--accent);
+  stroke-width: 7;
+  stroke-opacity: 0.22;
+}
+.cs-clear-board .ix-wire-end {
+  fill: var(--part-bg);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+
+/* ---------- Hover card: a small white card, name · plain word · value ---------- */
+.canvas-wrap .hover-tip.cs-board-tip {
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
+  backdrop-filter: none;
+  color: var(--text);
+  gap: 2px;
+  font: 400 var(--text-xs) var(--font);
+  max-width: 280px;
+}
+.cs-board-tip-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.canvas-wrap .cs-board-tip b {
+  font: 600 var(--text-sm) var(--font);
+  color: var(--text);
+}
+.cs-board-tip-value {
+  font: 600 var(--text-xs) var(--mono);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--text-2);
+}
+.cs-board-tip-value[data-tone="high"] {
+  background: var(--sig-high-bg);
+  color: var(--sig-high-text);
+}
+.cs-board-tip-value[data-tone="bus"] {
+  background: rgba(47, 127, 216, 0.1);
+  color: var(--sig-bus);
+}
+.cs-board-tip-value[data-tone="unknown"] {
+  background: #fdf3dd;
+  color: var(--sig-x-text);
+}
+.canvas-wrap .cs-board-tip .cs-board-tip-word {
+  color: var(--text-2);
+  font-size: var(--text-xs);
+}
+.canvas-wrap .cs-board-tip .cs-board-tip-cost {
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+
+/* ---------- One-click width repair ---------- */
+.cs-fit-offer {
+  position: absolute;
+  z-index: 12;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--accent);
+  font: 600 var(--text-sm) var(--font);
+  box-shadow: var(--shadow-2);
+  cursor: pointer;
+}
+.cs-fit-offer:hover {
+  background: var(--accent-bg);
+}
+.cs-fit-offer:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+/* ---------- Notes: a sticky note on the board ---------- */
+.cs-clear-board .note {
+  background: #fff6c9;
+  border: 1px solid #efdf9a;
+  border-radius: 6px;
+  padding: 6px 9px;
+  color: #4a4330;
+  font-size: 9px;
+  line-height: 1.45;
+  min-height: 0;
+  box-shadow: 0 1px 2px rgba(31, 37, 48, 0.08);
+}
+.cs-clear-board .note.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1.5px var(--accent);
+  background: #fff6c9;
+}
+.cs-bit-index {
+  paint-order: stroke;
+  stroke: var(--canvas);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+
+/* ---------- Workshop floor: the same paper board, laid out as a factory (lanes, platforms, depots) ---------- */
+.cv-factory {
+  --canvas: #efece3;
+  --grid-dot: #d6d0c1;
+  --forge-paint-floor-panel: #f6f3ec;
+  --forge-paint-floor-line: #e4dfd2;
+  --forge-paint-floor-shadow: rgba(44, 52, 66, 0.12);
+  --forge-paint-chip-start: #ffffff;
+  --forge-paint-chip-end: #eef3fb;
+  --forge-paint-io-start: #ffffff;
+  --forge-paint-io-end: #ecf7f1;
+  --forge-paint-chip-glow: #2f7fd8;
+  --forge-paint-io-glow: #1fa971;
+  --forge-paint-depth: rgba(44, 52, 66, 0.12);
+  --forge-paint-shadow: rgba(44, 52, 66, 0.08);
+}
+.cv-factory .cv-vignette {
+  background: none;
+}
+.cv-factory .cv-lane-bed {
+  fill: rgba(47, 127, 216, 0.05);
+}
+.cv-factory .cv-lane.odd .cv-lane-bed {
+  fill: rgba(47, 127, 216, 0.025);
+}
+.cv-factory .cv-lane-edge {
+  stroke: #d9b45a;
+  stroke-opacity: 0.55;
+  stroke-width: 1.6;
+  stroke-dasharray: 14 10;
+}
+.cv-factory .cv-lane-num {
+  font: 700 30px Inter, sans-serif;
+  fill: rgba(44, 52, 66, 0.09);
+}
+.cv-factory .cv-die-shadow {
+  fill: rgba(44, 52, 66, 0.1);
+}
+.cv-factory .cv-die-side {
+  fill: #d8d2c3;
+  stroke: rgba(44, 52, 66, 0.18);
+}
+.cv-factory .cv-die-rail {
+  stroke: #b7b0a0;
+  stroke-width: 2;
+}
+.cv-factory .cv-die-ties {
+  stroke: #cfc8b8;
+  stroke-width: 3;
+}
+.cv-factory .cv-bolt {
+  fill: #cfc8b8;
+  stroke: rgba(44, 52, 66, 0.2);
+}
+.cv-factory .cv-die-tab rect {
+  fill: var(--panel);
+  stroke: var(--line-2);
+}
+.cv-factory .cv-die-tab text {
+  font: 700 7.5px var(--mono);
+  fill: var(--text-2);
+}
+.cv-factory .cv-die.over .cv-die-tab rect {
+  fill: #fdecec;
+  stroke: var(--sig-err);
+}
+.cv-factory .cv-die.over .cv-die-tab text {
+  fill: #b4282d;
+}
+.cv-factory .cv-bld-shadow {
+  fill: rgba(44, 52, 66, 0.12);
+}
+.cv-factory .cv-bld-shadow2 {
+  fill: rgba(44, 52, 66, 0.04);
+}
+.cv-factory .cv-bld-in .cv-bld-front {
+  fill: #c9d6e8;
+}
+.cv-factory .cv-bld-out .cv-bld-front {
+  fill: #c6e0d2;
+}
+.cv-factory .cv-bld-top {
+  stroke: var(--part-stroke);
+  stroke-width: 1.5;
+}
+.cv-factory .cv-bld-rim {
+  stroke: rgba(255, 255, 255, 0.8);
+}
+.cv-factory .cv-bld-sign rect {
+  fill: var(--panel);
+  stroke: var(--line-2);
+}
+.cv-factory .cv-bld-sign text {
+  font: 700 10px Inter, sans-serif;
+  letter-spacing: 0.12em;
+}
+.cv-factory .cv-bld-in .cv-bld-sign text,
+.cv-factory .cv-bld-in .cv-bld-icon {
+  fill: var(--sig-bus);
+  stroke: none;
+}
+.cv-factory .cv-bld-in .cv-bld-icon {
+  fill: none;
+  stroke: var(--sig-bus);
+}
+.cv-factory .cv-bld-out .cv-bld-sign text {
+  fill: #137a50;
+}
+.cv-factory .cv-bld-out .cv-bld-icon {
+  fill: none;
+  stroke: #137a50;
+}
+.cv-factory .cv-slot-well {
+  fill: rgba(255, 255, 255, 0.85);
+  stroke: var(--line-2);
+}
+.cv-factory .cv-slot-glow {
+  opacity: 0.25;
+}
+.cv-factory .cv-bld-in .cv-slot-port {
+  fill: var(--sig-bus);
+}
+.cv-factory .cv-bld-out .cv-slot-port {
+  fill: var(--sig-high);
+}
+.cv-factory .cv-bld-flash {
+  fill: var(--sig-high);
+}
+.cv-factory .cv-order rect {
+  fill: var(--panel);
+  stroke: var(--sig-high);
+}
+.cv-factory .cv-order-post {
+  stroke: #b7b0a0;
+}
+.cv-factory .cv-order-k {
+  font: 700 6px Inter, sans-serif;
+  fill: #137a50;
+}
+.cv-factory .cv-order-sym {
+  font: 700 12px var(--mono);
+  fill: var(--text);
+}
+.cv-factory .cv-mach-name,
+.cv-factory .cv-mbox .part-title {
+  fill: var(--text);
+}
+.cv-factory .cv-mach-word {
+  fill: var(--text-2);
+}
+.cv-factory .part.selected .cv-lift {
+  transform: translateY(-2px);
+  filter: none;
+}
+.cv-factory .part-label {
+  fill: var(--text-2);
+  font-weight: 600;
+}
+.cv-factory .gate-name {
+  fill: var(--gate-ink);
+}
+.cv-factory .hover-tip.cs-board-tip {
+  padding: 7px 10px;
+}
+.cs-timing-layer rect {
+  opacity: 0.32;
+}
+:root {
+  --bulb-shine: rgba(255, 255, 255, 0.7);
+}
+.cs-gate,
+.cs-port-bar {
+  pointer-events: inherit;
+}
+.cs-pin-lit {
+  transition: r 120ms var(--ease);
+}
+:root {
+  --cs-depot-top: #ffffff;
+  --cs-depot-in: #eaf1fb;
+  --cs-depot-out: #e7f5ee;
+  --cs-floor-plate: #f6f3ec;
+  --cs-floor-line: #e4dfd2;
+  --cs-floor-vent: #d9d3c4;
+}

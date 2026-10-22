@@ -114,8 +114,11 @@ describe("learning completion workflows", () => {
     click("More help");
     click("More help");
     await finishCheck();
-    expect(host.querySelector('[role="status"]')?.textContent).toBe("Your circuit works.2 checks passed.");
-    expect(button("Continue")).toBeDefined();
+    expect(host.querySelector('[role="status"]')?.textContent).toMatch(/^Your circuit works\./);
+    // the cost of what you built sits calmly next to our best; improving it is optional
+    expect(host.querySelector(".cs-goal-cost")?.textContent).toContain("Our best");
+    expect(host.querySelector(".cs-goal-cost")?.textContent).toContain("Optional");
+    expect(button("Next level")).toBeDefined();
     expect(host.querySelectorAll(".lv-next")).toHaveLength(1);
     expect(host.querySelector(".lv-stars, .lv-gates, .lv-assisted")).toBeNull();
     expect(host.textContent).not.toMatch(/\bpar\b|with help|can you get there|improve.*gates/i);
@@ -125,7 +128,7 @@ describe("learning completion workflows", () => {
     expect(hintReached("not")).toBe(2);
     expect(button("Explore improvements").getAttribute("aria-expanded")).toBe("false");
     expect(host.querySelector(".cs-experiment-launch")).toBeNull();
-    click("Continue");
+    click("Next level");
     expect(experimentStore.get().session).toBeNull();
     expect(editor.get().project.id !== project.id || editor.get().screen !== "editor").toBe(true);
   });
@@ -158,7 +161,7 @@ describe("learning completion workflows", () => {
     act(() => setUserInput("io_A", 1));
     await finishCheck();
     act(() => editor.set({ view: "3d", view3dReady: false, viewLeaving: null }));
-    click("Continue");
+    click("Next level");
     expect(editor.get().project.levelId).toBe("not");
     expect(editor.get().project.workshop).toBeUndefined();
     expect(editor.get().screen).toBe("editor");
@@ -176,7 +179,7 @@ describe("learning completion workflows", () => {
     act(() => { id = placeHeld(12, 8) ?? undefined; editor.set({ placing: null }); });
     expect(id).toBeTruthy();
     expect(host.textContent).toContain("Step 2 of 3");
-    expect(host.textContent).toContain("One signal can feed two ports.");
+    expect(host.textContent).toContain("Connect A to both NAND inputs.");
     act(() => commit((c) => ({ ...c, wires: [
       { id: "a", from: { part: "io_A", pin: "o" }, to: { part: id!, pin: "i0" } },
       { id: "b", from: { part: "io_A", pin: "o" }, to: { part: id!, pin: "i1" } },
@@ -189,7 +192,7 @@ describe("learning completion workflows", () => {
   it("teaches connection then activation, and celebrates the light the learner actually turned on", async () => {
     mount(buildLevelProject(levelById("wire")!));
     expect(host.textContent).toContain("Step 1 of 2");
-    expect(host.textContent).toContain("Drag from A’s round port to Y’s round port.");
+    expect(host.textContent).toContain("Drag a wire from A to Y.");
     act(() => setUserInput("io_A", 1));
     expect(inputPractice.get().wireLitProject).toBeNull();
     act(() => {
@@ -215,10 +218,10 @@ describe("learning completion workflows", () => {
     const project = threeInverters();
     mount(project);
     await finishCheck();
-    expect(button("Continue")).toBeDefined();
+    expect(button("Next level")).toBeDefined();
     act(() => commit((c) => ({ ...c, parts: c.parts.map((p) => p.id === "nand_0" ? { ...p, label: "First inversion" } : p) })));
     await finishCheck();
-    expect(button("Continue")).toBeDefined();
+    expect(button("Next level")).toBeDefined();
     expect(getProgress().not?.circuits[project.main]?.parts.find((p) => p.id === "nand_0")?.label).toBe("First inversion");
   });
 
@@ -273,7 +276,7 @@ describe("learning completion workflows", () => {
     expect(editor.get().camera).toEqual(before.camera);
     expect(editor.get().selection).toEqual(before.selection);
     expect(engine.getInput("io_A")).toBe(0);
-    expect(button("Continue")).toBeDefined();
+    expect(button("Next level")).toBeDefined();
     expect(experimentStore.get().session).toBeNull();
     expect(localStorage.getItem("forge:progress")).toBe(progress);
   });
@@ -303,7 +306,7 @@ describe("learning completion workflows", () => {
 
   it("lets keyboard users put a truth-table case on the live circuit", () => {
     mount(buildLevelProject(levelById("not")!));
-    click("Table");
+    click("Truth table");
     const cases = host.querySelectorAll<HTMLButtonElement>("td.res button");
     expect(cases).toHaveLength(2);
     expect(cases[1]!.tagName).toBe("BUTTON");

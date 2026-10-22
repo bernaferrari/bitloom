@@ -7,7 +7,7 @@
   border: 1.5px solid;
   border-radius: 10px;
   padding: 6px;
-  background: var(--panel-2);
+  background: var(--panel);
 }
 .sw-fname {
   font: 600 11px var(--mono);
@@ -33,7 +33,9 @@
   transition: all 120ms;
 }
 .sw-bit.on {
-  color: #0b0d12;
+  background: var(--sig-high);
+  border-color: var(--sig-high);
+  color: var(--sig-high-ink);
 }
 .sw-bit:not(.ro):not(:disabled):hover {
   transform: translateY(-1px);
@@ -58,7 +60,7 @@
 }
 .sw-optable code {
   font-family: var(--mono);
-  color: #7c8cff;
+  color: var(--accent-2);
 }
 .sw-options {
   display: grid;
@@ -69,7 +71,7 @@
   height: 48px;
   border-radius: 12px;
   border: 1.5px solid var(--line-2);
-  background: var(--panel-2);
+  background: var(--panel);
   font: 600 14px var(--mono);
   transition: all 140ms;
 }
@@ -92,7 +94,7 @@
 .sw-instr .mono {
   font-size: 24px;
   font-weight: 700;
-  color: #7c8cff;
+  color: var(--accent-2);
 }
 .sw-instr small {
   color: var(--text-3);
@@ -131,7 +133,7 @@
 .sw-cx-lines {
   font: 12.5px/20px var(--mono);
   border-radius: 10px;
-  background: #090b10;
+  background: var(--panel-2);
   padding: 6px 0;
   max-height: 180px;
   overflow: auto;
@@ -147,7 +149,7 @@
 }
 .sw-cx-lines .hot,
 .sw-cx-out .hot {
-  background: rgba(124, 140, 255, 0.18);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 .sw-cx-src textarea {
   font: 12.5px/20px var(--mono) !important;
@@ -157,11 +159,11 @@
   margin: 0;
   font: 12px/19px var(--mono);
   border-radius: 10px;
-  background: #090b10;
+  background: var(--panel-2);
   padding: 6px 0;
   max-height: 320px;
   overflow: auto;
-  color: #c9d1e6;
+  color: var(--text);
 }
 .sw-cx-out div {
   padding: 0 10px;
@@ -169,7 +171,7 @@
   white-space: pre;
 }
 .sw-cx-out .lbl {
-  color: #f472b6;
+  color: var(--cs-cat-4);
 }
 @media (max-width: 860px) {
   .sw-cx {

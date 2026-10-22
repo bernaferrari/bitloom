@@ -10,18 +10,18 @@
   min-width: 44px;
   min-height: 44px;
   padding: 10px 14px;
-  border: 1px solid var(--workspace-border);
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: var(--workspace-panel);
+  background: var(--panel);
   color: var(--text);
-  box-shadow: var(--workspace-shadow);
+  box-shadow: var(--shadow-2);
   font-size: 13px;
   font-weight: 500;
 }
 .cs-game-properties-trigger:hover,
 .cs-game-properties-trigger[aria-expanded="true"],
 .cs-game-properties-close:hover {
-  background: var(--workspace-hover);
+  background: var(--panel-2);
 }
 .gm-inspector.cs-game-properties-panel {
   bottom: 188px;
@@ -36,7 +36,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 6px 8px 6px 16px;
-  border-bottom: 1px solid var(--workspace-border);
+  border-bottom: 1px solid var(--line);
 }
 .cs-game-properties-header h2 {
   margin: 0;

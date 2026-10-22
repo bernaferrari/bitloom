@@ -1,0 +1,129 @@
+/* Shared header navigation for the map, course, factory, CPU and progress screens. */
+.cs-app-nav-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 16px;
+  flex-shrink: 0;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.cs-app-nav-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  flex-shrink: 0;
+}
+.cs-app-nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 10px 0 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.cs-app-nav-brand:hover {
+  background: var(--panel-2);
+}
+.cs-app-nav-brand:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+.cs-app-nav-wordmark {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.cs-app-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cs-app-nav::-webkit-scrollbar {
+  display: none;
+}
+.cs-app-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 120ms,
+    color 120ms;
+}
+.cs-app-nav-item svg {
+  flex-shrink: 0;
+  color: var(--text-3);
+}
+.cs-app-nav-item:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+.cs-app-nav-item[aria-current="page"] {
+  background: var(--accent-bg);
+  color: var(--accent-2);
+  font-weight: 600;
+  cursor: default;
+}
+.cs-app-nav-item[aria-current="page"] svg {
+  color: var(--accent-2);
+}
+.cs-app-nav-item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+@media (max-width: 1080px) {
+  .cs-app-nav-item span {
+    display: none;
+  }
+  .cs-app-nav-item[aria-current="page"] span {
+    display: inline;
+  }
+}
+@media (max-width: 640px) {
+  .cs-app-nav-header {
+    gap: 4px;
+    padding: 0 8px;
+  }
+  .cs-app-nav-wordmark {
+    display: none;
+  }
+  .cs-app-nav-brand {
+    padding: 0 6px;
+  }
+  .cs-app-nav-item {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  .cs-app-nav-item[aria-current="page"] span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-app-nav-item {
+    transition: none;
+  }
+}

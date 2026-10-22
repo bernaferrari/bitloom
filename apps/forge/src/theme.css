@@ -1,0 +1,162 @@
+/*
+ * Forge Clear — the one design system for every screen. Loaded after every other stylesheet,
+ * so these tokens win. Read apps/forge/DESIGN-SYSTEM.md before changing anything here.
+ */
+:root {
+  color-scheme: light;
+
+  /* Surfaces: warm paper, white cards, one quiet grey for wells. */
+  --canvas: #f7f5ef;
+  --bg: #f4f2ec;
+  --panel: #ffffff;
+  --panel-2: #f4f2ec;
+  --panel-3: #ebe8df;
+  --line: #e6e2d8;
+  --line-2: #d6d1c4;
+
+  /* Ink. */
+  --text: #1f2530;
+  --text-2: #4b5260;
+  --text-3: #7a7f88;
+
+  /* One action colour. Green is never an action: it means "1" / correct. */
+  --accent: #4352d6;
+  --accent-2: #3644c4;
+  --accent-bg: rgba(67, 82, 214, 0.1);
+  --on-accent: #ffffff;
+
+  /* Signals: identical on the board, in panels, tables, timelines and 3D. */
+  --sig-high: #1fa971;
+  --sig-high-ink: #ffffff;
+  --sig-low: #c3c8d0;
+  --sig-bus: #2f7fd8;
+  --sig-x: #d98a00;
+  --sig-err: #e5484d;
+  --sig-none: #cdd1d8;
+
+  /* Parts on the board. */
+  --part-bg: #ffffff;
+  --part-stroke: #2c3442;
+  --gate-fill: #ffffff;
+  --gate-stroke: #2c3442;
+  --gate-ink: #2c3442;
+  --gate-caption: #7a7f88;
+  --pin-idle: #8a909a;
+  --pin-in: #8a909a;
+  --pin-out: #5f6670;
+  --grid-dot: #d9d5c9;
+  --knob: #ffffff;
+  --knob-on: #ffffff;
+  --btn-cap: #e3e6eb;
+  --switch-off-bg: #d5d9e0;
+  --switch-on-bg: #1fa971;
+  --switch-on-ink: #ffffff;
+  --led-off: #e6e8ec;
+  --bulb-on: #ffc93c;
+  --bulb-off: #e6e8ec;
+  --bulb-rim: #9aa1ab;
+  --bulb-ink-off: #6b717b;
+  --lcd-bg: #1d2430;
+  --lcd-ink: #7dffc4;
+  --seg-off: #2a313d;
+
+  /* Shape, depth, type, motion. */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --shadow-1: 0 1px 2px rgba(31, 37, 48, 0.06), 0 1px 1px rgba(31, 37, 48, 0.04);
+  --shadow-2: 0 6px 20px rgba(31, 37, 48, 0.1), 0 1px 3px rgba(31, 37, 48, 0.06);
+  --shadow-3: 0 18px 48px rgba(31, 37, 48, 0.16), 0 2px 6px rgba(31, 37, 48, 0.08);
+  --shadow: var(--shadow-2);
+  --font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 15px;
+  --text-lg: 18px;
+  --text-xl: 24px;
+  --text-2xl: 34px;
+  --focus: 0 0 0 3px rgba(67, 82, 214, 0.35);
+  --ease: cubic-bezier(0.2, 0.9, 0.2, 1);
+
+  /* Game chrome used to be dark glass; it is now the same white card as everything else. */
+  --gm-glass: rgba(255, 255, 255, 0.94);
+  --gm-glass-2: #ffffff;
+  --gm-edge: rgba(31, 37, 48, 0.1);
+  --gm-edge-2: rgba(31, 37, 48, 0.18);
+  --gm-shadow: var(--shadow-2);
+
+  /* Older workspace tokens, now mapped onto the same light system. */
+  --workspace-panel: rgba(255, 255, 255, 0.96);
+  --workspace-border: var(--line);
+  --workspace-hover: var(--panel-2);
+  --workspace-selected: var(--accent-bg);
+  --workspace-ink: var(--text);
+  --workspace-muted: var(--text-3);
+  --workspace-focus: var(--accent);
+  --workspace-shadow: var(--shadow-2);
+
+  /* Old paint hooks. */
+  --forge-paint-depth: rgba(31, 37, 48, 0.1);
+  --forge-paint-shadow: rgba(31, 37, 48, 0.06);
+  --forge-paint-logo: #1f2530;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+/* ---------- Buttons: one family everywhere ---------- */
+.btn {
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  color: var(--text);
+  font-weight: 500;
+  box-shadow: var(--shadow-1);
+}
+.btn:hover {
+  background: var(--panel-2);
+  border-color: var(--line-2);
+}
+.btn:focus-visible,
+.icon-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+/* One action colour. "go" and "ready" were green; green now only ever means 1 / correct. */
+.btn.primary,
+.btn.go,
+.btn.ready {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--on-accent);
+  font-weight: 600;
+  box-shadow: none;
+  filter: none;
+}
+.btn.primary:hover,
+.btn.go:hover,
+.btn.ready:hover {
+  background: var(--accent-2);
+}
+.btn.ghost {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.btn.ghost:hover {
+  background: var(--panel-2);
+}
+.btn:disabled {
+  opacity: 0.45;
+}
+.icon-btn {
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+}
+.icon-btn:hover:not(:disabled) {
+  background: var(--panel-2);
+  color: var(--text);
+}

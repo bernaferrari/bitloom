@@ -66,8 +66,8 @@ beforeEach(() => {
   document.body.appendChild(host);
   root = createRoot(host);
   act(() => root.render(<><CircuitNavigatorButton /><CircuitNavigator /></>));
-  button("Circuit navigator").focus();
-  click("Circuit navigator");
+  button("Circuit map").focus();
+  click("Circuit map");
 });
 
 afterEach(() => {
@@ -183,7 +183,7 @@ describe("circuit navigator native controls", () => {
     expect(activeCircuit().wires).toHaveLength(1);
     expect(activeCircuit().wires[0]!.id).toBe("original");
     expect(editor.get().past).toHaveLength(1); // Only the external width edit is undoable.
-    expect(host.querySelector('[role="status"]')!.textContent).toContain("Output is 8 bits; input needs 4 bits");
+    expect(host.querySelector('[role="status"]')!.textContent).toContain("This wire carries 8 bits but the pin takes 4 bits");
     expect(button("Connect to Wide Input").disabled).toBe(true);
   });
 
@@ -230,7 +230,7 @@ describe("circuit navigator native controls", () => {
     const explanation = hint!.split(" ").map((id) => document.getElementById(id)!.textContent).join(" ");
     expect(explanation).toContain("Required input width: 8 bits");
     expect(explanation).toContain("splitter or merger");
-    expect(explanation).toContain("Output is 8 bits; input needs 4 bits");
+    expect(explanation).toContain("This wire carries 8 bits but the pin takes 4 bits");
     choose("p8");
     expect(button("Connect to Wide Input").disabled).toBe(false);
     click("Connect to Wide Input");
@@ -241,7 +241,7 @@ describe("circuit navigator native controls", () => {
 
   it("keeps the real wiring workflow available after changing the interface language", () => {
     act(() => editor.set({ locale: "pt" }));
-    expect(host.querySelector("h2")!.textContent).toBe("Navegador de circuitos");
+    expect(host.querySelector("h2")!.textContent).toBe("Mapa do circuito");
     expect(host.querySelector("label")!.textContent).toBe("Componente");
     click("Começar fio em A Saída");
     expect(document.activeElement).toBe(host.querySelector("select"));

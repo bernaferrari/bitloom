@@ -9,7 +9,6 @@ import {
   deleteSelection,
   duplicateSelection,
   editor,
-  engine,
   enterChip,
   exitChip,
   paste,
@@ -18,13 +17,17 @@ import {
   rotateSelection,
   selectAll,
   setView,
+  stepClock,
   toast,
   undo,
 } from "../state/editor";
 import { openChipDialog } from "./Overlays";
 import { keyState } from "./keys";
 import { tr } from "./useT";
+import { editorChromeCopy } from "./editorChromeCopy";
 import { cancelPlacing, cycleHotbarPage, rotatePlacing, selectHotbarSlot } from "./game/placing";
+import { pickFreeBuildPart } from "./PartsBar";
+import { isFirstPixelProject } from "../game/firstPixel";
 
 /** Native controls own typing, activation and navigation; canvas shortcuts own the work surface. */
 export function handlesEditorShortcut(e: KeyboardEvent): boolean {
@@ -132,7 +135,7 @@ export function listenEditorKeys(lastPointer: () => { x: number; y: number }): (
     }
     if (mod && k === "s") {
       e.preventDefault();
-      toast("Saved on this device ✓", "ok");
+      toast(editorChromeCopy(s.locale, "savedLocal"), "ok");
       return;
     }
     if (mod) return;
@@ -151,12 +154,13 @@ export function listenEditorKeys(lastPointer: () => { x: number; y: number }): (
       rotatePlacing(e.shiftKey ? -1 : 1);
       return;
     }
+    // Views live on ⌥1–4 everywhere, so the plain number keys can pick parts.
+    if (e.altKey && /^Digit[1-4]$/.test(e.code)) {
+      e.preventDefault();
+      setView((["2d", "iso", "3d", "pcb"] as const)[Number(e.code.slice(5)) - 1]!);
+      return;
+    }
     if (s.project.workshop || s.project.levelId) {
-      if (e.altKey && /^Digit[1-4]$/.test(e.code)) {
-        e.preventDefault();
-        setView((["2d", "iso", "3d", "pcb"] as const)[Number(e.code.slice(5)) - 1]!);
-        return;
-      }
       if (s.placing && k === "escape") {
         cancelPlacing();
         return;
@@ -177,6 +181,11 @@ export function listenEditorKeys(lastPointer: () => { x: number; y: number }): (
     }
     if (s.placing && k === "escape") {
       cancelPlacing();
+      return;
+    }
+    // Free build: 1–9 pick the parts bar tiles (the lesson keeps its own small toolset).
+    if (!e.shiftKey && !e.altKey && /^Digit[1-9]$/.test(e.code) && !isFirstPixelProject(s.project)) {
+      if (!e.repeat) pickFreeBuildPart(Number(e.code.slice(5)) - 1);
       return;
     }
     switch (k) {
@@ -202,20 +211,8 @@ export function listenEditorKeys(lastPointer: () => { x: number; y: number }): (
       case "r":
         rotateSelection(e.shiftKey ? -1 : 1);
         break;
-      case "1":
-        setView("2d");
-        break;
-      case "2":
-        setView("iso");
-        break;
-      case "3":
-        setView("3d");
-        break;
-      case "4":
-        setView("pcb");
-        break;
       case ".":
-        engine.tick();
+        stepClock();
         break;
       case "t":
         editor.set({ bottom: s.bottom === "waves" ? null : "waves" });

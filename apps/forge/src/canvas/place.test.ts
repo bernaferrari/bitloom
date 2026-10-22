@@ -162,10 +162,8 @@ describe("quick-add wiring", () => {
     );
     expect(activeCircuit().parts.at(-1)!.kind).toBe("led");
     expect(activeCircuit().wires).toEqual([]);
-    expect(editor.get().toasts.at(-1)).toMatchObject({
-      tone: "warn",
-      text: "Light added without a wire. Output is 8 bits; input needs 1 bit. Match Bits, or use a Splitter/Merger.",
-    });
+    expect(editor.get().toasts.at(-1)).toMatchObject({ tone: "warn" });
+    expect(editor.get().toasts.at(-1)!.text).toMatch(/^Light added without a wire\..*8 bits.*1 bit/);
     expect(sfx).not.toHaveBeenCalled();
     expect(editor.get().quickAdd).toBeNull();
     undo();

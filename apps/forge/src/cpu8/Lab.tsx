@@ -12,6 +12,10 @@ import type { Project } from "../model/types";
 import { runCpu, type CpuRun } from "./harness";
 import { CpuTicker } from "./CpuView";
 import { useT } from "../ui/useT";
+import { editor } from "../state/editor";
+import { useStore } from "../state/store";
+import { programUi, programWhy } from "./programCopy";
+import { I } from "../ui/icons";
 
 /** The Mini-Beta you built in chapter 6 (your saved solution to the finale), if you have one. */
 export function myCpu(): { project: Project; gates: number } | null {
@@ -67,6 +71,9 @@ export function MiniBetaLab({
   onSolved?: (g: ProgramGrade, stars: number) => void;
 }) {
   const t = useT();
+  const locale = useStore(editor, (s) => s.locale);
+  const u = (key: Parameters<typeof programUi>[1], vars?: Record<string, string | number>) =>
+    programUi(locale, key, vars);
   const [src, setSrc] = useState(() => localStorage.getItem(KEY(puzzle.id)) ?? puzzle.starter);
   const [testIdx, setTestIdx] = useState(0);
   const [m, setM] = useState<MiniBeta | null>(null);
@@ -92,7 +99,7 @@ export function MiniBetaLab({
   const runOnCpu = () => {
     if (!cpu || prog.errors.length) return sfx("fail");
     const runs = puzzle.tests.map((t, i) =>
-      runCpu(cpu.project, prog.words, t.inputs, `Test ${i + 1}`),
+      runCpu(cpu.project, prog.words, t.inputs, u("test", { n: i + 1 })),
     );
     setOnCpu({ runs, playing: true });
     sfx("tick");
@@ -121,8 +128,9 @@ export function MiniBetaLab({
   const pcLine = m && !m.halted ? prog.lines[m.pc] : undefined;
 
   return (
-    <div className="bl ">
+    <div className="bl cs-programs-lab">
       <div className="bl-left">
+        <div className="cs-programs-code-head">{u("code")}</div>
         <Editor
           value={src}
           onChange={setSrc}
@@ -134,7 +142,7 @@ export function MiniBetaLab({
           <div className="bl-errors">
             {prog.errors.slice(0, 4).map((e, i) => (
               <div key={i}>
-                <b>line {e.line}</b> {e.message}
+                <b>{u("line", { n: e.line })}</b> {e.message}
               </div>
             ))}
           </div>
@@ -142,41 +150,37 @@ export function MiniBetaLab({
       </div>
       <div className="bl-right">
         <div className="mb-buttons">
-          <button className="btn sm" onClick={step} disabled={!!m?.halted}>
-            Step
+          <button className="cs-programs-btn" data-variant="primary" onClick={check}>
+            <I.check size={15} /> {u("check")}
+          </button>
+          <button className="cs-programs-btn" onClick={step} disabled={!!m?.halted}>
+            <I.step size={15} /> {u("step")}
           </button>
           <button
-            className="btn sm"
+            className="cs-programs-btn"
             onClick={() => {
               if (prog.errors.length) return sfx("fail");
               machine().run();
               bump((n) => n + 1);
             }}
           >
-            Run
+            <I.play size={15} /> {u("run")}
           </button>
-          <button className="btn sm ghost" onClick={() => setM(null)}>
-            Reset
-          </button>
-          <button className="btn sm primary" onClick={check}>
-            Check all tests
+          <button className="cs-programs-btn" data-variant="ghost" onClick={() => setM(null)}>
+            <I.reset size={15} /> {u("reset")}
           </button>
           {cpu ? (
             <button
-              className="btn sm cpu-mine"
+              className="cs-programs-btn"
               onClick={runOnCpu}
               disabled={prog.errors.length > 0}
-              title="Run this program on the Mini-Beta you built in Your own CPU"
+              title={u("runMineHint")}
             >
-              ▶ Run on your CPU
+              <I.chip size={15} /> {u("runMine")}
             </button>
           ) : (
-            <button
-              className="btn sm ghost cpu-mine locked"
-              disabled
-              title="Build the Mini-Beta in the Your own CPU chapter, then run your programs on it"
-            >
-              🔒 Run on your CPU
+            <button className="cs-programs-btn" data-variant="ghost" disabled title={u("runMineLocked")}>
+              <I.lock size={14} /> {u("runMine")}
             </button>
           )}
         </div>
@@ -195,40 +199,42 @@ export function MiniBetaLab({
 
         <div className="bl-panel">
           <div className="bl-panel-head">
-            <span>Machine</span>
+            <span>{u("machine")}</span>
             <span className="mono">
-              PC {m?.pc ?? 0} · {m ? (m.halted ? "halted" : `${m.steps} steps`) : "ready"}
+              PC {m?.pc ?? 0} · {m ? (m.halted ? u("halted") : u("steps", { n: m.steps })) : u("ready")}
             </span>
           </div>
           <div className="bl-regs mb-regs">
             {[0, 1, 2, 3].map((r) => (
               <div key={r} className={`bl-reg${r === 3 ? " zero" : ""}`}>
                 <span>R{r}</span>
-                <b>{r === 3 ? 0 : (m?.regs[r] ?? 0)}</b>
+                <b title={r === 3 ? u("always0") : undefined}>{r === 3 ? 0 : (m?.regs[r] ?? 0)}</b>
               </div>
             ))}
           </div>
           {m && !m.halted && (
-            <div className="mb-next mono">next: {disassemble(prog.words[m.pc] ?? 0)}</div>
+            <div className="mb-next">
+              {u("nextInstr")} <code>{disassemble(prog.words[m.pc] ?? 0)}</code>
+            </div>
           )}
         </div>
 
         <div className="bl-panel">
           <div className="bl-panel-head">
-            <span>Test {testIdx + 1}</span>
+            <span>{u("test", { n: testIdx + 1 })}</span>
             <span className="mb-tests">
               {puzzle.tests.map((_, i) => (
                 <button
                   key={i}
                   className={`mb-tdot${i === testIdx ? " on" : ""}${grade ? (grade.results[i]?.pass ? " ok" : " bad") : ""}`}
                   onClick={() => (setTestIdx(i), setM(null))}
-                  aria-label={`Test ${i + 1}`}
+                  aria-label={u("test", { n: i + 1 })}
                 />
               ))}
             </span>
           </div>
           <div className="mb-tape">
-            <span>in</span>
+            <span>{u("input")}</span>
             {test.inputs.map((v, i) => (
               <i key={i} className={m && i < test.inputs.length - m.inputs.length ? "used" : ""}>
                 {v}
@@ -236,7 +242,7 @@ export function MiniBetaLab({
             ))}
           </div>
           <div className="mb-tape">
-            <span>want</span>
+            <span>{u("want")}</span>
             {test.expect.map((v, i) => (
               <i
                 key={i}
@@ -249,7 +255,7 @@ export function MiniBetaLab({
             ))}
           </div>
           <div className="mb-tape">
-            <span>got</span>
+            <span>{u("got")}</span>
             {(m?.outputs ?? []).map((v, i) => (
               <i key={i}>{v}</i>
             ))}
@@ -272,7 +278,9 @@ export function MiniBetaLab({
                 {t("program.measurements", { instructions: grade.size, steps: grade.steps })}
               </div>
             </details>
-            {!grade.pass && <div className="mb-why">{grade.results.find((r) => !r.pass)?.why}</div>}
+            {!grade.pass && (
+              <div className="mb-why">{programWhy(locale, grade.results.find((r) => !r.pass)?.why)}</div>
+            )}
           </div>
         )}
       </div>
@@ -298,13 +306,16 @@ function OnYourCpu({
   onPlayed: () => void;
   onPick: (i: number) => void;
 }) {
+  const locale = useStore(editor, (s) => s.locale);
+  const u = (key: Parameters<typeof programUi>[1], vars?: Record<string, string | number>) =>
+    programUi(locale, key, vars);
   const run = runs[test] ?? runs[0]!;
   const same = (a: number[], b: number[]) => a.length === b.length && a.every((v, i) => v === b[i]);
   return (
     <div className="bl-panel cpu-lab">
       <div className="bl-panel-head">
-        <span>On the CPU you built</span>
-        <span className="mono">{gates} gates · from NAND up</span>
+        <span>{u("onCpu")}</span>
+        <span className="mono">{u("gatesFromNand", { n: gates })}</span>
       </div>
       {playing ? (
         <CpuTicker
@@ -312,10 +323,10 @@ function OnYourCpu({
           run={run}
           ms={Math.min(2400, 300 + run.cycles.length * 45)}
           onDone={onPlayed}
-          label={`Test ${test + 1} on your Mini-Beta`}
+          label={u("onYourMiniBeta", { n: test + 1 })}
         />
       ) : (
-        <p className="cpu-lab-lead">Your program, on the computer you built from NAND gates.</p>
+        <p className="cpu-lab-lead">{u("onCpuLead")}</p>
       )}
       <div className="cpu-lab-tests">
         {runs.map((r, i) => {
@@ -326,10 +337,10 @@ function OnYourCpu({
               className={`cpu-lab-test${i === test ? " on" : ""}${r.pass && right ? " ok" : " bad"}`}
               onClick={() => onPick(i)}
             >
-              <b>Test {i + 1}</b>
+              <b>{u("test", { n: i + 1 })}</b>
               <span className="mono">
-                wrote {r.got.join(" ") || "nothing"}
-                {right ? " ✓" : ` (want ${(expect[i] ?? []).join(" ") || "nothing"})`}
+                {u("wrote", { list: r.got.join(" ") || u("nothing") })}
+                {right ? " ✓" : ` (${u("wantList", { list: (expect[i] ?? []).join(" ") || u("nothing") })})`}
               </span>
             </button>
           );
@@ -337,14 +348,13 @@ function OnYourCpu({
       </div>
       {!playing && run.failure && (
         <p className="cpu-fail">
-          Your CPU and the reference disagree. {run.failure.message}
+          {u("disagree")} {run.failure.message}
           {run.failure.cause ? ` ${run.failure.cause}` : ""}
         </p>
       )}
       {!playing && run.pass && !same(run.got, expect[test] ?? []) && (
         <p className="cpu-lab-note">
-          Your CPU ran it exactly like the reference Mini-Beta, so it's the program that needs
-          fixing, not the hardware.
+          {u("programNeedsFix")}
         </p>
       )}
     </div>

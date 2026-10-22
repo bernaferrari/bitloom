@@ -1,7 +1,13 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { LIBRARY } from "../model/library";
 import { createStore, useStore } from "../state/store";
-import { editor, makeChipFromSelection, requestFit, saveCircuitAsChip, setView, toast, undo, redo, selectAll } from "../state/editor";
+import { editor, makeChipFromSelection, requestFit, saveCircuitAsChip, setView, stepClock, toast, undo, redo, selectAll } from "../state/editor";
+import { LOCALES } from "../i18n";
+import { I } from "./icons";
+import { editorChromeCopy } from "./editorChromeCopy";
+import { navigatorText } from "./circuitNavigatorCopy";
+import { FREE_BUILD_SHORTCUTS, GAME_SHORTCUTS, shortcutText, type ShortcutKey } from "./shortcutsCopy";
+import "./overlays.css";
 import { placeAtCenter } from "../canvas/place";
 import { tr, usePartText, useT } from "./useT";
 import { useAvailable } from "./PartPreview";
@@ -15,8 +21,9 @@ export function Toasts() {
   return (
     <div className="toasts">
       {toasts.map((t) => (
-        <div key={t.id} className={`toast ${t.tone ?? ""}`}>
-          {t.text}
+        <div key={t.id} className={`toast cs-toast ${t.tone ?? ""}`} role="status">
+          {t.tone === "ok" ? <I.check size={16} aria-hidden /> : t.tone === "warn" ? <span className="cs-toast-mark" aria-hidden>!</span> : null}
+          <span>{t.text}</span>
         </div>
       ))}
     </div>
@@ -107,7 +114,7 @@ export function Palette() {
   const t = useT();
   const pt = usePartText();
   const open = useStore(editor, (s) => s.palette);
-  const game = useStore(editor, (s) => !!s.project.workshop || !!s.project.levelId);
+  const locale = useStore(editor, (s) => s.locale);
   const available = useAvailable();
   const [q, setQ] = useState("");
   const [idx, setIdx] = useState(0);
@@ -124,23 +131,30 @@ export function Palette() {
   }, [open]);
 
   const cmds = useMemo<Cmd[]>(() => {
+    const say = (key: Parameters<typeof shortcutText>[1]) => shortcutText(locale, key);
+    const chrome = (key: Parameters<typeof editorChromeCopy>[1]) => editorChromeCopy(locale, key);
     const base: Cmd[] = [
-      { id: "v2d", label: t("view.2d"), group: "View", keys: game ? "⌥1" : "1", run: () => setView("2d") },
-      { id: "viso", label: t("view.iso"), group: "View", keys: game ? "⌥2" : "2", run: () => setView("iso") },
-      { id: "v3d", label: t("view.3d"), group: "View", keys: game ? "⌥3" : "3", run: () => setView("3d") },
-      { id: "vpcb", label: t("view.pcb"), group: "View", keys: game ? "⌥4" : "4", run: () => setView("pcb") },
-      { id: "fit", label: "Zoom to fit", group: "View", keys: "⇧1", run: requestFit },
-      { id: "waves", label: t("bottom.waves"), group: "Panels", run: () => editor.set({ bottom: "waves" }) },
-      { id: "table", label: t("bottom.table"), group: "Panels", run: () => editor.set({ bottom: "table" }) },
-      { id: "verilog", label: t("bottom.verilog"), group: "Panels", run: () => editor.set({ bottom: "verilog" }) },
-      { id: "undo", label: "Undo", group: "Edit", keys: "⌘Z", run: undo },
-      { id: "redo", label: "Redo", group: "Edit", keys: "⇧⌘Z", run: redo },
-      { id: "all", label: "Select all", group: "Edit", keys: "⌘A", run: selectAll },
-      { id: "chip", label: t("inspector.makeChip"), group: "Edit", keys: "⌘G", run: () => openChipDialog("selection") },
-      { id: "run", label: `${t("sim.run")} / ${t("sim.pause")}`, group: "Simulation", keys: "⇧Space", run: () => editor.set((s) => ({ running: !s.running })) },
-      { id: "keys", label: t("shortcuts.title"), group: "Help", keys: "?", run: () => editor.set({ shortcuts: true }) },
-      { id: "lang", label: "English / Português", group: "Settings", run: () => editor.set((s) => ({ locale: s.locale === "en" ? "pt" : "en" })) },
-      { id: "home", label: t("top.home"), group: "App", run: () => editor.set({ screen: "home" }) },
+      { id: "v2d", label: t("view.2d"), group: say("view"), keys: "⌥1", run: () => setView("2d") },
+      { id: "viso", label: t("view.iso"), group: say("view"), keys: "⌥2", run: () => setView("iso") },
+      { id: "v3d", label: t("view.3d"), group: say("view"), keys: "⌥3", run: () => setView("3d") },
+      { id: "vpcb", label: t("view.pcb"), group: say("view"), keys: "⌥4", run: () => setView("pcb") },
+      { id: "fit", label: say("fit"), group: say("view"), keys: "⇧1", run: requestFit },
+      { id: "waves", label: t("bottom.waves"), group: chrome("analyze"), keys: "T", run: () => editor.set({ bottom: "waves" }) },
+      { id: "table", label: t("bottom.table"), group: chrome("analyze"), keys: "Y", run: () => editor.set({ bottom: "table" }) },
+      { id: "verilog", label: t("bottom.verilog"), group: chrome("analyze"), keys: "E", run: () => editor.set({ bottom: "verilog" }) },
+      { id: "slow", label: chrome("slow"), group: chrome("analyze"), keys: "M", run: () => editor.set((s) => ({ slowmo: !s.slowmo, ...(!s.slowmo ? { running: false } : {}) })) },
+      { id: "undo", label: navigatorText(locale, "undo"), group: say("build"), keys: "⌘Z", run: undo },
+      { id: "redo", label: navigatorText(locale, "redo"), group: say("build"), keys: "⇧⌘Z", run: redo },
+      { id: "all", label: say("selectAll"), group: say("build"), keys: "⌘A", run: selectAll },
+      { id: "chip", label: t("inspector.makeChip"), group: say("build"), keys: "⌘G", run: () => openChipDialog("selection") },
+      { id: "run", label: say("runPause"), group: say("run"), keys: "⇧Space", run: () => editor.set((s) => ({ running: !s.running })) },
+      { id: "step", label: say("step"), group: say("run"), keys: ".", run: stepClock },
+      { id: "keys", label: t("shortcuts.title"), group: say("help"), keys: "?", run: () => editor.set({ shortcuts: true }) },
+      ...LOCALES.filter((l) => l.id !== locale).map((l) => ({ id: `lang-${l.id}`, label: l.name, group: chrome("language"), run: () => {
+        try { localStorage.setItem("forge:locale", l.id); } catch { /* ignore */ }
+        editor.set({ locale: l.id });
+      } })),
+      { id: "home", label: t("top.home"), group: "Forge", run: () => editor.set({ screen: "home" }) },
     ];
     const parts: Cmd[] = available.map((a) => ({
       id: `add-${a.chip?.id ?? a.kind}`,
@@ -149,7 +163,7 @@ export function Palette() {
       run: () => placeAtCenter(a.kind, a.chip?.id),
     }));
     return [...base, ...parts];
-  }, [t, pt, available, game]);
+  }, [t, pt, available, locale]);
 
   const filtered = useMemo(() => {
     const n = q.trim().toLowerCase();
@@ -172,7 +186,7 @@ export function Palette() {
       <div className="palette" onPointerDown={(e) => e.stopPropagation()}>
         <div className="cs-modal-header">
           <label id={`${id}-title`} htmlFor={`${id}-search`}>{t("gm.commands")}</label>
-          <button className="btn ghost sm" type="button" onClick={close}>{t("gm.close")}</button>
+          <button className="icon-btn" type="button" aria-label={t("gm.close")} onClick={close}><I.x size={18} /></button>
         </div>
         <input
           ref={inputRef}
@@ -230,82 +244,45 @@ export function Palette() {
 
 /* ---------- Shortcuts ---------- */
 
-const HOTBAR_SHORTCUTS: [string, string[]][] = [
-  ["Pick hotbar slot", ["1", "…", "0"]],
-  ["Next hotbar page", ["Q"]],
-  ["Rotate held part", ["R"]],
-  ["All parts drawer", ["B"]],
-];
-
-const SHORTCUTS: [string, string[]][] = [
-  ["Select tool", ["V"]],
-  ["Hand tool (or hold Space)", ["H"]],
-  ["Wire tool", ["W"]],
-  ["Add part at cursor", ["/"]],
-  ["Add note", ["N"]],
-  ["Command palette", ["⌘", "K"]],
-  ["Rotate", ["R"]],
-  ["Rotate back", ["⇧", "R"]],
-  ["Duplicate", ["⌘", "D"]],
-  ["Copy / Paste", ["⌘", "C / V"]],
-  ["Delete", ["⌫"]],
-  ["Select all", ["⌘", "A"]],
-  ["Undo / Redo", ["⌘", "Z / ⇧Z"]],
-  ["Make chip from selection", ["⌘", "G"]],
-  ["Open chip", ["↵"]],
-  ["Leave chip", ["Esc"]],
-  ["Nudge", ["←↑↓→"]],
-  ["Duplicate while dragging", ["⌥", "drag"]],
-  ["Zoom to fit", ["⇧", "1"]],
-  ["Zoom in / out", ["⌘", "+ / −"]],
-  ["Pan (Shift = sideways)", ["scroll"]],
-  ["Zoom at the cursor", ["⌘", "scroll / pinch"]],
-  ["Move a wire segment", ["drag wire"]],
-  ["Re-attach a wire end", ["select", "drag end"]],
-  ["Auto-route a wire again", ["double-click wire"]],
-  ["Place a part", ["click part", "click canvas"]],
-  ["Run / pause", ["⇧", "Space"]],
-  ["Step one clock tick", ["."]],
-  ["Timeline / Truth table / Verilog", ["T", "Y", "E"]],
-  ["Shortcuts", ["?"]],
-];
-
 export function Shortcuts() {
   const t = useT();
   const open = useStore(editor, (s) => s.shortcuts);
+  const locale = useStore(editor, (s) => s.locale);
   const game = useStore(editor, (s) => !!s.project.workshop || !!s.project.levelId);
   const id = useId();
   const close = () => editor.set({ shortcuts: false });
   const modal = useModalDialog(open, close);
-  const shortcuts: [string, string[]][] = [
-    ...(game ? [...HOTBAR_SHORTCUTS, [t("placement.cancelAction"), ["Esc"]] as [string, string[]]] : []),
-    [["view.2d", "view.iso", "view.3d", "view.pcb"].map((key) => t(key)).join(" / "), game ? ["⌥", "1–4"] : ["1", "2", "3", "4"]],
-    ...SHORTCUTS,
-  ];
   if (!open) return null;
+  const groups = game ? [GAME_SHORTCUTS, ...FREE_BUILD_SHORTCUTS.map((group) => group.title === "build" ? { ...group, rows: group.rows.slice(1) } : group)] : FREE_BUILD_SHORTCUTS;
+  const keyLabel = (key: string) => (key in WORD_KEYS ? shortcutText(locale, key as ShortcutKey) : key);
   return (
     <dialog ref={modal} className="scrim cs-native-modal" aria-modal="true" tabIndex={-1} aria-labelledby={`${id}-title`} onPointerDown={(e) => e.target === e.currentTarget && close()}>
-      <div className="dialog shortcuts scroll" onPointerDown={(e) => e.stopPropagation()}>
+      <div className="dialog shortcuts cs-shortcuts scroll" onPointerDown={(e) => e.stopPropagation()}>
         <div className="cs-modal-header">
           <h3 id={`${id}-title`}>{t("shortcuts.title")}</h3>
-          <button className="btn ghost sm" type="button" data-modal-autofocus onClick={close}>{t("gm.close")}</button>
+          <button className="icon-btn" type="button" aria-label={t("gm.close")} data-modal-autofocus onClick={close}><I.x size={18} /></button>
         </div>
-        <div className="grid">
-          {shortcuts.map(([label, keys]) => (
-            <div key={label}>
-              <span>{label}</span>
-              <span>
-                {keys.map((k) => (
-                  <kbd key={k}>{k}</kbd>
+        <div className="cs-shortcut-groups">
+          {groups.map((group) => (
+            <section key={group.title} className="cs-shortcut-group" aria-label={shortcutText(locale, group.title)}>
+              <h4>{shortcutText(locale, group.title)}</h4>
+              <dl>
+                {group.rows.map(([label, keys]) => (
+                  <div key={label}>
+                    <dt>{shortcutText(locale, label)}</dt>
+                    <dd>{keys.map((k) => <kbd key={k}>{keyLabel(k)}</kbd>)}</dd>
+                  </div>
                 ))}
-              </span>
-            </div>
+              </dl>
+            </section>
           ))}
         </div>
       </div>
     </dialog>
   );
 }
+
+const WORD_KEYS = { drag: 1, dragPin: 1, dragWire: 1, dragEnd: 1, doubleClick: 1, scroll: 1, pinch: 1 } as const;
 
 /* ---------- Confetti ---------- */
 

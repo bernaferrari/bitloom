@@ -10,6 +10,7 @@ import {
   activeCircuit,
   beginGesture,
   cancelGesture,
+  commit,
   connect,
   editor,
   endGesture,
@@ -57,6 +58,35 @@ import { selectionBounds2D } from "./selectionBounds2D";
 import { applySelectionMove, captureSelectionMove, draggedSegmentVia } from "../model/editingGestures";
 import { acquirePort, PORT_ACQUISITION_PX } from "../render/portAcquisition";
 import { wireDraftPoints } from "../model/wireDraftRoute";
+import { busAppearance } from "../render/busAppearance";
+import { boardText, costText } from "./boardCopy";
+import { circuitGates, partDelay, timingColor } from "./partDelay";
+import { circuitTiming } from "../sim/timing";
+import { insertWidthAdapter, type AdapterPin } from "./widthAdapter";
+
+/** Zoom tiers keep every word on the board at 10 px or more on screen (DESIGN-SYSTEM.md). */
+export function zoomTier(zoom: number): "near" | "mid" | "far" | "overview" {
+  return zoom >= 1.45 ? "near" : zoom >= 1.25 ? "mid" : zoom >= 0.9 ? "far" : "overview";
+}
+
+/** Levels and the Workshop: the board pans when dragged empty (there is no tool rail to pick "Hand"). */
+export function gameBoard(project: { levelId?: string; workshop?: boolean; sandbox?: boolean }) {
+  return !!(project.levelId || project.workshop) && !project.sandbox;
+}
+
+/** Room for a part's name beside it when fitting the view (grid units, generous for counter-scaled labels). */
+export function labelRoom(label: string | undefined) {
+  return label ? Math.min(14, label.length * 0.8 + 2) : 0;
+}
+
+/** A rejected width: offered as a one-click splitter or merger until the next press. */
+interface FitOffer {
+  sx: number;
+  sy: number;
+  a: AdapterPin;
+  b: AdapterPin;
+  kind: "split" | "merge";
+}
 
 type Drag =
   | { type: "pan"; sx: number; sy: number; cam: Camera }
@@ -72,6 +102,8 @@ type Drag =
       clicked?: string;
       shiftToggle?: string;
       inputAction: InputAction | null;
+      /** Selection before the press: operating an input is not a request to inspect it. */
+      before: string[];
       sx: number;
       sy: number;
     }
@@ -157,8 +189,15 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
   const [size, setSize] = useState({ w: 800, h: 600 });
   const [panning, setPanning] = useState(false);
   const [menu, setMenu] = useState<{ sx: number; sy: number; wx: number; wy: number; part?: string } | null>(null);
+  const [fitOffer, setFitOffer] = useState<FitOffer | null>(null);
+  useEffect(() => {
+    if (!fitOffer) return;
+    const timer = setTimeout(() => setFitOffer(null), 6000);
+    return () => clearTimeout(timer);
+  }, [fitOffer]);
   const selSet = useMemo(() => new Set(selection), [selection]);
   const showCritical = useStore(editor, (s) => s.showCritical);
+  const timingView = useStore(editor, (s) => s.timingView);
   const slowmo = useStore(editor, (s) => s.slowmo);
   const explaining = useStore(signalView, (s) => s.enabled);
   const critical = useMemo(() => {
@@ -169,6 +208,14 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showCritical, circuit, project]);
+
+  // Timing info view: when each part's output settles, from the same delay rule as the critical path.
+  // The same picosecond model as the 3D skyline and the cost readout.
+  const timing = useMemo(() => {
+    if (!timingView) return null;
+    const t = circuitTiming(circuit, project);
+    return { steps: new Map([...t.parts].map(([id, part]) => [id, part.readyPs])), max: t.slowestPs };
+  }, [timingView, circuit, project]);
 
   /* ---------- Scene: geometry, routes and nets, rebuilt only when the document changes ---------- */
   const prevScene = useRef<Scene | null>(null);
@@ -309,9 +356,11 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
       }
     });
   }, [factory]);
+  // Pointing at a wire or a pin highlights its whole signal (every branch of the net).
+  const hoverNet = hoverPin ? (nets.pin[scene.pinByKey.get(hoverPin)?.idx ?? -1] ?? -1) : null;
   useEffect(() => {
-    layer.current?.setHover(hoverWire);
-  }, [hoverWire]);
+    layer.current?.setHover(hoverWire, hoverNet !== null && hoverNet >= 0 ? hoverNet : null);
+  }, [hoverWire, hoverNet]);
 
   /* ---------- Resize & fit ---------- */
   useLayoutEffect(() => {
@@ -353,9 +402,13 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
         const bh = p.rot % 2 ? g.w : g.h;
         // workshop: hub terminals sit inside buildings (and the delivery one carries the order sign)
         const hub = s.project.workshop && p.id.startsWith("hub_");
-        x0 = Math.min(x0, p.x - (hub ? 6 : p.label ? 3 : 0));
+        // Names sit outside the body: inputs on the left, outputs on the right, others above.
+        const def = LIBRARY[p.kind];
+        const leftLabel = !hub && p.rot === 0 && (def?.boundary === "input" || p.kind === "clock" || p.kind === "const");
+        const rightLabel = !hub && p.rot === 0 && def?.boundary === "output";
+        x0 = Math.min(x0, p.x - (hub ? 6 : leftLabel ? labelRoom(p.label) : 0));
         y0 = Math.min(y0, p.y - (hub ? 8 : 2));
-        x1 = Math.max(x1, p.x + bw + (hub ? 7 : 0));
+        x1 = Math.max(x1, p.x + bw + (hub ? 7 : rightLabel ? labelRoom(p.label) : 0));
         y1 = Math.max(y1, p.y + bh + (hub ? 4 : 0));
       }
       for (const n of c.notes) {
@@ -508,6 +561,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
     if (activePointer.current !== null && activePointer.current !== e.pointerId) return;
     if (editingNote) setEditingNote(null);
     if (menu) setMenu(null);
+    if (fitOffer) setFitOffer(null);
     const target = e.target as Element;
     (e.currentTarget as Element).setPointerCapture(e.pointerId);
     activePointer.current = e.pointerId;
@@ -577,7 +631,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
       const cur = activeCircuit();
       const { origin, vias } = captureSelectionMove(cur, sel);
       beginGesture();
-      drag.current = { type: "move", gx: w.x / G, gy: w.y / G, origin, vias, moved: false, clicked: id, shiftToggle, inputAction, sx, sy };
+      drag.current = { type: "move", gx: w.x / G, gy: w.y / G, origin, vias, moved: false, clicked: id, shiftToggle, inputAction, before: s.selection, sx, sy };
       return;
     }
 
@@ -601,7 +655,9 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
     }
 
     if (tool === "wire") return;
-    if (e.pointerType === "touch") {
+    // In levels and the Workshop there is no tool rail: dragging the empty board moves the view, like a map.
+    // Shift-drag still draws a selection box.
+    if (e.pointerType === "touch" || (gameBoard(s.project) && !e.shiftKey)) {
       // on a phone, one finger on empty canvas moves the view; selecting is a tap
       editor.set({ selection: [] });
       drag.current = { type: "pan", sx, sy, cam: s.camera };
@@ -700,6 +756,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
         if (part?.kind === "switch" && !engine.inputIsDriven(part.id) && d.inputAction === "toggle" && !inputSelectionModifier(e)) {
           setUserInput(part.id, engine.getInput(part.id) ^ 1);
           sfx(engine.getInput(part.id) ? "on" : "off");
+          editor.set({ selection: d.before });
         } else if (part?.kind === "number" && !engine.inputIsDriven(part.id) && (d.inputAction === 1 || d.inputAction === -1)) {
           const w = toWorld(e);
           const step = inputActionAt(part, editor.get().project, { x: w.x / G, y: w.y / G }, e);
@@ -707,6 +764,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
           const bits = Number(propsOf(part).bits ?? 4);
           setUserInput(part.id, (engine.getInput(part.id) + step + 2 ** bits) % 2 ** bits);
           sfx("click");
+          editor.set({ selection: d.before });
         }
       } else if (d.moved) {
         sfx("drop");
@@ -729,6 +787,15 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
     } else if (d.type === "wire") {
       if (d.target) {
         if (connect(d.from, d.target)) sfx("connect");
+        else {
+          const a: AdapterPin = { part: d.from.part, pin: d.from.pin, dir: d.from.dir };
+          const b: AdapterPin = { part: d.target.part, pin: d.target.pin, dir: d.target.dir };
+          const plan = insertWidthAdapter(activeCircuit(), editor.get().project, a, b);
+          if (plan) {
+            const { sx, sy } = local(e);
+            setFitOffer({ sx, sy, a, b, kind: plan.kind });
+          }
+        }
       } else {
         const { sx, sy } = local(e);
         const dist = Math.hypot(d.cur.x - d.pin.pos.x * G, d.cur.y - d.pin.pos.y * G);
@@ -866,13 +933,13 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
     return { a: wi.px[k]!, b: wi.px[k + 1]!, horiz: segmentIsHorizontal(wi.pts, k) };
   })();
   const segCursor = segDrag ? (segDrag.horiz ? "ns-resize" : "ew-resize") : segHi ? (segHi.horiz ? "ns-resize" : "ew-resize") : null;
-  const cursor = panning ? "grabbing" : tool === "hand" || keyState.space ? "grab" : tool === "wire" ? "crosshair" : (segCursor ?? "default");
+  const cursor = panning ? "grabbing" : tool === "hand" || keyState.space ? "grab" : tool === "wire" ? "crosshair" : (segCursor ?? (gameBoard(project) ? "grab" : "default"));
   const worldTransform = `scale(${z}) translate(${-cam.x} ${-cam.y})`;
   const tip = hoverTip(hover, scene, nets, project, locale, netVal, explainedParts);
   const floor = factory ? floorStyle(cam) : undefined;
 
   return (
-    <div className={`canvas-wrap${factory ? " cv-factory" : ""}`}>
+    <div className={`canvas-wrap cs-clear-board${factory ? " cv-factory" : ""}`}>
       {/* Background: grid (or the factory floor), hub buildings, dies (never interactive) */}
       <svg className="cv-bg" aria-hidden style={{ "--canvas-floor-image": floor?.backgroundImage, "--canvas-floor-size": floor?.backgroundSize, "--canvas-floor-position": floor?.backgroundPosition } as CSSProperties}>
         {factory ? (
@@ -904,8 +971,8 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
       <canvas ref={wireCv} className="cv-wires" aria-hidden />
       <svg
         ref={svgRef}
-        className={`canvas cv-top${lod ? " cv-lod" : ""}`}
-        style={{ "--canvas-cursor": cursor } as CSSProperties}
+        className={`canvas cv-top${lod ? " cv-lod" : ""} cs-zoom-${zoomTier(z)}`}
+        style={{ "--canvas-cursor": cursor, "--canvas-zoom": z } as CSSProperties}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -956,6 +1023,8 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
             <NoteView key={n.id} note={n} selected={selSet.has(n.id)} editing={editingNote === n.id} onDone={() => setEditingNote(null)} />
           ))}
 
+          {timingView && <TimingLayer parts={visParts} timing={timing} />}
+
           {/* Parts (culled to the viewport; simplified blocks when zoomed far out) */}
           {visParts.map((info) => {
             const part = info.part;
@@ -989,6 +1058,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
                 chipName={chipC?.name}
                 chipColor={chipC ? (chipC.color ?? "#7c5cff") : undefined}
                 chipGlyph={chipC?.glyph}
+                chipCost={chipC ? costText(locale, circuitGates(chipC, project), partDelay(part, project)) : undefined}
                 detail={detail}
                 factory={factory}
                 lite={factory && z < FACTORY_LITE_ZOOM}
@@ -1009,7 +1079,8 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
                   const color = val ? sigColor({ ...val, w: p.spec.width }) : "var(--pin-idle)";
                   const compatible = !!wireDraft && connectionCompatibility({ ...wireDraft.from, dir: wireDraft.pin.spec.dir, width: wireDraft.pin.spec.width }, { part: p.part, pin: p.spec.id, dir: p.spec.dir, width: p.spec.width }) === "connect";
                   const isTarget = !!wireDraft?.target && wireDraft.target.part === p.part && wireDraft.target.pin === p.spec.id;
-                  return <PinView key={p.key} pin={p} connected={connected} color={color} compatible={compatible} isTarget={isTarget} tone={isTarget ? wireTone : "ready"} hovered={hoverPin === p.key} zoom={z} />;
+                  const misfit = isTarget && wireAssessment?.status === "width-mismatch";
+                  return <PinView key={p.key} pin={p} connected={connected} color={color} compatible={compatible} isTarget={isTarget} misfit={misfit} tone={isTarget ? wireTone : "ready"} hovered={hoverPin === p.key || (!!wireDraft && wireDraft.pin.key === p.key)} zoom={z} />;
                 }),
               )}
             </g>
@@ -1037,7 +1108,15 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
             })}
 
           <GhostLayer circuit={circuit} project={project} />
-          {wireDraft && draftPath && <path d={draftPath} className="wire-draft" data-wire-tone={wireTone} />}
+          {wireDraft && draftPath && <path d={draftPath} className="wire-draft" data-wire-tone={wireTone} data-wire-width={wireDraft.pin.spec.width > 1 ? "bus" : undefined} />}
+          {wireDraft?.target && wireAssessment?.status === "width-mismatch" && (
+            <WidthMisfit
+              x={wireDraft.target.pos.x * G}
+              y={wireDraft.target.pos.y * G}
+              zoom={z}
+              text={boardText(locale, "wontFit", { a: wireDraft.pin.spec.dir === "out" ? wireDraft.pin.spec.width : (scene.pinByKey.get(`${wireDraft.target.part}:${wireDraft.target.pin}`)?.spec.width ?? 1), b: wireDraft.pin.spec.dir === "out" ? (scene.pinByKey.get(`${wireDraft.target.part}:${wireDraft.target.pin}`)?.spec.width ?? 1) : wireDraft.pin.spec.width })}
+            />
+          )}
           {project.levelId === "wire" && !project.sandbox && active === project.main && <WireGuide2D scene={scene} camera={cam} width={size.w} height={size.h} />}
 
           {dragView?.type === "marquee" && (
@@ -1055,10 +1134,31 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
       {wirePreview && <WirePreview state={wirePreview} />}
       {factory && <div className="cv-vignette" aria-hidden />}
       {tip && hover && !dragView && (
-        <div className="hover-tip cs-canvas-overlay" style={{ "--canvas-overlay-x": `${hover.sx + 14}px`, "--canvas-overlay-y": `${hover.sy + 14}px` } as CSSProperties}>
-          <b>{tip.text}</b>
-          {tip.sub && <span>{tip.sub}</span>}
+        <div className="hover-tip cs-canvas-overlay cs-board-tip" style={{ "--canvas-overlay-x": `${hover.sx + 14}px`, "--canvas-overlay-y": `${hover.sy + 14}px` } as CSSProperties}>
+          <span className="cs-board-tip-row">
+            <b>{tip.text}</b>
+            {tip.value && <em className="cs-board-tip-value" data-tone={tip.tone}>{tip.value}</em>}
+          </span>
+          {tip.sub && <span className="cs-board-tip-word">{tip.sub}</span>}
+          {tip.cost && <span className="cs-board-tip-cost">{tip.cost}</span>}
         </div>
+      )}
+      {fitOffer && (
+        <button
+          className="cs-fit-offer cs-canvas-overlay"
+          style={{ "--canvas-overlay-x": `${fitOffer.sx + 12}px`, "--canvas-overlay-y": `${fitOffer.sy - 16}px` } as CSSProperties}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={() => {
+            const offer = fitOffer;
+            setFitOffer(null);
+            const plan = insertWidthAdapter(activeCircuit(), editor.get().project, offer.a, offer.b);
+            if (!plan) return;
+            commit(() => plan.circuit, { selection: [plan.part] });
+            sfx("connect");
+          }}
+        >
+          {boardText(locale, fitOffer.kind === "split" ? "insertSplitter" : "insertMerger")}
+        </button>
       )}
       {engine.oscillating && <div className="osc-banner">⚠ {t("sim.oscillating")}</div>}
       {slowmo && (
@@ -1087,22 +1187,23 @@ interface PartViewProps {
   chipName?: string;
   chipColor?: string;
   chipGlyph?: string;
+  chipCost?: string;
   detail: boolean;
   factory?: boolean;
   lite?: boolean;
 }
 
 const PartView = memo(
-  function PartView({ info, sig, sigKey, selected, critical, locale, input, inputDriven, fb, fbVer, chipName, chipColor, chipGlyph, detail, factory, lite }: PartViewProps) {
+  function PartView({ info, sig, sigKey, selected, critical, locale, input, inputDriven, fb, fbVer, chipName, chipColor, chipGlyph, chipCost, detail, factory, lite }: PartViewProps) {
     const { part, geom: g } = info;
     const bw = info.x1 - info.x0;
     const bh = info.y1 - info.y0;
-    const chip = chipName !== undefined ? { name: chipName, color: chipColor ?? "#7c5cff", glyph: chipGlyph } : undefined;
+    const chip = chipName !== undefined ? { name: chipName, color: chipColor ?? "#7c5cff", glyph: chipGlyph, cost: chipCost } : undefined;
     const round = factory && !part.id.startsWith("hub_") ? machineRound(part.kind, bw * G, bh * G) : null;
     return (
       <g data-part={part.id} data-critical={critical || undefined} className={`part kind-${part.kind}${selected ? " selected" : ""}${part.locked ? " locked" : ""}`} transform={`translate(${part.x * G} ${part.y * G})`}>
         {critical && <rect className="crit-ring" x={-5} y={-5} width={bw * G + 10} height={bh * G + 10} rx={8} />}
-        {selected && <SelectionCorners w={bw * G} h={bh * G + (round !== null ? 3 : 0)} />}
+        {selected && <SelectionFrame w={bw * G} h={bh * G + (round !== null ? 3 : 0)} />}
         {round !== null && <MachineBase W={bw * G} H={bh * G} round={round} hue={partHue(part.kind, part.props, chip?.color)} />}
         <g className="cv-lift">
           <g transform={rotTransform(part.rot, g.w, g.h)}>
@@ -1132,6 +1233,7 @@ const PartView = memo(
     a.chipName === b.chipName &&
     a.chipColor === b.chipColor &&
     a.chipGlyph === b.chipGlyph &&
+    a.chipCost === b.chipCost &&
     a.detail === b.detail &&
     a.factory === b.factory &&
     a.lite === b.lite,
@@ -1143,6 +1245,7 @@ const PinView = memo(function PinView({
   color,
   compatible,
   isTarget,
+  misfit,
   tone,
   hovered,
   zoom,
@@ -1152,42 +1255,131 @@ const PinView = memo(function PinView({
   color: string;
   compatible: boolean;
   isTarget: boolean;
+  misfit?: boolean;
   tone: string;
   hovered: boolean;
   zoom: number;
 }) {
+  const width = p.spec.width;
+  const lit = hovered || isTarget;
   return (
-    <g transform={`translate(${p.pos.x * G} ${p.pos.y * G})`}>
+    <g transform={`translate(${p.pos.x * G} ${p.pos.y * G})`} data-pin-width={width > 1 ? width : undefined}>
       <circle r={9 / zoom} className="pin-hit" data-pin={p.spec.id} data-part-of={p.part} />
-      {(compatible || isTarget) && <circle r={isTarget ? 7 : 5} className={`pin-halo${isTarget ? " target" : ""}`} data-wire-tone={tone} />}
-      <circle
-        r={hovered || isTarget ? 3 : connected ? (p.spec.width > 1 ? 1.1 : .65) : 1.8}
-        className={`pin ${p.spec.dir}`}
-        data-connected={connected || undefined}
-        fill={connected ? color : "var(--canvas)"}
-        stroke={connected ? color : p.spec.dir === "in" ? "var(--pin-in)" : "var(--pin-out)"}
-        pointerEvents="none"
-      />
+      {(compatible || isTarget) && <circle r={isTarget ? 7.5 : 6} className={`pin-halo${isTarget ? " target" : ""}${misfit ? " cs-pin-misfit" : ""}`} data-wire-tone={tone} />}
+      {width > 1 ? (
+        <PortBar pin={p} connected={connected} color={color} lit={lit} misfit={!!misfit} showCount={!connected || lit} />
+      ) : (
+        <circle
+          r={lit ? 3.6 : connected ? 1.6 : 2.4}
+          className={`pin ${p.spec.dir}${lit ? " cs-pin-lit" : ""}`}
+          data-connected={connected || undefined}
+          fill={connected && !lit ? color : "var(--part-bg)"}
+          stroke={misfit ? "var(--sig-x)" : lit ? "var(--accent)" : connected ? color : p.spec.dir === "in" ? "var(--pin-in)" : "var(--pin-out)"}
+          strokeWidth={lit ? 1.6 : 1.3}
+          pointerEvents="none"
+        />
+      )}
     </g>
   );
 });
 
-/** Selection as four focus corners — shows the extent without boxing the part in. */
-function SelectionCorners({ w, h }: { w: number; h: number }) {
-  const p = 5;
-  const k = Math.min(8, Math.max(4, Math.min(w, h) * 0.3));
-  const x0 = -p;
-  const y0 = -p;
-  const x1 = w + p;
-  const y1 = h + p;
-  const d = `M${x0} ${y0 + k} V${y0} H${x0 + k} M${x1 - k} ${y0} H${x1} V${y0 + k} M${x1} ${y1 - k} V${y1} H${x1 - k} M${x0 + k} ${y1} H${x0} V${y1 - k}`;
-  return <path className="sel-corners" d={d} />;
+/**
+ * A multi-bit pin is a short port bar as thick as the cable it takes, with its bit count beside it,
+ * so an 8-bit output visibly cannot plug into a 1-bit dot.
+ */
+function PortBar({ pin: p, connected, color, lit, misfit, showCount }: { pin: PinInfo; connected: boolean; color: string; lit: boolean; misfit: boolean; showCount: boolean }) {
+  const thick = busAppearance(p.spec.width).stroke;
+  const length = 6;
+  const horizontal = p.dir.y === 0;
+  const x = horizontal ? (p.dir.x > 0 ? -1 : -length + 1) : -thick / 2;
+  const y = horizontal ? -thick / 2 : p.dir.y > 0 ? -1 : -length + 1;
+  const tx = horizontal ? p.dir.x * (length + 3) : thick / 2 + 3;
+  const ty = horizontal ? -thick / 2 - 4 : p.dir.y * (length + 2);
+  return (
+    <g pointerEvents="none" className="cs-port-bar">
+      <rect
+        x={x}
+        y={y}
+        width={horizontal ? length : thick}
+        height={horizontal ? thick : length}
+        rx={1.5}
+        fill={connected && !lit ? color : "var(--part-bg)"}
+        stroke={misfit ? "var(--sig-x)" : lit ? "var(--accent)" : "var(--sig-bus)"}
+        strokeWidth={lit ? 1.6 : 1.2}
+      />
+      {showCount && (
+        <text x={tx} y={ty} className="cs-port-count" textAnchor={horizontal ? (p.dir.x > 0 ? "start" : "end") : "start"} dominantBaseline="central">
+          {p.spec.width}
+        </text>
+      )}
+    </g>
+  );
 }
 
+/** "8 → 1 won't fit": a calm amber card beside the pin the wire cannot plug into. */
+function WidthMisfit({ x, y, zoom, text }: { x: number; y: number; zoom: number; text: string }) {
+  const size = 12 / zoom;
+  const width = text.length * size * 0.56 + size * 1.6;
+  return (
+    <g className="cs-width-misfit" transform={`translate(${x + 10 / zoom} ${y - 26 / zoom})`} pointerEvents="none">
+      <rect x={0} y={0} width={width} height={size * 1.9} rx={size * 0.95} strokeWidth={1 / zoom} />
+      <text x={size * 0.8} y={size * 0.98} className="forge-layout-font-size" style={{ "--forge-layout-font-size": `${size}px` } as CSSProperties} dominantBaseline="central">
+        {text}
+      </text>
+    </g>
+  );
+}
+
+/**
+ * The Timing info view (Cities: Skylines style): every part sits on a soft patch coloured by the step at
+ * which its output settles, cool for early, warm for the slowest path. Nothing to click.
+ */
+const TimingLayer = memo(function TimingLayer({ parts, timing }: { parts: PartInfo[]; timing: { steps: Map<string, number>; max: number } | null }) {
+  if (!timing) return null;
+  return (
+    <g className="cs-timing-layer" pointerEvents="none">
+      {parts.map((info) => {
+        const step = timing.steps.get(info.part.id) ?? 0;
+        return (
+          <rect
+            key={info.part.id}
+            x={info.x0 * G - 5}
+            y={info.y0 * G - 5}
+            width={(info.x1 - info.x0) * G + 10}
+            height={(info.y1 - info.y0) * G + 10}
+            rx={8}
+            fill={timingColor(timing.max ? step / timing.max : 0)}
+            data-settle-step={step}
+          />
+        );
+      })}
+    </g>
+  );
+});
+
+/** Selection: a crisp accent frame with four small square handles, like a design tool. */
+function SelectionFrame({ w, h }: { w: number; h: number }) {
+  const p = 4;
+  const x0 = -p, y0 = -p, x1 = w + p, y1 = h + p;
+  const s = 3.6;
+  return (
+    <g className="cs-sel-frame" pointerEvents="none">
+      <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx={5} className="cs-sel-outline" />
+      {[[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([cx, cy], i) => (
+        <rect key={i} x={cx! - s / 2} y={cy! - s / 2} width={s} height={s} rx={0.8} className="cs-sel-handle" />
+      ))}
+    </g>
+  );
+}
+
+/**
+ * A part's name sits where no wire can reach it: inputs on their left (their wire leaves right),
+ * outputs on their right (their wire arrives left), anything else above.
+ */
 function PartLabel({ part, w, h, text }: { part: Part; w: number; h: number; text: string }) {
   if (!text) return null;
   const def = LIBRARY[part.kind];
-  const left = def?.boundary === "input" || part.kind === "clock";
+  const left = def?.boundary === "input" || part.kind === "clock" || part.kind === "const";
   const right = def?.boundary === "output" && part.rot === 0;
   if (left && part.rot === 0) {
     return (

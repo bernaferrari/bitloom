@@ -105,16 +105,15 @@ describe("editor modal workflows", () => {
       const viewHints = [...container.querySelectorAll("[role=option]")]
         .slice(0, 4)
         .map((option) => option.querySelector("kbd")!.textContent);
-      expect(viewHints).toEqual(mode === "pro" ? ["1", "2", "3", "4"] : ["⌥1", "⌥2", "⌥3", "⌥4"]);
+      expect(viewHints).toEqual(["⌥1", "⌥2", "⌥3", "⌥4"]);
       await closeAndFlush(container.querySelector("input")!);
       act(() => editor.set({ shortcuts: true }));
-      const rows = [...container.querySelectorAll(".shortcuts .grid > div")];
+      const rows = [...container.querySelectorAll(".cs-shortcut-group dl > div")];
       const views = rows.find((row) => row.firstElementChild?.textContent?.includes("Schematic"))!;
-      expect([...views.querySelectorAll("kbd")].map((item) => item.textContent)).toEqual(
-        mode === "pro" ? ["1", "2", "3", "4"] : ["⌥", "1–4"],
-      );
-      expect(rows.some((row) => row.firstElementChild?.textContent === "Pick hotbar slot")).toBe(
-        mode !== "pro",
+      expect([...views.querySelectorAll("kbd")].map((item) => item.textContent)).toEqual(["⌥1", "⌥2", "⌥3", "⌥4"]);
+      const pick = rows.find((row) => row.firstElementChild?.textContent === "Pick a part from the bar")!;
+      expect([...pick.querySelectorAll("kbd")].map((item) => item.textContent)).toEqual(
+        mode === "pro" ? ["1", "…", "9"] : ["1", "…", "0"],
       );
     },
   );
@@ -224,7 +223,7 @@ describe("editor modal workflows", () => {
     expect(editor.get().palette).toBe(false);
     expect(editor.get().shortcuts).toBe(true);
     const close = dialog.querySelector<HTMLButtonElement>("button")!;
-    expect(close.textContent).toBe("Close");
+    expect(close.getAttribute("aria-label")).toBe("Close");
     expect(document.activeElement).toBe(close);
     act(() => opener.focus());
     expect(document.activeElement).toBe(close);

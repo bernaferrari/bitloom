@@ -15,9 +15,10 @@
   height: 340px;
   border-radius: 12px;
   border: 1px solid var(--line-2);
-  background: #090b10;
+  background: var(--panel);
   overflow: hidden;
   font: 13px/20px var(--mono);
+  box-shadow: var(--shadow-1);
 }
 .bl-gutter {
   width: 40px;
@@ -26,7 +27,7 @@
   overflow: hidden;
   color: var(--text-3);
   text-align: right;
-  background: #0c0f15;
+  background: var(--panel-2);
   border-right: 1px solid var(--line);
   user-select: none;
 }
@@ -37,11 +38,11 @@
 }
 .bl-gutter div.err {
   color: var(--sig-err);
-  background: rgba(255, 90, 95, 0.12);
+  background: rgba(229, 72, 77, 0.12);
 }
 .bl-gutter div.pc {
-  color: var(--sig-high);
-  background: rgba(52, 245, 160, 0.12);
+  color: var(--accent-2);
+  background: var(--accent-bg);
 }
 .bl-code {
   position: relative;
@@ -60,7 +61,7 @@
   tab-size: 2;
 }
 .bl-code pre {
-  color: #c9d1e6;
+  color: var(--text);
   pointer-events: none;
   scrollbar-width: none;
 }
@@ -70,44 +71,44 @@
 .bl-code textarea {
   background: transparent;
   color: transparent;
-  caret-color: var(--sig-high);
+  caret-color: var(--accent);
   border: 0;
   outline: none;
   resize: none;
   user-select: text;
 }
 .bl-code textarea::selection {
-  background: rgba(124, 140, 255, 0.3);
+  background: rgba(67, 82, 214, 0.22);
   color: transparent;
 }
 .bc-c {
-  color: #5c6a85;
+  color: #8a8f98;
   font-style: italic;
 }
 .bc-n {
-  color: #ffb547;
+  color: #b45309;
 }
 .bc-i {
-  color: #7c8cff;
+  color: var(--accent-2);
   font-weight: 600;
 }
 .bc-m {
-  color: #c792ea;
+  color: #8b3fb8;
   font-weight: 600;
 }
 .bc-r {
-  color: #34f5a0;
+  color: #0f7a52;
 }
 .bc-l {
-  color: #f472b6;
+  color: #b4235f;
   font-weight: 600;
 }
 .bl-errors {
   padding: 8px 12px;
   border-radius: 10px;
-  background: rgba(255, 90, 95, 0.1);
-  border: 1px solid rgba(255, 90, 95, 0.3);
-  color: #ffb3b5;
+  background: rgba(229, 72, 77, 0.08);
+  border: 1px solid rgba(229, 72, 77, 0.3);
+  color: var(--text);
   font-size: 12.5px;
   display: flex;
   flex-direction: column;
@@ -126,6 +127,7 @@
 }
 .bl-result {
   border-radius: 12px;
+  background: var(--panel);
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
@@ -135,10 +137,10 @@
   animation: pop 200ms var(--ease);
 }
 .bl-result.pass {
-  border-color: rgba(52, 245, 160, 0.4);
+  border-color: var(--sig-high);
 }
 .bl-result.fail {
-  border-color: rgba(255, 90, 95, 0.35);
+  border-color: rgba(229, 72, 77, 0.45);
 }
 .bl-verdict {
   display: flex;
@@ -149,11 +151,11 @@
   color: var(--sig-high);
 }
 .bl-result.fail .bl-verdict {
-  color: #ff9a9d;
+  color: var(--sig-err);
 }
 .bl-stars {
   margin-left: auto;
-  color: #ffd166;
+  color: #e8a317;
   letter-spacing: 2px;
   font-size: 16px;
 }
@@ -187,14 +189,16 @@
 .bl-panel {
   border-radius: 12px;
   border: 1px solid var(--line);
-  background: var(--panel-2);
+  background: var(--panel);
+  box-shadow: var(--shadow-1);
   overflow: hidden;
 }
 .bl-panel-head {
   display: flex;
   justify-content: space-between;
-  padding: 8px 12px;
-  font-size: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text-2);
   border-bottom: 1px solid var(--line);
@@ -214,8 +218,8 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 4px;
-  padding: 4px 7px;
-  background: var(--panel-2);
+  padding: 8px 10px;
+  background: var(--panel);
   font: 11.5px var(--mono);
   transition: background 300ms;
 }
@@ -233,7 +237,7 @@
   font-weight: 400;
 }
 .bl-reg.hot {
-  background: rgba(52, 245, 160, 0.2);
+  background: rgba(31, 169, 113, 0.14);
 }
 .bl-reg.hot b {
   color: var(--sig-high);
@@ -276,13 +280,13 @@
   color: var(--accent-2);
 }
 .bl-slot em.bp {
-  color: #f472b6;
+  color: #b4235f;
 }
 .bl-slot.forge-top {
   outline: 1px solid var(--accent);
 }
 .bl-slot.bp {
-  border-left: 3px solid #f472b6;
+  border-left: 3px solid #b4235f;
 }
 @media (max-width: 860px) {
   .bl {
@@ -338,7 +342,7 @@
   color: var(--accent-2);
 }
 .bl-cell.hot {
-  background: rgba(52, 245, 160, 0.18);
+  background: rgba(31, 169, 113, 0.14);
 }
 
 /* ---------- Mini-Beta lab ---------- */
@@ -346,14 +350,120 @@
 .mb-regs { grid-template-columns: repeat(4, 1fr); }
 .mb-next { margin-top: 8px; font-size: 12px; color: var(--text-3); }
 .mb-tests { display: inline-flex; gap: 5px; }
-.mb-tdot { all: unset; cursor: pointer; width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.14); }
+.mb-tdot { all: unset; cursor: pointer; width: 12px; height: 12px; border-radius: 50%; background: var(--panel-3); }
 .mb-tdot.on { box-shadow: 0 0 0 2px var(--accent-2); }
 .mb-tdot.ok { background: var(--sig-high); }
-.mb-tdot.bad { background: #ff5d73; }
+.mb-tdot.bad { background: var(--sig-err); }
 .mb-tape { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 6px; font: 600 12px var(--mono); }
 .mb-tape > span { width: 38px; color: var(--text-3); font: 500 11px Inter, sans-serif; }
-.mb-tape i { font-style: normal; min-width: 26px; text-align: center; padding: 3px 6px; border-radius: 6px; background: rgba(255,255,255,.06); }
+.mb-tape i { font-style: normal; min-width: 26px; text-align: center; padding: 3px 6px; border-radius: 6px; background: var(--panel-2); border: 1px solid var(--line); }
 .mb-tape i.used { opacity: .35; }
-.mb-tape i.ok { background: rgba(52,245,160,.18); color: var(--sig-high); }
-.mb-tape i.bad { background: rgba(255,93,115,.18); color: #ff8a9a; }
-.mb-why { margin-top: 6px; font-size: 13px; color: #fcd34d; }
+.mb-tape i.ok { background: rgba(31,169,113,.12); border-color: var(--sig-high); color: #0f7a52; }
+.mb-tape i.bad { background: rgba(229,72,77,.1); border-color: var(--sig-err); color: var(--sig-err); }
+.mb-why { margin-top: 6px; font-size: 13px; color: var(--text); }
+
+/* ---------- Light code editor: the same palette as the Course (src/course/course.css) ---------- */
+.bl {
+  --bl-ok-ink: color-mix(in srgb, var(--sig-high) 70%, #0b2a1d);
+  --bl-err-ink: color-mix(in srgb, var(--sig-err) 82%, #3a0a0c);
+  --bl-x-ink: color-mix(in srgb, var(--sig-x) 72%, #3a2500);
+  --bl-cat-1: #4352d6;
+  --bl-cat-2: #0f8b8d;
+  --bl-cat-3: #8a4fbf;
+  --bl-cat-4: #b4487a;
+  --bl-cat-5: #b5562b;
+}
+.bl-editor {
+  background: var(--panel);
+  border-color: var(--line-2);
+}
+.bl-gutter div.err {
+  background: color-mix(in srgb, var(--sig-err) 12%, transparent);
+}
+.bl-gutter div.pc {
+  color: var(--bl-ok-ink);
+  background: color-mix(in srgb, var(--sig-high) 14%, transparent);
+}
+.bl-code textarea::selection {
+  background: var(--accent-bg);
+}
+.bc-c {
+  color: var(--text-3);
+}
+.bl .bc-n {
+  color: var(--bl-cat-5);
+}
+.bl .bc-i {
+  color: var(--accent-2);
+}
+.bl .bc-m {
+  color: var(--bl-cat-3);
+}
+.bl .bc-r {
+  color: var(--bl-cat-2);
+}
+.bl .bc-l {
+  color: var(--bl-cat-4);
+}
+.bl-errors {
+  background: color-mix(in srgb, var(--sig-err) 8%, var(--panel));
+  border-color: color-mix(in srgb, var(--sig-err) 35%, transparent);
+  color: var(--bl-err-ink);
+}
+.bl-result.pass {
+  border-color: color-mix(in srgb, var(--sig-high) 45%, transparent);
+}
+.bl-result.pass .bl-verdict {
+  color: var(--bl-ok-ink);
+}
+.bl-result.fail {
+  border-color: color-mix(in srgb, var(--sig-err) 40%, transparent);
+}
+.bl-result.fail .bl-verdict {
+  color: var(--bl-err-ink);
+}
+.bl-stars {
+  color: var(--bl-x-ink);
+}
+.bl-reg.hot,
+.bl-cell.hot {
+  background: color-mix(in srgb, var(--sig-high) 16%, transparent);
+}
+.bl-reg.hot b {
+  color: var(--bl-ok-ink);
+}
+.bl-now {
+  color: var(--bl-ok-ink);
+}
+.bl-slot em.bp {
+  color: var(--bl-cat-4);
+}
+.bl-slot.bp {
+  border-left-color: var(--bl-cat-4);
+}
+.bl-slot.f0 {
+  background: color-mix(in srgb, var(--bl-cat-1) 8%, transparent);
+}
+.bl-slot.f1 {
+  background: color-mix(in srgb, var(--bl-cat-2) 8%, transparent);
+}
+.bl-slot.f2 {
+  background: color-mix(in srgb, var(--bl-cat-5) 8%, transparent);
+}
+.bl-slot.f3 {
+  background: color-mix(in srgb, var(--bl-cat-4) 8%, transparent);
+}
+.mb-tdot {
+  background: var(--line-2);
+}
+.mb-tape i.ok {
+  background: color-mix(in srgb, var(--sig-high) 16%, transparent);
+  color: var(--bl-ok-ink);
+}
+.mb-tape i.bad {
+  background: color-mix(in srgb, var(--sig-err) 14%, transparent);
+  color: var(--bl-err-ink);
+}
+.mb-why {
+  color: var(--text-2);
+}

@@ -1,0 +1,182 @@
+import type { Text } from "../i18n";
+
+/**
+ * One plain sentence per level: what to make true. The goal card shows only this line; the
+ * level's longer story moves into "Learn". Levels without an entry fall back to their story.
+ */
+export const GOALS: Record<string, Text> = {
+  wire: {
+    en: "Connect A to Y, then switch A on.",
+    pt: "Ligue A a Y e depois ligue a chave A.",
+    fr: "Relie A à Y, puis allume A.",
+    hi: "A को Y से जोड़ो, फिर A चालू करो।",
+    "zh-TW": "把 A 接到 Y，然後打開 A。",
+    "zh-CN": "把 A 连到 Y，然后打开 A。",
+  },
+  not: {
+    en: "Make Y the opposite of A.",
+    pt: "Faça Y ser o oposto de A.",
+    fr: "Fais que Y soit l’inverse de A.",
+    hi: "Y को A का उल्टा बनाओ।",
+    "zh-TW": "讓 Y 和 A 相反。",
+    "zh-CN": "让 Y 和 A 相反。",
+  },
+  and: {
+    en: "Light Y only when A and B are both on.",
+    pt: "Acenda Y só quando A e B estiverem ligados.",
+    fr: "Allume Y seulement quand A et B sont allumés tous les deux.",
+    hi: "Y तभी जलाओ जब A और B दोनों चालू हों।",
+    "zh-TW": "只有 A 和 B 都打開時，才點亮 Y。",
+    "zh-CN": "只有 A 和 B 都打开时，才点亮 Y。",
+  },
+  and3: {
+    en: "Light Y only when A, B and C are all on.",
+    pt: "Acenda Y só quando A, B e C estiverem ligados.",
+    fr: "Allume Y seulement quand A, B et C sont tous allumés.",
+    hi: "Y तभी जलाओ जब A, B और C तीनों चालू हों।",
+    "zh-TW": "只有 A、B、C 全部打開時，才點亮 Y。",
+    "zh-CN": "只有 A、B、C 全部打开时，才点亮 Y。",
+  },
+  or: {
+    en: "Light Y when A or B (or both) is on.",
+    pt: "Acenda Y quando A ou B (ou os dois) estiver ligado.",
+    fr: "Allume Y quand A ou B (ou les deux) est allumé.",
+    hi: "Y जलाओ जब A या B (या दोनों) चालू हो।",
+    "zh-TW": "A 或 B（或兩者）打開時，點亮 Y。",
+    "zh-CN": "A 或 B（或两者）打开时，点亮 Y。",
+  },
+  nor: {
+    en: "Light Y only when A and B are both off.",
+    pt: "Acenda Y só quando A e B estiverem desligados.",
+    fr: "Allume Y seulement quand A et B sont éteints tous les deux.",
+    hi: "Y तभी जलाओ जब A और B दोनों बंद हों।",
+    "zh-TW": "只有 A 和 B 都關閉時，才點亮 Y。",
+    "zh-CN": "只有 A 和 B 都关闭时，才点亮 Y。",
+  },
+  mirror: {
+    en: "Using only NOR, light Y when A and B are both on.",
+    pt: "Usando só NOR, acenda Y quando A e B estiverem ligados.",
+    fr: "Avec seulement des NOR, allume Y quand A et B sont allumés.",
+    hi: "सिर्फ़ NOR से, Y जलाओ जब A और B दोनों चालू हों।",
+    "zh-TW": "只用 NOR，在 A 和 B 都打開時點亮 Y。",
+    "zh-CN": "只用 NOR，在 A 和 B 都打开时点亮 Y。",
+  },
+  anotb: {
+    en: "Light Y only when A is on and B is off.",
+    pt: "Acenda Y só quando A estiver ligado e B desligado.",
+    fr: "Allume Y seulement quand A est allumé et B éteint.",
+    hi: "Y तभी जलाओ जब A चालू और B बंद हो।",
+    "zh-TW": "只有 A 打開且 B 關閉時，才點亮 Y。",
+    "zh-CN": "只有 A 打开且 B 关闭时，才点亮 Y。",
+  },
+  xor: {
+    en: "Light Y when A and B are different.",
+    pt: "Acenda Y quando A e B forem diferentes.",
+    fr: "Allume Y quand A et B sont différents.",
+    hi: "Y जलाओ जब A और B अलग हों।",
+    "zh-TW": "A 和 B 不同時，點亮 Y。",
+    "zh-CN": "A 和 B 不同时，点亮 Y。",
+  },
+  xnor: {
+    en: "Light Y when A and B are the same.",
+    pt: "Acenda Y quando A e B forem iguais.",
+    fr: "Allume Y quand A et B sont pareils.",
+    hi: "Y जलाओ जब A और B एक जैसे हों।",
+    "zh-TW": "A 和 B 相同時，點亮 Y。",
+    "zh-CN": "A 和 B 相同时，点亮 Y。",
+  },
+  parity: {
+    en: "Light P when an odd number of X’s four wires are on.",
+    pt: "Acenda P quando um número ímpar dos quatro fios de X estiver ligado.",
+    fr: "Allume P quand un nombre impair des quatre fils de X est allumé.",
+    hi: "P जलाओ जब X के चार तारों में से विषम संख्या चालू हो।",
+    "zh-TW": "X 的四條線中有奇數條打開時，點亮 P。",
+    "zh-CN": "X 的四根线中有奇数根打开时，点亮 P。",
+  },
+  majority: {
+    en: "Light Y when at least two of A, B and C are on.",
+    pt: "Acenda Y quando pelo menos dois de A, B e C estiverem ligados.",
+    fr: "Allume Y quand au moins deux de A, B et C sont allumés.",
+    hi: "Y जलाओ जब A, B और C में से कम से कम दो चालू हों।",
+    "zh-TW": "A、B、C 中至少兩個打開時，點亮 Y。",
+    "zh-CN": "A、B、C 中至少两个打开时，点亮 Y。",
+  },
+  sop: {
+    en: "Match the truth table: light Y on exactly its rows.",
+    pt: "Siga a tabela-verdade: acenda Y exatamente nas linhas dela.",
+    fr: "Suis la table de vérité : allume Y exactement sur ses lignes.",
+    hi: "ट्रुथ टेबल से मिलाओ: Y ठीक उन्हीं पंक्तियों पर जलाओ।",
+    "zh-TW": "對照真值表：只在表中那些列點亮 Y。",
+    "zh-CN": "对照真值表：只在表中那些行点亮 Y。",
+  },
+  gate: {
+    en: "When S is on, Y copies A; when S is off, Y stays off.",
+    pt: "Com S ligado, Y copia A; com S desligado, Y fica desligado.",
+    fr: "Quand S est allumé, Y copie A ; sinon Y reste éteint.",
+    hi: "S चालू हो तो Y, A की नकल करे; S बंद हो तो Y बंद रहे।",
+    "zh-TW": "S 打開時 Y 跟著 A；S 關閉時 Y 保持關閉。",
+    "zh-CN": "S 打开时 Y 跟着 A；S 关闭时 Y 保持关闭。",
+  },
+  mux: {
+    en: "Y follows A when S is off, and B when S is on.",
+    pt: "Y segue A quando S está desligado, e B quando S está ligado.",
+    fr: "Y suit A quand S est éteint, et B quand S est allumé.",
+    hi: "S बंद हो तो Y, A के साथ चले; S चालू हो तो B के साथ।",
+    "zh-TW": "S 關閉時 Y 跟著 A，S 打開時跟著 B。",
+    "zh-CN": "S 关闭时 Y 跟着 A，S 打开时跟着 B。",
+  },
+  mux4: {
+    en: "Y is the number A when S is off, and B when S is on.",
+    pt: "Y é o número A quando S está desligado, e B quando S está ligado.",
+    fr: "Y est le nombre A quand S est éteint, et B quand S est allumé.",
+    hi: "S बंद हो तो Y संख्या A हो, S चालू हो तो B।",
+    "zh-TW": "S 關閉時 Y 是數字 A，S 打開時是 B。",
+    "zh-CN": "S 关闭时 Y 是数字 A，S 打开时是 B。",
+  },
+  demux: {
+    en: "Send D to Y0 when S is off, and to Y1 when S is on.",
+    pt: "Mande D para Y0 quando S está desligado, e para Y1 quando S está ligado.",
+    fr: "Envoie D vers Y0 quand S est éteint, et vers Y1 quand S est allumé.",
+    hi: "S बंद हो तो D को Y0 पर भेजो, S चालू हो तो Y1 पर।",
+    "zh-TW": "S 關閉時把 D 送到 Y0，S 打開時送到 Y1。",
+    "zh-CN": "S 关闭时把 D 送到 Y0，S 打开时送到 Y1。",
+  },
+  dec1: {
+    en: "Light Y0 when A is off, and Y1 when A is on.",
+    pt: "Acenda Y0 quando A está desligado, e Y1 quando A está ligado.",
+    fr: "Allume Y0 quand A est éteint, et Y1 quand A est allumé.",
+    hi: "A बंद हो तो Y0 जलाओ, A चालू हो तो Y1।",
+    "zh-TW": "A 關閉時點亮 Y0，A 打開時點亮 Y1。",
+    "zh-CN": "A 关闭时点亮 Y0，A 打开时点亮 Y1。",
+  },
+  dec2: {
+    en: "Light only the output whose number A1 A0 spells.",
+    pt: "Acenda só a saída cujo número A1 A0 forma.",
+    fr: "Allume seulement la sortie dont A1 A0 donne le numéro.",
+    hi: "सिर्फ़ वही आउटपुट जलाओ जिसकी संख्या A1 A0 बनाते हैं।",
+    "zh-TW": "只點亮編號等於 A1 A0 的那個輸出。",
+    "zh-CN": "只点亮编号等于 A1 A0 的那个输出。",
+  },
+  half: {
+    en: "Add A + B: S is the sum bit, C is the carry.",
+    pt: "Some A + B: S é o bit da soma, C é o vai-um.",
+    fr: "Additionne A + B : S est le bit de somme, C la retenue.",
+    hi: "A + B जोड़ो: S योग का बिट है, C कैरी है।",
+    "zh-TW": "計算 A + B：S 是和，C 是進位。",
+    "zh-CN": "计算 A + B：S 是和，C 是进位。",
+  },
+  full: {
+    en: "Add A + B + Cin: S is the sum bit, Cout the carry.",
+    pt: "Some A + B + Cin: S é o bit da soma, Cout o vai-um.",
+    fr: "Additionne A + B + Cin : S est le bit de somme, Cout la retenue.",
+    hi: "A + B + Cin जोड़ो: S योग का बिट है, Cout कैरी है।",
+    "zh-TW": "計算 A + B + Cin：S 是和，Cout 是進位。",
+    "zh-CN": "计算 A + B + Cin：S 是和，Cout 是进位。",
+  },
+};
+
+/** The first sentence of a longer text: the one-line "why it works" after a win. */
+export function firstSentence(text: string): string {
+  const match = text.match(/^.+?(?:[.!?।](?=\s|$)|[。！？])/u);
+  return (match ? match[0] : text).trim();
+}

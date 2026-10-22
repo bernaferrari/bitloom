@@ -1,15 +1,14 @@
 import { createStore } from "./store";
 import type { SignalDetail } from "../render/signalPresentation";
 
-const KEY = "forge:signal-view";
+// v2: value labels are an explicit choice; wire colour alone carries the signal by default.
+const KEY = "forge:signal-view-v2";
 const DETAIL_KEY = "forge:signal-detail";
 function initial() {
   try {
-    // Make cause and effect visible on a first visit. An explicit off choice
-    // survives future lessons and restarts, just like an explicit on choice.
-    return localStorage.getItem(KEY) !== "off";
+    return localStorage.getItem(KEY) === "on";
   } catch {
-    return true;
+    return false;
   }
 }
 

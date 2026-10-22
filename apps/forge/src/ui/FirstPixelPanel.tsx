@@ -19,6 +19,8 @@ import { useStore } from "../state/store";
 import { openCircuitNavigator } from "./CircuitNavigator";
 import { rememberModalOpener } from "./useModalDialog";
 import { I } from "./icons";
+import { PinPulse, pinWorld } from "./game/TutorialPulse";
+import "./game/gameClear.css";
 import "./firstPixel.css";
 
 export function FirstPixelPanel() {
@@ -32,6 +34,8 @@ function FirstPixelGuide() {
   const locale = useStore(editor, (s) => s.locale);
   const signals = useStore(signalView, (s) => s.enabled);
   const canUndo = useStore(editor, (s) => s.past.length > 0);
+  const view = useStore(editor, (s) => s.view);
+  const placing = useStore(editor, (s) => !!s.placing);
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const watch = useRef({ id: project.id, value: newFirstPixelWatch() });
   if (watch.current.id !== project.id)
@@ -100,6 +104,13 @@ function FirstPixelGuide() {
     ? { from: "SIGNAL", to: "LIGHT" }
     : !repair && !achieved && observation.stage === "branch" ? { from: "SIGNAL", to: "PIXELS · C" }
     : null;
+  // Show, don't tell: the exact pin to drag from pulses on the board, the drop pin is ringed.
+  const hop = connection && view === "2d" && !placing
+    ? {
+        from: pinWorld(project, { part: FIRST_PIXEL_IDS.signal, pin: "o" }),
+        to: pinWorld(project, observation.stage === "light" ? { part: FIRST_PIXEL_IDS.light, pin: "i" } : { part: FIRST_PIXEL_IDS.screen, pin: "c" }),
+      }
+    : null;
   const inspectRepair = () => {
     if (!repair || repair.kind === "missing") return;
     const current = editor.get();
@@ -111,6 +122,8 @@ function FirstPixelGuide() {
     openCircuitNavigator();
   };
   return (
+    <>
+    {hop?.from && hop.to && <PinPulse from={hop.from} to={hop.to} />}
     <section
       ref={guide}
       className={`cs-first-pixel${minimized ? " cs-first-pixel-mini" : ""}`}
@@ -153,11 +166,10 @@ function FirstPixelGuide() {
       {connection && (
         <div className="cs-first-pixel-connection">
           <div role="group" aria-label={text("connection", connection)}>
-            <span><small>{text("output")}</small><strong>{connection.from}</strong></span>
-            <I.arrowRight size={18} aria-hidden="true" />
-            <span><small>{text("input")}</small><strong>{connection.to}</strong></span>
+            <strong>{connection.from}</strong>
+            <I.arrowRight size={16} aria-hidden="true" />
+            <strong>{connection.to}</strong>
           </div>
-          <p>{text("dragHint")}</p>
         </div>
       )}
           {repair && (
@@ -218,7 +230,7 @@ function FirstPixelGuide() {
         <button
           ref={navigatorButton}
           type="button"
-          className={`btn${!achieved && !repair && observation.stage !== "extend" ? " primary" : " ghost"}`}
+          className="btn ghost cs-first-pixel-keys"
           aria-haspopup="dialog"
           onClick={openCircuitNavigator}
         >
@@ -315,5 +327,6 @@ function FirstPixelGuide() {
           </details>
       </div>
     </section>
+    </>
   );
 }

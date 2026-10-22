@@ -37,13 +37,13 @@ export function notifyProgress() {
       revealed ||= big;
       setTimeout(() => {
         if (big) showReveal(id);
-        else toast(`${n.icon} ${tx(n.title, locale)} ✓`, "ok");
+        else toast(`${tx(n.title, locale)} ✓`, "ok");
         sfx("unlock");
       }, 900);
     }
     if (fresh.length && !revealed) {
       const next = objectives(1)[0];
-      if (next) setTimeout(() => toast(`🎯 ${translate(locale, "research.next")}: ${next.icon} ${tx(next.title, locale)}`, "info"), 2600);
+      if (next) setTimeout(() => toast(`${translate(locale, "research.next")}: ${tx(next.title, locale)}`, "info"), 2600);
     }
   }
   known = doneNow;
@@ -117,13 +117,13 @@ export function ObjectivesHUD() {
   if (!open)
     return (
       <button className="obj-mini" type="button" aria-label={`${t("research.objectives")}: ${objs.length}`} onClick={() => setOpen(true)}>
-        🎯 {objs.length}
+        <I.map size={14} aria-hidden /> {objs.length}
       </button>
     );
   return (
     <div className="obj-hud">
       <div className="obj-head">
-        <span>🎯 {t("research.objectives")}</span>
+        <span>{t("research.objectives")}</span>
         <button className="icon-btn" type="button" aria-label={t("research.tree")} onClick={() => editor.set({ screen: "research" })} title={t("research.tree")}>
           <I.layers size={14} />
         </button>
@@ -133,7 +133,6 @@ export function ObjectivesHUD() {
       </div>
       {objs.map((n) => (
         <div key={n.id} className={`obj obj-${n.kind}`}>
-          <span className="obj-icon">{n.icon}</span>
           <div className="obj-text">
             <small>{t(KIND_LABEL[n.kind]!)}</small>
             <b>{tx(n.title, locale)}</b>
@@ -141,7 +140,7 @@ export function ObjectivesHUD() {
             {n.kind === "milestone" && project.workshop && live[n.ref] && <em>{live[n.ref]}</em>}
           </div>
           {!((n.kind === "milestone" || n.kind === "order") && project.workshop) && (
-            <button className="btn sm go" onClick={() => goToNode(n)}>
+            <button type="button" className="btn sm" onClick={() => goToNode(n)}>
               {t("research.go")}
             </button>
           )}
@@ -149,7 +148,7 @@ export function ObjectivesHUD() {
       ))}
       {!project.workshop && (
         <button className="btn sm ghost obj-ws" onClick={openWorkshop}>
-          🏭 {t("research.workshop")}
+          <I.factory size={14} aria-hidden /> {t("research.workshop")}
         </button>
       )}
     </div>
@@ -166,21 +165,20 @@ export function ObjectivesList() {
   return (
     <div className="obj-list">
       <div className="obj-list-head">
-        🎯 {t("research.objectives")}
-        <button className="btn sm ghost" onClick={() => editor.set({ screen: "research" })}>
-          🌳 {t("research.tree")}
+        {t("research.objectives")}
+        <button type="button" className="btn sm ghost" onClick={() => editor.set({ screen: "research" })}>
+          <I.map size={14} aria-hidden /> {t("game.puzzleMap")}
         </button>
       </div>
       {objs.map((n) => (
         <div key={n.id} className={`obj-row obj-${n.kind}`}>
-          <span>{n.icon}</span>
           <div>
             <b>{tx(n.title, locale)}</b>
             {n.goal && <small>{tx(n.goal, locale)}</small>}
             {live[n.ref] && <em>{live[n.ref]}</em>}
           </div>
           {n.kind !== "milestone" && n.kind !== "order" && (
-            <button className="btn sm go" onClick={() => goToNode(n)}>
+            <button type="button" className="btn sm" onClick={() => goToNode(n)}>
               {t("research.go")}
             </button>
           )}
@@ -220,7 +218,7 @@ function useMilestoneWatcher(project: Project, enabled = true) {
 
 /* ---------- "Next objective" call to action ---------- */
 
-export function NextObjective({ className = "btn go" }: { className?: string }) {
+export function NextObjective({ className = "btn primary" }: { className?: string }) {
   const t = useT();
   const locale = useStore(editor, (s) => s.locale);
   const { objectives: objs } = useResearch();
@@ -228,7 +226,7 @@ export function NextObjective({ className = "btn go" }: { className?: string }) 
   if (!n) return null;
   return (
     <button className={className} onClick={() => goToNode(n)}>
-      🎯 {t("research.next")}: {n.icon} {tx(n.title, locale)}
+      {t("research.next")}: {tx(n.title, locale)} <I.arrowRight size={14} aria-hidden />
     </button>
   );
 }

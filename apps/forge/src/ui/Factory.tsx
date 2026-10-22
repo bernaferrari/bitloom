@@ -9,6 +9,7 @@ import { useStore } from "../state/store";
 import { celebrate } from "./Overlays";
 import { sfx } from "./sound";
 import { useT } from "./useT";
+import { I } from "./icons";
 
 const RANK = { ready: 0, short: 1, locked: 2, owned: 3 } as const;
 
@@ -36,11 +37,11 @@ export function FactoryCard({ compact = false }: { compact?: boolean }) {
     <div className={`fac${compact ? " compact" : ""}`}>
       <div className="fac-tabs">
         <button className={tab === "shop" ? "on" : ""} onClick={() => setTab("shop")}>
-          🛒 {t("fac.shop")}
+          {t("fac.shop")}
           {ready > 0 && <span className="fac-badge">{ready}</span>}
         </button>
         <button className={tab === "lines" ? "on" : ""} onClick={() => setTab("lines")}>
-          🏭 {t("fac.lines")} <small>{lines.length}</small>
+          {t("fac.lines")} <small>{lines.length}</small>
         </button>
         {lines.length > 0 && <span className="fac-rate">{t("fac.bg", { n: lineRate().toFixed(1) })} · {boost() * 100}%</span>}
       </div>
@@ -64,7 +65,7 @@ export function FactoryCard({ compact = false }: { compact?: boolean }) {
                       </button>
                     ) : (
                       <button className="btn xs" title={`${t("fac.retool")} — ${t("fac.retoolHint", { n: 120 })}`} aria-label={t("fac.retool")} onClick={() => setRetool(id)}>
-                        🔧
+                        <I.rotate size={13} aria-hidden />
                       </button>
                     ))}
                 </div>
@@ -81,7 +82,7 @@ export function FactoryCard({ compact = false }: { compact?: boolean }) {
             if (st === "locked" && compact) return null;
             return (
               <div key={u.id} className={`fac-up ${st}`}>
-                <span className="fac-up-icon">{st === "locked" ? "🔒" : u.icon}</span>
+                <span className="fac-up-icon">{st === "locked" ? <I.lock size={18} aria-hidden /> : <I.sparkle size={18} aria-hidden />}</span>
                 <span className="fac-up-text">
                   <b>{tx(u.title, locale)}</b>
                   <small>{tx(u.what, locale)}</small>
@@ -102,10 +103,10 @@ export function FactoryCard({ compact = false }: { compact?: boolean }) {
                   </span>
                 </span>
                 {st === "owned" ? (
-                  <span className="fac-owned">✓</span>
+                  <span className="fac-owned"><I.check size={16} aria-label="✓" /></span>
                 ) : (
                   <button
-                    className={`btn sm${st === "ready" ? " go" : ""}`}
+                    className={`btn sm${st === "ready" ? " primary" : ""}`}
                     disabled={st !== "ready"}
                     onClick={() => {
                       if (buyUpgrade(u.id)) {

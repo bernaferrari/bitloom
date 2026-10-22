@@ -1,9 +1,13 @@
 import { LIBRARY } from "../model/library";
 import type { Project } from "../model/types";
-import { formatValue, friendlyName } from "../render/PartBody";
-import { partBlurb, partLabel, type Locale } from "../i18n";
+import { formatValue, friendlyName, blockWord } from "../render/PartBody";
+import { busValueText } from "../render/busAppearance";
+import { partLabel, type Locale } from "../i18n";
 import type { Scene, SceneNets } from "./scene";
 import { bodyExplanationVisible } from "../render/selectionBounds";
+import { boardText, costText } from "./boardCopy";
+import { circuitGates } from "./partDelay";
+import { circuitTiming, formatPs } from "../sim/timing";
 
 /** What the pointer rests on. The card's text is derived from the live scene on every render (see hoverTip). */
 export interface HoverRef {
@@ -15,12 +19,25 @@ export interface HoverRef {
   id: string;
 }
 
+export type HoverTone = "high" | "low" | "bus" | "unknown";
+
+/** A light hover card: a name, one plain word, and the current value (never a paragraph). */
 export interface HoverText {
+  /** Name: "AND", "Sum", "A of Adder", "Wire". */
   text: string;
+  /** Plain word or short context: "both", "8-bit cable", "not connected". */
   sub?: string;
+  /** Current value, already formatted: "1", "200 · 0xC8". */
+  value?: string;
+  tone?: HoverTone;
+  /** Time cost of a part: "1 step", "changes on each tick". */
+  cost?: string;
 }
 
 type Value = (net: number, width: number) => { v: number; u: number };
+
+const tone = (v: number, u: number, width: number): HoverTone => (u ? "unknown" : width > 1 ? "bus" : v ? "high" : "low");
+const valueText = (v: number, u: number, width: number) => (width > 1 ? busValueText(v, u, width) : formatValue(v, u, width));
 
 /**
  * Hover card text, computed from the *current* scene and signal values — never a snapshot taken when the pointer
@@ -32,37 +49,57 @@ export function hoverTip(h: HoverRef | null, scene: Scene, nets: SceneNets, proj
     const pp = scene.pinByKey.get(h.id);
     if (!pp) return null;
     const net = nets.pin[pp.idx] ?? -1;
-    const val = value(net, pp.spec.width);
-    const part = scene.partById.get(pp.part)?.part;
-    return {
-      text: `${pp.spec.label ?? (pp.spec.dir === "in" ? "in" : "out")}${pp.spec.width > 1 ? `[${pp.spec.width}]` : ""}`,
-      sub:
-        net < 0 && pp.spec.dir === "in"
-          ? pp.spec.pull !== undefined
-            ? `= ${pp.spec.pull}`
-            : "floating"
-          : `= ${formatValue(val.v, val.u, pp.spec.width, pp.spec.width > 4 ? "hex" : "dec")}${part?.label ? ` · ${part.label}` : ""}`,
-    };
+    const width = pp.spec.width;
+    const info = scene.partById.get(pp.part);
+    const owner = info?.part.label || (info ? nameOf(info.part, project, locale) : "");
+    const pin = pp.spec.label ?? boardText(locale, pp.spec.dir === "in" ? "input" : "output");
+    const text = owner ? boardText(locale, "of", { pin, part: owner }) : pin;
+    const size = width > 1 ? boardText(locale, "bits", { n: width }) : undefined;
+    if (net < 0 && pp.spec.dir === "in") {
+      const floating = pp.spec.pull !== undefined ? boardText(locale, "pulled", { v: pp.spec.pull }) : boardText(locale, "floating");
+      return { text, sub: size ? `${size} · ${floating}` : floating, value: pp.spec.pull !== undefined ? `= ${pp.spec.pull}` : undefined, tone: pp.spec.pull !== undefined ? "low" : "unknown" };
+    }
+    const val = value(net, width);
+    return { text, sub: size, value: `= ${valueText(val.v, val.u, width)}`, tone: tone(val.v, val.u, width) };
   }
   if (h.kind === "wire") {
     const wire = scene.wireById.get(h.id);
     if (!wire) return null;
     const width = wire.width;
     const val = value(nets.wire[wire.idx] ?? -1, width);
-    return { text: formatValue(val.v, val.u, width, width > 4 ? "hex" : "dec"), sub: width > 1 ? `${width}-bit bus · ${formatValue(val.v, val.u, width, "bin")}` : undefined };
+    return {
+      text: width > 1 ? boardText(locale, "cable", { n: width }) : boardText(locale, "wire"),
+      value: valueText(val.v, val.u, width),
+      tone: tone(val.v, val.u, width),
+    };
   }
   if (!bodyExplanationVisible(h.id, explainedParts)) return null;
   const info = scene.partById.get(h.id);
   if (!info) return null;
   const part = info.part;
-  const def = LIBRARY[part.kind];
-  const chipC = part.kind === "chip" ? project.circuits[String(part.props.circuit)] : undefined;
-  const name = chipC ? chipC.name : partLabel(locale, part.kind, def?.name ?? part.kind);
-  const fr = friendlyName(part.kind, locale);
+  const name = nameOf(part, project, locale);
+  const word = friendlyName(part.kind, locale) || blockWord(part.kind, locale);
   const outPin = info.pins.find((x) => x.spec.dir === "out");
-  const val = outPin ? value(nets.pin[outPin.idx] ?? -1, outPin.spec.width) : null;
+  const inPin = part.kind === "led" || part.kind === "probe" ? info.pins.find((x) => x.spec.dir === "in") : undefined;
+  const shown = outPin ?? inPin;
+  const val = shown ? value(nets.pin[shown.idx] ?? -1, shown.spec.width) : null;
+  // Time in the same realistic model as the 3D card and the cost readout.
+  const timing = circuitTiming(scene.circuit, project).parts.get(part.id);
+  const inner = part.kind === "chip" ? project.circuits[String(part.props.circuit)] : undefined;
+  const time = timing && timing.ownPs > 0 ? `${boardText(locale, "takes", { t: formatPs(timing.ownPs) })} · ${boardText(locale, "readyAt", { t: formatPs(timing.readyPs) })}` : undefined;
+  const cost = timing?.role === "memory" ? boardText(locale, "onTick") : inner ? [costText(locale, circuitGates(inner, project), null), time].filter(Boolean).join(" · ") || undefined : time;
   return {
-    text: `${name}${fr ? ` — “${fr}”` : ""}${part.label ? ` · ${part.label}` : ""}`,
-    sub: `${chipC ? "" : partBlurb(locale, part.kind, def?.blurb ?? "")}${val ? `  → ${formatValue(val.v, val.u, outPin!.spec.width, outPin!.spec.width > 4 ? "hex" : "dec")}` : ""}`,
+    text: `${name}${part.label ? ` · ${part.label}` : ""}`,
+    sub: word || undefined,
+    value: val && shown ? valueText(val.v, val.u, shown.spec.width) : undefined,
+    tone: val && shown ? tone(val.v, val.u, shown.spec.width) : undefined,
+    cost,
   };
+}
+
+function nameOf(part: { kind: string; props: Record<string, unknown> }, project: Project, locale: Locale) {
+  if (part.kind === "chip") return project.circuits[String(part.props.circuit)]?.name ?? "Chip";
+  const def = LIBRARY[part.kind];
+  const gate = def?.isGate ? part.kind.toUpperCase() : null;
+  return gate ?? partLabel(locale, part.kind, def?.name ?? part.kind);
 }

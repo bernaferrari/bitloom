@@ -12,6 +12,8 @@ import { kmapLayout, literalCount, minimize, toExpression } from "../logic/boole
 import { useT } from "./useT";
 import { editorChromeCopy } from "./editorChromeCopy";
 import { signalInspectorText } from "./signalInspectorCopy";
+import "./analysisPanel.css";
+import { verilogText } from "./verilogCopy";
 
 export function BottomPanel() {
   const t = useT();
@@ -26,7 +28,7 @@ export function BottomPanel() {
   if (!tab) return null;
   const close = () => {
     editor.set({ bottom: null });
-    document.querySelector<HTMLButtonElement>(".cs-analyze-trigger, .cs-learning-tools")?.focus();
+    document.querySelector<HTMLButtonElement>(".cs-more-trigger, .cs-learning-tools")?.focus();
   };
   return (
     <section className="forge-bottom" aria-label={t(`bottom.${tab}`)}>
@@ -47,7 +49,16 @@ export function BottomPanel() {
           <button className="icon-btn" aria-label={editorChromeCopy(locale, "closeAnalysis")} onClick={close}>
             <I.chevronDown size={15} />
           </button>
-      </div> : <div className="cs-analysis-heading"><h2>{t(`bottom.${tab}`)}</h2><button type="button" className="icon-btn" aria-label={editorChromeCopy(locale, "closeAnalysis")} onClick={close}><I.x size={17} /></button></div>}
+      </div> : <div className="cs-analysis-heading">
+        <h2 className="cs-analysis-title">{t(`bottom.${tab}`)}</h2>
+        <div className="cs-analysis-tabs" role="group" aria-label={editorChromeCopy(locale, "analyze")}>
+          {tabs.map((x) => {
+            const Icon = I[x.icon];
+            return <button key={x.id} type="button" aria-pressed={tab === x.id} onClick={() => editor.set({ bottom: x.id })}><Icon size={15} aria-hidden />{t(`bottom.${x.id}`)}</button>;
+          })}
+        </div>
+        <button type="button" className="icon-btn" aria-label={editorChromeCopy(locale, "closeAnalysis")} onClick={close}><I.x size={17} /></button>
+      </div>}
         <div className="bottom-body">
           {tab === "waves" && <Waves />}
           {tab === "table" && <TruthTable />}
@@ -85,58 +96,83 @@ function Waves() {
     const hist = engine.history;
     const css = getComputedStyle(document.documentElement);
     const col = (n: string) => css.getPropertyValue(n).trim();
-    const labelW = 96;
-    const rowH = Math.max(22, Math.min(34, (size.h - 16) / Math.max(1, traces.length)));
+    const labelW = 112;
+    const rowH = Math.max(28, Math.min(40, (size.h - 16) / Math.max(1, traces.length)));
     const step = 14;
-    const visible = Math.floor((size.w - labelW - 12) / step);
+    const visible = Math.floor((size.w - labelW - 16) / step);
     const start = Math.max(0, hist.length - visible);
-    ctx.font = "600 11px JetBrains Mono, monospace";
+    const bottom = traces.length * rowH + 8;
     ctx.textBaseline = "middle";
-    // time grid
+    // Quiet rows and a time grid, like the paper of a logic analyser.
+    traces.forEach((_, row) => {
+      if (row % 2) return;
+      ctx.fillStyle = col("--panel-2");
+      ctx.globalAlpha = 0.6;
+      ctx.fillRect(0, 4 + row * rowH, size.w, rowH);
+      ctx.globalAlpha = 1;
+    });
     ctx.strokeStyle = col("--line");
     ctx.lineWidth = 1;
     for (let i = 0; i <= visible; i += 2) {
       const x = labelW + i * step + 0.5;
+      ctx.globalAlpha = (i + start) % 10 === 0 ? 1 : 0.5;
       ctx.beginPath();
       ctx.moveTo(x, 4);
-      ctx.lineTo(x, traces.length * rowH + 4);
-      ctx.globalAlpha = i % 10 === 0 ? 0.9 : 0.35;
+      ctx.lineTo(x, bottom);
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.moveTo(labelW - 8.5, 4);
+    ctx.lineTo(labelW - 8.5, bottom);
+    ctx.stroke();
+    const high = col("--sig-high");
+    const low = col("--pin-out");
+    const unknown = col("--sig-x");
+    const bus = col("--sig-bus");
     traces.forEach((tr, row) => {
-      const y0 = 6 + row * rowH;
-      const top = y0 + 4;
-      const bot = y0 + rowH - 6;
-      ctx.fillStyle =
-        tr.kind === "clock"
-          ? col("--accent-2")
-          : LIBRARY[tr.kind]?.boundary === "input"
-            ? col("--text-2")
-            : col("--sig-high");
-      ctx.fillText(tr.label.slice(0, 11), 10, (top + bot) / 2);
+      const y0 = 4 + row * rowH;
+      const top = y0 + 7;
+      const bot = y0 + rowH - 7;
+      const mid = (top + bot) / 2;
+      ctx.font = "500 12px Inter, ui-sans-serif, system-ui, sans-serif";
+      ctx.fillStyle = tr.kind === "clock" ? col("--accent-2") : LIBRARY[tr.kind]?.boundary === "input" ? col("--text-2") : col("--text");
+      ctx.fillText(tr.label.slice(0, 13), 12, mid);
+      ctx.font = "500 11px JetBrains Mono, ui-monospace, monospace";
       if (tr.width === 1) {
-        ctx.beginPath();
-        ctx.lineWidth = 1.8;
-        let prevY: number | null = null;
         for (let i = start; i < hist.length; i++) {
           const s = hist[i]!;
           const x = labelW + (i - start) * step;
           const unk = s.u[row]! !== 0;
-          const y = unk ? (top + bot) / 2 : s.v[row] ? top : bot;
-          if (prevY === null) ctx.moveTo(x, y);
-          else {
-            ctx.lineTo(x, prevY);
-            ctx.lineTo(x, y);
+          const on = !unk && !!s.v[row];
+          const y = unk ? mid : on ? top : bot;
+          if (on) {
+            ctx.fillStyle = high;
+            ctx.globalAlpha = 0.14;
+            ctx.fillRect(x, top, step, bot - top);
+            ctx.globalAlpha = 1;
           }
+          const prev = i > start ? hist[i - 1]! : null;
+          if (prev) {
+            const prevY = prev.u[row]! !== 0 ? mid : prev.v[row] ? top : bot;
+            if (prevY !== y) {
+              ctx.strokeStyle = low;
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.moveTo(x, prevY);
+              ctx.lineTo(x, y);
+              ctx.stroke();
+            }
+          }
+          ctx.strokeStyle = unk ? unknown : on ? high : low;
+          ctx.lineWidth = on ? 2.2 : 1.5;
+          ctx.setLineDash(unk ? [3, 3] : []);
+          ctx.beginPath();
+          ctx.moveTo(x, y);
           ctx.lineTo(x + step, y);
-          prevY = y;
+          ctx.stroke();
+          ctx.setLineDash([]);
         }
-        ctx.strokeStyle = col("--sig-high");
-        ctx.shadowColor = col("--sig-high");
-        ctx.shadowBlur = 6;
-        ctx.stroke();
-        ctx.shadowBlur = 0;
       } else {
         let segStart = start;
         for (let i = start; i <= hist.length; i++) {
@@ -148,7 +184,8 @@ function Waves() {
           if (i > segStart) {
             const x0 = labelW + (segStart - start) * step;
             const x1 = labelW + (i - start) * step;
-            const mid = (top + bot) / 2;
+            const s = hist[segStart]!;
+            const tone = s.u[row] ? unknown : bus;
             ctx.beginPath();
             ctx.moveTo(x0, mid);
             ctx.lineTo(x0 + 3, top);
@@ -157,14 +194,15 @@ function Waves() {
             ctx.lineTo(x1 - 3, bot);
             ctx.lineTo(x0 + 3, bot);
             ctx.closePath();
-            ctx.fillStyle = "rgba(90,200,250,0.08)";
+            ctx.fillStyle = tone;
+            ctx.globalAlpha = 0.1;
             ctx.fill();
-            ctx.strokeStyle = col("--sig-bus");
-            ctx.lineWidth = 1.3;
+            ctx.globalAlpha = 1;
+            ctx.strokeStyle = tone;
+            ctx.lineWidth = 1.5;
             ctx.stroke();
-            const s = hist[segStart]!;
             const text = formatValue(s.v[row]!, s.u[row]!, tr.width, "hex");
-            if (x1 - x0 > ctx.measureText(text).width + 8) {
+            if (x1 - x0 > ctx.measureText(text).width + 10) {
               ctx.fillStyle = col("--text");
               ctx.fillText(text, x0 + 6, mid);
             }
@@ -177,12 +215,11 @@ function Waves() {
     if (hist.length) {
       const x = labelW + (hist.length - start) * step;
       ctx.strokeStyle = col("--accent");
-      ctx.globalAlpha = 0.6;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(x + 0.5, 2);
-      ctx.lineTo(x + 0.5, traces.length * rowH + 6);
+      ctx.lineTo(x + 0.5, bottom);
       ctx.stroke();
-      ctx.globalAlpha = 1;
     }
   }, [version, size]);
 
@@ -190,7 +227,7 @@ function Waves() {
     <div className="forge-layout-position-absolute forge-layout-inset-0">
       <canvas
         ref={ref}
-        className={`waves${true && size.w != null ? " forge-layout-width" : ""}${true && size.h != null ? " forge-layout-height" : ""}`}
+        className={`waves${size.w != null ? " forge-layout-width" : ""}${size.h != null ? " forge-layout-height" : ""}`}
         style={
           {
             "--forge-layout-width": layoutLength(size.w),
@@ -444,21 +481,20 @@ function Verilog() {
   const [copyFailed, setCopyFailed] = useState(false);
   const result = useMemo(() => exportVerilog(project, active), [project, active]);
   const blocked = result.source === null;
-  const pt = locale === "pt";
   return (
     <div className="scroll forge-layout-position-absolute forge-layout-inset-0">
-      <section className="insp-section" aria-label={pt ? "Cobertura da exportação" : "Export coverage"}>
+      <section className="insp-section" aria-label={verilogText(locale, "coverage")}>
         <p className="hint" role="status">{blocked
-          ? pt ? "Corrija os itens abaixo antes de exportar." : "Resolve the items below before exporting."
-          : `${result.coverage.supportedComponents}/${result.coverage.components} ${pt ? "componentes cobertos" : "components covered"} · ${result.coverage.circuits} ${pt ? "circuitos" : "circuits"}`}</p>
+          ? verilogText(locale, "resolve")
+          : verilogText(locale, "covered", { done: result.coverage.supportedComponents, all: result.coverage.components, circuits: result.coverage.circuits })}</p>
         {result.diagnostics.length > 0 && <details open={blocked}>
-          <summary>{blocked ? pt ? "Exportação indisponível" : "Export unavailable" : pt ? "Notas sobre a simulação" : "Simulation notes"} ({result.diagnostics.length})</summary>
+          <summary>{verilogText(locale, blocked ? "unavailable" : "notes")} ({result.diagnostics.length})</summary>
           <ul>{result.diagnostics.map((diagnostic, index) => <li key={`${diagnostic.code}:${diagnostic.circuitId}:${diagnostic.partId || diagnostic.wireId || index}`}>
             <p>{diagnostic.message}</p>
             {project.circuits[diagnostic.circuitId] && (diagnostic.partId || diagnostic.wireId) && <button type="button" className="btn sm" onClick={() => {
               openCircuit(diagnostic.circuitId);
               editor.set({ selection: [diagnostic.partId || diagnostic.wireId!] });
-            }}>{pt ? "Inspecionar" : "Inspect"} {project.circuits[diagnostic.circuitId]!.parts.find((part) => part.id === diagnostic.partId)?.label || diagnostic.partId || diagnostic.wireId}</button>}
+            }}>{verilogText(locale, "inspect")} {project.circuits[diagnostic.circuitId]!.parts.find((part) => part.id === diagnostic.partId)?.label || diagnostic.partId || diagnostic.wireId}</button>}
           </li>)}</ul>
         </details>}
       <button
@@ -480,7 +516,7 @@ function Verilog() {
         {copied ? <I.check size={13} /> : <I.copy size={13} />}{" "}
         {copied ? t("bottom.copied") : t("bottom.copy")}
       </button>
-      {copyFailed && <p className="hint" role="status">{pt ? "Não foi possível copiar. Selecione e copie o código abaixo." : "Copy failed. Select and copy the code below."}</p>}
+      {copyFailed && <p className="hint" role="status">{verilogText(locale, "copyFailed")}</p>}
       </section>
       {result.source !== null && <pre className="code" dangerouslySetInnerHTML={{ __html: highlight(result.source) }} />}
     </div>

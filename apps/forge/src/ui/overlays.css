@@ -1,0 +1,121 @@
+/* Command palette, shortcuts sheet, chip dialog and toasts: the same light cards as everything else. */
+dialog.scrim.cs-native-modal {
+  background: rgba(31, 37, 48, 0.28);
+  backdrop-filter: blur(2px);
+}
+dialog.scrim.cs-native-modal .dialog {
+  gap: 16px;
+  width: min(420px, 100%);
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-3);
+  color: var(--text);
+}
+dialog.scrim.cs-native-modal .dialog h3 { font-size: var(--text-lg); font-weight: 600; }
+dialog.scrim.cs-native-modal .dialog .hint { color: var(--text-2); font-size: var(--text-sm); }
+dialog.scrim.cs-native-modal .dialog .field { min-height: 44px; padding-inline: 12px; font-size: var(--text-md); }
+dialog.scrim.cs-native-modal .dialog .actions { gap: 8px; }
+dialog.scrim.cs-native-modal .dialog .actions .btn { min-height: 40px; padding-inline: 16px; }
+dialog.scrim.cs-native-modal .cs-modal-label { color: var(--text-2); font-size: var(--text-xs); font-weight: 600; }
+
+dialog.scrim.cs-native-modal .palette {
+  width: min(600px, 100%);
+  margin-top: 12vh;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-3);
+  color: var(--text);
+}
+dialog.scrim.cs-native-modal .palette > .cs-modal-header { padding: 12px 12px 0 20px; }
+dialog.scrim.cs-native-modal .palette > .cs-modal-header label { color: var(--text-2); font-size: var(--text-sm); font-weight: 600; }
+dialog.scrim.cs-native-modal .palette > .cs-modal-header .icon-btn { width: 36px; height: 36px; }
+dialog.scrim.cs-native-modal .palette input {
+  width: calc(100% - 24px);
+  height: 48px;
+  margin: 8px 12px 4px;
+  padding-inline: 14px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font-size: var(--text-md);
+}
+dialog.scrim.cs-native-modal .palette input:focus { border-color: var(--accent); outline: none; box-shadow: var(--focus); }
+dialog.scrim.cs-native-modal .palette ul { max-height: min(420px, 56vh); padding: 4px 8px 8px; }
+dialog.scrim.cs-native-modal .palette li {
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+dialog.scrim.cs-native-modal .palette li.on { background: var(--accent-bg); color: var(--accent-2); }
+dialog.scrim.cs-native-modal .palette li .grp { display: inline-flex; align-items: center; gap: 8px; color: var(--text-3); font-size: var(--text-xs); }
+dialog.scrim.cs-native-modal .palette kbd { border-color: var(--line); background: var(--panel); color: var(--text-2); }
+
+dialog.scrim.cs-native-modal .dialog.cs-shortcuts { width: min(880px, 100%); max-height: min(86vh, 760px); gap: 12px; }
+.cs-shortcuts .cs-modal-header .icon-btn { width: 36px; height: 36px; }
+.cs-shortcut-groups { columns: 2 320px; column-gap: 32px; }
+.cs-shortcut-group { break-inside: avoid; margin-bottom: 20px; }
+.cs-shortcut-group h4 { margin: 0 0 6px; color: var(--text-3); font-size: var(--text-xs); font-weight: 600; }
+.cs-shortcut-group dl { margin: 0; }
+.cs-shortcut-group dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+  border-bottom: 1px solid var(--line);
+}
+.cs-shortcut-group dt { color: var(--text); font-size: var(--text-sm); }
+.cs-shortcut-group dd { display: flex; flex-shrink: 0; gap: 4px; margin: 0; }
+.cs-shortcut-group kbd {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--line-2);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--panel);
+  color: var(--text-2);
+  font: 500 11px var(--mono);
+}
+
+.toasts > .toast.cs-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-2);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.toasts > .toast.cs-toast.ok > svg { flex-shrink: 0; color: var(--sig-high); }
+.toasts > .toast.cs-toast.ok,
+.toasts > .toast.cs-toast.warn { border-color: var(--line); }
+.cs-toast-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--sig-x);
+  color: var(--panel);
+  font-size: 12px;
+  font-weight: 700;
+}
+@media (max-width: 600px) {
+  dialog.scrim.cs-native-modal .palette { margin-top: 8px; }
+  dialog.scrim.cs-native-modal .dialog { padding: 20px; }
+}
+/* Toasts sit just under the top bar everywhere, so they never cover the parts bar or hotbar. */
+.toasts:has(> .cs-toast) { top: 68px; bottom: auto; }

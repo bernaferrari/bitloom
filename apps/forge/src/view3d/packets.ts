@@ -475,14 +475,14 @@ export function packetColor(
   width: number,
   out: [number, number, number] = [0, 0, 0],
 ): [number, number, number] {
-  if (unknown) return set(out, 2.4, 1.2, 0.15);
-  if (width <= 1) return value ? set(out, 0.6, 3.2, 1.7) : set(out, 0.22, 0.3, 0.55);
+  // The board's colours (--sig-*), in linear light for three.js instance colours.
+  if (unknown) return set(out, 0.693, 0.254, 0);
+  if (width <= 1) return value ? set(out, 0.0137, 0.392, 0.165) : set(out, 0.337, 0.356, 0.407);
   const n = Math.max(1, Math.min(31, width));
   const steps = Math.min(2 ** n, 12);
   const h = ((value % steps) / steps + 0.55) % 1;
-  const [r, g, b] = hsl(h, 0.85, 0.6);
-  const boost = 2.2;
-  return set(out, r * boost, g * boost, b * boost);
+  const [r, g, b] = hsl(h, 0.6, 0.45);
+  return set(out, r ** 2.2, g ** 2.2, b ** 2.2);
 }
 
 function set(o: [number, number, number], r: number, g: number, b: number) {

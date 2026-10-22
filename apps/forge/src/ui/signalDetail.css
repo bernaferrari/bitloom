@@ -14,3 +14,5 @@
 .cs-signal-detail-choice strong { display: block; font-size: 13px; font-weight: 500; }
 .cs-signal-detail-choice small { display: block; font-size: 12px; line-height: 1.5; color: var(--text-2); margin-block-start: 3px; }
 .cs-signal-control :is(button, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.cs-signal-detail-options { display: grid; gap: 2px; }

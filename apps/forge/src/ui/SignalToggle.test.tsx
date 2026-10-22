@@ -6,7 +6,7 @@ import { editor, emptyProject, engine, loadProject } from "../state/editor";
 import { signalView } from "../state/signalView";
 import { SignalToggle } from "./SignalToggle";
 import { LOCALES } from "../i18n";
-import { signalTriggerLabel } from "./signalDetailCopy";
+import { signalDetailCopy, signalTriggerLabel } from "./signalDetailCopy";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root;
@@ -36,25 +36,27 @@ describe("discoverable signal control", () => {
     const before = editor.get();
     const version = engine.version;
     const button = container.querySelector("button")!;
-    expect(button.textContent).toBe("Signals");
-    expect(button.getAttribute("aria-label")).toBe("Signals · On selection");
-    expect(button.classList.contains("on")).toBe(false);
+    expect(button.textContent).toBe("Values On selection");
+    expect(button.getAttribute("aria-label")).toBe("Values · On selection");
+    expect(button.classList.contains("on")).toBe(true);
     expect(button.getAttribute("aria-expanded")).toBe("false");
     act(() => button.click());
-    expect(button.classList.contains("on")).toBe(true);
-    expect([...container.querySelectorAll("label strong")].map((label) => label.textContent)).toEqual(["On selection", "All signals", "Hidden"]);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    expect([...container.querySelectorAll("label strong")].map((label) => label.textContent)).toEqual(["Off", "On selection", "Everywhere"]);
     const all = container.querySelector<HTMLInputElement>('input[value="all"]')!;
     expect(document.activeElement).toBe(container.querySelector('input[value="contextual"]'));
     act(() => all.click());
-    expect(button.getAttribute("aria-label")).toBe("Signals All · All signals");
-    expect(button.textContent).toBe("Signals All");
+    expect(button.getAttribute("aria-label")).toBe("Values · Everywhere");
+    expect(button.textContent).toBe("Values Everywhere");
     expect(localStorage.getItem("forge:signal-detail")).toBe("all");
     act(() => container.querySelector<HTMLInputElement>('input[value="hidden"]')!.click());
-    expect(button.getAttribute("aria-label")).toBe("Signals Off · Hidden");
-    expect(button.textContent).toBe("Signals Off");
-    act(() => container.querySelector<HTMLButtonElement>('[aria-label="Close signal detail"]')!.click());
+    expect(button.getAttribute("aria-label")).toBe("Values · Off");
+    expect(button.textContent).toBe("Values");
+    expect(button.classList.contains("on")).toBe(true);
+    act(() => container.querySelector<HTMLButtonElement>('[aria-label="Close"]')!.click());
     expect(button.classList.contains("on")).toBe(false);
-    expect(localStorage.getItem("forge:signal-view")).toBe("off");
+    expect(document.activeElement).toBe(button);
+    expect(localStorage.getItem("forge:signal-view-v2")).toBe("off");
     expect(editor.get().project).toBe(before.project);
     expect(editor.get().past).toBe(before.past);
     expect(editor.get().future).toBe(before.future);
@@ -64,11 +66,14 @@ describe("discoverable signal control", () => {
   it("localizes the visible label and action together when the locale changes", () => {
     act(() => editor.set({ locale: "pt" }));
     const button = container.querySelector("button")!;
-    expect(button.textContent).toBe("Sinais");
-    expect(button.getAttribute("aria-label")).toBe("Sinais · Ao selecionar");
+    expect(button.textContent).toBe("Valores Ao selecionar");
+    expect(button.getAttribute("aria-label")).toBe("Valores · Ao selecionar");
     act(() => editor.set({ locale: "zh-TW" }));
-    expect(button.textContent).toBe("訊號");
-    expect(button.getAttribute("aria-label")).toBe("訊號 · 選取時");
+    expect(button.textContent).toBe("數值 選取時");
+    expect(button.getAttribute("aria-label")).toBe("數值 · 選取時");
+    act(() => signalView.set({ enabled: false }));
+    expect(button.textContent).toBe("數值");
+    expect(button.getAttribute("aria-label")).toBe("數值 · 關閉");
   });
 
   it("closes on Escape with focus returned, and closes outside without stealing focus", () => {
@@ -86,26 +91,36 @@ describe("discoverable signal control", () => {
     for (const { id: locale } of LOCALES) for (const mode of ["contextual", "all", "hidden"] as const) {
       act(() => { editor.set({ locale }); signalView.set({ enabled: mode !== "hidden", detail: mode === "all" ? "all" : "contextual" }); });
       const trigger = container.querySelector("button")!;
-      const visible = trigger.querySelector("span")!.textContent!;
-      expect(visible).not.toBe("");
-      expect(trigger.getAttribute("aria-label")).toContain(visible);
+      const visible = signalDetailCopy(locale, "signals");
+      expect(trigger.querySelector("span")!.textContent!.startsWith(visible)).toBe(true);
+      expect(trigger.getAttribute("aria-label")!.startsWith(`${visible} · `)).toBe(true);
       expect(trigger.getAttribute("aria-label")).toBe(signalTriggerLabel(locale, mode));
+      expect(trigger.querySelector(".cs-signal-mode") === null).toBe(mode === "hidden");
     }
   });
 
-  it("reserves the persistent highlight for an explicit All choice", () => {
+  it("highlights the trigger whenever values are shown, and keeps Off as a quiet choice", () => {
+    act(() => signalView.set({ enabled: false }));
     const button = container.querySelector("button")!;
+    expect(button.classList.contains("on")).toBe(false);
+    expect(button.textContent).toBe("Values");
     act(() => button.click());
+    expect(button.classList.contains("on")).toBe(true);
+    expect(document.activeElement).toBe(container.querySelector('input[value="hidden"]'));
     act(() => container.querySelector<HTMLInputElement>('input[value="all"]')!.click());
-    act(() => container.querySelector<HTMLButtonElement>('[aria-label="Close signal detail"]')!.click());
+    act(() => container.querySelector<HTMLButtonElement>('[aria-label="Close"]')!.click());
     expect(button.classList.contains("on")).toBe(true);
     act(() => button.click());
     act(() => container.querySelector<HTMLInputElement>('input[value="contextual"]')!.click());
     expect(container.querySelector('input[value="contextual"]')?.getAttribute("aria-label")).toBe("On selection");
-    expect(container.textContent).toContain("Values stay at ports. Cable markers show direction, not bits or delay.");
-    act(() => container.querySelector<HTMLButtonElement>('[aria-label="Close signal detail"]')!.click());
+    expect(container.textContent).toContain("Label the pins of the part you select with 0 or 1.");
+    act(() => container.querySelector<HTMLButtonElement>('[aria-label="Close"]')!.click());
+    expect(button.classList.contains("on")).toBe(true);
+    expect(button.textContent).toBe("Values On selection");
+    act(() => button.click());
+    act(() => container.querySelector<HTMLInputElement>('input[value="hidden"]')!.click());
+    act(() => container.querySelector<HTMLButtonElement>('[aria-label="Close"]')!.click());
     expect(button.classList.contains("on")).toBe(false);
-    expect(button.textContent).toBe("Signals");
   });
 
   it("notifies its host only when opening, so sibling popovers can close first", () => {

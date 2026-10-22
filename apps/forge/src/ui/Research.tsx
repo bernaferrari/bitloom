@@ -1,285 +1,504 @@
 import { layoutLength } from "../layoutStyle";
-import type { CSSProperties } from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CHAPTERS, levelById } from "../game/levels";
-import { tx } from "../i18n";
+import { scoreKind } from "../game/score";
+import { tx, type Locale } from "../i18n";
 import { LIBRARY } from "../model/library";
-import { NODES, nodeById, researchProgress, type ResearchNode } from "../game/research";
+import { NODES, nodeById, researchProgress, type NodeState, type ResearchNode } from "../game/research";
 import { editor } from "../state/editor";
 import { useStore } from "../state/store";
+import { getProgress } from "../state/storage";
 import { partLabel } from "../i18n";
-import { I, Logo } from "./icons";
+import { I } from "./icons";
+import { AppHeader } from "./AppNav";
 import { LocalePicker } from "./LocalePicker";
-import { NextObjective, goToNode, openWorkshop, useResearch } from "./Objectives";
+import { goToNode, useResearch } from "./Objectives";
 import { useT } from "./useT";
-import { designScore, readRecords } from "./Hub";
+import { readRecords } from "./Hub";
 import { ORDERS, readHub } from "../game/hub";
 import { FactoryCard } from "./Factory";
 import { UPGRADES, factory, lineRate, upgradeState } from "../game/factory";
+import { TOPICS } from "../course/syllabus";
+import { homeText, kindLabel } from "./homeCopy";
+import { mapText, type MapKey } from "./mapCopy";
+import { chapterCount, layoutChapter, nextStep, nodeChapters } from "./mapLayout";
+import { programText } from "../cpu8/programCopy";
+import "./researchMap.css";
 
-const COL = 210;
-const ROW = 96;
-/** Room above the nodes for the chapter landmarks. */
-const TOP = 64;
-/** Extra room when chapter labels have to stack. */
-const LABEL_ROW = 26;
-const W = 176;
-const H = 70;
+const KIND_ICON: Record<ResearchNode["kind"], (p: { size?: number }) => ReactNode> = {
+  level: (p) => <I.chip {...p} />,
+  topic: (p) => <I.book {...p} />,
+  milestone: (p) => <I.sparkle {...p} />,
+  order: (p) => <I.factory {...p} />,
+  program: (p) => <I.terminal {...p} />,
+};
+
+
+/** Stars for a solved puzzle, from its saved score (lower is better). */
+function levelStars(n: ResearchNode): number {
+  if (n.kind !== "level") return 0;
+  const best = getProgress()[n.ref]?.best;
+  const level = levelById(n.ref);
+  if (best === undefined || !level) return 0;
+  if (best <= level.par) return 3;
+  if (best <= Math.ceil(level.par * 1.5) + 1) return 2;
+  return 1;
+}
+
+function scoreValue(locale: Locale, n: ResearchNode, value: number) {
+  const level = levelById(n.ref);
+  const kind = level ? scoreKind(level) : "gates";
+  return mapText(locale, kind === "delay" ? "delay" : kind === "gates" ? "gates" : "score", { n: value });
+}
+
+function nodeTitle(n: ResearchNode, locale: Locale) {
+  return n.kind === "program" ? programText(locale, n.ref, "title") || tx(n.title, locale) : tx(n.title, locale);
+}
 
 export function Research() {
-  const t = useT();
   const locale = useStore(editor, (s) => s.locale);
   const { state, objectives } = useResearch();
-  const [hover, setHover] = useState<string | null>(null);
   const prog = researchProgress();
+  const next = nextStep(state, objectives);
+  const also = objectives.filter((o) => o.id !== next?.id).slice(0, 2);
+  const chapters = nodeChapters();
+  const names = CHAPTERS[locale] ?? CHAPTERS.en;
+  const [selected, setSelected] = useState<string | null>(null);
+  const [overrides, setOverrides] = useState<Record<number, boolean>>({});
+  const lane = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(1000);
 
-  const layout = useMemo(() => {
-    // chapter landmarks: each chapter starts at the column of its earliest level
-    const chapters: { name: string; x: number }[] = [];
-    const names = CHAPTERS[locale] ?? CHAPTERS.en;
-    names.forEach((name, c) => {
-      const tiersOf = NODES.filter(
-        (n) => n.kind === "level" && levelById(n.ref)?.chapter === c,
-      ).map((n) => n.tier);
-      if (tiersOf.length) chapters.push({ name, x: 40 + Math.min(...tiersOf) * COL - 14 });
-    });
-    chapters.sort((a, b) => a.x - b.x);
-    // chapters that start in the same column would print on top of each other: stack them
-    const placed: { x: number; row: number }[] = [];
-    for (const c of chapters) {
-      let row = 0;
-      while (placed.some((p) => p.row === row && Math.abs(p.x - c.x) < 190)) row++;
-      placed.push({ x: c.x, row });
-      (c as { row?: number }).row = row;
-    }
-    const top =
-      TOP + Math.max(0, ...chapters.map((c) => (c as { row?: number }).row ?? 0)) * LABEL_ROW;
-    const byTier = new Map<number, ResearchNode[]>();
-    for (const n of NODES) byTier.set(n.tier, [...(byTier.get(n.tier) ?? []), n]);
-    const pos = new Map<string, { x: number; y: number }>();
-    let maxRows = 0;
-    for (const [tier, list] of byTier) {
-      // keep each node near the average height of its parents to reduce crossings
-      const ordered = [...list].sort((a, b) => avgY(a) - avgY(b));
-      ordered.forEach((n, i) => pos.set(n.id, { x: 40 + tier * COL, y: top + i * ROW }));
-      maxRows = Math.max(maxRows, list.length);
-    }
-    function avgY(n: ResearchNode) {
-      const ys = n.deps.map((d) => pos.get(d)?.y ?? 0);
-      return ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : 0;
-    }
-    const tiers = Math.max(...NODES.map((n) => n.tier)) + 1;
-    return { pos, chapters, width: 80 + tiers * COL, height: top + 40 + maxRows * ROW };
-  }, [locale]);
-
-  // open on the frontier: the next objective is centred, not the very first node
-  const scroller = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const first = objectives[0] && layout.pos.get(objectives[0].id);
-    const el = scroller.current;
-    if (!first || !el) return;
-    el.scrollTo({
-      left: Math.max(0, first.x - el.clientWidth / 2 + W / 2),
-      top: Math.max(0, first.y - el.clientHeight / 2 + H / 2),
-    });
-    // only on open
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    const el = lane.current;
+    if (!el) return;
+    const measure = () => setWidth(Math.max(280, Math.floor(el.clientWidth)));
+    measure();
+    const ro = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
   }, []);
 
-  const objIds = new Set(objectives.map((o) => o.id));
-  const highlight = hover ? new Set([hover, ...(nodeById(hover)?.deps ?? [])]) : null;
+  const narrow = width < 560;
+  // The lane sits inside the chapter card's side margins (see .cs-map-lane).
+  const laneWidth = width - (width < 736 ? 26 : 50);
+  const card = narrow
+    ? { w: Math.floor((laneWidth - 12) / 2), h: 84, gapX: 12, gapY: 32 }
+    : { w: 188, h: 80, gapX: 16, gapY: 36 };
+
+  const summaries = useMemo(
+    () =>
+      Array.from({ length: chapterCount() }, (_, i) => {
+        const members = NODES.filter((n) => chapters.get(n.id) === i);
+        const done = members.filter((n) => state.get(n.id) === "done").length;
+        const open = members.filter((n) => state.get(n.id) === "available").length;
+        const status = done === members.length ? "done" : done + open === 0 ? "locked" : "current";
+        return { i, total: members.length, done, open, status } as const;
+      }).filter((c) => c.total > 0),
+    [chapters, state],
+  );
+  const layouts = useMemo(
+    () => new Map(summaries.map((c) => [c.i, layoutChapter(c.i, laneWidth, card)])),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [summaries, width, narrow],
+  );
+  const isOpen = (c: (typeof summaries)[number]) =>
+    overrides[c.i] ?? (next ? chapters.get(next.id) === c.i : c.status === "current");
+
+  // Open on the frontier: the next step is in view, not the very first node.
+  const nextRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    void nextRef.current?.scrollIntoView?.({ block: "center" });
+    // only on open
+  }, []);
+
+  useEffect(() => {
+    if (!selected) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSelected(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected]);
+
+  const sel = selected ? nodeById(selected) : undefined;
 
   return (
-    <div className="research">
-      <header className="course-top">
-        <button className="brand" onClick={() => editor.set({ screen: "home" })}>
-          <Logo />
-          <span className="wordmark">Forge</span>
-        </button>
-        <span className="course-title">{t("research.tree")}</span>
-        <div className="forge-right">
-          <div className="prog-pill">
-            <div className="bar">
-              <i
-                className={`${true && `${(prog.done / prog.total) * 100}%` != null ? " forge-layout-width" : ""}`}
-                style={
-                  {
-                    "--forge-layout-width": layoutLength(`${(prog.done / prog.total) * 100}%`),
-                  } as CSSProperties
-                }
-              />
+    <div className="research cs-map">
+      <AppHeader current="research">
+        <LocalePicker compact />
+      </AppHeader>
+      <div className="cs-map-scroll">
+        <div className="cs-map-inner">
+          <section className="cs-map-hero" aria-labelledby="map-title">
+            <div className="cs-map-hero-copy">
+              <h1 id="map-title">{homeText(locale, "playTitle")}</h1>
+              <div className="cs-map-overall">
+                <progress max={prog.total} value={prog.done} aria-hidden="true" />
+                <span>{mapText(locale, "doneOf", { done: prog.done, total: prog.total })}</span>
+              </div>
             </div>
-            {prog.done}/{prog.total}
-          </div>
-          <button className="btn sm" onClick={openWorkshop}>
-            🏭 {t("research.workshop")}
-          </button>
-          <LocalePicker />
-        </div>
-      </header>
-      <div className="rs-objectives">
-        <span className="label">🎯 {t("research.objectives")}</span>
-        {objectives.map((n) => (
-          <button key={n.id} className="rs-obj" onClick={() => goToNode(n)}>
-            <span>{n.icon}</span>
-            <b>{tx(n.title, locale)}</b>
-            <small>
-              {t(
-                `research.${n.kind === "level" ? "build" : n.kind === "topic" ? "learn" : n.kind}`,
-              )}
-            </small>
-            <I.arrowRight size={13} />
-          </button>
-        ))}
-        {!objectives.length && <span className="good">🏆 {t("research.allDone")}</span>}
-      </div>
-      <div className="rs-canvas scroll" ref={scroller}>
-        <div
-          className={`rs-world${true && layout.width != null ? " forge-layout-width" : ""}${true && layout.height != null ? " forge-layout-height" : ""}`}
-          style={
-            {
-              "--forge-layout-width": layoutLength(layout.width),
-              "--forge-layout-height": layoutLength(layout.height),
-            } as CSSProperties
-          }
-        >
-          {layout.chapters.map((c, i) => (
-            <div
-              key={c.name}
-              className={`rs-chapter${true && c.x != null ? " forge-layout-left" : ""}${true && layout.height != null ? " forge-layout-height" : ""}`}
-              style={
-                {
-                  "--forge-layout-left": layoutLength(c.x),
-                  "--forge-layout-height": layoutLength(layout.height),
-                  "--row": (c as { row?: number }).row ?? 0,
-                } as CSSProperties
-              }
-            >
-              <span>
-                <i>{i + 1}</i> {c.name}
-              </span>
-            </div>
-          ))}
-          <svg width={layout.width} height={layout.height} className="rs-edges">
-            {NODES.flatMap((n) =>
-              n.deps.map((d) => {
-                const a = layout.pos.get(d);
-                const b = layout.pos.get(n.id);
-                if (!a || !b) return null;
-                const x1 = a.x + W;
-                const y1 = a.y + H / 2;
-                const x2 = b.x;
-                const y2 = b.y + H / 2;
-                const mx = (x1 + x2) / 2;
-                const doneEdge = state.get(d) === "done";
-                const hot = highlight?.has(n.id) && highlight.has(d);
-                return (
-                  <path
-                    key={`${d}-${n.id}`}
-                    d={`M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`}
-                    className={`rs-edge${doneEdge ? " done" : ""}${hot ? " hot" : ""}`}
-                  />
-                );
-              }),
+            {next ? (
+              <div className="cs-map-next">
+                <span className="cs-map-next-label">{mapText(locale, "upNext")}</span>
+                <button className="cs-map-play" onClick={() => goToNode(next)}>
+                  <span className="cs-map-play-icon" aria-hidden="true">
+                    <I.play size={16} />
+                  </span>
+                  <span className="cs-map-play-text">
+                    <small>{kindLabel(locale, next.kind)}</small>
+                    <b>{nodeTitle(next, locale)}</b>
+                  </span>
+                </button>
+                {also.length > 0 && (
+                  <div className="cs-map-also">
+                    <span>{mapText(locale, "alsoReady")}</span>
+                    {also.map((n) => (
+                      <button key={n.id} className="cs-map-chip" onClick={() => setSelected(n.id)}>
+                        {KIND_ICON[n.kind]({ size: 14 })}
+                        {nodeTitle(n, locale)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <p className="cs-map-alldone">{homeText(locale, "allSolved")}</p>
             )}
-          </svg>
-          {NODES.map((n) => {
-            const p = layout.pos.get(n.id)!;
-            const s = state.get(n.id)!;
-            return (
-              <button
-                key={n.id}
-                className={`${`rs-node ${s} k-${n.kind}${objIds.has(n.id) ? " objective" : ""}`}${true && p.x != null ? " forge-layout-left" : ""}${true && p.y != null ? " forge-layout-top" : ""}${true && W != null ? " forge-layout-width" : ""}${true && H != null ? " forge-layout-height" : ""}`}
-                style={
-                  {
-                    "--forge-layout-left": layoutLength(p.x),
-                    "--forge-layout-top": layoutLength(p.y),
-                    "--forge-layout-width": layoutLength(W),
-                    "--forge-layout-height": layoutLength(H),
-                  } as CSSProperties
-                }
-                onMouseEnter={() => setHover(n.id)}
-                onMouseLeave={() => setHover(null)}
-                onClick={() => s !== "locked" && goToNode(n)}
-                title={
-                  n.unlocks?.length
-                    ? `${t("research.unlocks")}: ${n.unlocks.map((k) => partLabel(locale, k, LIBRARY[k]?.name ?? k)).join(", ")}`
-                    : undefined
-                }
-              >
-                <span className="rs-icon">{s === "locked" ? "🔒" : n.icon}</span>
-                <span className="rs-text">
-                  <small>
-                    {t(
-                      `research.${n.kind === "level" ? "build" : n.kind === "topic" ? "learn" : n.kind}`,
-                    )}
-                  </small>
-                  <b>{tx(n.title, locale)}</b>
-                  {n.unlocks?.length ? (
-                    <em>
-                      +{n.unlocks.length} {t("research.parts")}
-                    </em>
-                  ) : null}
-                </span>
-                {s === "done" && <span className="rs-check">✓</span>}
-              </button>
-            );
-          })}
+          </section>
+
+          <div className="cs-map-legend" aria-hidden="true">
+            <span className="cs-map-legend-item" data-state="done">
+              <i />
+              {mapText(locale, "legendDone")}
+            </span>
+            <span className="cs-map-legend-item" data-state="available">
+              <i />
+              {mapText(locale, "legendReady")}
+            </span>
+            <span className="cs-map-legend-item" data-state="locked">
+              <i />
+              {mapText(locale, "legendLocked")}
+            </span>
+          </div>
+
+          <div className="cs-map-chapters" ref={lane}>
+            {summaries.map((c) => {
+              const open = isOpen(c);
+              const layout = layouts.get(c.i)!;
+              return (
+                <section key={c.i} className="cs-map-chapter" data-state={c.status} aria-labelledby={`map-ch-${c.i}`}>
+                  <button
+                    className="cs-map-chapter-head"
+                    aria-expanded={open}
+                    onClick={() => setOverrides({ ...overrides, [c.i]: !open })}
+                  >
+                    <span className="cs-map-chapter-num" aria-hidden="true">
+                      {c.status === "done" ? <I.check size={16} /> : c.status === "locked" ? <I.lock size={14} /> : c.i + 1}
+                    </span>
+                    <span className="cs-map-chapter-titles">
+                      <small>{mapText(locale, "chapter", { n: c.i + 1 })}</small>
+                      <b id={`map-ch-${c.i}`}>{names[c.i] ?? CHAPTERS.en[c.i]}</b>
+                    </span>
+                    <span className="cs-map-chapter-progress">
+                      <progress max={c.total} value={c.done} aria-hidden="true" />
+                      <span>
+                        {c.status === "done"
+                          ? mapText(locale, "chapterDone")
+                          : c.status === "locked"
+                            ? mapText(locale, "chapterLocked")
+                            : `${c.done}/${c.total}`}
+                      </span>
+                      {!open && c.status === "current" && c.open > 0 && (
+                        <span className="cs-map-ready">{mapText(locale, "readyCount", { n: c.open })}</span>
+                      )}
+                    </span>
+                    <span className="cs-map-chapter-toggle">
+                      <span>{open ? mapText(locale, "hide") : mapText(locale, "show")}</span>
+                      <I.chevronDown size={16} />
+                    </span>
+                  </button>
+                  {open && (
+                    <div
+                      className="cs-map-lane forge-layout-height"
+                      style={{ "--forge-layout-height": layoutLength(layout.height) } as CSSProperties}
+                    >
+                      <svg className="cs-map-edges" width={layout.width} height={layout.height} aria-hidden="true">
+                        {layout.edges.map((e) => {
+                          const lit = state.get(e.from) === "done";
+                          const toNext = e.to === next?.id;
+                          const quiet = state.get(e.from) === "locked";
+                          return (
+                            <path
+                              key={`${e.from}-${e.to}`}
+                              d={e.d}
+                              className="cs-map-edge"
+                              data-lit={lit || undefined}
+                              data-next={toNext || undefined}
+                              data-quiet={quiet || undefined}
+                            />
+                          );
+                        })}
+                      </svg>
+                      {layout.nodes.map(({ node: n, x, y }) => {
+                        const s = state.get(n.id)!;
+                        const isNext = n.id === next?.id;
+                        const stars = s === "done" ? levelStars(n) : 0;
+                        return (
+                          <button
+                            key={n.id}
+                            ref={isNext ? nextRef : undefined}
+                            className="cs-map-node forge-layout-left forge-layout-top forge-layout-width forge-layout-height"
+                            style={
+                              {
+                                "--forge-layout-left": layoutLength(x),
+                                "--forge-layout-top": layoutLength(y),
+                                "--forge-layout-width": layoutLength(card.w),
+                                "--forge-layout-height": layoutLength(card.h),
+                              } as CSSProperties
+                            }
+                            data-state={s}
+                            data-next={isNext || undefined}
+                            data-selected={selected === n.id || undefined}
+                            aria-label={`${nodeTitle(n, locale)}, ${kindLabel(locale, n.kind)}, ${mapText(locale, s === "available" ? "ready" : s)}`}
+                            onClick={() => setSelected(n.id)}
+                          >
+                            {isNext && <span className="cs-map-node-tag">{mapText(locale, "upNext")}</span>}
+                            <span className="cs-map-node-icon" aria-hidden="true">
+                              {KIND_ICON[n.kind]({ size: 16 })}
+                            </span>
+                            <span className="cs-map-node-text">
+                              <b>{nodeTitle(n, locale)}</b>
+                              <small>{kindLabel(locale, n.kind)}</small>
+                            </span>
+                            <span className="cs-map-node-status" aria-hidden="true">
+                              {s === "done" ? (
+                                stars ? (
+                                  <Stars n={stars} />
+                                ) : (
+                                  <span className="cs-map-check">
+                                    <I.check size={12} />
+                                  </span>
+                                )
+                              ) : s === "locked" ? (
+                                <I.lock size={13} />
+                              ) : n.unlocks?.length ? (
+                                <span className="cs-map-plus">+{n.unlocks.length}</span>
+                              ) : null}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </section>
+              );
+            })}
+          </div>
+          <Records locale={locale} />
         </div>
       </div>
+      {sel && (
+        <NodeDetail
+          node={sel}
+          state={state}
+          locale={locale}
+          onClose={() => setSelected(null)}
+          onPick={(id) => setSelected(id)}
+        />
+      )}
       {readHub().completed.length > 0 && <FactoryDock />}
-      <Records />
-      <div className="rs-foot">
-        <NextObjective />
-      </div>
     </div>
   );
 }
 
-/** The factory floats over the tree as a pill; it glows when an upgrade is affordable. */
+function Stars({ n }: { n: number }) {
+  return (
+    <span className="cs-map-stars">
+      {[0, 1, 2].map((i) => (
+        <svg key={i} viewBox="0 0 12 12" width={11} height={11} data-on={i < n || undefined}>
+          <path d="M6 .8l1.6 3.3 3.6.5-2.6 2.5.6 3.6L6 9l-3.2 1.7.6-3.6L.8 4.6l3.6-.5z" />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
+function nodeBlurb(n: ResearchNode, locale: Locale): string | undefined {
+  if (n.kind === "level") {
+    const story = levelById(n.ref)?.story;
+    return story ? tx(story, locale) : undefined;
+  }
+  if (n.kind === "milestone") return n.goal ? tx(n.goal, locale) : undefined;
+  if (n.kind === "topic") {
+    const topic = TOPICS.find((x) => x.id === n.ref);
+    return topic ? tx(topic.tagline, locale) : undefined;
+  }
+  if (n.kind === "program") return programText(locale, n.ref, "story") || undefined;
+  return undefined;
+}
+
+function linkFor(n: ResearchNode) {
+  if (n.kind === "level") return `#/level/${encodeURIComponent(n.ref)}`;
+  if (n.kind === "topic") return `#/learn/${encodeURIComponent(n.ref)}`;
+  if (n.kind === "program") return `#/cpu/${encodeURIComponent(n.ref)}`;
+  return "#/workshop";
+}
+
+const ACTION: Record<ResearchNode["kind"], MapKey> = {
+  level: "play",
+  topic: "openLesson",
+  milestone: "openWorkshop",
+  order: "openWorkshop",
+  program: "writeProgram",
+};
+
+function NodeDetail({
+  node: n,
+  state,
+  locale,
+  onClose,
+  onPick,
+}: {
+  node: ResearchNode;
+  state: Map<string, NodeState>;
+  locale: Locale;
+  onClose: () => void;
+  onPick: (id: string) => void;
+}) {
+  const [copied, setCopied] = useState(false);
+  const s = state.get(n.id)!;
+  const blurb = nodeBlurb(n, locale);
+  const missing = n.deps.filter((d) => state.get(d) !== "done").map((d) => nodeById(d)!);
+  const parts = (n.unlocks ?? []).map((k) => partLabel(locale, k, LIBRARY[k]?.name ?? k));
+  const stars = s === "done" ? levelStars(n) : 0;
+  const best = n.kind === "level" ? getProgress()[n.ref]?.best : undefined;
+  const level = n.kind === "level" ? levelById(n.ref) : undefined;
+  const copyLink = async () => {
+    const url = `${location.origin}${location.pathname}${linkFor(n)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      prompt(homeText(locale, "copyPrompt"), url);
+    }
+  };
+  return (
+    <>
+      <div className="cs-map-scrim" onClick={onClose} aria-hidden="true" />
+      <aside className="cs-map-detail" role="dialog" aria-labelledby="map-detail-title" data-state={s}>
+        <div className="cs-map-detail-head">
+          <span className="cs-map-node-icon" aria-hidden="true">
+            {KIND_ICON[n.kind]({ size: 18 })}
+          </span>
+          <span className="cs-map-detail-kind">
+            {kindLabel(locale, n.kind)} · {mapText(locale, s === "available" ? "ready" : s)}
+          </span>
+          <button className="cs-map-icon-btn" onClick={onClose} aria-label={mapText(locale, "close")} autoFocus>
+            <I.x size={16} />
+          </button>
+        </div>
+        <h2 id="map-detail-title">{nodeTitle(n, locale)}</h2>
+        {blurb && <p className="cs-map-detail-blurb">{blurb}</p>}
+        {stars > 0 && (
+          <div className="cs-map-detail-score">
+            <Stars n={stars} />
+            <span>
+              {best !== undefined && mapText(locale, "best", { value: scoreValue(locale, n, best) })}
+              {level && stars < 3 && ` · ${mapText(locale, "target", { value: scoreValue(locale, n, level.par) })}`}
+            </span>
+          </div>
+        )}
+        {parts.length > 0 && (
+          <div className="cs-map-detail-block">
+            <h3>{mapText(locale, "unlocks")}</h3>
+            <div className="cs-map-detail-chips">
+              {parts.map((p) => (
+                <span key={p} className="cs-map-part">
+                  {p}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+        {s === "locked" && missing.length > 0 && (
+          <div className="cs-map-detail-block">
+            <h3>{mapText(locale, "needs")}</h3>
+            <ul className="cs-map-needs">
+              {missing.map((d) => (
+                <li key={d.id}>
+                  <button onClick={() => onPick(d.id)}>
+                    {KIND_ICON[d.kind]({ size: 14 })}
+                    <span>{nodeTitle(d, locale)}</span>
+                    <small>{mapText(locale, state.get(d.id) === "available" ? "ready" : "locked")}</small>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div className="cs-map-detail-actions">
+          {s !== "locked" && (
+            <button className="cs-map-primary" onClick={() => goToNode(n)}>
+              <I.play size={15} />
+              {mapText(locale, s === "done" && n.kind === "level" ? "playAgain" : ACTION[n.kind])}
+            </button>
+          )}
+          {(n.kind === "level" || n.kind === "topic" || n.kind === "program") && (
+            <button className="cs-map-secondary" onClick={() => void copyLink()}>
+              {copied ? <I.check size={15} /> : <I.share size={15} />}
+              {mapText(locale, copied ? "copied" : "copyLink")}
+            </button>
+          )}
+        </div>
+      </aside>
+    </>
+  );
+}
+
+/** The factory floats over the map as a pill; it is marked when an upgrade is affordable. */
 function FactoryDock() {
   const t = useT();
+  const locale = useStore(editor, (s) => s.locale);
   const [open, setOpen] = useState(false);
   useStore(factory, (f) => f.upgrades.length);
   const ready = UPGRADES.filter((u) => upgradeState(u) === "ready").length;
   return (
-    <div className={`rs-factory${open ? " open" : ""}`}>
+    <div className="cs-map-factory" data-open={open || undefined}>
       {open && <FactoryCard />}
-      <button className={`rs-fac-pill${ready ? " ready" : ""}`} onClick={() => setOpen(!open)}>
-        🏭 {t("fac.title")}
-        {ready > 0 && <span className="fac-badge">{ready}</span>}
-        <small>{lineRate().toFixed(1)}/s</small>
+      <button className="cs-map-factory-pill" data-ready={ready > 0 || undefined} onClick={() => setOpen(!open)} aria-expanded={open}>
+        <I.factory size={16} />
+        {t("fac.title")}
+        {ready > 0 && <span className="cs-map-factory-badge">{ready}</span>}
+        <small>{mapText(locale, "factoryRate", { n: lineRate().toFixed(1) })}</small>
       </button>
     </div>
   );
 }
 
-/** Personal bests per hub order: area × delay, the number real chip teams fight over. */
-function Records() {
-  const t = useT();
-  const locale = useStore(editor, (s) => s.locale);
+/** Personal bests per workshop order, in plain words. */
+function Records({ locale }: { locale: Locale }) {
   const recs = readRecords();
   const done = ORDERS.filter((o) => recs[o.id]);
   if (!done.length) return null;
   return (
-    <div className="rs-records">
-      <span className="label">🏅 {t("research.records")}</span>
-      {done.map((o) => {
-        const r = recs[o.id]!;
-        return (
-          <span
-            key={o.id}
-            className="rs-rec"
-            title={`${r.gatesPerLane} ${t("hub.gatesLane")} × ${r.critical + 1}`}
-          >
-            <b>{o.symbol}</b> {tx(o.title, locale)} ·{" "}
-            <code>
-              {r.gatesPerLane}g · {r.critical}d
-            </code>{" "}
-            <em>{designScore(r.gatesPerLane, r.critical)}</em>
-          </span>
-        );
-      })}
-    </div>
+    <section className="cs-map-records" aria-labelledby="map-records-title">
+      <h2 id="map-records-title">{mapText(locale, "recordsTitle")}</h2>
+      <p>{mapText(locale, "recordsSub")}</p>
+      <ul>
+        {done.map((o) => {
+          const r = recs[o.id]!;
+          return (
+            <li key={o.id}>
+              <code>{o.symbol}</code>
+              <b>{tx(o.title, locale)}</b>
+              <span>
+                {mapText(locale, "recordGates", { n: r.gatesPerLane })} ·{" "}
+                {mapText(locale, "recordDelay", { n: r.critical })}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

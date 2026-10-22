@@ -7,11 +7,11 @@
   align-items: center;
   gap: 2px;
   padding: 4px;
-  border: 1px solid var(--workspace-border, var(--line-2));
-  border-radius: 15px;
-  background: var(--workspace-panel, #18222d);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: var(--panel);
   color: var(--text-2);
-  box-shadow: var(--workspace-shadow, 0 6px 18px #0003);
+  box-shadow: var(--shadow-2);
 }
 .cs-camera-dock:has(.cs-chrome-panel) { z-index: 16; }
 .cs-camera-trigger { padding-inline: 10px; }
@@ -91,7 +91,7 @@
 }
 .cs-camera-action:focus-visible::after { visibility: visible; }
 @media (hover: hover) and (pointer: fine) {
-  .cs-camera-action:enabled:hover { background: var(--workspace-hover, #ffffff0c); color: var(--text); }
+  .cs-camera-action:enabled:hover { background: var(--panel-2); color: var(--text); }
   .cs-camera-action:enabled:hover::after { visibility: visible; transition-delay: 300ms; }
 }
 .gm .cs-camera-dock { left: 14px; right: auto; top: auto; bottom: 132px; }
@@ -104,3 +104,23 @@
   .gm .cs-camera-dock { bottom: 208px; }
   .gm:has(.cs-game-properties-panel) .cs-camera-dock { visibility: hidden; }
 }
+
+/* The 3D hover card and hint bar are the same light cards as the 2D board. */
+.scene3d .v3-tip {
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-2);
+  color: var(--text);
+}
+.scene3d .v3-tip span { color: var(--text-2); }
+.scene3d .v3-tip .v3-tip-supply,
+.scene3d .v3-tip .v3-tip-delivery { color: var(--text-3); }
+.scene3d .v3-hint {
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-2);
+  backdrop-filter: none;
+  color: var(--text-2);
+}
+.scene3d .v3-hint > b { background: var(--accent-bg); color: var(--accent); }
+.scene3d .v3-hint .v3-hint-ok { color: var(--sig-high); }

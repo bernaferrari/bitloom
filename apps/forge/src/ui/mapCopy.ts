@@ -1,0 +1,58 @@
+import type { Locale } from "../i18n";
+
+type Translations = readonly [string, string, string, string, string, string];
+const copy = {
+  doneOf: ["{done} of {total} done", "{done} de {total} feitos", "{done} sur {total} faits", "{total} में से {done} पूरे", "已完成 {done}/{total}", "已完成 {done}/{total}"],
+  upNext: ["Up next", "A seguir", "À suivre", "अगला", "下一步", "下一步"],
+  alsoReady: ["Also ready", "Também prontos", "Aussi prêts", "ये भी तैयार", "也可以開始", "也可以开始"],
+  chapter: ["Chapter {n}", "Capítulo {n}", "Chapitre {n}", "अध्याय {n}", "第 {n} 章", "第 {n} 章"],
+  chapterDone: ["Complete", "Completo", "Terminé", "पूरा", "已完成", "已完成"],
+  chapterLocked: ["Locked", "Bloqueado", "Verrouillé", "बंद", "未解鎖", "未解锁"],
+  show: ["Show", "Mostrar", "Afficher", "दिखाओ", "展開", "展开"],
+  hide: ["Hide", "Ocultar", "Masquer", "छिपाओ", "收起", "收起"],
+  readyCount: ["{n} ready", "{n} prontos", "{n} prêts", "{n} तैयार", "{n} 個可開始", "{n} 个可开始"],
+  ready: ["Ready", "Pronto", "Prêt", "तैयार", "可以開始", "可以开始"],
+  done: ["Done", "Feito", "Fait", "पूरा", "完成", "完成"],
+  locked: ["Locked", "Bloqueado", "Verrouillé", "बंद", "未解鎖", "未解锁"],
+  play: ["Play", "Jogar", "Jouer", "खेलो", "開始", "开始"],
+  playAgain: ["Play again", "Jogar de novo", "Rejouer", "फिर खेलो", "再玩一次", "再玩一次"],
+  openLesson: ["Open lesson", "Abrir lição", "Ouvrir la leçon", "पाठ खोलो", "打開課程", "打开课程"],
+  openWorkshop: ["Open workshop", "Abrir oficina", "Ouvrir l’atelier", "वर्कशॉप खोलो", "打開工作坊", "打开工坊"],
+  writeProgram: ["Write the program", "Escrever o programa", "Écrire le programme", "प्रोग्राम लिखो", "撰寫程式", "编写程序"],
+  needs: ["To open this, finish:", "Para abrir, termine:", "Pour l’ouvrir, termine :", "इसे खोलने के लिए पूरा करो:", "完成這些就能解鎖：", "完成这些就能解锁："],
+  unlocks: ["New parts when done", "Peças novas ao terminar", "Nouvelles pièces à la fin", "पूरा होने पर नए पुर्ज़े", "完成後解鎖新零件", "完成后解锁新零件"],
+  copyLink: ["Copy link", "Copiar link", "Copier le lien", "लिंक कॉपी करो", "複製連結", "复制链接"],
+  copied: ["Link copied", "Link copiado", "Lien copié", "लिंक कॉपी हुआ", "已複製連結", "已复制链接"],
+  close: ["Close", "Fechar", "Fermer", "बंद करो", "關閉", "关闭"],
+  stars: ["{n} of 3 stars", "{n} de 3 estrelas", "{n} étoiles sur 3", "3 में से {n} सितारे", "3 顆星中的 {n} 顆", "3 颗星中的 {n} 颗"],
+  best: ["Your best: {value}", "Seu melhor: {value}", "Ton meilleur : {value}", "तुम्हारा सबसे अच्छा: {value}", "你的最佳：{value}", "你的最佳：{value}"],
+  target: ["3 stars at {value}", "3 estrelas com {value}", "3 étoiles à {value}", "{value} पर 3 सितारे", "{value} 可得 3 顆星", "{value} 可得 3 颗星"],
+  gates: ["{n} gates", "{n} portas", "{n} portes", "{n} गेट", "{n} 個邏輯閘", "{n} 个逻辑门"],
+  delay: ["{n} gates deep", "{n} portas de profundidade", "{n} portes de profondeur", "{n} गेट गहरा", "{n} 層邏輯閘", "{n} 层逻辑门"],
+  score: ["score {n}", "pontuação {n}", "score {n}", "स्कोर {n}", "分數 {n}", "分数 {n}"],
+  recordsTitle: ["Your best designs", "Seus melhores projetos", "Tes meilleurs circuits", "तुम्हारे सबसे अच्छे डिज़ाइन", "你的最佳設計", "你的最佳设计"],
+  recordsSub: [
+    "From your workshop orders. Fewer gates and shorter signal paths are better.",
+    "Dos pedidos da oficina. Menos portas e caminhos de sinal mais curtos são melhores.",
+    "D’après tes commandes d’atelier. Moins de portes et des chemins plus courts, c’est mieux.",
+    "वर्कशॉप ऑर्डर से। कम गेट और छोटे सिग्नल रास्ते बेहतर हैं।",
+    "來自工作坊訂單。邏輯閘越少、訊號路徑越短越好。",
+    "来自工坊订单。逻辑门越少、信号路径越短越好。",
+  ],
+  recordGates: ["{n} gates per item", "{n} portas por item", "{n} portes par objet", "हर चीज़ पर {n} गेट", "每件 {n} 個邏輯閘", "每件 {n} 个逻辑门"],
+  recordDelay: ["signal crosses {n} gates", "o sinal cruza {n} portas", "le signal traverse {n} portes", "सिग्नल {n} गेट पार करता है", "訊號經過 {n} 個邏輯閘", "信号经过 {n} 个逻辑门"],
+  legendDone: ["Done", "Feito", "Fait", "पूरा", "完成", "完成"],
+  legendReady: ["Ready to play", "Pronto para jogar", "Prêt à jouer", "खेलने को तैयार", "可以開始", "可以开始"],
+  legendLocked: ["Locked", "Bloqueado", "Verrouillé", "बंद", "未解鎖", "未解锁"],
+  factoryRate: ["{n} items/s", "{n} itens/s", "{n} objets/s", "{n} चीज़ें/से", "{n} 件/秒", "{n} 件/秒"],
+} satisfies Record<string, Translations>;
+
+const locales: readonly Locale[] = ["en", "pt", "fr", "hi", "zh-TW", "zh-CN"];
+export type MapKey = keyof typeof copy;
+export function mapText(locale: Locale, key: MapKey, vars?: Record<string, string | number>) {
+  let text = copy[key][Math.max(0, locales.indexOf(locale))]!;
+  if (vars)
+    for (const [name, value] of Object.entries(vars))
+      text = text.replaceAll(`{${name}}`, String(value));
+  return text;
+}

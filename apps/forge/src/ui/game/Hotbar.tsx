@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import { useEffect, useMemo } from "react";
 import { CATEGORY_ORDER, LIBRARY } from "../../model/library";
 import { friendlyName } from "../../render/PartBody";
@@ -65,76 +64,64 @@ export function Hotbar() {
   useEffect(() => registerSlots(page.items), [page]);
 
   const inLevel = useStore(editor, (s) => !!s.project.levelId);
+  const tutorialNand = useStore(editor, (s) => s.project.levelId === "not" && s.active === s.project.main && !s.project.circuits[s.project.main]?.parts.some((p) => p.kind === "nand"));
   // a level that needs no parts (just wires) shows no hotbar at all
   if (inLevel && pages.every((p) => p.items.length === 0)) return null;
 
   const nameOf = (a: Available) => (a.chip ? a.chip.name : pt.name(a.kind, LIBRARY[a.kind]?.name ?? a.kind));
 
+  // First gate lesson: the NAND tile pulses until one is on the board.
+  const pulseNand = tutorialNand && !placing;
+
   return (
-    <div className="gm-hotbar-wrap">
+    <div className="gm-hotbar-wrap cs-hotbar-wrap">
       {placing && (
-        <div className="gm-place-hint" role="status">
-          <span>
-            <I.sparkle size={13} /> {t(inLevel ? "placement.singleHint" : "gm.placeHint")}
-          </span>
-          <button className="gm-hint-btn" onClick={() => rotatePlacing(1)}>
-            <I.rotate size={13} /> {t("gm.rotate")} <kbd>R</kbd>
+        <div className="cs-place-hint" role="status">
+          <span className="cs-place-hint-text">{t(inLevel ? "placement.singleHint" : "gm.placeHint")}</span>
+          <button type="button" className="cs-place-hint-btn" onClick={() => rotatePlacing(1)}>
+            <I.rotate size={14} aria-hidden /> {t("gm.rotate")} <kbd>R</kbd>
           </button>
-          <button className="gm-hint-btn" onClick={cancelPlacing}>
-            <I.x size={13} /> {t("placement.cancel")} <kbd>Esc</kbd>
+          <button type="button" className="cs-place-hint-btn" onClick={cancelPlacing}>
+            <I.x size={14} aria-hidden /> {t("placement.cancel")} <kbd>Esc</kbd>
           </button>
         </div>
       )}
       {pages.length > 1 && (
-        <div className="gm-pages" role="tablist" aria-label={t("gm.parts")}>
+        <div className="cs-hotbar-pages" role="tablist" aria-label={t("gm.parts")}>
           {pages.map((p, i) => (
             <button
+              type="button"
               key={`${p.id}${i}`}
               role="tab"
               aria-selected={i === pageIdx}
-              className={`gm-page${i === pageIdx ? " on" : ""}`}
-              style={({ "--hue": CAT_HUE[p.id] ?? "var(--forge-hue-gates)" } as CSSProperties)}
+              className={`cs-hotbar-page${i === pageIdx ? " on" : ""}`}
               onClick={() => hotbarStore.set({ page: i })}
             >
-              <i />
               {t(`cat.${p.id}`)}
-              {p.items.some((a) => !seen.has(slotKey(a))) && <b className="gm-dot" />}
+              {p.items.some((a) => !seen.has(slotKey(a))) && <b className="cs-hotbar-dot" aria-hidden />}
             </button>
           ))}
-          <span className="gm-pages-key tip" data-tip={t("gm.nextPage")} onClick={() => cycleHotbarPage(1)}>
+          <button type="button" className="cs-hotbar-page cs-hotbar-page-key tip" data-tip={t("gm.nextPage")} aria-label={t("gm.nextPage")} onClick={() => cycleHotbarPage(1)}>
             <kbd>Q</kbd>
-          </span>
+          </button>
         </div>
       )}
-      <nav className="gm-hotbar" aria-label={t("gm.parts")}>
-        <button
-          className={`gm-slot gm-slot-drawer tip${drawer ? " on" : ""}`}
-          data-tip={`${t("gm.allParts")}  B`}
-          aria-pressed={drawer}
-          onClick={() => editor.set({ partsDrawer: !drawer })}
-        >
-          <span className="gm-slot-art">
-            <I.layers size={26} />
-          </span>
-          <span className="gm-slot-name">{t("gm.allParts")}</span>
-        </button>
-        <span className="gm-hotbar-sep" aria-hidden />
-        {page.items.length === 0 && <span className="gm-hotbar-empty">{t("gm.noParts")}</span>}
+      <nav className="cs-hotbar" aria-label={t("gm.parts")}>
+        {page.items.length === 0 && <span className="cs-hotbar-empty">{t("gm.noParts")}</span>}
         {page.items.map((a, i) => {
           const key = i < 9 ? String(i + 1) : i === 9 ? "0" : "";
           const on = !!placing && placing.kind === a.kind && placing.chip === a.chip?.id;
           const isNew = !seen.has(slotKey(a));
           const friendly = a.chip ? "" : friendlyName(a.kind, locale);
-          const hue = a.chip?.color ?? CAT_HUE[catOf(a)] ?? "var(--forge-hue-gates)";
           const name = nameOf(a);
           return (
             <button
+              type="button"
               key={slotKey(a)}
-              className={`gm-slot tip${on ? " on" : ""}${isNew ? " " : ""}`}
-              style={({ "--hue": hue, "--i": i } as CSSProperties)}
-              data-tip={`${name}${friendly ? ` · ${friendly}` : ""}${key ? `  ${key}` : ""}`}
+              className={`cs-slot${on ? " on" : ""}${pulseNand && a.kind === "nand" && !a.chip ? " cs-slot-pulse" : ""}`}
               aria-pressed={on}
-              aria-label={`${name}${key ? ` (${key})` : ""}`}
+              aria-label={`${name}${friendly ? ` · ${friendly}` : ""}${key ? ` (${key})` : ""}`}
+              title={`${name}${friendly ? ` · ${friendly}` : ""}${key ? `  ${key}` : ""}`}
               onClick={() => startPlacing(a)}
               draggable
               onDragStart={(e) => {
@@ -142,16 +129,30 @@ export function Hotbar() {
                 e.dataTransfer.effectAllowed = "copy";
               }}
             >
-              {key && <kbd className="gm-slot-key">{key}</kbd>}
-              {isNew && <span className="gm-new">{t("gm.new")}</span>}
-              <span className="gm-slot-art">
+              {key && <kbd className="cs-slot-key" aria-hidden>{key}</kbd>}
+              {isNew && <span className="cs-slot-new" aria-hidden />}
+              <span className="cs-slot-art" aria-hidden>
                 <PartPreview kind={a.kind} chip={a.chip} />
               </span>
-              <span className="gm-slot-name">{name}</span>
-              {friendly && <span className="gm-slot-sub">{friendly}</span>}
+              <span className="cs-slot-name">{name}</span>
+              {friendly && <span className="cs-slot-word">{friendly}</span>}
             </button>
           );
         })}
+        <span className="cs-hotbar-sep" aria-hidden />
+        <button
+          type="button"
+          className={`cs-slot cs-slot-drawer${drawer ? " on" : ""}`}
+          title={`${t("gm.allParts")}  B`}
+          aria-pressed={drawer}
+          onClick={() => editor.set({ partsDrawer: !drawer })}
+        >
+          <span className="cs-slot-art" aria-hidden>
+            <I.grid size={22} />
+          </span>
+          <span className="cs-slot-name">{t("gm.allParts")}</span>
+          <kbd className="cs-slot-key cs-slot-key-end" aria-hidden>B</kbd>
+        </button>
       </nav>
     </div>
   );

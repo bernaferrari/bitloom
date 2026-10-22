@@ -5,7 +5,7 @@
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   border-radius: 14px;
-  background: radial-gradient(120% 100% at 30% 0%, rgba(124, 140, 255, 0.07), transparent 60%), var(--panel-2);
+  background: var(--canvas);
   border: 1px solid var(--line);
   scrollbar-color: var(--line-2) transparent;
 }
@@ -21,7 +21,7 @@
 }
 .dp-wire {
   fill: none;
-  stroke: var(--line-2);
+  stroke: var(--sig-low);
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -41,7 +41,7 @@
 }
 .dp-bus {
   fill: none;
-  stroke: var(--line-2);
+  stroke: var(--sig-low);
   stroke-width: 5;
   stroke-linecap: round;
 }
@@ -54,12 +54,13 @@
 }
 .dp-flow {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.8);
+  stroke: var(--panel);
   stroke-width: 1.3;
   stroke-dasharray: 2 14;
   stroke-linecap: round;
   stroke-linejoin: round;
-  animation: dp-flow 0.85s linear infinite;
+  /* Forge Clear: no travelling markers; a lit wire already says where the value goes. */
+  display: none;
   pointer-events: none;
 }
 @keyframes dp-flow {
@@ -73,7 +74,7 @@
   }
 }
 .dp-dot {
-  fill: var(--line-2);
+  fill: var(--sig-low);
 }
 .dp-dot.armed {
   fill: var(--text-3);
@@ -90,16 +91,16 @@
   text-anchor: end;
 }
 .dp-const.lit {
-  fill: var(--sig-high);
+  fill: var(--cs-ok-ink);
 }
 
 .dp-comp .dp-hit {
   fill: transparent;
 }
 .dp-shape {
-  fill: var(--panel-3);
-  stroke: var(--line-2);
-  stroke-width: 1.6;
+  fill: var(--part-bg);
+  stroke: var(--part-stroke);
+  stroke-width: 1.5;
   transition: fill 180ms, stroke 180ms;
 }
 .dp-comp.ctl .dp-shape {
@@ -107,11 +108,11 @@
 }
 .dp-comp.lit .dp-shape {
   stroke: var(--sig-high);
-  fill: rgba(52, 245, 160, 0.09);
+  fill: color-mix(in srgb, var(--sig-high) 9%, transparent);
 }
 .dp-comp.done .dp-shape {
   stroke: var(--sig-high);
-  fill: rgba(52, 245, 160, 0.14);
+  fill: color-mix(in srgb, var(--sig-high) 14%, transparent);
 }
 .dp-comp.hint .dp-shape {
   stroke: var(--accent);
@@ -134,7 +135,7 @@
 }
 .dp-comp.shake .dp-shape {
   stroke: var(--sig-err);
-  fill: rgba(255, 90, 95, 0.14);
+  fill: color-mix(in srgb, var(--sig-err) 14%, transparent);
 }
 @keyframes dp-shake {
   20% {
@@ -181,20 +182,20 @@
   animation: dp-in 240ms var(--ease);
 }
 .dp-val rect {
-  fill: #0a0d14;
-  stroke: rgba(52, 245, 160, 0.55);
+  fill: var(--panel);
+  stroke: color-mix(in srgb, var(--sig-high) 55%, transparent);
   stroke-width: 1;
 }
 .dp-val text {
   font: 700 9px var(--mono);
-  fill: var(--sig-high);
+  fill: var(--cs-ok-ink);
   text-anchor: middle;
 }
 .dp-val.bus rect {
-  stroke: rgba(90, 200, 250, 0.6);
+  stroke: color-mix(in srgb, var(--sig-bus) 60%, transparent);
 }
 .dp-val.bus text {
-  fill: var(--sig-bus);
+  fill: var(--cs-bus-ink);
 }
 
 /* ---------- chips, pickers, cards ---------- */
@@ -205,7 +206,7 @@
   padding: 0 16px;
   border-radius: 12px;
   border: 2px solid var(--line-2);
-  background: var(--panel-2);
+  background: var(--panel);
   font: 700 14px var(--mono);
   color: var(--text-2);
   transition: all 140ms var(--ease);
@@ -227,7 +228,7 @@
   color: var(--text);
 }
 .dp-pick.got {
-  color: var(--sig-high);
+  color: var(--cs-ok-ink);
 }
 .dp-pick:disabled {
   opacity: 0.4;
@@ -260,14 +261,14 @@
 }
 .dp-instr > b {
   font-size: 17px;
-  color: var(--sig-bus);
+  color: var(--cs-bus-ink);
 }
 .dp-instr.trap {
-  border-color: rgba(255, 181, 71, 0.45);
-  background: rgba(255, 181, 71, 0.07);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
 }
 .dp-instr.trap > b {
-  color: var(--sig-x);
+  color: var(--cs-x-ink);
 }
 .dp-steps {
   display: inline-flex;
@@ -285,7 +286,6 @@
 .dp-steps i.on {
   background: var(--sig-high);
   border-color: var(--sig-high);
-  box-shadow: 0 0 8px rgba(52, 245, 160, 0.6);
 }
 .dp-steps i.cur {
   border-color: var(--accent);
@@ -327,12 +327,12 @@
 }
 .dp-msg.good {
   border-left-color: var(--sig-high);
-  background: rgba(52, 245, 160, 0.07);
+  background: color-mix(in srgb, var(--sig-high) 7%, transparent);
   color: var(--text);
 }
 .dp-msg.bad {
   border-left-color: var(--sig-err);
-  background: rgba(255, 90, 95, 0.07);
+  background: color-mix(in srgb, var(--sig-err) 7%, transparent);
   color: var(--text);
 }
 
@@ -353,7 +353,7 @@
   padding: 6px 4px;
   border-radius: 12px;
   border: 2px solid var(--line-2);
-  background: var(--panel-2);
+  background: var(--panel);
   color: var(--text-2);
   transition: all 140ms var(--ease);
 }
@@ -380,14 +380,14 @@
   transform: scale(0.95);
 }
 .dp-sig.on {
-  border-color: rgba(52, 245, 160, 0.6);
-  color: var(--sig-high);
-  background: rgba(52, 245, 160, 0.08);
+  border-color: color-mix(in srgb, var(--sig-high) 60%, transparent);
+  color: var(--cs-ok-ink);
+  background: color-mix(in srgb, var(--sig-high) 8%, transparent);
 }
 .dp-sig.bad {
   border-color: var(--sig-err);
-  color: var(--sig-err);
-  background: rgba(255, 90, 95, 0.1);
+  color: var(--cs-err-ink);
+  background: color-mix(in srgb, var(--sig-err) 10%, transparent);
   animation: dp-shake 380ms;
 }
 .dp-sig.dc {
@@ -405,18 +405,18 @@
   animation: dp-in 240ms var(--ease);
 }
 .dp-verdict.good {
-  background: rgba(52, 245, 160, 0.08);
-  border: 1px solid rgba(52, 245, 160, 0.35);
+  background: color-mix(in srgb, var(--sig-high) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sig-high) 35%, transparent);
 }
 .dp-verdict.good > b {
-  color: var(--sig-high);
+  color: var(--cs-ok-ink);
 }
 .dp-verdict.bad {
-  background: rgba(255, 90, 95, 0.07);
-  border: 1px solid rgba(255, 90, 95, 0.35);
+  background: color-mix(in srgb, var(--sig-err) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sig-err) 35%, transparent);
 }
 .dp-verdict.bad > b {
-  color: var(--sig-err);
+  color: var(--cs-err-ink);
 }
 .dp-compare {
   display: flex;
@@ -441,10 +441,10 @@
   font-size: 13px;
 }
 .dp-effects.good span {
-  color: var(--sig-high);
+  color: var(--cs-ok-ink);
 }
 .dp-effects.bad span {
-  color: var(--sig-err);
+  color: var(--cs-err-ink);
 }
 
 /* ---------- control ROM table & listings ---------- */
@@ -468,10 +468,10 @@
   padding-right: 8px;
 }
 .dp-rom tr.cur th {
-  color: var(--sig-high);
+  color: var(--cs-ok-ink);
 }
 .dp-rom tr.cur td .dp-cellbtn {
-  box-shadow: 0 0 0 1px rgba(52, 245, 160, 0.5);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sig-high) 50%, transparent);
 }
 .dp-cellbtn {
   width: 100%;
@@ -491,9 +491,9 @@
   transform: scale(0.94);
 }
 .dp-cellbtn.on {
-  border-color: rgba(52, 245, 160, 0.6);
-  color: var(--sig-high);
-  background: rgba(52, 245, 160, 0.09);
+  border-color: color-mix(in srgb, var(--sig-high) 60%, transparent);
+  color: var(--cs-ok-ink);
+  background: color-mix(in srgb, var(--sig-high) 9%, transparent);
 }
 .dp-listing {
   display: flex;
@@ -534,11 +534,11 @@
   border: 1px solid var(--line-2);
 }
 .dp-line.cur {
-  background: rgba(52, 245, 160, 0.12);
-  color: var(--sig-high);
+  background: color-mix(in srgb, var(--sig-high) 12%, transparent);
+  color: var(--cs-ok-ink);
 }
 .dp-line.br .mono {
-  color: var(--sig-x);
+  color: var(--cs-x-ink);
 }
 .dp-line.slot {
   border: 1.5px dashed var(--accent);
@@ -579,8 +579,8 @@
   stroke: var(--sig-err);
 }
 .dp-colhi {
-  fill: rgba(52, 245, 160, 0.1);
-  stroke: rgba(52, 245, 160, 0.5);
+  fill: color-mix(in srgb, var(--sig-high) 10%, transparent);
+  stroke: color-mix(in srgb, var(--sig-high) 50%, transparent);
   animation: dp-in 300ms;
 }
 .dp-plabel {
@@ -605,7 +605,7 @@
   transition: fill 160ms, stroke 160ms;
 }
 .dp-cell.empty rect {
-  fill: rgba(255, 255, 255, 0.015);
+  fill: rgba(31, 37, 48, 0.015);
 }
 .dp-cell.tap {
   cursor: pointer;
@@ -638,22 +638,22 @@
 }
 .dp-cell.shake rect {
   stroke: var(--sig-err);
-  fill: rgba(255, 90, 95, 0.18);
+  fill: color-mix(in srgb, var(--sig-err) 18%, transparent);
 }
 .st-IF {
-  --st: #60a5fa;
+  --st: var(--cs-cat-2);
 }
 .st-RF {
-  --st: #a78bfa;
+  --st: var(--cs-cat-3);
 }
 .st-ALU {
-  --st: #34f5a0;
+  --st: var(--cs-cat-1);
 }
 .st-MEM {
-  --st: #ffb547;
+  --st: var(--cs-cat-5);
 }
 .st-WB {
-  --st: #f472b6;
+  --st: var(--cs-cat-4);
 }
 .dp-cell[class*="st-"]:not(.stall) rect {
   fill: color-mix(in srgb, var(--st) 20%, transparent);
@@ -671,7 +671,7 @@
   opacity: 0.8;
 }
 .dp-cell.err rect {
-  fill: rgba(255, 90, 95, 0.25);
+  fill: color-mix(in srgb, var(--sig-err) 25%, transparent);
   stroke: var(--sig-err);
   stroke-width: 2;
 }
@@ -703,7 +703,6 @@
 }
 .dp-parrow.ok {
   stroke: var(--sig-high);
-  filter: drop-shadow(0 0 3px rgba(52, 245, 160, 0.7));
 }
 .dp-parrow.bad {
   stroke: var(--sig-err);
@@ -737,9 +736,8 @@
   transition: all 200ms;
 }
 .dp-bypass.on {
-  color: var(--sig-high);
+  color: var(--cs-ok-ink);
   border: 1.5px solid var(--sig-high);
-  box-shadow: 0 0 14px rgba(52, 245, 160, 0.3);
 }
 
 /* ---------- program lists ---------- */
@@ -771,11 +769,11 @@
 }
 .dp-pline.bad {
   border-color: var(--sig-err);
-  background: rgba(255, 90, 95, 0.06);
+  background: color-mix(in srgb, var(--sig-err) 6%, transparent);
 }
 .dp-pline.warn {
-  border-color: rgba(255, 181, 71, 0.6);
-  background: rgba(255, 181, 71, 0.06);
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
 }
 .dp-pline.shake {
   animation: dp-shake 380ms;
@@ -791,8 +789,8 @@
   padding: 1px 6px;
   border-radius: 5px;
   font: 700 9.5px var(--mono);
-  color: var(--sig-x);
-  border: 1px solid rgba(255, 181, 71, 0.5);
+  color: var(--cs-x-ink);
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
 }
 .dp-moves {
   margin-left: auto;
@@ -839,7 +837,7 @@
   border: 1.5px solid var(--line-2);
   background: var(--panel-3);
   font: 700 13.5px var(--mono);
-  color: var(--sig-bus);
+  color: var(--cs-bus-ink);
   transition: all 140ms var(--ease);
 }
 .dp-reg:hover {
@@ -847,21 +845,21 @@
 }
 .dp-reg.hit {
   border-color: var(--sig-err);
-  background: rgba(255, 90, 95, 0.16);
-  color: var(--sig-err);
+  background: color-mix(in srgb, var(--sig-err) 16%, transparent);
+  color: var(--cs-err-ink);
 }
 .dp-reg.shake {
   animation: dp-shake 380ms;
   border-color: var(--text-3);
 }
 .dp-regt {
-  color: var(--sig-bus);
+  color: var(--cs-bus-ink);
 }
 .dp-regt.dst {
   color: var(--text-2);
 }
 .dp-regt.hit {
-  color: var(--sig-err);
+  color: var(--cs-err-ink);
 }
 .dp-deps {
   display: grid;
@@ -883,11 +881,11 @@
   color: var(--text-3);
 }
 .dp-dep.good {
-  border-color: rgba(52, 245, 160, 0.45);
+  border-color: color-mix(in srgb, var(--sig-high) 45%, transparent);
 }
 .dp-dep.bad {
   border-color: var(--sig-err);
-  background: rgba(255, 90, 95, 0.07);
+  background: color-mix(in srgb, var(--sig-err) 7%, transparent);
 }
 .dp-pathbtn {
   min-height: 44px;
@@ -906,14 +904,14 @@
 .dp-pathbtn.p-ALU,
 .dp-pathbtn.p-MEM,
 .dp-pathbtn.p-WB {
-  color: var(--sig-high);
-  border-color: rgba(52, 245, 160, 0.6);
-  background: rgba(52, 245, 160, 0.08);
+  color: var(--cs-ok-ink);
+  border-color: color-mix(in srgb, var(--sig-high) 60%, transparent);
+  background: color-mix(in srgb, var(--sig-high) 8%, transparent);
 }
 .dp-dep.bad .dp-pathbtn {
-  color: var(--sig-err);
+  color: var(--cs-err-ink);
   border-color: var(--sig-err);
-  background: rgba(255, 90, 95, 0.1);
+  background: color-mix(in srgb, var(--sig-err) 10%, transparent);
 }
 .dp-mode {
   font-family: inherit;

@@ -16,8 +16,8 @@ describe("Inspector-aware body hover", () => {
     expect(tip("part", "gate")).not.toBeNull();
     expect(tip("part", "gate", ["gate"])).toBeNull();
     expect(tip("part", "a", ["gate"])).not.toBeNull();
-    expect(tip("pin", "gate:i0", ["gate"])?.sub).toContain("= 1");
-    expect(tip("wire", "signal", ["gate"])?.text).toBe("1");
+    expect(tip("pin", "gate:i0", ["gate"])?.value).toContain("= 1");
+    expect(tip("wire", "signal", ["gate"])?.value).toBe("1");
     expect(tip("part", "gate", [])).not.toBeNull();
   });
 });

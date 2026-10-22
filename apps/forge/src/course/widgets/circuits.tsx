@@ -138,8 +138,8 @@ export function Noise({ onSolve, solved }: WidgetProps) {
 export function VTC({ onSolve, solved }: WidgetProps) {
   const t = useTx();
   const [gain, setGain] = useState(14);
-  const [vil, setVil] = useState(0.2);
-  const [vih, setVih] = useState(0.8);
+  const [vil, setVil] = useState(0.45);
+  const [vih, setVih] = useState(0.55);
   const VOL = 0.1;
   const VOH = 0.9;
   const f = (x: number) => 1 / (1 + Math.exp(gain * (x - 0.5)));
@@ -503,7 +503,7 @@ function CmosDiagram({
       const on = conducts(n, v, pmos);
       const lit = live && on;
       const ym = (y0 + y1) / 2;
-      const col = lit ? (pmos ? "var(--sig-high)" : "#60a5fa") : "var(--line-2)";
+      const col = lit ? (pmos ? "var(--sig-high)" : "var(--text-3)") : "var(--line-2)";
       els.push(
         <g key={key++}>
           <line x1={x} y1={y0} x2={x} y2={ym - 14} stroke={col} strokeWidth={3} />
@@ -543,7 +543,7 @@ function CmosDiagram({
     } else {
       const spread = 56;
       const xs = n.kids.map((_, i) => x + (i - (n.kids.length - 1) / 2) * spread);
-      const col = live ? (pmos ? "var(--sig-high)" : "#60a5fa") : "var(--line-2)";
+      const col = live ? (pmos ? "var(--sig-high)" : "var(--text-3)") : "var(--line-2)";
       els.push(
         <line
           key={key++}
@@ -587,7 +587,7 @@ function CmosDiagram({
         y1={120}
         x2={cx}
         y2={140}
-        stroke={out ? "var(--sig-high)" : "#60a5fa"}
+        stroke={out ? "var(--sig-high)" : "var(--text-3)"}
         strokeWidth={3}
       />
       <line
@@ -595,7 +595,7 @@ function CmosDiagram({
         y1={130}
         x2={W + 10}
         y2={130}
-        stroke={out ? "var(--sig-high)" : "#60a5fa"}
+        stroke={out ? "var(--sig-high)" : "var(--text-3)"}
         strokeWidth={3}
       />
       <circle

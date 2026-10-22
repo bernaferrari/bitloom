@@ -2,12 +2,13 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LOCALES, translate } from "../i18n";
+import { LOCALES } from "../i18n";
 import { editor, engine, emptyCircuit, emptyProject, loadProject, openCircuit, redo, undo } from "../state/editor";
 import { WorkbenchEmptyState } from "./WorkbenchEmptyState";
 import { workbenchEntryCopy } from "./workbenchEntryCopy";
 
 let root: Root, host: HTMLDivElement;
+const onAllParts = vi.fn();
 const button = (name: string) => [...host.querySelectorAll<HTMLButtonElement>("button")].find((item) => item.getAttribute("aria-label") === name)!;
 
 beforeEach(() => {
@@ -18,7 +19,8 @@ beforeEach(() => {
   loadProject(project, { fit: false });
   editor.set({ locale: "en", view: "2d", running: false, slowmo: false, sound: false });
   host = document.createElement("div"); document.body.append(host); root = createRoot(host);
-  act(() => root.render(<WorkbenchEmptyState />));
+  onAllParts.mockReset();
+  act(() => root.render(<WorkbenchEmptyState onAllParts={onAllParts} />));
 });
 afterEach(() => {
   act(() => root.unmount()); host.remove();
@@ -26,22 +28,21 @@ afterEach(() => {
 });
 
 describe("an empty, usable workbench", () => {
-  it.each(LOCALES)("keeps the primary action and optional starter understandable in $name", ({ id }) => {
+  it.each(LOCALES)("keeps the invitation and optional starters understandable in $name", ({ id }) => {
     act(() => editor.set({ locale: id }));
-    const add = button(translate(id, "tool.add"));
-    expect(add.getAttribute("aria-keyshortcuts")).toBe("/");
-    expect(add.querySelector("kbd")?.getAttribute("aria-hidden")).toBe("true");
+    expect(host.querySelector("h3")?.textContent).toBe(workbenchEntryCopy(id, "title"));
     const starter = button(workbenchEntryCopy(id, "starter"));
-    expect(document.getElementById(starter.getAttribute("aria-describedby")!)?.textContent).toBe(workbenchEntryCopy(id, "starterHint"));
+    expect(document.getElementById(starter.getAttribute("aria-describedby")!)?.textContent).toBe(workbenchEntryCopy(id, "andHint"));
+    for (const key of ["lamp", "blink"] as const) expect(button(workbenchEntryCopy(id, key))).toBeTruthy();
     expect(host.querySelector(".cs-workbench-starter-sketch")?.getAttribute("aria-hidden")).toBe("true");
     expect(editor.get().project.circuits[editor.get().active]!.parts).toHaveLength(0);
     expect(editor.get().past).toHaveLength(0);
   });
 
-  it("opens the actual part picker without changing the blank document or camera", () => {
+  it("opens the parts catalog without changing the blank document or camera", () => {
     const before = editor.get();
-    act(() => button("Add part").click());
-    expect(editor.get().quickAdd).not.toBeNull();
+    act(() => [...host.querySelectorAll<HTMLButtonElement>("button")].find((item) => item.textContent === "Browse all parts")!.click());
+    expect(onAllParts).toHaveBeenCalledTimes(1);
     expect(editor.get().project).toBe(before.project);
     expect(editor.get().camera).toBe(before.camera);
     expect(editor.get().past).toBe(before.past);
@@ -96,11 +97,17 @@ describe("an empty, usable workbench", () => {
     expect(editor.get().past).toHaveLength(0);
   });
 
-  it("does not seed behind an open part picker or claim the 2D double-click shortcut in a spatial view", () => {
+  it("does not seed behind an open part picker", () => {
     const start = button("Try an AND circuit"), before = editor.get().project;
-    act(() => { button("Add part").click(); start.click(); });
+    act(() => { editor.set({ quickAdd: { sx: 0, sy: 0, wx: 0, wy: 0 } }); start.click(); });
     expect(editor.get().project).toBe(before);
-    act(() => editor.set({ quickAdd: null, view: "3d" }));
-    expect(host.querySelector(".cs-workbench-canvas-hint")).toBeNull();
+  });
+
+  it("starts a working light switch in one undoable step", () => {
+    act(() => button("Light switch").click());
+    const circuit = editor.get().project.circuits[editor.get().active]!;
+    expect(circuit.parts.map((part) => part.kind)).toEqual(["switch", "led"]);
+    expect(circuit.wires).toHaveLength(1);
+    expect(editor.get().past).toHaveLength(1);
   });
 });

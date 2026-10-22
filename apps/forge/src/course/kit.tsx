@@ -3,6 +3,7 @@ import { tx, type Text } from "../i18n";
 import { editor } from "../state/editor";
 import { useStore } from "../state/store";
 import { sfx } from "../ui/sound";
+import { I } from "../ui/icons";
 
 export interface WidgetProps {
   /** Call once the learner completes the challenge. */
@@ -20,7 +21,9 @@ export function Goal({ text, done, sub }: { text: Text; done: boolean; sub?: Rea
   const t = useTx();
   return (
     <div className={`goal${done ? " done" : ""}`}>
-      <span className="goal-icon">{done ? "✓" : "◎"}</span>
+      <span className="goal-icon" aria-hidden>
+        {done ? <I.check size={14} /> : <i />}
+      </span>
       <div>
         <b>{t(text)}</b>
         {sub && <div className="goal-sub">{sub}</div>}

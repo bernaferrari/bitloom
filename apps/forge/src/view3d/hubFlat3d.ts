@@ -112,14 +112,14 @@ function roofTexture(b: FlatBuilding, supply: boolean) {
     const path = new Path2D();
     path.roundRect(0, 0, W, H, 14);
     const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, supply ? "#24476e" : "#1c5a47");
-    g.addColorStop(1, supply ? "#152a45" : "#113529");
+    g.addColorStop(0, "#ffffff");
+    g.addColorStop(1, supply ? "#eef3fb" : "#ecf7f1");
     ctx.fillStyle = g;
     ctx.fill(path);
-    ctx.strokeStyle = "rgba(0,0,0,0.55)";
+    ctx.strokeStyle = "#2c3442";
     ctx.lineWidth = 1.5;
     ctx.stroke(path);
-    ctx.strokeStyle = "rgba(255,255,255,0.1)";
+    ctx.strokeStyle = "rgba(255,255,255,0.8)";
     ctx.lineWidth = 1;
     const rim = new Path2D();
     rim.roundRect(1, 1, W - 2, H - 2, 13);
@@ -127,17 +127,17 @@ function roofTexture(b: FlatBuilding, supply: boolean) {
     // header sign
     const sign = new Path2D();
     sign.roundRect(7, 7, W - 14, 22, 7);
-    ctx.fillStyle = "rgba(4,8,14,0.55)";
+    ctx.fillStyle = "#ffffff";
     ctx.fill(sign);
-    ctx.strokeStyle = "rgba(255,255,255,0.06)";
+    ctx.strokeStyle = "#d6d1c4";
     ctx.stroke(sign);
-    const ink = supply ? "#7dd3fc" : "#6ee7b7";
+    const ink = supply ? "#2f7fd8" : "#137a50";
     ctx.strokeStyle = ink;
     ctx.lineWidth = 1.5;
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
     ctx.stroke(new Path2D(supply ? `M18 22 v-8 l5 -3.5 l5 3.5 v8 z M23 14 v6` : `M18 14 l5 3.5 l5 -3.5 M18 14 v8 h10 v-8`));
-    ctx.font = "900 10.5px Inter, sans-serif";
+    ctx.font = "700 10px Inter, sans-serif";
     (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "1.68px";
     ctx.fillStyle = ink;
     ctx.textBaseline = "middle";
@@ -151,12 +151,12 @@ function roofTexture(b: FlatBuilding, supply: boolean) {
       const px = supply ? sx + sw : sx;
       const well = new Path2D();
       well.roundRect(sx, sy, sw, sh, 7);
-      ctx.fillStyle = "rgba(3,6,11,0.62)";
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
       ctx.fill(well);
-      ctx.strokeStyle = "rgba(255,255,255,0.07)";
+      ctx.strokeStyle = "#d6d1c4";
       ctx.lineWidth = 1;
       ctx.stroke(well);
-      ctx.fillStyle = ink;
+      ctx.fillStyle = supply ? "#2f7fd8" : "#1fa971";
       const port = new Path2D();
       port.roundRect(supply ? px - 2 : px - 1, sy + 4, 3, sh - 8, 1.5);
       ctx.fill(port);
@@ -167,9 +167,9 @@ function roofTexture(b: FlatBuilding, supply: boolean) {
     ]) {
       ctx.beginPath();
       ctx.arc(cx!, cy!, 2, 0, Math.PI * 2);
-      ctx.fillStyle = "#2b3346";
+      ctx.fillStyle = "#cfc8b8";
       ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.12)";
+      ctx.strokeStyle = "rgba(44,52,66,0.2)";
       ctx.lineWidth = 0.6;
       ctx.stroke();
     }
@@ -186,9 +186,9 @@ function laneTexture(l: FlatHubLayout) {
     l.lanes.forEach((ln, i) => {
       const y = ln.y0 * G - Y0;
       const h = (ln.y1 - ln.y0) * G;
-      ctx.fillStyle = i % 2 ? "rgba(125,211,252,0.012)" : "rgba(125,211,252,0.028)";
+      ctx.fillStyle = i % 2 ? "rgba(47,127,216,0.025)" : "rgba(47,127,216,0.05)";
       ctx.fillRect(0, y, W, h);
-      ctx.strokeStyle = "rgba(245,181,36,0.16)";
+      ctx.strokeStyle = "rgba(217,180,90,0.55)";
       ctx.lineWidth = 1.6;
       ctx.setLineDash([14, 10]);
       ctx.beginPath();
@@ -198,8 +198,8 @@ function laneTexture(l: FlatHubLayout) {
       ctx.lineTo(W, y + h);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.font = "900 30px Inter, sans-serif";
-      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      ctx.font = "700 30px Inter, sans-serif";
+      ctx.fillStyle = "rgba(44,52,66,0.09)";
       ctx.textBaseline = "middle";
       ctx.fillText(String(ln.lane + 1), 14, y + h / 2);
     });
@@ -214,26 +214,26 @@ function orderTexture(symbol: string) {
     tex: canvasTex(w + 4, 33, (ctx) => {
       const r = new Path2D();
       r.roundRect(2, 1, w, 31, 8);
-      ctx.fillStyle = "#0d1f19";
+      ctx.fillStyle = "#ffffff";
       ctx.fill(r);
-      ctx.strokeStyle = "#6ee7b7";
+      ctx.strokeStyle = "#1fa971";
       ctx.lineWidth = 1.5;
       ctx.stroke(r);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = "800 5.5px Inter, sans-serif";
       (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "1.32px";
-      ctx.fillStyle = "rgba(110,231,183,0.7)";
+      ctx.fillStyle = "#137a50";
       ctx.fillText("ORDER", w / 2 + 2, 8.5);
       (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "0px";
       ctx.font = '800 12px "JetBrains Mono", ui-monospace, monospace';
-      ctx.fillStyle = "#eafff5";
+      ctx.fillStyle = "#2c3442";
       ctx.fillText(symbol, w / 2 + 2, 22);
     }),
   };
 }
 
-const PORT_TINT: Record<string, string> = { ok: "#34f5a0", warm: "#fbbf24", bad: "#ff5a6a", big: "#c084fc", idle: "#6ee7b7" };
+const PORT_TINT: Record<string, string> = { ok: "#1fa971", warm: "#d98a00", bad: "#e5484d", big: "#4352d6", idle: "#1fa971" };
 
 export function buildFlatHub(layout: FlatHubLayout, lite: boolean): Hub3D {
   const group = new THREE.Group();
@@ -250,7 +250,7 @@ export function buildFlatHub(layout: FlatHubLayout, lite: boolean): Hub3D {
     const X = b.x0 * S;
     const Z = b.y0 * S;
     // the block: dark front/sides (2D .cv-bld-front), lit by the sun
-    const front = own(new THREE.MeshStandardMaterial({ color: supply ? 0x10203a : 0x0b2a22, roughness: 0.7, metalness: 0.2 }));
+    const front = own(new THREE.MeshStandardMaterial({ color: supply ? 0xc9d6e8 : 0xc6e0d2, roughness: 0.7, metalness: 0 }));
     const block = new THREE.Mesh(own(extrude(roundedRectShape(W, H, 14 * PX), ROOF_H - 0.02, 0.01)), front);
     block.position.set(X, 0.01, Z);
     block.castShadow = !lite;
@@ -263,7 +263,7 @@ export function buildFlatHub(layout: FlatHubLayout, lite: boolean): Hub3D {
     roof.renderOrder = 1;
     group.add(roof);
     if (!supply) {
-      flashMat = own(new THREE.MeshBasicMaterial({ color: 0x6ee7b7, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+      flashMat = own(new THREE.MeshBasicMaterial({ color: 0x1fa971, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
       const fl = new THREE.Mesh(flatPlane, flashMat);
       fl.scale.set(W, 1, H);
       fl.position.set(X + W / 2, ROOF_H + 0.002, Z + H / 2);
@@ -271,14 +271,14 @@ export function buildFlatHub(layout: FlatHubLayout, lite: boolean): Hub3D {
       group.add(fl);
     }
     // port glows (pulse on deliveries / emits)
-    const ink = new THREE.Color(supply ? "#7dd3fc" : "#6ee7b7");
+    const ink = new THREE.Color(supply ? "#2f7fd8" : "#1fa971");
     for (const s of b.slots) {
       const sx = s.x0 * G - 4;
       const sw = (s.x1 - s.x0) * G + 8;
       const sy = s.y0 * G - 3.5;
       const sh = (s.y1 - s.y0) * G + 7;
       const px = supply ? sx + sw : sx;
-      const mat = own(new THREE.MeshBasicMaterial({ map: softTexture(), color: ink.clone().multiplyScalar(0.33), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      const mat = own(new THREE.MeshBasicMaterial({ map: softTexture(), color: ink.clone(), transparent: true, opacity: 0.25, depthWrite: false, toneMapped: false }));
       const g = new THREE.Mesh(flatPlane, mat);
       g.scale.set(28 * PX, 1, 28 * PX);
       g.position.set(px * PX, ROOF_H + 0.0025, (sy + sh / 2) * PX);
@@ -342,7 +342,7 @@ export function buildFlatHub(layout: FlatHubLayout, lite: boolean): Hub3D {
       for (const [id, g] of glows) {
         const m = /^hub_o(\d+)_/.exec(id);
         if (!m) continue;
-        g.base.set(PORT_TINT[status[Number(m[1])] ?? "idle"] ?? "#6ee7b7");
+        g.base.set(PORT_TINT[status[Number(m[1])] ?? "idle"] ?? "#1fa971");
       }
     },
     update(_now, dt) {
@@ -350,7 +350,8 @@ export function buildFlatHub(layout: FlatHubLayout, lite: boolean): Hub3D {
       if (flashMat) flashMat.opacity = flash * 0.13;
       for (const g of glows.values()) {
         g.pulse *= Math.exp(-dt * 4);
-        g.mat.color.copy(g.base).multiplyScalar(0.33 + g.pulse * 0.9);
+        g.mat.color.copy(g.base);
+        g.mat.opacity = 0.18 + g.pulse * 0.45;
       }
     },
     dispose() {

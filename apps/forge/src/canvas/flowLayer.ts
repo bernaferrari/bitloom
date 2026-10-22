@@ -6,10 +6,11 @@
  *
  * The SVG keeps parts, pins and interaction. Wire hit testing is geometric (see scene.pickWire).
  */
-import { busAppearance } from "../render/busAppearance";
+import { busAppearance, busValueText, ribbonPitch, ribbonVisible, RIBBON_SHEATH } from "../render/busAppearance";
 import { G } from "../model/types";
 import { mask } from "../model/library";
 import { formatValue } from "../render/PartBody";
+import type { Vec } from "../model/types";
 import { isLod, pointAtLength, viewRect, visibleWires, type Rect, type Scene, type SceneNets, type WireInfo } from "./scene";
 import { PacketSystem, packetPos, type Arrival } from "./packets";
 import { emitDelivery, laneOf } from "./flowEvents";
@@ -34,15 +35,15 @@ interface Palette {
 }
 
 const FALLBACK: Palette = {
-  high: "#34f5a0",
-  low: "#3a4a6a",
-  bus: "#5ac8fa",
-  x: "#f5a524",
-  err: "#ff5a5f",
-  none: "#475069",
-  accent: "#7c8cff",
-  accent2: "#a5b0ff",
-  canvas: "#0b0d12",
+  high: "#1fa971",
+  low: "#c3c8d0",
+  bus: "#2f7fd8",
+  x: "#d98a00",
+  err: "#e5484d",
+  none: "#cdd1d8",
+  accent: "#4f5bd5",
+  accent2: "#4f5bd5",
+  canvas: "#f7f5ef",
 };
 
 interface Pop {
@@ -86,6 +87,16 @@ const CHEVRON_SPEED = 32;
 const CHEVRON_CAP = 420;
 /** Static belt slats (a dashed stroke) only when at most this many belts are visible. */
 
+/** Workshop floor colours: belts are light rubber on a paper floor, edged by a quiet rail. */
+const FLOOR = "#efece3";
+/** The pale blue inside a ribbon cable, so it still reads as a blue bus when every strand is 0. */
+const RIBBON_CORE = "#dce8f7";
+const BELT_BED = "#e2ded2";
+const BELT_RAIL = "#c9c3b4";
+
+/** Clock-line ticks stick out a little on both sides of the wire. */
+const CLOCK_TICK_WIDTH = 6.2;
+
 const PULSE_MS = 520;
 const POP_MS = 460;
 const HUB_POP_MS = 700;
@@ -118,6 +129,8 @@ export class FlowLayer {
   private explaining = false;
   private pal: Palette = FALLBACK;
   private paths = new WeakMap<WireInfo, Path2D>();
+  private strandPaths = new WeakMap<WireInfo, Path2D[]>();
+  private hoverNet: number | null = null;
   private packets = new PacketSystem();
   private pulses = new Map<string, number>();
   private pops: Pop[] = [];
@@ -231,9 +244,11 @@ export class FlowLayer {
     }
   }
 
-  setHover(id: string | null) {
-    if (id !== this.hover) {
+  /** The pointed-at wire, or the net of a pointed-at pin: its whole signal is highlighted. */
+  setHover(id: string | null, net: number | null = null) {
+    if (id !== this.hover || net !== this.hoverNet) {
       this.hover = id;
+      this.hoverNet = net;
       this.wiresDirty = true;
       this.schedule();
     }
@@ -256,7 +271,7 @@ export class FlowLayer {
   }
 
   /** Floating text (e.g. "+3") rising from a world-px point. Ignored under reduced motion. */
-  float(x: number, y: number, text: string, color = "#7dffc8") {
+  float(x: number, y: number, text: string, color = "#137a50") {
     if (this.reduced || this.floats.length >= FLOAT_CAP) return;
     this.floats.push({ x, y, t0: performance.now(), color, text });
     this.schedule();
@@ -297,7 +312,9 @@ export class FlowLayer {
         this.wiresDirty = true;
       } else {
         const view = viewRect(this.cam, this.w, this.h, 40);
-        this.packets.sync(this.nets, this.engine, now, { spawn: !lod && !this.reduced && !this.explaining, view });
+        // Only the factory moves items along belts. In a schematic a net holds one value everywhere at
+        // once; a marker travelling a longer wire would falsely suggest that branch receives it later.
+        this.packets.sync(this.nets, this.engine, now, { spawn: this.factory && !lod && !this.reduced && !this.explaining, view });
         if (this.packets.changed) this.wiresDirty = true;
         if (this.slowmo && !this.reduced && !this.explaining && this.engine.lastWave.size) {
           for (const w of this.scene.wires) {
@@ -340,6 +357,33 @@ export class FlowLayer {
     ctx.setTransform(k, 0, 0, k, -x * k, -y * k);
   }
 
+  /** One stroke width per conductor: a 1-bit wire is a line, a bus a thicker cable (see busAppearance). */
+  private wireWidth(w: WireInfo, high: boolean) {
+    const bus = w.width > 1;
+    if (this.factory) return bus ? busAppearance(w.width).stroke * .85 : high ? 2.4 : 1.3;
+    return busAppearance(w.width).stroke;
+  }
+
+  /** Offset copies of a small cable's centreline, one per bit (index 0 = least significant). */
+  private strands(w: WireInfo): Path2D[] {
+    let list = this.strandPaths.get(w);
+    if (list) return list;
+    const n = w.width;
+    const pitch = ribbonPitch(n);
+    // Follow the same soft corners as the painted cable, so strands stay inside its sheath.
+    const rounded = roundCorners(w.px, 6);
+    list = [];
+    for (let i = 0; i < n; i++) {
+      // The most significant bit runs on the left of travel: on top of a cable that leaves its driver to the right.
+      const pts = offsetPolyline(rounded, ((n - 1) / 2 - i) * pitch);
+      const p = new Path2D();
+      pts.forEach((q, k) => (k ? p.lineTo(q.x, q.y) : p.moveTo(q.x, q.y)));
+      list.push(p);
+    }
+    this.strandPaths.set(w, list);
+    return list;
+  }
+
   private drawWires(lod: boolean) {
     const ctx = this.wctx;
     const scene = this.scene;
@@ -363,71 +407,92 @@ export class FlowLayer {
       const net = nets.wire[w.idx]!;
       return net >= 0 && net < this.engine.v.length ? { v: this.engine.v[net]!, u: this.engine.u[net]! } : { v: 0, u: mask(w.width) };
     };
+    const hoverWire = this.hover ? scene.wireById.get(this.hover) : undefined;
+    const hoverNet = this.hoverNet ?? (hoverWire ? nets.wire[hoverWire.idx]! : null);
 
-    // Halos: critical path, then selection.
-    if (this.critical) {
-      const crit = new Path2D();
-      let any = false;
-      for (const w of vis)
-        if (this.critical.has(w.wire.from.part) && this.critical.has(w.wire.to.part)) {
-          crit.addPath(this.path(w));
-          any = true;
-        }
-      if (any) {
-        ctx.strokeStyle = "rgba(255, 159, 67, 0.35)";
-        ctx.lineWidth = Math.max(this.factory ? 14 : 7, 3 / z);
-        ctx.stroke(crit);
+    // Halos under the wires: critical path, the pointed-at signal (its whole net), then the selection.
+    const halo = (pick: (w: WireInfo) => boolean, color: string, alpha: number, extra: number) => {
+      const groups = new Map<number, Path2D>();
+      for (const w of vis) {
+        if (!pick(w)) continue;
+        const width = Math.max(this.wireWidth(w, false) + extra, (extra * 0.6) / z);
+        const key = Math.round(width * 4) / 4;
+        let path = groups.get(key);
+        if (!path) groups.set(key, (path = new Path2D()));
+        path.addPath(this.path(w));
       }
-    }
-    if (this.selection.size) {
-      const sel = new Path2D();
-      let any = false;
-      for (const w of vis)
-        if (this.selection.has(w.wire.id)) {
-          sel.addPath(this.path(w));
-          any = true;
-        }
-      if (any) {
-        ctx.strokeStyle = this.pal.accent;
-        ctx.globalAlpha = this.factory ? 0.7 : 0.45;
-        ctx.lineWidth = Math.max(this.factory ? 13 : 6, 3 / z);
-        ctx.stroke(sel);
-        ctx.globalAlpha = 1;
+      if (!groups.size) return;
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = alpha;
+      for (const [width, path] of groups) {
+        ctx.lineWidth = width;
+        ctx.stroke(path);
       }
-    }
+      ctx.globalAlpha = 1;
+    };
+    if (this.critical) halo((w) => this.critical!.has(w.wire.from.part) && this.critical!.has(w.wire.to.part), "#ff9f43", 0.35, this.factory ? 11 : 5);
+    if (hoverNet !== null && hoverNet >= 0 && !lod) halo((w) => nets.wire[w.idx] === hoverNet && !this.selection.has(w.wire.id), this.pal.accent, 0.16, 6);
+    if (this.selection.size) halo((w) => this.selection.has(w.wire.id), this.pal.accent, this.factory ? 0.6 : 0.3, this.factory ? 10 : 6);
 
     const belts = this.factory && !lod;
-    if (belts) this.drawBeds(ctx, vis, val, z);
+    if (belts) this.drawBeds(ctx, vis, val);
 
     // Bucket wires by look so each bucket is a single stroke() call.
     const buckets = new Map<string, { color: string; width: number; dash: boolean; path: Path2D }>();
+    const bucket = (color: string, width: number, dash: boolean) => {
+      const key = `${color}|${width}|${dash ? 1 : 0}`;
+      let b = buckets.get(key);
+      if (!b) buckets.set(key, (b = { color, width, dash, path: new Path2D() }));
+      return b;
+    };
+    // Ribbon cables: a blue sheath, a paper core, then one lit or dark strand per bit.
+    const sheaths = new Map<number, Path2D>();
+    const cores = new Map<number, Path2D>();
+    const strandPaths = new Map<string, { color: string; width: number; path: Path2D }>();
+    const clockLines = new Map<string, Path2D>();
     const pills: { w: WireInfo; v: number; u: number; color: string }[] = [];
-    const badges: { w: WireInfo; color: string }[] = [];
+    const badges = new Map<string, { w: WireInfo; color: string }>();
     const px = 1 / z; // one screen pixel in world units
     for (const w of vis) {
       const { v, u } = val(w);
       const color = this.color(w, v, u);
       const bus = w.width > 1;
       const high = !bus && !u && v === 1;
-      const hovered = this.hover === w.wire.id;
-      let width = bus ? busAppearance(w.width).stroke * (belts ? .85 : 1) : belts ? high ? 2.4 : 1.3 : high ? 2.3 : 1.8;
-      if (hovered) width += 0.9;
+      const allUnknown = u === mask(w.width);
+      let width = this.wireWidth(w, high);
       if (lod) width = Math.min(width, (bus ? 2 : high ? 1.4 : 1) * px) * (this.factory ? 1.8 : 1);
-      const dash = u === mask(w.width) && !w.mismatch;
-      const key = `${color}|${width}|${dash ? 1 : 0}`;
-      let b = buckets.get(key);
-      if (!b) {
-        b = { color, width, dash, path: new Path2D() };
-        buckets.set(key, b);
+      const dash = allUnknown && !w.mismatch;
+      if (!lod && !belts && bus && !w.mismatch && !allUnknown && ribbonVisible(w.width, z)) {
+        const sheath = sheaths.get(width) ?? new Path2D();
+        sheaths.set(width, sheath);
+        sheath.addPath(this.path(w));
+        const core = cores.get(width) ?? new Path2D();
+        cores.set(width, core);
+        core.addPath(this.path(w));
+        const lines = this.strands(w);
+        const strandWidth = ribbonPitch(w.width) * 0.64;
+        for (let i = 0; i < lines.length; i++) {
+          const bit = (u >>> i) & 1 ? this.pal.x : (v >>> i) & 1 ? this.pal.high : this.pal.low;
+          const key = `${bit}|${strandWidth}`;
+          let sp = strandPaths.get(key);
+          if (!sp) strandPaths.set(key, (sp = { color: bit, width: strandWidth, path: new Path2D() }));
+          sp.path.addPath(lines[i]!);
+        }
+      } else bucket(color, width, dash).path.addPath(this.path(w));
+      if (w.clock && !lod && !belts && !bus && !dash) {
+        let ticks = clockLines.get(color);
+        if (!ticks) clockLines.set(color, (ticks = new Path2D()));
+        ticks.addPath(this.path(w));
       }
-      b.path.addPath(this.path(w));
       if (!lod && this.flowCount < FLOW_CAP && !w.mismatch && (high || (belts && bus && !u && v !== 0))) {
         if (belts) this.flowWires.push(w);
         this.flowCount++;
       }
-      // Calm canvas: a bus shows its value when you point at it (or when it's wrong), not all the time.
-      if (!lod && w.mid && (w.mismatch || ((hovered || this.selection.has(w.wire.id)) && z >= 0.5))) pills.push({ w, v, u, color });
-      else if (!lod && bus && z >= 1 && w.len > 40 && !w.mismatch) badges.push({ w, color });
+      // Calm canvas: a selected bus shows its value on the cable (hover uses the card), and a wrong one always does.
+      if (!lod && w.mid && (w.mismatch || (this.selection.has(w.wire.id) && bus && z >= 0.5))) pills.push({ w, v, u, color });
+      // One width mark per cable, next to its driver (fan-out branches share it).
+      const src = `${w.wire.from.part}:${w.wire.from.pin}`;
+      if (!lod && bus && z * BUS_WIDTH_FONT_SIZE >= 9.5 && w.len > 30 && !w.mismatch && !badges.has(src)) badges.set(src, { w, color });
     }
     for (const b of buckets.values()) {
       ctx.strokeStyle = b.color;
@@ -436,31 +501,68 @@ export class FlowLayer {
       ctx.stroke(b.path);
     }
     ctx.setLineDash([]);
+    // Clock lines read like a railway: the same green/grey wire, crossed by short regular ticks.
+    if (clockLines.size) {
+      ctx.save();
+      ctx.lineCap = "butt";
+      ctx.lineJoin = "miter";
+      ctx.lineWidth = CLOCK_TICK_WIDTH;
+      ctx.setLineDash([1, 9]);
+      ctx.lineDashOffset = -6;
+      for (const [color, ticks] of clockLines) {
+        ctx.strokeStyle = color;
+        ctx.stroke(ticks);
+      }
+      ctx.restore();
+    }
+    if (sheaths.size) {
+      ctx.strokeStyle = this.pal.bus;
+      for (const [width, path] of sheaths) {
+        ctx.lineWidth = width;
+        ctx.stroke(path);
+      }
+      ctx.strokeStyle = RIBBON_CORE;
+      for (const [width, path] of cores) {
+        ctx.lineWidth = width - RIBBON_SHEATH * 2;
+        ctx.stroke(path);
+      }
+      ctx.lineCap = "butt";
+      ctx.lineJoin = "miter";
+      for (const sp of strandPaths.values()) {
+        ctx.strokeStyle = sp.color;
+        ctx.lineWidth = sp.width;
+        ctx.stroke(sp.path);
+      }
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+    }
     // A split never looks like a crossing, and a crossing never looks like a split.
     if (!lod) this.drawJoins(ctx, scene, val, r);
     // Reduced motion: belts keep their chevrons, frozen, so direction and "busy" still read without movement.
     if (belts && (this.reduced || this.explaining) && this.flowWires.length) this.drawChevrons(ctx, 0);
 
     // Classic bus notation: a slash with the width, just after the driver.
-    for (const { w, color } of badges) this.widthBadge(ctx, w, color);
-    // Bus value pills (pointed-at or mismatched wires only).
+    for (const { w, color } of badges.values()) this.widthBadge(ctx, w, color);
+    // Bus value pills (pointed-at or mismatched wires only): a small white card, never on top of a part.
     if (pills.length) {
-      ctx.font = "600 8px JetBrains Mono, ui-monospace, Menlo, monospace";
+      const size = Math.max(9, 11 / z);
+      ctx.font = `600 ${size}px JetBrains Mono, ui-monospace, Menlo, monospace`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       for (const { w, v, u, color } of pills) {
         const m = w.mid!;
-        const text = w.mismatch ? `${w.width}≠${w.toWidth}` : formatValue(v, u, w.width, w.width > 4 ? "hex" : "dec");
-        const tw = Math.max(28, ctx.measureText(text).width + 10);
+        const text = w.mismatch ? `${w.width} → ${w.toWidth}` : busValueText(v, u, w.width);
+        const tw = Math.max(size * 2.6, ctx.measureText(text).width + size * 1.2);
+        const th = size * 1.6;
         const cx = m.x * G;
         const cy = m.y * G;
-        roundRect(ctx, cx - tw / 2, cy - 7, tw, 14, 7);
-        ctx.fillStyle = this.pal.canvas;
+        roundRect(ctx, cx - tw / 2, cy - th / 2, tw, th, th / 2);
+        ctx.fillStyle = "#ffffff";
         ctx.fill();
-        ctx.lineWidth = 1;
+        ctx.lineWidth = Math.max(1, 1.2 / z);
         ctx.strokeStyle = color;
         ctx.stroke();
-        ctx.fillStyle = color;
+        ctx.fillStyle = w.mismatch ? this.pal.err : color === this.pal.bus ? this.pal.bus : "#2c3442";
         ctx.fillText(text, cx, cy + 0.5);
       }
     }
@@ -475,10 +577,9 @@ export class FlowLayer {
       const { v, u } = val(w);
       const bus = w.width > 1;
       const high = !bus && !u && v === 1;
-      const width = bus ? busAppearance(w.width).stroke * (this.factory ? .85 : 1) : this.factory ? high ? 2.4 : 1.3 : high ? 2.3 : 1.8;
-      return { color: this.color(w, v, u), width: width + (this.hover === id ? .9 : 0), bus };
+      return { color: this.color(w, v, u), width: this.wireWidth(w, high), bus };
     };
-    const gap = this.factory ? "#0d1118" : this.pal.canvas;
+    const gap = this.factory ? FLOOR : this.pal.canvas;
     ctx.save();
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -493,7 +594,7 @@ export class FlowLayer {
         for (const hop of scene.hops) {
           if (hop.over !== w.wire.id || Math.abs(hop.y * G - bridge[0]!.y) > .001 || hop.x * G < Math.min(...xs) || hop.x * G > Math.max(...xs)) continue;
           const under = look(hop.under);
-          const half = (under?.width ?? 1.8) / 2 + .6;
+          const half = (under?.width ?? 2.6) / 2 + .25;
           ctx.save();
           ctx.beginPath();
           ctx.rect(hop.x * G - half, Math.min(...ys) - over.width - 2, half * 2, Math.max(...ys) - Math.min(...ys) + over.width * 2 + 4);
@@ -518,14 +619,15 @@ export class FlowLayer {
       if (!l) continue;
       ctx.fillStyle = l.color;
       ctx.beginPath();
-      ctx.arc(j.x * G, j.y * G, l.bus ? 3.8 : 3, 0, Math.PI * 2);
+      // A dot clearly wider than the wire: about twice its thickness, never smaller than a pin.
+      ctx.arc(j.x * G, j.y * G, Math.max(3.2, l.width * 0.95), 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
   }
 
   /** Conveyor belt beds under the value strokes: rails, dark bed, static slats and a tint on busy belts. */
-  private drawBeds(ctx: CanvasRenderingContext2D, vis: WireInfo[], val: (w: WireInfo) => { v: number; u: number }, z: number) {
+  private drawBeds(ctx: CanvasRenderingContext2D, vis: WireInfo[], val: (w: WireInfo) => { v: number; u: number }) {
     const single = new Path2D();
     const bus = new Path2D();
     const hot = new Path2D();
@@ -552,23 +654,28 @@ export class FlowLayer {
     ctx.save();
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    // One quiet channel under each trace (DESIGN.md: depth without decoration).
-    ctx.strokeStyle = "#0d1118";
-    ctx.lineWidth = 5.4;
+    // A belt: a darker rail edge, then a light rubber bed under the value stroke.
+    ctx.strokeStyle = BELT_RAIL;
+    ctx.lineWidth = 6.6;
     ctx.stroke(single);
-    ctx.lineWidth = 8.6;
+    ctx.lineWidth = 10;
+    ctx.stroke(bus);
+    ctx.strokeStyle = BELT_BED;
+    ctx.lineWidth = 5;
+    ctx.stroke(single);
+    ctx.lineWidth = 8.4;
     ctx.stroke(bus);
     // busy belts glow from inside
     if (nHot) {
       ctx.strokeStyle = this.pal.high;
-      ctx.globalAlpha = 0.14;
-      ctx.lineWidth = 5.4;
+      ctx.globalAlpha = 0.22;
+      ctx.lineWidth = 5;
       ctx.stroke(hot);
     }
     if (nBusHot) {
       ctx.strokeStyle = this.pal.bus;
-      ctx.globalAlpha = 0.1;
-      ctx.lineWidth = 8.6;
+      ctx.globalAlpha = 0.16;
+      ctx.lineWidth = 8.4;
       ctx.stroke(busHot);
     }
     ctx.restore();
@@ -603,30 +710,36 @@ export class FlowLayer {
       }
     }
     ctx.lineWidth = 1.3;
-    ctx.strokeStyle = "rgba(225,255,242,0.85)";
-    ctx.shadowColor = this.pal.high;
-    ctx.shadowBlur = this.flowWires.length < 120 ? 3 * z * this.dpr : 0;
+    ctx.strokeStyle = "rgba(255,255,255,0.95)";
     ctx.stroke(one);
-    ctx.strokeStyle = "rgba(210,240,255,0.8)";
-    ctx.shadowColor = this.pal.bus;
     ctx.stroke(bus);
     ctx.restore();
   }
 
   private widthBadge(ctx: CanvasRenderingContext2D, w: WireInfo, color: string) {
-    const { x, y, label } = busWidthBadge(w);
+    const { x, y, label, horizontal } = busWidthBadge(w);
+    const half = busAppearance(w.width).stroke / 2 + 2.5;
     ctx.save();
     ctx.strokeStyle = color;
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1.4;
+    ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(x - 3, y + 3.5);
-    ctx.lineTo(x + 3, y - 3.5);
+    if (horizontal) {
+      ctx.moveTo(x - half * 0.6, y + half);
+      ctx.lineTo(x + half * 0.6, y - half);
+    } else {
+      ctx.moveTo(x - half, y + half * 0.6);
+      ctx.lineTo(x + half, y - half * 0.6);
+    }
     ctx.stroke();
     ctx.font = `700 ${BUS_WIDTH_FONT_SIZE}px JetBrains Mono, ui-monospace, Menlo, monospace`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
+    // A paper halo keeps the count legible where it meets the grid or a neighbouring wire.
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = this.pal.canvas;
+    ctx.strokeText(label.text, label.x, label.y);
     ctx.fillStyle = color;
-    ctx.globalAlpha = 0.9;
     ctx.fillText(label.text, label.x, label.y);
     ctx.restore();
   }
@@ -793,7 +906,7 @@ export class FlowLayer {
       ctx.drawImage(this.sprite(this.pal.bus, 10), x - 10, y - 10, 20, 20);
       ctx.globalAlpha = alpha;
       roundRect(ctx, x - tw / 2, y - th / 2 + D, tw, th, 2);
-      ctx.fillStyle = "#1c6a8f";
+      ctx.fillStyle = "#1f5f9e";
       ctx.fill();
       roundRect(ctx, x - tw / 2, y - th / 2, tw, th, 2);
       ctx.fillStyle = this.pal.bus;
@@ -813,15 +926,15 @@ export class FlowLayer {
       ctx.drawImage(this.sprite(this.pal.high, 11), x - 11, y - 11, 22, 22);
     }
     ctx.globalAlpha = alpha * (one ? 1 : 0.85);
-    ctx.fillStyle = one ? "#0e8f5a" : "#0a0d14";
+    ctx.fillStyle = one ? "#137a50" : "#b4ab97";
     ctx.fillRect(x - r, y - r + D, r * 2, r * 2);
-    ctx.fillStyle = one ? "#7dffc8" : "#1a2130";
+    ctx.fillStyle = one ? this.pal.high : "#f3efe4";
     ctx.fillRect(x - r, y - r, r * 2, r * 2);
     if (one) {
       ctx.fillStyle = "rgba(255,255,255,0.75)";
       ctx.fillRect(x - r + 0.7, y - r + 0.6, r * 2 - 1.4, 0.9);
     } else {
-      ctx.strokeStyle = "#9aa8c7";
+      ctx.strokeStyle = "#8a8170";
       ctx.lineWidth = 0.8;
       ctx.strokeRect(x - r + 0.4, y - r + 0.4, r * 2 - 0.8, r * 2 - 0.8);
     }
@@ -929,7 +1042,7 @@ export class FlowLayer {
       ctx.font = `800 ${(10 * pop).toFixed(2)}px Inter, ui-sans-serif, system-ui, sans-serif`;
       const y = f.y - 8 - 20 * rise;
       ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(4,10,8,0.85)";
+      ctx.strokeStyle = "rgba(255,255,255,0.95)";
       ctx.strokeText(f.text, f.x, y);
       ctx.fillStyle = f.color;
       ctx.fillText(f.text, f.x, y);
@@ -963,4 +1076,55 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
+}
+
+/** A polyline shifted sideways by `o` (positive = right of travel), mitred at every corner. */
+export function offsetPolyline(pts: readonly Vec[], o: number): Vec[] {
+  const clean: Vec[] = [];
+  for (const p of pts) {
+    const last = clean[clean.length - 1];
+    if (!last || Math.abs(last.x - p.x) > 1e-6 || Math.abs(last.y - p.y) > 1e-6) clean.push(p);
+  }
+  if (clean.length < 2 || o === 0) return clean.map((p) => ({ x: p.x, y: p.y }));
+  const normal = (a: Vec, b: Vec) => {
+    const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    return { x: -(b.y - a.y) / l, y: (b.x - a.x) / l };
+  };
+  return clean.map((p, i) => {
+    const n0 = i > 0 ? normal(clean[i - 1]!, p) : null;
+    const n1 = i < clean.length - 1 ? normal(p, clean[i + 1]!) : null;
+    if (!n0 || !n1) {
+      const n = (n0 ?? n1)!;
+      return { x: p.x + n.x * o, y: p.y + n.y * o };
+    }
+    const k = 1 + n0.x * n1.x + n0.y * n1.y;
+    if (k < 0.2) return { x: p.x + n1.x * o, y: p.y + n1.y * o };
+    return { x: p.x + ((n0.x + n1.x) / k) * o, y: p.y + ((n0.y + n1.y) / k) * o };
+  });
+}
+
+/** Sample every sharp corner of a polyline as a quarter arc of radius `r` (like roundedPath). */
+export function roundCorners(points: readonly Vec[], r: number, steps = 6): Vec[] {
+  if (points.length < 3) return points.map((p) => ({ x: p.x, y: p.y }));
+  const out: Vec[] = [{ x: points[0]!.x, y: points[0]!.y }];
+  for (let i = 1; i < points.length - 1; i++) {
+    const p0 = points[i - 1]!, p1 = points[i]!, p2 = points[i + 1]!;
+    const l1 = Math.hypot(p1.x - p0.x, p1.y - p0.y), l2 = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    const k = Math.min(r, l1 / 2, l2 / 2);
+    if (k < 0.2 || !l1 || !l2) {
+      out.push({ x: p1.x, y: p1.y });
+      continue;
+    }
+    const a = { x: p1.x - ((p1.x - p0.x) / l1) * k, y: p1.y - ((p1.y - p0.y) / l1) * k };
+    const b = { x: p1.x + ((p2.x - p1.x) / l2) * k, y: p1.y + ((p2.y - p1.y) / l2) * k };
+    // Quadratic Bézier through the corner, the same curve as the SVG path's Q command.
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const u = 1 - t;
+      out.push({ x: u * u * a.x + 2 * u * t * p1.x + t * t * b.x, y: u * u * a.y + 2 * u * t * p1.y + t * t * b.y });
+    }
+  }
+  const last = points[points.length - 1]!;
+  out.push({ x: last.x, y: last.y });
+  return out;
 }

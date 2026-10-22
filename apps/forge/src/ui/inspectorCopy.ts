@@ -1,0 +1,50 @@
+import type { Locale } from "../i18n";
+
+type Translations = readonly [string, string, string, string, string, string];
+const localeIndex: Record<Locale, number> = { en: 0, pt: 1, fr: 2, hi: 3, "zh-TW": 4, "zh-CN": 5 };
+
+const copy = {
+  bits: ["Bits", "Bits", "Bits", "बिट", "位元", "位"],
+  custom: ["Custom", "Outro", "Autre", "अपना", "自訂", "自定义"],
+  oneBit: ["Carries 1 bit: 0 or 1.", "Leva 1 bit: 0 ou 1.", "Transporte 1 bit : 0 ou 1.", "1 बिट ले जाता है: 0 या 1।", "傳送 1 個位元：0 或 1。", "传送 1 位：0 或 1。"],
+  manyBits: ["Carries {n} bits, a number from 0 to {max}.", "Leva {n} bits, um número de 0 a {max}.", "Transporte {n} bits, un nombre de 0 à {max}.", "{n} बिट ले जाता है, 0 से {max} तक की संख्या।", "傳送 {n} 個位元，也就是 0 到 {max} 的數字。", "传送 {n} 位，也就是 0 到 {max} 的数字。"],
+  gateBits: ["Works on each bit separately.", "Age em cada bit separadamente.", "Agit sur chaque bit séparément.", "हर बिट पर अलग से काम करता है।", "分別作用在每個位元上。", "分别作用在每个位上。"],
+  inputs: ["Inputs", "Entradas", "Entrées", "इनपुट", "輸入數", "输入数"],
+  color: ["Colour", "Cor", "Couleur", "रंग", "顏色", "颜色"],
+  format: ["Show as", "Mostrar como", "Afficher en", "ऐसे दिखाएँ", "顯示為", "显示为"],
+  sel: ["Select bits", "Bits de seleção", "Bits de sélection", "चयन बिट", "選擇位元", "选择位"],
+  addr: ["Address bits", "Bits de endereço", "Bits d’adresse", "पता बिट", "位址位元", "地址位"],
+  value: ["Value", "Valor", "Valeur", "मान", "數值", "数值"],
+  dec: ["Decimal", "Decimal", "Décimal", "दशमलव", "十進位", "十进制"],
+  hex: ["Hex", "Hex", "Hex", "हेक्स", "十六進位", "十六进制"],
+  bin: ["Binary", "Binário", "Binaire", "बाइनरी", "二進位", "二进制"],
+  signed: ["Signed", "Com sinal", "Signé", "चिह्नित", "有號", "有符号"],
+  selected: ["{n} selected", "{n} selecionadas", "{n} sélectionnées", "{n} चुने गए", "已選取 {n} 個", "已选择 {n} 个"],
+  align: ["Line up", "Alinhar", "Aligner", "सीध में करें", "對齊", "对齐"],
+  makeChipHint: ["Wires that cross the selection become the chip’s pins.", "Fios que cruzam a seleção viram os pinos do chip.", "Les fils qui traversent la sélection deviennent les broches de la puce.", "चयन को पार करने वाले तार चिप के पिन बनते हैं।", "穿過選取範圍的導線會變成晶片的接腳。", "穿过选择范围的导线会变成芯片的引脚。"],
+  wire: ["Wire", "Fio", "Fil", "तार", "導線", "导线"],
+  alignLeft: ["Align left", "Alinhar à esquerda", "Aligner à gauche", "बाएँ सीध", "靠左對齊", "左对齐"],
+  alignCenter: ["Align centres", "Alinhar centros", "Aligner les centres", "बीच में सीध", "置中對齊", "居中对齐"],
+  alignTop: ["Align top", "Alinhar ao topo", "Aligner en haut", "ऊपर सीध", "靠上對齊", "顶部对齐"],
+  alignMiddle: ["Align middles", "Alinhar ao meio", "Aligner au milieu", "मध्य सीध", "垂直置中", "垂直居中"],
+  spreadH: ["Spread out sideways", "Distribuir na horizontal", "Répartir horizontalement", "आड़ा फैलाएँ", "水平平均分布", "水平均匀分布"],
+  spreadV: ["Spread out up and down", "Distribuir na vertical", "Répartir verticalement", "खड़ा फैलाएँ", "垂直平均分布", "垂直均匀分布"],
+} satisfies Record<string, Translations>;
+
+export type InspectorCopyKey = keyof typeof copy;
+export function inspectorText(locale: Locale, key: InspectorCopyKey, vars?: Record<string, string | number>) {
+  let text: string = copy[key][localeIndex[locale]]!;
+  if (vars) for (const [name, value] of Object.entries(vars)) text = text.replaceAll(`{${name}}`, String(value));
+  return text;
+}
+
+/** Plain-language label for a part setting; unknown keys keep the library's own label. */
+export function settingLabel(locale: Locale, key: string, fallback: string) {
+  return key in copy ? inspectorText(locale, key as InspectorCopyKey) : fallback;
+}
+
+/** Plain sentence for a bit width, e.g. "Carries 8 bits, a number from 0 to 255." */
+export function bitWidthSentence(locale: Locale, bits: number) {
+  if (bits <= 1) return inspectorText(locale, "oneBit");
+  return inspectorText(locale, "manyBits", { n: bits, max: (2 ** bits - 1).toLocaleString(locale) });
+}

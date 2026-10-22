@@ -1,5 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CpuCycle, CpuRun } from "./harness";
+import { editor } from "../state/editor";
+import { useStore } from "../state/store";
+import { programUi } from "./programCopy";
 
 /**
  * Views of a CPU harness run: a small "screen" that ticks through the program as it ran on your
@@ -14,6 +17,7 @@ const outputsUpTo = (run: CpuRun, upto: number) => run.cycles.slice(0, upto).fil
 
 /** Plays a run back: PC, instruction and outputs ticking. `ms` is the whole playback's length. */
 export function CpuTicker({ run, ms = 1200, onDone, label }: { run: CpuRun; ms?: number; onDone?: () => void; label?: string }) {
+  const locale = useStore(editor, (st) => st.locale);
   const total = run.cycles.length;
   const [i, setI] = useState(0);
   const done = useRef(onDone);
@@ -42,9 +46,9 @@ export function CpuTicker({ run, ms = 1200, onDone, label }: { run: CpuRun; ms?:
       <div className="cpu-ticker-head">
         <span className="cpu-led" />
         <b>{label ?? run.name}</b>
-        {run.inputs.length > 0 && <small>in {run.inputs.join(" ")}</small>}
+        {run.inputs.length > 0 && <small>{programUi(locale, "input")} {run.inputs.join(" ")}</small>}
         <span className="cpu-grow" />
-        <small className="mono">cycle {c?.n ?? 0}</small>
+        <small className="mono">{programUi(locale, "cycle", { n: c?.n ?? 0 })}</small>
       </div>
       <div className="cpu-screen">
         <div className="cpu-pc">

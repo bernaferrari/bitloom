@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { lightAppearance } from "../render/lightAppearance";
-import { createIOHardware3D, type IOHardwareResources } from "./ioHardware3d";
+import { bulbLook, controlLook, createIOHardware3D, readoutLook, type IOHardwareResources } from "./ioHardware3d";
 
 function resources() {
   const geometries = new Map<string, THREE.BufferGeometry>();
@@ -26,7 +25,9 @@ describe("physical input and indicator hardware", () => {
     expect(hardware.footprint).toEqual({ w, h });
     for (const signal of signals) {
       hardware.update(signal); hardware.group.updateMatrixWorld(true);
-      const bounds = new THREE.Box3().setFromObject(hardware.group, true);
+      // The solid hardware stays inside its footprint; only a lit bulb's printed glow may spill.
+      const bounds = new THREE.Box3();
+      hardware.group.traverse((object) => { if (object instanceof THREE.Mesh && !object.userData.glow) bounds.expandByObject(object, true); });
       expect(bounds.min.x).toBeGreaterThanOrEqual(-0.000001);
       expect(bounds.min.y).toBeGreaterThanOrEqual(-0.000001);
       expect(bounds.min.z).toBeGreaterThanOrEqual(-0.000001);
@@ -41,15 +42,17 @@ describe("physical input and indicator hardware", () => {
     }
   });
 
-  it("prints an exact 0, 1 or X directly on the actual diffused LED lens", () => {
+  it("prints an exact 0, 1 or X directly on the bulb, lit in its own colour only for 1", () => {
     const { callbacks } = resources(), hardware = createIOHardware3D({ kind: "led", w: 0.2, h: 0.2, color: "#ff5a5f" }, callbacks);
     const lens = hardware.group.getObjectByName("io-led-lens") as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
     const value = hardware.group.getObjectByName("io-led-value") as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+    const halo = hardware.group.getObjectByName("io-led-halo")!;
     for (const signal of signals) {
       hardware.update(signal);
-      const expected = lightAppearance(signal, "#ff5a5f");
+      const expected = bulbLook(signal, "#ff5a5f");
       expect(value.material.map?.name).toBe(`${expected.text}:${expected.ink}`);
-      expect(lens.material.color.getHexString()).toBe(expected.lens.slice(1));
+      expect(lens.material.color.getHexString()).toBe(expected.fill.slice(1));
+      expect(halo.visible).toBe(expected.state === "high");
       expect(value.position.y - lens.position.y).toBeGreaterThan(0);
       expect(value.userData.noShadow).toBe(true);
     }
@@ -57,25 +60,40 @@ describe("physical input and indicator hardware", () => {
     hardware.update(signals[1]); expect(lens.material.emissiveIntensity).toBeGreaterThan(0);
   });
 
-  it("makes a real aperture around the inset lens instead of painting a target onto a solid cap", () => {
+  it("seats a round glass bulb in a grey rim, like the 2D bulb's outline", () => {
     const hardware = createIOHardware3D({ kind: "led", w: 0.2, h: 0.2 }, resources().callbacks);
     hardware.group.updateMatrixWorld(true);
-    const shoulder = hardware.group.getObjectByName("io-led-shoulder")!;
     const ray = new THREE.Raycaster(new THREE.Vector3(0.1, 1, 0.1), new THREE.Vector3(0, -1, 0));
-    expect(ray.intersectObject(shoulder, false)).toHaveLength(0);
-    expect(ray.intersectObject(hardware.group.getObjectByName("io-led-lens")!, false).length).toBeGreaterThan(0);
+    const [first] = ray.intersectObjects(hardware.pickables.filter((mesh) => mesh.name !== "io-led-value"), false);
+    expect(first?.object.name).toBe("io-led-lens");
+    const rim = hardware.group.getObjectByName("io-led-housing") as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial[]>;
+    expect(rim.material[0]!.color.getHexString()).toBe("9aa1ab");
   });
 
-  it("gives the rocker opposite physical detents, attached 0/1 marks and a neutral unknown state", () => {
+  it("slides the toggle knob to the 1 side, colours the pill like the board and centres it when unknown", () => {
     const hardware = createIOHardware3D({ kind: "switch", w: 0.4, h: 0.2 }, resources().callbacks);
-    const rocker = hardware.group.getObjectByName("io-switch-rocker")!;
-    const marks = hardware.group.getObjectByName("io-switch-marks")!;
-    expect(marks.parent).toBe(rocker);
-    hardware.update(signals[0]); const low = rocker.rotation.z;
-    hardware.update(signals[1]); expect(rocker.rotation.z).toBe(-low);
-    expect(low).toBeGreaterThan(0);
-    hardware.update(signals[2]); expect(rocker.rotation.z).toBe(0);
+    const knob = hardware.group.getObjectByName("io-switch-knob")!;
+    const pill = hardware.group.getObjectByName("io-switch-housing") as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+    hardware.update(signals[0]); const low = knob.position.x;
+    expect(pill.material.color.getHexString()).toBe(controlLook(signals[0]).fill.slice(1));
+    hardware.update(signals[1]); const high = knob.position.x;
+    expect(pill.material.color.getHexString()).toBe(controlLook(signals[1]).fill.slice(1));
+    expect(high).toBeGreaterThan(low);
+    expect(low + high).toBeCloseTo(0.4);
+    hardware.update(signals[2]); expect(knob.position.x).toBeCloseTo(0.2);
     expect(hardware.group.userData.state).toBe("unknown");
+  });
+
+  it("animates a toggle only when asked, over the board's 160 ms", () => {
+    const hardware = createIOHardware3D({ kind: "switch", w: 0.4, h: 0.2 }, resources().callbacks);
+    const knob = hardware.group.getObjectByName("io-switch-knob")!;
+    hardware.update(signals[0]); const low = knob.position.x;
+    hardware.update(signals[1], true);
+    expect(knob.position.x).toBeCloseTo(low);
+    expect(hardware.advance(0.08)).toBe(true);
+    expect(knob.position.x).toBeGreaterThan(low);
+    expect(hardware.advance(0.1)).toBe(false);
+    expect(knob.position.x).toBeCloseTo(0.3);
   });
 
   it("depresses the matching momentary cap only while the observed signal is high", () => {
@@ -88,10 +106,10 @@ describe("physical input and indicator hardware", () => {
 
   it.each(["switch", "button"] as const)("shows a parent-driven %s as a passive inset readout", (kind) => {
     const hardware = createIOHardware3D({ kind, w: 0.4, h: 0.2, driven: true }, resources().callbacks);
-    expect(hardware.group.getObjectByName("io-switch-rocker")).toBeUndefined();
+    expect(hardware.group.getObjectByName("io-switch-knob")).toBeUndefined();
     expect(hardware.group.getObjectByName("io-button-plunger")).toBeUndefined();
     const value = hardware.group.getObjectByName(`io-${kind}-value`) as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
-    for (const signal of signals) { hardware.update(signal); expect(value.material.map?.name).toBe(`${lightAppearance(signal).text}:${lightAppearance(signal).ink}`); }
+    for (const signal of signals) { hardware.update(signal); expect(value.material.map?.name).toBe(`${readoutLook(signal).text}:${readoutLook(signal).ink}`); }
     expect(hardware.topHeight).toBeLessThan(0.1);
   });
 

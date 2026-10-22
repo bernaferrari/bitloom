@@ -1,8 +1,12 @@
 import type { CSSProperties } from "react";
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
+  clockCycles,
   editor,
+  emptyProject,
   engine,
+  loadProject,
+  stepClock,
   openCircuit,
   requestFit,
   setView,
@@ -11,20 +15,23 @@ import {
   redo,
 } from "../state/editor";
 import { useStore } from "../state/store";
+import { circuitTiming, formatHz, formatPs } from "../sim/timing";
 import { downloadJson, shareLink } from "../state/storage";
-import type { ViewMode } from "../model/types";
+import type { Project, ViewMode } from "../model/types";
+import type { Locale } from "../i18n";
 import { I, Logo } from "./icons";
 import { LocalePicker } from "./LocalePicker";
 import { useT } from "./useT";
 import { openPartPicker, viewport } from "../canvas/place";
-import { SignalToggle, SignalDetailChoices } from "./SignalToggle";
+import { SignalDetailChoices } from "./SignalToggle";
 import { openCircuitNavigator } from "./CircuitNavigator";
 import { MAX_ZOOM, MIN_ZOOM, zoomAt } from "../canvas/Canvas2D";
 import { editorChromeCopy } from "./editorChromeCopy";
 import { navigatorText } from "./circuitNavigatorCopy";
 import { cancelPlacing } from "./game/placing";
-import { ChromeDisclosure } from "./ChromeDisclosure";
+import { PartsBar } from "./PartsBar";
 import "./editorChrome.css";
+import "./partsBar.css";
 import { isFirstPixelProject } from "../game/firstPixel";
 import { startDemoRecording } from "../state/circuitDemo";
 
@@ -50,15 +57,12 @@ export function TopBar({
   const project = useStore(editor, (s) => s.project);
   const active = useStore(editor, (s) => s.active);
   const trail = useStore(editor, (s) => s.trail);
-  const view = useStore(editor, (s) => s.view);
   const fromCourse = useStore(editor, (s) => s.fromCourse);
-  const locale = useStore(editor, (s) => s.locale);
   const [name, setName] = useState(project.name);
   const nameCancelled = useRef(false);
   useEffect(() => setName(project.name), [project.name]);
   const circuit = project.circuits[active]!;
   const learning = isFirstPixelProject(project) && active === project.main;
-  const viewLabel = view === "2d" ? "2D" : view === "iso" ? "2.5D" : view === "pcb" ? editorChromeCopy(locale, "board") : "3D";
 
   return (
     <header className="topbar cs-editor-topbar">
@@ -132,139 +136,101 @@ export function TopBar({
         )}
       </div>
 
-      <div className="center cs-editor-view-controls">
-        <ChromeDisclosure label={t("gm.view")} triggerClassName="cs-view-trigger"
-          triggerLabel={`${t("gm.view")} ${viewLabel}`}
-          trigger={<span>{t("gm.view")} <strong>{viewLabel}</strong></span>}>
-          {(close) => <>
-            <div className="cs-view-choices" role="group" aria-label={t("gm.view")}>
-              {VIEWS.map((v) => {
-                const Icon = I[v.icon];
-                return <button key={v.id} type="button" className="cs-chrome-option" aria-label={t(`view.${v.id}`)} aria-pressed={view === v.id}
-                  onClick={() => { setView(v.id); close(); }}>
-                  <Icon size={17} aria-hidden /><span>{t(`view.${v.id}`)}</span><kbd>{v.key}</kbd>{view === v.id && <I.check size={15} aria-hidden />}
-                </button>;
-              })}
-            </div>
-            <button className="cs-chrome-option cs-pro-panels-toggle" type="button"
-              aria-label={t("left.parts")} aria-expanded={panelsOpen}
-              aria-controls={`${panelsId}-parts`} onClick={() => { onTogglePanels(); close(); }}>
-              <I.panel size={17} aria-hidden /><span>{t("left.parts")}</span>{panelsOpen && <I.check size={15} aria-hidden />}
-            </button>
-          </>}
-        </ChromeDisclosure>
-        {learning ? <ChromeDisclosure label={editorChromeCopy(locale, "tools")} triggerClassName="cs-learning-tools" trigger={<span>{editorChromeCopy(locale, "tools")}</span>}>
-          {(close) => <>
-            <button type="button" className="cs-chrome-option" aria-label={t("tool.add")} onClick={() => {
-              close();
-              if (view === "2d") openPartPicker();
-              else if (!panelsOpen) onTogglePanels();
-            }}><I.plus size={17} aria-hidden /><span>{t("tool.add")}</span><kbd>/</kbd></button>
-            <div className="cs-chrome-divider" />
-            <SignalDetailChoices />
-            <div className="cs-chrome-divider" />
-            <AnalysisActions close={close} onShowCircuitDetails={onShowCircuitDetails} />
-          </>}
-        </ChromeDisclosure> : <><SignalToggle /><AnalyzeOptions onShowCircuitDetails={onShowCircuitDetails} /></>}
-      </div>
-
       <div className="forge-right">
         <SimControls />
-        <ProjectOptions />
+        <MoreMenu learning={learning} panelsOpen={panelsOpen} panelsId={panelsId} onTogglePanels={onTogglePanels} onShowCircuitDetails={onShowCircuitDetails} />
       </div>
     </header>
   );
 }
 
-function AnalyzeOptions({ onShowCircuitDetails }: { onShowCircuitDetails?: () => void }) {
-  const t = useT();
-  const locale = useStore(editor, (s) => s.locale);
-  const slowmo = useStore(editor, (s) => s.slowmo);
-  const label = editorChromeCopy(locale, "analyze");
-  return <ChromeDisclosure label={label} triggerClassName="cs-analyze-trigger"
-    triggerDescription={slowmo ? t("sim.slowmo") : undefined}
-    trigger={<span className="cs-analysis-label" data-slowmo={slowmo || undefined}>{slowmo && <I.snail size={16} aria-hidden />}<span>{label}</span></span>}>
-    {(close) => <AnalysisActions close={close} onShowCircuitDetails={onShowCircuitDetails} />}
-  </ChromeDisclosure>;
-}
+const VIEW_LABEL: Record<ViewMode, (locale: Locale, t: (key: string) => string) => string> = {
+  "2d": (locale) => editorChromeCopy(locale, "view2d"),
+  iso: (_, t) => t("view.iso"),
+  "3d": (_, t) => t("view.3d"),
+  pcb: (locale) => editorChromeCopy(locale, "board"),
+};
 
-function AnalysisActions({ close, onShowCircuitDetails }: { close: () => void; onShowCircuitDetails?: () => void }) {
-  const t = useT();
-  const locale = useStore(editor, (s) => s.locale);
-  const bottom = useStore(editor, (s) => s.bottom);
-  const slowmo = useStore(editor, (s) => s.slowmo);
-  const hasClock = useSyncExternalStore(engine.subscribe, () => engine.hasClock());
-  return <>
-      {([{ id: "waves", icon: "waves" }, { id: "table", icon: "table" }, { id: "verilog", icon: "code" }] as const).map(({ id, icon }) => {
-        const Icon = I[icon];
-        return <button key={id} type="button" className="cs-chrome-option" aria-pressed={bottom === id}
-          onClick={() => { editor.set({ bottom: id }); close(); }}><Icon size={17} aria-hidden /><span>{t(`bottom.${id}`)}</span>{bottom === id && <I.check size={15} aria-hidden />}</button>;
-      })}
-      <button type="button" className="cs-chrome-option" onClick={() => { close(); openCircuitNavigator(); }}>
-        <I.layers size={17} aria-hidden /><span>{navigatorText(locale, "title")}</span>
-      </button>
-      {onShowCircuitDetails && <button type="button" className="cs-chrome-option" onClick={() => { close(); onShowCircuitDetails(); }}>
-        <I.panel size={17} aria-hidden /><span>{editorChromeCopy(locale, "circuitDetails")}</span>
-      </button>}
-      <div className="cs-chrome-divider" />
-      <button type="button" className="cs-chrome-option" aria-label={t("sim.step")} disabled={!hasClock} title={hasClock ? t("sim.step") : t("sim.needsClock")}
-        onClick={() => engine.tick()}><I.step size={17} aria-hidden /><span>{t("sim.step")}</span><kbd>.</kbd></button>
-      <button type="button" className="cs-chrome-option" aria-label={t("sim.slowmo")} aria-pressed={slowmo}
-        onClick={() => editor.set({ slowmo: !slowmo, ...(!slowmo ? { running: false } : {}) })}><I.snail size={17} aria-hidden /><span>{editorChromeCopy(locale, "slow")}</span>{slowmo && <I.check size={15} aria-hidden />}</button>
-    </>;
-}
-
-const SPEEDS = [0.5, 1, 2, 5, 10, 30, 32, 100, 250, 1000];
-
-/** A disclosure of secondary project controls, using native controls rather than menu-item semantics. */
-function ProjectOptions() {
+/** Everything that is not building or running lives behind one "More" button. */
+function MoreMenu({ learning, panelsOpen, panelsId, onTogglePanels, onShowCircuitDetails }: {
+  learning: boolean;
+  panelsOpen: boolean;
+  panelsId: string;
+  onTogglePanels: () => void;
+  onShowCircuitDetails?: () => void;
+}) {
   const t = useT();
   const locale = useStore(editor, (s) => s.locale);
   const sound = useStore(editor, (s) => s.sound);
-  const speed = useStore(editor, (s) => s.speed);
+  const view = useStore(editor, (s) => s.view);
+  const bottom = useStore(editor, (s) => s.bottom);
+  const slowmo = useStore(editor, (s) => s.slowmo);
   const project = useStore(editor, (s) => s.project);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
   const id = useId();
-  useSyncExternalStore(engine.subscribe, engine.getVersion);
-  const hasClock = engine.hasClock();
+  const text = (key: Parameters<typeof editorChromeCopy>[1]) => editorChromeCopy(locale, key);
   const close = () => {
     setOpen(false);
     trigger.current?.focus();
   };
   useEffect(() => {
     if (!open) return;
-    panel.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    panel.current?.querySelector<HTMLButtonElement>("[aria-pressed='true'], button")?.focus();
     const outside = (event: PointerEvent) => {
       if (!root.current?.contains(event.target as Node)) setOpen(false);
     };
     window.addEventListener("pointerdown", outside);
     return () => window.removeEventListener("pointerdown", outside);
   }, [open]);
-  const share = async () => {
+  const run = (action: () => void) => () => {
     close();
+    action();
+  };
+  const share = async () => {
     const url = await shareLink(project);
     try {
       await navigator.clipboard.writeText(url);
       toast(t("toast.shareCopied"), "ok");
     } catch {
-      prompt("Share link", url);
+      prompt(text("shareLink"), url);
     }
   };
+  const openFile = () => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".json,application/json";
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      try {
+        const next = JSON.parse(await file.text()) as Project;
+        if (!next.circuits || !next.main) throw new Error("not a circuit");
+        loadProject({ ...next, id: `p_${Math.random().toString(36).slice(2, 9)}`, levelId: undefined });
+      } catch {
+        toast(text("notCircuit"), "warn");
+      }
+    };
+    input.click();
+  };
+  const analysis = [
+    { id: "waves", icon: "waves", key: "T" },
+    { id: "table", icon: "table", key: "Y" },
+    { id: "verilog", icon: "code", key: "E" },
+  ] as const;
   return (
     <div
       ref={root}
-      className="cs-project-options"
+      className="cs-more"
       onBlur={(event) => {
-        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node))
-          setOpen(false);
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setOpen(false);
       }}
       onKeyDown={(event) => {
         if (!open) return;
         event.stopPropagation();
-        if (event.key === "Escape" && open) {
+        if (event.key === "Escape") {
           event.preventDefault();
           close();
         }
@@ -273,90 +239,93 @@ function ProjectOptions() {
       <button
         ref={trigger}
         type="button"
-        className="btn cs-project-options-trigger"
-        aria-label={editorChromeCopy(locale, "options")}
+        className="cs-more-trigger"
+        aria-label={text("more")}
         aria-expanded={open}
         aria-controls={id}
         aria-haspopup="dialog"
-        title={editorChromeCopy(locale, "options")}
         onClick={() => setOpen(!open)}
       >
-        <I.more size={18} />
-        <span>{editorChromeCopy(locale, "project")}</span>
+        <I.more size={20} aria-hidden />
+        <span>{text("more")}</span>
       </button>
       {open && (
-        <section
-          ref={panel}
-          id={id}
-          className="cs-project-options-panel"
-          role="dialog"
-          aria-label={editorChromeCopy(locale, "options")}
-        >
-          <div className="cs-project-options-heading">
-            <strong>{editorChromeCopy(locale, "options")}</strong>
-            <button type="button" className="icon-btn" aria-label={t("gm.close")} onClick={close}>
-              <I.x size={16} />
+        <section ref={panel} id={id} className="cs-more-panel cs-project-options-panel" role="dialog" aria-label={text("more")}>
+          <div className="cs-more-col">
+            {learning && (
+              <button type="button" className="cs-chrome-option" aria-label={t("tool.add")} aria-expanded={panelsOpen} aria-controls={`${panelsId}-parts`} onClick={run(() => {
+                if (editor.get().view === "2d") openPartPicker();
+                else if (!panelsOpen) onTogglePanels();
+              })}>
+                <I.plus size={18} aria-hidden /><span>{t("tool.add")}</span><kbd>/</kbd>
+              </button>
+            )}
+            <h3 className="cs-more-label">{t("gm.view")}</h3>
+            <div className="cs-more-views" role="group" aria-label={t("gm.view")}>
+              {VIEWS.map((v) => {
+                const Icon = I[v.icon];
+                const label = VIEW_LABEL[v.id](locale, t);
+                return (
+                  <button key={v.id} type="button" className="cs-more-view" aria-label={t(`view.${v.id}`)} aria-pressed={view === v.id} title={`${label}  ⌥${v.key}`} onClick={run(() => setView(v.id))}>
+                    <Icon size={20} aria-hidden />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <SignalDetailChoices />
+            <InfoViewChoices />
+            <h3 className="cs-more-label">{text("analyze")}</h3>
+            {analysis.map(({ id: tab, icon, key }) => {
+              const Icon = I[icon];
+              return (
+                <button key={tab} type="button" className="cs-chrome-option" aria-pressed={bottom === tab} onClick={run(() => editor.set({ bottom: bottom === tab ? null : tab }))}>
+                  <Icon size={18} aria-hidden /><span>{t(`bottom.${tab}`)}</span><kbd>{key}</kbd>
+                </button>
+              );
+            })}
+            <button type="button" className="cs-chrome-option" onClick={run(openCircuitNavigator)}>
+              <I.layers size={18} aria-hidden /><span>{navigatorText(locale, "title")}</span>
+            </button>
+            {onShowCircuitDetails && (
+              <button type="button" className="cs-chrome-option" onClick={run(onShowCircuitDetails)}>
+                <I.panel size={18} aria-hidden /><span>{text("circuitDetails")}</span>
+              </button>
+            )}
+            <button type="button" className="cs-chrome-option" aria-pressed={slowmo} title={text("slowHint")} onClick={() => editor.set({ slowmo: !slowmo, ...(!slowmo ? { running: false } : {}) })}>
+              <I.snail size={18} aria-hidden /><span>{text("slow")}</span><kbd>M</kbd>
             </button>
           </div>
-          <button
-            type="button"
-            className="cs-project-option"
-            onClick={() => {
-              downloadJson(project);
-              close();
-            }}
-          >
-            <I.download size={17} />
-            {t("top.export")}
-          </button>
-          <button type="button" className="cs-project-option" onClick={share}>
-            <I.share size={17} />
-            {t("top.share")}
-          </button>
-          <button type="button" className="cs-project-option" onClick={() => { close(); startDemoRecording(); }}>
-            <I.play size={17} />
-            {locale === "pt" ? "Gravar demonstração…" : "Record a demo…"}
-          </button>
-          <div className="cs-project-options-section">
-            <button
-              type="button"
-              className="cs-project-option"
-              aria-label={sound ? t("gm.soundOn") : t("gm.soundOff")}
-              aria-pressed={sound}
-              onClick={() => editor.set({ sound: !sound })}
-            >
-              {sound ? <I.sound size={17} /> : <I.mute size={17} />}
-              {sound ? t("gm.soundOn") : t("gm.soundOff")}
+          <div className="cs-more-col">
+            <h3 className="cs-more-label">{text("file")}</h3>
+            <button type="button" className="cs-chrome-option" onClick={run(() => loadProject(emptyProject()))}>
+              <I.filePlus size={18} aria-hidden /><span>{text("newCircuit")}</span>
             </button>
-            <div className="cs-project-option cs-project-language">
-              <span>{editorChromeCopy(locale, "language")}</span>
+            <button type="button" className="cs-chrome-option" onClick={run(openFile)}>
+              <I.folder size={18} aria-hidden /><span>{text("openFile")}</span>
+            </button>
+            <button type="button" className="cs-chrome-option" onClick={run(() => downloadJson(project))}>
+              <I.download size={18} aria-hidden /><span>{text("download")}</span>
+            </button>
+            <button type="button" className="cs-chrome-option" onClick={run(() => void share())}>
+              <I.share size={18} aria-hidden /><span>{text("shareLink")}</span>
+            </button>
+            <button type="button" className="cs-chrome-option" onClick={run(startDemoRecording)}>
+              <I.play size={18} aria-hidden /><span>{text("recordDemo")}</span>
+            </button>
+            <h3 className="cs-more-label">{text("settings")}</h3>
+            <button type="button" className="cs-chrome-option" role="switch" aria-checked={sound} aria-label={text("sound")} onClick={() => editor.set({ sound: !sound })}>
+              {sound ? <I.sound size={18} aria-hidden /> : <I.mute size={18} aria-hidden />}<span>{text("sound")}</span><span className="cs-more-switch" aria-hidden />
+            </button>
+            <div className="cs-chrome-option cs-more-language">
+              <I.globe size={18} aria-hidden /><span>{text("language")}</span>
               <LocalePicker />
             </div>
-          </div>
-          <div className="cs-project-options-section" role="group" aria-label={t("sim.controls")}>
-            <label className="cs-project-option" htmlFor={`${id}-speed`}>
-              <span>{t("sim.speed")}</span>
-              <select
-                id={`${id}-speed`}
-                value={speed}
-                disabled={!hasClock}
-                title={hasClock ? t("sim.speed") : t("sim.needsClock")}
-                onChange={(event) => editor.set({ speed: Number(event.target.value) })}
-              >
-                {SPEEDS.map((s) => (
-                  <option key={s} value={s}>
-                    {s} Hz
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className="cs-project-option">
-              <span>{t("sim.clockTicks")}</span>
-              <output title={t("sim.clockTicks")}>{Math.floor(engine.ticks / 2)}</output>
-            </div>
-            <button type="button" className="cs-project-option" onClick={() => engine.reset()}>
-              <I.reset size={17} />
-              {t("sim.reset")}
+            <button type="button" className="cs-chrome-option" onClick={run(() => editor.set({ shortcuts: true }))}>
+              <I.keyboard size={18} aria-hidden /><span>{t("shortcuts.title")}</span><kbd>?</kbd>
+            </button>
+            <button type="button" className="cs-chrome-option" onClick={run(() => editor.set({ palette: true }))}>
+              <I.search size={18} aria-hidden /><span>{text("commands")}</span><kbd>⌘K</kbd>
             </button>
           </div>
         </section>
@@ -365,56 +334,217 @@ function ProjectOptions() {
   );
 }
 
+/** Cities: Skylines-style info views tint the board to answer one question at a glance. */
+function InfoViewChoices() {
+  const locale = useStore(editor, (s) => s.locale);
+  const timing = useStore(editor, (s) => s.timingView);
+  const id = useId();
+  const text = (key: Parameters<typeof editorChromeCopy>[1]) => editorChromeCopy(locale, key);
+  const choices = [
+    { value: false, label: text("infoOff"), hint: undefined },
+    { value: true, label: text("infoTiming"), hint: text("infoTimingHint") },
+  ];
+  return (
+    <fieldset className="cs-signal-detail-choices cs-info-view" aria-label={text("infoView")}>
+      <legend className="cs-learning-tool-label">{text("infoView")}</legend>
+      <div className="cs-signal-detail-options">
+        {choices.map((choice) => (
+          <label key={String(choice.value)} className="cs-signal-detail-choice" title={choice.hint}>
+            <input type="radio" name={`${id}-info`} aria-label={choice.label} checked={timing === choice.value} onChange={() => editor.set({ timingView: choice.value })} />
+            <span><strong>{choice.label}</strong></span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+const SPEEDS = [0.5, 1, 2, 5, 10, 32, 100, 250, 1000];
+
+/** Everything that drives time sits together: run, step, speed, the cycle count and reset. */
 function SimControls() {
   const t = useT();
   const running = useStore(editor, (s) => s.running);
   const slowmo = useStore(editor, (s) => s.slowmo);
-  const busy = useSyncExternalStore(engine.subscribe, () => engine.busy);
-  const hasClock = useSyncExternalStore(engine.subscribe, () => engine.hasClock());
+  const speed = useStore(editor, (s) => s.speed);
   const locale = useStore(editor, (s) => s.locale);
+  useSyncExternalStore(engine.subscribe, engine.getVersion);
+  const busy = engine.busy;
+  const hasClock = engine.hasClock();
   const runLabel = running ? t("sim.pause") : t("sim.run");
-  const clockHelp = hasClock || slowmo ? undefined : t("sim.needsClock");
+  const clockHelp = hasClock || slowmo ? undefined : editorChromeCopy(locale, "liveHint");
+  const speedId = useId();
   return (
-    <div
-      className="sim-controls"
-      role="group"
-      aria-label={t("sim.controls")}
-      aria-description={clockHelp}
-      title={clockHelp}
-    >
+    <div className="sim-controls cs-sim-cluster" role="group" aria-label={t("sim.controls")} data-running={running || undefined}>
       {hasClock || slowmo ? (
-        <>
-          <button
-            className={`icon-btn tip${running ? " on" : ""}`}
-            type="button"
-            data-tip={clockHelp ?? `${runLabel}  ⇧Space`}
-            aria-label={runLabel}
-            onClick={() => editor.set({ running: !running })}
-            disabled={!hasClock && !slowmo}
-          >
-            {running ? <I.pause size={15} aria-hidden /> : <I.play size={15} aria-hidden />}
-            <span className="cs-clock-label">
-              <span aria-hidden>{t("sim.run")}</span>
-              <span aria-hidden>{t("sim.pause")}</span>
-              <span>{runLabel}</span>
-            </span>
-          </button>
-        </>
-      ) : (
-        <span
-          className="cs-sim-live"
-          title={editorChromeCopy(locale, "liveHint")}
-          aria-description={editorChromeCopy(locale, "liveHint")}
+        <button
+          className={`icon-btn tip cs-sim-run${running ? " on" : ""}`}
+          type="button"
+          data-tip={`${runLabel}  ⇧Space`}
+          aria-label={runLabel}
+          onClick={() => editor.set({ running: !running })}
+          disabled={!hasClock && !slowmo}
         >
-          <I.check size={13} />
+          {running ? <I.pause size={15} aria-hidden /> : <I.play size={15} aria-hidden />}
+          <span className="cs-clock-label">
+            <span aria-hidden>{t("sim.run")}</span>
+            <span aria-hidden>{t("sim.pause")}</span>
+            <span>{runLabel}</span>
+          </span>
+        </button>
+      ) : (
+        <span className="cs-sim-live tip" data-tip={clockHelp} aria-description={clockHelp}>
+          <span className="cs-sim-live-dot" aria-hidden />
           {editorChromeCopy(locale, "live")}
         </span>
       )}
-      {slowmo && <button className="icon-btn tip" type="button" aria-label={editorChromeCopy(locale, "nextGate")}
-        title={editorChromeCopy(locale, "propagationHint")} disabled={!busy || running} onClick={() => engine.stepWave()}>
-        <I.step size={15} aria-hidden /><span>{editorChromeCopy(locale, "nextGate")}</span>
-      </button>}
+      {hasClock && (
+        <>
+          <button
+            className="icon-btn tip"
+            type="button"
+            data-tip={`${editorChromeCopy(locale, "stepHint")}  .`}
+            aria-label={t("sim.step")}
+            disabled={running}
+            onClick={stepClock}
+          >
+            <I.step size={15} aria-hidden />
+          </button>
+          <select
+            id={speedId}
+            className="cs-sim-speed"
+            aria-label={t("sim.speed")}
+            title={t("sim.speed")}
+            value={speed}
+            onChange={(event) => editor.set({ speed: Number(event.target.value) })}
+          >
+            {SPEEDS.map((n) => (
+              <option key={n} value={n}>
+                {editorChromeCopy(locale, "speedOption", { n: String(n) })}
+              </option>
+            ))}
+          </select>
+          <output className="cs-sim-cycle" title={t("sim.clockTicks")} aria-live="off">
+            {editorChromeCopy(locale, "cycle", { n: String(clockCycles()) })}
+          </output>
+        </>
+      )}
+      {slowmo && (
+        <>
+          <button
+            className="icon-btn tip cs-sim-next-gate"
+            type="button"
+            aria-label={editorChromeCopy(locale, "nextGate")}
+            data-tip={editorChromeCopy(locale, "propagationHint")}
+            disabled={!busy || running}
+            onClick={() => engine.stepWave()}
+          >
+            <I.step size={15} aria-hidden />
+            <span>{editorChromeCopy(locale, "nextGate")}</span>
+          </button>
+          <button
+            className="icon-btn tip on"
+            type="button"
+            aria-label={editorChromeCopy(locale, "slow")}
+            aria-pressed={true}
+            data-tip={`${editorChromeCopy(locale, "slowHint")}  M`}
+            onClick={() => editor.set({ slowmo: false })}
+          >
+            <I.snail size={16} aria-hidden />
+          </button>
+        </>
+      )}
+      <button
+        className="icon-btn tip"
+        type="button"
+        aria-label={t("sim.reset")}
+        data-tip={editorChromeCopy(locale, "resetHint")}
+        onClick={() => engine.reset()}
+      >
+        <I.reset size={15} aria-hidden />
+      </button>
     </div>
+  );
+}
+
+/** Free build's bottom dock: two tools and history at the left, the parts bar, zoom at the right. */
+function EditorDock({ onAdd }: { onAdd: () => void }) {
+  const t = useT();
+  const tool = useStore(editor, (s) => s.tool);
+  const zoom = useStore(editor, (s) => s.camera.zoom);
+  const locale = useStore(editor, (s) => s.locale);
+  const canUndo = useStore(editor, (s) => s.past.length > 0);
+  const canRedo = useStore(editor, (s) => s.future.length > 0);
+  const zoomBy = (f: number) =>
+    editor.set((s) => ({ camera: zoomAt(s.camera, viewport.w / 2, viewport.h / 2, f) }));
+  const pick = (next: "select" | "hand") => {
+    cancelPlacing();
+    editor.set({ tool: next });
+  };
+  return (
+    <div className="toolbar cs-editor-dock">
+      <div className="cs-dock-cluster cs-dock-tools" role="group" aria-label={editorChromeCopy(locale, "tools")}>
+        <button type="button" className="icon-btn tip" data-tip={`${t("tool.select")}  V`} aria-label={t("tool.select")} aria-pressed={tool !== "hand"} onClick={() => pick("select")}>
+          <I.select size={18} />
+        </button>
+        <button type="button" className="icon-btn tip" data-tip={`${t("tool.hand")}  H · Space`} aria-label={t("tool.hand")} aria-pressed={tool === "hand"} onClick={() => pick("hand")}>
+          <I.hand size={18} />
+        </button>
+        <span className="cs-dock-divider" aria-hidden />
+        <button type="button" className="icon-btn tip" aria-label={navigatorText(locale, "undo")} data-tip={`${navigatorText(locale, "undo")}  ⌘Z`} onClick={undo} disabled={!canUndo}>
+          <I.undo size={18} />
+        </button>
+        <button type="button" className="icon-btn tip" aria-label={navigatorText(locale, "redo")} data-tip={`${navigatorText(locale, "redo")}  ⇧⌘Z`} onClick={redo} disabled={!canRedo}>
+          <I.redo size={18} />
+        </button>
+      </div>
+      <PartsBar onAllParts={onAdd} />
+      <div className="cs-dock-right">
+      <CircuitCost />
+      <div className="cs-dock-cluster cs-dock-zoom" role="group" aria-label={editorChromeCopy(locale, "zoom")}>
+        <button type="button" className="icon-btn tip" data-tip={t("tool.zoomOut")} aria-label={t("tool.zoomOut")} onClick={() => zoomBy(1 / 1.25)} disabled={zoom <= MIN_ZOOM}>
+          <I.minus size={17} />
+        </button>
+        <button type="button" className="cs-dock-zoom-value tip" data-tip={`${t("gm.fit")}  ⇧1`} aria-label={t("gm.fit")} onClick={requestFit}>
+          {Math.round((zoom * 100) / 1.6)}%
+        </button>
+        <button type="button" className="icon-btn tip" data-tip={t("tool.zoomIn")} aria-label={t("tool.zoomIn")} onClick={() => zoomBy(1.25)} disabled={zoom >= MAX_ZOOM}>
+          <I.plus size={17} />
+        </button>
+      </div>
+      </div>
+    </div>
+  );
+}
+
+/** Shapez-style cost readout: size and speed, always visible, never alarming. Click shows the slowest path. */
+function CircuitCost() {
+  const locale = useStore(editor, (s) => s.locale);
+  const project = useStore(editor, (s) => s.project);
+  const active = useStore(editor, (s) => s.active);
+  const showCritical = useStore(editor, (s) => s.showCritical);
+  const stats = useMemo(() => {
+    void project;
+    void active;
+    return engine.stats();
+  }, [project, active]);
+  const circuit = project.circuits[active];
+  const timing = useMemo(() => (circuit ? circuitTiming(circuit, project) : null), [circuit, project]);
+  const parts = circuit?.parts.length ?? 0;
+  if (!parts) return null;
+  const text = (key: Parameters<typeof editorChromeCopy>[1], vars?: Record<string, string>) => editorChromeCopy(locale, key, vars);
+  const steps = stats.critical;
+  const slowest = timing && timing.slowestPs > 0 ? formatPs(timing.slowestPs) : "";
+  const speed = timing && timing.periodPs > 0 ? formatHz(timing.maxHz) : "";
+  const tip = text("statsTip", { gates: String(stats.gates), transistors: stats.transistors.toLocaleString(), steps: String(steps), t: slowest || "—", f: speed || "—" });
+  return (
+    <button type="button" className="cs-dock-cost tip" data-tip={tip} aria-label={`${text("statsLabel")}: ${tip}`} aria-pressed={showCritical} onClick={() => editor.set({ showCritical: !showCritical })}>
+      <span>{stats.gates === 1 ? text("statsGate") : stats.gates ? text("statsGates", { n: String(stats.gates) }) : text("statsParts", { n: String(parts) })}</span>
+      {slowest && <><span className="cs-dock-cost-dot" aria-hidden />
+      <span>{slowest}</span>
+      <span className="cs-dock-cost-dot" aria-hidden />
+      <span className="cs-dock-cost-speed">{text("statsSpeed", { f: speed })}</span></>}
+    </button>
   );
 }
 
@@ -431,6 +561,7 @@ export function Toolbar({ game = false, onAdd = openPartPicker }: { game?: boole
   const firstWire = useStore(editor, (s) => s.project.levelId === "wire");
   const learning = useStore(editor, (s) => isFirstPixelProject(s.project) && s.active === s.project.main);
   if (view === "pcb" || (game && view !== "2d")) return null;
+  if (!game && !learning && view === "2d") return <EditorDock onAdd={onAdd} />;
   const zoomBy = (f: number) =>
     editor.set((s) => ({ camera: zoomAt(s.camera, viewport.w / 2, viewport.h / 2, f) }));
   return (
@@ -510,22 +641,22 @@ export function Toolbar({ game = false, onAdd = openPartPicker }: { game?: boole
             type="button"
             className="icon-btn tip"
             aria-label={navigatorText(locale, "undo")}
-            data-tip={navigatorText(locale, "undo")}
+            data-tip={`${navigatorText(locale, "undo")}  ⌘Z`}
             onClick={undo}
             disabled={!canUndo}
           >
-            <I.reset size={17} />
+            <I.undo size={17} />
             <span className="cs-history-label">{navigatorText(locale, "undo")}</span>
           </button>
           <button
             type="button"
-            className="icon-btn tip cs-editor-redo"
+            className="icon-btn tip"
             aria-label={navigatorText(locale, "redo")}
-            data-tip={navigatorText(locale, "redo")}
+            data-tip={`${navigatorText(locale, "redo")}  ⇧⌘Z`}
             onClick={redo}
             disabled={!canRedo}
           >
-            <I.reset size={17} />
+            <I.redo size={17} />
             <span className="cs-history-label">{navigatorText(locale, "redo")}</span>
           </button>
         </>

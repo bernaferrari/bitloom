@@ -79,7 +79,9 @@ describe("Home starts with actual work", () => {
       render();
       expect(button(homeText(locale, "resumeNamed", { name: latest.name }))).toBeDefined();
       expect(button(homeText(locale, "new"))).toBeDefined();
-      expect(button(homeText(locale, "learn"))).toBeDefined();
+      expect(
+        button(`${homeText(locale, "startHere")}: ${firstPixelText(locale, "build")}`),
+      ).toBeDefined();
       const recent = host.querySelector(".cs-home-recents")!;
       const examples = host.querySelector('[data-home-section="examples"]')!;
       expect(
@@ -100,22 +102,27 @@ describe("Home starts with actual work", () => {
     localStorage.removeItem(`forge:project:${missing.id}`);
     render();
     expect(button("Resume latest circuit")).toBeDefined();
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-    act(() => button("Delete latest circuit").click());
+    const remove = (name: string) => {
+      act(() => button(`More for ${name}`).click());
+      act(() => button("Delete").click());
+      act(() => button(`Delete ${name}`).click());
+    };
+    act(() => button("More for latest circuit").click());
+    act(() => button("Delete").click());
+    act(() => button("Cancel").click());
     expect(button("Resume latest circuit")).toBeDefined();
-    confirm.mockReturnValue(true);
-    act(() => button("Delete latest circuit").click());
+    remove("latest circuit");
     expect(loadStored(latest.id)).toBeNull();
     expect(button("Resume older circuit")).toBeDefined();
-    act(() => button("Delete older circuit").click());
+    remove("older circuit");
     expect(host.querySelector(".cs-home-recents")).toBeNull();
-    expect(button(firstPixelText("en", "build"))).toBeDefined();
+    expect(button(`Start here: ${firstPixelText("en", "build")}`)).toBeDefined();
   });
 
   it("keeps first-pixel learning explicit for a fresh visitor", () => {
     render();
     expect(host.querySelector(".cs-home-recents")).toBeNull();
-    act(() => button(firstPixelText("en", "build")).click());
+    act(() => button(`Start here: ${firstPixelText("en", "build")}`).click());
     expect(isFirstPixelProject(editor.get().project)).toBe(true);
     expect(editor.get().project.circuits[editor.get().project.main]!.parts.length).toBeGreaterThan(
       0,
@@ -149,8 +156,28 @@ describe("Home starts with actual work", () => {
     localStorage.setItem("forge:first-pixel-complete", "yes");
     render();
     expect(button("Resume saved circuit")).toBeDefined();
-    act(() => button(homeText("en", "continueLearning")).click());
+    const primary = host.querySelector<HTMLButtonElement>(".cs-home-primary")!;
+    expect(primary.getAttribute("aria-label")).toMatch(/^Continue: Puzzle · /);
+    act(() => primary.click());
     expect(editor.get().project.levelId).toBeTruthy();
     expect(editor.get().project.id).not.toBe("saved");
+  });
+});
+
+describe("Home circuit actions", () => {
+  it("renames and duplicates a saved circuit from its menu", () => {
+    saveProject(project("mine", 1));
+    render();
+    act(() => button("More for mine circuit").click());
+    act(() => button("Duplicate").click());
+    expect(button("Resume mine circuit copy")).toBeDefined();
+    act(() => button("More for mine circuit").click());
+    act(() => button("Rename").click());
+    const input = host.querySelector<HTMLInputElement>(".cs-home-rename")!;
+    act(() => {
+      input.value = "Adder";
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    });
+    expect(loadStored("mine")!.name).toBe("Adder");
   });
 });

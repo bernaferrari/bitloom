@@ -44,7 +44,7 @@ export function SignalToggle({ onOpen }: { onOpen?: () => void } = {}) {
     }} onBlur={(event) => { if (event.relatedTarget && !root.current?.contains(event.relatedTarget as Node)) setOpen(false); }}>
     <button
       ref={trigger}
-      className={`icon-btn tip cs-signal-toggle${mode === "all" || open ? " on" : ""}`}
+      className={`icon-btn tip cs-signal-toggle${mode !== "hidden" || open ? " on" : ""}`}
       type="button"
       data-tip={open ? undefined : label}
       aria-label={label}
@@ -53,7 +53,7 @@ export function SignalToggle({ onOpen }: { onOpen?: () => void } = {}) {
       aria-haspopup="dialog"
       onClick={() => { if (!open) onOpen?.(); setOpen((previous) => !previous); }}
     >
-      <span>{text("signals")}{mode !== "contextual" && <> <small className="cs-signal-mode">{text(mode === "hidden" ? "hiddenShort" : "allShort")}</small></>}</span>
+      <span>{text("signals")}{mode !== "hidden" && <> <small className="cs-signal-mode">{text(mode)}</small></>}</span>
       <I.chevronDown size={12} aria-hidden />
     </button>
     {open && <section ref={panel} id={`${id}-panel`} className="cs-signal-detail-panel" role="dialog" aria-labelledby={`${id}-title`}>
@@ -74,9 +74,11 @@ export function SignalDetailChoices() {
   const text = (key: Parameters<typeof signalDetailCopy>[1]) => signalDetailCopy(locale, key);
   return <fieldset className="cs-signal-detail-choices" aria-label={text("title")}>
     <legend className="cs-learning-tool-label">{text("signals")}</legend>
-    {(["contextual", "all", "hidden"] as const).map((choice) => <label key={choice} className="cs-signal-detail-choice">
-      <input type="radio" name={`${id}-detail`} value={choice} aria-label={text(choice)} aria-describedby={`${id}-${choice}-hint`} checked={mode === choice} onChange={() => setSignalDetail(choice)} />
-      <span><strong>{text(choice)}</strong><small id={`${id}-${choice}-hint`}>{text(choice === "contextual" ? "contextualHint" : choice === "all" ? "allHint" : "hiddenHint")}</small></span>
-    </label>)}
+    <div className="cs-signal-detail-options">
+      {(["hidden", "contextual", "all"] as const).map((choice) => <label key={choice} className="cs-signal-detail-choice" title={text(choice === "contextual" ? "contextualHint" : choice === "all" ? "allHint" : "hiddenHint")}>
+        <input type="radio" name={`${id}-detail`} value={choice} aria-label={text(choice)} aria-describedby={`${id}-${choice}-hint`} checked={mode === choice} onChange={() => setSignalDetail(choice)} />
+        <span><strong>{text(choice)}</strong><small id={`${id}-${choice}-hint`}>{text(choice === "contextual" ? "contextualHint" : choice === "all" ? "allHint" : "hiddenHint")}</small></span>
+      </label>)}
+    </div>
   </fieldset>;
 }

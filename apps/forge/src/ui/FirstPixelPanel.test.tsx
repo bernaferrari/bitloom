@@ -89,7 +89,9 @@ describe("first pixel guidance stays useful while experimenting", () => {
     expect(host.textContent).not.toContain("PIXELS");
     expect(host.textContent).not.toContain("X and Y");
     expect(host.textContent).not.toContain(firstPixelText("en", "storeTitle"));
-    expect([...host.querySelectorAll("button.primary")].map((element) => element.textContent?.trim())).toEqual([firstPixelText("en", "keyboard")]);
+    // The first action is on the board (a pulsing pin); the keyboard path stays available but quiet.
+    expect(host.querySelectorAll("button.primary")).toHaveLength(0);
+    expect(button(firstPixelText("en", "keyboard"))).toBeDefined();
   });
 
   it("explains a broken address and opens the real screen without changing circuit, camera, or history", () => {
@@ -135,7 +137,7 @@ describe("first pixel guidance stays useful while experimenting", () => {
     expect(activeCircuit().parts.some((part) => part.id === ids.light)).toBe(true);
     expect(host.querySelector('[role="status"]')?.textContent).toBe(firstPixelText("en", "lightInstruction"));
     expect(editor.get().future).toHaveLength(1);
-    expect(document.activeElement).toBe(button("Connect ports"));
+    expect(document.activeElement).toBe(button("Connect with the keyboard"));
   });
 
   it("does not navigate a replacement project from a stale recovery action", () => {
@@ -222,7 +224,7 @@ describe("first pixel guidance stays useful while experimenting", () => {
     expect(expand.getAttribute("aria-expanded")).toBe("false");
     expect(details.hidden).toBe(true);
     expect(host.querySelector('[role="status"]')?.textContent).toBe(firstPixelText("en", "lightInstruction"));
-    expect(button("Connect ports").closest("[hidden]")).toBeNull();
+    expect(button("Connect with the keyboard").closest("[hidden]")).toBeNull();
     wireSignal();
     writePixel();
     expect(host.querySelector('[role="img"]')?.closest("[hidden]")).toBeNull();

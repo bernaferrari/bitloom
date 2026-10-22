@@ -101,3 +101,41 @@ describe("crossing detection", () => {
     expect(findHops(reqs, routes)).toEqual([]);
   });
 });
+
+describe("routing around parts", () => {
+  const crosses = (pts: Vec[], b: { x: number; y: number; w: number; h: number }) =>
+    pts.some((p, i) => {
+      if (!i) return false;
+      const q = pts[i - 1]!;
+      if (q.y === p.y) return q.y > b.y && q.y < b.y + b.h && Math.max(q.x, p.x) > b.x && Math.min(q.x, p.x) < b.x + b.w;
+      return q.x > b.x && q.x < b.x + b.w && Math.max(q.y, p.y) > b.y && Math.min(q.y, p.y) < b.y + b.h;
+    });
+
+  it("never runs a wire through a part that sits between its pins", () => {
+    const body = { x: 8, y: -3, w: 4, h: 6 };
+    const p = planRoutes([req("w", "A", { x: 0, y: 0 }, { x: 20, y: 0 })], [body]);
+    const pts = p.routes.get("w")!;
+    expect(crosses(pts, body)).toBe(false);
+    expect(pts[0]).toEqual({ x: 0, y: 0 });
+    expect(pts.at(-1)).toEqual({ x: 20, y: 0 });
+    // A detour, not a maze: at most four bends.
+    expect(pts.length).toBeLessThanOrEqual(6);
+  });
+
+  it("moves a trunk column out of a part when a free column exists", () => {
+    const body = { x: 4, y: 2, w: 4, h: 6 };
+    const p = planRoutes([req("w", "A", { x: 0, y: 0 }, { x: 14, y: 10 })], [body]);
+    expect(crosses(p.routes.get("w")!, body)).toBe(false);
+  });
+
+  it("nests stacked outputs that turn the same way instead of crossing them", () => {
+    // Three outputs stacked at y = 0, 1, 2 driving three inputs further down at y = 4, 7, 10.
+    const reqs = [0, 1, 2].map((i) => req(`o${i}`, `S${i}`, { x: 0, y: i }, { x: 10, y: 4 + i * 3 }));
+    const p = planRoutes(reqs);
+    expect(p.hops).toEqual([]);
+  });
+
+  it("keeps routes identical when no part is in the way", () => {
+    expect(planRoutes(halfAdder, [{ x: 30, y: 30, w: 4, h: 4 }]).routes).toEqual(planRoutes(halfAdder).routes);
+  });
+});

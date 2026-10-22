@@ -61,18 +61,18 @@
 }
 .dev-audio,
 .bus-gpu {
-  --dev: var(--sig-high);
+  --dev: var(--cs-cat-2);
 }
 .dev-net,
 .bus-cpu {
-  --dev: var(--sig-bus);
+  --dev: var(--cs-cat-1);
 }
 .dev-disk,
 .bus-disk {
-  --dev: #ff7ab6;
+  --dev: var(--cs-cat-4);
 }
 .dev-key {
-  --dev: var(--sig-x);
+  --dev: var(--cs-cat-5);
 }
 .par-dicon {
   font-size: 22px;
@@ -89,15 +89,6 @@
   100% {
     transform: scale(1);
     opacity: 1;
-  }
-}
-@keyframes par-glow {
-  0%,
-  100% {
-    box-shadow: 0 0 0 rgba(52, 245, 160, 0);
-  }
-  50% {
-    box-shadow: 0 0 22px rgba(52, 245, 160, 0.45);
   }
 }
 
@@ -117,7 +108,7 @@
   fill: var(--panel-3);
 }
 .par-game {
-  fill: rgba(52, 245, 160, 0.28);
+  fill: color-mix(in srgb, var(--sig-high) 28%, transparent);
 }
 .par-busy.poll {
   fill: var(--sig-x);
@@ -136,7 +127,6 @@
 .par-cursor {
   stroke: var(--text);
   stroke-width: 1.5;
-  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.6));
 }
 .par-key rect {
   fill: var(--panel-3);
@@ -154,18 +144,18 @@
 }
 .par-key.waiting rect {
   stroke: var(--sig-x);
-  fill: rgba(245, 165, 36, 0.18);
+  fill: color-mix(in srgb, var(--sig-x) 18%, transparent);
 }
 .par-key.ok rect {
   stroke: var(--sig-high);
-  fill: rgba(52, 245, 160, 0.22);
+  fill: color-mix(in srgb, var(--sig-high) 22%, transparent);
 }
 .par-key.ok text {
   fill: var(--sig-high);
 }
 .par-key.lost rect {
   stroke: var(--sig-err);
-  fill: rgba(255, 90, 95, 0.25);
+  fill: color-mix(in srgb, var(--sig-err) 25%, transparent);
 }
 .par-key.lost text {
   fill: var(--sig-err);
@@ -187,7 +177,7 @@
   vertical-align: -1px;
 }
 .par-legend .game::before {
-  background: rgba(52, 245, 160, 0.5);
+  background: color-mix(in srgb, var(--sig-high) 50%, transparent);
 }
 .par-legend .poll::before {
   background: var(--sig-x);
@@ -228,7 +218,7 @@
   text-align: left;
   font-size: 13.5px;
   line-height: 1.3;
-  background: var(--panel-2);
+  background: var(--panel);
   border: 1.5px solid var(--line-2);
   color: var(--text);
   transition: all 160ms var(--ease);
@@ -251,15 +241,14 @@
 }
 .par-card.now {
   border-color: var(--accent);
-  box-shadow: 0 0 16px rgba(124, 140, 255, 0.35);
 }
 .par-card.ok {
   border-color: var(--sig-high);
-  background: rgba(52, 245, 160, 0.1);
+  background: color-mix(in srgb, var(--sig-high) 10%, transparent);
 }
 .par-card.bad {
   border-color: var(--sig-err);
-  background: rgba(255, 90, 95, 0.12);
+  background: color-mix(in srgb, var(--sig-err) 12%, transparent);
   animation: shake 300ms;
 }
 .par-pool {
@@ -268,7 +257,7 @@
   gap: 6px;
   padding: 10px;
   border-radius: 12px;
-  background: rgba(124, 140, 255, 0.05);
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
   border: 1px dashed var(--line-2);
 }
 .par-machine {
@@ -291,7 +280,6 @@
   color: var(--sig-high-ink);
   background: var(--sig-x);
   border-color: var(--sig-x);
-  box-shadow: 0 0 18px rgba(245, 165, 36, 0.6);
 }
 .par-regs {
   display: grid;
@@ -319,28 +307,27 @@
 }
 .par-regs .err {
   border-color: var(--sig-err);
-  color: var(--sig-err);
+  color: var(--cs-err-ink);
 }
 .par-regs b.kern {
-  color: var(--sig-x);
+  color: var(--cs-x-ink);
 }
 .par-screen {
   padding: 10px;
   border-radius: 10px;
   text-align: center;
   font-weight: 600;
-  background: rgba(52, 245, 160, 0.1);
-  color: var(--sig-high);
-  border: 1px solid rgba(52, 245, 160, 0.3);
+  background: color-mix(in srgb, var(--sig-high) 10%, transparent);
+  color: var(--cs-ok-ink);
+  border: 1px solid color-mix(in srgb, var(--sig-high) 30%, transparent);
   transition: all 220ms;
 }
 .par-screen.paused {
-  background: rgba(245, 165, 36, 0.1);
-  color: var(--sig-x);
-  border-color: rgba(245, 165, 36, 0.3);
+  background: color-mix(in srgb, var(--sig-x) 10%, transparent);
+  color: var(--cs-x-ink);
+  border-color: color-mix(in srgb, var(--sig-x) 30%, transparent);
 }
 .par-screen.back {
-  animation: par-glow 1.2s 2;
 }
 
 /* ---------- io-mmio ---------- */
@@ -357,7 +344,7 @@
   gap: 6px;
   padding: 14px 14px 26px;
   border-radius: 14px;
-  background: #0a0d14;
+  background: var(--panel);
   border: 1px solid var(--line-2);
 }
 .par-ledbar.flash,
@@ -387,9 +374,8 @@
   border-color: var(--sig-x);
 }
 .par-led.on {
-  background: radial-gradient(circle at 35% 35%, #fff 0, #ff6b6b 35%, #d2232a 100%);
-  border-color: #ff9a9a;
-  box-shadow: 0 0 14px rgba(255, 90, 95, 0.8);
+  background: var(--bulb-on);
+  border-color: color-mix(in srgb, var(--bulb-on) 70%, var(--part-stroke));
 }
 .par-devlabel {
   position: absolute;
@@ -410,10 +396,9 @@
   display: grid;
   place-items: center;
   border-radius: 6px;
-  background: rgba(125, 255, 196, 0.06);
+  background: color-mix(in srgb, var(--sig-high) 6%, transparent);
   font: 700 28px var(--mono);
   color: var(--lcd-ink);
-  text-shadow: 0 0 10px rgba(125, 255, 196, 0.6);
 }
 .par-lcd span i {
   position: absolute;
@@ -421,8 +406,16 @@
   right: 3px;
   font: 600 10px var(--mono);
   font-style: normal;
-  color: var(--sig-x);
-  text-shadow: none;
+  color: var(--cs-x-ink);
+}
+.par-lcd span.par-devlabel {
+  position: absolute;
+  width: auto;
+  height: auto;
+  display: block;
+  background: none;
+  font: 500 10px var(--mono);
+  color: color-mix(in srgb, var(--lcd-ink) 70%, transparent);
 }
 .par-lcd.small {
   padding: 8px;
@@ -434,7 +427,6 @@
 }
 .par-lcd.win {
   border-color: var(--sig-high);
-  animation: par-glow 1.2s 2;
 }
 .par-addrs {
   display: grid;
@@ -448,7 +440,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 10px;
-  background: var(--panel-2);
+  background: var(--panel);
   border: 1.5px solid var(--line-2);
   transition: all 140ms var(--ease);
 }
@@ -493,7 +485,7 @@
   color: var(--text-2);
 }
 .par-instr b {
-  color: var(--sig-bus);
+  color: var(--cs-bus-ink);
 }
 .par-log {
   display: flex;
@@ -525,7 +517,7 @@
   transition: border-color 200ms;
 }
 .par-prow.miss {
-  border-color: rgba(255, 90, 95, 0.5);
+  border-color: color-mix(in srgb, var(--sig-err) 50%, transparent);
   border-left-color: var(--dev);
 }
 .par-rank {
@@ -596,7 +588,7 @@
   transform-origin: center;
 }
 .par-buscursor {
-  fill: rgba(255, 255, 255, 0.05);
+  fill: rgba(31, 37, 48, 0.05);
   stroke: var(--text-2);
   stroke-width: 1.2;
 }
@@ -621,7 +613,7 @@
 }
 .par-busbtn:not(:disabled):hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 6px 18px rgba(31, 37, 48, 0.175);
 }
 .par-busbtn:not(:disabled):active {
   transform: scale(0.96);
@@ -660,7 +652,6 @@
   stroke: var(--sig-x);
   opacity: 1;
   stroke-width: 4;
-  filter: drop-shadow(0 0 5px rgba(245, 165, 36, 0.7));
 }
 .par-node {
   cursor: pointer;
@@ -695,11 +686,11 @@
 }
 .par-node.over circle {
   stroke: var(--sig-err);
-  fill: rgba(255, 90, 95, 0.15);
+  fill: color-mix(in srgb, var(--sig-err) 15%, transparent);
 }
 .par-net.win .par-node circle {
   stroke: var(--sig-high);
-  fill: rgba(52, 245, 160, 0.12);
+  fill: color-mix(in srgb, var(--sig-high) 12%, transparent);
 }
 .par-net.win .par-link {
   stroke: var(--sig-high);
@@ -741,7 +732,6 @@
 }
 .par-hsmsg .next {
   border-color: var(--accent);
-  box-shadow: 0 0 12px rgba(124, 140, 255, 0.4);
 }
 .par-hsmsg .sent {
   opacity: 0.35;
@@ -766,23 +756,22 @@
   transition: all 180ms;
 }
 .par-wire.hi {
-  color: var(--sig-high);
+  color: var(--cs-ok-ink);
   border-color: var(--sig-high);
-  background: rgba(52, 245, 160, 0.1);
-  box-shadow: 0 0 12px rgba(52, 245, 160, 0.25);
+  background: color-mix(in srgb, var(--sig-high) 10%, transparent);
 }
 .par-wire.ack {
   text-align: right;
 }
 .par-wire.ack.hi {
-  color: var(--sig-bus);
+  color: var(--cs-bus-ink);
   border-color: var(--sig-bus);
-  background: rgba(90, 200, 250, 0.1);
+  background: color-mix(in srgb, var(--sig-bus) 10%, transparent);
 }
 .par-wire.data.hi {
-  color: var(--sig-x);
+  color: var(--cs-x-ink);
   border-color: var(--sig-x);
-  background: rgba(245, 165, 36, 0.08);
+  background: color-mix(in srgb, var(--sig-x) 8%, transparent);
   box-shadow: none;
 }
 .par-wave {
@@ -807,7 +796,7 @@
   stroke-width: 1.5;
 }
 .par-databox {
-  fill: rgba(245, 165, 36, 0.15);
+  fill: color-mix(in srgb, var(--sig-x) 15%, transparent);
   stroke: var(--sig-x);
 }
 .par-hsbtn {
@@ -831,9 +820,9 @@
 .par-tb-serial {
   display: grid;
   place-items: center;
-  background: linear-gradient(180deg, #ff6b6f, #d8383d);
+  background: var(--cs-cat-5);
   font: 700 10px var(--mono);
-  color: #2a0607;
+  color: var(--on-accent);
   overflow: hidden;
 }
 .par-tb-par {
@@ -843,11 +832,11 @@
 }
 .par-tb-par i {
   flex: 1;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+  border-bottom: 1px solid rgba(31, 37, 48, 0.125);
 }
 .par-tb-saved {
   flex: 1;
-  background: repeating-linear-gradient(45deg, transparent 0 6px, rgba(52, 245, 160, 0.07) 6px 12px);
+  background: repeating-linear-gradient(45deg, transparent 0 6px, color-mix(in srgb, var(--sig-high) 7%, transparent) 6px 12px);
 }
 .par-chart {
   width: 100%;
@@ -881,7 +870,6 @@
 }
 .par-dot.hit {
   fill: var(--sig-high);
-  filter: drop-shadow(0 0 6px rgba(52, 245, 160, 0.9));
 }
 .par-formula {
   font-size: 12.5px;
@@ -913,7 +901,7 @@
   width: 100%;
   max-width: 180px;
   border-radius: 8px;
-  background: #07090e;
+  background: var(--lcd-bg);
 }
 .par-pix rect {
   transition: fill 120ms;
@@ -949,12 +937,6 @@
 .par-lanechip.busy {
   background: var(--accent-bg);
   border-color: var(--accent);
-  animation: par-lanepulse 0.5s infinite alternate;
-}
-@keyframes par-lanepulse {
-  to {
-    box-shadow: 0 0 12px rgba(124, 140, 255, 0.5);
-  }
 }
 .par-now {
   margin: 0;
@@ -973,7 +955,7 @@
   min-height: 56px;
   padding: 8px;
   border-radius: 12px;
-  background: #0a0d14;
+  background: var(--panel);
   border: 1px solid var(--line-2);
 }
 .par-prog-label {
@@ -991,7 +973,7 @@
   padding: 0 12px;
   border-radius: 10px;
   font: 600 13px var(--mono);
-  background: var(--panel-2);
+  background: var(--panel);
   border: 1.5px solid var(--line-2);
   color: var(--text);
   transition: all 140ms var(--ease);
@@ -1005,13 +987,12 @@
 }
 .par-op.placed {
   background: var(--accent-bg);
-  border-color: rgba(124, 140, 255, 0.5);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
   animation: par-pop 200ms var(--ease);
 }
 .par-op.now {
   border-color: var(--sig-high);
-  color: var(--sig-high);
-  box-shadow: 0 0 12px rgba(52, 245, 160, 0.4);
+  color: var(--cs-ok-ink);
 }
 
 /* ---------- par-div ---------- */
@@ -1021,7 +1002,7 @@
   gap: 2px;
   padding: 12px;
   border-radius: 12px;
-  background: #0a0d14;
+  background: var(--panel);
   border: 1px solid var(--line-2);
   font-size: 13px;
   line-height: 1.55;
@@ -1031,7 +1012,7 @@
   opacity: 0.7;
 }
 .par-code .kw {
-  color: #ff7ab6;
+  color: var(--cs-cat-4);
   font-weight: 700;
 }
 .par-code .ind {
@@ -1050,7 +1031,7 @@
 }
 .par-swap.on {
   border-color: var(--sig-high);
-  color: var(--sig-high);
+  color: var(--cs-ok-ink);
 }
 .par-divview {
   align-items: center;
@@ -1085,9 +1066,9 @@
   transition: all 80ms;
 }
 .par-maskrow span.on {
-  background: rgba(52, 245, 160, 0.2);
+  background: color-mix(in srgb, var(--sig-high) 20%, transparent);
   border-color: var(--sig-high);
-  color: var(--sig-high);
+  color: var(--cs-ok-ink);
 }
 .par-maskrow span.off {
   opacity: 0.45;
@@ -1122,7 +1103,6 @@
 }
 .par-core.active {
   border-color: var(--accent);
-  box-shadow: 0 0 18px rgba(124, 140, 255, 0.25);
 }
 .par-line {
   position: relative;
@@ -1145,7 +1125,7 @@
 .st-M b,
 .par-msilegend .st-M::before {
   background: var(--accent);
-  color: #0b0d1c;
+  color: var(--on-accent);
 }
 .st-S b,
 .par-msilegend .st-S::before {
@@ -1161,7 +1141,7 @@
   border-color: var(--accent);
 }
 .par-line.st-S {
-  border-color: rgba(52, 245, 160, 0.5);
+  border-color: color-mix(in srgb, var(--sig-high) 50%, transparent);
 }
 .par-line.acted {
   animation: par-pop 260ms var(--ease);
@@ -1174,7 +1154,7 @@
   position: absolute;
   right: 10px;
   font: 800 20px var(--mono);
-  color: var(--sig-err);
+  color: var(--cs-err-ink);
   animation: par-fade 1.2s forwards;
 }
 .par-line.flush::after {
@@ -1183,7 +1163,7 @@
   right: 8px;
   bottom: -8px;
   font: 700 10px var(--mono);
-  color: var(--sig-x);
+  color: var(--cs-x-ink);
   animation: par-fade 1.6s forwards;
 }
 @keyframes par-fade {
@@ -1198,14 +1178,14 @@
 .par-line .stale {
   font-style: normal;
   font: 700 11px var(--mono);
-  color: var(--sig-err);
+  color: var(--cs-err-ink);
 }
 .par-busline {
   grid-column: 1 / -1;
   position: relative;
   height: 26px;
   border-radius: 999px;
-  background: var(--panel-2);
+  background: var(--panel);
   border: 1.5px solid var(--line-2);
   display: grid;
   place-items: center;
@@ -1215,13 +1195,13 @@
 }
 .par-busline.pulse {
   border-color: var(--sig-bus);
-  color: var(--sig-bus);
+  color: var(--cs-bus-ink);
 }
 .par-busline.pulse::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(90, 200, 250, 0.35), transparent);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sig-bus) 35%, transparent), transparent);
   animation: par-sweep 700ms ease-out;
 }
 @keyframes par-sweep {
@@ -1289,12 +1269,12 @@
   background: var(--accent-bg);
 }
 .par-program li.ok {
-  border-color: rgba(52, 245, 160, 0.5);
-  color: var(--sig-high);
+  border-color: color-mix(in srgb, var(--sig-high) 50%, transparent);
+  color: var(--cs-ok-ink);
 }
 .par-program li.bad {
   border-color: var(--sig-err);
-  color: var(--sig-err);
+  color: var(--cs-err-ink);
 }
 .par-act {
   flex: 1 1 150px;
@@ -1317,15 +1297,14 @@
   margin: 0 auto;
   padding: 10px;
   border-radius: 18px;
-  background: linear-gradient(160deg, #1b2030, #0c0f17);
+  background: var(--panel);
   border: 1px solid var(--line-2);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.02), 0 14px 40px rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 0 0 2px rgba(31, 37, 48, 0.02), 0 14px 40px rgba(31, 37, 48, 0.25);
   overflow: hidden;
 }
 .par-screenwrap.won {
   border-color: var(--sig-high);
-  box-shadow: 0 0 0 2px rgba(52, 245, 160, 0.35), 0 0 60px rgba(52, 245, 160, 0.25);
-  animation: par-glow 2s infinite;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sig-high) 35%, transparent);
 }
 .par-canvas {
   display: block;
@@ -1334,7 +1313,7 @@
   border-radius: 10px;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
-  background: #10131c;
+  background: var(--lcd-bg);
 }
 .par-canvas.small {
   width: 72px;
@@ -1382,7 +1361,7 @@
   gap: 10px;
 }
 .par-targetbox small {
-  color: var(--sig-x);
+  color: var(--cs-x-ink);
   font-weight: 600;
 }
 .par-layer > small {
@@ -1405,7 +1384,7 @@
   gap: 2px;
   padding: 6px 4px;
   border-radius: 12px;
-  background: var(--panel-2);
+  background: var(--panel);
   border: 1.5px solid var(--line-2);
   transition: all 140ms var(--ease);
 }
@@ -1446,7 +1425,6 @@
 .par-gpulanes i.busy {
   background: var(--accent);
   border-color: var(--accent-2);
-  animation: par-lanepulse 0.4s infinite alternate;
 }
 .par-gpulanes span {
   font-size: 11px;
@@ -1464,8 +1442,8 @@
   align-items: flex-start;
   padding: 16px;
   border-radius: 16px;
-  background: linear-gradient(135deg, rgba(52, 245, 160, 0.14), rgba(124, 140, 255, 0.14));
-  border: 1px solid rgba(52, 245, 160, 0.45);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--sig-high) 14%, transparent), color-mix(in srgb, var(--accent) 14%, transparent));
+  border: 1px solid color-mix(in srgb, var(--sig-high) 45%, transparent);
   animation: par-pop 420ms var(--ease);
 }
 .par-victory b {

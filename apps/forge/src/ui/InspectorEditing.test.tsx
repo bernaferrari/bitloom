@@ -38,6 +38,9 @@ describe("complete numeric drafts", () => {
   it("never prunes a wired splitter while a complete width is being typed", () => {
     const wires: Wire[] = Array.from({ length: 8 }, (_, index) => ({ id: `w${index}`, from: { part: "split", pin: `b${index}` }, to: { part: `y${index}`, pin: "i" } }));
     mount(fixture([part("split", "split", { bits: 8 }), ...Array.from({ length: 8 }, (_, index) => part(`y${index}`, "led"))], wires), "split");
+    expect(button("Bits: 8").getAttribute("aria-pressed")).toBe("true");
+    expect(host.textContent).toContain("Carries 8 bits, a number from 0 to 255.");
+    act(() => button("Custom").click());
     const bits = field("Bits"), before = editor.get();
     type(bits, ""); type(bits, "1");
     expect(activeCircuit().wires).toBe(before.project.circuits.main!.wires);
@@ -56,6 +59,7 @@ describe("complete numeric drafts", () => {
 
   it("keeps invalid property drafts visible, cancels without editing, and applies a deliberate step once", () => {
     mount(fixture([part("n", "number", { bits: 8 })]), "n");
+    act(() => button("Custom").click());
     const bits = field("Bits"), before = editor.get();
     type(bits, "0"); blur(bits);
     expect(bits.value).toBe("0"); expect(bits.getAttribute("aria-invalid")).toBe("true");
@@ -66,6 +70,17 @@ describe("complete numeric drafts", () => {
     act(() => button("Bits +").click());
     expect(activeCircuit().parts[0]!.props.bits).toBe(9);
     expect(editor.get().past).toHaveLength(1);
+  });
+
+  it("sets common widths in one tap and keeps 1-bit gates free of width settings", () => {
+    mount(fixture([part("n", "number", { bits: 4 }), part("g", "and")]), "n");
+    act(() => button("Bits: 16").click());
+    expect(activeCircuit().parts[0]!.props.bits).toBe(16);
+    expect(host.textContent).toContain("Carries 16 bits, a number from 0 to 65,535.");
+    act(() => editor.set({ selection: ["g"] }));
+    const settings = host.querySelector(".cs-component-settings")!;
+    expect(settings.querySelector(".cs-bit-width")).toBeNull();
+    expect(host.querySelector(".cs-inspector-more .cs-bit-width")).not.toBeNull();
   });
 });
 

@@ -25,3 +25,12 @@
 .cs-integer-setting .stepper button { width: 44px; min-height: 44px; }
 .cs-integer-setting .stepper input { min-width: 0; width: 84px; min-height: 44px; font-size: 16px; font-variant-numeric: tabular-nums; }
 .cs-integer-setting > .cs-input-error { flex-basis: 100%; }
+.cs-bit-width { display: grid; gap: 8px; }
+.cs-bit-width-label { color: var(--text-2); font-size: var(--text-xs); font-weight: 600; }
+.cs-bit-width-seg { display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-sm); background: var(--panel-2); }
+.cs-bit-width-seg button { flex: 1 1 0; min-width: 0; min-height: 34px; padding: 4px 6px; border-radius: 6px; color: var(--text-2); font: 500 var(--text-sm) var(--mono); }
+.cs-bit-width-seg button:last-child { flex: 1.6 1 0; font-family: var(--font); font-size: var(--text-xs); }
+.cs-bit-width-seg button:hover { color: var(--text); }
+.cs-bit-width-seg button[aria-pressed="true"] { background: var(--panel); color: var(--sig-bus); box-shadow: var(--shadow-1); }
+.cs-bit-width-seg button:focus-visible { outline: none; box-shadow: var(--focus); }
+.cs-bit-width-sentence { margin: 0; color: var(--text-2); font-size: var(--text-xs); line-height: 1.5; }

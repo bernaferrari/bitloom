@@ -1,5 +1,3 @@
-import { layoutLength } from "../layoutStyle";
-import type { CSSProperties } from "react";
 import { useMemo } from "react";
 import { playSeconds } from "./playClock";
 import { tx, type Text } from "../i18n";
@@ -13,9 +11,18 @@ import { editor } from "../state/editor";
 import { useStore } from "../state/store";
 import { PUZZLES } from "../cpu8/puzzles";
 import { readProgramStars } from "../cpu8/progress";
-import { Logo } from "./icons";
+import { AppHeader } from "./AppNav";
 import { LocalePicker } from "./LocalePicker";
-import { useT } from "./useT";
+import { CHAPTERS } from "../game/levels";
+import { NODES, researchState } from "../game/research";
+import { PARTS } from "../course/syllabus";
+import { I } from "./icons";
+import { goToNode, useResearch } from "./Objectives";
+import { kindLabel } from "./homeCopy";
+import { chapterCount, nextStep, nodeChapters } from "./mapLayout";
+import { progressText } from "./progressCopy";
+import { programText } from "../cpu8/programCopy";
+import "./progress.css";
 
 /* ---------- What each activity teaches ---------- */
 
@@ -121,100 +128,174 @@ const firstSentence = (s: string) => {
 };
 
 export function Journey() {
-  const t = useT();
   const locale = useStore(editor, (s) => s.locale);
+  const p = (key: Parameters<typeof progressText>[1], vars?: Record<string, string | number>) =>
+    progressText(locale, key, vars);
   const topics = useMemo(() => topicMastery(), []);
   const ideas = useMemo(() => learned(), []);
   const hub = useMemo(() => readHub(), []);
-  const solved = Object.keys(getProgress()).length;
+  const progress = getProgress();
+  const solved = LEVELS.filter((l) => progress[l.id]).length;
+  const programs = Object.values(readProgramStars()).filter((x) => x > 0).length;
   const secs = playSeconds();
   const hours = Math.floor(secs / 3600);
   const mins = Math.floor((secs % 3600) / 60);
   const started = topics.filter((x) => x.mastery > 0).length;
-  const parts = [0, 1, 2];
+  const { state, objectives } = useResearch();
+  const next = nextStep(state, objectives);
+  const chapters = useMemo(() => {
+    const st = researchState();
+    const of = nodeChapters();
+    const names = CHAPTERS[locale] ?? CHAPTERS.en;
+    return Array.from({ length: chapterCount() }, (_, i) => {
+      const members = NODES.filter((n) => of.get(n.id) === i);
+      const done = members.filter((n) => st.get(n.id) === "done").length;
+      return { i, name: names[i] ?? CHAPTERS.en[i]!, done, total: members.length };
+    }).filter((c) => c.total > 0);
+  }, [locale]);
 
   return (
-    <div className="journey">
-      <header className="jr-top">
-        <button className="brand" onClick={() => editor.set({ screen: "home" })}>
-          <Logo />
-          <span className="wordmark">Forge</span>
-        </button>
-        <span className="jr-title">{t("journey.title")}</span>
-        <span className="forge-grow" />
-        <LocalePicker />
-      </header>
-      <div className="jr-body">
-        <section className="jr-hero">
-          <div className="jr-stat big">
-            <b>{hours ? `${hours}h ${mins}m` : `${mins}m`}</b>
-            <small>{t("journey.time")}</small>
+    <div className="journey cs-progress">
+      <AppHeader current="journey">
+        <LocalePicker compact />
+      </AppHeader>
+      <div className="cs-progress-body">
+        <div className="cs-progress-intro">
+          <div>
+            <h1>{p("title")}</h1>
+            <p>{p("sub")}</p>
           </div>
-          <div className="jr-stat">
-            <b>
-              {started}/{topics.length}
-            </b>
-            <small>{t("journey.topics")}</small>
-          </div>
-          <div className="jr-stat">
-            <b>{solved}</b>
-            <small>{t("journey.levels")}</small>
-          </div>
-          <div className="jr-stat">
-            <b>{hub.total.toLocaleString()}</b>
-            <small>{t("journey.items")}</small>
-          </div>
-          <div className="jr-stat">
-            <b>{hub.completed.length}</b>
-            <small>{t("journey.lines")}</small>
+          {next && (
+            <button className="cs-progress-next" onClick={() => goToNode(next)}>
+              <span className="cs-progress-next-icon" aria-hidden="true">
+                <I.play size={16} />
+              </span>
+              <span>
+                <small>
+                  {p("next")} · {kindLabel(locale, next.kind)}
+                </small>
+                <b>{next.kind === "program" ? programText(locale, next.ref, "title") || tx(next.title, locale) : tx(next.title, locale)}</b>
+              </span>
+            </button>
+          )}
+        </div>
+
+        <section className="cs-progress-stats" aria-label={p("title")}>
+          <Stat value={hours ? `${hours}h ${mins}m` : `${mins}m`} label={p("time")} />
+          <Stat value={solved} of={p("ofTotal", { total: LEVELS.length })} label={p("puzzles")} ratio={solved / LEVELS.length} />
+          <Stat value={started} of={p("ofTotal", { total: topics.length })} label={p("lessons")} ratio={started / topics.length} />
+          <Stat value={programs} of={p("ofTotal", { total: PUZZLES.length })} label={p("programs")} ratio={programs / PUZZLES.length} />
+          {hub.total > 0 && <Stat value={hub.total.toLocaleString(locale)} label={p("items")} />}
+        </section>
+
+        <section className="cs-progress-section" aria-labelledby="pr-chapters">
+          <h2 id="pr-chapters">{p("chapters")}</h2>
+          <p className="cs-progress-sub">{p("chaptersSub")}</p>
+          <div className="cs-progress-badges">
+            {chapters.map((c) => (
+              <button
+                key={c.i}
+                className="cs-progress-badge"
+                data-done={c.done === c.total || undefined}
+                onClick={() => editor.set({ screen: "research", placing: null })}
+              >
+                <Ring ratio={c.done / c.total} done={c.done === c.total} label={c.i + 1} />
+                <b>{c.name}</b>
+                <small>
+                  {c.done}/{c.total}
+                </small>
+              </button>
+            ))}
           </div>
         </section>
 
-        <h2>{t("journey.map")}</h2>
-        <p className="jr-sub">{t("journey.mapSub")}</p>
-        <div className="jr-parts">
-          {parts.map((p) => (
-            <div key={p} className="jr-part">
-              {topics
-                .filter((x) => x.part === p)
-                .map((x) => (
-                  <button
-                    key={x.id}
-                    className={`jr-topic${x.mastery >= 1 ? " full" : x.mastery > 0 ? " some" : ""}`}
-                    onClick={() => editor.set({ screen: "course", courseTopic: x.id })}
-                    title={`${x.did}/${x.of}`}
-                  >
-                    <span className="jr-code">{x.code}</span>
-                    <span className="jr-name">{tx(x.title, locale)}</span>
-                    <span className="jr-meter">
-                      <i
-                        className={`${true && `${Math.round(x.mastery * 100)}%` != null ? " forge-layout-width" : ""}`}
-                        style={
-                          {
-                            "--forge-layout-width": layoutLength(`${Math.round(x.mastery * 100)}%`),
-                          } as CSSProperties
-                        }
-                      />
-                    </span>
-                  </button>
-                ))}
-            </div>
-          ))}
-        </div>
-
-        <h2>{t("journey.ideas", { n: ideas.length })}</h2>
-        {ideas.length ? (
-          <ul className="jr-ideas">
-            {ideas.map((x, i) => (
-              <li key={i}>
-                <span>✓</span> {firstSentence(tx(x, locale))}
-              </li>
+        <section className="cs-progress-section" aria-labelledby="pr-skills">
+          <h2 id="pr-skills">{p("skills")}</h2>
+          <p className="cs-progress-sub">{p("skillsSub")}</p>
+          <div className="cs-progress-parts">
+            {[0, 1, 2].map((part) => (
+              <div key={part} className="cs-progress-part">
+                <h3>{PARTS[part] ? tx(PARTS[part], locale) : p("partOf", { n: part + 1 })}</h3>
+                {topics
+                  .filter((x) => x.part === part)
+                  .map((x) => (
+                    <button
+                      key={x.id}
+                      className="cs-progress-topic"
+                      data-level={x.mastery >= 1 ? "full" : x.mastery > 0 ? "some" : undefined}
+                      onClick={() => editor.set({ screen: "course", courseTopic: x.id })}
+                      title={`${x.did}/${x.of}`}
+                    >
+                      <span className="cs-progress-topic-name">{tx(x.title, locale)}</span>
+                      {x.mastery >= 1 && <I.check size={14} />}
+                      <progress max={1} value={x.mastery} aria-hidden="true" />
+                    </button>
+                  ))}
+              </div>
             ))}
-          </ul>
-        ) : (
-          <p className="jr-sub">{t("journey.none")}</p>
-        )}
+          </div>
+        </section>
+
+        <section className="cs-progress-section" aria-labelledby="pr-ideas">
+          <h2 id="pr-ideas">
+            {p("ideas")} <span className="cs-progress-count">{ideas.length}</span>
+          </h2>
+          {ideas.length ? (
+            <ul className="cs-progress-ideas">
+              {ideas.map((x, i) => (
+                <li key={i}>
+                  <span aria-hidden="true">
+                    <I.check size={14} />
+                  </span>
+                  {firstSentence(tx(x, locale))}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="cs-progress-sub">{p("none")}</p>
+          )}
+        </section>
       </div>
     </div>
+  );
+}
+
+function Stat({ value, of, label, ratio }: { value: string | number; of?: string; label: string; ratio?: number }) {
+  return (
+    <div className="cs-progress-stat">
+      <small>{label}</small>
+      <b>
+        {value} {of && <span>{of}</span>}
+      </b>
+      {ratio !== undefined && <progress max={1} value={ratio} aria-hidden="true" />}
+    </div>
+  );
+}
+
+/** A chapter badge: a ring that fills as the chapter is finished. */
+function Ring({ ratio, done, label }: { ratio: number; done: boolean; label: number }) {
+  const r = 22;
+  const c = 2 * Math.PI * r;
+  return (
+    <svg className="cs-progress-ring" viewBox="0 0 52 52" width={52} height={52} aria-hidden="true">
+      <circle cx={26} cy={26} r={r} className="cs-progress-ring-track" />
+      {ratio > 0 && (
+        <circle
+          cx={26}
+          cy={26}
+          r={r}
+          className="cs-progress-ring-fill"
+          strokeDasharray={`${c * ratio} ${c}`}
+          transform="rotate(-90 26 26)"
+        />
+      )}
+      {done ? (
+        <path d="M18 26.5l5.5 5.5L34 21" className="cs-progress-ring-check" />
+      ) : (
+        <text x={26} y={26} textAnchor="middle" dominantBaseline="central">
+          {label}
+        </text>
+      )}
+    </svg>
   );
 }

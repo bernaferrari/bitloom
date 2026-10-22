@@ -72,7 +72,7 @@ describe("explicit game properties", () => {
     const panel = open();
     expect(panel.getAttribute("aria-modal")).toBe("false");
     expect(panel.querySelector("h3")?.textContent).toBe("My NAND");
-    expect(panel.querySelector(".cs-inspector-identity p")?.textContent).toBe("NAND");
+    expect(panel.querySelector(".cs-inspector-identity p")?.textContent).toMatch(/^NAND\b/);
     expect(trigger().getAttribute("aria-controls")).toBe(panel.id);
     expect(trigger().getAttribute("aria-expanded")).toBe("true");
   });

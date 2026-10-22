@@ -37,12 +37,14 @@ function fixture(): Project {
   ] } } };
 }
 beforeEach(() => {
+  Object.defineProperty(HTMLDialogElement.prototype, "showModal", { configurable: true, value(this: HTMLDialogElement) { this.open = true; } });
+  Object.defineProperty(HTMLDialogElement.prototype, "close", { configurable: true, value(this: HTMLDialogElement) { this.open = false; } });
   localStorage.clear();
   Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: vi.fn() });
   inspectorVisibility.mockClear();
   experimentStore.set({ session: null });
   loadProject(fixture(), { fit: false });
-  editor.set({ locale: "en", running: false, sound: false, selection: [], camera: { x: 42, y: -18, zoom: 1.25 } });
+  editor.set({ locale: "en", running: false, sound: false, selection: [], placing: null, camera: { x: 42, y: -18, zoom: 1.25 } });
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
@@ -65,7 +67,7 @@ function click(name: string) { act(() => button(name).click()); }
 function type(input: HTMLInputElement, value: string) {
   act(() => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value); input.dispatchEvent(new Event("input", { bubbles: true })); });
 }
-function parts() { return host.querySelector<HTMLElement>("#workbench-parts")!; }
+function catalog() { return host.querySelector<HTMLElement>(".cs-catalog"); }
 function properties() { return host.querySelector<HTMLElement>("#workbench-properties")!; }
 function panel() { return host.querySelector<HTMLElement>(".cs-pro-workspace-panels")!; }
 function select(ids: string[]) { act(() => editor.set({ selection: ids })); }
@@ -75,13 +77,12 @@ describe("contextual workbench panels", () => {
     act(() => loadProject({ ...fixture(), circuits: { main: { id: "main", name: "Main", notes: [], parts: [], wires: [] } } }, { fit: false }));
     mount();
     expect(panel().hidden).toBe(true);
-    expect(parts().hidden).toBe(true);
+    expect(catalog()).toBeNull();
     expect(properties().hidden).toBe(true);
     click("Parts catalog");
-    expect(panel().hidden).toBe(false);
-    expect(parts().hidden).toBe(false);
-    expect(properties().hidden).toBe(true);
-    expect(host.querySelector('.cs-pro-panel-header [role="tablist"]')).toBeNull();
+    expect(catalog()).not.toBeNull();
+    expect(panel().hidden).toBe(true);
+    expect(catalog()!.querySelectorAll(".cs-catalog-section h3").length).toBeGreaterThan(4);
     expect(inspectorVisibility).toHaveBeenLastCalledWith([]);
   });
 
@@ -91,7 +92,6 @@ describe("contextual workbench panels", () => {
     expect(panel().hidden).toBe(true);
     select(["n"]);
     expect(panel().hidden).toBe(false);
-    expect(parts().hidden).toBe(true);
     expect(properties().hidden).toBe(false);
     expect(properties().getAttribute("data-selected-parts")).toBe("n");
     expect(inspectorVisibility).toHaveBeenLastCalledWith(["n"]);
@@ -110,7 +110,6 @@ describe("contextual workbench panels", () => {
     expect(details.hidden).toBe(true);
     click("Circuit details");
     expect(details.hidden).toBe(false);
-    expect(parts().hidden).toBe(true);
     expect(properties().hidden).toBe(true);
     expect(details.querySelector(".cs-circuit-stats")).not.toBeNull();
     expect(details.textContent).toContain("Save as chip");
@@ -126,7 +125,7 @@ describe("contextual workbench panels", () => {
     expect(editor.get().project).toBe(projectBefore);
   });
 
-  it("preserves mounted search and property drafts while switching tasks without changing camera or document", () => {
+  it("preserves property drafts while browsing the catalog without changing camera or document", () => {
     select(["n"]);
     mount();
     const documentBefore = editor.get().project;
@@ -136,18 +135,16 @@ describe("contextual workbench panels", () => {
     const label = properties().querySelector<HTMLInputElement>('[aria-label="Label"]')!;
     type(label, "Draft name");
     click("Parts catalog");
-    expect(parts().hidden).toBe(false);
+    expect(catalog()).not.toBeNull();
     expect(properties().hidden).toBe(true);
-    const search = parts().querySelector<HTMLInputElement>('[role="searchbox"]')!;
+    const search = catalog()!.querySelector<HTMLInputElement>('[role="searchbox"]')!;
     type(search, "nand");
-    click("Inspect");
-    expect(parts().hidden).toBe(true);
+    expect(catalog()!.querySelector(".cs-catalog-card-place")?.getAttribute("aria-label")).toBe("NAND");
+    act(() => (catalog()!.querySelector<HTMLButtonElement>(".cs-catalog-close")!).click());
+    expect(catalog()).toBeNull();
     expect(properties().hidden).toBe(false);
     expect(properties().querySelector(".right-panel")).toBe(inspector);
     expect(label.value).toBe("Draft name");
-    click("Parts");
-    expect(parts().querySelector('[role="searchbox"]')).toBe(search);
-    expect(search.value).toBe("nand");
     expect(editor.get().project).toBe(documentBefore);
     expect(editor.get().camera).toBe(camera);
     expect(fitSignal.get()).toBe(requestedFit);
@@ -164,57 +161,35 @@ describe("contextual workbench panels", () => {
     select(["n"]);
     expect(properties().hidden).toBe(false);
     click("Parts catalog");
-    expect(parts().hidden).toBe(false);
+    expect(catalog()).not.toBeNull();
     select(["a"]);
-    expect(parts().hidden).toBe(true);
+    expect(catalog()).toBeNull();
     expect(properties().hidden).toBe(false);
     expect(button("Parts catalog").getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("supports roving Parts/Inspect tabs and Escape restores focus without clearing the selection", () => {
+  it("closes the Inspector on Escape and restores focus without clearing the selection", () => {
     select(["n"]);
     mount();
-    const tabs = host.querySelector('[role="tablist"]')!;
-    act(() => tabs.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true })));
-    expect(parts().hidden).toBe(false);
-    expect(properties().hidden).toBe(true);
-    expect(document.activeElement?.getAttribute("data-panel-tab")).toBe("parts");
-    act(() => tabs.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })));
-    expect(parts().hidden).toBe(true);
-    expect(properties().hidden).toBe(false);
-    expect(document.activeElement?.getAttribute("data-panel-tab")).toBe("properties");
-    act(() => tabs.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })));
+    act(() => panel().dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })));
     expect(panel().hidden).toBe(true);
     expect(document.activeElement).toBe(button("Parts catalog"));
     expect(editor.get().selection).toEqual(["n"]);
   });
 
-  it("closes the catalog for a newly held part and cancels placement before closing a deliberately reopened catalog", () => {
+  it("closes the catalog when a part is picked, holding it for placement", () => {
     mount();
     click("Parts catalog");
     const before = editor.get().project;
-    const card = button("Switch");
-    card.focus();
     click("Switch");
-    expect(panel().hidden).toBe(true);
+    expect(catalog()).toBeNull();
     expect(editor.get().placing?.kind).toBe("switch");
-    expect(document.activeElement).toBe(host.querySelector(".cs-placement-actions"));
-    click("Parts catalog");
-    expect(parts().hidden).toBe(false);
-    card.focus();
-    act(() => card.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })));
-    expect(editor.get().placing).toBeNull();
-    expect(parts().hidden).toBe(false);
-    expect(document.activeElement).toBe(card);
-    act(() => card.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })));
-    expect(panel().hidden).toBe(true);
-    expect(document.activeElement).toBe(button("Parts catalog"));
     expect(editor.get().project).toBe(before);
   });
 
   it("reports only a visible singleton Inspector and includes desktop overlays in canvas occlusion", () => {
     mount();
-    const svg = host.querySelector("svg")!;
+    const svg = host.querySelector("main svg")!;
     expect(canvasControls(svg)).not.toContain(panel());
     select(["n"]);
     expect(canvasControls(svg)).toContain(panel());
@@ -224,7 +199,7 @@ describe("contextual workbench panels", () => {
     select(["n"]);
     click("Parts catalog");
     expect(inspectorVisibility).toHaveBeenLastCalledWith([]);
-    click("Inspect");
+    act(() => (catalog()!.querySelector<HTMLButtonElement>(".cs-catalog-close")!).click());
     expect(inspectorVisibility).toHaveBeenLastCalledWith(["n"]);
     click("Close panel");
     expect(inspectorVisibility).toHaveBeenLastCalledWith([]);
@@ -244,7 +219,7 @@ describe("contextual workbench panels", () => {
     expect(comparison.open).toBe(true);
     const experimentCamera = editor.get().camera;
     click("Parts catalog");
-    click("Close panel");
+    act(() => (catalog()!.querySelector<HTMLButtonElement>(".cs-catalog-close")!).click());
     expect(host.querySelector("[data-experiment-panel]")).toBe(recovery);
     expect(comparison.open).toBe(true);
     expect(recovery.closest("[hidden]")).toBeNull();

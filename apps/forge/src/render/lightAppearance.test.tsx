@@ -31,13 +31,16 @@ describe("a small logical instrument", () => {
     [{ v: 0, u: 1, w: 1 }, "unknown", "X"],
     [{ v: 1, u: 1, w: 1 }, "unknown", "X"],
   ] as const)("shows an explicit %s state without relying on colour", (signal, state, text) => {
-    const appearance = lightAppearance(signal), drawn = render(signal);
+    const appearance = lightAppearance(signal, String(propsOf(light).color ?? "#ffc93c")), drawn = render(signal);
     expect(appearance.state).toBe(state);
     expect(drawn.querySelector("[data-light-state]")?.getAttribute("data-light-state")).toBe(state);
     expect(drawn.querySelector("text")?.textContent).toBe(text);
-    expect(drawn.querySelector("rect")?.getAttribute("fill")).toBe(appearance.lens);
-    expect(drawn.querySelector("text")?.getAttribute("fill")).toBe(appearance.ink);
-    expect(drawn.querySelector("circle")).toBeNull();
+    // A round bulb: lit in its own colour, grey when 0, pale amber with a dashed rim when unknown.
+    const lens = drawn.querySelector("[data-light-lens]")!;
+    expect(lens.tagName.toLowerCase()).toBe("circle");
+    expect(lens.getAttribute("fill")).toBe(state === "high" ? appearance.lens : state === "low" ? "var(--bulb-off)" : "var(--bulb-x)");
+    expect(lens.getAttribute("stroke-dasharray")).toBe(state === "unknown" ? "2.4 2" : null);
+    expect(drawn.querySelector("text")?.getAttribute("fill")).toBe(state === "high" ? appearance.ink : state === "low" ? "var(--bulb-ink-off)" : "var(--sig-x-text)");
   });
 
   it("distinguishes a floating live input from an unconnected palette preview", () => {
@@ -73,7 +76,8 @@ describe("a small logical instrument", () => {
     const signal = { v: 1, u: 0, w: 1 }, appearance = lightAppearance(signal, color);
     const drawn = render(signal, { props: { color } });
     expect(appearance.lens).toBe(color);
-    expect(drawn.querySelector("rect")?.getAttribute("fill")).toBe(color);
+    expect(drawn.querySelector("[data-light-lens]")?.getAttribute("fill")).toBe(color);
+    expect(drawn.querySelector("text")?.getAttribute("fill")).toBe(appearance.ink);
     const values = [luminance(appearance.lens), luminance(appearance.ink)].sort((a, b) => b - a);
     expect((values[0]! + 0.05) / (values[1]! + 0.05)).toBeGreaterThanOrEqual(4.5);
     expect(lightAppearance({ v: 0, u: 0 }, color)).toEqual(lightAppearance({ v: 0, u: 0 }));
@@ -83,7 +87,7 @@ describe("a small logical instrument", () => {
   it.each([0, 1, 2, 3] as Rot[])("keeps the bit upright at rotation %i without adding targets", (rot) => {
     const drawn = render({ v: 1, u: 0, w: 1 }, { part: { ...light, rot }, selected: true, factory: true, lite: true });
     expect(drawn.querySelector("text")?.parentElement?.getAttribute("transform")).toBe(`rotate(${-rot * 90} 10 10)`);
-    expect(drawn.querySelector('[stroke="var(--accent-2)"]')).not.toBeNull();
+    expect(drawn.querySelector('[stroke="var(--accent)"]')).not.toBeNull();
     expect(drawn.querySelector(".interactive, [tabindex], button")).toBeNull();
   });
 

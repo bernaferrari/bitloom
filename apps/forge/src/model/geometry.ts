@@ -269,6 +269,11 @@ export function distToPolyline(p: Vec, pts: Vec[]) {
   return d;
 }
 
+/** Every part body in a circuit: automatic routes go around them (see planRoutes). */
+export function routeObstacles(circuit: Circuit, project: Project) {
+  return circuit.parts.map((p) => partBounds(p, project));
+}
+
 /** Route every wire in a circuit. Parallel wires that share a driver get the same lane. */
 export function routeCircuit(circuit: Circuit, project: Project): Map<string, Vec[]> {
   const parts = new Map(circuit.parts.map((p) => [p.id, p]));
@@ -292,5 +297,5 @@ export function routeCircuit(circuit: Circuit, project: Project): Map<string, Ve
     reqs.push({ id: w.id, src: `${w.from.part}:${w.from.pin}`, a: a.pos, da: a.dir, b: b.pos, db: b.dir, via: w.via, ...(pa.id === pb.id ? { body: partBounds(pa, project) } : {}) });
   }
   // Same plan as the editor (shared trunks, separate lanes), so every view draws identical wires.
-  return planRoutes(reqs).routes;
+  return planRoutes(reqs, routeObstacles(circuit, project)).routes;
 }

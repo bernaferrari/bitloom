@@ -39,11 +39,12 @@
   font-size: 11px;
   color: var(--text-3);
 }
+/* A pin that doesn't fit is a hint, not an error: amber, matching the board's "won't fit" note. */
 .cs-wire-preview[data-wire-tone="invalid"] {
-  border-color: var(--sig-err);
+  border-color: var(--sig-x);
 }
 .cs-wire-preview[data-wire-tone="invalid"] strong {
-  color: var(--sig-err);
+  color: var(--sig-x);
 }
 .cs-wire-preview[data-wire-tone="replace"] {
   border-color: var(--sig-x);
@@ -62,7 +63,7 @@
 }
 .wire-draft[data-wire-tone="invalid"],
 .pin-halo[data-wire-tone="invalid"] {
-  stroke: var(--sig-err);
+  stroke: var(--sig-x);
   stroke-dasharray: 2 3;
   animation: none;
 }

@@ -47,7 +47,9 @@ import { NandPackagePanel } from "./NandPackagePanel";
 import { MemoryInspector } from "./MemoryInspector";
 import { SignalWatchControls, SignalWatchPanel } from "./SignalWatches";
 import { InputValueEditor } from "./InputValueEditor";
-import { IntegerSetting } from "./IntegerSetting";
+import { BitWidthSetting, IntegerSetting } from "./IntegerSetting";
+import { inspectorText, settingLabel } from "./inspectorCopy";
+import { partCatalogCopy } from "./partCatalogCopy";
 import { inputValueCopy } from "./inputValueCopy";
 
 const LED_COLORS = [
@@ -115,7 +117,7 @@ export function CircuitInspector() {
         <div className="glyph">
           {isChip ? (
             <span
-              className={`chip-dot forge-layout-width-14px forge-layout-height-14px${true && circuit.color != null ? " forge-layout-background" : ""}`}
+              className={`chip-dot forge-layout-width-14px forge-layout-height-14px${circuit.color != null ? " forge-layout-background" : ""}`}
               style={{ "--forge-layout-background": circuit.color } as CSSProperties}
             />
           ) : (
@@ -124,11 +126,11 @@ export function CircuitInspector() {
         </div>
         <div>
           <h3>{isChip ? circuit.name : project.name}</h3>
-          <p>{isChip ? "Chip definition" : t("inspector.circuit")}</p>
+          <p>{isChip ? partCatalogCopy(locale, "chip") : t("inspector.circuit")}</p>
         </div>
       </div>
 
-      <details className="insp-section cs-circuit-stats">
+      <details className="insp-section cs-circuit-stats" open>
         <summary>{workbenchEntryCopy(locale, "stats")}</summary>
         <div className="stats">
           <div className="stat">
@@ -184,7 +186,7 @@ export function CircuitInspector() {
                 {CHIP_COLORS.map((c) => (
                   <button
                     key={c}
-                    className={`${`swatch${circuit.color === c ? " on" : ""}`}${true && c != null ? " forge-layout-background" : ""}`}
+                    className={`${`swatch${circuit.color === c ? " on" : ""}`}${c != null ? " forge-layout-background" : ""}`}
                     aria-label={`${t("inspector.color")} ${c}`}
                     aria-pressed={circuit.color === c}
                     style={{ "--forge-layout-background": c } as CSSProperties}
@@ -215,7 +217,7 @@ export function CircuitInspector() {
           <div className="actions">
             {trail.length > 0 && (
               <button className="btn" onClick={exitChip}>
-                <I.arrowLeft size={14} /> Back
+                <I.arrowLeft size={14} /> {t("top.back", { name: project.name })}
               </button>
             )}
             {!level && (
@@ -243,7 +245,6 @@ export function CircuitInspector() {
           <p className="hint">{t("inspector.chipHint")}</p>
         </div>
       )}
-      <p className="hint">{t("inspector.empty")}</p>
     </div>
   );
 }
@@ -271,81 +272,80 @@ function PartInspector({ part }: { part: Part }) {
   const bits = Number(props.bits ?? 1);
   const hasLiveRule = signalRuleKey(part.kind, Number(props.inputs ?? 1)) !== null;
   const view = useStore(editor, s => s.view);
-  const relayCopy = (view === "3d" || view === "iso") && relayGateSupported(part.kind, bits) ? relayTeaching(part.kind, locale) : null;
+  const relayCopy = (view === "3d" || view === "iso") && part.props.mechanism === "relay" && relayGateSupported(part.kind, bits) ? relayTeaching(part.kind, locale) : null;
+
+  const lookInside = !part.locked && (chip || canOpenGateCircuit(part));
+  const text = (key: Parameters<typeof signalInspectorText>[1]) => signalInspectorText(locale, key);
+  const specs = part.locked ? [] : def?.props ?? [];
+  // Width matters for parts that are multi-bit by nature, or already wide; 1-bit logic keeps it tucked away.
+  const widthUpFront = (spec: PropSpec) => spec.key !== "bits" || bits > 1 || Number(def?.defaults.bits ?? 1) > 1;
+  const mainSpecs = specs.filter(widthUpFront);
+  const laterSpecs = specs.filter((spec) => !widthUpFront(spec));
 
   return (
-    <div className="insp">
-      <div className="insp-head">
-        <div className="glyph">
+    <div className="insp cs-part-inspector">
+      <div className="insp-head cs-insp-head">
+        <div className="glyph cs-insp-art">
           <PartPreview kind={part.kind} chip={chip} className="" />
         </div>
         <div className="cs-inspector-identity">
           <h3>{part.label || name}</h3>
-          {part.label && part.label !== name && <p>{name}</p>}
-          {!hasLiveRule && !parentDriven && !isInput && blurb && <p>{blurb}</p>}
+          <p>{part.label && part.label !== name ? `${name} · ` : ""}{hasLiveRule ? signalInspectorText(locale, signalRuleKey(part.kind, Number(props.inputs ?? 1))!) : blurb}</p>
         </div>
       </div>
 
       {isInput && !parentDriven && <InputValueEditor key={`${project.id}:${active}:${instanceTrail.join("/")}:${part.id}`} id={part.id} bits={part.kind === "number" ? bits : 1} />}
       {parentDriven && <ParentInputSource part={part} />}
-      <SignalInspector part={part} />
+      <SignalInspector part={part} mode="value" />
+      {lookInside && <section className="insp-section cs-insp-inside">
+        <button type="button" className="btn cs-insp-inside-btn" onClick={() => (chip ? enterChip(part.id) : openGateCircuit(part.id))}>
+          <I.chip size={16} />
+          <span><strong>{text("lookInside")}</strong><small>{text("lookInsideHint")}</small></span>
+          {chip && <kbd>↵</kbd>}
+        </button>
+      </section>}
       {relayCopy && <section className="insp-section" data-relay-explanation="" aria-label={relayCopy.title}>
         <h4>{relayCopy.title}</h4>
         <p>{relayCopy.description}</p>
         <p className="hint">{relayCopy.ideal}</p>
       </section>}
-      {!part.locked && canOpenGateCircuit(part) && <section className="insp-section">
-        <button type="button" className="btn" onClick={() => openGateCircuit(part.id)}>
-          <I.chip size={14} /> {({ en: "Open as circuit", pt: "Abrir como circuito", fr: "Ouvrir en circuit", hi: "सर्किट के रूप में खोलें", "zh-TW": "展開為電路", "zh-CN": "展开为电路" })[locale]}
-        </button>
-      </section>}
       <PicturePanel inline partId={part.id} />
       <PixelInspector part={part} />
       <NandPackagePanel partId={part.id} />
+      <MemoryInspector part={part} />
 
-      <details className="cs-component-settings">
-        <summary>{signalInspectorText(locale, "settings")}</summary>
-        <div className="insp-section">
-          {!part.locked && part.kind !== "chip" && <KindField part={part} />}
-          <div className="row">
-            <span>{t("inspector.label")}</span>
-            <TextField
-              label={t("inspector.label")}
-              value={part.label ?? ""}
-              onCommit={(v) => setLabel(part.id, v)}
-              placeholder="—"
-            />
-          </div>
-          {!part.locked &&
-            def?.props.map((spec) => (
-              <PropField key={spec.key} spec={spec} part={part} value={props[spec.key]} />
-            ))}
+      <section className="insp-section cs-component-settings" aria-label={text("settings")}>
+        <div className="row cs-insp-field">
+          <span>{text("label")}</span>
+          <TextField
+            label={t("inspector.label")}
+            value={part.label ?? ""}
+            onCommit={(v) => setLabel(part.id, v)}
+            placeholder={text("noLabel")}
+          />
         </div>
+        {mainSpecs.map((spec) => (
+          <PropField key={spec.key} spec={spec} part={part} value={props[spec.key]} />
+        ))}
         {!part.locked && (
-          <div className="actions">
+          <div className="actions cs-insp-actions">
             <button className="btn" onClick={() => rotateSelection(1)}>
-              <I.rotate size={14} /> {t("inspector.rotate")} <kbd>R</kbd>
+              <I.rotate size={15} /> {text("rotate")} <kbd>R</kbd>
             </button>
-            <button className="btn danger" aria-label={t("home.delete")} onClick={deleteSelection}>
-              <I.trash size={14} />
+            <button className="btn ghost danger" onClick={deleteSelection}>
+              <I.trash size={15} /> {text("remove")}
             </button>
           </div>
         )}
-      </details>
+      </section>
 
-      <PartTruth part={part} />
-      <MemoryInspector part={part} />
-      <SignalWatchControls part={part} />
-
-      {chip && (
-        <div className="insp-section">
-          <button className="btn" onClick={() => enterChip(part.id)}>
-            <I.chip size={14} /> {t("inspector.openChip")} <kbd>↵</kbd>
-          </button>
-        </div>
-      )}
-
-      {part.locked && <p className="hint">🔒 {t("toast.locked")}</p>}
+      <SignalInspector part={part} mode="details" more={<>
+        {laterSpecs.map((spec) => <PropField key={spec.key} spec={spec} part={part} value={props[spec.key]} />)}
+        <PartTruth part={part} />
+        <SignalWatchControls part={part} />
+        {!part.locked && part.kind !== "chip" && <KindField part={part} />}
+      </>} />
+      {part.locked && <p className="hint"><I.lock size={13} /> {t("toast.locked")}</p>}
     </div>
   );
 }
@@ -404,9 +404,10 @@ function KindField({ part }: { part: Part }) {
       part.kind,
       ...(groups.get(LIBRARY[part.kind]?.category ?? "io") ?? []),
     ]);
+  const locale = useStore(editor, (state) => state.locale);
   return (
-    <div className="row">
-      <span>{t("inspector.type")}</span>
+    <div className="row cs-insp-field">
+      <span>{signalInspectorText(locale, "swap")}</span>
       <select
         className="field "
         value={part.kind}
@@ -428,41 +429,53 @@ function KindField({ part }: { part: Part }) {
 }
 
 function PropField({ spec, part, value }: { spec: PropSpec; part: Part; value: unknown }) {
+  const locale = useStore(editor, (state) => state.locale);
+  const label = settingLabel(locale, spec.key, spec.label);
+  const current = () => activeCircuit().parts.find((component) => component.id === part.id) === part;
+  if (spec.type === "int" && spec.key === "bits") {
+    const gate = !!LIBRARY[part.kind]?.isGate;
+    return <BitWidthSetting value={Number(value ?? spec.min)} min={spec.min} max={spec.max} note={gate && Number(value ?? 1) > 1 ? inspectorText(locale, "gateBits") : undefined} onCommit={(next) => {
+      if (current()) setProp(part.id, spec.key, next);
+    }} />;
+  }
   if (spec.type === "int") {
-    return <IntegerSetting label={spec.label} value={Number(value ?? spec.min)} min={spec.min} max={spec.max} onCommit={(next) => {
-      if (activeCircuit().parts.find((component) => component.id === part.id) === part) setProp(part.id, spec.key, next);
+    return <IntegerSetting label={label} value={Number(value ?? spec.min)} min={spec.min} max={spec.max} onCommit={(next) => {
+      if (current()) setProp(part.id, spec.key, next);
     }} />;
   }
   if (spec.type === "select") {
     return (
-      <div className="row">
-        <span>{spec.label}</span>
-        <div className="seg forge-layout-flex-wrap-wrap">
-          {spec.options.map((o) => (
-            <button
-              key={o.value}
-              className={value === o.value ? "on" : ""}
-              aria-label={`${spec.label}: ${o.label}`}
-              aria-pressed={value === o.value}
-              onClick={() => setProp(part.id, spec.key, o.value)}
-            >
-              {o.label.slice(0, 3)}
-            </button>
-          ))}
+      <div className="row cs-insp-field">
+        <span>{label}</span>
+        <div className="seg cs-insp-seg">
+          {spec.options.map((o) => {
+            const optionLabel = settingLabel(locale, o.value, o.label);
+            return (
+              <button
+                key={o.value}
+                className={value === o.value ? "on" : ""}
+                aria-label={`${label}: ${optionLabel}`}
+                aria-pressed={value === o.value}
+                onClick={() => setProp(part.id, spec.key, o.value)}
+              >
+                {optionLabel}
+              </button>
+            );
+          })}
         </div>
       </div>
     );
   }
   if (spec.type === "color") {
     return (
-      <div className="row">
-        <span>{spec.label}</span>
+      <div className="row cs-insp-field">
+        <span>{label}</span>
         <div className="swatches">
           {LED_COLORS.map((c) => (
             <button
               key={c}
-              className={`${`swatch${value === c ? " on" : ""}`}${true && c != null ? " forge-layout-background" : ""}`}
-              aria-label={`${spec.label} ${c}`}
+              className={`${`swatch${value === c ? " on" : ""}`}${c != null ? " forge-layout-background" : ""}`}
+              aria-label={`${label} ${c}`}
               aria-pressed={value === c}
               style={{ "--forge-layout-background": c } as CSSProperties}
               onClick={() => setProp(part.id, spec.key, c)}
@@ -475,10 +488,10 @@ function PropField({ spec, part, value }: { spec: PropSpec; part: Part; value: u
   return (
     <div className="insp-section">
       <span className="row">
-        <span>{spec.label}</span>
+        <span>{label}</span>
       </span>
       <TextArea
-        label={spec.label}
+        label={label}
         value={String(value ?? "")}
         onCommit={(v) => setProp(part.id, spec.key, v)}
       />
@@ -552,6 +565,9 @@ function TextArea({
 
 function MultiInspector({ parts }: { parts: Part[] }) {
   const t = useT();
+  const pt = usePartText();
+  const locale = useStore(editor, (state) => state.locale);
+  const say = (key: Parameters<typeof inspectorText>[1]) => inspectorText(locale, key);
   const project = useStore(editor, (s) => s.project);
   const level = levelById(project.levelId);
   const movable = parts.filter((p) => !p.locked);
@@ -604,35 +620,37 @@ function MultiInspector({ parts }: { parts: Part[] }) {
         </div>
         <div>
           <h3>{t("inspector.selected", { n: parts.length })}</h3>
-          <p>{[...counts].map(([k, n]) => `${n}× ${LIBRARY[k]?.name ?? "chip"}`).join(", ")}</p>
+          <p>{[...counts].map(([k, n]) => `${n}× ${LIBRARY[k] ? pt.name(k, LIBRARY[k]!.name) : "chip"}`).join(", ")}</p>
         </div>
       </div>
       {movable.length > 1 && (
         <div className="insp-section">
-          <span className="label">Align</span>
+          <span className="label">{say("align")}</span>
           <div className="align-row">
-            <button className="icon-btn" title="Align left" onClick={() => align("left")}>
+            <button className="icon-btn" title={say("alignLeft")} aria-label={say("alignLeft")} onClick={() => align("left")}>
               <I.alignLeft />
             </button>
-            <button className="icon-btn" title="Align centres" onClick={() => align("centerX")}>
+            <button className="icon-btn" title={say("alignCenter")} aria-label={say("alignCenter")} onClick={() => align("centerX")}>
               <I.alignCenterV />
             </button>
-            <button className="icon-btn" title="Align top" onClick={() => align("top")}>
+            <button className="icon-btn" title={say("alignTop")} aria-label={say("alignTop")} onClick={() => align("top")}>
               <I.alignTop />
             </button>
-            <button className="icon-btn" title="Align middles" onClick={() => align("centerY")}>
+            <button className="icon-btn" title={say("alignMiddle")} aria-label={say("alignMiddle")} onClick={() => align("centerY")}>
               <I.alignMiddle />
             </button>
             <button
               className="icon-btn"
-              title="Distribute horizontally"
+              title={say("spreadH")}
+              aria-label={say("spreadH")}
               onClick={() => align("distH")}
             >
               <I.distributeH />
             </button>
             <button
               className="icon-btn"
-              title="Distribute vertically"
+              title={say("spreadV")}
+              aria-label={say("spreadV")}
               onClick={() => align("distV")}
             >
               <I.distributeV />
@@ -649,7 +667,7 @@ function MultiInspector({ parts }: { parts: Part[] }) {
           >
             <I.chip size={14} /> {t("inspector.makeChip")} <kbd>⌘G</kbd>
           </button>
-          <p className="hint">Wires that cross the selection become the chip's pins.</p>
+          <p className="hint">{say("makeChipHint")}</p>
         </div>
       ) : null}
       <div className="actions">
@@ -666,6 +684,7 @@ function MultiInspector({ parts }: { parts: Part[] }) {
 
 function WireInspector({ id }: { id: string }) {
   const project = useStore(editor, (s) => s.project);
+  const locale = useStore(editor, (s) => s.locale);
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const c = activeCircuit();
   const w = c.wires.find((x) => x.id === id);
@@ -680,7 +699,7 @@ function WireInspector({ id }: { id: string }) {
           <I.wire size={18} />
         </div>
         <div>
-          <h3>Wire</h3>
+          <h3>{inspectorText(locale, "wire")}</h3>
           <p>
             {name(from)}.{w.from.pin} → {name(to)}.{w.to.pin}
           </p>
@@ -689,7 +708,7 @@ function WireInspector({ id }: { id: string }) {
       <WireCrossingDetails wireId={id} />
       <div className="actions">
         <button className="btn danger" onClick={deleteSelection}>
-          <I.trash size={14} /> Delete
+          <I.trash size={14} /> {signalInspectorText(locale, "remove")}
         </button>
       </div>
     </div>

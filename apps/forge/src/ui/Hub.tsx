@@ -700,7 +700,7 @@ function useHubController(order: Order | null, lanes: number, withClock: boolean
           recordDesign(order, lanes, r.status);
           setRetool(null);
           toast(
-            better ? `🏭 ${txt(order.title, editor.get().locale)}: ${r2.toFixed(1)}/s` : "🏭 ✓",
+            better ? `${txt(order.title, editor.get().locale)}: ${r2.toFixed(1)}/s` : "✓",
             "ok",
           );
           sfx("success");
@@ -775,7 +775,7 @@ function importBlueprint(bp: ImportedBlueprint) {
       updatedAt: Date.now(),
     },
   });
-  toast(`📥 ${bp.title}`, "ok");
+  toast(bp.title, "ok");
   sfx("unlock");
 }
 
@@ -895,7 +895,6 @@ export function HubPanel() {
   if (!open)
     return (
       <button className="hub-mini" onClick={() => setOpen(true)}>
-        📦{" "}
         {order
           ? `${Math.min(order.amount, isRetool(order) ? session : (hub.delivered[order.id] ?? 0))}/${order.amount}`
           : "Hub"}
@@ -906,7 +905,7 @@ export function HubPanel() {
     return (
       <div className="hub">
         <div className="hub-head">
-          <span>📦 Hub</span>
+          <span>{t("hub.order")}</span>
           <button className="icon-btn" onClick={() => setOpen(false)}>
             ×
           </button>
@@ -940,9 +939,8 @@ export function HubPanel() {
     <div className="hub">
       <div className="hub-head">
         <span>
-          📦 Hub ·{" "}
           {retooling
-            ? `🔧 ${t("fac.retool")}`
+            ? t("fac.retool")
             : order.id.startsWith("endless-")
               ? t("fac.endless", { n: order.id.slice(8) })
               : `${t("hub.order")} ${ORDERS.indexOf(order) + 1}`}
@@ -970,7 +968,7 @@ export function HubPanel() {
             </span>
           )}
           {order.die && (
-            <span className="hub-die">📐 {t("hub.die", { w: order.die.w, h: order.die.h })}</span>
+            <span className="hub-die">{t("hub.die", { w: order.die.w, h: order.die.h })}</span>
           )}
         </div>
       </div>
@@ -992,7 +990,7 @@ export function HubPanel() {
         </span>
       </div>
       {canCheckConcept && (
-        <div>
+        <div className="cs-hub-check">
           <div className="hub-actions">
             <button
               className="btn sm primary"
@@ -1030,7 +1028,7 @@ export function HubPanel() {
       {/* progressive disclosure: timing appears when speed starts to matter, the graph once there are lanes to compare */}
       {speedMatters && (
         <div className={`hub-speed${critical >= 6 ? " deep" : ""}`} title={t("hub.speedWhy")}>
-          ⏱ {t("hub.critical", { n: critical })} → {Math.round(period)} ms / {t("hub.item")}
+          {t("hub.critical", { n: critical })} → {Math.round(period)} ms / {t("hub.item")}
         </div>
       )}
       {!!order.minRate && (
@@ -1067,29 +1065,30 @@ export function HubPanel() {
       {bp && todo.length > 0 && (
         <div className="hub-bp">
           <button
-            className={`btn sm${showGhost ? " primary" : ""}`}
+            className={`btn sm${showGhost ? " on" : ""}`}
+            aria-pressed={showGhost}
             onClick={() => setShowGhost(!showGhost)}
           >
-            👻 {t("hub.blueprint")}: {bp.name}
+            {t("hub.blueprint")}: {bp.name}
           </button>
           {/* auto-build only copies what you already know how to make (your chip, or an order you finished) */}
           {(bp.source === "chip" || hub.completed.includes(order.id)) && (
             <button
-              className="btn sm go"
+              className="btn sm primary"
               onClick={() => {
                 const n = buildBlueprint(order, lanes, bp, todo);
                 setShowGhost(false);
                 sfx(n ? "unlock" : "fail");
               }}
             >
-              🔨 {t("hub.buildIt")} ×{todo.length}
+              {t("hub.buildIt")} ×{todo.length}
             </button>
           )}
         </div>
       )}
       {isConfigured() && (
         <button className="btn sm" onClick={() => setSocial("gallery")}>
-          🌍 {t("hub.community")}
+          {t("hub.community")}
         </button>
       )}
       {social === "gallery" && (
@@ -1119,7 +1118,7 @@ export function HubPanel() {
             }
           }}
         >
-          📦 {t("hub.package")}
+          {t("hub.package")}
         </button>
       )}
       {order.feed && sim && <ProgramView sim={sim} ok={status[0] === "ok"} />}
@@ -1142,7 +1141,7 @@ export function HubPanel() {
           ))}
         </div>
       )}
-      {!running && <p className="hub-hint">▶ {t("hub.paused")}</p>}
+      {!running && <p className="hub-hint">{t("hub.paused")}</p>}
       {running && working === 0 && (
         <p className="hub-hint">{status.includes("warm") ? t("hub.signalsSettling") : t("hub.howTo")}</p>
       )}
@@ -1165,11 +1164,11 @@ export function HubPanel() {
               else sfx("fail");
             }}
           >
-            🔌 {t("hub.wireLane")}
+            {t("hub.wireLane")}
           </button>
           {selPart.kind === "chip" && isConfigured() && (
             <button className="btn sm" onClick={() => setSocial("share")}>
-              🌍 {t("hub.share")}
+              {t("hub.share")}
             </button>
           )}
           {(lanes > 1 || status.includes("bad")) && (
@@ -1182,7 +1181,7 @@ export function HubPanel() {
                 if (n > 1) reveal("mech:replicate");
               }}
             >
-              ⧉ {status.includes("bad") ? t("hub.rebuild") : `${t("hub.replicate")} ×${lanes}`}
+              {status.includes("bad") ? t("hub.rebuild") : `${t("hub.replicate")} ×${lanes}`}
             </button>
           )}
         </div>
@@ -1193,7 +1192,7 @@ export function HubPanel() {
           className={`btn xs fac-toggle${showFactory ? " on" : ""}`}
           onClick={() => setShowFactory(!showFactory)}
         >
-          🏭 {t("fac.title")}
+          {t("fac.title")}
         </button>
       </div>
       {showFactory && <FactoryCard compact />}
@@ -1244,7 +1243,7 @@ function LaneDiagnosis({
   if (big >= 0)
     return (
       <div className="hub-why bad">
-        📐 {t("hub.tooBig", { n: big + 1, w: order.die?.w ?? 0, h: order.die?.h ?? 0 })}
+        {t("hub.tooBig", { n: big + 1, w: order.die?.w ?? 0, h: order.die?.h ?? 0 })}
       </div>
     );
   const bad = status.findIndex((s) => s === "bad");
@@ -1269,10 +1268,10 @@ function LaneDiagnosis({
       </div>
     );
   }
-  if (warm >= 0) return <div className="hub-why">⏳ {t("hub.signalsSettling")}</div>;
+  if (warm >= 0) return <div className="hub-why">{t("hub.signalsSettling")}</div>;
   if (piped.length)
     return (
-      <div className="hub-why ok">🚰 {t("hub.piped", { n: piped.length, l: piped[0]!.lat! })}</div>
+      <div className="hub-why ok">{t("hub.piped", { n: piped.length, l: piped[0]!.lat! })}</div>
     );
   return null;
 }
@@ -1316,13 +1315,13 @@ function DesignCard({
     <div className="hub-design">
       {working > 0 && (
         <div>
-          🧮 {t("hub.yourDesign")}: <b>{live.gatesPerLane}</b> {t("hub.gatesLane")} ·{" "}
+          {t("hub.yourDesign")}: <b>{live.gatesPerLane}</b> {t("hub.gatesLane")} ·{" "}
           <b>{live.critical}</b> {t("hub.delays")}
         </div>
       )}
       {rec && (
         <div className="w-note">
-          🏅 {t("hub.best")}: {rec.gatesPerLane} {t("hub.gatesLane")} · {rec.critical}{" "}
+          {t("hub.best")}: {rec.gatesPerLane} {t("hub.gatesLane")} · {rec.critical}{" "}
           {t("hub.delays")}
         </div>
       )}
@@ -1349,7 +1348,7 @@ function InsightCard() {
   const ins = INSIGHTS[key]!;
   return (
     <div className="hub-insight">
-      <div>💡 {txt(ins.text, locale)}</div>
+      <div>{txt(ins.text, locale)}</div>
       <div className="hub-insight-actions">
         {ins.topic && (
           <button

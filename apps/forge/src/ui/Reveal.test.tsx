@@ -76,7 +76,7 @@ describe("research presentation during optional experiments", () => {
       editor.set({ screen: "home" });
       showReveal("lv-wire");
     });
-    expect(host.querySelector(".reveal")?.textContent).toContain("Research complete");
+    expect(host.querySelector(".reveal")?.textContent).toContain("Unlocked");
     const close = host.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!;
     act(() => close.click());
     expect(host.querySelector(".reveal")).toBeNull();

@@ -52,16 +52,19 @@ afterEach(() => {
 });
 
 describe("Inspector observes the real circuit", () => {
-  it("starts with one live explanation and reveals settings and tracing without circuit edits", () => {
+  it("starts with one live explanation, keeps settings visible and tucks tracing away without circuit edits", () => {
     mount([part("a", "switch", {}, "A"), part("g", "not", {}, "Inverter")], [wire("a", "g", "i0")]);
     const before = editor.get();
-    const settings = host.querySelector<HTMLDetailsElement>(".cs-component-settings")!;
+    const settings = host.querySelector<HTMLElement>(".cs-component-settings")!;
+    const more = host.querySelector<HTMLDetailsElement>(".cs-inspector-more")!;
     const trace = host.querySelector<HTMLDetailsElement>(".cs-inspector-trace")!;
-    expect(settings.open).toBe(false);
+    expect(settings.tagName).toBe("SECTION");
+    expect(more.open).toBe(false);
+    expect(more.contains(trace)).toBe(true);
     expect(trace.open).toBe(false);
     expect(host.querySelector('button[aria-label="Inspect A, port Output"]')).toBeNull();
     expect(equation()).toBe("NOT 0 → 1");
-    act(() => { settings.open = true; trace.open = true; trace.dispatchEvent(new Event("toggle")); });
+    act(() => { more.open = true; trace.open = true; trace.dispatchEvent(new Event("toggle")); });
     expect(host.querySelector('button[aria-label="Inspect A, port Output"]')).not.toBeNull();
     act(() => engine.setInput("a", 1));
     expect(equation()).toBe("NOT 1 → 0");
@@ -168,8 +171,8 @@ describe("Inspector observes the real circuit", () => {
     const before = editor.get().project;
     const hints = [...host.querySelectorAll("[data-signal-width-mismatch]")].map((node) => node.textContent);
     expect(hints).toEqual([
-      "4-bit source → 1-bit input. Match bit widths, or add a splitter or merger.",
-      "1-bit source → 8-bit input. Match bit widths, or add a splitter or merger.",
+      "The wire brings 4 bits but this pin takes 1 bit. Use a Splitter to pick bits, or set both to the same Bits.",
+      "The wire brings 1 bit but this pin takes 8 bits. Use a Splitter to pick bits, or set both to the same Bits.",
     ]);
     act(() => engine.setInput("a", 7));
     expect(equation()).toBe("NOT 1 → 0");
@@ -190,7 +193,7 @@ describe("Inspector observes the real circuit", () => {
     mount([part("source", "number", { bits: 4 }), part("g", "merge", { bits: 16 })], [wire("source", "g", "b12")]);
     expect(host.querySelector('[data-signal-port-value="b12"]')).toBeNull();
     const correction = host.querySelector("[data-signal-width-mismatch]")!;
-    expect(correction.textContent).toContain("4-bit source → 1-bit input");
+    expect(correction.textContent).toContain("The wire brings 4 bits but this pin takes 1 bit.");
     expect(correction.parentElement?.querySelector("strong")?.textContent).toBe("12");
     expect(host.querySelectorAll(".cs-inspector-port-issue")).toHaveLength(7);
     expect([...host.querySelectorAll(".cs-inspector-unconnected")].at(-1)?.parentElement?.querySelector("strong")?.textContent?.split(", ")).toContain("15");
@@ -240,7 +243,7 @@ describe("Inspector observes the real circuit", () => {
     mount([part("a", "number", { bits: 4 }), part("g", "buf", { bits: 4 })], [wire("a", "g", "i0")]);
     expect(host.querySelector("[data-signal-width-mismatch]")).toBeNull();
     act(() => commit((circuit) => ({ ...circuit, parts: circuit.parts.map((component) => component.id === "g" ? { ...component, props: { bits: 1 } } : component) })));
-    expect(host.querySelector("[data-signal-width-mismatch]")?.textContent).toContain("4-bit source → 1-bit input");
+    expect(host.querySelector("[data-signal-width-mismatch]")?.textContent).toContain("The wire brings 4 bits but this pin takes 1 bit.");
     expect(value("i0").textContent).toHaveLength(1);
   });
 

@@ -5,6 +5,7 @@ import "./styles.css";
 import "./inlineLayout.css";
 import "./workspacePolish.css";
 import "./learningPolish.css";
+import "./theme.css";
 import "./state/storage";
 import "./i18n-fr";
 import "./i18n-hi";

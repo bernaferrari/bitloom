@@ -1,32 +1,360 @@
-/* Professional chrome: construction stays visible; project utilities open on demand. */
-.cs-editor-topbar:has(.cs-project-options-panel, .cs-chrome-panel) {
-  z-index: 16;
-}
+/*
+ * Free-build chrome (Forge Clear): a 56 px white top bar with the circuit name at the left and,
+ * at the right, the simulation group and one "More" menu. Everything else is contextual.
+ */
 .editor:not(.gm) {
   --editor-header-height: 56px;
   grid-template-rows: var(--editor-header-height) minmax(0, 1fr) auto;
 }
-.cs-editor-view-controls { display: flex; align-items: center; gap: 6px; }
+.editor:not(.gm) > .stage {
+  container-type: inline-size;
+  container-name: work-surface;
+}
+
+/* ---------- Top bar ---------- */
+.topbar.cs-editor-topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  min-height: 56px;
+  padding-inline: 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.cs-editor-topbar:has(.cs-more-panel, .cs-chrome-panel) { z-index: 16; }
+.cs-editor-topbar > .brand {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+}
+.cs-editor-topbar > .brand:hover { background: var(--panel-2); }
+.cs-editor-topbar > .brand .brand-mark { width: 28px; height: 28px; }
+.cs-editor-topbar .back-course { flex-shrink: 0; min-height: 40px; }
+.cs-editor-topbar .crumbs {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 2px;
+}
+.cs-editor-topbar .crumb {
+  min-height: 36px;
+  padding: 6px 8px;
+  color: var(--text-2);
+  font-size: var(--text-md);
+}
+.cs-editor-topbar .crumb.current { color: var(--text); font-weight: 600; }
+.cs-editor-topbar .crumb-input {
+  width: 100%;
+  max-width: 320px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-md);
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+.cs-editor-topbar .crumb-input:hover { border-color: var(--line); background: var(--panel-2); }
+.cs-editor-topbar .crumb-input:focus { border-color: var(--accent); background: var(--panel); box-shadow: var(--focus); }
+.cs-editor-topbar .forge-right {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* ---------- Simulation group ---------- */
+.cs-editor-topbar .sim-controls.cs-sim-cluster {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 2px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+}
+.cs-editor-topbar .cs-sim-cluster .icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  min-width: 34px;
+  height: 34px;
+  padding-inline: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-2);
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.cs-editor-topbar .cs-sim-cluster .icon-btn:hover:not(:disabled) { background: var(--panel-2); color: var(--text); }
+.cs-editor-topbar .cs-sim-cluster .icon-btn:disabled { color: var(--text-3); opacity: 0.5; }
+.cs-editor-topbar .cs-sim-cluster .icon-btn.on { background: var(--accent-bg); color: var(--accent-2); }
+.cs-editor-topbar .cs-sim-cluster .cs-sim-run {
+  padding-inline: 10px 12px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.cs-editor-topbar .cs-sim-cluster .cs-sim-run:hover:not(:disabled) { background: var(--accent-2); color: var(--on-accent); }
+.cs-editor-topbar .cs-sim-cluster .cs-sim-run.on { background: var(--accent-bg); color: var(--accent-2); }
+.cs-editor-topbar .cs-sim-cluster .cs-sim-run.on:hover { background: var(--accent-bg); color: var(--accent-2); }
+.cs-clock-label {
+  display: grid;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.cs-clock-label > span { grid-area: 1 / 1; }
+.cs-clock-label > [aria-hidden] { visibility: hidden; }
+.cs-sim-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding-inline: 10px 8px;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: default;
+}
+.cs-sim-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sig-high);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sig-high) 18%, transparent);
+}
+.cs-editor-topbar .cs-sim-cluster .cs-sim-speed {
+  height: 34px;
+  min-height: 34px;
+  padding: 0 4px 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-2);
+  font: 500 var(--text-xs) var(--mono);
+  cursor: pointer;
+}
+.cs-editor-topbar .cs-sim-cluster .cs-sim-speed:hover { background: var(--panel-2); color: var(--text); }
+.cs-sim-cycle {
+  min-width: 68px;
+  padding-inline: 6px;
+  color: var(--text-2);
+  font: 500 var(--text-xs) var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cs-sim-next-gate span { font-size: var(--text-xs); }
+.cs-editor-topbar .cs-sim-cluster :is(button, select):focus-visible { outline: none; box-shadow: var(--focus); }
+
+/* ---------- More menu ---------- */
+.cs-more { position: relative; }
+.cs-more-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  touch-action: manipulation;
+}
+.cs-more-trigger:hover,
+.cs-more-trigger[aria-expanded="true"] { background: var(--panel-2); }
+.cs-more-trigger:focus-visible { outline: none; box-shadow: var(--focus); }
+.cs-more-panel.cs-project-options-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0 16px;
+  width: min(580px, calc(100vw - 24px));
+  max-height: calc(100dvh - 76px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-2);
+  color: var(--text);
+  z-index: 20;
+}
+.cs-more-col { display: grid; gap: 1px; min-width: 0; }
+.cs-more-label {
+  margin: 12px 8px 4px;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.cs-more-views {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.cs-more-view {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 10px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.cs-more-view > svg { flex-shrink: 0; }
+.cs-more-view span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-more-view:hover { background: var(--panel-2); color: var(--text); }
+.cs-more-view[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-bg); color: var(--accent-2); }
+.cs-more-panel :is(button, select, input):focus-visible { outline: none; box-shadow: var(--focus); }
+
+/* Values: three plain choices as one segmented control. */
+.cs-more-panel .cs-signal-detail-choices { display: block; min-width: 0; margin: 0; padding: 0; border: 0; }
+.cs-more-panel .cs-signal-detail-choices > legend {
+  margin: 14px 8px 4px;
+  padding: 0;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.cs-more-panel .cs-signal-detail-options {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+}
+.cs-more-panel .cs-signal-detail-choice {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+  padding: 4px;
+  border-radius: 6px;
+  text-align: center;
+  cursor: pointer;
+}
+.cs-more-panel .cs-signal-detail-choice:hover { background: color-mix(in srgb, var(--panel) 60%, transparent); }
+.cs-more-panel .cs-signal-detail-choice:has(input:checked) { background: var(--panel); box-shadow: var(--shadow-1); color: var(--accent-2); }
+.cs-more-panel .cs-signal-detail-choice:has(input:focus-visible) { box-shadow: var(--focus); }
+.cs-more-panel .cs-signal-detail-choice input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.cs-more-panel .cs-signal-detail-choice strong { font-size: var(--text-xs); font-weight: 500; }
+.cs-more-panel .cs-signal-detail-choice small { display: none; }
+
+/* Menu rows (also used by the 3D camera disclosure). */
+.cs-chrome-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+.cs-chrome-option > span { flex: 1; min-width: 0; }
+.cs-chrome-option > svg { flex-shrink: 0; color: var(--text-2); }
+.cs-chrome-option kbd {
+  min-width: 20px;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--text-3);
+  font: 500 11px var(--mono);
+  text-align: center;
+}
+.cs-chrome-option:hover { background: var(--panel-2); }
+.cs-chrome-option[aria-pressed="true"] { background: var(--accent-bg); color: var(--accent-2); }
+.cs-chrome-option[aria-pressed="true"] > svg { color: var(--accent-2); }
+.cs-chrome-option:disabled { color: var(--text-3); cursor: default; }
+.cs-chrome-option:disabled:hover { background: transparent; }
+.cs-chrome-divider { border-top: 1px solid var(--line); margin-block: 5px; }
+.cs-chrome-option > .cs-more-switch {
+  position: relative;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--switch-off-bg);
+  transition: background-color 150ms var(--ease);
+}
+.cs-more-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--knob);
+  box-shadow: var(--shadow-1);
+  transition: transform 150ms var(--ease);
+}
+.cs-chrome-option[aria-checked="true"] .cs-more-switch { background: var(--accent); }
+.cs-chrome-option[aria-checked="true"] .cs-more-switch::after { transform: translateX(12px); }
+.cs-more-language { cursor: default; }
+.cs-more-language:hover { background: transparent; }
+.cs-more-language .locale-picker {
+  height: 32px;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: var(--panel);
+}
+.cs-more-language .locale-picker > svg { display: none; }
+.cs-more-language .locale-picker select {
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Disclosures kept for the 3D camera dock and lessons ---------- */
 .cs-chrome-disclosure { position: relative; }
 .cs-chrome-trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 44px;
+  min-height: 40px;
   padding: 8px 11px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   color: var(--text-2);
   background: transparent;
-  font-size: 13px;
+  font-size: var(--text-sm);
   white-space: nowrap;
   touch-action: manipulation;
 }
-.cs-view-trigger strong { color: var(--text); font-size: 13px; font-weight: 600; }
 .cs-chrome-trigger:hover,
-.cs-chrome-trigger[aria-expanded="true"],
-.cs-analyze-trigger[aria-expanded="true"] { background: var(--panel-3); color: var(--text); }
+.cs-chrome-trigger[aria-expanded="true"] { background: var(--panel-2); color: var(--text); }
 .cs-chrome-panel {
   position: fixed;
   top: var(--chrome-panel-top);
@@ -36,208 +364,42 @@
   overflow: auto;
   overscroll-behavior: contain;
   padding: 6px;
-  border: 1px solid var(--line-2);
-  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   background: var(--panel);
   color: var(--text);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-2);
   z-index: 18;
 }
-.cs-chrome-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-inline-start: 10px; font-size: 13px; }
-.cs-chrome-heading .icon-btn { min-width: 44px; width: 44px; height: 44px; }
-.cs-chrome-option { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 9px 10px; border-radius: 7px; text-align: left; font-size: 13px; }
-.cs-chrome-option > span { flex: 1; }
-.cs-chrome-option > svg { flex-shrink: 0; }
-.cs-chrome-option kbd { color: var(--text-3); font: 11px var(--mono); }
-.cs-chrome-option:hover,
-.cs-chrome-option[aria-pressed="true"] { background: var(--panel-3); color: var(--text); }
-.cs-chrome-option:disabled { color: var(--text-3); cursor: default; }
-.cs-chrome-option:disabled:hover { background: transparent; }
-.cs-chrome-divider { border-top: 1px solid var(--line); margin-block: 5px; }
-.cs-learning-tool-label { padding: 8px 10px 4px; font-size: 12px; font-weight: 600; color: var(--text-2); }
-.cs-learning-tools { gap: 8px; }
-.cs-analysis-label { display: inline-flex; align-items: center; gap: 6px; }
-.cs-analysis-label[data-slowmo="true"] { color: var(--accent-2); }
-.cs-view-choices { border-bottom: 1px solid var(--line); padding-bottom: 5px; margin-bottom: 5px; }
-.cs-chrome-disclosure :is(button, input):focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
-.cs-analysis-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 12px; }
-.cs-analysis-heading h2 { margin: 0; font-size: 13px; font-weight: 600; }
-.cs-analysis-heading .icon-btn { width: 44px; height: 44px; }
-.cs-editor-topbar .center {
-  position: static;
-  transform: none;
-  margin-inline: auto;
-  flex-shrink: 0;
-}
-.cs-editor-topbar .crumbs {
-  flex: 1 1 180px;
-}
-.cs-editor-topbar > .brand { min-width: 44px; min-height: 44px; }
-.cs-editor-topbar .crumb-input {
-  width: 100%;
-  max-width: 220px;
-  min-width: 0;
-  font-size: 16px;
-}
-.cs-editor-topbar .cs-pro-panels-toggle {
-  width: auto;
-  gap: 6px;
-  padding-inline: 10px;
-  font-size: 12px;
-}
-.cs-editor-topbar .forge-right {
-  flex-shrink: 0;
-  margin-left: 0;
-}
-.cs-editor-topbar .sim-controls {
-  background: transparent;
-  border: 0;
-  padding: 0;
-}
-.cs-editor-topbar .sim-controls .icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: auto;
-  min-width: 44px;
-  height: 44px;
-  gap: 7px;
-  padding-inline: 12px;
-  border: 1px solid var(--line-2);
-  background: var(--panel-2);
-  white-space: nowrap;
-  touch-action: manipulation;
-}
-.cs-clock-label {
-  display: grid;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.3;
-}
-.cs-clock-label > span { grid-area: 1 / 1; }
-.cs-clock-label > [aria-hidden] { visibility: hidden; }
-.cs-sim-live {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding-inline: 8px;
-  color: var(--text-2);
-  font-size: 12px;
-  white-space: nowrap;
-}
-.cs-editor-topbar .sim-controls .on {
-  background: var(--accent-bg);
-  color: var(--accent-2);
-}
-.cs-project-options {
-  position: relative;
-}
-.cs-editor-topbar .cs-project-options-trigger {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 6px 10px;
-  gap: 6px;
-  border-color: transparent;
-  background: transparent;
-}
-.cs-editor-topbar .cs-project-options-trigger:hover,
-.cs-editor-topbar .cs-project-options-trigger[aria-expanded="true"] {
-  background: var(--panel-3);
-}
-.cs-project-options-panel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 8px);
-  width: min(300px, calc(100vw - 24px));
-  max-height: calc(100dvh - 76px);
-  overflow: auto;
-  overscroll-behavior: contain;
-  border: 1px solid var(--line-2);
-  border-radius: 12px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
-  padding: 6px;
-  color: var(--text);
-}
-.cs-project-options-heading {
+.cs-chrome-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-inline-start: 10px; font-size: var(--text-sm); }
+.cs-chrome-heading .icon-btn { min-width: 40px; width: 40px; height: 40px; }
+.cs-learning-tool-label { padding: 8px 10px 4px; font-size: var(--text-xs); font-weight: 600; color: var(--text-3); }
+.cs-chrome-disclosure :is(button, input):focus-visible { outline: none; box-shadow: var(--focus); }
+
+/* ---------- Analysis panel heading ---------- */
+.cs-analysis-heading {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding-left: 10px;
-  gap: 8px;
-  font-size: 13px;
+  gap: 12px;
+  min-height: 48px;
+  padding: 4px 8px 4px 12px;
+  border-bottom: 1px solid var(--line);
 }
-.cs-project-options-heading .icon-btn {
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-}
-.cs-project-option {
-  display: flex;
-  width: 100%;
-  min-height: 44px;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  font-size: 13px;
-  border-radius: 7px;
-  text-align: left;
-}
-button.cs-project-option:hover {
-  background: var(--panel-3);
-}
-.cs-project-options-section {
-  margin-top: 5px;
-  padding-top: 5px;
-  border-top: 1px solid var(--line);
-}
-.cs-project-option select {
-  min-width: 100px;
-  min-height: 44px;
-  margin-left: auto;
-  padding: 6px 8px;
-  border: 1px solid var(--line-2);
-  border-radius: 7px;
-  background: var(--panel-2);
-  color: var(--text);
-  font-size: 16px;
-}
-.cs-project-language {
-  flex-wrap: wrap;
-  padding-block: 0;
-}
-.cs-project-language .locale-picker {
-  margin-left: auto;
-  padding: 0;
-  height: auto;
-}
-.cs-project-language .locale-picker > svg {
-  display: none;
-}
-.cs-project-option output {
-  margin-left: auto;
-  font: 500 12px var(--mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--text-2);
-}
-.cs-project-options :is(button, select):focus-visible,
-.cs-pro-toolbar button:focus-visible,
-.cs-placement-actions button:focus-visible {
-  outline: 2px solid var(--accent-2);
-  outline-offset: 2px;
-}
-.editor:not(.gm) > .stage {
-  container-type: inline-size;
-  container-name: work-surface;
-}
+.cs-analysis-heading h2 { margin: 0; font-size: var(--text-sm); font-weight: 600; }
+.cs-analysis-heading .icon-btn { width: 40px; height: 40px; margin-left: auto; }
+
+/* ---------- Lesson toolbar and 3D construction toolbar ---------- */
 .toolbar.cs-pro-toolbar {
   max-width: calc(100% - 24px);
   width: max-content;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 3px;
-  padding: 5px;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   background: var(--panel);
+  box-shadow: var(--shadow-2);
   backdrop-filter: none;
 }
 .toolbar.cs-pro-toolbar .icon-btn {
@@ -245,25 +407,41 @@ button.cs-project-option:hover {
   align-items: center;
   justify-content: center;
   width: auto;
-  min-width: 44px;
-  height: 44px;
-  padding-inline: 11px;
+  min-width: 40px;
+  height: 40px;
+  padding-inline: 10px;
   gap: 7px;
-  font-size: 13px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-size: var(--text-sm);
   font-weight: 500;
   white-space: nowrap;
   touch-action: manipulation;
 }
+.toolbar.cs-pro-toolbar .icon-btn:hover:not(:disabled) { background: var(--panel-2); color: var(--text); }
+.toolbar.cs-pro-toolbar .icon-btn.on { background: var(--accent-bg); color: var(--accent-2); }
 .toolbar.cs-pro-toolbar .icon-btn > svg { flex-shrink: 0; }
-.toolbar.cs-pro-toolbar .cs-add-tool {
-  color: var(--accent-2);
+.toolbar.cs-pro-toolbar .cs-add-tool { color: var(--accent-2); }
+.toolbar.cs-pro-toolbar .forge-zoom { height: 40px; }
+.toolbar.cs-pro-toolbar .divider { background: var(--line); }
+.cs-pro-toolbar button:focus-visible { outline: none; box-shadow: var(--focus); }
+
+/* The free-build dock is a full-width layer; only its clusters are visible. */
+.toolbar.cs-editor-dock {
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  transform: none;
+  display: grid;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
 }
-.toolbar.cs-pro-toolbar .cs-editor-redo svg {
-  transform: scaleX(-1);
-}
-.toolbar.cs-pro-toolbar .forge-zoom {
-  height: 44px;
-}
+
+/* ---------- Placement ---------- */
 .cs-placement-actions {
   position: absolute;
   top: 16px;
@@ -272,94 +450,105 @@ button.cs-project-option:hover {
   z-index: 4;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   width: max-content;
   max-width: calc(100% - 24px);
-  padding: 8px;
-  border: 1px solid var(--line-2);
-  border-radius: 12px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   background: var(--panel);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-2);
 }
 .cs-placement-description {
   display: grid;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
-  padding-inline: 4px 12px;
+  padding-inline: 8px 12px;
 }
 .cs-placement-description strong {
-  font-size: 13px;
   overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.cs-placement-description span {
-  font-size: 12px;
-  color: var(--text-2);
-}
+.cs-placement-description span { color: var(--text-2); font-size: var(--text-xs); }
 .cs-placement-actions .btn {
-  min-height: 44px;
-  gap: 6px;
-  padding: 8px 10px;
   flex-shrink: 0;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 10px;
 }
-.cs-placement-actions kbd {
-  color: var(--text-3);
-  font-size: 10px;
-}
+.cs-placement-actions kbd { color: var(--text-3); font-size: 10px; }
+.cs-placement-actions button:focus-visible { outline: none; box-shadow: var(--focus); }
+
 @container work-surface (max-width: 740px) {
-  .cs-pro-toolbar .cs-tool-label {
-    display: none;
-  }
+  .cs-pro-toolbar .cs-tool-label { display: none; }
   .cs-pro-toolbar .cs-wire-tool .cs-tool-label { display: inline; }
   .cs-pro-toolbar .cs-history-label { display: none; }
-  .cs-placement-actions {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .cs-placement-description {
-    flex: 1 1 100%;
-    text-align: center;
-    padding-inline: 4px;
-  }
+  .cs-placement-actions { flex-wrap: wrap; justify-content: center; }
+  .cs-placement-description { flex: 1 1 100%; padding-inline: 4px; text-align: center; }
 }
+@container work-surface (max-width: 600px) {
+  .toolbar.cs-editor-dock { left: 8px; right: 8px; bottom: 8px; }
+}
+
+/* ---------- Narrow screens: still one row ---------- */
 @media (max-width: 1100px) {
-  .cs-editor-topbar {
-    gap: 5px;
-  }
-  .cs-editor-topbar .center {
-    margin-inline: 0;
-  }
+  .cs-sim-cycle,
+  .cs-sim-next-gate span { display: none; }
 }
 @media (max-width: 900px) {
-  .editor:not(.gm) { --editor-header-height: 100px; }
+  .editor:not(.gm) { --editor-header-height: 56px; }
+}
+@media (max-width: 720px) {
+  .cs-more-panel.cs-project-options-panel {
+    position: fixed;
+    top: 64px;
+    right: 8px;
+    left: 8px;
+    width: auto;
+    grid-template-columns: minmax(0, 1fr);
+    max-height: calc(100dvh - 76px);
+  }
 }
 @media (max-width: 600px) {
-  .cs-editor-topbar {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-rows: 48px 44px;
-    row-gap: 0;
-    min-height: 100px;
+  .topbar.cs-editor-topbar {
+    display: flex;
+    grid-template-columns: none;
+    grid-template-rows: none;
+    gap: 4px;
+    min-height: 56px;
+    padding-inline: 8px;
   }
-  .cs-editor-topbar > .center {
-    max-width: 100%;
-  }
-}
-@media (max-width: 400px) {
-  .cs-editor-topbar .cs-project-options-trigger > span { display: none; }
-  .cs-editor-topbar .cs-signal-toggle > span:first-child {
-    display: none;
-  }
-  .cs-editor-topbar .cs-signal-toggle > span:last-child {
-    display: inline;
-  }
+  .cs-editor-topbar > .center { display: none; }
+  .cs-editor-topbar > .crumbs { flex: 1 1 auto; }
+  .cs-editor-topbar .crumb-input { font-size: var(--text-md); }
+  .cs-more-trigger { width: 40px; padding: 0; justify-content: center; }
+  .cs-more-trigger > span { display: none; }
+  .cs-editor-topbar .cs-sim-cluster .cs-clock-label,
+  .cs-editor-topbar .cs-sim-cluster .cs-sim-speed { display: none; }
+  .cs-editor-topbar .cs-sim-cluster .cs-sim-run { padding-inline: 10px; }
+  .cs-sim-live { padding-inline: 8px 4px; }
 }
 @media (pointer: coarse) {
-  .cs-editor-topbar :is(.icon-btn, .seg > button, .brand, .cs-project-options-trigger) {
-    min-width: 44px;
-    min-height: 44px;
-  }
-  .cs-placement-actions kbd {
-    display: none;
-  }
+  .cs-editor-topbar :is(.brand, .cs-more-trigger) { min-width: 44px; min-height: 44px; }
+  .cs-editor-topbar .sim-controls.cs-sim-cluster { height: 44px; }
+  .cs-editor-topbar .cs-sim-cluster .icon-btn { min-width: 38px; height: 38px; }
+  .cs-chrome-option { min-height: 44px; }
+  .cs-placement-actions kbd,
+  .cs-chrome-option kbd { display: none; }
 }
+
+/* ---------- Light-theme repairs for older shared controls inside the free-build editor ---------- */
+.editor:not(.gm) .seg { border-color: transparent; background: var(--panel-2); }
+.editor:not(.gm) .seg button.on { background: var(--panel); color: var(--text); box-shadow: var(--shadow-1); }
+.editor:not(.gm) kbd { border-color: var(--line); background: var(--panel); color: var(--text-3); }
+.editor:not(.gm) .field { border-color: var(--line-2); background: var(--panel); color: var(--text); }
+.editor:not(.gm) .field:focus,
+.editor:not(.gm) .field:focus-visible { border-color: var(--accent); box-shadow: var(--focus); }
+.editor:not(.gm) .stepper { border-color: var(--line-2); background: var(--panel); }
+.editor:not(.gm) .swatch { box-shadow: inset 0 0 0 1px rgba(31, 37, 48, 0.14); }
+.editor:not(.gm) .mini-truth tr.live td { background: var(--accent-bg); }
+.editor:not(.gm) :is(button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cs-more-panel .cs-info-view .cs-signal-detail-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }

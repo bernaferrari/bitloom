@@ -186,7 +186,7 @@ export function OrderComplete() {
         )}
         <footer className="cs-completion-actions">
           <button
-            className="btn primary go"
+            className="btn primary"
             type="button"
             data-modal-autofocus
             onClick={() => {

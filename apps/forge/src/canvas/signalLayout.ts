@@ -69,24 +69,34 @@ export function partScreenBox(part: PartInfo, camera: SignalCamera): ScreenBox {
   return { ...point, w: (part.x1 - part.x0) * G * camera.zoom, h: (part.y1 - part.y0) * G * camera.zoom };
 }
 
-export const BUS_WIDTH_FONT_SIZE = 8;
+export const BUS_WIDTH_FONT_SIZE = 9;
 
 /** One geometry for the painted slash/width and the space it reserves for other annotations. */
 export function busWidthBadge(wire: WireInfo) {
-  const a = wire.px[0]!;
-  const b = wire.px[1] ?? a;
+  // Next to the driver, on the first straight run long enough to hold it clear of bends and junctions.
+  let k = 0;
+  for (let i = 0; i < Math.min(3, wire.px.length - 1); i++) {
+    const length = (wire.cum[i + 1] ?? 0) - (wire.cum[i] ?? 0);
+    if (length >= 18) { k = i; break; }
+    if (length > (wire.cum[k + 1] ?? 0) - (wire.cum[k] ?? 0)) k = i;
+  }
+  const a = wire.px[k]!;
+  const b = wire.px[k + 1] ?? a;
+  const run = (wire.cum[k + 1] ?? 12) - (wire.cum[k] ?? 0);
   const horizontal = Math.abs(b.y - a.y) < 0.01;
-  const distance = Math.min(12, (wire.cum[1] ?? 12) * 0.5);
+  const distance = Math.min(k === 0 ? 10 : run / 2, run * 0.5);
   const x = a.x + (horizontal ? Math.sign(b.x - a.x) || 1 : 0) * distance;
   const y = a.y + (horizontal ? 0 : Math.sign(b.y - a.y) || 1) * distance;
-  const label = { x: x + (horizontal ? (Math.sign(b.x - a.x) || 1) * 12 : 20), y: y + (horizontal ? -8 : 0), text: busAppearance(wire.width).label };
+  const clear = busAppearance(wire.width).stroke / 2 + BUS_WIDTH_FONT_SIZE * 0.75;
+  const text = busAppearance(wire.width).label;
+  const label = horizontal ? { x: x + 4, y: y - clear, text } : { x: x + clear + text.length * 2.5, y, text };
   // Mono glyphs are narrower than 0.65em; include a small stroke/antialias margin as well.
   const halfWidth = label.text.length * BUS_WIDTH_FONT_SIZE * 0.65 / 2 + 1;
-  const left = Math.min(x - 4, label.x - halfWidth);
-  const top = Math.min(y - 4.5, label.y - BUS_WIDTH_FONT_SIZE / 2 - 1);
-  const right = Math.max(x + 4, label.x + halfWidth);
-  const bottom = Math.max(y + 4.5, label.y + BUS_WIDTH_FONT_SIZE / 2 + 1);
-  return { x, y, label, bounds: { x: left, y: top, w: right - left, h: bottom - top } };
+  const left = Math.min(x - 5, label.x - halfWidth);
+  const top = Math.min(y - 5, label.y - BUS_WIDTH_FONT_SIZE / 2 - 1);
+  const right = Math.max(x + 5, label.x + halfWidth);
+  const bottom = Math.max(y + 5, label.y + BUS_WIDTH_FONT_SIZE / 2 + 1);
+  return { x, y, horizontal, label, bounds: { x: left, y: top, w: right - left, h: bottom - top } };
 }
 
 export function busWidthBadgeBox(wire: WireInfo, camera: SignalCamera): ScreenBox | null {

@@ -319,10 +319,11 @@ export function buildDies3D(rects: DieRect[]) {
   const group = new THREE.Group();
   const owned: { dispose(): void }[] = [];
   const own = <T extends { dispose(): void }>(x: T) => (owned.push(x), x);
-  const plateOk = own(new THREE.MeshStandardMaterial({ color: 0x1a1810, roughness: 0.55, metalness: 0.5 }));
-  const plateBad = own(new THREE.MeshStandardMaterial({ color: 0x241012, roughness: 0.55, metalness: 0.4 }));
-  const gold = own(new THREE.MeshStandardMaterial({ color: 0xe7c066, emissive: 0xb8860b, emissiveIntensity: 0.45, roughness: 0.25, metalness: 1 }));
-  const red = own(new THREE.MeshStandardMaterial({ color: 0xff5a5f, emissive: 0xff3b3f, emissiveIntensity: 0.9, roughness: 0.35, metalness: 0.3 }));
+  // The die is a light plate with a rail, like the 2D workshop (src/render/clearBoard.css .cv-die-*).
+  const plateOk = own(new THREE.MeshStandardMaterial({ color: 0xd8d2c3, roughness: 0.8, metalness: 0 }));
+  const plateBad = own(new THREE.MeshStandardMaterial({ color: 0xf3d9d9, roughness: 0.8, metalness: 0 }));
+  const gold = own(new THREE.MeshStandardMaterial({ color: 0xb7b0a0, roughness: 0.6, metalness: 0 }));
+  const red = own(new THREE.MeshStandardMaterial({ color: 0xe5484d, roughness: 0.6, metalness: 0 }));
   const unit = own(new THREE.BoxGeometry(1, 1, 1));
   const bolt = own(new THREE.CylinderGeometry(0.03, 0.03, 0.04, 16));
   for (const r of rects) {
@@ -364,7 +365,7 @@ export function buildDies3D(rects: DieRect[]) {
       own(new THREE.PlaneGeometry(0.9, 0.18)),
       own(
         new THREE.MeshBasicMaterial({
-          map: labelTexture(`DIE ${r.lane + 1} · ${r.w}×${r.h}${r.fits ? "" : " · TOO BIG"}`, { color: r.fits ? "#e7c066" : "#ff7a7d", font: "700 44px JetBrains Mono, monospace", w: 640, h: 128 }),
+          map: labelTexture(`DIE ${r.lane + 1} · ${r.w}×${r.h}${r.fits ? "" : " · TOO BIG"}`, { color: r.fits ? "#4b5260" : "#b4282d", font: "700 44px JetBrains Mono, monospace", w: 640, h: 128 }),
           transparent: true,
           depthWrite: false,
         }),
@@ -379,7 +380,7 @@ export function buildDies3D(rects: DieRect[]) {
     group,
     update(dt: number) {
       t += dt;
-      red.emissiveIntensity = 0.6 + 0.5 * (0.5 + 0.5 * Math.sin(t * 4));
+      void t;
     },
     dispose() {
       for (const o of owned) o.dispose();
@@ -393,9 +394,10 @@ export function buildGhost3D(ghostParts: Part[], ghostWires: Wire[], circuit: Ci
   const group = new THREE.Group();
   const owned: { dispose(): void }[] = [];
   const own = <T extends { dispose(): void }>(x: T) => (owned.push(x), x);
-  const fill = own(new THREE.MeshBasicMaterial({ color: 0x5ad1ff, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending }));
-  const edge = own(new THREE.LineBasicMaterial({ color: 0x8fe3ff, transparent: true, opacity: 0.8 }));
-  const wireMat = own(new THREE.LineDashedMaterial({ color: 0x5ad1ff, transparent: true, opacity: 0.75, dashSize: 0.06, gapSize: 0.04 }));
+  // A blueprint in the one action colour, still and quiet (no breathing loop).
+  const fill = own(new THREE.MeshBasicMaterial({ color: 0x4352d6, transparent: true, opacity: 0.1, depthWrite: false, toneMapped: false }));
+  const edge = own(new THREE.LineBasicMaterial({ color: 0x4352d6, transparent: true, opacity: 0.7 }));
+  const wireMat = own(new THREE.LineDashedMaterial({ color: 0x4352d6, transparent: true, opacity: 0.6, dashSize: 0.06, gapSize: 0.04 }));
   const all = new Map<string, Part>([...(circuit?.parts ?? []), ...ghostParts].map((p) => [p.id, p]));
   const parts = ghostParts.slice(0, 600);
   for (const part of parts) {
@@ -416,7 +418,7 @@ export function buildGhost3D(ghostParts: Part[], ghostWires: Wire[], circuit: Ci
     group.add(lines);
     const name = part.kind === "chip" ? project.circuits[String(part.props.circuit)]?.glyph || project.circuits[String(part.props.circuit)]?.name || "CHIP" : (LIBRARY[part.kind]?.name ?? part.kind).toUpperCase();
     const s = Math.min(w, d);
-    const label = new THREE.Mesh(own(new THREE.PlaneGeometry(s * 0.9, s * 0.45)), own(new THREE.MeshBasicMaterial({ map: labelTexture(part.kind.length <= 4 ? part.kind.toUpperCase() : name, { color: "#bdf0ff" }), transparent: true, depthWrite: false })));
+    const label = new THREE.Mesh(own(new THREE.PlaneGeometry(s * 0.9, s * 0.45)), own(new THREE.MeshBasicMaterial({ map: labelTexture(part.kind.length <= 4 ? part.kind.toUpperCase() : name, { color: "#3644c4" }), transparent: true, depthWrite: false })));
     label.rotation.x = -Math.PI / 2;
     label.position.set(b.x * S + w / 2, hgt + 0.004, b.y * S + d / 2);
     group.add(label);
@@ -443,11 +445,7 @@ export function buildGhost3D(ghostParts: Part[], ghostWires: Wire[], circuit: Ci
     group,
     update(dt: number) {
       t += dt;
-      const k = 0.5 + 0.5 * Math.sin(t * 2.4);
-      fill.opacity = 0.1 + 0.1 * k;
-      edge.opacity = 0.55 + 0.35 * k;
-      wireMat.opacity = 0.5 + 0.35 * k;
-      group.position.y = 0.012 + Math.sin(t * 1.6) * 0.008;
+      group.position.y = 0.012;
     },
     dispose() {
       for (const o of owned) o.dispose();

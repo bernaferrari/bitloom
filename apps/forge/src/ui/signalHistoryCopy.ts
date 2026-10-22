@@ -1,6 +1,6 @@
 import type { Locale } from "../i18n";
 const copy = {
-  title: ["Explain a change", "Explicar uma mudança", "Expliquer un changement", "बदलाव समझें", "解釋一次變化", "解释一次变化"],
+  title: ["Why did it change?", "Por que mudou?", "Pourquoi ça a changé ?", "यह क्यों बदला?", "為什麼改變了？", "为什么改变了？"],
   description: ["Capture real changes, then follow their inputs and results at your own pace.", "Capture mudanças reais e siga entradas e resultados no seu ritmo.", "Capture les changements réels, puis explore leurs entrées et résultats à ton rythme.", "असली बदलाव कैप्चर करें और इनपुट व परिणाम अपनी गति से देखें।", "記錄實際變化，依自己的步調查看輸入與結果。", "记录实际变化，按自己的节奏查看输入与结果。"],
   freeze: ["Explain latest change", "Explicar última mudança", "Expliquer le dernier changement", "नवीनतम बदलाव समझें", "解釋最近變化", "解释最近变化"],
   refresh: ["Capture latest", "Capturar mais recente", "Capturer le dernier", "नवीनतम कैप्चर करें", "擷取最近變化", "捕获最近变化"],

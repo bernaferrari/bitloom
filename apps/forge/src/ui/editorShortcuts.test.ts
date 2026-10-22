@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { activeCircuit, editor, emptyProject, loadProject } from "../state/editor";
+import { activeCircuit, clockCycles, editor, emptyProject, engine, loadProject } from "../state/editor";
+import { editorChromeCopy } from "./editorChromeCopy";
 import { registerSlots } from "./game/placing";
 import { keyState } from "./keys";
 import { listenEditorKeys } from "./editorShortcuts";
@@ -110,12 +111,37 @@ describe("the visible hotbar owns its printed shortcuts", () => {
     },
   );
 
-  it("keeps pro view keys and rotates held parts in the pro editor", () => {
+  it("picks parts-bar tiles with 1–9, keeps views on ⌥1–4, and rotates held parts in free build", () => {
     press(document.body, "2", { code: "Digit2" });
+    expect(editor.get().view).toBe("2d");
+    expect(editor.get().placing).toMatchObject({ kind: "led" });
+    press(document.body, "2", { code: "Digit2" });
+    expect(editor.get().placing).toBeNull();
+    press(document.body, "2", { code: "Digit2", altKey: true });
     expect(editor.get().view).toBe("iso");
+    press(document.body, "1", { code: "Digit1", altKey: true });
+    expect(editor.get().view).toBe("2d");
     editor.set({ placing: { kind: "and", rot: 0 } });
     press(document.body, "r");
     expect(editor.get().placing!.rot).toBe(1);
     expect(activeCircuit().parts[0]!.rot).toBe(0);
+  });
+
+  it("steps one whole clock cycle on '.' and confirms saving in the current locale", () => {
+    engine.reset();
+    const project = editor.get().project;
+    expect(clockCycles()).toBe(0);
+    press(document.body, ".");
+    expect(clockCycles()).toBe(1);
+    press(document.body, ".");
+    expect(clockCycles()).toBe(2);
+    expect(engine.ticks % 2).toBe(1);
+    for (const locale of ["en", "pt"] as const) {
+      editor.set({ locale, toasts: [] });
+      expect(press(document.body, "s", { metaKey: true }).defaultPrevented).toBe(true);
+      expect(editor.get().toasts.at(-1)?.text).toBe(editorChromeCopy(locale, "savedLocal"));
+    }
+    expect(editor.get().project).toBe(project);
+    expect(editor.get().past).toHaveLength(0);
   });
 });

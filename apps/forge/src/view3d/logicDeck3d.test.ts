@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { buildLogicDeck, LOGIC_DECK_TOP } from "./logicDeck3d";
+import { buildLogicDeck, LOGIC_DECK_BOTTOM, LOGIC_DECK_TOP } from "./logicDeck3d";
 
 describe("logic work deck", () => {
   it("grounds a circuit with three grid units of room and keeps every surface below the wires", () => {
@@ -12,16 +12,17 @@ describe("logic work deck", () => {
     expect(bounds.min.z).toBeCloseTo(-1.2, 5);
     expect(bounds.max.z).toBeCloseTo(1.7, 5);
     expect(bounds.max.y).toBeCloseTo(LOGIC_DECK_TOP, 6);
-    expect(new THREE.Box3().setFromObject(deck).max.y).toBeLessThan(-0.017);
-    expect(bounds.min.y).toBeLessThan(-0.06);
+    expect(new THREE.Box3().setFromObject(deck).max.y).toBeLessThan(0);
+    expect(bounds.min.y).toBeCloseTo(LOGIC_DECK_BOTTOM, 6);
     expect(bounds.min.y).toBeGreaterThan(-0.1);
   });
 
-  it("keeps the decorative layer bounded on large designs and owns its disposable resources", () => {
+  it("prints the board's dot grid as one texture, at any size, and owns its disposable resources", () => {
     const deck = buildLogicDeck({ x0: -10_000, y0: -10_000, x1: 10_000, y1: 10_000 });
-    const grid = deck.getObjectByName("deck-major-grid") as THREE.LineSegments;
-    expect(grid.geometry.getAttribute("position").count).toBeLessThanOrEqual(128);
-    expect(deck.children.length).toBe(4);
+    const slab = deck.getObjectByName("deck-slab") as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial[]>;
+    expect(deck.children.length).toBe(1);
+    expect(slab.material[0]!.map).toBe(slab.userData.tex);
+    expect(slab.material[0]!.map!.repeat.x).toBeCloseTo(5);
     const other = buildLogicDeck({ x0: 0, y0: 0, x1: 0, y1: 0 });
     expect((deck.children[0] as THREE.Mesh).geometry).not.toBe((other.children[0] as THREE.Mesh).geometry);
     const empty = new THREE.Box3().setFromObject(other);

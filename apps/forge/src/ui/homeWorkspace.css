@@ -1,171 +1,710 @@
-/* Home starts with the next useful action, followed by the user's actual circuits. */
-.cs-home-workspace .title-screen {
-  height: auto;
-  min-height: 0;
-  margin: 0 0 30px;
-  padding-bottom: 10px;
-  overflow: visible;
+/* Home: one clear start, a real circuit to touch, the four ways in, then your own work. */
+.cs-home-workspace {
+  background: var(--bg);
+  color: var(--text);
 }
-.cs-home-workspace .title-top {
-  position: relative;
-  inset: auto;
-  padding: 0;
-  min-height: 48px;
-  margin-bottom: 32px;
-  flex-wrap: wrap;
+.cs-home-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px 64px;
 }
-.cs-home-workspace .title-link {
-  min-height: 48px;
+.cs-home-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 72px;
 }
-.cs-home-workspace .title-col {
-  position: relative;
-  inset: auto;
-  width: min(600px, 100%);
-  transform: none;
+.cs-home-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
-.cs-home-workspace .title-word {
-  font-size: clamp(36px, 5vw, 52px);
-  letter-spacing: 0.025em;
-  line-height: 1;
+.cs-home-toplink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
 }
-.cs-home-workspace .title-word::after {
-  width: 40px;
-  margin-top: 14px;
-  box-shadow: none;
+.cs-home-toplink:hover {
+  background: var(--panel-3);
+  color: var(--text);
 }
-.cs-home-workspace .title-tag {
-  margin: 14px 0 24px;
-  font-size: 16px;
-  line-height: 1.5;
+
+/* ---------- Hero ---------- */
+.cs-home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: 56px;
+  padding: 40px 0 64px;
 }
-.cs-home-workspace .title-bg {
-  inset: 56px 0 0 42%;
-  opacity: 0.65;
-  overflow: hidden;
-  pointer-events: none;
+.cs-home-eyebrow {
+  margin: 0 0 12px;
+  color: var(--accent-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
-.cs-home-workspace .title-shade {
-  inset: 54px -2px -2px;
-  background:
-    linear-gradient(90deg, var(--bg) 32%, transparent 80%),
-    linear-gradient(0deg, var(--bg), transparent 28%);
+.cs-home-title {
+  margin: 0;
+  font-size: clamp(30px, 3.4vw, 42px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.cs-home-sub {
+  max-width: 480px;
+  margin: 16px 0 28px;
+  color: var(--text-2);
+  font-size: var(--text-md);
+  line-height: 1.55;
 }
 .cs-home-start-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   align-items: stretch;
 }
-.cs-home-workspace .title-continue {
-  min-height: 76px;
-  gap: 12px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  box-shadow: none;
+.cs-home-primary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: min(100%, 300px);
+  max-width: 100%;
+  min-height: 64px;
+  padding: 10px 22px 10px 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  text-align: start;
+  cursor: pointer;
+  box-shadow: var(--shadow-1);
+  transition:
+    background 120ms,
+    transform 160ms var(--ease);
 }
-.cs-home-workspace .title-continue:hover {
-  transform: none;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sig-high) 18%, transparent);
+.cs-home-primary:hover {
+  background: var(--accent-2);
 }
-.cs-home-workspace .tc-play {
+.cs-home-primary:active {
+  transform: scale(0.99);
+}
+.cs-home-primary:focus-visible,
+.cs-home-secondary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+.cs-home-primary-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
 }
-.cs-home-workspace .tc-text b {
+.cs-home-primary-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cs-home-primary-text b {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
 }
-.cs-home-workspace .tc-text small {
-  white-space: normal;
+.cs-home-primary-text small {
+  font-size: var(--text-sm);
+  opacity: 0.88;
   overflow-wrap: anywhere;
-  text-overflow: clip;
-  line-height: 1.4;
 }
-.cs-home-new {
-  min-height: 48px;
-  padding: 12px 16px;
-  border-radius: 12px;
-  font-size: 14px;
-  white-space: normal;
-}
-.cs-home-learn {
+.cs-home-secondary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  min-height: 48px;
-  padding: 4px 0;
-  margin-top: 8px;
+  min-height: 64px;
+  padding: 0 22px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font-size: var(--text-md);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 120ms,
+    background 120ms;
+}
+.cs-home-secondary:hover {
+  border-color: var(--text-3);
+}
+.cs-home-stats {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin-top: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-3);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  text-align: start;
+}
+.cs-home-stats-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--accent-2);
+  font-weight: 500;
+}
+.cs-home-stats:hover .cs-home-stats-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The live board: a real half adder on paper. */
+.cs-home-board {
+  margin: 0;
+  padding: 16px 20px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background-color: var(--canvas);
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1.4px);
+  background-size: 16px 16px;
+  box-shadow: var(--shadow-2);
+}
+.cs-home-board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.cs-home-board-title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+.cs-home-board-sum {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text);
+  font: 600 var(--text-sm) var(--mono);
+}
+.cs-home-board-sum small {
+  color: var(--text-3);
+  font: 500 var(--text-xs) var(--font);
+}
+.cs-home-board-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  margin: 8px 0 4px;
+  overflow: visible;
+}
+.cs-home-board-wire {
+  transition: stroke 120ms;
+}
+.cs-home-board-switch {
+  cursor: pointer;
+  outline: none;
+}
+.cs-home-board-hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 2;
+}
+.cs-home-board-switch:hover .cs-home-board-hit {
+  fill: var(--accent-bg);
+}
+.cs-home-board-switch:focus-visible .cs-home-board-hit {
+  stroke: var(--accent);
+}
+.cs-home-board-label {
+  fill: var(--text);
+  font: 600 12px var(--font);
+}
+.cs-home-board-foot {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+/* ---------- Sections ---------- */
+.cs-home-section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.cs-home-section-head h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.cs-home-count {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--panel-3);
+  color: var(--text-2);
+  font: 500 var(--text-xs) var(--mono);
+}
+.cs-home-textlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 4px;
   border: 0;
   background: transparent;
   color: var(--text-2);
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+.cs-home-textlink:hover {
+  color: var(--accent-2);
+}
+
+/* Every way into Forge is visible on Home, each with its own honest progress. */
+.cs-home-paths {
+  margin-bottom: 48px;
+}
+.cs-home-path-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.cs-home-path-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 188px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
   text-align: start;
+  cursor: pointer;
+  box-shadow: var(--shadow-1);
+  transition:
+    border-color 140ms,
+    box-shadow 160ms,
+    transform 160ms var(--ease);
 }
-.cs-home-learn svg {
+.cs-home-path-card:hover {
+  border-color: var(--line-2);
+  box-shadow: var(--shadow-2);
+  transform: translateY(-1px);
+}
+.cs-home-path-card:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+.cs-home-path-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 8px;
   flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--accent-bg);
+  color: var(--accent-2);
 }
-.cs-home-learn:hover {
+.cs-home-path-card b {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.cs-home-path-blurb {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.cs-home-path-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.cs-home-path-meta em {
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  font-style: normal;
+  font-weight: 500;
+}
+.cs-home-path-progress {
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--panel-3);
+  overflow: hidden;
+  appearance: none;
+}
+.cs-home-path-progress::-webkit-progress-bar {
+  background: var(--panel-3);
+}
+.cs-home-path-progress::-webkit-progress-value {
+  border-radius: 3px;
+  background: var(--accent);
+}
+.cs-home-path-progress::-moz-progress-bar {
+  background: var(--accent);
+}
+
+/* ---------- Circuit cards ---------- */
+.cs-home-recents,
+[data-home-section="examples"] {
+  margin-bottom: 48px;
+}
+.cs-home-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.cs-home-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  text-align: start;
+  overflow: visible;
+  cursor: pointer;
+  box-shadow: var(--shadow-1);
+  transition:
+    border-color 140ms,
+    box-shadow 160ms;
+}
+.cs-home-card:hover {
+  border-color: var(--line-2);
+  box-shadow: var(--shadow-2);
+}
+.cs-home-card:focus-visible,
+.cs-home-card-open:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+.cs-home-recent {
+  cursor: default;
+}
+.cs-home-card-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: transparent;
+  cursor: pointer;
+}
+.cs-home-thumb {
+  position: relative;
+  height: 136px;
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background-color: var(--canvas);
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1.4px);
+  background-size: 12px 12px;
+  overflow: hidden;
+}
+.cs-home-thumb svg {
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  box-sizing: border-box;
+}
+.cs-home-latest {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.cs-home-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px 14px;
+  min-width: 0;
+}
+.cs-home-card-meta b {
+  font-size: var(--text-md);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-home-card-meta span {
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+.cs-home-recent .cs-home-card-meta {
+  padding-inline-end: 52px;
+}
+.cs-home-rename {
+  height: 30px;
+  margin: -4px 0 0 -6px;
+  padding: 0 6px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font: 600 var(--text-md) var(--font);
+  box-shadow: var(--focus);
+  outline: none;
+}
+.cs-home-card-menu {
+  position: absolute;
+  right: 8px;
+  bottom: 10px;
+}
+.cs-home-card-more {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.cs-home-card-more:hover,
+.cs-home-card-more[aria-expanded="true"] {
+  background: var(--panel-2);
   color: var(--text);
 }
-.cs-home-workspace .cs-home-more {
-  margin-top: 4px;
+.cs-home-card-more:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
 }
-.cs-home-workspace .cs-home-more summary {
-  min-height: 48px;
-  width: fit-content;
-  max-width: 100%;
-  gap: 16px;
+.cs-home-menu {
+  position: absolute;
+  right: 0;
+  bottom: 46px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-2);
 }
-.cs-home-workspace .cs-home-more .title-menu button {
-  min-height: 48px;
-  gap: 16px;
-  font-size: 14px;
+.cs-home-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-sm);
+  text-align: start;
+  cursor: pointer;
+}
+.cs-home-menu button:hover,
+.cs-home-menu button:focus-visible {
+  background: var(--panel-2);
+  outline: none;
+}
+.cs-home-menu .cs-home-menu-danger {
+  color: var(--sig-err);
+}
+.cs-home-menu p {
+  margin: 6px 8px 8px;
+  font-size: var(--text-sm);
   line-height: 1.4;
 }
-.cs-home-workspace .cs-home-path {
-  margin: 16px 0 4px;
+.cs-home-menu-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+/* ---------- Teachers ---------- */
+.cs-home-teach {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-1);
+}
+.cs-home-teach .cs-home-path-icon {
+  margin: 0;
+}
+.cs-home-teach-copy {
+  flex: 1;
+  min-width: 0;
+}
+.cs-home-teach h2 {
+  margin: 0 0 2px;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.cs-home-teach p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.cs-home-teach-links {
+  display: flex;
   flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
 }
-.cs-home-recents .cards {
-  margin-bottom: 32px;
+.cs-home-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
 }
-.cs-home-workspace :is(.cs-home-learn, .cs-home-more summary):focus-visible {
-  outline: 2px solid var(--workspace-focus);
-  outline-offset: 3px;
-  border-radius: 6px;
+.cs-home-chip:hover {
+  border-color: var(--text-3);
+}
+.cs-home-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1080px) {
+  .cs-home-path-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cs-home-teach {
+    flex-wrap: wrap;
+  }
+  .cs-home-teach-links {
+    justify-content: flex-start;
+    width: 100%;
+  }
+}
+@media (max-width: 860px) {
+  .cs-home-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 16px 0 40px;
+  }
 }
 @media (max-width: 600px) {
-  .cs-home-workspace .home-inner {
-    padding: 16px 16px 48px;
+  .cs-home-inner {
+    padding: 0 16px 48px;
   }
-  .cs-home-workspace .title-top {
-    gap: 4px;
-    margin-bottom: 24px;
+  .cs-home-top {
+    height: 60px;
   }
-  .cs-home-workspace .title-link {
-    padding-inline: 6px;
+  .cs-home-toplink span {
+    display: none;
   }
-  .cs-home-workspace .title-tag {
+  .cs-home-title {
+    font-size: 28px;
+  }
+  .cs-home-sub {
     margin-bottom: 20px;
-    font-size: 15px;
-  }
-  .cs-home-workspace .title-bg {
-    inset-inline-start: 20%;
-    opacity: 0.2;
   }
   .cs-home-start-actions {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+    flex-direction: column;
   }
-  .cs-home-new {
-    justify-content: center;
+  .cs-home-primary,
+  .cs-home-secondary {
+    width: 100%;
+    min-height: 56px;
   }
-  .cs-home-workspace .cards {
+  .cs-home-board {
+    padding: 12px 12px 10px;
+  }
+  .cs-home-path-grid,
+  .cs-home-cards {
     grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .cs-home-path-card {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 2px 14px;
+    min-height: 0;
+    padding: 16px;
+  }
+  .cs-home-path-icon {
+    grid-row: span 3;
+    margin: 0;
+  }
+  .cs-home-path-meta {
+    padding-top: 8px;
+  }
+  .cs-home-teach {
+    padding: 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cs-home-workspace .title-continue {
+  .cs-home-primary,
+  .cs-home-path-card,
+  .cs-home-card,
+  .cs-home-board-wire {
     transition: none;
   }
+  .cs-home-path-card:hover {
+    transform: none;
+  }
+}
+.cs-home-spacer {
+  flex: 1;
+}
+.cs-home-hero-copy {
+  min-width: 0;
 }

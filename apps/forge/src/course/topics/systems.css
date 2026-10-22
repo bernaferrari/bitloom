@@ -6,18 +6,18 @@
 }
 [data-st="A"],
 [data-st="S"] {
-  --st: var(--accent);
+  --st: var(--cs-cat-1);
 }
 [data-st="B"],
 [data-st="P"] {
-  --st: var(--sig-bus);
+  --st: var(--cs-cat-2);
 }
 [data-st="C"],
 [data-st="Q"] {
-  --st: var(--sig-x);
+  --st: var(--cs-cat-5);
 }
 [data-st="D"] {
-  --st: #ff7ab6;
+  --st: var(--cs-cat-3);
 }
 [data-st="H"],
 [data-st="Y"] {
@@ -37,9 +37,9 @@
   min-height: 46px;
   min-width: 46px;
   padding: 0 16px;
-  border-radius: 12px;
-  background: var(--panel-2);
-  border: 2px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  border: 1.5px solid var(--line-2);
   color: var(--text);
   font: 700 15px var(--mono);
   transition: transform 100ms var(--ease), border-color 140ms, background 140ms, opacity 140ms;
@@ -53,23 +53,18 @@
 .sys-big:disabled {
   opacity: 0.35;
 }
-.sys-big.go {
-  background: rgba(52, 245, 160, 0.12);
-  border-color: var(--sig-high);
-  color: var(--sig-high);
-}
+.sys-big.go,
 .sys-big.trap {
-  background: rgba(255, 90, 95, 0.1);
-  border-color: var(--sig-err);
-  color: var(--sig-err);
+  color: var(--text);
+  font-weight: 600;
 }
 .sys-big.ka {
   border-color: var(--accent);
   color: var(--accent-2);
 }
 .sys-big.kb {
-  border-color: var(--sig-bus);
-  color: var(--sig-bus);
+  border-color: var(--cs-cat-2);
+  color: var(--cs-cat-2);
 }
 .sys-wide {
   min-height: 44px;
@@ -94,8 +89,8 @@
   flex-wrap: wrap;
   padding: 10px 14px;
   border-radius: 10px;
-  background: rgba(255, 90, 95, 0.08);
-  border: 1px solid rgba(255, 90, 95, 0.35);
+  background: color-mix(in srgb, var(--sig-err) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sig-err) 35%, transparent);
   font-size: 13.5px;
   animation: sys-pop 260ms var(--ease);
 }
@@ -104,7 +99,7 @@
 }
 .sys-badpill {
   border-color: var(--sig-err);
-  color: var(--sig-err);
+  color: var(--cs-err-ink);
 }
 .sys-tag {
   font: 700 10px var(--mono);
@@ -120,13 +115,13 @@
 }
 @keyframes sys-flash {
   0% {
-    background: rgba(124, 140, 255, 0.55);
+    background: color-mix(in srgb, var(--accent) 55%, transparent);
     transform: scale(1.12);
   }
 }
 @keyframes sys-pulse {
   50% {
-    box-shadow: 0 0 0 6px rgba(255, 90, 95, 0.18);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--sig-err) 18%, transparent);
   }
 }
 
@@ -156,7 +151,7 @@
   display: grid;
   place-items: center;
   border-radius: 8px;
-  background: var(--panel-2);
+  background: var(--panel);
   border: 1.5px solid var(--line-2);
   font: 700 19px var(--mono);
   color: var(--text-2);
@@ -167,8 +162,8 @@
   opacity: 0.55;
 }
 .sys-cell.one {
-  color: var(--sig-high);
-  border-color: rgba(52, 245, 160, 0.4);
+  color: var(--cs-ok-ink);
+  border-color: color-mix(in srgb, var(--sig-high) 40%, transparent);
 }
 .sys-cell.just {
   animation: sys-flash 380ms var(--ease);
@@ -183,7 +178,6 @@
   border: 2.5px solid var(--st);
   border-radius: 11px;
   pointer-events: none;
-  box-shadow: 0 0 18px color-mix(in srgb, var(--st) 35%, transparent);
   transition: border-color 160ms, box-shadow 160ms;
 }
 .sys-headbox span {
@@ -194,7 +188,7 @@
   padding: 1px 8px;
   border-radius: 999px;
   background: var(--st);
-  color: #0b0d18;
+  color: var(--on-accent);
   font: 800 11px var(--mono);
   white-space: nowrap;
   transition: background 160ms;
@@ -236,7 +230,7 @@
   min-height: 44px;
   padding: 0 12px;
   border-radius: 10px;
-  background: var(--panel-2);
+  background: var(--panel);
   border: 1.5px solid var(--line-2);
   color: var(--text-2);
   font-size: 13px;
@@ -257,10 +251,10 @@
   border-color: var(--sig-err);
 }
 .sys-testchip.ok .sys-mark {
-  color: var(--sig-high);
+  color: var(--cs-ok-ink);
 }
 .sys-testchip.bad .sys-mark {
-  color: var(--sig-err);
+  color: var(--cs-err-ink);
 }
 .sys-arrow {
   color: var(--text-3);
@@ -304,7 +298,7 @@
   min-height: 52px;
   padding: 0 4px;
   border-radius: 10px;
-  background: var(--panel-2);
+  background: var(--panel);
   border: 2px solid var(--line-2);
   font: 700 15px var(--mono);
   transition: border-color 140ms, background 140ms, transform 100ms, box-shadow 160ms;
@@ -320,8 +314,7 @@
   background: var(--accent-bg);
 }
 .sys-rule.live {
-  border-color: #ffb547;
-  box-shadow: 0 0 16px rgba(255, 181, 71, 0.35);
+  border-color: var(--accent);
 }
 .sys-rw {
   color: var(--text);
@@ -383,8 +376,8 @@
 }
 .sys-seg.on {
   border-color: var(--sig-high);
-  background: rgba(52, 245, 160, 0.12);
-  color: var(--sig-high);
+  background: color-mix(in srgb, var(--sig-high) 12%, transparent);
+  color: var(--cs-ok-ink);
 }
 .sys-seg[data-st].on {
   border-color: var(--st);
@@ -404,7 +397,7 @@
   min-height: 40px;
   border-radius: 999px;
   border: 2px solid var(--line-2);
-  background: var(--panel-2);
+  background: var(--panel);
   font: 700 11px var(--mono);
   color: var(--text-3);
   transition: all 200ms var(--ease);
@@ -414,21 +407,20 @@
   outline-offset: 2px;
 }
 .sys-lamp.on {
-  border-color: #ffb547;
-  color: #ffb547;
-  background: rgba(255, 181, 71, 0.14);
-  box-shadow: 0 0 16px rgba(255, 181, 71, 0.35);
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
   transform: scale(1.06);
 }
 .sys-lamp.on.acc {
   border-color: var(--sig-high);
-  color: var(--sig-high);
-  background: rgba(52, 245, 160, 0.14);
+  color: var(--cs-ok-ink);
+  background: color-mix(in srgb, var(--sig-high) 14%, transparent);
 }
 .sys-lamp.on.dead {
   border-color: var(--sig-err);
-  color: var(--sig-err);
-  background: rgba(255, 90, 95, 0.12);
+  color: var(--cs-err-ink);
+  background: color-mix(in srgb, var(--sig-err) 12%, transparent);
 }
 .sys-word {
   min-height: 48px;
@@ -457,7 +449,7 @@
   color: var(--accent-2);
 }
 .sys-word .cb {
-  color: var(--sig-bus);
+  color: var(--cs-bus-ink);
 }
 .sys-picks {
   display: grid;
@@ -472,7 +464,7 @@
   gap: 2px;
   min-height: 56px;
   border-radius: 12px;
-  background: var(--panel-2);
+  background: var(--panel);
   border: 2px solid var(--line-2);
   color: var(--text-2);
   font-size: 15px;
@@ -483,9 +475,9 @@
   transform: scale(0.95);
 }
 .sys-pick.on {
-  border-color: #ffb547;
-  color: #ffb547;
-  background: rgba(255, 181, 71, 0.1);
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 .sys-pick small {
   font: 700 11px var(--mono);
@@ -509,7 +501,7 @@
 }
 .sys-machine.ok {
   border-color: var(--sig-high);
-  box-shadow: 0 0 0 3px rgba(52, 245, 160, 0.1);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sig-high) 10%, transparent);
 }
 .sys-machine.bad {
   border-color: var(--sig-err);
@@ -570,10 +562,10 @@
   font-size: 15px;
   overflow: hidden;
   transition: flex-grow 260ms var(--ease), background 260ms;
-  box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.25);
+  box-shadow: inset -1px 0 0 rgba(31, 37, 48, 0.125);
 }
 .sys-seg-t.sw {
-  background: repeating-linear-gradient(45deg, #39425a 0 3px, #222838 3px 6px);
+  background: repeating-linear-gradient(45deg, var(--panel-3) 0 3px, var(--line-2) 3px 6px);
 }
 .sys-axis {
   display: flex;
@@ -618,10 +610,10 @@
   color: var(--text-3);
 }
 .sys-pcbhead[data-own="A"] {
-  color: #ffb547;
+  color: var(--accent);
 }
 .sys-pcbhead[data-own="B"] {
-  color: var(--sig-bus);
+  color: var(--cs-bus-ink);
 }
 .sys-regcell {
   position: relative;
@@ -631,7 +623,7 @@
   justify-content: center;
   min-height: 54px;
   border-radius: 10px;
-  background: var(--panel-2);
+  background: var(--panel);
   border: 2px dashed var(--line-2);
   color: var(--text-3);
   transition: all 220ms var(--ease);
@@ -659,15 +651,15 @@ button.sys-regcell:not(:disabled):active {
 }
 .sys-regcell[data-own="A"] {
   border-style: solid;
-  border-color: rgba(255, 181, 71, 0.6);
-  background: rgba(255, 181, 71, 0.1);
-  color: #ffb547;
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
 }
 .sys-regcell[data-own="B"] {
   border-style: solid;
-  border-color: rgba(90, 200, 250, 0.6);
-  background: rgba(90, 200, 250, 0.1);
-  color: var(--sig-bus);
+  border-color: color-mix(in srgb, var(--sig-bus) 60%, transparent);
+  background: color-mix(in srgb, var(--sig-bus) 10%, transparent);
+  color: var(--cs-bus-ink);
 }
 .sys-regcell.cpu {
   border-width: 2.5px;
@@ -678,23 +670,23 @@ button.sys-regcell:not(:disabled):active {
 .sys-regcell.corrupt {
   border-style: solid;
   border-color: var(--sig-err);
-  background: rgba(255, 90, 95, 0.12);
-  color: var(--sig-err);
+  background: color-mix(in srgb, var(--sig-err) 12%, transparent);
+  color: var(--cs-err-ink);
   animation: shake 300ms;
 }
 .sys-regcell.corrupt em {
-  color: var(--sig-err);
+  color: var(--cs-err-ink);
 }
 .sys-regcell.flash {
   animation: sys-flash 420ms var(--ease);
 }
 .sys-own-a {
-  border-color: #ffb547;
-  color: #ffb547;
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .sys-own-b {
   border-color: var(--sig-bus);
-  color: var(--sig-bus);
+  color: var(--cs-bus-ink);
 }
 
 /* ---------- OS: scheduler ---------- */
@@ -721,7 +713,7 @@ button.sys-regcell:not(:disabled):active {
 }
 .sys-key.on {
   opacity: 1;
-  color: var(--sig-bus);
+  color: var(--cs-bus-ink);
 }
 .sys-slot {
   width: 100%;
@@ -736,21 +728,20 @@ button.sys-regcell:not(:disabled):active {
   transition: background 200ms, border-color 200ms;
 }
 .sys-tick.now .sys-slot {
-  border: 2px solid #ffb547;
-  box-shadow: 0 0 12px rgba(255, 181, 71, 0.35);
+  border: 2px solid var(--accent);
 }
 .sys-slot.pK {
-  background: rgba(90, 200, 250, 0.25);
+  background: color-mix(in srgb, var(--sig-bus) 25%, transparent);
   border-color: var(--sig-bus);
   animation: sys-pop 200ms var(--ease);
 }
 .sys-slot.pJ {
-  background: rgba(124, 140, 255, 0.25);
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
   border-color: var(--accent);
   animation: sys-pop 200ms var(--ease);
 }
 .sys-slot.pB {
-  background: rgba(245, 165, 36, 0.22);
+  background: color-mix(in srgb, var(--sig-x) 22%, transparent);
   border-color: var(--sig-x);
   animation: sys-pop 200ms var(--ease);
 }
@@ -767,7 +758,7 @@ button.sys-regcell:not(:disabled):active {
   min-height: 92px;
   padding: 10px 12px;
   border-radius: 14px;
-  background: var(--panel-2);
+  background: var(--panel);
   border: 2px solid var(--line-2);
   text-align: left;
   transition: all 140ms var(--ease);
@@ -836,7 +827,7 @@ button.sys-regcell:not(:disabled):active {
   min-height: 44px;
   border-radius: 12px;
   border: 2px solid var(--line-2);
-  background: var(--panel-2);
+  background: var(--panel);
   color: var(--text-3);
   font-weight: 700;
   font-size: 14px;
@@ -844,15 +835,13 @@ button.sys-regcell:not(:disabled):active {
 }
 .sys-mode.on {
   border-color: var(--sig-bus);
-  color: var(--sig-bus);
-  background: rgba(90, 200, 250, 0.12);
-  box-shadow: 0 0 18px rgba(90, 200, 250, 0.2);
+  color: var(--cs-bus-ink);
+  background: color-mix(in srgb, var(--sig-bus) 12%, transparent);
 }
 .sys-mode.k.on {
-  border-color: #c792ea;
-  color: #c792ea;
-  background: rgba(199, 146, 234, 0.14);
-  box-shadow: 0 0 18px rgba(199, 146, 234, 0.25);
+  border-color: var(--cs-cat-3);
+  color: var(--cs-cat-3);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 .sys-card {
   display: flex;
@@ -861,14 +850,14 @@ button.sys-regcell:not(:disabled):active {
   gap: 8px;
   padding: 22px 16px;
   border-radius: 16px;
-  background: var(--panel-2);
+  background: var(--panel);
   border: 2px solid var(--line-2);
   text-align: center;
   animation: sys-pop 280ms var(--ease);
   transition: border-color 200ms, background 200ms;
 }
 .sys-card[data-mode="kernel"] {
-  border-color: rgba(199, 146, 234, 0.55);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
 }
 .sys-card code {
   font: 800 20px var(--mono);
@@ -885,7 +874,7 @@ button.sys-regcell:not(:disabled):active {
 }
 .sys-card.passed {
   border-color: var(--sig-high);
-  background: rgba(52, 245, 160, 0.08);
+  background: color-mix(in srgb, var(--sig-high) 8%, transparent);
 }
 
 /* ---------- threads ---------- */
@@ -954,7 +943,7 @@ button.sys-regcell:not(:disabled):active {
   overflow-wrap: anywhere;
 }
 .sys-code li.sem {
-  color: #ffb547;
+  color: var(--accent);
 }
 .sys-code li.done {
   opacity: 0.4;
@@ -1000,8 +989,7 @@ button.sys-regcell:not(:disabled):active {
   animation: sys-pop 260ms var(--ease);
 }
 .sys-wrong {
-  color: var(--sig-err);
-  text-shadow: 0 0 24px rgba(255, 90, 95, 0.5);
+  color: var(--cs-err-ink);
 }
 .sys-trace {
   display: flex;
@@ -1012,18 +1000,18 @@ button.sys-regcell:not(:disabled):active {
   padding: 4px 9px;
   border-radius: 999px;
   font: 600 11px var(--mono);
-  background: rgba(124, 140, 255, 0.14);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--accent-2);
   animation: sys-pop 200ms var(--ease);
   transition: opacity 160ms;
 }
 .sys-tchip.t1 {
-  background: rgba(90, 200, 250, 0.14);
-  color: var(--sig-bus);
+  background: color-mix(in srgb, var(--sig-bus) 14%, transparent);
+  color: var(--cs-bus-ink);
 }
 .sys-tchip.t2 {
-  background: rgba(245, 165, 36, 0.14);
-  color: var(--sig-x);
+  background: color-mix(in srgb, var(--sig-x) 14%, transparent);
+  color: var(--cs-x-ink);
 }
 .sys-tchip.dim {
   opacity: 0.35;
@@ -1071,15 +1059,15 @@ button.sys-regcell:not(:disabled):active {
 }
 .sys-gap.W {
   border-style: solid;
-  border-color: #ffb547;
-  background: rgba(255, 181, 71, 0.12);
-  color: #ffb547;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
 }
 .sys-gap.S {
   border-style: solid;
   border-color: var(--sig-high);
-  background: rgba(52, 245, 160, 0.1);
-  color: var(--sig-high);
+  background: color-mix(in srgb, var(--sig-high) 10%, transparent);
+  color: var(--cs-ok-ink);
 }
 .sys-stepper {
   display: flex;
@@ -1104,7 +1092,7 @@ button.sys-regcell:not(:disabled):active {
   min-width: 26px;
   text-align: center;
   font: 800 20px var(--mono);
-  color: #ffb547;
+  color: var(--accent);
 }
 .sys-stepbtn {
   width: 44px;
@@ -1129,7 +1117,7 @@ button.sys-regcell:not(:disabled):active {
   min-width: 130px;
   padding: 10px 14px;
   border-radius: 14px;
-  background: var(--panel-2);
+  background: var(--panel);
   border: 2px solid var(--line-2);
   transition: all 220ms var(--ease);
 }
@@ -1144,8 +1132,8 @@ button.sys-regcell:not(:disabled):active {
   color: var(--text-3);
 }
 .sys-lock.held {
-  border-color: #ffb547;
-  background: rgba(255, 181, 71, 0.1);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 .sys-lock.dead {
   border-color: var(--sig-err);
@@ -1180,7 +1168,7 @@ button.sys-regcell:not(:disabled):active {
   display: grid;
   place-items: center;
   border-radius: 12px;
-  background: var(--panel-2);
+  background: var(--panel);
   border: 2px dashed var(--line-2);
   font-size: 28px;
   transition: all 220ms var(--ease);
@@ -1195,16 +1183,16 @@ button.sys-regcell:not(:disabled):active {
 .sys-bslot.p1 {
   border-style: solid;
   border-color: var(--accent);
-  background: rgba(124, 140, 255, 0.14);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 .sys-bslot.p2 {
   border-style: solid;
   border-color: var(--sig-bus);
-  background: rgba(90, 200, 250, 0.14);
+  background: color-mix(in srgb, var(--sig-bus) 14%, transparent);
 }
 .sys-bslot.err {
   border-color: var(--sig-err);
-  background: rgba(255, 90, 95, 0.16);
+  background: color-mix(in srgb, var(--sig-err) 16%, transparent);
   animation: shake 300ms;
 }
 .sys-semvals {
@@ -1212,12 +1200,12 @@ button.sys-regcell:not(:disabled):active {
   gap: 8px;
   flex-wrap: wrap;
   font-size: 12px;
-  color: #ffb547;
+  color: var(--accent);
 }
 .sys-semvals span {
   padding: 3px 8px;
   border-radius: 999px;
-  background: rgba(255, 181, 71, 0.1);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 .sys-laststep {
   min-height: 20px;

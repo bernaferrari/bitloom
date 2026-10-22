@@ -6,10 +6,10 @@
   max-height: calc(100% - 100px);
   overflow-y: auto;
   padding: 20px;
-  border: 1px solid var(--workspace-border);
-  border-radius: 16px;
-  background: var(--workspace-panel);
-  box-shadow: 0 12px 40px #0004;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-2);
   color: var(--text);
 }
 .cs-first-pixel header {
@@ -25,10 +25,10 @@
   margin: -8px -8px 0 0;
 }
 .cs-first-pixel h2 {
-  margin: 5px 0 0;
-  font-size: 21px;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
+  margin: 4px 0 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.3;
 }
 .cs-first-pixel-eyebrow {
   display: block;
@@ -56,13 +56,17 @@
 .cs-first-pixel-connection > div {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
   width: fit-content;
   max-width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--workspace-border);
-  border-radius: 10px;
-  background: var(--canvas);
+  color: var(--accent);
+}
+.cs-first-pixel-connection > div > strong {
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--text);
 }
 .cs-first-pixel-connection span {
   display: grid;
@@ -184,7 +188,7 @@
 }
 .cs-first-pixel-display span[data-lit="true"] {
   background: var(--sig-high);
-  box-shadow: 0 0 8px #34f5a033;
+  box-shadow: none;
 }
 .cs-first-pixel-result p {
   font-size: 12px;
@@ -316,3 +320,9 @@
 }
 
 .cs-first-pixel[data-first-pixel-stage="complete"] .cs-first-pixel-steps { display: none; }
+
+.cs-first-pixel .btn.cs-first-pixel-keys {
+  min-height: 40px;
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}

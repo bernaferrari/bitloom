@@ -4,7 +4,7 @@ import { partBounds } from "../model/geometry";
 import type { Circuit, Part, PinRef, Project, Rot, ViewMode, Wire } from "../model/types";
 import { Engine } from "../sim/engine";
 import { createStore, uid } from "./store";
-import { detectLocale, type Locale } from "../i18n";
+import { detectLocale, tx, type Locale } from "../i18n";
 import { captureSelection, preparePaste, pasteWouldRecurse, type SelectionClipboard } from "./clipboard";
 import { recursivePasteWarning } from "./clipboardCopy";
 import { assessConnection, samePin, type ConnectionRef } from "../model/connection";
@@ -64,6 +64,8 @@ export interface EditorState {
   shortcuts: boolean;
   slowmo: boolean;
   showCritical: boolean;
+  /** "Timing" info view: parts tinted cool → warm by the step at which their output settles. */
+  timingView: boolean;
   /** Workshop hotbar: the part following the cursor, waiting for a click to place it. */
   placing: Placing | null;
   /** View switching is a camera move: the view we came from (the 3D view frames itself on the 2D camera). */
@@ -88,7 +90,11 @@ export function emptyCircuit(name = "Main"): Circuit {
   return { id: uid("c_"), name, parts: [], wires: [], notes: [] };
 }
 
-export function emptyProject(name = "Untitled circuit"): Project {
+const UNTITLED = { en: "Untitled circuit", pt: "Circuito sem título", fr: "Circuit sans titre", hi: "बिना नाम का सर्किट", "zh-TW": "未命名電路", "zh-CN": "未命名电路" };
+/** The language new circuits are named in; follows the editor once it exists. */
+let namingLocale: Locale = detectLocale();
+
+export function emptyProject(name = tx(UNTITLED, namingLocale)): Project {
   const main = emptyCircuit();
   return { id: uid("p_"), name, main: main.id, circuits: { [main.id]: main }, updatedAt: Date.now() };
 }
@@ -120,6 +126,7 @@ export const editor = createStore<EditorState>({
   shortcuts: false,
   slowmo: false,
   showCritical: false,
+  timingView: false,
   placing: null,
   viewFrom: "2d",
   viewLeaving: null,
@@ -127,6 +134,10 @@ export const editor = createStore<EditorState>({
   partsDrawer: false,
   courseTopic: "info",
   fromCourse: false,
+});
+
+editor.subscribe(() => {
+  namingLocale = editor.get().locale;
 });
 
 export const engine = new Engine();
@@ -769,6 +780,15 @@ export function finishView(camera?: Camera) {
   if (!to) return;
   editor.set({ view: to, viewFrom: s.view, viewLeaving: null, quickAdd: null, view3dReady: false, ...(camera ? { camera } : {}) });
 }
+
+/** Advance to the next rising clock edge, so one Step is one whole visible clock cycle. */
+export function stepClock() {
+  engine.tick();
+  if (engine.ticks % 2 === 0) engine.tick();
+}
+
+/** Rising edges since the last reset: the cycle number people see. */
+export const clockCycles = () => Math.ceil(engine.ticks / 2);
 
 export function loadProject(project: Project, opts: { fit?: boolean; view?: ViewMode } = {}) {
   const view = opts.view ?? "2d";

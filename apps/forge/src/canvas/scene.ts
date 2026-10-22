@@ -66,6 +66,8 @@ export interface WireInfo {
   mid: Vec | null;
   /** Delivery into a hub terminal (workshop). */
   toHub: boolean;
+  /** Part of a clock line (driven by a clock, or feeding a clock input): drawn with a fine tick pattern. */
+  clock?: boolean;
   from: PartInfo;
   to: PartInfo;
 }
@@ -197,12 +199,19 @@ export function buildScene(circuit: Circuit, project: Project, prev?: Scene | nu
     const b = partById.get(w.to.part)?.pins.find((p) => p.spec.id === w.to.pin);
     if (a && b) reqs.push({ id: w.id, src: `${w.from.part}:${w.from.pin}`, a: a.pos, da: a.dir, b: b.pos, db: b.dir, via: w.via, ...(w.from.part === w.to.part ? { body: partBounds(partById.get(w.from.part)!.part, project) } : {}) });
   }
-  const plan = planRoutes(reqs);
+  // Automatic routes go around part bodies (the same obstacles routeCircuit uses for thumbnails and 3D).
+  const plan = planRoutes(reqs, parts.map((p) => ({ x: p.x0, y: p.y0, w: p.x1 - p.x0, h: p.y1 - p.y0 })));
   const hopsOf = new Map<string, Vec[]>();
   for (const hop of plan.hops) {
     const list = hopsOf.get(hop.over);
     if (list) list.push({ x: hop.x, y: hop.y });
     else hopsOf.set(hop.over, [{ x: hop.x, y: hop.y }]);
+  }
+  // Clock lines: every branch of a signal that comes from a clock or reaches a clock input.
+  const clockSources = new Set<string>();
+  for (const w of circuit.wires) {
+    const src = `${w.from.part}:${w.from.pin}`;
+    if (partById.get(w.from.part)?.part.kind === "clock" || pinByKey.get(`${w.to.part}:${w.to.pin}`)?.spec.clock) clockSources.add(src);
   }
   const wires: WireInfo[] = [];
   const wireById = new Map<string, WireInfo>();
@@ -220,8 +229,10 @@ export function buildScene(circuit: Circuit, project: Project, prev?: Scene | nu
     if (!from || !to) continue;
     let info = wireInfo(w, from, to, reuse?.wireById.get(w.id), plan.routes.get(w.id), hopsOf.get(w.id) ?? []);
     if (!info) continue;
-    if (info.idx !== wires.length && info.idx !== -1) info = { ...info };
+    const clock = clockSources.has(outKey);
+    if ((info.idx !== wires.length && info.idx !== -1) || (info.clock ?? false) !== clock) info = { ...info };
     info.idx = wires.length;
+    info.clock = clock;
     wires.push(info);
     wireById.set(w.id, info);
   }

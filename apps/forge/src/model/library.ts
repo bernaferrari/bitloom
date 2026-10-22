@@ -277,7 +277,7 @@ const defs: PartDef[] = [
     category: "io",
     blurb: "Glows when its input is 1.",
     keywords: "output led light lamp bulb indicator",
-    defaults: { color: "#34f5a0" },
+    defaults: { color: "#ffc93c" },
     props: [{ key: "color", label: "Colour", type: "color" }],
     boundary: "output",
     geom: () => ({ w: 2, h: 2, pins: [{ id: "i", dir: "in", side: "l", at: 1, width: 1 }] }),

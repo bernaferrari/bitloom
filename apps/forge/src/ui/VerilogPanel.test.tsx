@@ -30,7 +30,7 @@ describe("Verilog export diagnostics", () => {
     expect(host.textContent).toContain("Display: screen has no Verilog implementation");
     expect(host.querySelector("pre")).toBeNull();
     expect([...host.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Copy")?.disabled).toBe(true);
-    const inspect = [...host.querySelectorAll("button")].find((button) => button.textContent === "Inspect Display")!;
+    const inspect = [...host.querySelectorAll("button")].find((button) => button.textContent === "Show Display")!;
     act(() => inspect.click());
     expect(editor.get().selection).toEqual(["display"]);
   });

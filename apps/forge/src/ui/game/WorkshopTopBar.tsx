@@ -1,17 +1,20 @@
 import type { CSSProperties } from "react";
-import { SignalToggle } from "../SignalToggle";
-import { CircuitNavigatorButton } from "../CircuitNavigator";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ViewMode } from "../../model/types";
-import { editor, engine, exitChip, openCircuit, setView, toast } from "../../state/editor";
+import { editor, engine, exitChip, openCircuit, requestFit, setView, toast, undo } from "../../state/editor";
+import { signalView, setSignalDetail } from "../../state/signalView";
 import { useStore } from "../../state/store";
 import { downloadJson, shareLink } from "../../state/storage";
 import { FactoryCard } from "../Factory";
-import { I, Logo } from "../icons";
+import { I } from "../icons";
 import { LocalePicker } from "../LocalePicker";
 import { useT } from "../useT";
-import { levelById } from "../../game/levels";
+import { tx } from "../../i18n";
+import { LEVELS, levelById } from "../../game/levels";
 import { rememberModalOpener } from "../useModalDialog";
+import { openCircuitNavigator } from "../CircuitNavigator";
+import { signalDetailCopy } from "../signalDetailCopy";
+import "./gameClear.css";
 
 const VIEWS: { id: ViewMode; icon: keyof typeof I }[] = [
   { id: "2d", icon: "schematic" },
@@ -20,17 +23,25 @@ const VIEWS: { id: ViewMode; icon: keyof typeof I }[] = [
   { id: "pcb", icon: "board" },
 ];
 
-/** Slim, glassy game chrome for the Workshop: home on the left, round icon buttons on the right. */
+/**
+ * The game's top bar (levels and the Workshop): one way back on the left with the level name,
+ * and on the right only Undo, Fit, Run/Pause when it matters, and one "More" menu for everything else.
+ */
 export function WorkshopTopBar() {
   const t = useT();
   const project = useStore(editor, (s) => s.project);
+  const locale = useStore(editor, (s) => s.locale);
   const level = levelById(project.levelId);
   const active = useStore(editor, (s) => s.active);
   const trail = useStore(editor, (s) => s.trail);
   const view = useStore(editor, (s) => s.view);
   const sound = useStore(editor, (s) => s.sound);
+  const slowmo = useStore(editor, (s) => s.slowmo);
+  const bottom = useStore(editor, (s) => s.bottom);
   const running = useStore(editor, (s) => s.running);
-  const [pop, setPop] = useState<null | "factory" | "menu" | "view">(null);
+  const canUndo = useStore(editor, (s) => s.past.length > 0);
+  const values = useStore(signalView, (s) => (s.enabled ? s.detail : "hidden"));
+  const [pop, setPop] = useState<null | "factory" | "menu">(null);
   const root = useRef<HTMLDivElement>(null);
   const menuTrigger = useRef<HTMLButtonElement>(null);
   useSyncExternalStore(engine.subscribe, engine.getVersion);
@@ -40,7 +51,11 @@ export function WorkshopTopBar() {
     const close = (e: PointerEvent) => {
       if (!root.current?.contains(e.target as Node)) setPop(null);
     };
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setPop(null);
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setPop(null);
+      menuTrigger.current?.focus();
+    };
     window.addEventListener("pointerdown", close);
     window.addEventListener("keydown", esc);
     return () => {
@@ -57,8 +72,10 @@ export function WorkshopTopBar() {
   };
   const inChip = active !== project.main;
   const circuit = project.circuits[active]!;
-  const curView = VIEWS.find((v) => v.id === view) ?? VIEWS[0]!;
-  const CurViewIcon = I[curView.icon];
+  // Levels with a truth table settle by themselves; only clocked levels and the Workshop need Run.
+  const showRun = !level || !level.fn;
+  const levelNo = level ? LEVELS.indexOf(level) + 1 : 0;
+  const levelName = level ? tx(level.title, locale) : "";
 
   const share = async () => {
     const url = await shareLink(project);
@@ -69,182 +86,165 @@ export function WorkshopTopBar() {
       prompt("Share link", url);
     }
   };
+  const goBack = () => editor.set(level ? { screen: "research", placing: null } : { screen: "home", placing: null });
+  const backLabel = level ? t("game.puzzleMap") : t("top.home");
+  const valueChoices = [
+    { id: "hidden", label: signalDetailCopy(locale, "hidden") },
+    { id: "contextual", label: signalDetailCopy(locale, "contextual") },
+    { id: "all", label: signalDetailCopy(locale, "all") },
+  ] as const;
 
   return (
-    <>
+    <div className="cs-game-bar">
       <div className="gm-top gm-top-left">
-        <button
-          className="gm-round gm-home tip"
-          data-tip={t("top.home")}
-          aria-label={t("top.home")}
-          onClick={() => editor.set({ screen: "home", placing: null })}
-        >
-          <Logo />
+        <button className="cs-game-back" type="button" aria-label={backLabel} onClick={goBack}>
+          <I.arrowLeft size={18} aria-hidden />
+          <span className="cs-game-back-label">{backLabel}</span>
         </button>
-        {(inChip || !level) && <div className="gm-title">
-          {inChip ? (
-            <>
-              <button
-                className="gm-crumb"
-                onClick={exitChip}
-                aria-label={t("top.back", { name: project.name })}
-              >
-                <I.arrowLeft size={14} />
+        <span className="cs-game-bar-rule" aria-hidden />
+        {inChip ? (
+          <nav className="cs-game-crumbs" aria-label={t("game.circuit")}>
+            <button type="button" className="cs-game-crumb" onClick={exitChip}>
+              {level ? t("game.level", { n: levelNo }) : t("research.workshop")}
+            </button>
+            {trail.slice(1, -1).map((id) => (
+              <button type="button" key={id} className="cs-game-crumb" onClick={() => openCircuit(id)}>
+                {project.circuits[id]?.name}
               </button>
-              {trail.slice(1).map((id) => (
-                <button key={id} className="gm-crumb-name" onClick={() => openCircuit(id)}>
-                  {project.circuits[id]?.name}
-                </button>
-              ))}
+            ))}
+            <span className="cs-game-title">
               <span
-                className={`gm-chip-dot${true && circuit.color != null ? " forge-layout-background" : ""}`}
+                className={`cs-game-chip-dot${circuit.color != null ? " forge-layout-background" : ""}`}
                 style={{ "--forge-layout-background": circuit.color } as CSSProperties}
               />
-              <b>{circuit.name}</b>
-            </>
-          ) : (
-            <>
-              {/* in a level the goal card carries the title */}
-              {!level && <span className="gm-title-icon"><I.chip size={18} /></span>}
-              {!level && <b>{t("research.workshop")}</b>}
-            </>
-          )}
-        </div>}
+              {circuit.name}
+            </span>
+          </nav>
+        ) : (
+          <h1 className="cs-game-title">
+            {level ? (
+              <>
+                <span className="cs-game-title-long">{t("game.levelTitle", { n: levelNo, title: levelName })}</span>
+                <span className="cs-game-title-short">{t("game.level", { n: levelNo })}</span>
+              </>
+            ) : (
+              t("research.workshop")
+            )}
+          </h1>
+        )}
       </div>
 
       <div className="gm-top gm-top-right" ref={root}>
-        {(!level || !level.fn) && <button
-          className={`gm-round gm-play tip${running ? " running" : ""}`}
-          data-tip={`${running ? t("sim.pause") : t("sim.run")}  ⇧Space`}
-          aria-label={running ? t("sim.pause") : t("sim.run")}
-          onClick={() => editor.set({ running: !running })}
-        >
-          {running ? <I.pause size={16} /> : <I.play size={16} />}
-        </button>}
         <button
-          className="gm-round tip"
-          data-tip={t("research.tree")}
-          aria-label={t("research.tree")}
-          onClick={() => editor.set({ screen: "research", placing: null })}
+          type="button"
+          className="cs-game-icon tip"
+          data-tip={`${t("game.undo")}  ⌘Z`}
+          aria-label={t("game.undo")}
+          disabled={!canUndo}
+          onClick={undo}
         >
-          <I.route size={18} />
+          <I.undo size={18} aria-hidden />
         </button>
-        {!level && (
+        <button type="button" className="cs-game-icon tip" data-tip={`${t("gm.fit")}  ⇧1`} aria-label={t("gm.fit")} onClick={requestFit}>
+          <I.fit size={18} aria-hidden />
+        </button>
+        {showRun && (
           <button
-            className={`gm-round tip${pop === "factory" ? " on" : ""}`}
-            data-tip={t("fac.title")}
-            aria-label={t("fac.title")}
-            aria-expanded={pop === "factory"}
-            onClick={() => toggle("factory")}
+            type="button"
+            className={`cs-game-run${running ? " running" : ""}`}
+            aria-label={running ? t("sim.pause") : t("sim.run")}
+            onClick={() => editor.set({ running: !running })}
           >
-            <I.chip size={18} />
+            {running ? <I.pause size={15} aria-hidden /> : <I.play size={15} aria-hidden />}
+            <span className="cs-game-run-label">{running ? t("sim.pause") : t("sim.run")}</span>
           </button>
         )}
-
-        <div className="gm-views" role="group" aria-label={t("gm.view")}>
-          {VIEWS.map((v, i) => {
-            const Icon = I[v.icon];
-            return (
-              <button
-                key={v.id}
-                className={`gm-round sm tip${view === v.id ? " on" : ""}`}
-                data-tip={`${t(`view.${v.id}`)}  ⌥${i + 1}`}
-                aria-label={t(`view.${v.id}`)}
-                aria-pressed={view === v.id}
-                onClick={() => setView(v.id)}
-              >
-                <Icon size={16} />
-              </button>
-            );
-          })}
-        </div>
-        {/* phones: one button that opens the view picker */}
-        <SignalToggle onOpen={() => setPop(null)} />
-        <CircuitNavigatorButton />
-        <button
-          className={`gm-round gm-views-compact tip${pop === "view" ? " on" : ""}`}
-          data-tip={t("gm.view")}
-          aria-label={t("gm.view")}
-          onClick={() => toggle("view")}
-        >
-          <CurViewIcon size={16} />
-        </button>
-
-        <button
-          className="gm-round gm-hide-sm tip"
-          data-tip={sound ? t("gm.soundOn") : t("gm.soundOff")}
-          aria-label={sound ? t("gm.soundOn") : t("gm.soundOff")}
-          aria-pressed={sound}
-          onClick={() => editor.set({ sound: !sound })}
-        >
-          {sound ? <I.sound size={16} /> : <I.mute size={16} />}
-        </button>
-        <span className="gm-locale gm-hide-sm">
-          <LocalePicker compact />
-        </span>
         <button
           ref={menuTrigger}
-          className={`gm-round tip${pop === "menu" ? " on" : ""}`}
-          data-tip={t("gm.menu")}
-          aria-label={t("gm.menu")}
+          type="button"
+          className={`cs-game-icon tip${pop === "menu" ? " on" : ""}`}
+          data-tip={t("game.more")}
+          aria-label={t("game.more")}
           aria-expanded={pop === "menu"}
+          aria-haspopup="true"
           onClick={() => toggle("menu")}
         >
-          <I.more size={16} />
+          <I.more size={18} aria-hidden />
         </button>
 
         {pop === "factory" && (
-          <div className="gm-pop gm-pop-factory">
+          <div className="cs-game-pop cs-game-pop-factory">
             <FactoryCard compact />
           </div>
         )}
-        {pop === "view" && (
-          <div className="gm-pop gm-menu">
-            {VIEWS.map((v) => {
-              const Icon = I[v.icon];
-              return (
-                <button
-                  key={v.id}
-                  className={view === v.id ? "on" : ""}
-                  onClick={() => (setView(v.id), setPop(null))}
-                >
-                  <Icon size={15} /> {t(`view.${v.id}`)}
-                </button>
-              );
-            })}
-          </div>
-        )}
         {pop === "menu" && (
-          <div className="gm-pop gm-menu">
-            <button onClick={() => openModal("palette")}>
-              <I.search size={15} /> {t("gm.commands")} <kbd>⌘K</kbd>
-            </button>
-            <button onClick={() => openModal("shortcuts")}>
-              <I.keyboard size={15} /> {t("shortcuts.title")} <kbd>?</kbd>
-            </button>
-            <button onClick={() => editor.set((s) => ({ slowmo: !s.slowmo }))}>
-              <I.snail size={15} /> {t("gm.slowmo")} <kbd>M</kbd>
-            </button>
-            <button onClick={() => engine.reset()}>
-              <I.reset size={15} /> {t("sim.reset")}
-            </button>
-            <button className="gm-show-sm" onClick={() => editor.set({ sound: !sound })}>
-              {sound ? <I.sound size={15} /> : <I.mute size={15} />}{" "}
-              {sound ? t("gm.soundOn") : t("gm.soundOff")}
-            </button>
-            <div className="gm-show-sm gm-menu-locale">
-              <LocalePicker />
+          <div className="cs-game-pop cs-game-menu" role="group" aria-label={t("game.more")}>
+            <p className="cs-game-menu-head">{t("gm.view")}</p>
+            <div className="cs-game-menu-seg" role="group" aria-label={t("gm.view")}>
+              {VIEWS.map((v) => {
+                const Icon = I[v.icon];
+                return (
+                  <button
+                    type="button"
+                    key={v.id}
+                    className={view === v.id ? "on" : ""}
+                    aria-pressed={view === v.id}
+                    onClick={() => setView(v.id)}
+                  >
+                    <Icon size={16} aria-hidden />
+                    <span>{t(`view.${v.id}`)}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="cs-game-menu-head">{t("game.values")}</p>
+            <div className="cs-game-menu-seg" role="group" aria-label={t("game.values")}>
+              {valueChoices.map((choice) => (
+                <button
+                  type="button"
+                  key={choice.id}
+                  className={values === choice.id ? "on" : ""}
+                  aria-pressed={values === choice.id}
+                  onClick={() => setSignalDetail(choice.id)}
+                >
+                  <span>{choice.label}</span>
+                </button>
+              ))}
             </div>
             <hr />
-            <button onClick={() => (downloadJson(project), setPop(null))}>
-              <I.download size={15} /> {t("top.export")}
-            </button>
-            <button onClick={() => (share(), setPop(null))}>
-              <I.share size={15} /> {t("top.share")}
-            </button>
+            <MenuItem icon="snail" label={t("gm.slowmo")} kbd="M" pressed={slowmo} onClick={() => editor.set((s) => ({ slowmo: !s.slowmo }))} />
+            <MenuItem icon="waves" label={t("game.timing")} kbd="T" pressed={bottom === "waves"} onClick={() => (editor.set({ bottom: bottom === "waves" ? null : "waves" }), setPop(null))} />
+            <MenuItem icon="layers" label={t("game.chips")} onClick={() => (openCircuitNavigator(), setPop(null))} />
+            <MenuItem icon="reset" label={t("sim.reset")} onClick={() => (engine.reset(), setPop(null))} />
+            {!level && <MenuItem icon="factory" label={t("fac.title")} onClick={() => setPop("factory")} />}
+            {!level && <MenuItem icon="map" label={t("game.puzzleMap")} onClick={() => editor.set({ screen: "research", placing: null })} />}
+            <hr />
+            <MenuItem icon={sound ? "sound" : "mute"} label={sound ? t("gm.soundOn") : t("gm.soundOff")} pressed={sound} onClick={() => editor.set({ sound: !sound })} />
+            <div className="cs-game-menu-locale">
+              <I.globe size={16} aria-hidden />
+              <span>{t("game.language")}</span>
+              <LocalePicker compact />
+            </div>
+            <MenuItem icon="keyboard" label={t("shortcuts.title")} kbd="?" onClick={() => openModal("shortcuts")} />
+            <MenuItem icon="search" label={t("gm.commands")} kbd="⌘K" onClick={() => openModal("palette")} />
+            <hr />
+            <MenuItem icon="download" label={t("top.export")} onClick={() => (downloadJson(project), setPop(null))} />
+            <MenuItem icon="share" label={t("top.share")} onClick={() => (share(), setPop(null))} />
           </div>
         )}
       </div>
-    </>
+    </div>
+  );
+}
+
+function MenuItem({ icon, label, kbd, pressed, onClick }: { icon: keyof typeof I; label: string; kbd?: string; pressed?: boolean; onClick: () => void }) {
+  const Icon = I[icon];
+  return (
+    <button type="button" className={`cs-game-menu-item${pressed ? " on" : ""}`} aria-pressed={pressed} onClick={onClick}>
+      <Icon size={16} aria-hidden />
+      <span>{label}</span>
+      {pressed !== undefined && <I.check size={14} aria-hidden className={`cs-game-menu-check${pressed ? " on" : ""}`} />}
+      {kbd && <kbd>{kbd}</kbd>}
+    </button>
   );
 }

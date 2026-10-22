@@ -3,7 +3,7 @@ import { fitLearningPose, type CameraRegion, type LearningPose } from "./learnin
 import type { PlacedPin } from "../model/geometry";
 import { S } from "./three-util";
 
-export type CameraAction = "fit" | "selection" | "in" | "out" | "reset";
+export type CameraAction = "fit" | "selection" | "in" | "out" | "reset" | "top" | "iso";
 export interface CameraAvailability {
   ready: boolean;
   content: boolean;

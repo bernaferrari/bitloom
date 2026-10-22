@@ -12,7 +12,6 @@ import { BottomPanel } from "./BottomPanel";
 import { DND_TYPE, LeftPanel } from "./LeftPanel";
 import { LevelPanel } from "./LevelPanel";
 import { ProfessionalPanels, useProfessionalPanels } from "./ProfessionalPanels";
-import { ObjectivesHUD } from "./Objectives";
 import { HubPanel } from "./Hub";
 import { ChipDialog, Palette, Shortcuts } from "./Overlays";
 import { QuickAdd } from "./QuickAdd";
@@ -120,7 +119,8 @@ export function Editor() {
         }}
         onPointerDownCapture={(e) => {
           pointerStartedOnCanvas.current = !!(e.target as Element).closest(".canvas, .scene3d-gl");
-          beginCanvasPointer(e.pointerId);
+          // Floating cards (goal card, inspector, parts bar) are not canvas activity.
+          if ((e.target as Element).closest(".canvas, .canvas-wrap, .scene3d-gl")) beginCanvasPointer(e.pointerId);
           // Holding a hotbar part: a left click on the canvas stamps it; middle-drag / space-drag still pan.
           const s = editor.get();
           if (!s.placing || s.view !== "2d" || keyState.space) return;
@@ -183,9 +183,8 @@ export function Editor() {
         )}
         {view === "2d" ? (
           <>
-            {!game && <WorkbenchEmptyState />}
+            {!game && <WorkbenchEmptyState onAllParts={panels.show} />}
             <QuickAdd />
-            {game && <Toolbar game />}
             {placing && <PlacementGhost stage={stageRef} />}
           </>
         ) : (
@@ -213,14 +212,13 @@ export function Editor() {
             )}
           </>
         )}
-        {!game && view === "2d" && <Toolbar onAdd={openPartPicker} />}
+        {!game && view === "2d" && <Toolbar onAdd={firstPixel ? openPartPicker : panels.show} />}
         {!game && <PlacementActions />}
         <LevelPanel />
         <FirstPixelPanel />
         <PicturePanel />
         <DemoPanel />
         {/* in the game layout the goal card / order bar carry the objective; the HUD would collide with the hotbar */}
-        {view === "2d" && !game && !firstPixel && !project.pictureActivity && <ObjectivesHUD />}
         {game ? (
           <>
             {workshop && active === project.main && (

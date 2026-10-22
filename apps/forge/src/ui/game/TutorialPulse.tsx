@@ -1,0 +1,84 @@
+import { G, type Circuit, type Project } from "../../model/types";
+import { placedPins } from "../../model/geometry";
+import { editor } from "../../state/editor";
+import { useStore } from "../../state/store";
+import { useT } from "../useT";
+
+interface Hop {
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+}
+
+function pinAt(project: Project, circuit: Circuit, part: string, pin: string) {
+  const owner = circuit.parts.find((p) => p.id === part);
+  if (!owner) return null;
+  try {
+    const found = placedPins(owner, project).find((p) => p.spec.id === pin);
+    return found ? { x: found.pos.x * G, y: found.pos.y * G } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The next wire of the first-gate lesson: A into both NAND inputs, then NAND out to Y. */
+export function nextGateHop(project: Project): Hop | null {
+  const circuit = project.circuits[project.main];
+  if (!circuit) return null;
+  const nand = circuit.parts.find((p) => p.kind === "nand");
+  if (!nand) return null;
+  const has = (fromPart: string, toPart: string, toPin: string) => circuit.wires.some((w) => w.from.part === fromPart && w.to.part === toPart && w.to.pin === toPin);
+  const open = ["i0", "i1"].find((pin) => !has("io_A", nand.id, pin));
+  const [fromPart, fromPin, toPart, toPin] = open ? ["io_A", "o", nand.id, open] : has(nand.id, "io_Y", "i") ? [] : [nand.id, "o", "io_Y", "i"];
+  if (!fromPart || !fromPin || !toPart || !toPin) return null;
+  const from = pinAt(project, circuit, fromPart, fromPin);
+  const to = pinAt(project, circuit, toPart, toPin);
+  return from && to ? { from, to } : null;
+}
+
+/** A pin on the current circuit, by part id and pin id. */
+export interface PinRef {
+  part: string;
+  pin: string;
+}
+
+/** Board position (world units) of a pin; null when the part or pin is missing. */
+export function pinWorld(project: Project, ref: PinRef) {
+  const circuit = project.circuits[project.main];
+  return circuit ? pinAt(project, circuit, ref.part, ref.pin) : null;
+}
+
+/**
+ * Show, don't tell: one pulsing ring sits on the exact pin to drag from, a quiet ring marks
+ * where to drop it, and nothing else is said on the board.
+ */
+export function PinPulse({ from, to }: { from: { x: number; y: number }; to: { x: number; y: number } }) {
+  const t = useT();
+  const camera = useStore(editor, (s) => s.camera);
+  const sx = (x: number) => (x - camera.x) * camera.zoom;
+  const sy = (y: number) => (y - camera.y) * camera.zoom;
+  const a = { x: sx(from.x), y: sy(from.y) };
+  const b = { x: sx(to.x), y: sy(to.y) };
+  const labelY = a.y - 22;
+  return (
+    <svg className="cs-tutorial-pulse" aria-hidden data-tutorial-pulse>
+      <line className="cs-tutorial-pulse-path" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
+      <circle className="cs-tutorial-pulse-target" cx={b.x} cy={b.y} r={9} />
+      <circle className="cs-tutorial-pulse-ring" cx={a.x} cy={a.y} r={9} />
+      <circle className="cs-tutorial-pulse-dot" cx={a.x} cy={a.y} r={5} />
+      <g className="cs-tutorial-pulse-label" transform={`translate(${a.x} ${labelY})`}>
+        <rect x={-54} y={-13} width={108} height={24} rx={8} />
+        <text y={4}>{t("game.dragFrom")}</text>
+      </g>
+    </svg>
+  );
+}
+
+/** The first-gate lesson's pulse: the next wire to draw, only while nothing else is happening. */
+export function TutorialPulse() {
+  const project = useStore(editor, (s) => s.project);
+  const view = useStore(editor, (s) => s.view);
+  const busy = useStore(editor, (s) => !!s.placing || s.active !== s.project.main);
+  if (project.levelId !== "not" || project.sandbox || view !== "2d" || busy) return null;
+  const hop = nextGateHop(project);
+  return hop ? <PinPulse from={hop.from} to={hop.to} /> : null;
+}

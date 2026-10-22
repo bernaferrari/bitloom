@@ -304,214 +304,6 @@ button.layer {
   font-size: 12px;
 }
 
-/* Camera/tools use quiet surfaces; green remains the live signal and run action. */
-.editor.gm {
-  --gm-glass: var(--workspace-panel);
-  --gm-glass-2: var(--workspace-hover);
-  --gm-edge: var(--workspace-border);
-  --gm-edge-2: var(--workspace-border);
-  --gm-shadow: var(--workspace-shadow);
-  --gm-spring: var(--ease);
-}
-.gm-round {
-  border-radius: 12px;
-  color: var(--workspace-ink);
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  transition:
-    background 140ms ease-out,
-    color 140ms ease-out,
-    transform 100ms ease-out;
-}
-.gm-round:hover {
-  transform: none;
-}
-.gm-round:active,
-.gm .toolbar.gm-rail .icon-btn:active {
-  transform: scale(0.96);
-}
-.gm-round.on,
-.gm-views .gm-round.sm.on,
-.gm .toolbar.gm-rail .icon-btn.on {
-  background: var(--workspace-selected);
-  color: var(--accent-2);
-  box-shadow: none;
-}
-.gm-round.sm {
-  min-width: 36px;
-  min-height: 36px;
-  border-radius: 8px;
-}
-.gm-views,
-.gm-title,
-.gm-locale .locale-picker {
-  border-radius: 12px;
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-.gm-title b {
-  font-weight: 600;
-}
-.gm-play.running {
-  animation: none;
-  box-shadow: none;
-}
-.gm .toolbar.gm-rail {
-  border-radius: 16px;
-  padding: 5px;
-  gap: 4px;
-  box-shadow: var(--workspace-shadow);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-.gm .toolbar.gm-rail .icon-btn {
-  border-radius: 10px;
-  width: 40px;
-  height: 40px;
-}
-.gm .toolbar.gm-rail .icon-btn:hover {
-  transform: none;
-}
-.gm-pop,
-.gm-inspector,
-.gm-drawer,
-.gm-bottom {
-  border-radius: 16px;
-  background: var(--workspace-panel);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: var(--workspace-shadow);
-}
-.gm-inspector-close,
-.gm-drawer-close {
-  border-radius: 9px;
-}
-.gm-hotbar {
-  background: var(--workspace-panel);
-  border-radius: 18px;
-  gap: 8px;
-  padding-top: 12px;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-.gm-slot {
-  border-radius: 12px;
-}
-.gm-slot-name {
-  font-size: 12px;
-}
-.gm-pages {
-  border-radius: 12px;
-}
-.gm-place-hint {
-  font-size: 12px;
-}
-.gm-hint-btn {
-  min-height: 32px;
-}
-.gm .canvas-wrap .cv-bg {
-  background: radial-gradient(ellipse at 50% 45%, var(--panel) 0%, var(--canvas) 80%);
-}
-.lv-card {
-  top: 72px;
-  width: min(560px, calc(100% - 32px));
-  max-height: calc(100% - 240px);
-  padding: 14px;
-  border-radius: 16px;
-  background: var(--workspace-panel);
-  border-color: var(--workspace-border);
-  box-shadow: var(--workspace-shadow);
-  backdrop-filter: none;
-  overflow: auto;
-}
-.lv-num {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--workspace-selected);
-  color: var(--accent-2);
-  box-shadow: none;
-}
-.lv-titles small {
-  font-size: 12px;
-  letter-spacing: 0.06em;
-}
-.lv-titles b {
-  font-weight: 600;
-}
-.lv-tool {
-  min-height: 36px;
-  min-width: 36px;
-  padding: 0 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  border-radius: 8px;
-}
-.lv-goal {
-  font-size: 14px;
-  line-height: 1.55;
-}
-.lv-progress,
-.lv-count {
-  font-size: 12px;
-}
-.lv-extra {
-  font-size: 14px;
-}
-.lv-win-text small,
-.lv-free,
-.lv-rungs small {
-  font-size: 12px;
-}
-
-/* Native saved-card actions keep opening and deleting separate. */
-.recent-card {
-  position: relative;
-}
-.card-open {
-  width: 100%;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  text-align: left;
-  border-radius: inherit;
-}
-.card-open .meta {
-  padding-right: 48px;
-}
-.card-delete {
-  position: absolute;
-  right: 8px;
-  bottom: 12px;
-  width: 40px;
-  height: 40px;
-}
-.title-link {
-  min-height: 36px;
-  box-sizing: border-box;
-}
-.title-menu button {
-  transition:
-    color 140ms ease-out,
-    background 140ms ease-out;
-}
-.title-menu button:hover,
-.title-menu button:focus-visible {
-  padding-left: 6px;
-}
-.title-menu button:focus-visible {
-  outline: 2px solid var(--workspace-focus);
-  outline-offset: 2px;
-  box-shadow: none;
-}
-.title-foot {
-  color: var(--workspace-muted);
-}
-
 @media (hover: none), (pointer: coarse) {
   .part-card .edit {
     display: grid;
@@ -521,18 +313,11 @@ button.layer {
   .field,
   .panel-tabs button,
   button.layer,
-  .gm-round,
-  .gm-round.sm,
-  .gm .toolbar.gm-rail .icon-btn,
-  .seg button,
-  .lv-tool {
+  .seg button {
     min-height: 44px;
   }
   .btn.icon,
-  .icon-btn,
-  .gm-round,
-  .gm-round.sm,
-  .gm .toolbar.gm-rail .icon-btn {
+  .icon-btn {
     width: 44px;
     height: 44px;
   }
@@ -623,23 +408,6 @@ dialog.scrim.cs-native-modal::backdrop {
   }
 }
 @media (max-width: 860px) {
-  .lv-card {
-    top: 70px;
-    width: calc(100% - 24px);
-    max-height: calc(100% - 230px);
-  }
-  .gm-round {
-    border-radius: 11px;
-  }
-  .gm .toolbar.gm-rail {
-    left: 10px;
-  }
-  .gm-slot-name {
-    font-size: 12px;
-  }
-  .gm-place-hint {
-    font-size: 12px;
-  }
   .title-screen {
     height: max(100svh, 820px);
   }
@@ -653,10 +421,7 @@ dialog.scrim.cs-native-modal::backdrop {
   *::after {
     scroll-behavior: auto !important;
   }
-  .gm-round,
-  .gm .toolbar.gm-rail .icon-btn,
   .part-card,
-  .lv-tool,
   .title-menu button {
     transition: none;
   }

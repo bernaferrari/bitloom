@@ -108,11 +108,12 @@ describe("packet flow", () => {
     expect(Math.max(...per.values())).toBeLessThanOrEqual(3);
   });
 
-  it("colours: 1 is bright (bloom), 0 is dim, buses get a hue per value, X is amber", () => {
+  it("colours: 1 is the board green, 0 the board grey, buses get a hue per value, X is amber", () => {
     const one = packetColor(1, false, 1);
     const zero = packetColor(0, false, 1);
-    expect(Math.max(...one)).toBeGreaterThan(1);
-    expect(Math.max(...zero)).toBeLessThan(1);
+    expect(one[1]).toBeGreaterThan(one[0] * 4);
+    expect(Math.max(...one, ...zero)).toBeLessThanOrEqual(1);
+    expect(Math.max(...zero) - Math.min(...zero)).toBeLessThan(0.1);
     expect(packetColor(3, false, 4)).not.toEqual(packetColor(4, false, 4));
     const x = packetColor(0, true, 4);
     expect(x[0]).toBeGreaterThan(x[2]);

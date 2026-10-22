@@ -5,7 +5,7 @@ import { editor } from "../state/editor";
 import { useStore } from "../state/store";
 import { ExperimentPanel } from "./ExperimentPanel";
 import { CircuitInspector, Inspector } from "./Inspector";
-import { LeftPanel } from "./LeftPanel";
+import { PartsCatalog } from "./PartsCatalog";
 import { I } from "./icons";
 import { useT } from "./useT";
 import { workbenchEntryCopy } from "./workbenchEntryCopy";
@@ -24,7 +24,7 @@ export function useProfessionalPanels() {
 }
 
 /** One contextual panel. Hidden children keep search and property drafts; experiments remain recoverable. */
-export function ProfessionalPanels({ open, detailsOpen = false, id, onClose, onShowParts, onInspectorSelectionChange, selectionBounds }: {
+export function ProfessionalPanels({ open, detailsOpen = false, id, onClose, onInspectorSelectionChange, selectionBounds }: {
   open: boolean;
   detailsOpen?: boolean;
   id: string;
@@ -42,16 +42,15 @@ export function ProfessionalPanels({ open, detailsOpen = false, id, onClose, onS
   const placing = useStore(editor, (state) => state.placing);
   const panel = useRef<HTMLDivElement>(null);
   const previousHeld = useRef<string | null>(null);
-  const previousCatalogOpen = useRef(false);
   const previousSelection = useRef(selection);
   const [dismissedSelection, setDismissedSelection] = useState<readonly string[] | null>(null);
   const circuit = project.circuits[active]!;
   const selectedParts = circuit.parts.filter((part) => selection.includes(part.id));
   const selected = selectedParts.length > 0 || circuit.wires.some((wire) => selection.includes(wire.id));
   const propertiesVisible = !open && !detailsOpen && selected && selection !== dismissedSelection && !placing;
-  const activePane = open ? "parts" : detailsOpen ? "circuit" : propertiesVisible ? "properties" : null;
+  const activePane = open ? null : detailsOpen ? "circuit" : propertiesVisible ? "properties" : null;
   const visible = !!activePane || experimenting;
-  const contextual = activePane !== "parts";
+  const contextual = true;
   const [metrics, setMetrics] = useState<{ width: number; height: number; contentHeight: number; bottomInset: number; reserved: ScreenBox[] } | null>(null);
   const [placement, setPlacement] = useState<ContextPanelPlacement | null>(null);
   const held = placing ? `${placing.kind}:${placing.chip ?? ""}` : null;
@@ -104,31 +103,19 @@ export function ProfessionalPanels({ open, detailsOpen = false, id, onClose, onS
       panel.current?.closest(".editor")?.querySelector<HTMLElement>(".cs-placement-actions")?.focus({ preventScroll: true });
   }, [held, open, onClose]);
 
-  useEffect(() => {
-    const opening = open && !previousCatalogOpen.current;
-    previousCatalogOpen.current = open;
-    const source = document.activeElement;
-    if (opening && source instanceof HTMLElement && source.matches(":focus-visible") && !panel.current?.contains(source))
-      panel.current?.querySelector<HTMLInputElement>('.cs-pro-parts-panel [role="searchbox"]')?.focus({ preventScroll: true });
-  }, [open]);
-
   // Only a single PartInspector displays the live rule that the canvas can avoid repeating.
   const inspectedPart = propertiesVisible && selectedParts.length === 1 ? selectedParts[0]!.id : "";
   useEffect(() => { onInspectorSelectionChange?.(inspectedPart ? [inspectedPart] : []); }, [inspectedPart, onInspectorSelectionChange]);
   useEffect(() => () => onInspectorSelectionChange?.([]), [onInspectorSelectionChange]);
 
   const closePanel = (source: HTMLElement) => {
-    source.closest(".editor")?.querySelector<HTMLButtonElement>(".cs-add-tool, .cs-view-trigger, .cs-pro-panels-toggle")?.focus({ preventScroll: true });
+    source.closest(".editor")?.querySelector<HTMLButtonElement>(".cs-parts-all, .cs-add-tool, .cs-more-trigger")?.focus({ preventScroll: true });
     if (propertiesVisible || detailsOpen) setDismissedSelection(selection);
-    onClose();
-  };
-  const showProperties = () => {
-    setDismissedSelection(null);
     onClose();
   };
 
   const positioned = contextual && placement;
-  return <div ref={panel} className="cs-pro-workspace-panels" data-open={visible} data-active-panel={activePane ?? "experiment"} data-context-card={contextual} data-panel-placement={positioned ? `${positioned.corner}:${positioned.x},${positioned.y},${positioned.w},${positioned.h}` : "catalog"} style={positioned ? { "--context-panel-x": `${positioned.x}px`, "--context-panel-y": `${positioned.y}px`, "--context-panel-width": `${positioned.w}px`, "--context-panel-height": `${positioned.h}px` } as CSSProperties : undefined} hidden={!visible} onKeyDown={(event) => {
+  return <><div ref={panel} className="cs-pro-workspace-panels" data-open={visible} data-active-panel={activePane ?? "experiment"} data-context-card={contextual} data-panel-placement={positioned ? `${positioned.corner}:${positioned.x},${positioned.y},${positioned.w},${positioned.h}` : "catalog"} style={positioned ? { "--context-panel-x": `${positioned.x}px`, "--context-panel-y": `${positioned.y}px`, "--context-panel-width": `${positioned.w}px`, "--context-panel-height": `${positioned.h}px` } as CSSProperties : undefined} hidden={!visible} onKeyDown={(event) => {
     if (event.key === "Escape" && !event.defaultPrevented) {
       event.preventDefault();
       if (editor.get().placing) {
@@ -138,23 +125,16 @@ export function ProfessionalPanels({ open, detailsOpen = false, id, onClose, onS
       closePanel(event.currentTarget);
     }
   }}>
-    {activePane && <div className="cs-pro-panel-header">
-      {selected && !detailsOpen ? <div className="cs-pro-panel-tabs" role="tablist" aria-label={text("panel")} onKeyDown={(event) => {
-        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-        event.preventDefault();
-        const next = event.key === "Home" ? "parts" : event.key === "End" ? "properties" : activePane === "parts" ? "properties" : "parts";
-        if (next === "parts") onShowParts(); else showProperties();
-        event.currentTarget.querySelector<HTMLButtonElement>(`[data-panel-tab="${next}"]`)?.focus();
-      }}>
-        {(["parts", "properties"] as const).map((pane) => <button key={pane} type="button" id={`${id}-${pane}-tab`} data-panel-tab={pane} role="tab" aria-selected={activePane === pane} aria-controls={`${id}-${pane}`} tabIndex={activePane === pane ? 0 : -1} onClick={pane === "parts" ? onShowParts : showProperties}>{pane === "parts" ? t("left.parts") : text("properties")}</button>)}
-      </div> : <strong>{detailsOpen ? t("inspector.circuit") : t("left.parts")}</strong>}
+    {activePane === "circuit" && <div className="cs-pro-panel-header">
+      <strong>{t("inspector.circuit")}</strong>
       <button className="icon-btn" type="button" aria-label={text("close")} onClick={(event) => closePanel(event.currentTarget)}><I.x size={16} /></button>
     </div>}
+    {activePane === "properties" && <button className="icon-btn cs-pro-panel-close" type="button" aria-label={text("close")} onClick={(event) => closePanel(event.currentTarget)}><I.x size={16} /></button>}
     <div className="cs-inspector-stack" data-pro-experiment={activePane ? "rail" : "floating"} data-has-experiment={experimenting} data-pro-visible={visible}>
       <ExperimentPanel />
-      <div className="cs-pro-parts-panel" id={`${id}-parts`} role={selected ? "tabpanel" : "region"} aria-labelledby={selected ? `${id}-parts-tab` : undefined} aria-label={selected ? undefined : t("left.parts")} hidden={activePane !== "parts"}><LeftPanel /></div>
-      <div className="cs-pro-properties-panel" id={`${id}-properties`} role="tabpanel" aria-labelledby={propertiesVisible ? `${id}-properties-tab` : undefined} data-contextual-inspector={propertiesVisible} data-selected-parts={inspectedPart || undefined} hidden={!propertiesVisible}><Inspector /></div>
+      <div className="cs-pro-properties-panel" id={`${id}-properties`} role="region" aria-label={text("properties")} data-contextual-inspector={propertiesVisible} data-selected-parts={inspectedPart || undefined} hidden={!propertiesVisible}><Inspector /></div>
       <div className="cs-pro-properties-panel" id={`${id}-circuit`} role="region" aria-label={t("inspector.circuit")} data-circuit-details hidden={!detailsOpen}><aside className="right-panel scroll"><CircuitInspector /></aside></div>
     </div>
-  </div>;
+  </div>
+  <PartsCatalog open={open} onClose={onClose} /></>;
 }

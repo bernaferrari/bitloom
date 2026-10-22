@@ -13,6 +13,14 @@ const COPY = {
   clearShort: { en: "Clear", pt: "Limpar", fr: "Effacer", hi: "साफ़ करें", "zh-TW": "清除", "zh-CN": "清除" },
   browse: { en: "Browse all parts", pt: "Ver todas as peças", fr: "Voir tous les composants", hi: "सभी पुर्ज़े देखें", "zh-TW": "瀏覽所有元件", "zh-CN": "浏览所有元件" },
   more: { en: "{n} more in other categories", pt: "Mais {n} em outras categorias", fr: "{n} autres dans d’autres catégories", hi: "अन्य श्रेणियों में {n} और", "zh-TW": "其他類別還有 {n} 個", "zh-CN": "其他类别还有 {n} 个" },
+  title: { en: "All parts", pt: "Todas as peças", fr: "Toutes les pièces", hi: "सभी पुर्ज़े", "zh-TW": "所有元件", "zh-CN": "所有元件" },
+  inputs: { en: "Inputs", pt: "Entradas", fr: "Entrées", hi: "इनपुट", "zh-TW": "輸入", "zh-CN": "输入" },
+  outputs: { en: "Outputs", pt: "Saídas", fr: "Sorties", hi: "आउटपुट", "zh-TW": "輸出", "zh-CN": "输出" },
+  everything: { en: "Everything", pt: "Tudo", fr: "Tout", hi: "सब कुछ", "zh-TW": "全部", "zh-CN": "全部" },
+  howTo: { en: "Click a part, then click the board. You can also drag it there.", pt: "Clique numa peça e depois na placa. Também dá para arrastar.", fr: "Cliquez sur une pièce, puis sur la planche. Vous pouvez aussi la glisser.", hi: "एक पुर्ज़े पर क्लिक करें, फिर बोर्ड पर। आप उसे खींचकर भी रख सकते हैं।", "zh-TW": "點一個元件，再點板子。也可以直接拖過去。", "zh-CN": "点一个元件，再点板子。也可以直接拖过去。" },
+  bits: { en: "{n} bits", pt: "{n} bits", fr: "{n} bits", hi: "{n} बिट", "zh-TW": "{n} 位元", "zh-CN": "{n} 位" },
+  noChips: { en: "Select some parts and choose Make chip to reuse them here.", pt: "Selecione peças e escolha Criar chip para reutilizá-las aqui.", fr: "Sélectionnez des pièces et choisissez Créer une puce pour les réutiliser ici.", hi: "कुछ पुर्ज़े चुनें और उन्हें यहाँ दोबारा इस्तेमाल करने के लिए चिप बनाएँ चुनें।", "zh-TW": "選取一些元件並選擇「製作晶片」，就能在這裡重複使用。", "zh-CN": "选择一些元件并选择“制作芯片”，就能在这里重复使用。" },
+  editChip: { en: "Edit chip", pt: "Editar chip", fr: "Modifier la puce", hi: "चिप बदलें", "zh-TW": "編輯晶片", "zh-CN": "编辑芯片" },
 } satisfies Record<string, Text>;
 
 export const partCatalogCopy = (locale: Locale, key: keyof typeof COPY) => tx(COPY[key], locale);

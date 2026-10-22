@@ -1,9 +1,10 @@
 import type { CSSProperties } from "react";
 import { useEffect, useMemo, useState } from "react";
+import { layoutLength } from "../../layoutStyle";
 import { tx } from "../../i18n";
 import { ORDERS, readHub } from "../../game/hub";
 import { factory } from "../../game/factory";
-import { outId } from "../../game/hubsim";
+import { laneCost, outId } from "../../game/hubsim";
 import { hubLive } from "../../game/hubLive";
 import { objectives, useResearchVersion } from "../../game/research";
 import { goToNode } from "../Objectives";
@@ -38,76 +39,118 @@ export function OrderHud({ dockOpen, onToggleDock }: { dockOpen: boolean; onTogg
 
   const main = project.circuits[project.main];
   const linked = Array.from({ length: lanes }, (_, l) => !!order && !!main && order.outputs.every((io) => main.wires.some((w) => w.to.part === outId(l, io.label))));
+  // The slowest connected lane sets the factory's pace: show it, so improving it is tempting, never required.
+  const slowest = useMemo(() => {
+    let worst: { lane: number; steps: number } | null = null;
+    for (let l = 0; l < lanes; l++) {
+      if (!main?.wires.some((w) => w.to.part.startsWith(`hub_o${l}_`))) continue;
+      const steps = laneCost(project, l).critical;
+      if (!worst || steps > worst.steps) worst = { lane: l, steps };
+    }
+    return worst;
+  }, [project, lanes, main]);
 
   if (!order)
     return (
-      <div className="gm-order gm-order-idle">
-        <span className="gm-order-sym">🏭</span>
-        <div className="gm-order-body">
-          <small>{t("research.next")}</small>
+      <section className="gm-order cs-order cs-order-idle" aria-label={t("research.next")}>
+        <span className="cs-order-sym" aria-hidden>
+          <I.factory size={22} />
+        </span>
+        <div className="cs-order-body">
+          <p className="cs-order-eyebrow">{t("game.nothingToDo")}</p>
           {/* never a dead end: the next thing to do, one click away */}
           {nextGoal ? (
-            <button className="gm-order-next" onClick={() => goToNode(nextGoal)}>
-              {nextGoal.icon} {tx(nextGoal.title, locale)} <I.arrowRight size={13} />
+            <button type="button" className="cs-order-next" onClick={() => goToNode(nextGoal)}>
+              {tx(nextGoal.title, locale)} <I.arrowRight size={14} aria-hidden />
             </button>
           ) : (
-            <b>{hub.completed.length >= ORDERS.length ? t("gm.allDone") : t("gm.noOrder")}</b>
+            <h2 className="cs-order-title">{hub.completed.length >= ORDERS.length ? t("gm.allDone") : t("gm.noOrder")}</h2>
           )}
         </div>
         <DockToggle open={dockOpen} onClick={onToggleDock} />
-      </div>
+      </section>
     );
 
   const isLive = live.orderId === order.id;
   const rate = running && isLive ? live.rate : 0;
   const delivered = isLive ? live.progress : Math.min(order.amount, hub.delivered[order.id] ?? 0);
-  const pct = Math.round((delivered / order.amount) * 100);
+  const pct = Math.min(100, Math.round((delivered / order.amount) * 100));
   const idx = ORDERS.indexOf(order);
   const label = order.id.startsWith("endless-") ? t("fac.endless", { n: order.id.slice(8) }) : `${t("hub.order")} ${idx + 1}`;
   const flowing = running && rate > 0.05;
+  const title = tx(order.title, locale);
+  const flow = `${order.inputs.map((i) => i.label).join(", ")} → ${order.outputs.map((o) => o.label).join(", ")}`;
 
   return (
-    <div className={`gm-order${flowing ? " flowing" : ""}${pct >= 100 ? " done" : ""}`} style={({ "--pct": `${pct}%` } as CSSProperties)}>
-      <span className={`gm-order-sym${order.symbol.length > 3 ? " long" : ""}${order.symbol.length > 6 ? " xlong" : ""}`} title={order.inputs.map((i) => i.label).join(", ") + " → " + order.outputs.map((o) => o.label).join(", ")}>
-        <span>{order.symbol}</span>
+    <section className={`gm-order cs-order${flowing ? " flowing" : ""}${pct >= 100 ? " done" : ""}`} aria-label={`${label}: ${title}`}>
+      <span className={`cs-order-sym${order.symbol.length > 3 ? " long" : ""}${order.symbol.length > 6 ? " xlong" : ""}`} title={flow}>
+        {order.symbol}
       </span>
-      <div className="gm-order-body">
-        <div className="gm-order-head">
-          <small>{label}</small>
-          <b>{tx(order.title, locale)}</b>
-        </div>
-        <div className="gm-order-bar" role="progressbar" aria-label={tx(order.title, locale)} aria-valuemin={0} aria-valuemax={order.amount} aria-valuenow={delivered}>
-          <i />
-          <span>
+      <div className="cs-order-body">
+        <p className="cs-order-eyebrow">
+          {label} · {t("game.deliver", { n: order.amount.toLocaleString() })}
+        </p>
+        <h2 className="cs-order-title">{title}</h2>
+        <div
+          className="cs-order-progress"
+          role="progressbar"
+          aria-label={title}
+          aria-valuemin={0}
+          aria-valuemax={order.amount}
+          aria-valuenow={delivered}
+          aria-valuetext={t("game.delivered", { n: delivered.toLocaleString(), total: order.amount.toLocaleString() })}
+        >
+          <span className="cs-order-track">
+            <i className="forge-layout-width" style={({ "--forge-layout-width": layoutLength(`${pct}%`) } as CSSProperties)} />
+          </span>
+          <span className="cs-order-count">
             {delivered.toLocaleString()} <em>/ {order.amount.toLocaleString()}</em>
           </span>
         </div>
+        {(dockOpen || slowest) && (
+          <div className="cs-order-stats">
+            <span className="cs-order-rate" title={t("gm.rate")}>
+              {t("game.rate", { n: rate.toFixed(1) })}
+            </span>
+            {slowest && (
+              <span className="cs-order-slow" title={t("game.slowestTip")}>
+                {t("game.slowest", { l: slowest.lane + 1, steps: slowest.steps === 1 ? t("game.stepsOne") : t("game.stepsMany", { n: slowest.steps }) })}
+              </span>
+            )}
+            {dockOpen && <span className="cs-order-lanes" aria-label={t("gm.lanesTip", { n: linked.filter(Boolean).length, total: lanes })} title={t("gm.lanesTip", { n: linked.filter(Boolean).length, total: lanes })}>
+              {linked.map((on, l) => {
+                const st = running && isLive ? live.status[l] : undefined;
+                const cls = st === "ok" ? "ok" : st === "bad" || st === "big" ? "bad" : st === "warm" ? "warm" : on ? "wired" : "";
+                return <i key={l} className={cls} />;
+              })}
+            </span>}
+          </div>
+        )}
       </div>
-      {!order.id.startsWith("endless-") && !isRetool(order) && <button className="btn go cs-order-check" aria-label={t("hub.checkLine")} aria-busy={checking} title={t("hub.checkLineHelp")} disabled={checking || !linked.some(Boolean)} onClick={() => checkCurrentProductionLine()}>{checking ? t("hub.checkingLine") : t("hub.checkShort")}</button>}
-      {dockOpen && <div className="gm-order-stats">
-        <span className="gm-rate tip" data-tip={t("gm.rate")}>
-          <b>{rate.toFixed(1)}</b>
-          <small>{t("gm.perSec")}</small>
-        </span>
-        <span className="gm-lanes tip" data-tip={t("gm.lanesTip", { n: linked.filter(Boolean).length, total: lanes })}>
-          {linked.map((on, l) => {
-            const st = running && isLive ? live.status[l] : undefined;
-            const cls = st === "ok" ? "ok" : st === "bad" || st === "big" ? "bad" : st === "warm" ? "warm" : on ? "wired" : "";
-            return <i key={l} className={cls} style={({ "--d": `${l * 90}ms` } as CSSProperties)} />;
-          })}
-        </span>
-      </div>}
+      {!order.id.startsWith("endless-") && !isRetool(order) && (
+        <button
+          type="button"
+          className="cs-order-check"
+          aria-label={t("hub.checkLine")}
+          aria-busy={checking}
+          title={t("hub.checkLineHelp")}
+          disabled={checking || !linked.some(Boolean)}
+          onClick={() => checkCurrentProductionLine()}
+        >
+          {checking ? t("hub.checkingLine") : t("hub.checkShort")}
+        </button>
+      )}
       <DockToggle open={dockOpen} onClick={onToggleDock} alert={running && isLive && live.status.some((x) => x === "bad" || x === "big")} />
-    </div>
+    </section>
   );
 }
 
 function DockToggle({ open, onClick, alert = false }: { open: boolean; onClick: () => void; alert?: boolean }) {
   const t = useT();
   return (
-    <button className={`gm-order-more tip${open ? " on" : ""}`} data-tip={open ? t("gm.hideDetails") : t("gm.showDetails")} aria-label={open ? t("gm.hideDetails") : t("gm.showDetails")} aria-expanded={open} onClick={onClick}>
-      <I.chevronDown size={16} />
-      {alert && !open && <span className="gm-alert">!</span>}
+    <button type="button" className={`cs-order-more${open ? " on" : ""}`} title={open ? t("gm.hideDetails") : t("gm.showDetails")} aria-label={open ? t("gm.hideDetails") : t("gm.showDetails")} aria-expanded={open} onClick={onClick}>
+      <I.chevronDown size={18} aria-hidden />
+      {alert && !open && <span className="cs-order-alert" aria-hidden>!</span>}
     </button>
   );
 }

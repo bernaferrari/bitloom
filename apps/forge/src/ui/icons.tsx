@@ -233,6 +233,63 @@ export const I = {
   alignMiddle: make(<path d="M4 12h16M7 6v12M12 8v8M17 5v14" />),
   distributeH: make(<path d="M4 4v16M20 4v16M10 8h4v8h-4z" />),
   distributeV: make(<path d="M4 4h16M4 20h16M8 10h8v4H8z" />),
+  map: make(
+    <>
+      <path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z" />
+      <path d="M9 4v13.5M15 6.5V20" />
+    </>,
+  ),
+  book: make(
+    <>
+      <path d="M4 5.5A1.5 1.5 0 015.5 4H11v15H5.5A1.5 1.5 0 004 20.5z" />
+      <path d="M20 5.5A1.5 1.5 0 0018.5 4H13v15h5.5a1.5 1.5 0 011.5 1.5z" />
+    </>,
+  ),
+  factory: make(
+    <>
+      <path d="M3 20V10l5 3V10l5 3V10l5 3V5h3v15z" />
+      <path d="M7 17h2M12 17h2M17 17h1" />
+    </>,
+  ),
+  terminal: make(
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M7 9l3 3-3 3M12 15h5" />
+    </>,
+  ),
+  redo: make(
+    <>
+      <path d="M15 5l4 4-4 4" />
+      <path d="M19 9H9.5a5.5 5.5 0 000 11H13" />
+    </>,
+  ),
+  undo: make(
+    <>
+      <path d="M9 5L5 9l4 4" />
+      <path d="M5 9h9.5a5.5 5.5 0 010 11H11" />
+    </>,
+  ),
+  grid: make(
+    <>
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+    </>,
+  ),
+  filePlus: make(
+    <>
+      <path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z" />
+      <path d="M14 3v5h5M12 11v6M9 14h6" />
+    </>,
+  ),
+  folder: make(<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />),
+  eye: make(
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="2.8" />
+    </>,
+  ),
 };
 
 export function Logo({ size = 24 }: { size?: number }) {

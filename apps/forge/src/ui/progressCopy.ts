@@ -1,0 +1,56 @@
+import type { Locale } from "../i18n";
+
+type Translations = readonly [string, string, string, string, string, string];
+const copy = {
+  title: ["Your progress", "Seu progresso", "Ta progression", "तुम्हारी प्रगति", "你的進度", "你的进度"],
+  sub: [
+    "Everything you have built, solved and learned so far.",
+    "Tudo o que você já construiu, resolveu e aprendeu.",
+    "Tout ce que tu as construit, résolu et appris jusqu’ici.",
+    "अब तक तुमने जो बनाया, हल किया और सीखा।",
+    "目前為止你做出、解開和學會的一切。",
+    "到目前为止你做出、解开和学会的一切。",
+  ],
+  time: ["Time playing", "Tempo jogando", "Temps de jeu", "खेलने का समय", "遊玩時間", "游玩时间"],
+  puzzles: ["Puzzles solved", "Desafios resolvidos", "Défis résolus", "हल की गई पहेलियाँ", "解開的關卡", "解开的关卡"],
+  lessons: ["Topics started", "Tópicos iniciados", "Thèmes commencés", "शुरू किए विषय", "已開始的主題", "已开始的主题"],
+  programs: ["CPU programs", "Programas da CPU", "Programmes CPU", "CPU प्रोग्राम", "CPU 程式", "CPU 程序"],
+  items: ["Workshop items delivered", "Itens entregues na oficina", "Objets livrés à l’atelier", "वर्कशॉप में पहुँचाई चीज़ें", "工作坊交付件數", "工坊交付件数"],
+  ofTotal: ["of {total}", "de {total}", "sur {total}", "{total} में से", "共 {total}", "共 {total}"],
+  next: ["Up next", "A seguir", "À suivre", "अगला", "下一步", "下一步"],
+  chapters: ["Chapters", "Capítulos", "Chapitres", "अध्याय", "章節", "章节"],
+  chaptersSub: [
+    "Finish every step in a chapter to earn its badge.",
+    "Termine todos os passos de um capítulo para ganhar o selo.",
+    "Termine toutes les étapes d’un chapitre pour gagner son badge.",
+    "किसी अध्याय के सारे कदम पूरे करो और उसका बैज पाओ।",
+    "完成一章的所有步驟，就能拿到徽章。",
+    "完成一章的所有步骤，就能拿到徽章。",
+  ],
+  skills: ["Skills", "Habilidades", "Compétences", "कौशल", "技能", "技能"],
+  skillsSub: [
+    "Each bar fills from what you build, solve and read.",
+    "Cada barra enche com o que você constrói, resolve e lê.",
+    "Chaque barre se remplit avec ce que tu construis, résous et lis.",
+    "हर पट्टी तुम्हारे बनाने, हल करने और पढ़ने से भरती है।",
+    "每條進度條會隨著你動手做、解題和閱讀而填滿。",
+    "每条进度条会随着你动手做、解题和阅读而填满。",
+  ],
+  ideas: ["Ideas you can explain", "Ideias que você sabe explicar", "Idées que tu sais expliquer", "विचार जो तुम समझा सकते हो", "你能解釋的概念", "你能解释的概念"],
+  none: [
+    "Build something. Every idea you use shows up here.",
+    "Construa algo. Cada ideia que você usar aparece aqui.",
+    "Construis quelque chose. Chaque idée utilisée apparaît ici.",
+    "कुछ बनाओ। जो भी विचार इस्तेमाल करोगे, यहाँ दिखेगा।",
+    "動手做點東西吧，你用到的每個概念都會出現在這裡。",
+    "动手做点东西吧，你用到的每个概念都会出现在这里。",
+  ],
+  partOf: ["Part {n}", "Parte {n}", "Partie {n}", "भाग {n}", "第 {n} 部分", "第 {n} 部分"],
+} satisfies Record<string, Translations>;
+
+const locales: readonly Locale[] = ["en", "pt", "fr", "hi", "zh-TW", "zh-CN"];
+export function progressText(locale: Locale, key: keyof typeof copy, vars?: Record<string, string | number>) {
+  let text = copy[key][Math.max(0, locales.indexOf(locale))]!;
+  if (vars) for (const [k, v] of Object.entries(vars)) text = text.replaceAll(`{${k}}`, String(v));
+  return text;
+}

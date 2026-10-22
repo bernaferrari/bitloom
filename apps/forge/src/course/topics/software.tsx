@@ -33,12 +33,12 @@ const ENCODE_ROUNDS = [
 ];
 
 const FIELD_COLORS: Record<string, string> = {
-  opcode: "var(--accent)",
-  rc: "var(--sig-high)",
-  ra: "var(--forge-hue-blue)",
-  rb: "var(--forge-hue-pink)",
-  literal: "var(--forge-hue-amber)",
-  unused: "var(--part-stroke)",
+  opcode: "var(--cs-cat-1)",
+  rc: "var(--cs-cat-2)",
+  ra: "var(--cs-cat-3)",
+  rb: "var(--cs-cat-4)",
+  literal: "var(--cs-cat-5)",
+  unused: "var(--cs-cat-6)",
 };
 
 function Encode({ onSolve, solved }: WidgetProps) {
@@ -104,15 +104,7 @@ function Encode({ onSolve, solved }: WidgetProps) {
                 return (
                   <button
                     key={bit}
-                    className={`${`sw-bit${on ? " on" : ""}`}${true && on && FIELD_COLORS[f.name] != null ? " forge-layout-background" : ""}${true && on && FIELD_COLORS[f.name] != null ? " forge-layout-border-color" : ""}`}
-                    style={
-                      on
-                        ? ({
-                            "--forge-layout-background": FIELD_COLORS[f.name],
-                            "--forge-layout-border-color": FIELD_COLORS[f.name],
-                          } as CSSProperties)
-                        : undefined
-                    }
+                    className={`sw-bit${on ? " on" : ""}`}
                     onClick={() => setWord((word ^ (1 << bit)) >>> 0)}
                     disabled={f.name === "unused"}
                     title={`bit ${bit}`}
@@ -246,15 +238,7 @@ function Decode({ onSolve, solved }: WidgetProps) {
               {Array.from({ length: f.hi - f.lo + 1 }, (_, k) => f.hi - k).map((bit) => (
                 <span
                   key={bit}
-                  className={`${`sw-bit ro${(word >>> bit) & 1 ? " on" : ""}`}${true && (word >>> bit) & 1 && FIELD_COLORS[f.name] != null ? " forge-layout-background" : ""}${true && (word >>> bit) & 1 && FIELD_COLORS[f.name] != null ? " forge-layout-border-color" : ""}`}
-                  style={
-                    (word >>> bit) & 1
-                      ? ({
-                          "--forge-layout-background": FIELD_COLORS[f.name],
-                          "--forge-layout-border-color": FIELD_COLORS[f.name],
-                        } as CSSProperties)
-                      : undefined
-                  }
+                  className={`sw-bit ro${(word >>> bit) & 1 ? " on" : ""}`}
                 >
                   {(word >>> bit) & 1}
                 </span>

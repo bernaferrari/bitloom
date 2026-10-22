@@ -1,0 +1,2036 @@
+/*
+ * Forge Clear — game screens (campaign levels and the Workshop).
+ * One white top bar, one goal card top-left, one parts bar bottom-centre, contextual sheets.
+ * Tokens come from src/theme.css; rules from apps/forge/DESIGN-SYSTEM.md.
+ */
+
+/* ---------- layout ---------- */
+.editor.gm {
+  --game-bar-h: 56px;
+  --game-gap: 16px;
+  --game-card-top: calc(var(--game-bar-h) + var(--game-gap));
+  --game-card-w: 340px;
+  --game-hotbar-h: 112px;
+  display: block;
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: var(--canvas);
+  color: var(--text);
+}
+.gm .stage {
+  position: absolute;
+  inset: 0;
+}
+.gm-placing .canvas,
+.gm-placing .canvas * {
+  cursor: crosshair !important;
+}
+
+/* ---------- shared controls ---------- */
+.cs-game-icon,
+.cs-game-back,
+.cs-game-run,
+.cs-goal-tool,
+.cs-goal-chip,
+.cs-goal-link,
+.cs-order-check,
+.cs-order-more,
+.cs-order-next,
+.cs-place-hint-btn,
+.cs-hotbar-page,
+.cs-slot {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cs-game-icon:focus-visible,
+.cs-game-back:focus-visible,
+.cs-game-run:focus-visible,
+.cs-goal-tool:focus-visible,
+.cs-goal-chip:focus-visible,
+.cs-goal-link:focus-visible,
+.cs-goal-why:focus-visible,
+.cs-goal-try:focus-visible,
+.cs-order-check:focus-visible,
+.cs-order-more:focus-visible,
+.cs-order-next:focus-visible,
+.cs-place-hint-btn:focus-visible,
+.cs-hotbar-page:focus-visible,
+.cs-slot:focus-visible,
+.cs-game-menu button:focus-visible,
+.lv-rung:focus-visible,
+.lv-more:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+/* ---------- top bar ---------- */
+.cs-game-bar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 12;
+  height: var(--game-bar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.cs-game-bar .gm-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.cs-game-bar .gm-top-left {
+  flex: 1;
+}
+.cs-game-bar .gm-top-right {
+  position: relative;
+  flex: none;
+}
+.cs-game-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 120ms var(--ease), color 120ms var(--ease);
+}
+.cs-game-back:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+.cs-game-bar-rule {
+  width: 1px;
+  height: 20px;
+  margin: 0 8px 0 4px;
+  background: var(--line);
+  flex: none;
+}
+.cs-game-title {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-game-title-long {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-game-title-short {
+  display: none;
+}
+.cs-game-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.cs-game-crumb {
+  border: 0;
+  background: transparent;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--text-2);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cs-game-crumb::after {
+  content: "/";
+  margin-left: 8px;
+  color: var(--text-3);
+}
+.cs-game-crumb:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+.cs-game-crumb:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+.cs-game-chip-dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.cs-game-icon {
+  width: 40px;
+  height: 40px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  transition: background 120ms var(--ease), color 120ms var(--ease);
+}
+.cs-game-icon:hover,
+.cs-game-icon.on {
+  background: var(--panel-2);
+  color: var(--text);
+}
+.cs-game-icon:disabled {
+  color: var(--text-3);
+  opacity: 0.45;
+  cursor: default;
+  background: transparent;
+}
+.cs-game-run {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  margin: 0 4px;
+  padding: 0 16px 0 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: background 120ms var(--ease), color 120ms var(--ease);
+}
+.cs-game-run:hover {
+  background: var(--accent-2);
+}
+.cs-game-run.running {
+  background: var(--panel);
+  color: var(--accent);
+  border-color: var(--line-2);
+}
+.cs-game-run.running:hover {
+  background: var(--accent-bg);
+}
+.cs-game-bar .tip[data-tip]:hover::after {
+  top: calc(100% + 8px);
+  bottom: auto;
+  left: auto;
+  right: 0;
+  transform: none;
+  white-space: pre;
+}
+
+/* ---------- popovers / More menu ---------- */
+.cs-game-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  padding: 8px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
+  transform-origin: top right;
+  animation: cs-game-pop 160ms var(--ease);
+}
+@keyframes cs-game-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+.cs-game-pop-factory {
+  width: min(380px, calc(100vw - 24px));
+  max-height: min(70vh, 620px);
+  overflow: auto;
+}
+.cs-game-menu {
+  width: 280px;
+  max-height: calc(100dvh - var(--game-bar-h) - 24px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cs-game-menu hr {
+  width: 100%;
+  height: 1px;
+  margin: 6px 0;
+  border: 0;
+  background: var(--line);
+}
+.cs-game-menu-head {
+  margin: 6px 8px 4px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--text-3);
+}
+.cs-game-menu-seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 2px;
+  margin: 0 4px 4px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+}
+.cs-game-menu-seg button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--text-xs);
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+.cs-game-menu-seg button:hover {
+  color: var(--text);
+}
+.cs-game-menu-seg button.on {
+  background: var(--panel);
+  color: var(--accent);
+  box-shadow: var(--shadow-1);
+  font-weight: 500;
+}
+.cs-game-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: start;
+  cursor: pointer;
+}
+.cs-game-menu-item > svg:first-child {
+  color: var(--text-2);
+  flex: none;
+}
+.cs-game-menu-item > span {
+  flex: 1;
+}
+.cs-game-menu-item:hover {
+  background: var(--panel-2);
+}
+.cs-game-menu-item kbd,
+.cs-place-hint-btn kbd,
+.cs-hotbar-page kbd {
+  font: 500 11px var(--mono);
+  color: var(--text-3);
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.cs-game-menu-check {
+  color: transparent;
+  flex: none;
+}
+.cs-game-menu-check.on {
+  color: var(--accent);
+}
+.cs-game-menu-locale {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 4px 0 10px;
+  font-size: var(--text-sm);
+}
+.cs-game-menu-locale > svg {
+  color: var(--text-2);
+  flex: none;
+}
+.cs-game-menu-locale > span {
+  flex: 1;
+}
+.cs-game-menu-locale .locale-picker {
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--text);
+}
+.cs-game-menu-locale .locale-picker svg {
+  display: none;
+}
+
+/* ---------- goal card (levels) ---------- */
+.lv-card.cs-goal {
+  position: absolute;
+  top: var(--game-card-top);
+  left: var(--game-gap);
+  z-index: 7;
+  width: var(--game-card-w);
+  max-height: calc(100% - var(--game-card-top) - var(--game-hotbar-h) - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
+  color: var(--text);
+  animation: cs-goal-in 200ms var(--ease);
+}
+@keyframes cs-goal-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.cs-goal-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.cs-goal-num {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--accent-bg);
+  color: var(--accent);
+  font: 600 var(--text-sm) var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.cs-goal-num.solved {
+  background: var(--sig-high);
+  color: var(--sig-high-ink);
+  animation: cs-goal-pop 240ms var(--ease);
+}
+@keyframes cs-goal-pop {
+  from {
+    transform: scale(0.6);
+  }
+}
+.cs-goal-name {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-goal-step {
+  flex: none;
+  font-size: var(--text-xs);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.lv-goal.cs-goal-text {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--text);
+  text-wrap: pretty;
+  user-select: text;
+}
+.cs-goal-chip {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text);
+}
+.cs-goal-chip:hover {
+  background: var(--panel-2);
+}
+.lv-progress.cs-goal-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.lv-dots {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+}
+.lv-dots i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--panel-3);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  transition: background 160ms var(--ease), transform 160ms var(--ease);
+}
+.lv-dots i.ok {
+  background: var(--sig-high);
+  box-shadow: none;
+}
+.lv-dots i.bad {
+  background: var(--sig-err);
+  box-shadow: none;
+}
+.cs-goal-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--panel-3);
+  overflow: hidden;
+}
+.cs-goal-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--sig-high);
+  transition: width 240ms var(--ease);
+}
+.cs-goal-count {
+  flex: none;
+  font: 500 var(--text-xs) var(--mono);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.lv-why.cs-goal-why {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+  animation: cs-goal-in 160ms var(--ease);
+}
+.lv-why.cs-goal-why:hover {
+  border-color: var(--line-2);
+}
+.lv-why.cs-goal-why.failed {
+  border-color: color-mix(in srgb, var(--sig-err) 35%, var(--line));
+  background: color-mix(in srgb, var(--sig-err) 6%, var(--panel));
+}
+.lv-why.cs-goal-why b {
+  font-weight: 600;
+  color: var(--sig-err);
+}
+.cs-goal-row {
+  font: 500 var(--text-xs) var(--mono);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--text-2);
+}
+.cs-goal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cs-goal-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--text-2);
+  transition: background 120ms var(--ease), color 120ms var(--ease);
+}
+.cs-goal-tool svg {
+  color: var(--text-3);
+}
+.cs-goal-tool:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+.cs-goal-tool.on {
+  background: var(--accent-bg);
+  border-color: transparent;
+  color: var(--accent);
+}
+.cs-goal-tool.on svg {
+  color: var(--accent);
+}
+
+/* success */
+.lv-card.cs-goal.solved {
+  border-color: color-mix(in srgb, var(--sig-high) 40%, var(--line));
+}
+.lv-win.cs-goal-win {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+.lv-win.cs-goal-win b {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--text);
+}
+.lv-win.cs-goal-win p {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+.lv-next.cs-goal-next {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  gap: 8px;
+  font-size: var(--text-md);
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+}
+.cs-goal-link {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+.cs-goal-link:hover {
+  color: var(--text);
+  background: var(--panel-2);
+}
+.cs-goal-caret {
+  transition: transform 160ms var(--ease);
+}
+.cs-goal-caret.open {
+  transform: rotate(180deg);
+}
+.cs-goal .cs-level-built {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.cs-goal .cs-experiment-panel {
+  padding: 0;
+  margin: 0;
+  background: transparent;
+}
+.cs-goal > div:empty {
+  display: none;
+}
+
+/* extras: hint ladder, learn, truth table */
+.lv-extra.cs-goal-extra {
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-2);
+  user-select: text;
+}
+.lv-extra.cs-goal-extra p {
+  margin: 0;
+}
+.lv-extra.cs-goal-extra p + p {
+  margin-top: 8px;
+}
+.lv-extra.cs-goal-extra details {
+  margin-top: 8px;
+}
+.lv-extra.cs-goal-extra summary {
+  cursor: pointer;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  color: var(--accent);
+  font-weight: 500;
+  font-size: var(--text-xs);
+}
+.cs-goal-story {
+  color: var(--text);
+}
+.lv-ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lv-rungs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lv-rungs small {
+  margin-left: 4px;
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+.lv-rung {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--panel-3);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  cursor: default;
+}
+.lv-rung.seen {
+  cursor: pointer;
+  background: var(--accent-bg);
+}
+.lv-rung.on {
+  background: var(--accent);
+  box-shadow: none;
+}
+.lv-ladder .lv-hint {
+  margin: 0;
+  color: var(--text);
+}
+.lv-ladder-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-height: 28px;
+}
+.lv-free {
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+.lv-more {
+  margin-left: auto;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+}
+.lv-more:hover {
+  background: var(--panel-3);
+}
+.lv-ghost-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--text-2);
+  cursor: pointer;
+}
+.lv-ghost-toggle input {
+  accent-color: var(--accent);
+  margin: 0;
+}
+.cs-goal-table {
+  padding: 4px;
+  max-height: 40vh;
+  overflow: auto;
+}
+.cs-goal-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 500 var(--text-sm) var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.cs-goal-table th {
+  position: sticky;
+  top: 0;
+  padding: 6px 8px;
+  background: var(--panel-2);
+  font-weight: 600;
+  color: var(--text-2);
+  text-align: center;
+  border-bottom: 1px solid var(--line-2);
+}
+.cs-goal-table th.cs-goal-out {
+  color: var(--text);
+}
+.cs-goal-table td {
+  padding: 4px 8px;
+  text-align: center;
+  color: var(--text);
+  border-bottom: 1px solid var(--line);
+}
+.cs-goal-table td.res {
+  width: 40px;
+  color: var(--sig-high);
+}
+.cs-goal-table tr.pending td,
+.cs-goal-table tr.live-fail td {
+  color: var(--text-2);
+}
+.cs-goal-table tr.pass td.res,
+.cs-goal-table tr.live-pass td.res {
+  color: var(--sig-high);
+}
+.cs-goal-table tr.fail td {
+  background: color-mix(in srgb, var(--sig-err) 6%, transparent);
+}
+.cs-goal-table tr.point td {
+  box-shadow: inset 0 1px 0 var(--sig-err), inset 0 -1px 0 var(--sig-err);
+}
+.cs-goal-got {
+  color: var(--sig-err);
+}
+.cs-goal-try {
+  width: 32px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text-2);
+  cursor: pointer;
+}
+.cs-goal-try:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.cs-goal-table tr.pass .cs-goal-try,
+.cs-goal-table tr.live-pass .cs-goal-try {
+  color: var(--sig-high);
+}
+
+/* pictures (shader and GPU levels) */
+.cs-goal .gpu-preview {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin: 0;
+}
+.cs-goal .gpu-pic {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.cs-goal .gpu-pic canvas {
+  display: block;
+  image-rendering: pixelated;
+  border-radius: 6px;
+  background: var(--panel-2);
+  box-shadow: 0 0 0 1px var(--line-2);
+}
+.cs-goal .gpu-pic.glow canvas {
+  box-shadow: 0 0 0 2px var(--sig-high);
+}
+.cs-goal .gpu-pic figcaption {
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+.cs-goal .gpu-arrow {
+  margin-bottom: 22px;
+  font: 600 16px/1 var(--mono);
+  color: var(--text-3);
+}
+.cs-goal .gpu-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 80px;
+  margin-bottom: 20px;
+}
+.cs-goal .gpu-meter b {
+  font: 600 var(--text-md) var(--mono);
+  color: var(--text);
+}
+.cs-goal .gpu-meter small {
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+.cs-goal .gpu-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--panel-3);
+  overflow: hidden;
+}
+.cs-goal .gpu-bar i {
+  display: block;
+  height: 100%;
+  background: var(--sig-high);
+}
+.cs-goal .cpu-done.finale {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  animation: none;
+}
+.cs-goal .cpu-done.finale b {
+  color: var(--text);
+}
+.cs-goal .cpu-done {
+  margin: 0;
+}
+
+/* ---------- show-don't-tell pulse on the exact pin ---------- */
+.cs-tutorial-pulse {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  overflow: visible;
+}
+.cs-tutorial-pulse-path {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.cs-tutorial-pulse-target {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+.cs-tutorial-pulse-dot {
+  fill: var(--accent);
+}
+.cs-tutorial-pulse-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.cs-tutorial-pulse-label rect {
+  fill: var(--accent);
+}
+.cs-tutorial-pulse-label text {
+  fill: var(--on-accent);
+  font: 500 12px var(--font);
+  text-anchor: middle;
+}
+.cs-wire-guide circle {
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cs-tutorial-pulse-ring,
+  .cs-wire-guide circle:first-of-type {
+    animation: cs-pin-pulse 1.4s var(--ease) infinite;
+  }
+  .cs-slot-pulse {
+    animation: cs-slot-pulse 1.4s var(--ease) infinite;
+  }
+}
+@keyframes cs-pin-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  70%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@keyframes cs-slot-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--accent-bg), var(--shadow-1);
+  }
+  50% {
+    box-shadow: 0 0 0 6px var(--accent-bg), var(--shadow-1);
+  }
+}
+
+/* ---------- parts bar (bottom centre) ---------- */
+.gm-hotbar-wrap.cs-hotbar-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: var(--game-gap);
+  transform: translateX(-50%);
+  z-index: 7;
+  max-width: calc(100% - 32px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.cs-hotbar-wrap > * {
+  pointer-events: auto;
+}
+.cs-hotbar {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px;
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+}
+.cs-hotbar::-webkit-scrollbar {
+  display: none;
+}
+.cs-hotbar-sep {
+  flex: none;
+  width: 1px;
+  margin: 8px 2px;
+  background: var(--line);
+}
+.cs-hotbar-empty {
+  align-self: center;
+  padding: 0 12px;
+  font-size: var(--text-sm);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.cs-slot {
+  position: relative;
+  flex: none;
+  width: 88px;
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  padding: 8px 4px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  scroll-snap-align: start;
+  transition: background 120ms var(--ease), border-color 120ms var(--ease), transform 120ms var(--ease);
+}
+.cs-slot:hover {
+  background: var(--panel-2);
+}
+.cs-slot:active {
+  transform: scale(0.97);
+}
+.cs-slot.on {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+}
+.cs-slot-art {
+  width: 64px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.cs-slot-art svg {
+  max-width: 64px;
+  max-height: 44px;
+  overflow: visible;
+}
+.cs-slot-drawer .cs-slot-art svg {
+  color: var(--text-2);
+}
+.cs-slot-name {
+  max-width: 100%;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-slot-word {
+  max-width: 100%;
+  font-size: var(--text-xs);
+  line-height: 1.2;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-slot-key {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  min-width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font: 500 11px var(--mono);
+  color: var(--text-3);
+}
+.cs-slot-key-end {
+  left: auto;
+  right: 4px;
+}
+.cs-slot.on .cs-slot-key {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.cs-slot-new {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.cs-slot-pulse {
+  border-color: var(--accent);
+}
+.cs-hotbar-pages {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-1);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cs-hotbar-page {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.cs-hotbar-page:hover {
+  color: var(--text);
+  background: var(--panel-2);
+}
+.cs-hotbar-page.on {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+.cs-hotbar-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.cs-place-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 4px 4px 12px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+.cs-place-hint-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-place-hint-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--text);
+}
+.cs-place-hint-btn:hover {
+  background: var(--panel-2);
+}
+
+/* ---------- placement ghost ---------- */
+.gm-ghost {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: var(--radius-sm);
+  border: 1.5px dashed var(--accent);
+  background: var(--accent-bg);
+}
+.gm-ghost-art {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  opacity: 0.85;
+  animation: cs-goal-pop 160ms var(--ease);
+}
+.gm-ghost-art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* ---------- sheets: parts drawer, timing, contextual inspector ---------- */
+.gm-drawer,
+.gm-bottom,
+.gm-inspector {
+  position: absolute;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
+  overflow: hidden;
+  color: var(--text);
+}
+.gm-drawer {
+  left: var(--game-gap);
+  top: var(--game-card-top);
+  bottom: var(--game-gap);
+  width: 320px;
+  z-index: 10;
+  animation: cs-goal-in 180ms var(--ease);
+}
+.gm-drawer .forge-left {
+  background: transparent;
+  border: 0;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+}
+.gm-drawer .panel-tabs {
+  padding-right: 48px;
+}
+.gm-drawer-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  border-radius: var(--radius-sm);
+}
+.gm-bottom {
+  left: var(--game-gap);
+  right: var(--game-gap);
+  bottom: calc(var(--game-hotbar-h) + 24px);
+  height: min(300px, 40%);
+}
+.gm-bottom .forge-bottom {
+  flex: 1;
+  min-height: 0;
+  background: transparent;
+  border: 0;
+}
+.gm-inspector {
+  right: var(--game-gap);
+  bottom: 132px;
+  width: 300px;
+  max-height: calc(100% - 200px);
+}
+.gm-inspector .right-panel {
+  background: transparent;
+  border: 0;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+}
+
+/* ---------- Workshop order card ---------- */
+.gm-order.cs-order {
+  position: absolute;
+  top: var(--game-card-top);
+  left: var(--game-gap);
+  z-index: 7;
+  width: 360px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
+  color: var(--text);
+  animation: cs-goal-in 200ms var(--ease);
+}
+.gm-order.cs-order.done {
+  border-color: color-mix(in srgb, var(--sig-high) 45%, var(--line));
+}
+.cs-order-sym {
+  flex: none;
+  align-self: flex-start;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--accent-bg);
+  color: var(--accent);
+  font: 600 var(--text-md) var(--mono);
+  letter-spacing: -0.02em;
+  text-align: center;
+  line-height: 1.05;
+  overflow: hidden;
+}
+.cs-order-sym.long {
+  font-size: var(--text-xs);
+}
+.cs-order-sym.xlong {
+  font-size: 9px;
+}
+.cs-order-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cs-order-eyebrow {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-order-title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-order-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.cs-order-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--panel-3);
+  overflow: hidden;
+}
+.cs-order-track i {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: var(--sig-high);
+  transition: width 300ms var(--ease);
+}
+.cs-order-count {
+  flex: none;
+  font: 500 var(--text-xs) var(--mono);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.cs-order-count em {
+  font-style: normal;
+  color: var(--text-3);
+}
+.cs-order-stats {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+.cs-order-rate b {
+  font: 600 var(--text-sm) var(--mono);
+  color: var(--text);
+}
+.cs-order-lanes {
+  display: inline-flex;
+  gap: 4px;
+}
+.cs-order-lanes i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--panel-3);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.cs-order-lanes i.wired {
+  background: var(--sig-low);
+  box-shadow: none;
+}
+.cs-order-lanes i.warm {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--sig-x);
+}
+.cs-order-lanes i.ok {
+  background: var(--sig-high);
+  box-shadow: none;
+}
+.cs-order-lanes i.bad {
+  border-radius: 2px;
+  background: var(--sig-err);
+  box-shadow: none;
+  transform: rotate(45deg) scale(0.85);
+}
+.cs-order-check {
+  flex: none;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text);
+}
+.cs-order-check:hover:not(:disabled) {
+  background: var(--panel-2);
+}
+.cs-order-check:disabled {
+  color: var(--text-3);
+  cursor: default;
+}
+.cs-order-more {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  transition: transform 160ms var(--ease);
+}
+.cs-order-more:hover {
+  background: var(--panel-2);
+}
+.cs-order-more.on svg {
+  transform: rotate(180deg);
+}
+.cs-order-alert {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--sig-err);
+  color: var(--on-accent);
+  font: 600 11px var(--font);
+}
+.cs-order-next {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--accent);
+}
+.cs-order-next:hover {
+  color: var(--accent-2);
+  text-decoration: underline;
+}
+
+/* order details (hub panel) docked under the order card */
+.gm-hubdock.closed,
+.gm-drawer ~ .stage .gm-hubdock {
+  display: none;
+}
+.gm-hubdock .hub {
+  position: absolute;
+  top: calc(var(--game-card-top) + 108px);
+  left: var(--game-gap);
+  z-index: 6;
+  width: 360px;
+  max-height: calc(100% - var(--game-card-top) - 108px - var(--game-hotbar-h) - 32px);
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
+  color: var(--text);
+  backdrop-filter: none;
+}
+.gm-hubdock .hub-mini {
+  top: calc(var(--game-card-top) + 108px);
+  left: var(--game-gap);
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  color: var(--accent);
+  box-shadow: var(--shadow-1);
+}
+.gm-hubdock .hub-head {
+  color: var(--text-2);
+  font-weight: 600;
+  font-size: var(--text-xs);
+}
+.gm-hubdock .hub-symbol {
+  background: var(--accent-bg);
+  color: var(--accent);
+  border: 0;
+  box-shadow: none;
+}
+.gm-hubdock .hub-bar {
+  background: var(--panel-3);
+  border: 0;
+}
+.gm-hubdock .hub-bar i {
+  background: var(--sig-high);
+  box-shadow: none;
+}
+.gm-hubdock .hub-hint,
+.gm-hubdock .w-note {
+  color: var(--text-2);
+}
+.gm-hubdock .hub-why {
+  background: var(--panel-2);
+  border-color: var(--line);
+  color: var(--text);
+}
+.gm-hubdock .hub-why.bad {
+  background: color-mix(in srgb, var(--sig-err) 6%, var(--panel));
+  border-color: color-mix(in srgb, var(--sig-err) 30%, var(--line));
+}
+.gm-hubdock .hub-why .good {
+  color: var(--sig-high);
+}
+.gm-hubdock .hub-why .bad-text {
+  color: var(--sig-err);
+}
+.gm-hubdock .hub-prog {
+  background: var(--panel-2);
+  border-color: var(--line);
+  color: var(--text);
+}
+.gm-hubdock .hub-prog-head b,
+.gm-hubdock .hub-prog li b {
+  color: var(--accent);
+}
+.gm-hubdock .hub-prog li.pc {
+  background: var(--accent-bg);
+  box-shadow: inset 2px 0 var(--accent);
+}
+.gm-hubdock .hub-design,
+.gm-hubdock .hub-insight,
+.gm-hubdock .hub-retool {
+  background: var(--panel-2);
+  border-color: var(--line);
+  color: var(--text);
+}
+.gm-hubdock .hub-mystery i.on {
+  background: var(--sig-x);
+  color: var(--on-accent);
+}
+.gm-hubdock .hub-lane {
+  background: var(--panel-3);
+  border-color: var(--line-2);
+  box-shadow: none;
+}
+.gm-hubdock .hub-lane.ok {
+  background: var(--sig-high);
+}
+.gm-hubdock .hub-lane.bad {
+  background: var(--sig-err);
+}
+.gm-hubdock .hub-lane.warm {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--sig-x);
+}
+.gm-hubdock .hub-frame i {
+  background: var(--panel-3);
+}
+
+/* ---------- unlock card (bottom-right, calm) ---------- */
+.reveal.cs-unlock {
+  position: fixed;
+  inset: auto 16px 16px auto;
+  z-index: 30;
+  width: min(320px, calc(100vw - 32px));
+  display: block;
+  background: none;
+  pointer-events: none;
+  cursor: default;
+  animation: none;
+}
+.reveal-card.cs-unlock-card {
+  position: relative;
+  width: 100%;
+  padding: 16px;
+  border-radius: var(--radius);
+  text-align: start;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-3);
+  color: var(--text);
+  pointer-events: auto;
+  animation: cs-reveal-in 220ms var(--ease);
+}
+@keyframes cs-reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.cs-unlock-card > small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--accent);
+  text-transform: none;
+  letter-spacing: normal;
+}
+.cs-unlock-card h3 {
+  margin: 4px 40px 8px 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.cs-unlock-card .icon-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+.cs-unlock-card .reveal-sub {
+  display: block;
+  margin: 8px 0;
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+.cs-unlock-card .reveal-parts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 0;
+}
+.cs-unlock-card .reveal-part {
+  width: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  border: 0;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  text-align: center;
+  animation: none;
+}
+.cs-unlock-card .reveal-svg {
+  width: 64px;
+  height: 38px;
+}
+
+/* ---------- phones and narrow windows ---------- */
+@media (max-width: 860px) {
+  .editor.gm {
+    --game-bar-h: 52px;
+    --game-gap: 8px;
+    --game-card-w: auto;
+    --game-hotbar-h: 96px;
+  }
+  .cs-game-bar {
+    padding: 0 4px;
+    gap: 4px;
+  }
+  .cs-game-back {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .cs-game-back-label,
+  .cs-game-bar-rule {
+    display: none;
+  }
+  .cs-game-title-long {
+    display: none;
+  }
+  .cs-game-title-short {
+    display: inline;
+  }
+  .cs-game-icon {
+    width: 44px;
+    height: 44px;
+  }
+  .cs-game-run {
+    height: 40px;
+    padding: 0 12px;
+  }
+  .cs-game-run-label {
+    display: none;
+  }
+  .cs-game-menu {
+    width: min(300px, calc(100vw - 16px));
+  }
+  .lv-card.cs-goal {
+    right: var(--game-gap);
+    gap: 10px;
+    padding: 12px;
+    max-height: calc(100% - var(--game-card-top) - var(--game-hotbar-h) - 24px);
+  }
+  .lv-goal.cs-goal-text {
+    font-size: var(--text-md);
+  }
+  .cs-goal-tool {
+    min-height: 40px;
+  }
+  .gm-order.cs-order {
+    right: var(--game-gap);
+    width: auto;
+    padding: 10px;
+    gap: 10px;
+  }
+  .cs-order-sym {
+    width: 40px;
+    height: 40px;
+  }
+  .gm-hubdock .hub,
+  .gm-hubdock .hub-mini {
+    right: var(--game-gap);
+    width: auto;
+    top: calc(var(--game-card-top) + 100px);
+  }
+  .gm-hubdock .hub {
+    max-height: calc(100% - var(--game-card-top) - 100px - var(--game-hotbar-h) - 24px);
+  }
+  .gm-hotbar-wrap.cs-hotbar-wrap {
+    left: var(--game-gap);
+    right: var(--game-gap);
+    bottom: var(--game-gap);
+    transform: none;
+    max-width: none;
+  }
+  .cs-hotbar {
+    width: 100%;
+    box-sizing: border-box;
+    gap: 4px;
+    padding: 4px;
+  }
+  .cs-slot {
+    width: 72px;
+    min-height: 84px;
+    padding: 6px 2px 4px;
+  }
+  .cs-slot-art {
+    width: 56px;
+    height: 38px;
+  }
+  .cs-slot-art svg {
+    max-width: 56px;
+    max-height: 38px;
+  }
+  .gm-drawer {
+    left: var(--game-gap);
+    right: var(--game-gap);
+    width: auto;
+    bottom: calc(var(--game-hotbar-h) + 16px);
+  }
+  .gm-bottom {
+    bottom: calc(var(--game-hotbar-h) + 16px);
+  }
+  .gm-inspector {
+    left: var(--game-gap);
+    right: var(--game-gap);
+    width: auto;
+    bottom: calc(var(--game-hotbar-h) + 16px);
+    max-height: 45%;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .cs-goal-tool,
+  .cs-goal-chip,
+  .cs-order-check,
+  .cs-hotbar-page,
+  .cs-place-hint-btn,
+  .cs-game-menu-item,
+  .lv-more {
+    min-height: 44px;
+  }
+  .cs-order-more {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gm *,
+  .gm *::before,
+  .gm *::after {
+    animation: none !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ---------- level cost: what you built, next to our best (optional challenge) ---------- */
+.cs-goal-cost {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  font-size: var(--text-sm);
+}
+.cs-goal-cost-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-2);
+}
+.cs-goal-cost-row b {
+  font: 500 var(--text-sm) var(--mono);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.cs-goal-cost-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+.cs-goal-cost-note.met {
+  color: var(--accent);
+  font-weight: 500;
+}
+.cs-order-stats {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.cs-order-rate {
+  font: 500 var(--text-xs) var(--mono);
+  color: var(--text);
+}
+.cs-order-slow {
+  color: var(--text-2);
+}
+
+/* the order card already shows the order, its symbol and progress: the dock starts below them */
+.gm-hubdock .hub-head,
+.gm-hubdock .hub-order,
+.gm-hubdock .hub-bar {
+  display: none;
+}
+.gm-hubdock .hub {
+  gap: 10px;
+  font-size: var(--text-sm);
+}
+.gm-hubdock .hub .btn.sm {
+  min-height: 36px;
+  border-radius: var(--radius-sm);
+}
+.gm-hubdock .hub-speed,
+.gm-hubdock .hub-total,
+.gm-hubdock .hub-rate {
+  color: var(--text-2);
+}
+.gm-hubdock .hub-speed.deep {
+  color: var(--sig-x);
+}
+.gm-hubdock .obj-list-head {
+  color: var(--text-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.gm-hubdock .obj-row {
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+}
+.gm-hubdock .obj-order {
+  background: var(--accent-bg);
+}
+/* the order card owns Check; the dock keeps only its one-line explanation */
+.gm-hubdock .cs-hub-check .hub-actions {
+  display: none;
+}
+.gm-hubdock .hub-bp .btn.on {
+  background: var(--accent-bg);
+  color: var(--accent);
+  border-color: transparent;
+}
+.lv-next.cs-goal-next,
+.lv-next.cs-goal-next:hover {
+  color: var(--on-accent);
+}
+/* the tile already says the plain word under the name */
+.cs-slot-art .cs-gate-caption {
+  display: none;
+}
+
+/* Light tokens for shared controls inside the game (workspacePolish.css still defines dark ones). */
+.editor.gm {
+  --workspace-panel: var(--panel);
+  --workspace-border: var(--line);
+  --workspace-hover: var(--panel-2);
+  --workspace-selected: var(--accent-bg);
+  --workspace-ink: var(--text);
+  --workspace-muted: var(--text-3);
+  --workspace-focus: var(--accent);
+  --workspace-shadow: var(--shadow-2);
+}
+.editor.gm .btn {
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--text);
+}
+.editor.gm .btn:hover {
+  background: var(--panel-2);
+}
+.editor.gm .btn.primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.editor.gm .btn.primary:hover {
+  background: var(--accent-2);
+}
+.editor.gm .btn.ghost {
+  border-color: transparent;
+  background: transparent;
+}
+.editor.gm .btn:disabled {
+  opacity: 0.5;
+}
+@media (max-width: 860px) {
+  /* never cover the parts bar: an unlock waits above it */
+  .reveal.cs-unlock {
+    inset: auto 8px 112px 8px;
+    width: auto;
+  }
+  .cs-unlock-card .reveal-part {
+    width: 72px;
+  }
+}
+.gm-order.cs-order-idle .cs-order-sym {
+  color: var(--text-2);
+  background: var(--panel-2);
+}
+.cs-hotbar-page-key {
+  padding: 0 6px;
+}
+/* levels without a one-line goal keep their story, read as body text rather than a headline */
+.lv-goal.cs-goal-text.cs-goal-story-text {
+  font-size: var(--text-md);
+  font-weight: 400;
+  line-height: 1.5;
+}
+.cs-goal .gpu-preview {
+  flex-wrap: wrap;
+}
+.cs-goal .gpu-meter {
+  flex: 1 0 100%;
+  margin-bottom: 0;
+}
+/* one progress line per card: the goal's own bar already counts the pixels */
+.cs-goal .gpu-meter .gpu-bar {
+  display: none;
+}
+@media (max-width: 860px) {
+  .cs-hotbar {
+    width: auto;
+    max-width: 100%;
+  }
+}
+@media (hover: none) and (pointer: coarse) {
+  /* keyboard keys are noise on a phone */
+  .cs-slot-key,
+  .cs-place-hint-btn kbd,
+  .cs-game-menu-item kbd {
+    display: none;
+  }
+}

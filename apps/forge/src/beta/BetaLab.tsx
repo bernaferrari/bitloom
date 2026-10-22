@@ -5,6 +5,7 @@ import { Beta } from "./sim";
 import { grade, setupTest, stars, type Grade, type Puzzle } from "./lab";
 import { Goal, T, useSolveWhen, useTx, type WidgetProps } from "../course/kit";
 import { sfx } from "../ui/sound";
+import { I } from "../ui/icons";
 import "./beta.css";
 
 const KEY = (id: string) => `forge:beta:${id}`;
@@ -210,21 +211,27 @@ export function BetaLab({ puzzle, onSolve, solved }: WidgetProps & { puzzle: Puz
           )}
           <div className="w-row">
             <button className="btn primary" onClick={test} disabled={program.errors.length > 0}>
-              ▶ {t(T("Run tests", "Rodar testes", "Lancer les tests"))}
+              <I.check size={15} /> {t(T("Run tests", "Rodar testes", "Lancer les tests"))}
             </button>
             <button
               className="btn"
               onClick={step}
               disabled={program.errors.length > 0}
-              title="Step one instruction"
+              title={t(T("Step one instruction", "Executar uma instrução", "Exécuter une instruction"))}
             >
-              ⏭ {t(T("Step", "Passo", "Pas"))}
+              <I.step size={15} /> {t(T("Step", "Passo", "Pas"))}
             </button>
             <button className="btn" onClick={runAll} disabled={program.errors.length > 0}>
-              ⏩ {t(T("Run", "Rodar", "Lancer"))}
+              <I.play size={15} /> {t(T("Run", "Rodar", "Lancer"))}
             </button>
-            <button className="btn ghost" onClick={prepare} disabled={program.errors.length > 0}>
-              ↺
+            <button
+              className="btn ghost"
+              onClick={prepare}
+              disabled={program.errors.length > 0}
+              aria-label={t(T("Restart", "Recomeçar", "Recommencer"))}
+              title={t(T("Restart", "Recomeçar", "Recommencer"))}
+            >
+              <I.reset size={15} />
             </button>
             {puzzle.tests.length > 1 && (
               <select
@@ -438,7 +445,7 @@ function Hint({ text }: { text: string }) {
   const t = useTx();
   const [open, setOpen] = useState(false);
   return open ? (
-    <div className="hint-box">💡 {text}</div>
+    <div className="hint-box">{text}</div>
   ) : (
     <button className="peek" onClick={() => setOpen(true)}>
       {t(T("Need a hint?", "Precisa de uma dica?", "Besoin d’un indice ?"))}

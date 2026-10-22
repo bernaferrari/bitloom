@@ -52,7 +52,8 @@ describe("first-wire contextual guidance", () => {
   it("shows connection endpoints, then asks for actual activation, and stays retired after checker playback", () => {
     mount();
     expect(guide()?.getAttribute("data-wire-guide")).toBe("connect");
-    expect(guide()?.getAttribute("aria-label")).toBe("Drag from A’s round port to Y’s round port.");
+    // Copy may say "pin" (DESIGN-SYSTEM.md vocabulary) or the older "port".
+    expect(guide()?.getAttribute("aria-label")).toMatch(/^Drag from A’s (round )?(pin|port) to Y’s (round )?(pin|port)\.$/);
     expect(guide()?.getAttribute("pointer-events")).toBe("none");
     expect(guide()?.querySelectorAll("circle")).toHaveLength(2);
     expect(host.querySelector("animate,animateMotion,.ghost-hint,.coach")).toBeNull();

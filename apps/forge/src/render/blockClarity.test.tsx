@@ -26,12 +26,13 @@ describe("readable block and bus detailing", () => {
     expect(enable.getAttribute("text-anchor")).toBe(["start", "middle", "end", "middle"][rot]);
     expect(maximum.getAttribute("text-anchor")).toBe(["end", "middle", "start", "middle"][rot]);
   });
-  it.each(["split", "merge"])("gives %s a housing and separate recessed contacts", kind => {
+  it.each(["split", "merge"])("draws %s as one cable fanning into labelled strands", kind => {
     const host = render(kind), housing = host.querySelector("[data-breakout-housing]")!;
-    expect(Number(housing.getAttribute("width"))).toBe(14);
+    // The grab area spans the whole footprint; the cable and its strands carry the meaning.
+    expect(Number(housing.getAttribute("width"))).toBe(20);
     expect(host.querySelectorAll("[data-breakout-socket]")).toHaveLength(8);
     expect(host.querySelectorAll("[data-breakout-bus-socket]")).toHaveLength(1);
-    expect(host.querySelectorAll(".pin-label")).toHaveLength(8);
-    expect(host.querySelectorAll("line[y1][y2]").length).toBe(18);
+    expect([...host.querySelectorAll(".pin-label")].map((label) => label.textContent)).toEqual(["0", "1", "2", "3", "4", "5", "6", "7"]);
+    expect(host.querySelectorAll("line[y1][y2]").length).toBe(8);
   });
 });

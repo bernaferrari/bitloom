@@ -7,6 +7,7 @@ import { experimentStore } from "../state/experiments";
 import { createStore, useStore } from "../state/store";
 import { PartPreview } from "./PartPreview";
 import { I } from "./icons";
+import "./game/gameClear.css";
 
 /**
  * Brief, non-blocking notice of newly available parts. The lesson owns its Continue action.
@@ -42,10 +43,10 @@ export function RevealCard() {
   if (!n) return null;
   const parts = (n.unlocks ?? []).filter((k) => LIBRARY[k]);
   return (
-    <div className="reveal" key={id}>
-      <div className="reveal-card" role="status">
+    <div className="reveal cs-unlock" key={id}>
+      <div className="reveal-card cs-unlock-card" role="status">
         <button className="icon-btn" type="button" aria-label={translate(locale, "gm.close")} onClick={next}><I.x size={16} aria-hidden /></button>
-        <small>{translate(locale, "reveal.done")}</small>
+        <small><I.check size={14} aria-hidden /> {translate(locale, "game.unlocked")}</small>
         <h3>{tx(n.title, locale)}</h3>
         {parts.length > 0 && (
           <>

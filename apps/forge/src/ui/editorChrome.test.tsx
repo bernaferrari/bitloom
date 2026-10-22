@@ -46,18 +46,26 @@ afterEach(() => {
 const click = (element: HTMLElement) => act(() => element.click());
 const button = (label: string) =>
   host.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
+const option = (text: string) =>
+  [...host.querySelectorAll<HTMLButtonElement>(".cs-chrome-option")].find((candidate) => candidate.textContent?.startsWith(text))!;
 
 describe("professional construction controls", () => {
   it("lets a clockless circuit pause and advance one real propagation step", () => {
     act(() => { addPart("switch", 4, 4); root.render(<TopBar panelsOpen={false} onTogglePanels={() => {}} panelsId="panels" />); });
     const original = editor.get().project;
-    click(button("Analyze"));
-    click(button("Slow motion: one gate delay at a time"));
+    expect(button("Next gate")).toBeNull();
+    expect(button("Slow motion")).toBeNull();
+    click(button("More"));
+    const slow = option("Slow motion");
+    expect(slow.getAttribute("aria-pressed")).toBe("false");
+    click(slow);
+    expect(slow.getAttribute("aria-pressed")).toBe("true");
+    expect(button("Slow motion").getAttribute("aria-pressed")).toBe("true");
     expect(editor.get().running).toBe(false);
     const source = original.circuits[original.main]!.parts[0]!;
     act(() => engine.setInput(source.id, 1));
     expect(engine.value(engine.netAt(source.id, "o", "out"), 1).v).toBe(0);
-    const next = button("Next gate step");
+    const next = button("Next gate");
     expect(next).not.toBeNull();
     expect(next.disabled).toBe(false);
     const waves = engine.waves;
@@ -76,7 +84,7 @@ describe("professional construction controls", () => {
     });
     const stop = listenEditorKeys(() => ({ x: 0, y: 0 }));
     try {
-      for (const selector of [".cs-analyze-trigger", ".cs-view-trigger", ".cs-project-options-trigger"]) {
+      for (const selector of [".cs-more-trigger"]) {
         const trigger = host.querySelector<HTMLButtonElement>(selector)!;
         trigger.focus();
         const shortcut = (key: string) => act(() => trigger.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, cancelable: true, key, ctrlKey: true })));
@@ -108,9 +116,12 @@ describe("professional construction controls", () => {
       root.render(<Toolbar />);
       editor.set({ placing: { kind: "and", rot: 0 } });
     });
-    click(button("Wire"));
+    expect(button("Wire")).toBeNull();
+    click(button("Hand"));
     expect(editor.get().placing).toBeNull();
-    expect(editor.get().tool).toBe("wire");
+    expect(editor.get().tool).toBe("hand");
+    click(button("Select"));
+    expect(editor.get().tool).toBe("select");
     expect(editor.get().past).toHaveLength(0);
   });
 
@@ -171,19 +182,23 @@ describe("project options disclosure", () => {
     expect(button("Wire")).not.toBeNull();
     expect(button("Hand")).toBeNull();
     expect(button("Add part")).toBeNull();
-    expect(button("Analyze")).toBeNull();
     expect(button("Zoom out")).toBeNull();
-    expect(button("View 2D")).not.toBeNull();
-    expect(host.querySelector(".cs-signal-toggle")).toBeNull();
-    click(button("Tools"));
+    expect(host.querySelector(".cs-parts-bar")).toBeNull();
+    expect(host.querySelectorAll(".topbar button[aria-haspopup]")).toHaveLength(1);
+    click(button("More"));
     expect(host.querySelector('[role="dialog"]')).not.toBeNull();
     expect(button("Add part")).not.toBeNull();
-    expect(button("Step")).not.toBeNull();
-    expect(host.querySelectorAll('input[type="radio"]')).toHaveLength(3);
-    const verilog = [...host.querySelectorAll<HTMLButtonElement>(".cs-chrome-option")].find((candidate) => candidate.textContent === "Verilog")!;
-    click(verilog);
+    // Time controls live in the sim cluster, not in the More menu.
+    expect(host.querySelector('[role="dialog"] button[aria-label="Step"]')).toBeNull();
+    expect(host.querySelectorAll('.cs-signal-detail-choices:not(.cs-info-view) input[type="radio"]')).toHaveLength(3);
+    const timing = host.querySelector<HTMLInputElement>('.cs-info-view input[aria-label="Timing"]')!;
+    act(() => timing.click());
+    expect(editor.get().timingView).toBe(true);
+    act(() => host.querySelector<HTMLInputElement>('.cs-info-view input[aria-label="Off"]')!.click());
+    expect(editor.get().timingView).toBe(false);
+    click(option("Verilog"));
     expect(editor.get().bottom).toBe("verilog");
-    expect(document.activeElement).toBe(button("Tools"));
+    expect(document.activeElement).toBe(button("More"));
     expect(editor.get().project).toBe(project);
     expect(editor.get().past).toHaveLength(0);
   });
@@ -194,26 +209,47 @@ describe("project options disclosure", () => {
       editor.set({ project, active: project.main, view: "3d" });
       root.render(<TopBar panelsOpen={false} onTogglePanels={showParts} panelsId="panels" />);
     });
-    click(button("Tools"));
+    click(button("More"));
     click(button("Add part"));
     expect(showParts).toHaveBeenCalledOnce();
     expect(editor.get().quickAdd).toBeNull();
     expect(editor.get().project).toBe(project);
   });
-  it("presents an unclocked circuit as live and keeps signal stepping visible", () => {
+  it("presents an unclocked circuit as live and gathers every time control in one group", () => {
     act(() => root.render(<TopBar panelsOpen onTogglePanels={() => {}} panelsId="panels" />));
-    expect(host.querySelector(".cs-sim-live")?.textContent).toBe("Live");
+    const cluster = host.querySelector<HTMLElement>(".cs-sim-cluster")!;
+    expect(cluster.getAttribute("role")).toBe("group");
+    expect(cluster.getAttribute("aria-label")).toBe(translate("en", "sim.controls"));
+    expect(cluster.querySelector(".cs-sim-live")?.textContent).toBe("Live");
     expect(button("Run")).toBeNull();
     expect(button("Pause")).toBeNull();
     expect(button("Step")).toBeNull();
-    expect(button("Slow motion: one gate delay at a time")).toBeNull();
-    click(button("Analyze"));
-    expect(button("Step").disabled).toBe(true);
-    expect(button("Slow motion: one gate delay at a time")).not.toBeNull();
+    expect(cluster.querySelector(".cs-sim-speed")).toBeNull();
+    expect(cluster.querySelector(".cs-sim-cycle")).toBeNull();
+    expect(button("Slow motion")).toBeNull();
+    expect(cluster.contains(button("Reset"))).toBe(true);
     act(() => addPart("clock", 0, 0));
+    const project = editor.get().project, history = editor.get().past;
     expect(host.querySelector(".cs-sim-live")).toBeNull();
-    expect(button("Step").disabled).toBe(false);
     expect(button("Run").disabled).toBe(false);
+    const speed = cluster.querySelector<HTMLSelectElement>("select.cs-sim-speed")!;
+    expect(speed.getAttribute("aria-label")).toBe("Speed");
+    const cycle = cluster.querySelector("output.cs-sim-cycle")!;
+    expect(cycle.textContent).toBe("Cycle 0");
+    const step = button("Step");
+    expect(step.disabled).toBe(false);
+    click(step);
+    expect(cycle.textContent).toBe("Cycle 1");
+    click(step);
+    expect(cycle.textContent).toBe("Cycle 2");
+    expect(engine.ticks).toBe(3);
+    click(button("Run"));
+    expect(button("Step").disabled).toBe(true);
+    click(button("Pause"));
+    click(button("Reset"));
+    expect(cycle.textContent).toBe("Cycle 0");
+    expect(editor.get().project).toBe(project);
+    expect(editor.get().past).toBe(history);
   });
 
   it("reserves both localized clock labels and exposes active slow motion without changing the document", () => {
@@ -232,14 +268,17 @@ describe("project options disclosure", () => {
       expect(button(pause)).toBe(control);
       expect(control.querySelector('.cs-clock-label > span:not([aria-hidden])')?.textContent).toBe(pause);
       expect(control.classList.contains("on")).toBe(true);
-      click(button(editorChromeCopy(locale, "analyze")));
-      click(button(translate(locale, "sim.slowmo")));
-      act(() => host.querySelector('.cs-analyze-trigger')!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })));
-      expect(host.querySelector('.cs-analysis-label[data-slowmo="true"] svg')).not.toBeNull();
-      expect(button(editorChromeCopy(locale, "analyze")).getAttribute("aria-description")).toBe(translate(locale, "sim.slowmo"));
-      act(() => editor.set({ slowmo: false }));
-      expect(host.querySelector('.cs-analysis-label[data-slowmo="true"]')).toBeNull();
-      expect(button(editorChromeCopy(locale, "analyze")).hasAttribute("aria-description")).toBe(false);
+      click(button(editorChromeCopy(locale, "more")));
+      click(option(editorChromeCopy(locale, "slow")));
+      click(button(editorChromeCopy(locale, "more")));
+      const slow = button(editorChromeCopy(locale, "slow"));
+      expect(slow.getAttribute("aria-pressed")).toBe("true");
+      expect(editor.get().running).toBe(false);
+      expect(button(run)).toBe(control);
+      expect(button(editorChromeCopy(locale, "nextGate"))).not.toBeNull();
+      click(slow);
+      expect(button(editorChromeCopy(locale, "slow"))).toBeNull();
+      expect(button(editorChromeCopy(locale, "nextGate"))).toBeNull();
     }
     expect(editor.get().project).toBe(project);
     expect(editor.get().past).toBe(history);
@@ -251,25 +290,24 @@ describe("project options disclosure", () => {
     const project = editor.get().project;
     expect(button("3D")).toBeNull();
     expect(host.querySelector(".forge-bottom")).toBeNull();
-    const view = host.querySelector<HTMLButtonElement>(".cs-view-trigger")!;
-    click(view);
+    const more = button("More");
+    click(more);
     expect(button("Schematic").getAttribute("aria-pressed")).toBe("true");
     click(button("3D"));
     expect(editor.get().view).toBe("3d");
-    expect(view.getAttribute("aria-label")).toBe("View 3D");
-    expect(document.activeElement).toBe(view);
-    click(button("Analyze"));
-    const verilog = [...host.querySelectorAll<HTMLButtonElement>(".cs-chrome-option")].find((candidate) => candidate.textContent === "Verilog")!;
-    click(verilog);
+    expect(document.activeElement).toBe(more);
+    click(more);
+    click(option("Verilog"));
     expect(editor.get().bottom).toBe("verilog");
     expect(host.querySelector(".forge-bottom h2")?.textContent).toBe("Verilog");
     expect(host.querySelector(".bottom-tabs")).toBeNull();
+    click([...host.querySelectorAll<HTMLButtonElement>(".cs-analysis-tabs button")].find((tab) => tab.textContent === "Truth table")!);
+    expect(editor.get().bottom).toBe("table");
     click(button("Close analysis"));
     expect(host.querySelector(".forge-bottom")).toBeNull();
-    expect(document.activeElement).toBe(button("Analyze"));
-    click(button("Analyze"));
-    const detail = [...host.querySelectorAll<HTMLButtonElement>(".cs-chrome-option")].find((candidate) => candidate.textContent === "Circuit details")!;
-    click(detail);
+    expect(document.activeElement).toBe(more);
+    click(more);
+    click(option("Circuit details"));
     expect(details).toHaveBeenCalledOnce();
     expect(editor.get().project).toBe(project);
     expect(editor.get().past).toHaveLength(0);
@@ -278,11 +316,15 @@ describe("project options disclosure", () => {
   it("reveals secondary controls, isolates shortcuts, and restores focus on Escape", () => {
     act(() => root.render(<TopBar panelsOpen onTogglePanels={() => {}} panelsId="panels" />));
     expect(host.querySelector('[role="dialog"]')).toBeNull();
-    const trigger = button("Project options");
+    const trigger = button("More");
     trigger.focus();
     click(trigger);
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
     expect(host.querySelector(".locale-picker select")?.querySelectorAll("option")).toHaveLength(6);
+    const dialog = host.querySelector('[role="dialog"]')!;
+    expect(dialog.querySelectorAll("select")).toHaveLength(1);
+    expect(dialog.querySelector(`[aria-label="${translate("en", "sim.controls")}"]`)).toBeNull();
+    expect([...dialog.querySelectorAll("button")].some((candidate) => candidate.textContent === "Reset")).toBe(false);
     const propagate = vi.fn();
     window.addEventListener("keydown", propagate);
     act(() =>

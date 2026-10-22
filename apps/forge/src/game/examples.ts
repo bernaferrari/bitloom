@@ -79,7 +79,7 @@ export const EXAMPLES: Example[] = [
       project("Hex counter", (b) => {
         const clk = b.part("clock", 0, 2, {}, "clk");
         const ctr = b.part("counter", 9, 0, { bits: 4 });
-        const hex = b.part("hex", 22, -1);
+        const hex = b.part("hex", 22, -2);
         const disp = b.part("probe", 22, 9, { bits: 4, format: "bin" }, "binary");
         b.wire(clk, "o", ctr, "clk");
         b.wire(ctr, "q", hex, "i");
@@ -95,10 +95,11 @@ export const EXAMPLES: Example[] = [
       project("Light chaser", (b) => {
         const clk = b.part("clock", 0, 4, {}, "clk");
         const ctr = b.part("counter", 8, 2, { bits: 3 });
-        const dec = b.part("decoder", 18, 1, { sel: 3 });
+        const dec = b.part("decoder", 18, -1, { sel: 3 });
         const colors = ["#ff5a5f", "#ff8a4c", "#ffb547", "#e7f56a", "#34f5a0", "#2dd4bf", "#60a5fa", "#a78bfa"];
         for (let i = 0; i < 8; i++) {
-          const l = b.part("led", 30, -9 + i * 3, { color: colors[i]! });
+          // One row above the decoder: each output turns up to its own light, so no wire crosses another.
+          const l = b.part("led", 25 + i * 3, -7, { color: colors[i]! }, undefined, 3);
           b.wire(dec, `o${i}`, l, "i");
         }
         b.wire(clk, "o", ctr, "clk");
@@ -115,10 +116,10 @@ export const EXAMPLES: Example[] = [
         const clk = b.part("clock", 0, 2, {}, "clk");
         const ctr = b.part("counter", 8, 0, { bits: 3 });
         const rom = b.part("rom", 18, 0, { bits: 3, addr: 3, data: "1 1 1 2 4 4 4 4" });
-        const sp = b.part("split", 28, 0, { bits: 3 });
-        const g = b.part("led", 34, 0, { color: "#34f5a0" }, "go");
-        const y = b.part("led", 34, 3, { color: "#ffb547" }, "slow");
-        const r = b.part("led", 34, 6, { color: "#ff5a5f" }, "stop");
+        const sp = b.part("split", 28, 1, { bits: 3 });
+        const g = b.part("led", 33, -5, { color: "#1fa971" }, "go", 3);
+        const y = b.part("led", 38, -5, { color: "#ffb547" }, "slow", 3);
+        const r = b.part("led", 43, -5, { color: "#ff5a5f" }, "stop", 3);
         b.wire(clk, "o", ctr, "clk");
         b.wire(ctr, "q", rom, "a");
         b.wire(rom, "q", sp, "i");
@@ -153,7 +154,7 @@ export const EXAMPLES: Example[] = [
         b.wire(cmp, "lt", lt, "i");
         b.wire(cmp, "eq", eq, "i");
         b.wire(cmp, "gt", gt, "i");
-        b.note(0, 12, "Click ▲ or ▼ on A or B to change them.");
+        b.note(0, 17, "Click ▲ or ▼ on A or B to change them.");
       }),
   },
   {
@@ -165,7 +166,7 @@ export const EXAMPLES: Example[] = [
     build: () => project("Relay lab", b => {
       for (const [kind, y, outputName] of [["and", 0, "Both"], ["or", 8, "Either"], ["not", 16, "Opposite"]] as const) {
         const a = b.part("switch", 0, y, {}, "A");
-        const gate = b.part(kind, 8, y, { bits: 1 });
+        const gate = b.part(kind, 8, y, { bits: 1, mechanism: "relay" });
         const lamp = b.part("led", 18, y + (kind === "not" ? 0 : 1), {}, outputName);
         b.wire(a, "o", gate, "i0");
         if (kind !== "not") {
