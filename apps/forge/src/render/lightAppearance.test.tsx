@@ -43,10 +43,12 @@ describe("a small logical instrument", () => {
     expect(drawn.querySelector("text")?.getAttribute("fill")).toBe(state === "high" ? appearance.ink : state === "low" ? "var(--bulb-ink-off)" : "var(--sig-x-text)");
   });
 
-  it("distinguishes a floating live input from an unconnected palette preview", () => {
+  it("keeps an unplugged bulb calm (its loose plug explains it) and a palette preview at 0", () => {
     const live = render(), preview = render(undefined, { preview: true });
-    expect(live.querySelector("[data-light-state]")?.getAttribute("data-light-state")).toBe("unknown");
-    expect(live.querySelector("text")?.textContent).toBe("X");
+    expect(live.querySelector("[data-light-state]")?.getAttribute("data-light-state")).toBe("unplugged");
+    expect(live.querySelector("text")?.textContent).toBe("");
+    // A connected bulb whose wire carries an unknown still says so.
+    expect(render({ v: 0, u: 1, w: 1 }).querySelector("text")?.textContent).toBe("X");
     expect(preview.querySelector("[data-light-state]")?.getAttribute("data-light-state")).toBe("low");
     expect(preview.querySelector("text")?.textContent).toBe("0");
     expect(lightAppearance(undefined).state).toBe("low");
@@ -60,7 +62,7 @@ describe("a small logical instrument", () => {
       act(() => root.render(body(true)));
       expect(host.querySelector("text")?.textContent).toBe("0");
       act(() => root.render(body(false)));
-      expect(host.querySelector("text")?.textContent).toBe("X");
+      expect(host.querySelector("[data-light-state]")?.getAttribute("data-light-state")).toBe("unplugged");
     } finally {
       act(() => root.unmount());
       vi.unstubAllGlobals();

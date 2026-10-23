@@ -132,7 +132,10 @@ function wireInfo(wire: Wire, from: PartInfo, to: PartInfo, prev: WireInfo | und
   if (!a || !b) return null;
   const pts = planned ?? routeWithVia(a.pos, a.dir, b.pos, b.dir, wire.via);
   if (prev && prev.wire === wire && prev.from === from && prev.to === to && samePts(prev.pts, pts) && samePts(prev.hops, hops)) return prev;
-  const visual = wirePath2D(pts.map((p) => ({ x: p.x * G, y: p.y * G })), hops.map((p) => ({ x: p.x * G, y: p.y * G })));
+  // Schematic convention (IEEE 315, KiCad, Logisim): wires that are not connected simply cross;
+  // only a junction dot means connected. The crossing points stay known (`hops`) for 3D, where a
+  // cable really does lie over another, but the 2D line is drawn straight through.
+  const visual = wirePath2D(pts.map((p) => ({ x: p.x * G, y: p.y * G })), []);
   const px = visual.points;
   const cum = [0];
   let x0 = Infinity,

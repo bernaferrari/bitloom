@@ -101,7 +101,8 @@ static heat and plugs and drops the pulse and spark animation.
 - Paper board with a faint dot grid. Parts are white with a 1.5 px `--part-stroke` outline.
 - Gates use the standard IEEE distinctive shapes; name inside (AND), one plain word under it (both).
 - Wires: one thickness; green = 1, grey = 0, blue = bus with a slash and the bit count, amber dashed =
-  unconnected/unknown. A dot means connected; a plain crossing (with a small hop) means not connected.
+  unconnected/unknown. A dot means connected; a plain crossing (straight through, no jump, as in
+  IEEE 315 / KiCad schematics) means not connected. In 3D the crossing cable lies gently over the other.
 - Inputs on the left, outputs on the right, signals flow left → right.
 - Switch = rounded toggle (green with white knob = 1). Button = push cap. Light = round bulb in its
   colour when 1, grey when 0, amber dashed rim when unconnected.

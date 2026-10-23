@@ -375,8 +375,10 @@ interface BeltShape {
 }
 const PXW = S / G; // world units per 2D px
 const I4 = new THREE.Matrix4();
-const BRIDGE_RADIUS = 6;
-const BRIDGE_RISE = 0.055;
+// A cable crossing another simply lies over it: it rises by about one cable thickness plus a
+// hair of clearance, over a gentle run, like a real cable on a desk (never a sharp hop).
+const BRIDGE_RADIUS = 14;
+const BRIDGE_RISE = 0.016;
 const _q = new THREE.Quaternion();
 const _v = new THREE.Vector3();
 const _sc = new THREE.Vector3();
@@ -2855,7 +2857,8 @@ export function Scene3D({
         l.mat.emissiveIntensity = on ? 3.2 : 0;
         if (l.light) l.light.intensity = on ? 0.35 : 0;
       }
-      for (const hardware of dyn.hardware) hardware.view.update(engine.value(hardware.net, 1), !reducedMotion);
+      // A bulb with no wire is a calm, unlit bulb; its loose plug explains the rest.
+      for (const hardware of dyn.hardware) hardware.view.update(hardware.kind === "led" && hardware.net < 0 ? undefined : engine.value(hardware.net, 1), !reducedMotion);
       for (const c of dyn.clocks) {
         const { v } = engine.value(c.net, 1);
         c.mat.emissiveIntensity = v ? 2.2 : 0;

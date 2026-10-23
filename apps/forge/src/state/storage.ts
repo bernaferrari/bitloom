@@ -94,7 +94,15 @@ export function saveProgress(levelId: string, entry: LevelProgress) {
 let timer: ReturnType<typeof setTimeout> | undefined;
 let lastSaved: Project | null = null;
 let queued: Project | null = null;
+/** Opened-but-untouched copies (an example you are only looking at). They are saved on the first edit. */
+const pristine = new WeakSet<Project>();
+export function openWithoutSaving(project: Project) {
+  pristine.add(project);
+  return project;
+}
+
 const flushProject = (p: Project) => {
+  if (pristine.has(p)) return;
   const main = p.circuits[p.main];
   if (!main || (!main.parts.length && !main.notes.length && !p.levelId)) return;
   if (saveProject(p)) lastSaved = p;

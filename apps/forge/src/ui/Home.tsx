@@ -11,6 +11,7 @@ import {
   deleteProject,
   listProjects,
   loadStored,
+  openWithoutSaving,
   saveProject,
   type ProjectMeta,
 } from "../state/storage";
@@ -528,7 +529,8 @@ function ExampleCard({
       aria-label={`${t("home.open")} ${name}`}
       aria-describedby={descriptionId}
       onClick={() => {
-        loadProject(build(), { view: initialView });
+        // Looking at an example is not making a circuit: it joins "Your circuits" only once you change it.
+        loadProject(openWithoutSaving(build()), { view: initialView });
         editor.set({ running: true, ...(speed ? { speed } : {}) });
       }}
     >

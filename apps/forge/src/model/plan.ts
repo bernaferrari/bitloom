@@ -151,6 +151,13 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
     n += bodies.count({ x, y: t.y0 }, { x, y: t.y1 });
     return n;
   };
+  /** How many of `overlaps`' hits are the trunk meeting its own entries in the lane maps. */
+  const countSelf = (t: Trunk, x: number) => {
+    const own = runs(t, x);
+    let n = 1;
+    for (const h of own) for (const h2 of own) if (h.y === h2.y && h.x1 > h2.x0 + EPS && h.x0 < h2.x1 - EPS) n++;
+    return n;
+  };
   for (const t of trunks) {
     const pick = chooseRouteColumn(t.lo, t.hi, t.x, (column) => overlaps(t, column) + bodyCost(t, column) * 0.4);
     t.x = pick;
@@ -162,7 +169,9 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
   for (const t of trunks) {
     const pick = t.x;
     for (const r of t.reqs) routes.set(r.id, tidy([r.a, { x: pick, y: r.a.y }, { x: pick, y: r.b.y }, r.b]));
-    if (bodyCost(t, pick) > 0) {
+    // A trunk that had to share a column or row with another signal would look connected to it:
+    // send it to the detour search, which keeps lanes apart.
+    if (bodyCost(t, pick) > 0 || overlaps(t, pick) > countSelf(t, pick)) {
       blocked.push(...t.reqs);
       continue;
     }

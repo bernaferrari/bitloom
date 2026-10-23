@@ -476,24 +476,29 @@ function PartBodyImpl(p: BodyProps) {
       );
     }
     case "number": {
-      // A digital stepper: the value on the left, ▲ / ▼ on the right, behind one hairline.
+      // The same bench gadget as in 3D, seen from above: a dark display window with bright digits,
+      // and a rocker key split into ▲ (upper half) and ▼ (lower half) on the stepper's click zones.
       const v = p.input ?? 0;
       const bits = Number(props.bits ?? 4);
       const stepper = numberStepperBounds(W, H);
       const mx = stepper.x + stepper.width / 2;
+      const win = { x: 3.5, y: 3.5, w: stepper.x - 6, h: H - 7 };
+      const key = { x: stepper.x + 1, w: stepper.width - 2, h: cy - 4.5 };
       return (
         <BoxBody W={W} H={H} selected={selected} factory={p.factory} rot={rot}>
+          <rect x={win.x} y={win.y} width={win.w} height={win.h} rx={3} fill="var(--lcd-bg)" stroke="var(--lcd-rim)" strokeWidth={0.8} />
           <Upright rot={rot} cx={cx} cy={cy}>
-            <text x={rot === 2 ? W - 8 : 8} y={cy + 0.5} className="mono-value" textAnchor={rot === 2 ? "end" : "start"} dominantBaseline="central" fill={bits > 1 ? "var(--sig-bus)" : "var(--text)"}>
+            <text x={rot === 2 ? W - win.x - 4 : win.x + win.w - 4} y={cy + 0.5} className="mono-value" textAnchor={rot === 2 ? "start" : "end"} dominantBaseline="central" fill={bits > 1 ? "var(--lcd-bus)" : "var(--lcd-ink)"}>
               {formatValue(v, 0, bits, bits > 4 ? "hex" : "dec")}
             </text>
           </Upright>
           <g>
-            <path d={`M${stepper.x} 3 V${H - 3}`} stroke="var(--line-2)" strokeWidth={1} />
+            <rect x={key.x} y={3} width={key.w} height={key.h} rx={2.5} fill="var(--btn-cap)" stroke="var(--btn-rim)" strokeWidth={0.7} pointerEvents="none" />
+            <rect x={key.x} y={cy + 1.5} width={key.w} height={key.h} rx={2.5} fill="var(--btn-cap)" stroke="var(--btn-rim)" strokeWidth={0.7} pointerEvents="none" />
             <rect className="num-up cs-number-step-zone" data-number-step="1" x={stepper.x} y={stepper.y} width={stepper.width} height={cy - stepper.y} />
             <rect className="num-down cs-number-step-zone" data-number-step="-1" x={stepper.x} y={cy} width={stepper.width} height={cy - stepper.y} />
-            <path d={`M${mx - 3} ${cy - 2} l3 -3 l3 3`} stroke="var(--text-2)" fill="none" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" />
-            <path d={`M${mx - 3} ${cy + 2} l3 3 l3 -3`} stroke="var(--text-2)" fill="none" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" />
+            <path d={`M${mx - 3} ${cy - 3.5} l3 -3 l3 3`} stroke="var(--text-2)" fill="none" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" />
+            <path d={`M${mx - 3} ${cy + 3.5} l3 3 l3 -3`} stroke="var(--text-2)" fill="none" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" />
           </g>
         </BoxBody>
       );
@@ -527,21 +532,23 @@ function PartBodyImpl(p: BodyProps) {
       );
     }
     case "led": {
-      // A round bulb: lit in its own colour for 1, grey for 0, amber dashed rim when unconnected.
-      const signal = sig.i ?? (p.preview ? undefined : { v: 0, u: 1 });
+      // A round bulb: lit in its own colour for 1, grey for 0, amber X when its wire carries an unknown.
+      // With no wire at all it stays a calm grey bulb: the loose plug beside it already says why.
+      const unplugged = !sig.i && !p.preview;
+      const signal = sig.i;
       const custom = String(props.color ?? "#ffc93c");
       const light = lightAppearance(signal, custom);
       const radius = Math.min(W, H) / 2 - 1.5;
       const fill = light.state === "high" ? light.lens : light.state === "unknown" ? "var(--bulb-x)" : "var(--bulb-off)";
       const rim = selected ? "var(--accent)" : light.state === "unknown" ? "var(--sig-x)" : light.state === "high" ? "var(--bulb-rim-on)" : "var(--bulb-rim)";
       return (
-        <g data-light-state={light.state}>
+        <g data-light-state={unplugged ? "unplugged" : light.state}>
           {p.factory && <Depth d={circ(cx, cy, radius)} rot={rot} />}
           {light.state === "high" && <circle cx={cx} cy={cy} r={radius + 4} fill={light.lens} opacity={0.24} pointerEvents="none" />}
-          <circle data-light-lens="" cx={cx} cy={cy} r={radius} fill={fill} stroke={rim} strokeWidth={selected ? 2 : STROKE} strokeDasharray={light.state === "unknown" && !selected ? "2.4 2" : undefined} className="forge-layout-transition-fill-120ms" />
+          <circle data-light-lens="" cx={cx} cy={cy} r={radius} fill={fill} stroke={rim} strokeWidth={selected ? 2 : STROKE} strokeDasharray={(light.state === "unknown" || unplugged) && !selected ? "2.4 2" : undefined} className="forge-layout-transition-fill-120ms" />
           {light.state === "high" && <path d={`M${cx - radius * 0.5} ${cy - radius * 0.35} A${radius * 0.6} ${radius * 0.6} 0 0 1 ${cx - radius * 0.05} ${cy - radius * 0.62}`} fill="none" stroke="var(--bulb-shine)" strokeWidth={1.2} strokeLinecap="round" pointerEvents="none" />}
           <Upright rot={rot} cx={cx} cy={cy}>
-            <text x={cx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" className="mono-small" fill={light.state === "high" ? light.ink : light.state === "unknown" ? "var(--sig-x-text)" : "var(--bulb-ink-off)"}>{light.text}</text>
+            <text x={cx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" className="mono-small" fill={light.state === "high" ? light.ink : light.state === "unknown" ? "var(--sig-x-text)" : "var(--bulb-ink-off)"}>{unplugged ? "" : light.text}</text>
           </Upright>
         </g>
       );
