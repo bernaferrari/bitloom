@@ -12,6 +12,7 @@ import { useStore } from "./state/store";
 import { readSharedCircuit } from "./state/storage";
 import { receiveDemo } from "./state/circuitDemo";
 import { installRouting } from "./state/route";
+import { installChipVersions } from "./state/chipLoop";
 import { Home } from "./ui/Home";
 import { Confetti, Toasts } from "./ui/Overlays";
 import { notifyProgress } from "./ui/Objectives";
@@ -29,6 +30,7 @@ export function App() {
   useEffect(() => {
     notifyProgress();
     installRouting();
+    installChipVersions();
     readSharedCircuit().then((shared) => {
       if (shared) {
         loadProject(shared.project);

@@ -199,3 +199,17 @@
   box-shadow: inset 0 0 0 1.5px var(--panel), inset 0 0 0 3px currentColor;
   opacity: 0.7;
 }
+/* Your chips: the same tiles, with the chip's version in the corner. */
+.cs-parts-tile-version {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font: 600 10px var(--mono);
+  color: var(--accent);
+}
+.cs-parts-bar-chips .cs-parts-tile-name {
+  max-width: 76px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

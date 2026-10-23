@@ -37,6 +37,8 @@ import { I } from "./icons";
 import { PartPreview, useAvailable } from "./PartPreview";
 import { usePartText, useT } from "./useT";
 import { openChipDialog } from "./Overlays";
+import { ChipLoopPanel } from "./ChipLoopPanel";
+import { makeChipNow } from "../state/chipLoop";
 import { SignalInspector, requestSignalInspectorFocus } from "./SignalInspector";
 import { PixelInspector } from "./PixelInspector";
 import { PicturePanel } from "./PicturePanel";
@@ -304,6 +306,7 @@ function PartInspector({ part }: { part: Part }) {
           {chip && <kbd>↵</kbd>}
         </button>
       </section>}
+      <ChipLoopPanel part={part} />
       {relayCopy && <section className="insp-section" data-relay-explanation="" aria-label={relayCopy.title}>
         <h4>{relayCopy.title}</h4>
         <p>{relayCopy.description}</p>
@@ -662,7 +665,7 @@ function MultiInspector({ parts }: { parts: Part[] }) {
         <div className="insp-section">
           <button
             className="btn primary"
-            onClick={() => openChipDialog("selection")}
+            onClick={() => makeChipNow()}
             disabled={!movable.length}
           >
             <I.chip size={14} /> {t("inspector.makeChip")} <kbd>⌘G</kbd>

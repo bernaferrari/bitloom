@@ -1,0 +1,89 @@
+/* The reusable-block loop: version, uses, history and the repeat stamp. */
+.cs-chip-loop {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cs-chip-version-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cs-chip-version-head strong {
+  font-size: var(--text-sm);
+  color: var(--text);
+}
+.cs-chip-version-head span {
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+.cs-chip-history summary {
+  cursor: pointer;
+  font-size: var(--text-xs);
+  color: var(--text-2);
+}
+.cs-chip-history ol {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.cs-chip-history li {
+  display: flex;
+  gap: 8px;
+  font: 500 var(--text-xs) var(--mono);
+  color: var(--text-2);
+}
+.cs-chip-history b {
+  min-width: 26px;
+  color: var(--text);
+}
+.cs-chip-repeat-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cs-chip-repeat-count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+.cs-chip-repeat-count input {
+  width: 52px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font: 500 var(--text-sm) var(--mono);
+}
+.cs-chip-name {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+.cs-chip-name input {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font: 500 var(--text-sm) var(--font);
+}
+.cs-chip-version,
+.cs-chip-repeat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

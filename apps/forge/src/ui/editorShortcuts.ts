@@ -21,7 +21,7 @@ import {
   toast,
   undo,
 } from "../state/editor";
-import { openChipDialog } from "./Overlays";
+import { makeChipNow } from "../state/chipLoop";
 import { keyState } from "./keys";
 import { tr } from "./useT";
 import { editorChromeCopy } from "./editorChromeCopy";
@@ -123,7 +123,7 @@ export function listenEditorKeys(lastPointer: () => { x: number; y: number }): (
     }
     if (mod && k === "g") {
       e.preventDefault();
-      if (s.selection.length) openChipDialog("selection");
+      if (s.selection.length) makeChipNow();
       return;
     }
     if (mod && (k === "=" || k === "+" || k === "-")) {

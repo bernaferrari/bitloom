@@ -63,6 +63,18 @@ export interface Circuit {
   glyph?: string;
   /** Purposeful overview artwork; independent of editable names and logic behavior. */
   machineRole?: "scan" | "color";
+  /** A chip's history: each time its inside changes, every instance upgrades and a version is recorded. */
+  versions?: ChipVersion[];
+}
+
+export interface ChipVersion {
+  v: number;
+  at: number;
+  gates: number;
+  /** Slowest path through the chip, in picoseconds. */
+  ps: number;
+  /** Silicon area, in µm². */
+  um2: number;
 }
 
 export interface Project {

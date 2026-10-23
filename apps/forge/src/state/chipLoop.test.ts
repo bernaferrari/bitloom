@@ -1,0 +1,70 @@
+// @vitest-environment jsdom
+import { beforeAll, describe, expect, it } from "vitest";
+import type { Part, Project } from "../model/types";
+import { chainPins, chipUses, installChipVersions, makeChipNow, repeatPart } from "./chipLoop";
+import { activeCircuit, commit, editor, enterChip, exitChip, loadProject } from "./editor";
+
+const part = (id: string, kind: string, x: number, y: number, label?: string, props: Part["props"] = {}): Part => ({ id, kind, x, y, rot: 0, props, ...(label ? { label } : {}) });
+
+function halfAdder(): Project {
+  return {
+    id: "p_loop", name: "Loop", main: "m", updatedAt: 0,
+    circuits: { m: { id: "m", name: "Main", notes: [{ id: "note", x: 12, y: 8, text: "hi", color: "#fde68a" }],
+      parts: [part("a", "switch", 0, 0, "A"), part("b", "switch", 0, 6, "B"), part("x", "xor", 10, 0), part("n", "and", 10, 6), part("s", "led", 22, 0, "Sum"), part("c", "led", 22, 6, "Carry")],
+      wires: [
+        { id: "w1", from: { part: "a", pin: "o" }, to: { part: "x", pin: "i0" } },
+        { id: "w2", from: { part: "b", pin: "o" }, to: { part: "x", pin: "i1" } },
+        { id: "w3", from: { part: "a", pin: "o" }, to: { part: "n", pin: "i0" } },
+        { id: "w4", from: { part: "b", pin: "o" }, to: { part: "n", pin: "i1" } },
+        { id: "w5", from: { part: "x", pin: "o" }, to: { part: "s", pin: "i" } },
+        { id: "w6", from: { part: "n", pin: "o" }, to: { part: "c", pin: "i" } },
+      ] } },
+  };
+}
+
+beforeAll(() => installChipVersions());
+
+describe("the reusable-block loop", () => {
+  it("makes a chip in one gesture, named after its outputs, as version 1", () => {
+    loadProject(halfAdder());
+    editor.set({ selection: ["x", "n"], locale: "en" });
+    const id = makeChipNow()!;
+    const chip = editor.get().project.circuits[id]!;
+    expect(chip.name).toBe("Sum + Carry");
+    expect(chip.versions?.map((v) => v.v)).toEqual([1]);
+    expect(chip.versions![0]!.gates).toBe(2);
+    expect(chipUses(editor.get().project, id)).toBe(1);
+  });
+
+  it("records version 2 when you leave a chip whose inside changed, and every copy uses it", () => {
+    loadProject(halfAdder());
+    editor.set({ selection: ["x", "n"], locale: "en" });
+    const id = makeChipNow()!;
+    const instance = activeCircuit().parts.find((p) => p.kind === "chip")!;
+    enterChip(instance.id);
+    commit((c) => ({ ...c, parts: [...c.parts, part("extra", "not", 30, 30)] }));
+    exitChip();
+    const chip = editor.get().project.circuits[id]!;
+    expect(chip.versions?.map((v) => v.v)).toEqual([1, 2]);
+    expect(chip.versions![1]!.um2).toBeGreaterThan(chip.versions![0]!.um2);
+    // Leaving again without changes adds nothing.
+    enterChip(instance.id);
+    exitChip();
+    expect(editor.get().project.circuits[id]!.versions).toHaveLength(2);
+  });
+
+  it("chains an adder's Cout into the next Cin when repeating it, and avoids notes", () => {
+    const project = halfAdder();
+    project.circuits.m!.parts.push(part("add", "add", 12, 2, undefined, { bits: 1 }));
+    loadProject(project);
+    const adder = activeCircuit().parts.find((p) => p.id === "add")!;
+    expect(chainPins(adder, editor.get().project).map((l) => `${l.fromLabel}→${l.toLabel}`)).toEqual(["Cout→Cin"]);
+    expect(repeatPart("add", 4)).toBe(3);
+    const c = activeCircuit();
+    const copies = c.parts.filter((p) => p.kind === "add" && p.id !== "add");
+    expect(copies).toHaveLength(3);
+    expect(c.wires.filter((w) => w.from.pin === "co" && w.to.pin === "ci")).toHaveLength(3);
+    // The note at (12, 8) is in the original column, so the stack moved right of it.
+    expect(copies.every((copy) => copy.x !== 12)).toBe(true);
+  });
+});
