@@ -1,3 +1,4 @@
+import { MACHINE_FINISH } from "./tokens3d";
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { bulbLook, controlLook, createIOHardware3D, readoutLook, type IOHardwareResources } from "./ioHardware3d";
@@ -60,14 +61,14 @@ describe("physical input and indicator hardware", () => {
     hardware.update(signals[1]); expect(lens.material.emissiveIntensity).toBeGreaterThan(0);
   });
 
-  it("seats a round glass bulb in a grey rim, like the 2D bulb's outline", () => {
+  it("seats a round glass dome on a white ceramic base, like the other hardware", () => {
     const hardware = createIOHardware3D({ kind: "led", w: 0.2, h: 0.2 }, resources().callbacks);
     hardware.group.updateMatrixWorld(true);
     const ray = new THREE.Raycaster(new THREE.Vector3(0.1, 1, 0.1), new THREE.Vector3(0, -1, 0));
     const [first] = ray.intersectObjects(hardware.pickables.filter((mesh) => mesh.name !== "io-led-value"), false);
     expect(first?.object.name).toBe("io-led-lens");
     const rim = hardware.group.getObjectByName("io-led-housing") as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial[]>;
-    expect(rim.material[0]!.color.getHexString()).toBe("9aa1ab");
+    expect(`#${rim.material[0]!.color.getHexString()}`).toBe(MACHINE_FINISH.ceramic.toLowerCase());
   });
 
   it("slides the toggle knob to the 1 side, colours the pill like the board and centres it when unknown", () => {

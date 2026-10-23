@@ -59,9 +59,11 @@ import { applySelectionMove, captureSelectionMove, draggedSegmentVia } from "../
 import { acquirePort, PORT_ACQUISITION_PX } from "../render/portAcquisition";
 import { wireDraftPoints } from "../model/wireDraftRoute";
 import { busAppearance } from "../render/busAppearance";
-import { boardText, costText } from "./boardCopy";
-import { circuitGates, partDelay, timingColor } from "./partDelay";
+import { boardText, platformCostText } from "./boardCopy";
+import { partArea } from "../sim/area";
+import { circuitGates, timingColor } from "./partDelay";
 import { circuitTiming } from "../sim/timing";
+import { CircuitPhysics2D } from "./CircuitPhysics2D";
 import { insertWidthAdapter, type AdapterPin } from "./widthAdapter";
 
 /** Zoom tiers keep every word on the board at 10 px or more on screen (DESIGN-SYSTEM.md). */
@@ -1024,6 +1026,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
           ))}
 
           {timingView && <TimingLayer parts={visParts} timing={timing} />}
+          {!factory && !lod && <CircuitPhysics2D circuit={circuit} project={project} parts={visParts} />}
 
           {/* Parts (culled to the viewport; simplified blocks when zoomed far out) */}
           {visParts.map((info) => {
@@ -1058,7 +1061,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
                 chipName={chipC?.name}
                 chipColor={chipC ? (chipC.color ?? "#7c5cff") : undefined}
                 chipGlyph={chipC?.glyph}
-                chipCost={chipC ? costText(locale, circuitGates(chipC, project), partDelay(part, project)) : undefined}
+                chipCost={chipC ? platformCostText(locale, circuitGates(chipC, project), circuitTiming(chipC, project).slowestPs, partArea(part, project)) : undefined}
                 detail={detail}
                 factory={factory}
                 lite={factory && z < FACTORY_LITE_ZOOM}

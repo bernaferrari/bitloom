@@ -142,35 +142,62 @@ export function createIOHardware3D({ kind, w, h, color, driven = false }: {
     [{ x: (kind === "led" ? 0 : w) - pad, z: h / 2 - pad, dx: kind === "led" ? -1 : 1, dz: 0 }], { offsetY: 0.002 * scale });
 
   if (kind === "led") {
-    // A round socket with a frosted glass dome, like a real indicator bulb.
+    // An indicator lamp: a white ceramic base, a tall glass dome that is frosted when off and glows
+    // warm in its colour when on, a soft glow around the glass and a pool of light on the paper.
     const r = Math.min(w, h) / 2 - pad;
-    const rimMaterial = finish("bulb-rim", PAL.bulbRim, 0.45);
-    const base = mesh("housing", geometry("housing", () => entrance(0.034 * scale, r)), [rimMaterial, rimMaterial]);
+    const base = mesh("housing", geometry("housing", () => entrance(0.03 * scale, r)), [white, side]);
     base.position.set(pad, 0.002 * scale, pad);
-    const domeR = r * 0.84;
-    const domeH = 0.06 * scale;
-    const lens = mesh("lens", geometry("dome", () => new THREE.SphereGeometry(1, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2).scale(domeR, domeH, domeR)), tint);
-    const baseTop = 0.036 * scale;
-    lens.position.set(w / 2, baseTop, h / 2);
+    const baseTop = 0.032 * scale;
+    const seam = mesh("seam", geometry("seam", () => new THREE.RingGeometry(r * 0.78, r * 0.86, 40).rotateX(-Math.PI / 2)),
+      resources.shared("io3d:bulb-seam", () => new THREE.MeshBasicMaterial({ color: "#c9ccd3", toneMapped: false })), group, false);
+    seam.position.set(w / 2, baseTop + 0.0004 * scale, h / 2);
+    seam.userData.noShadow = true;
+    const domeR = r * 0.76;
+    const domeH = 0.1 * scale;
+    tint.transparent = true;
+    tint.opacity = 0.94;
+    tint.roughness = 0.2;
+    mesh("lens", geometry("dome", () => new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2).scale(domeR, domeH, domeR)), tint)
+      .position.set(w / 2, baseTop, h / 2);
+    const lampColor = new THREE.Color(color ?? PAL.bulbOn);
     const halo = new THREE.Mesh(geometry("halo", () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({
-      map: glow(), color: new THREE.Color(color ?? PAL.bulbOn), transparent: true, depthWrite: false, toneMapped: false, opacity: 0.55,
+      map: glow(), color: lampColor, transparent: true, depthWrite: false, toneMapped: false, opacity: 0.5,
     }));
     ownedMaterials.push(halo.material);
     halo.name = "io-led-halo";
     halo.userData.glow = true;
     halo.userData.noShadow = true;
-    halo.scale.set(r * 3.4, 1, r * 3.4);
+    halo.scale.set(r * 5, 1, r * 5);
     halo.position.set(w / 2, 0.0015, h / 2);
     halo.renderOrder = 1;
     halo.visible = false;
     group.add(halo);
+    const aura = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glow(), color: lampColor, transparent: true, depthWrite: false, toneMapped: false, opacity: 0.55, blending: THREE.AdditiveBlending,
+    }));
+    ownedMaterials.push(aura.material);
+    aura.name = "io-led-aura";
+    aura.userData.glow = true;
+    aura.userData.noShadow = true;
+    aura.scale.set(r * 3.2, r * 3.2, 1);
+    aura.position.set(w / 2, baseTop + domeH * 0.55, h / 2);
+    aura.renderOrder = 3;
+    aura.visible = false;
+    // Light, not an object: it never takes a click or a ray.
+    aura.raycast = () => {};
+    group.add(aura);
     glyph = mesh("value", glyphGeo, glyphs[0]!) as typeof glyph;
     glyph.scale.set(0.08 * scale, 1, 0.08 * scale);
     const surface = baseTop + domeH + 0.0006 * scale;
     glyph.position.set(w / 2, surface, h / 2);
     controlTop.copy(glyph.position);
     topHeight = surface;
-    place = (state) => { halo.visible = state === 1; };
+    // The glass says 0 or 1 by itself; only an unconnected lamp needs its amber X.
+    place = (state) => {
+      halo.visible = state === 1;
+      aura.visible = state === 1;
+      glyph.visible = state === 2;
+    };
   } else if (driven) {
     // A parent-driven input cannot be operated here: a passive dark readout of its value.
     const base = mesh("housing", geometry("housing", () => entrance(0.05 * scale, kind === "switch" ? (h - pad * 2) / 2 : 0.04 * scale)), [white, side]);
@@ -256,7 +283,8 @@ export function createIOHardware3D({ kind, w, h, color, driven = false }: {
     tint.color.copy(fills[state]!);
     tint.emissive.copy(fills[state]!);
     // Only a lit bulb glows; a green track is paint, not light.
-    tint.emissiveIntensity = kind === "led" && !driven ? (state === 1 ? 0.9 : state === 2 ? 0.12 : 0) : 0;
+    tint.emissiveIntensity = kind === "led" && !driven ? (state === 1 ? 1.15 : state === 2 ? 0.12 : 0) : 0;
+    if (kind === "led") tint.opacity = state === 1 ? 1 : 0.94;
     glyph.material = glyphs[state]!;
     if (actuator) actuator.userData.from = kind === "switch" ? actuator.position.x : actuator.position.y;
     progress = animate && !first ? 0 : 1;

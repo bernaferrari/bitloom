@@ -945,29 +945,66 @@ export function chipBoundary(c: Circuit): { inputs: ChipPin[]; outputs: ChipPin[
   return { inputs, outputs };
 }
 
-const chipGeomCache = new WeakMap<Circuit, { w: number; h: number; pins: PinSpec[] }>();
+/** Transistors inside a circuit, chips included (the same count as Engine.stats). */
+export function circuitTransistors(c: Circuit, circuits: Project["circuits"], seen: readonly string[] = []): number {
+  if (seen.includes(c.id) || seen.length > 16) return 0;
+  let n = 0;
+  for (const part of c.parts) {
+    if (part.kind === "chip") {
+      const inner = circuits[String(part.props.circuit)];
+      if (inner) n += circuitTransistors(inner, circuits, [...seen, c.id]);
+    } else {
+      const def = LIBRARY[part.kind];
+      if (def) n += def.transistors(propsOf(part));
+    }
+  }
+  return n;
+}
 
-export function chipGeom(c: Circuit) {
+/**
+ * Platform sizes, like Shapez 2's platforms: a chip's footprint is chosen by how much silicon it
+ * really needs, so an ALU is visibly bigger than a small helper. The size tier only grows the body;
+ * pins stay centred on their sides.
+ */
+export type PlatformSize = "S" | "M" | "L" | "XL";
+export const PLATFORM_TIERS: readonly { size: PlatformSize; below: number; w: number; h: number }[] = [
+  { size: "S", below: 200, w: 6, h: 2 },
+  { size: "M", below: 2_000, w: 8, h: 4 },
+  { size: "L", below: 20_000, w: 12, h: 8 },
+  { size: "XL", below: Infinity, w: 16, h: 12 },
+];
+export function platformTier(transistors: number) {
+  return PLATFORM_TIERS.find((tier) => transistors < tier.below)!;
+}
+
+const chipGeomCache = new WeakMap<Circuit, { circuits: Project["circuits"] | null; geom: { w: number; h: number; pins: PinSpec[]; platform: PlatformSize } }>();
+
+/** A chip's body and pins. With the project, the body takes its platform size from its real area. */
+export function chipGeom(c: Circuit, project?: Pick<Project, "circuits">) {
+  const circuits = project?.circuits ?? null;
   const cached = chipGeomCache.get(c);
-  if (cached) return cached;
+  if (cached && cached.circuits === circuits) return cached.geom;
   const { inputs, outputs } = chipBoundary(c);
   const rows = Math.max(inputs.length, outputs.length, 1);
-  const h = rows * 2;
+  const tier = circuits ? platformTier(circuitTransistors(c, circuits)) : PLATFORM_TIERS[0]!;
+  const h = Math.max(rows * 2, tier.h);
   const longest = Math.max(4, ...[...inputs, ...outputs].map((p) => p.label.length));
-  const w = Math.max(6, Math.min(12, Math.ceil(longest * 0.9) + 4));
+  const w = Math.max(tier.w, Math.min(12, Math.ceil(longest * 0.9) + 4));
+  // Each side's pins sit centred on that side, two grid units apart.
+  const top = (n: number) => Math.floor((h - n * 2) / 2);
   const pins: PinSpec[] = [
-    ...inputs.map((p, i) => ({ id: p.partId, dir: "in" as const, side: "l" as const, at: 1 + i * 2, width: p.width, label: p.label })),
-    ...outputs.map((p, i) => ({ id: p.partId, dir: "out" as const, side: "r" as const, at: 1 + i * 2, width: p.width, label: p.label })),
+    ...inputs.map((p, i) => ({ id: p.partId, dir: "in" as const, side: "l" as const, at: top(inputs.length) + 1 + i * 2, width: p.width, label: p.label })),
+    ...outputs.map((p, i) => ({ id: p.partId, dir: "out" as const, side: "r" as const, at: top(outputs.length) + 1 + i * 2, width: p.width, label: p.label })),
   ];
-  const g = { w, h, pins };
-  chipGeomCache.set(c, g);
-  return g;
+  const geom = { w, h, pins, platform: tier.size };
+  chipGeomCache.set(c, { circuits, geom });
+  return geom;
 }
 
 export function partGeom(part: Part, project: Project) {
   if (part.kind === "chip") {
     const c = project.circuits[String(part.props.circuit)];
-    if (c) return chipGeom(c);
+    if (c) return chipGeom(c, project);
     return { w: 6, h: 2, pins: [] as PinSpec[] };
   }
   const def = LIBRARY[part.kind];

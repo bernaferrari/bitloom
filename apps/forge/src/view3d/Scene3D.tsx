@@ -1,6 +1,13 @@
 import { canOpenGateCircuit } from "../model/gateCircuit";
 import { circuitTiming, pathTo } from "../sim/timing";
+import { partArea } from "../sim/area";
+import { platformCostText } from "../canvas/boardCopy";
+import { circuitGates } from "../canvas/partDelay";
 import { TimingOverlay3D } from "./timing3d";
+import { addCableSockets } from "./socket3d";
+import { PhysicsOverlay3D } from "./physics3d";
+import { ClockEdges, HeatMeter, clockedParts, conflicts, loosePlugs } from "../sim/physics";
+import { createNumberInput3D, NUMBER_BODY, type NumberInput3D } from "./numberInput3d";
 import { TimingTip, type TipTiming } from "./TimingTip";
 import { openGateCircuit } from "../state/gateCircuit";
 import { createRelayGate3D, relayGateSupported } from "./relayGate3d";
@@ -739,6 +746,8 @@ export function Scene3D({
     hoverGlow.visible = false;
     scene.add(hoverBox, hoverGlow);
     let hovered: string | null = null;
+    /** Number inputs by part id, so a click can push the right button down. */
+    const numberDevices = new Map<string, NumberInput3D>();
     const timingOverlay = new TimingOverlay3D(S);
     scene.add(timingOverlay.group);
     const timingNow = () => {
@@ -749,7 +758,29 @@ export function Scene3D({
     const syncSkyline = () => {
       skylineOn = editor.get().timingView;
       timingOverlay.showSkyline(dyn.rects, skylineOn && currentMode !== "pcb" ? timingNow() : null);
+      syncPhysics();
       markDirty();
+    };
+    // Circuit physics (DESIGN-SYSTEM.md): heat, the clock heartbeat, sparks and loose plugs.
+    const physics = new PhysicsOverlay3D(S, () => boardTop);
+    scene.add(physics.group);
+    const heatMeter = new HeatMeter();
+    const clockEdges = new ClockEdges(engine);
+    const physicsOn = () => interactive && currentMode !== "pcb" && !workshop;
+    const syncPhysics = () => {
+      const circuit = live.current.project.circuits[live.current.circuitId];
+      physics.group.visible = physicsOn();
+      physics.setPlugs(circuit && physicsOn() ? loosePlugs(circuit, live.current.project) : []);
+      observePhysics();
+    };
+    const observePhysics = () => {
+      const circuit = live.current.project.circuits[live.current.circuitId];
+      if (!circuit || !physicsOn()) return;
+      const now = performance.now();
+      heatMeter.observe(circuit, live.current.project, engine, now);
+      physics.setHeat(dyn.rects, heatMeter.read(now));
+      if (clockEdges.rose(engine) && !reducedMotion) physics.pulse(dyn.rects, new Set(clockedParts(circuit)), now);
+      physics.setSparks(conflicts(circuit, live.current.project, engine));
     };
 
     const disposeGroup = (g: THREE.Object3D, keepGeo?: Set<THREE.BufferGeometry>) => {
@@ -1764,6 +1795,8 @@ export function Scene3D({
       holder.add(body);
       root.add(holder);
       holders.set(part.id, holder);
+      // Every pin is a visible port: cables plug into the part instead of touching its wall.
+      if (!pcb && !workshop && g.pins.length) addCableSockets(body, g.pins, W, H);
       const b = partBounds(part, p);
       const cx = (b.w * S) / 2;
       const cz = (b.h * S) / 2;
@@ -1862,7 +1895,8 @@ export function Scene3D({
           );
         }
         // the part's name on the floor beside it, placed and styled like the 2D label
-        if (part.label) {
+        // (a tag carries its name on its own face, like the 2D flag)
+        if (part.label && part.kind !== "tag-send" && part.kind !== "tag-recv") {
           const d = floorLabel(part.label, PAL.text2, workshop ? 600 : 500);
           const def = LIBRARY[part.kind];
           const left = (def?.boundary === "input" || part.kind === "clock") && part.rot === 0;
@@ -1944,6 +1978,8 @@ export function Scene3D({
           ? 0.05
           : k === "switch" || k === "button"
             ? 0.09
+            : k === "number"
+              ? NUMBER_BODY + 0.01
             : k === "probe"
               ? 0.1
               : 0.14;
@@ -2172,6 +2208,20 @@ export function Scene3D({
         view.update(engine.value(engine.netAt(part.id, pin, direction), 1));
         return view.topHeight;
       }
+      if (k === "number" && !engine.inputIsDriven(part.id)) {
+        const view = createNumberInput3D(W, H, {
+          cachedGeo,
+          shared,
+          label: (text, color) => labelTexture(text, { color, font: "700 84px Inter, sans-serif", w: 128, h: 128 }),
+        });
+        view.group.traverse((child) => { if (child instanceof THREE.Mesh) child.userData.partId = part.id; });
+        body.add(view.group);
+        dyn.pickables.push(...view.pickables);
+        const bits = Number(propsOf(part).bits ?? 4);
+        dyn.screens.push({ mat: view.display, net: engine.netAt(part.id, "o", "out"), nk: [part.id, "o", "out"], width: bits, fmt: bits > 4 ? "hex" : "dec", kind: "number", color: "#7dd3fc" });
+        numberDevices.set(part.id, view);
+        return view.topHeight;
+      }
       void holder;
       const chipC =
         k === "chip" ? live.current.project.circuits[String(part.props.circuit)] : undefined;
@@ -2224,7 +2274,8 @@ export function Scene3D({
         plane,
         pins,
         shown,
-        chip: chipC ? { name: chipC.name, color: chipC.color, glyph: chipC.glyph, machineRole: chipC.machineRole } : undefined,
+        chip: chipC ? { name: chipC.name, color: chipC.color, glyph: chipC.glyph, machineRole: chipC.machineRole,
+          cost: platformCostText(editor.get().locale, circuitGates(chipC, live.current.project), circuitTiming(chipC, live.current.project).slowestPs, partArea(part, live.current.project)) } : undefined,
         key: "\u0000",
       });
       if (k === "screen") {
@@ -3705,6 +3756,8 @@ export function Scene3D({
           vias: Map<string, Vec[]>;
           shiftToggle?: string;
           inputAction: InputAction | null;
+          /** Selection before the press, restored when the press only operated an input. */
+          before: string[];
           dx: number;
           dy: number;
         }
@@ -3969,6 +4022,7 @@ export function Scene3D({
           startOwnDrag(e, { t: "press", id });
           return;
         }
+        const before = s.selection;
         let sel = s.selection;
         let shiftToggle: string | undefined;
         if (e.shiftKey) {
@@ -3989,6 +4043,7 @@ export function Scene3D({
           vias,
           shiftToggle,
           inputAction,
+          before,
           dx: 0,
           dy: 0,
         });
@@ -4169,6 +4224,8 @@ export function Scene3D({
           if (part?.kind === "switch" && !engine.inputIsDriven(part.id) && d.inputAction === "toggle" && !inputSelectionModifier(e)) {
             setUserInput(part.id, engine.getInput(part.id) ^ 1);
             sfx(engine.getInput(part.id) ? "on" : "off");
+            // Flipping a switch is not a request to inspect it: the panel stays as it was.
+            editor.set({ selection: d.before });
           } else if (part?.kind === "number" && !engine.inputIsDriven(part.id) && (d.inputAction === 1 || d.inputAction === -1) && inputControlAt(part, e) === d.inputAction) {
             const bits = Number(propsOf(part).bits ?? 4);
             setUserInput(
@@ -4176,6 +4233,8 @@ export function Scene3D({
               (engine.getInput(part.id) + d.inputAction + 2 ** bits) % 2 ** bits,
             );
             sfx("click");
+            numberDevices.get(part.id)?.press(d.inputAction, markDirty);
+            editor.set({ selection: d.before });
           }
         }
       } else if (
@@ -4694,6 +4753,14 @@ export function Scene3D({
           sp.visible =
             close && (camera === ortho || sp.position.distanceTo(camera.position) < reach);
       }
+      // heat cools and pulses / sparks move between engine changes
+      if (physicsOn()) {
+        if (heatMeter.warm && frame % 6 === 0) {
+          physics.setHeat(dyn.rects, heatMeter.read(now));
+          drawRequested = true;
+        }
+        if (physics.frame(now, reducedMotion)) drawRequested = true;
+      }
       // tooltip follows the hovered part
       if (hovered && tipRef.current) {
         const r = dyn.rects.find((x) => x.id === hovered);
@@ -4743,6 +4810,7 @@ export function Scene3D({
       });
     // engine notifications can arrive many times per frame (every hub input); coalesce them
     const unsub = engine.subscribe(markDirty);
+    const unsubPhysics = engine.subscribe(observePhysics);
     const unsubSignalView = signalView.subscribe(() => {
       signalEnabled = interactive && signalView.get().enabled;
       signalDetail = signalView.get().detail;
@@ -4885,6 +4953,8 @@ export function Scene3D({
         );
       }
       unsub();
+      unsubPhysics();
+      physics.dispose();
       unsubSignalView();
       motionPreference.removeEventListener("change", onSignalMotion);
       document.removeEventListener("visibilitychange", onSignalVisibility);

@@ -11,7 +11,7 @@ import { useStore } from "../state/store";
 export const PartPreview = memo(function PartPreview({ kind, chip, className }: { kind: string; chip?: Circuit; className?: string }) {
   const def = LIBRARY[kind];
   const props = def ? { ...def.defaults } : { circuit: chip?.id ?? "" };
-  const g = chip ? chipGeom(chip) : def ? def.geom(props) : { w: 4, h: 2, pins: [] };
+  const g = chip ? chipGeom(chip, editor.get().project) : def ? def.geom(props) : { w: 4, h: 2, pins: [] };
   const part: Part = { id: "preview", kind, x: 0, y: 0, rot: 0, props };
   const pad = 6;
   const W = g.w * G;

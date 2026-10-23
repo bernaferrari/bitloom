@@ -16,6 +16,7 @@ import {
 } from "../state/editor";
 import { useStore } from "../state/store";
 import { circuitTiming, formatHz, formatPs } from "../sim/timing";
+import { circuitArea, formatArea } from "../sim/area";
 import { downloadJson, shareLink } from "../state/storage";
 import type { Project, ViewMode } from "../model/types";
 import type { Locale } from "../i18n";
@@ -536,7 +537,8 @@ function CircuitCost() {
   const steps = stats.critical;
   const slowest = timing && timing.slowestPs > 0 ? formatPs(timing.slowestPs) : "";
   const speed = timing && timing.periodPs > 0 ? formatHz(timing.maxHz) : "";
-  const tip = text("statsTip", { gates: String(stats.gates), transistors: stats.transistors.toLocaleString(), steps: String(steps), t: slowest || "—", f: speed || "—" });
+  const area = circuit ? formatArea(circuitArea(circuit, project)) : "";
+  const tip = `${text("statsTip", { gates: String(stats.gates), transistors: stats.transistors.toLocaleString(), steps: String(steps), t: slowest || "—", f: speed || "—" })} ${text("statsAreaTip", { a: area })}`;
   return (
     <button type="button" className="cs-dock-cost tip" data-tip={tip} aria-label={`${text("statsLabel")}: ${tip}`} aria-pressed={showCritical} onClick={() => editor.set({ showCritical: !showCritical })}>
       <span>{stats.gates === 1 ? text("statsGate") : stats.gates ? text("statsGates", { n: String(stats.gates) }) : text("statsParts", { n: String(parts) })}</span>
@@ -544,6 +546,8 @@ function CircuitCost() {
       <span>{slowest}</span>
       <span className="cs-dock-cost-dot" aria-hidden />
       <span className="cs-dock-cost-speed">{text("statsSpeed", { f: speed })}</span></>}
+      {stats.transistors > 0 && <><span className="cs-dock-cost-dot" aria-hidden />
+      <span className="cs-dock-cost-die"><span className="cs-dock-die-icon" aria-hidden />{area}</span></>}
     </button>
   );
 }

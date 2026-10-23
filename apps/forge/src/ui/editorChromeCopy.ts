@@ -157,6 +157,14 @@ const COPY = {
   statsSteps: { en: "{n} steps", pt: "{n} passos", fr: "{n} étapes", hi: "{n} चरण", "zh-TW": "{n} 步", "zh-CN": "{n} 步" },
   statsSpeed: { en: "up to {f}", pt: "até {f}", fr: "jusqu’à {f}", hi: "{f} तक", "zh-TW": "最高 {f}", "zh-CN": "最高 {f}" },
   statsLabel: { en: "Circuit cost", pt: "Custo do circuito", fr: "Coût du circuit", hi: "सर्किट की लागत", "zh-TW": "電路成本", "zh-CN": "电路成本" },
+  statsAreaTip: {
+    en: "Die size: {a} of silicon, the area this design needs on a chip.",
+    pt: "Tamanho do die: {a} de silício, a área que este projeto ocupa num chip.",
+    fr: "Taille de puce : {a} de silicium, la surface que ce circuit occupe sur une puce.",
+    hi: "डाई का आकार: {a} सिलिकॉन, यह डिज़ाइन चिप पर इतनी जगह लेता है।",
+    "zh-TW": "晶粒面積：{a} 矽，這個設計在晶片上所需的面積。",
+    "zh-CN": "芯片面积：{a} 硅，这个设计在芯片上所需的面积。",
+  },
   statsTip: {
     en: "{gates} gates ({transistors} transistors). Slowest path: {t}, through {steps} gates (the critical path). The clock can tick up to {f}. Estimated for a modern 28 nm chip. Click to highlight the slowest path.",
     pt: "{gates} portas ({transistors} transistores). Caminho mais lento: {t}, passando por {steps} portas (o caminho crítico). O clock pode chegar a {f}. Estimativa para um chip moderno de 28 nm. Clique para destacar o caminho mais lento.",

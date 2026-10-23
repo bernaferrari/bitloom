@@ -1,3 +1,5 @@
+import { formatPs } from "../sim/timing";
+import { formatArea } from "../sim/area";
 import type { Locale } from "../i18n";
 
 /** Short words drawn on the 2D board itself (hover card, pin badges). Order: en, pt, fr, hi, zh-TW, zh-CN. */
@@ -40,5 +42,14 @@ export function costText(locale: Locale | string, gates: number | null, steps: n
   const parts: string[] = [];
   if (gates) parts.push(gates === 1 ? boardText(locale, "gate") : boardText(locale, "gates", { n: gates }));
   if (steps) parts.push(steps === 1 ? boardText(locale, "step") : boardText(locale, "steps", { n: steps }));
+  return parts.join(" · ");
+}
+
+/** "1,240 gates · 156 ps · 186 µm²": a platform's three costs, as printed on its face. */
+export function platformCostText(locale: Locale | string, gates: number, ps: number, um2: number) {
+  const parts: string[] = [];
+  if (gates) parts.push(gates === 1 ? boardText(locale, "gate") : boardText(locale, "gates", { n: gates.toLocaleString(String(locale)) }));
+  if (ps > 0) parts.push(formatPs(ps));
+  if (um2 > 0) parts.push(formatArea(um2));
   return parts.join(" · ");
 }

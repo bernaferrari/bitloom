@@ -5,7 +5,8 @@ import { busValueText } from "../render/busAppearance";
 import { partLabel, type Locale } from "../i18n";
 import type { Scene, SceneNets } from "./scene";
 import { bodyExplanationVisible } from "../render/selectionBounds";
-import { boardText, costText } from "./boardCopy";
+import { boardText, platformCostText } from "./boardCopy";
+import { formatArea, partArea } from "../sim/area";
 import { circuitGates } from "./partDelay";
 import { circuitTiming, formatPs } from "../sim/timing";
 
@@ -87,7 +88,12 @@ export function hoverTip(h: HoverRef | null, scene: Scene, nets: SceneNets, proj
   const timing = circuitTiming(scene.circuit, project).parts.get(part.id);
   const inner = part.kind === "chip" ? project.circuits[String(part.props.circuit)] : undefined;
   const time = timing && timing.ownPs > 0 ? `${boardText(locale, "takes", { t: formatPs(timing.ownPs) })} · ${boardText(locale, "readyAt", { t: formatPs(timing.readyPs) })}` : undefined;
-  const cost = timing?.role === "memory" ? boardText(locale, "onTick") : inner ? [costText(locale, circuitGates(inner, project), null), time].filter(Boolean).join(" · ") || undefined : time;
+  const area = partArea(part, project);
+  const cost = timing?.role === "memory"
+    ? [boardText(locale, "onTick"), area > 0 ? formatArea(area) : ""].filter(Boolean).join(" · ")
+    : inner
+      ? platformCostText(locale, circuitGates(inner, project), timing?.ownPs ?? 0, area) || undefined
+      : [time, area > 0 ? formatArea(area) : ""].filter(Boolean).join(" · ") || undefined;
   return {
     text: `${name}${part.label ? ` · ${part.label}` : ""}`,
     sub: word || undefined,

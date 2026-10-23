@@ -10,7 +10,7 @@ import type { Available } from "../PartPreview";
 export function footprint(kind: string, chip?: string) {
   if (kind === "chip") {
     const c = chip ? editor.get().project.circuits[chip] : undefined;
-    return c ? chipGeom(c) : { w: 6, h: 4, pins: [] };
+    return c ? chipGeom(c, editor.get().project) : { w: 6, h: 4, pins: [] };
   }
   const def = LIBRARY[kind];
   return def ? def.geom(def.defaults) : { w: 4, h: 2, pins: [] };

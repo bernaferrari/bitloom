@@ -23,7 +23,7 @@ export function openPartPicker() {
 function sizeOf(kind: string, chipId?: string) {
   if (kind === "chip") {
     const c = chipId ? editor.get().project.circuits[chipId] : undefined;
-    return c ? chipGeom(c) : { w: 6, h: 4, pins: [] };
+    return c ? chipGeom(c, editor.get().project) : { w: 6, h: 4, pins: [] };
   }
   const def = LIBRARY[kind]!;
   return def.geom(def.defaults);

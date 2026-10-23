@@ -3,8 +3,7 @@ import { layoutLength } from "../layoutStyle";
 import type { CSSProperties } from "react";
 import { memo } from "react";
 import { G, type Part, type Project, type Rot } from "../model/types";
-import { costText } from "../canvas/boardCopy";
-import { partDelay } from "../canvas/partDelay";
+import { ownDelayTau, formatPs, TAU_PS } from "../sim/timing";
 import type { PinSpec } from "../model/library";
 import { mask } from "../model/library";
 import { chipCaption, chipCaptionIsSymbol } from "./chipCaption";
@@ -225,11 +224,11 @@ const BLOCK_WORDS: Record<string, Record<string, string>> = {
 };
 export const blockWord = (kind: string, locale: string) => (BLOCK_WORDS[locale] ?? BLOCK_WORDS.en)![kind] ?? "";
 const NO_CIRCUITS: Project = { id: "", name: "", main: "", circuits: {}, updatedAt: 0 };
-/** "adds · 2 steps": what a block does and what it costs in time (memory changes on a tick instead). */
+/** "adds · 46 ps": what a block does and what it costs in time (memory changes on a tick instead). */
 function blockCaption(kind: string, locale: string) {
   const word = blockWord(kind, locale);
-  const steps = partDelay({ id: "", kind, x: 0, y: 0, rot: 0, props: {} }, NO_CIRCUITS);
-  const cost = steps ? costText(locale, null, steps) : "";
+  const own = ownDelayTau({ id: "", kind, x: 0, y: 0, rot: 0, props: {} }, 1, NO_CIRCUITS);
+  const cost = own.role === "block" && own.tau > 0 ? formatPs(own.tau * TAU_PS) : "";
   return [word, cost].filter(Boolean).join(" · ");
 }
 

@@ -286,7 +286,7 @@ export interface TopInput {
   sig: Record<string, Sig>;
   input?: number;
   inputDriven?: boolean;
-  chip?: { name: string; color?: string; glyph?: string; machineRole?: "scan" | "color" };
+  chip?: { name: string; color?: string; glyph?: string; machineRole?: "scan" | "color"; cost?: string };
   factory?: boolean;
 }
 
@@ -296,7 +296,7 @@ export function topKey(t: TopInput) {
     .filter(([k]) => sigShown(t, k))
     .map(([k, v]) => `${k}${v.v}.${v.u}`)
     .join(",");
-  return `${t.part.kind}|${t.w}|${t.h}|${t.part.rot}|${JSON.stringify(t.props)}|${t.inputDriven ? "driven" : t.input ?? ""}|${s}|${t.chip?.name ?? ""}|${t.chip?.color ?? ""}|${t.chip?.glyph ?? ""}|${t.chip?.machineRole ?? ""}|${t.factory ? 1 : 0}`;
+  return `${t.part.kind}|${t.w}|${t.h}|${t.part.rot}|${JSON.stringify(t.props)}|${t.inputDriven ? "driven" : t.input ?? ""}|${s}|${t.chip?.name ?? ""}|${t.chip?.color ?? ""}|${t.chip?.glyph ?? ""}|${t.chip?.machineRole ?? ""}|${t.chip?.cost ?? ""}|${t.factory ? 1 : 0}`;
 }
 
 /** Only the signals a top face actually shows (so busy internal pins never force a redraw). */
@@ -491,6 +491,18 @@ export function partDecal(t: TopInput): Decal {
         }
         return;
       }
+      case "tag-send":
+      case "tag-recv": {
+        // The 2D flag: Send points out, Receive takes in; its name is printed on the face.
+        const send = part.kind === "tag-send";
+        const tip = H / 2;
+        const d = send
+          ? `M3.5 0.7 H${W - tip} L${W - 0.7} ${H / 2} L${W - tip} ${H - 0.7} H3.5 Q0.7 ${H - 0.7} 0.7 ${H - 3.5} V3.5 Q0.7 0.7 3.5 0.7 Z`
+          : `M0.7 0.7 H${W - 3.5} Q${W - 0.7} 0.7 ${W - 0.7} 3.5 V${H - 3.5} Q${W - 0.7} ${H - 0.7} ${W - 3.5} ${H - 0.7} H0.7 L${tip} ${H / 2} Z`;
+        outline(ctx, P(d));
+        centred(part.label || "?", `600 8px ${MONO}`, MACHINE_FINISH.ink);
+        return;
+      }
       case "mux":
       case "demux": {
         const inset = Math.min(9, H * 0.2);
@@ -517,7 +529,16 @@ export function partDecal(t: TopInput): Decal {
           ctx.fillStyle = ink;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          if (title) ctx.fillText(title, cx, stored !== null ? cy - (part.kind === "counter" ? 15 : 5) : cy + 0.5);
+          const costLine = isChip && t.chip?.cost && H >= 30 ? t.chip.cost : "";
+          if (title) ctx.fillText(title, cx, stored !== null ? cy - (part.kind === "counter" ? 15 : 5) : costLine ? cy - 3 : cy + 0.5);
+          if (costLine) {
+            // The platform's three costs, printed small under its name.
+            setFont(ctx, "500 4.6px Inter, sans-serif", 0.3);
+            ctx.globalAlpha = 0.72;
+            ctx.fillText(costLine, cx, cy + 7);
+            ctx.globalAlpha = 1;
+            setFont(ctx, symbol ? "600 15px Inter, sans-serif" : "700 8.5px Inter, sans-serif", symbol ? 0 : 0.51);
+          }
           if (stored !== null) {
             const readoutY = cy + (part.kind === "counter" ? -1 : 7);
             const readoutWidth = Math.min(W - 12, Math.max(W * 0.56, stored.length * 5.5 + 8));

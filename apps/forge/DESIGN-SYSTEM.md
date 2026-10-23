@@ -31,6 +31,36 @@ students, Cornell teachers and TSMC scientists all use the same tool at their ow
   inside chips, comparing designs.
 - **Never intimidating.** Complexity appears only when someone reaches for it.
 
+## Circuit physics
+
+Apple made digital things obey physical laws so nobody needs a manual. Forge does the same for
+circuits: every abstract idea has one physical counterpart, identical in 2D and 3D, and it must be
+**true** to how real chips behave. A TSMC engineer should nod; a 9-year-old should get it unaided.
+Nothing is decoration, and nothing implies something false (a marker travelling along a wire would
+imply a delay that wire length does not cause, so values never travel).
+
+| Idea | Law | Why it is true |
+|---|---|---|
+| Value | A lit (green) wire is 1, grey is 0, the same along the whole wire at once | A net has one value |
+| Bus | A cable of strands, one per bit; its width shows capacity | A bus is N wires |
+| Hierarchy | A chip is a box with a lid; open it and it keeps running inside | Chips are circuits |
+| Time | Each part takes real time (hover card, Timing skyline) | Logical-effort delay model |
+| **Heat** | Parts whose output flips often glow warm and cool down when idle | Switching activity is what burns dynamic power (P ∝ α·C·V²·f) |
+| **Clock** | One heartbeat: on each rising edge a single pulse rings every clock and memory part at the same instant | Synchronous logic updates on one shared edge |
+| **Conflict** | Two drivers that disagree on one wire spark where they meet | Contention is a real short circuit |
+| **Loose plug** | An unconnected input shows an unplugged cable end | A floating input has no defined value |
+| Cost (next) | A part's footprint grows with its real silicon area | Area is cost |
+
+**Platforms (next).** Like Shapez 2's space platforms: once you build an ALU (or any chip) it
+becomes a sealed platform, value in, value out, that you reuse without thinking about its inside.
+You can always open it, but rarely need to. Complexity stays hidden, cost never does: a platform
+comes in a few standard sizes chosen by its real area (like Shapez's platform shapes), and carries
+its cost on its face (gates · time · area). The whole design shows its total die size, so you feel
+your CPU growing.
+
+Shared logic lives in `src/sim/physics.ts`; the 2D and 3D layers only draw it. Reduced motion keeps
+static heat and plugs and drops the pulse and spark animation.
+
 ## Principles
 
 1. **One thing at a time.** Every screen has one primary action and one goal. Everything else is
