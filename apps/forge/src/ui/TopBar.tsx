@@ -10,15 +10,14 @@ import {
   openCircuit,
   requestFit,
   setView,
-  toast,
   undo,
   redo,
 } from "../state/editor";
 import { useStore } from "../state/store";
 import { circuitTiming, formatHz, formatPs } from "../sim/timing";
 import { circuitArea, formatArea } from "../sim/area";
-import { downloadJson, shareLink } from "../state/storage";
-import type { Project, ViewMode } from "../model/types";
+import { downloadJson } from "../state/storage";
+import type { ViewMode } from "../model/types";
 import type { Locale } from "../i18n";
 import { I, Logo } from "./icons";
 import { LocalePicker } from "./LocalePicker";
@@ -35,6 +34,9 @@ import "./editorChrome.css";
 import "./partsBar.css";
 import { isFirstPixelProject } from "../game/firstPixel";
 import { startDemoRecording } from "../state/circuitDemo";
+import { ShareButton } from "./share/SharePopover";
+import { getVolume, setVolume, sfx } from "./sound";
+import { openForgeFile } from "./share/ShareNotice";
 
 const VIEWS: { id: ViewMode; icon: keyof typeof I; key: string }[] = [
   { id: "2d", icon: "schematic", key: "1" },
@@ -139,6 +141,7 @@ export function TopBar({
 
       <div className="forge-right">
         <SimControls />
+        {!learning && <ShareButton />}
         <MoreMenu learning={learning} panelsOpen={panelsOpen} panelsId={panelsId} onTogglePanels={onTogglePanels} onShowCircuitDetails={onShowCircuitDetails} />
       </div>
     </header>
@@ -189,32 +192,6 @@ function MoreMenu({ learning, panelsOpen, panelsId, onTogglePanels, onShowCircui
   const run = (action: () => void) => () => {
     close();
     action();
-  };
-  const share = async () => {
-    const url = await shareLink(project);
-    try {
-      await navigator.clipboard.writeText(url);
-      toast(t("toast.shareCopied"), "ok");
-    } catch {
-      prompt(text("shareLink"), url);
-    }
-  };
-  const openFile = () => {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = ".json,application/json";
-    input.onchange = async () => {
-      const file = input.files?.[0];
-      if (!file) return;
-      try {
-        const next = JSON.parse(await file.text()) as Project;
-        if (!next.circuits || !next.main) throw new Error("not a circuit");
-        loadProject({ ...next, id: `p_${Math.random().toString(36).slice(2, 9)}`, levelId: undefined });
-      } catch {
-        toast(text("notCircuit"), "warn");
-      }
-    };
-    input.click();
   };
   const analysis = [
     { id: "waves", icon: "waves", key: "T" },
@@ -302,14 +279,11 @@ function MoreMenu({ learning, panelsOpen, panelsId, onTogglePanels, onShowCircui
             <button type="button" className="cs-chrome-option" onClick={run(() => loadProject(emptyProject()))}>
               <I.filePlus size={18} aria-hidden /><span>{text("newCircuit")}</span>
             </button>
-            <button type="button" className="cs-chrome-option" onClick={run(openFile)}>
+            <button type="button" className="cs-chrome-option" onClick={run(openForgeFile)}>
               <I.folder size={18} aria-hidden /><span>{text("openFile")}</span>
             </button>
             <button type="button" className="cs-chrome-option" onClick={run(() => downloadJson(project))}>
               <I.download size={18} aria-hidden /><span>{text("download")}</span>
-            </button>
-            <button type="button" className="cs-chrome-option" onClick={run(() => void share())}>
-              <I.share size={18} aria-hidden /><span>{text("shareLink")}</span>
             </button>
             <button type="button" className="cs-chrome-option" onClick={run(startDemoRecording)}>
               <I.play size={18} aria-hidden /><span>{text("recordDemo")}</span>
@@ -318,6 +292,7 @@ function MoreMenu({ learning, panelsOpen, panelsId, onTogglePanels, onShowCircui
             <button type="button" className="cs-chrome-option" role="switch" aria-checked={sound} aria-label={text("sound")} onClick={() => editor.set({ sound: !sound })}>
               {sound ? <I.sound size={18} aria-hidden /> : <I.mute size={18} aria-hidden />}<span>{text("sound")}</span><span className="cs-more-switch" aria-hidden />
             </button>
+            {sound && <VolumeSlider label={text("volume")} />}
             <div className="cs-chrome-option cs-more-language">
               <I.globe size={18} aria-hidden /><span>{text("language")}</span>
               <LocalePicker />
@@ -332,6 +307,31 @@ function MoreMenu({ learning, panelsOpen, panelsId, onTogglePanels, onShowCircui
         </section>
       )}
     </div>
+  );
+}
+
+/** One master volume, remembered across visits (src/ui/sound.ts). */
+function VolumeSlider({ label }: { label: string }) {
+  const [value, setValue] = useState(() => Math.round(getVolume() * 100));
+  return (
+    <label className="cs-chrome-option cs-more-volume">
+      <span className="cs-more-volume-label">{label}</span>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        step={5}
+        value={value}
+        aria-label={label}
+        onChange={(event) => {
+          const next = Number(event.target.value);
+          setValue(next);
+          setVolume(next / 100);
+        }}
+        onPointerUp={() => sfx("click")}
+        onKeyUp={() => sfx("click")}
+      />
+    </label>
   );
 }
 

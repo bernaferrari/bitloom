@@ -3,6 +3,21 @@ import type { Locale } from "../i18n";
 type Translations = readonly [string, string, string, string, string, string];
 const copy = {
   doneOf: ["{done} of {total} done", "{done} de {total} feitos", "{done} sur {total} faits", "{total} में से {done} पूरे", "已完成 {done}/{total}", "已完成 {done}/{total}"],
+  lessonsTally: ["{done}/{total} lessons", "{done}/{total} lições", "{done}/{total} lessons", "{done}/{total} lessons", "{done}/{total} lessons", "{done}/{total} lessons"],
+  goalsTally: ["{done}/{total} workshop goals", "{done}/{total} metas da oficina", "{done}/{total} workshop goals", "{done}/{total} workshop goals", "{done}/{total} workshop goals", "{done}/{total} workshop goals"],
+  ordersTally: ["{done}/{total} orders", "{done}/{total} pedidos", "{done}/{total} orders", "{done}/{total} orders", "{done}/{total} orders", "{done}/{total} orders"],
+  programsTally: ["{done}/{total} CPU programs", "{done}/{total} programas da CPU", "{done}/{total} CPU programs", "{done}/{total} CPU programs", "{done}/{total} CPU programs", "{done}/{total} CPU programs"],
+  alsoOnMap: ["Also on the map", "Também no mapa", "Also on the map", "Also on the map", "Also on the map", "Also on the map"],
+  chapterPuzzles: ["{done}/{total} puzzles", "{done}/{total} desafios", "{done}/{total} puzzles", "{done}/{total} puzzles", "{done}/{total} puzzles", "{done}/{total} puzzles"],
+  lockedLink: ["This puzzle is still locked", "Este desafio ainda está bloqueado", "This puzzle is still locked", "This puzzle is still locked", "This puzzle is still locked", "This puzzle is still locked"],
+  lockedLinkBody: [
+    "The link works once you finish what it needs. Start with the first step below.",
+    "O link funciona quando você terminar o que ele precisa. Comece pelo primeiro passo abaixo.",
+    "The link works once you finish what it needs. Start with the first step below.",
+    "The link works once you finish what it needs. Start with the first step below.",
+    "The link works once you finish what it needs. Start with the first step below.",
+    "The link works once you finish what it needs. Start with the first step below.",
+  ],
   upNext: ["Up next", "A seguir", "À suivre", "अगला", "下一步", "下一步"],
   alsoReady: ["Also ready", "Também prontos", "Aussi prêts", "ये भी तैयार", "也可以開始", "也可以开始"],
   chapter: ["Chapter {n}", "Capítulo {n}", "Chapitre {n}", "अध्याय {n}", "第 {n} 章", "第 {n} 章"],

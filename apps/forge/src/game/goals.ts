@@ -173,6 +173,30 @@ export const GOALS: Record<string, Text> = {
     "zh-TW": "計算 A + B + Cin：S 是和，Cout 是進位。",
     "zh-CN": "计算 A + B + Cin：S 是和，Cout 是进位。",
   },
+  chipit: {
+    en: "Pack all seven gates into one chip.",
+    pt: "Empacote as sete portas em um chip.",
+    fr: "Pack all seven gates into one chip.",
+    hi: "Pack all seven gates into one chip.",
+    "zh-TW": "Pack all seven gates into one chip.",
+    "zh-CN": "Pack all seven gates into one chip.",
+  },
+  repeat4: {
+    en: "Add two 4-bit numbers with four copies of your chip.",
+    pt: "Some dois números de 4 bits com quatro cópias do seu chip.",
+    fr: "Add two 4-bit numbers with four copies of your chip.",
+    hi: "Add two 4-bit numbers with four copies of your chip.",
+    "zh-TW": "Add two 4-bit numbers with four copies of your chip.",
+    "zh-CN": "Add two 4-bit numbers with four copies of your chip.",
+  },
+  upgrade: {
+    en: "Make the slowest path 9 gates or fewer by improving your chip.",
+    pt: "Deixe o caminho mais lento com 9 portas ou menos melhorando seu chip.",
+    fr: "Make the slowest path 9 gates or fewer by improving your chip.",
+    hi: "Make the slowest path 9 gates or fewer by improving your chip.",
+    "zh-TW": "Make the slowest path 9 gates or fewer by improving your chip.",
+    "zh-CN": "Make the slowest path 9 gates or fewer by improving your chip.",
+  },
 };
 
 /** The first sentence of a longer text: the one-line "why it works" after a win. */

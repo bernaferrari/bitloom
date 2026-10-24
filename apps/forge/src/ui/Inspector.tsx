@@ -554,6 +554,7 @@ function TextArea({
   onCommit: (v: string) => void;
 }) {
   const [v, setV] = useState(value);
+  const cancelled = useRef(false);
   useEffect(() => setV(value), [value]);
   return (
     <textarea
@@ -561,8 +562,22 @@ function TextArea({
       aria-label={label}
       value={v}
       onChange={(e) => setV(e.target.value)}
-      onKeyDown={(e) => e.stopPropagation()}
-      onBlur={() => v !== value && onCommit(v)}
+      onFocus={() => {
+        cancelled.current = false;
+      }}
+      onKeyDown={(e) => {
+        e.stopPropagation();
+        if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+        // Enter writes a new line; Esc puts the text back and hands the keyboard to the board, like every field.
+        if (e.key === "Escape") {
+          cancelled.current = true;
+          setV(value);
+          e.currentTarget.blur();
+        }
+      }}
+      onBlur={() => {
+        if (!cancelled.current && v !== value) onCommit(v);
+      }}
     />
   );
 }

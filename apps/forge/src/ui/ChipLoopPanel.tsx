@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Part } from "../model/types";
 import { formatArea } from "../sim/area";
 import { formatPs } from "../sim/timing";
@@ -7,6 +7,7 @@ import { chipLoopText } from "../state/chipLoopCopy";
 import { editor, updateChipMeta } from "../state/editor";
 import { useStore } from "../state/store";
 import { I } from "./icons";
+import { useNameField } from "./freshField";
 import "./chipLoop.css";
 
 /**
@@ -17,17 +18,18 @@ export function ChipLoopPanel({ part }: { part: Part }) {
   const project = useStore(editor, (s) => s.project);
   const locale = useStore(editor, (s) => s.locale);
   const [count, setCount] = useState(4);
-  const nameField = useRef<HTMLInputElement>(null);
   const say = (key: Parameters<typeof chipLoopText>[1], vars?: Record<string, string | number>) => chipLoopText(locale, key, vars);
   const chip = part.kind === "chip" ? project.circuits[String(part.props.circuit)] : undefined;
   const links = chainPins(part, project);
   const canRepeat = !part.locked && (!!chip || links.length > 0);
-  // A chip made a moment ago takes the keyboard: type its real name ("Full adder") and press Enter.
+  // One name for the definition: every copy shows it, the face carries its first letters.
+  const nameField = useNameField(chip?.name ?? "", (name) => chip && updateChipMeta(chip.id, { name, glyph: chipGlyph(name) }));
+  const { grab } = nameField;
+  // A chip made a moment ago takes the keyboard: type its real name ("Full adder") and press Enter,
+  // or just keep building: the first shortcut or click goes to the board.
   useEffect(() => {
-    if (!chip || !takeChipRename(chip.id)) return;
-    nameField.current?.focus({ preventScroll: true });
-    nameField.current?.select();
-  }, [chip]);
+    if (chip && takeChipRename(chip.id)) grab();
+  }, [chip, grab]);
   if (!chip && !canRepeat) return null;
   const versions = chip?.versions ?? [];
   const latest = versions[versions.length - 1];
@@ -39,24 +41,12 @@ export function ChipLoopPanel({ part }: { part: Part }) {
           <label className="cs-chip-name">
             <span>{say("chipName")}</span>
             <input
-              ref={nameField}
+              ref={nameField.ref}
               key={chip.id + chip.name}
               defaultValue={chip.name}
               aria-label={say("chipName")}
               spellCheck={false}
-              onKeyDown={(event) => {
-                event.stopPropagation();
-                if (event.key === "Enter") event.currentTarget.blur();
-                if (event.key === "Escape") {
-                  event.currentTarget.value = chip.name;
-                  event.currentTarget.blur();
-                }
-              }}
-              onBlur={(event) => {
-                const name = event.currentTarget.value.trim();
-                // One name for the definition: every copy shows it, the face carries its first letters.
-                if (name && name !== chip.name) updateChipMeta(chip.id, { name, glyph: chipGlyph(name) });
-              }}
+              {...nameField.props}
             />
           </label>
           <div className="cs-chip-version-head">
@@ -84,7 +74,23 @@ export function ChipLoopPanel({ part }: { part: Part }) {
           <div className="cs-chip-repeat-row">
             <label className="cs-chip-repeat-count">
               <span>{say("copies")}</span>
-              <input type="number" min={2} max={32} value={count} onChange={(event) => setCount(Math.max(2, Math.min(32, Number(event.target.value) || 2)))} />
+              <input
+                type="number"
+                min={2}
+                max={32}
+                value={count}
+                onChange={(event) => setCount(Math.max(2, Math.min(32, Number(event.target.value) || 2)))}
+                onKeyDown={(event) => {
+                  // Enter stamps the copies; Esc just lets go. Either way the board gets the keyboard back.
+                  if (event.key === "Enter") {
+                    event.currentTarget.blur();
+                    repeatPart(part.id, count);
+                  } else if (event.key === "Escape") event.currentTarget.blur();
+                  else return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                }}
+              />
             </label>
             <button type="button" className="btn" onClick={() => repeatPart(part.id, count)}>
               <I.copy size={14} /> {say("repeatButton", { n: count })}

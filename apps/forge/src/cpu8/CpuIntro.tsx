@@ -37,8 +37,8 @@ export function CpuIntro({ gateId, state }: { gateId: string; state: Map<string,
   return (
     <div className="cs-cpu-intro">
       <div className="cs-cpu-intro-text">
-        <small className="cs-cpu-eyebrow">{u("title")}</small>
-        <h1>{u("heroTitle")}</h1>
+        <small className="cs-kit-eyebrow">{u("title")}</small>
+        <h1 className="cs-kit-title">{u("heroTitle")}</h1>
         <p className="cs-cpu-intro-lead">{u("heroLead")}</p>
         <p className="cs-cpu-intro-later">
           <I.chip size={16} aria-hidden="true" />
@@ -54,7 +54,7 @@ export function CpuIntro({ gateId, state }: { gateId: string; state: Map<string,
           </div>
           {road.total > 0 && (
             <>
-              <progress className="cs-cpu-gate-progress" max={road.total} value={done} />
+              <progress className="cs-kit-meter" max={road.total} value={done} />
               <small>{u("heroPath", { done, total: road.total })}</small>
             </>
           )}

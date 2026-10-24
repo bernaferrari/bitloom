@@ -10,6 +10,16 @@ const U = { x: 0, y: -1 };
 
 const orthogonal = (pts: Vec[]) => pts.every((p, i) => i === 0 || p.x === pts[i - 1]!.x || p.y === pts[i - 1]!.y);
 
+describe("automatic routes between close pins", () => {
+  it("goes straight across facing pins one unit apart instead of looping back", () => {
+    // The arc's full adder: the carry OR's output sits one unit left of the Cout light.
+    expect(routeWire({ x: 11, y: 3 }, R, { x: 12, y: 3 }, L)).toEqual([{ x: 11, y: 3 }, { x: 12, y: 3 }]);
+  });
+  it("jogs once between facing pins that are close but on different rows", () => {
+    expect(routeWire({ x: 11, y: 3 }, R, { x: 12, y: 5 }, L)).toEqual([{ x: 11, y: 3 }, { x: 11.5, y: 3 }, { x: 11.5, y: 5 }, { x: 12, y: 5 }]);
+  });
+});
+
 describe("manual wire routes (waypoints)", () => {
   // An output on the right of one part at (0,0) driving an input on the left of another at (20,8).
   const a = { x: 0, y: 0 };

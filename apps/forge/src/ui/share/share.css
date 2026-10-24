@@ -1,0 +1,371 @@
+/*
+ * Sharing (Forge Clear): the top bar's Share popover, the slim banner over a shared circuit,
+ * a shared challenge's goal card and the friendly notice for a link that can't open.
+ */
+
+.cs-share-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.cs-share-mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* ---------- Share button + popover ---------- */
+.cs-share { position: relative; }
+.cs-share-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  touch-action: manipulation;
+}
+.cs-share-trigger:hover,
+.cs-share-trigger[aria-expanded="true"] { background: var(--panel-2); }
+.cs-share-trigger:focus-visible { outline: none; box-shadow: var(--focus); }
+.cs-share-trigger > svg { color: var(--text-2); }
+
+.cs-share-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  gap: 8px;
+  width: min(380px, calc(100vw - 24px));
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-2);
+  color: var(--text);
+  z-index: 20;
+  animation: cs-share-pop 160ms var(--ease);
+}
+@keyframes cs-share-pop {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+.cs-share-title { margin: 0 0 4px; font-size: var(--text-md); font-weight: 600; }
+.cs-share-link { display: flex; gap: 8px; }
+.cs-share-url {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  color: var(--text-2);
+  font: 400 var(--text-xs) var(--mono);
+  text-overflow: ellipsis;
+}
+.cs-share-url:focus-visible { outline: none; border-color: var(--accent); box-shadow: var(--focus); }
+.cs-share-url[aria-busy="true"] { color: var(--text-3); font-family: var(--font); }
+.btn.cs-share-copy,
+.btn.cs-share-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 96px;
+  height: 40px;
+  padding: 0 14px;
+}
+.btn.cs-share-copy[data-copied] > svg { color: var(--sig-high); }
+.btn.primary.cs-share-copy[data-copied] > svg { color: var(--on-accent); }
+.btn.cs-share-send { width: 100%; }
+.cs-share-hint,
+.cs-share-option-hint { margin: 0; color: var(--text-3); font-size: var(--text-xs); line-height: 1.4; }
+.cs-share-too-big {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.cs-share-rule { margin: 4px -16px; border-top: 1px solid var(--line); }
+.cs-share-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: calc(100% + 16px);
+  min-height: 44px;
+  margin-inline: -8px;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+.cs-share-option:hover:not(:disabled) { background: var(--panel-2); }
+.cs-share-option:focus-visible { outline: none; box-shadow: var(--focus); }
+.cs-share-option:disabled { cursor: default; }
+.cs-share-option:disabled .cs-share-option-text > span:first-child { color: var(--text-3); }
+.cs-share-option > svg { flex-shrink: 0; color: var(--text-2); }
+.cs-share-option-text { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.cs-share-option-text > span:first-child { font-weight: 500; }
+.cs-share-switch {
+  position: relative;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--switch-off-bg);
+  transition: background-color 150ms var(--ease);
+}
+.cs-share-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--knob);
+  box-shadow: var(--shadow-1);
+  transition: transform 150ms var(--ease);
+}
+.cs-share-option[aria-checked="true"] .cs-share-switch { background: var(--accent); }
+.cs-share-option[aria-checked="true"] .cs-share-switch::after { transform: translateX(12px); }
+.cs-share-option:disabled .cs-share-switch { opacity: 0.5; }
+.btn.primary.cs-share-file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  text-align: left;
+}
+.btn.primary.cs-share-file > svg { color: var(--on-accent); }
+
+/* ---------- Banner over a shared circuit ---------- */
+.topbar.cs-share-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  min-height: 56px;
+  padding-inline: 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.cs-share-brand {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+}
+.cs-share-brand:hover { background: var(--panel-2); }
+.cs-share-brand:focus-visible { outline: none; box-shadow: var(--focus); }
+.cs-share-summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+.cs-share-kind {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.cs-share-kind-verdict { display: none; }
+.cs-share-dot { color: var(--text-3); }
+.cs-share-kind + .cs-share-dot { display: none; }
+.cs-share-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+.cs-share-fact { display: inline-flex; flex-shrink: 0; gap: 6px; color: var(--text-2); font-size: var(--text-xs); }
+.cs-share-verdict {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+.cs-share-verdict[data-solved] { color: var(--sig-high); }
+.cs-share-actions { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
+.cs-share-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.cs-share-view:hover { background: var(--panel-2); color: var(--text); }
+.cs-share-view:focus-visible { outline: none; box-shadow: var(--focus); }
+.btn.cs-share-home,
+.btn.cs-share-remix {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+}
+.btn.cs-share-home > svg { color: var(--text-2); }
+
+/* ---------- Challenge goal card ---------- */
+.cs-share-goal {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 6;
+  display: grid;
+  gap: 10px;
+  width: min(300px, calc(100% - 32px));
+  max-height: calc(100% - 120px);
+  overflow: auto;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-2);
+  color: var(--text);
+}
+.editor[data-pro-panels="open"] .cs-share-goal { left: auto; right: 16px; }
+.cs-share-goal-head { display: flex; align-items: center; gap: 10px; }
+.cs-share-goal-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-bg);
+  color: var(--accent-2);
+}
+.cs-share-goal[data-solved] .cs-share-goal-mark { background: var(--sig-high); color: var(--sig-high-ink); }
+.cs-share-goal-kicker { margin: 0; color: var(--text-3); font-size: var(--text-xs); font-weight: 500; }
+.cs-share-goal-title { margin: 0; font-size: var(--text-md); font-weight: 600; }
+.cs-share-goal-body { margin: 0; color: var(--text-2); font-size: var(--text-sm); line-height: 1.45; }
+.cs-share-goal-progress { display: flex; align-items: center; gap: 10px; }
+.cs-share-pips { display: flex; flex-wrap: wrap; gap: 4px; max-width: 160px; }
+.cs-share-pip { width: 8px; height: 8px; border-radius: 50%; background: var(--sig-low); }
+.cs-share-pip[data-pass] { background: var(--sig-high); }
+.cs-share-goal-count { color: var(--text-2); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.cs-share-goal-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 4px;
+  min-height: 32px;
+  margin-left: -6px;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  color: var(--accent-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.cs-share-goal-toggle:hover { background: var(--accent-bg); }
+.cs-share-goal-toggle:focus-visible { outline: none; box-shadow: var(--focus); }
+.cs-share-goal-caret { transition: transform 150ms var(--ease); }
+.cs-share-goal-toggle[aria-expanded="true"] .cs-share-goal-caret { transform: rotate(180deg); }
+.cs-share-goal-table-wrap { overflow: auto; max-height: 260px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.cs-share-goal-table { width: 100%; border-collapse: collapse; font-size: var(--text-xs); }
+.cs-share-goal-table th {
+  position: sticky;
+  top: 0;
+  padding: 6px 8px;
+  background: var(--panel-2);
+  color: var(--text-2);
+  font-weight: 600;
+  text-align: center;
+}
+.cs-share-goal-table td { padding: 5px 8px; border-top: 1px solid var(--line); color: var(--text-2); text-align: center; }
+.cs-share-goal-table td[data-high] { color: var(--sig-high); font-weight: 600; }
+.cs-share-goal-table .cs-share-goal-split { border-left: 1px solid var(--line-2); }
+.cs-share-goal-table tbody tr { cursor: pointer; }
+.cs-share-goal-table tbody tr:hover td { background: var(--panel-2); }
+.cs-share-goal-table tbody tr[data-live] td { background: var(--accent-bg); }
+.cs-share-goal-verdict { color: var(--text-3); }
+.cs-share-goal-verdict[data-pass] { color: var(--sig-high); }
+
+/* ---------- Link that can't open ---------- */
+.dialog.cs-share-notice { max-width: 400px; }
+.dialog.cs-share-notice h3,
+.dialog.cs-share-notice .hint { margin: 0; }
+.dialog.cs-share-notice .hint { line-height: 1.5; }
+.cs-share-notice-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  color: var(--text-2);
+}
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 900px) {
+  .cs-share-fact:nth-of-type(n + 3) { display: none; }
+}
+@media (max-width: 720px) {
+  .cs-share-panel {
+    position: fixed;
+    top: 64px;
+    right: 8px;
+    left: 8px;
+    width: auto;
+  }
+  .cs-share-fact,
+  .cs-share-view > span,
+  .btn.cs-share-home { display: none; }
+}
+@media (max-width: 600px) {
+  .cs-share-trigger { width: 40px; padding: 0; justify-content: center; }
+  .cs-share-trigger > span { display: none; }
+  .topbar.cs-share-banner { gap: 4px; padding-inline: 8px; }
+  .cs-share-brand { width: 36px; }
+  /* The kind becomes a small line over the name, so a phone still says "Shared circuit". */
+  .cs-share-summary { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
+  .cs-share-kind { padding: 0; background: none; font-size: 11px; line-height: 14px; }
+  .cs-share-name { max-width: 100%; font-size: var(--text-md); line-height: 20px; }
+  .cs-share-verdict,
+  .cs-share-kind:has(.cs-share-kind-verdict) .cs-share-kind-label { display: none; }
+  .cs-share-kind-verdict { display: inline-flex; align-items: center; gap: 3px; color: var(--sig-high); }
+  .cs-share-goal { top: 8px; left: 8px; right: 8px; width: auto; gap: 8px; padding: 12px; }
+  .cs-share-goal-body { display: none; }
+  .cs-share-goal-table-wrap { max-height: 184px; }
+}
+@media (pointer: coarse) {
+  .cs-share-trigger,
+  .cs-share-brand,
+  .cs-share-view,
+  .btn.cs-share-remix,
+  .btn.cs-share-home { min-height: 44px; }
+  .cs-share-trigger { min-width: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-share-panel { animation: none; }
+}

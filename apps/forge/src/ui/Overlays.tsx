@@ -1,3 +1,4 @@
+import { Glyph } from "./screenKit";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { LIBRARY } from "../model/library";
 import { createStore, useStore } from "../state/store";
@@ -34,7 +35,11 @@ export function Toasts() {
 /* ---------- Chip dialog ---------- */
 
 const chipDialog = createStore<{ mode: "selection" | "save" | null }>({ mode: null });
-export const openChipDialog = (mode: "selection" | "save") => chipDialog.set({ mode });
+/** "Make chip" is one gesture everywhere (⌘G, the menu, the palette): no name prompt, the inspector takes the name. */
+export const openChipDialog = (mode: "selection" | "save") => {
+  if (mode === "selection") makeChipNow();
+  else chipDialog.set({ mode });
+};
 
 export function ChipDialog() {
   const t = useT();
@@ -67,7 +72,10 @@ export function ChipDialog() {
   return (
     <dialog ref={modal} className="scrim cs-native-modal" aria-modal="true" tabIndex={-1} aria-labelledby={`${id}-title`} aria-describedby={`${id}-hint`} onPointerDown={(e) => e.target === e.currentTarget && close()}>
       <form className="dialog" onPointerDown={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); if (!composing.current) submit(); }}>
-        <h3 id={`${id}-title`}>{mode === "selection" ? t("inspector.makeChip") : t("inspector.saveAsChip")}</h3>
+        <div className="cs-modal-header">
+          <Glyph kind="chip" lit />
+          <h3 id={`${id}-title`}>{mode === "selection" ? t("inspector.makeChip") : t("inspector.saveAsChip")}</h3>
+        </div>
         <p id={`${id}-hint`} className="hint forge-layout-margin-0">
           {t("inspector.chipHint")}
         </p>

@@ -316,6 +316,11 @@
 }
 .cs-chrome-option[aria-checked="true"] .cs-more-switch { background: var(--accent); }
 .cs-chrome-option[aria-checked="true"] .cs-more-switch::after { transform: translateX(12px); }
+/* Volume: a quiet slider under the Sound switch, aligned with the row text. */
+.cs-chrome-option.cs-more-volume { gap: 12px; padding-left: 38px; cursor: default; }
+.cs-chrome-option.cs-more-volume:hover { background: transparent; }
+.cs-more-volume-label { flex: 0 0 auto; color: var(--text-3); font-size: var(--text-xs); }
+.cs-more-volume input[type="range"] { flex: 1; min-width: 0; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .cs-more-language { cursor: default; }
 .cs-more-language:hover { background: transparent; }
 .cs-more-language .locale-picker {

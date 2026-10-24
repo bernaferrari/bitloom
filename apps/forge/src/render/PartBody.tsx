@@ -11,6 +11,7 @@ import { drivenInputDisplay, numberStepperBounds } from "./inputControls";
 import { lightAppearance } from "./lightAppearance";
 import { rotateSide } from "../model/geometry";
 import "./clearBoard.css";
+import "./partMotion.css";
 
 export interface Sig {
   v: number;
@@ -448,8 +449,9 @@ function PartBodyImpl(p: BodyProps) {
       return (
         <g className="interactive" data-switch-state={on ? "on" : "off"}>
           {p.factory && <Depth d={rr(0, 0, W, H, H / 2)} rot={rot} />}
-          <rect x={0.5} y={0.5} width={W - 1} height={H - 1} rx={(H - 1) / 2} fill={on ? "var(--switch-on-bg)" : "var(--switch-off-bg)"} stroke={selected ? "var(--accent)" : on ? "var(--switch-on-rim)" : "var(--switch-off-rim)"} strokeWidth={selected ? 2 : 1} className="forge-layout-transition-fill-120ms" />
-          <g className={`forge-layout-transition-transform-160ms-cubic-bezier-3-1-4-5-1 forge-layout-transform`} style={({ "--forge-layout-transform": `translateX(${on ? W - H : 0}px)` } as CSSProperties)}>
+          <rect x={0.5} y={0.5} width={W - 1} height={H - 1} rx={(H - 1) / 2} fill={on ? "var(--switch-on-bg)" : "var(--switch-off-bg)"} stroke={selected ? "var(--accent)" : on ? "var(--switch-on-rim)" : "var(--switch-off-rim)"} strokeWidth={selected ? 2 : 1} className="cs-switch-track" />
+          {/* The knob travels to its detent in ~90 ms: a real toggle snaps, it does not drift or bounce. */}
+          <g className="cs-switch-knob forge-layout-transform" style={({ "--forge-layout-transform": `translateX(${on ? W - H : 0}px)` } as CSSProperties)}>
             <circle cx={H / 2} cy={H / 2 + 0.8} r={knob} fill="var(--knob-shadow)" />
             <circle cx={H / 2} cy={H / 2} r={knob} fill={on ? "var(--knob-on)" : "var(--knob)"} stroke="var(--knob-rim)" strokeWidth={0.8} />
           </g>
@@ -470,8 +472,11 @@ function PartBodyImpl(p: BodyProps) {
           {p.factory && <Depth d={rr(0, 0, W, H, 4)} rot={rot} />}
           <rect x={0} y={0} width={W} height={H} rx={4} fill="var(--part-bg)" stroke={outline(selected)} strokeWidth={outlineWidth(selected)} />
           <circle cx={cx} cy={cy + 1.4} r={r} fill="var(--btn-skirt)" />
-          <circle cx={cx} cy={on ? cy + 1.2 : cy - 0.4} r={r} fill={on ? "var(--sig-high)" : "var(--btn-cap)"} stroke={on ? "var(--btn-rim-on)" : "var(--btn-rim)"} strokeWidth={1} className="forge-layout-transition-fill-80ms" />
-          {!on && <path d={`M${cx - r * 0.55} ${cy - r * 0.45} A${r * 0.7} ${r * 0.7} 0 0 1 ${cx + r * 0.2} ${cy - r * 0.78}`} fill="none" stroke="var(--btn-shine)" strokeWidth={1.2} strokeLinecap="round" />}
+          {/* The cap travels down 1.6 px onto its skirt (60 ms) and springs back up a little slower. */}
+          <g className="cs-button-cap">
+            <circle cx={cx} cy={cy - 0.4} r={r} fill={on ? "var(--sig-high)" : "var(--btn-cap)"} stroke={on ? "var(--btn-rim-on)" : "var(--btn-rim)"} strokeWidth={1} className="cs-button-cap-face" />
+            {!on && <path d={`M${cx - r * 0.55} ${cy - r * 0.45} A${r * 0.7} ${r * 0.7} 0 0 1 ${cx + r * 0.2} ${cy - r * 0.78}`} fill="none" stroke="var(--btn-shine)" strokeWidth={1.2} strokeLinecap="round" />}
+          </g>
         </g>
       );
     }
@@ -544,9 +549,11 @@ function PartBodyImpl(p: BodyProps) {
       return (
         <g data-light-state={unplugged ? "unplugged" : light.state}>
           {p.factory && <Depth d={circ(cx, cy, radius)} rot={rot} />}
-          {light.state === "high" && <circle cx={cx} cy={cy} r={radius + 4} fill={light.lens} opacity={0.24} pointerEvents="none" />}
-          <circle data-light-lens="" cx={cx} cy={cy} r={radius} fill={fill} stroke={rim} strokeWidth={selected ? 2 : STROKE} strokeDasharray={(light.state === "unknown" || unplugged) && !selected ? "2.4 2" : undefined} className="forge-layout-transition-fill-120ms" />
-          {light.state === "high" && <path d={`M${cx - radius * 0.5} ${cy - radius * 0.35} A${radius * 0.6} ${radius * 0.6} 0 0 1 ${cx - radius * 0.05} ${cy - radius * 0.62}`} fill="none" stroke="var(--bulb-shine)" strokeWidth={1.2} strokeLinecap="round" pointerEvents="none" />}
+          {/* Like a real LED the lens warms up fast (~70 ms) and cools a little slower (~140 ms); the faint
+              halo and the glint are always drawn so they can fade instead of popping. */}
+          <circle cx={cx} cy={cy} r={radius + 4} fill={custom} opacity={light.state === "high" ? 0.24 : 0} className="cs-bulb-halo" pointerEvents="none" />
+          <circle data-light-lens="" cx={cx} cy={cy} r={radius} fill={fill} stroke={rim} strokeWidth={selected ? 2 : STROKE} strokeDasharray={(light.state === "unknown" || unplugged) && !selected ? "2.4 2" : undefined} className="cs-bulb-lens" />
+          <path d={`M${cx - radius * 0.5} ${cy - radius * 0.35} A${radius * 0.6} ${radius * 0.6} 0 0 1 ${cx - radius * 0.05} ${cy - radius * 0.62}`} fill="none" stroke="var(--bulb-shine)" strokeWidth={1.2} strokeLinecap="round" opacity={light.state === "high" ? 1 : 0} className="cs-bulb-glint" pointerEvents="none" />
           <Upright rot={rot} cx={cx} cy={cy}>
             <text x={cx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" className="mono-small" fill={light.state === "high" ? light.ink : light.state === "unknown" ? "var(--sig-x-text)" : "var(--bulb-ink-off)"}>{unplugged ? "" : light.text}</text>
           </Upright>

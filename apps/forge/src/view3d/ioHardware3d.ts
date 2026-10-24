@@ -137,6 +137,7 @@ export function createIOHardware3D({ kind, w, h, color, driven = false }: {
   let glyph: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   let topHeight: number;
   let place: (state: number, t: number) => void = () => {};
+  let lampLevel: (k: number) => void = () => {};
   const pad = 0.004 * scale;
   const entrance = (thickness: number, radius: number) => carveComponentEntrances(roundedSolid(w - pad * 2, h - pad * 2, thickness, radius, 0.006 * scale),
     [{ x: (kind === "led" ? 0 : w) - pad, z: h / 2 - pad, dx: kind === "led" ? -1 : 1, dz: 0 }], { offsetY: 0.002 * scale });
@@ -194,9 +195,13 @@ export function createIOHardware3D({ kind, w, h, color, driven = false }: {
     topHeight = surface;
     // The glass says 0 or 1 by itself; only an unconnected lamp needs its amber X.
     place = (state) => {
-      halo.visible = state === 1;
-      aura.visible = state === 1;
       glyph.visible = state === 2;
+    };
+    // The pool of light and the aura fade with the glass, so a bulb never pops on or off.
+    lampLevel = (k) => {
+      halo.visible = aura.visible = k > 0.01;
+      halo.material.opacity = 0.5 * k;
+      aura.material.opacity = 0.55 * k;
     };
   } else if (driven) {
     // A parent-driven input cannot be operated here: a passive dark readout of its value.
@@ -280,22 +285,44 @@ export function createIOHardware3D({ kind, w, h, color, driven = false }: {
     const first = previous < 0;
     previous = state;
     group.userData.state = states[state]!.state;
-    tint.color.copy(fills[state]!);
-    tint.emissive.copy(fills[state]!);
-    // Only a lit bulb glows; a green track is paint, not light.
-    tint.emissiveIntensity = kind === "led" && !driven ? (state === 1 ? 1.15 : state === 2 ? 0.12 : 0) : 0;
-    if (kind === "led") tint.opacity = state === 1 ? 1 : 0.94;
+    // A bulb warms up (~70 ms) and cools a little slower (~140 ms), like the 2D lens; everything else is paint.
+    glowFrom.color.copy(tint.color);
+    glowFrom.intensity = tint.emissiveIntensity;
+    glowFrom.opacity = tint.opacity;
+    glowDuration = state === 1 ? 0.07 : 0.14;
+    warm = animate && !first && kind === "led" && !driven ? 0 : 1;
+    shine(state, warm);
     glyph.material = glyphs[state]!;
     if (actuator) actuator.userData.from = kind === "switch" ? actuator.position.x : actuator.position.y;
-    progress = animate && !first ? 0 : 1;
+    progress = animate && !first && actuator ? 0 : 1;
     place(state, progress);
   };
-  /** 160 ms ease-out, the board's toggle timing. */
+  const glowFrom = { color: new THREE.Color(), intensity: 0, opacity: 1 };
+  let warm = 1;
+  let glowDuration = 0.07;
+  const shine = (state: number, t: number) => {
+    // Only a lit bulb glows; a green track is paint, not light.
+    const intensity = kind === "led" && !driven ? (state === 1 ? 1.15 : state === 2 ? 0.12 : 0) : 0;
+    const opacity = kind === "led" ? (state === 1 ? 1 : 0.94) : tint.opacity;
+    tint.color.copy(glowFrom.color).lerp(fills[state]!, t);
+    tint.emissive.copy(tint.color);
+    tint.emissiveIntensity = glowFrom.intensity + (intensity - glowFrom.intensity) * t;
+    tint.opacity = glowFrom.opacity + (opacity - glowFrom.opacity) * t;
+    lampLevel(Math.max(0, (tint.emissiveIntensity - 0.12) / (1.15 - 0.12)));
+  };
+  /** A toggle reaches its detent in 90 ms, a push cap in 60 ms (ease-out), the same as the 2D board. */
+  const travel = kind === "button" ? 0.06 : 0.09;
   const advance = (dt: number) => {
-    if (progress >= 1 || previous < 0) return false;
-    progress = Math.min(1, progress + dt / 0.16);
-    place(previous, 1 - (1 - progress) ** 3);
-    return progress < 1;
+    if (previous < 0) return false;
+    if (warm < 1) {
+      warm = Math.min(1, warm + dt / glowDuration);
+      shine(previous, 1 - (1 - warm) ** 2);
+    }
+    if (progress < 1) {
+      progress = Math.min(1, progress + dt / travel);
+      place(previous, 1 - (1 - progress) ** 3);
+    }
+    return progress < 1 || warm < 1;
   };
   update(undefined);
   return { group, pickables, update, advance, topHeight, controlTop, footprint: { w, h }, ownedMaterials };

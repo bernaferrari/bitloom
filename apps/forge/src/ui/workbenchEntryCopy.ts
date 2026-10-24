@@ -18,6 +18,16 @@ const COPY = {
   andShort: { en: "AND gate", pt: "Porta AND", fr: "Porte AND", hi: "AND गेट", "zh-TW": "AND 閘", "zh-CN": "AND 门" },
   andHint: { en: "The light needs both switches.", pt: "A luz precisa dos dois interruptores.", fr: "La lampe a besoin des deux interrupteurs.", hi: "लाइट को दोनों स्विच चाहिए।", "zh-TW": "兩個開關都打開，燈才會亮。", "zh-CN": "两个开关都打开，灯才会亮。" },
   browse: { en: "Browse all parts", pt: "Ver todas as peças", fr: "Voir toutes les pièces", hi: "सभी पुर्ज़े देखें", "zh-TW": "瀏覽所有元件", "zh-CN": "浏览所有元件" },
+  loopTitle: { en: "Build anything, block by block", pt: "Construa qualquer coisa, bloco por bloco", fr: "Build anything, block by block", hi: "Build anything, block by block", "zh-TW": "Build anything, block by block", "zh-CN": "Build anything, block by block" },
+  loopBody: { en: "Your chips come with you. Select gates and press ⌘G to make a new one; select a chip to Repeat it.", pt: "Seus chips vêm junto. Selecione portas e aperte ⌘G para criar um novo; selecione um chip para Repeti-lo.", fr: "Your chips come with you. Select gates and press ⌘G to make a new one; select a chip to Repeat it.", hi: "Your chips come with you. Select gates and press ⌘G to make a new one; select a chip to Repeat it.", "zh-TW": "Your chips come with you. Select gates and press ⌘G to make a new one; select a chip to Repeat it.", "zh-CN": "Your chips come with you. Select gates and press ⌘G to make a new one; select a chip to Repeat it." },
+  loopTry: { en: "Start from an idea", pt: "Comece de uma ideia", fr: "Start from an idea", hi: "Start from an idea", "zh-TW": "Start from an idea", "zh-CN": "Start from an idea" },
+  adder8: { en: "8-bit adder", pt: "Somador de 8 bits", fr: "8-bit adder", hi: "8-bit adder", "zh-TW": "8-bit adder", "zh-CN": "8-bit adder" },
+  adder8Hint: { en: "Your {name} chip, selected. Repeat it ×8.", pt: "Seu chip {name}, selecionado. Repita ×8.", fr: "Your {name} chip, selected. Repeat it ×8.", hi: "Your {name} chip, selected. Repeat it ×8.", "zh-TW": "Your {name} chip, selected. Repeat it ×8.", "zh-CN": "Your {name} chip, selected. Repeat it ×8." },
+  halfChip: { en: "Your next chip", pt: "Seu próximo chip", fr: "Your next chip", hi: "Your next chip", "zh-TW": "Your next chip", "zh-CN": "Your next chip" },
+  halfChipHint: { en: "A half adder, gates selected. One ⌘G.", pt: "Um meio somador, portas selecionadas. Um ⌘G.", fr: "A half adder, gates selected. One ⌘G.", hi: "A half adder, gates selected. One ⌘G.", "zh-TW": "A half adder, gates selected. One ⌘G.", "zh-CN": "A half adder, gates selected. One ⌘G." },
+  counter: { en: "Counter on a display", pt: "Contador no display", fr: "Counter on a display", hi: "Counter on a display", "zh-TW": "Counter on a display", "zh-CN": "Counter on a display" },
+  counterHint: { en: "A clock counts 0 to F, live.", pt: "Um clock conta de 0 a F, ao vivo.", fr: "A clock counts 0 to F, live.", hi: "A clock counts 0 to F, live.", "zh-TW": "A clock counts 0 to F, live.", "zh-CN": "A clock counts 0 to F, live." },
 } satisfies Record<string, Text>;
 
-export const workbenchEntryCopy = (locale: Locale, key: keyof typeof COPY) => tx(COPY[key], locale);
+export const workbenchEntryCopy = (locale: Locale, key: keyof typeof COPY, vars: Record<string, string> = {}) =>
+  tx(COPY[key], locale).replace(/\{(\w+)\}/g, (match, name: string) => vars[name] ?? match);

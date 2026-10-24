@@ -2,6 +2,8 @@ import type { Circuit, Note, Part, Project, Wire } from "../model/types";
 import { collectChip, rekeyBundle } from "../net/blueprint";
 import { dependsOn } from "../model/chipDependencies";
 import { uid } from "./store";
+import type { Locale } from "../i18n";
+import { clipboardSummaryText } from "./clipboardCopy";
 
 /** A copy owns its chip definitions, so it remains usable after changing projects. */
 export interface SelectionClipboard {
@@ -88,4 +90,56 @@ export function preparePaste(source: SelectionClipboard, project: Project, offse
 export function pasteWouldRecurse(prepared: SelectionClipboard, project: Project, active: string): boolean {
   const circuits = { ...project.circuits, ...prepared.circuits };
   return prepared.parts.some((part) => part.kind === "chip" && dependsOn(circuits, String(part.props.circuit), active));
+}
+
+/* ---------- System clipboard: copy in one tab or window, paste in another ---------- */
+
+/** The marker that tells a Forge copy apart from any other text on the clipboard. */
+export const CLIPBOARD_MARKER = "forge-selection";
+export const CLIPBOARD_VERSION = 1;
+const MAX_CLIPBOARD_CHARS = 4_000_000;
+/** The pasted parts travel as the main circuit of a throwaway project, so the share validators check them. */
+const ROOT = "forge-clipboard-root";
+
+/** A short line for people: pasting into a chat or a note says what this is. */
+export function clipboardSummary(clip: SelectionClipboard, locale: Locale = "en"): string {
+  return clipboardSummaryText(locale, { parts: clip.parts.length, wires: clip.wires.length });
+}
+
+/** text/plain JSON with a marker and a summary: readable anywhere, exact when pasted back into Forge. */
+export function encodeClipboard(clip: SelectionClipboard, locale: Locale = "en"): string {
+  return JSON.stringify({ forge: CLIPBOARD_MARKER, v: CLIPBOARD_VERSION, summary: clipboardSummary(clip, locale), ...clip });
+}
+
+/**
+ * Untrusted clipboard text → a clean copy, or null. Anything that is not exactly a Forge copy (other
+ * text, a newer format, broken JSON, parts the simulator can't build, wires to missing parts) is refused.
+ */
+export function decodeClipboard(text: string, readProject: (raw: unknown) => { ok: true; project: Project } | { ok: false }): SelectionClipboard | null {
+  if (typeof text !== "string" || text.length > MAX_CLIPBOARD_CHARS || !text.includes(CLIPBOARD_MARKER)) return null;
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const data = raw as Record<string, unknown>;
+  if (data.forge !== CLIPBOARD_MARKER || data.v !== CLIPBOARD_VERSION) return null;
+  if (typeof data.project !== "string" || data.project.length > 80) return null;
+  if (!Array.isArray(data.parts) || !Array.isArray(data.wires) || !Array.isArray(data.notes)) return null;
+  const circuits = data.circuits ?? {};
+  if (!circuits || typeof circuits !== "object" || Array.isArray(circuits) || ROOT in circuits) return null;
+  if (!data.parts.length && !data.notes.length) return null;
+  const result = readProject({ name: "Clipboard", main: ROOT, circuits: { ...circuits, [ROOT]: { name: ROOT, parts: data.parts, wires: data.wires, notes: data.notes } } });
+  if (!result.ok) return null;
+  const root = result.project.circuits[ROOT];
+  if (!root) return null;
+  // Every wire must join two of the copied parts, and every copied chip must bring its definition.
+  const ids = new Set(root.parts.map((part) => part.id));
+  if (root.parts.length !== data.parts.length || root.wires.length !== data.wires.length) return null;
+  if (root.wires.some((wire) => !ids.has(wire.from.part) || !ids.has(wire.to.part))) return null;
+  const definitions = Object.fromEntries(Object.entries(result.project.circuits).filter(([id]) => id !== ROOT));
+  if (root.parts.some((part) => part.kind === "chip" && !definitions[String(part.props.circuit)])) return null;
+  return { project: data.project, parts: root.parts, wires: root.wires, notes: root.notes, circuits: definitions };
 }

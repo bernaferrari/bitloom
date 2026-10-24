@@ -1,0 +1,265 @@
+/* ---------- Score card on a solved puzzle: compact histograms, your bar marked ---------- */
+.cs-spread {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  font-size: var(--text-sm);
+  /* The words wait for the stars: they land 140 ms apart, so nothing claims a result before it shows. */
+  animation: cs-spread-in 200ms var(--ease) both;
+  animation-delay: 200ms;
+}
+.cs-spread[data-stars="2"] {
+  animation-delay: 340ms;
+}
+.cs-spread[data-stars="3"] {
+  animation-delay: 480ms;
+}
+@keyframes cs-spread-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.cs-spread-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 20px;
+}
+.cs-spread-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 var(--text-xs) var(--font);
+  color: var(--text-2);
+  cursor: pointer;
+}
+span.cs-spread-source {
+  cursor: default;
+}
+.cs-spread-source:focus-visible {
+  outline: none;
+  border-radius: 4px;
+  box-shadow: var(--focus);
+}
+.cs-spread-info {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  font: 600 9px/1 var(--font);
+  color: var(--text-3);
+}
+.cs-spread-source[aria-expanded="true"] .cs-spread-info {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.cs-spread-rank {
+  font: 500 var(--text-xs) var(--font);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.cs-spread-why {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+
+.cs-spread-rows {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cs-spread-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 104px;
+  align-items: end;
+  gap: 10px;
+  color: var(--text-3);
+}
+.cs-spread-row[data-scored] {
+  color: var(--text-2);
+}
+.cs-spread-label {
+  align-self: center;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-spread-value {
+  align-self: center;
+  font: 500 var(--text-sm) var(--mono);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.cs-spread-row:not([data-scored]) .cs-spread-value {
+  font-weight: 400;
+  color: var(--text-2);
+}
+.cs-spread-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 26px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line-2);
+}
+.cs-spread-bar {
+  position: relative;
+  flex: 1;
+  min-width: 3px;
+  border-radius: 2px 2px 0 0;
+  background: var(--line-2);
+}
+.cs-spread-bar[data-me] {
+  background: var(--accent);
+}
+/* the caret under your bar, so it reads even for an empty bin */
+.cs-spread-bar[data-me]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 0;
+  height: 0;
+  border: 3px solid transparent;
+  border-bottom-color: var(--accent);
+  transform: translateX(-50%);
+}
+.cs-spread-bar[data-me][data-empty] {
+  min-height: 2px;
+  background: var(--accent);
+}
+
+.cs-spread-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 2px;
+}
+.cs-spread-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+.cs-spread-note svg {
+  flex: none;
+  margin-top: 1px;
+}
+.cs-spread-note[data-met] {
+  color: var(--accent);
+  font-weight: 500;
+}
+/* one beat of delight when you beat par (or your own best): a single soft pop, then calm */
+.cs-spread-note[data-beat] svg {
+  animation: cs-spread-beat 520ms var(--ease) 620ms both;
+}
+@keyframes cs-spread-beat {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  45% {
+    transform: scale(1.45) rotate(18deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+.cs-spread-again {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  font: 500 var(--text-xs) var(--font);
+  color: var(--text);
+  transition: background 120ms var(--ease);
+}
+.cs-spread-again svg {
+  color: var(--text-3);
+}
+.cs-spread-again:hover {
+  background: var(--panel-3);
+}
+.cs-spread-again:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+@media (pointer: coarse) {
+  .cs-spread-again {
+    min-height: 44px;
+  }
+}
+
+/* While improving: one quiet line above the goal, with the way back to the result. */
+.cs-goal-improve {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-bg);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--text);
+}
+.cs-goal-improve button {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 var(--text-xs) var(--font);
+  color: var(--accent);
+  cursor: pointer;
+}
+.cs-goal-improve button:focus-visible {
+  outline: none;
+  border-radius: 4px;
+  box-shadow: var(--focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-spread,
+  .cs-spread-note[data-beat] svg {
+    animation: none;
+  }
+}
+.cs-spread-yours {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-2);
+}
+.cs-spread-yours b {
+  font: 500 var(--text-sm) var(--mono);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}

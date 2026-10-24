@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { Part, Project } from "../model/types";
 import { chainPins, chipGlyph, chipUses, installChipVersions, makeChipNow, repeatPart, takeChipRename } from "./chipLoop";
 import { activeCircuit, commit, editor, enterChip, exitChip, loadProject } from "./editor";
+import { chipLoopText } from "./chipLoopCopy";
 
 const part = (id: string, kind: string, x: number, y: number, label?: string, props: Part["props"] = {}): Part => ({ id, kind, x, y, rot: 0, props, ...(label ? { label } : {}) });
 
@@ -45,6 +46,29 @@ describe("the reusable-block loop", () => {
     expect(chip.glyph).toBe("SC");
     expect(takeChipRename(id)).toBe(true);
     expect(takeChipRename(id)).toBe(false);
+  });
+
+  it("keeps switches and lights outside on ⌘G of everything: the chip gets pins and they stay wired", () => {
+    loadProject(halfAdder());
+    editor.set({ selection: ["a", "b", "x", "n", "s", "c"], locale: "en" });
+    const id = makeChipNow()!;
+    const main = activeCircuit();
+    const chipPart = main.parts.find((p) => p.kind === "chip")!;
+    expect(main.parts.map((p) => p.id).filter((p) => p !== chipPart.id).sort()).toEqual(["a", "b", "c", "s"]);
+    const pins = editor.get().project.circuits[id]!.parts.filter((p) => p.kind === "switch" || p.kind === "led");
+    expect(pins).toHaveLength(4);
+    // Every outside part is wired to the chip: nothing is left unplugged.
+    for (const io of ["a", "b"]) expect(main.wires.some((w) => w.from.part === io && w.to.part === chipPart.id)).toBe(true);
+    for (const io of ["s", "c"]) expect(main.wires.some((w) => w.from.part === chipPart.id && w.to.part === io)).toBe(true);
+  });
+
+  it("explains instead of making an empty chip when only switches and lights are selected", () => {
+    loadProject(halfAdder());
+    editor.set({ selection: ["a", "b", "s"], locale: "en", toasts: [] });
+    const before = editor.get().project;
+    expect(makeChipNow()).toBeNull();
+    expect(editor.get().project).toBe(before);
+    expect(editor.get().toasts.at(-1)).toMatchObject({ tone: "warn", text: chipLoopText("en", "onlyIo") });
   });
 
   it("puts a short name whole on the chip face and a longer one by its initials", () => {

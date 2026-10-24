@@ -41,6 +41,16 @@ const ui = {
   step: ["Step", "Passo", "Pas", "एक कदम", "單步", "单步"],
   run: ["Run", "Rodar", "Lancer", "चलाओ", "執行", "运行"],
   reset: ["Reset", "Reiniciar", "Réinitialiser", "रीसेट", "重設", "重置"],
+  autoChecked: [
+    "Run checks every test when it finishes.",
+    "Rodar verifica todos os testes quando termina.",
+    "Run checks every test when it finishes.",
+    "Run checks every test when it finishes.",
+    "Run checks every test when it finishes.",
+    "Run checks every test when it finishes.",
+  ],
+  solveFirst: ["Solve {title} first", "Resolva {title} primeiro", "Solve {title} first", "Solve {title} first", "Solve {title} first", "Solve {title} first"],
+  tools: ["Tools", "Ferramentas", "Tools", "Tools", "Tools", "Tools"],
   check: ["Check all tests", "Verificar todos os testes", "Vérifier tous les tests", "सारे टेस्ट जाँचो", "檢查全部測試", "检查全部测试"],
   runMine: ["Run on your CPU", "Rodar na sua CPU", "Lancer sur ton CPU", "अपने CPU पर चलाओ", "在你的 CPU 上執行", "在你的 CPU 上运行"],
   runMineHint: [
@@ -449,6 +459,25 @@ const puzzles: Record<string, PuzzleCopy> = {
       "प्रोसीजर कॉल याद रखती है कि कहाँ लौटना है (Beta भी इसे एक रजिस्टर में रखता है)।",
       "呼叫程序時會記住要回到哪裡（Beta 也是把它放在暫存器裡）。",
       "调用过程时会记住要回到哪里（Beta 也是把它放在寄存器里）。",
+    ],
+  },
+  "own-asm": {
+    title: ["Your own language", "Sua própria linguagem", "Your own language", "Your own language", "Your own language", "Your own language"],
+    story: [
+      "Your Mini-Beta reads bits, not words. Design the words: rename instructions or change their operand order in the instruction set, then write Countdown in your language.",
+      "Seu Mini-Beta lê bits, não palavras. Crie as palavras: renomeie instruções ou mude a ordem dos operandos no conjunto de instruções, depois escreva a Contagem regressiva na sua linguagem.",
+      "Your Mini-Beta reads bits, not words. Design the words: rename instructions or change their operand order in the instruction set, then write Countdown in your language.",
+      "Your Mini-Beta reads bits, not words. Design the words: rename instructions or change their operand order in the instruction set, then write Countdown in your language.",
+      "Your Mini-Beta reads bits, not words. Design the words: rename instructions or change their operand order in the instruction set, then write Countdown in your language.",
+      "Your Mini-Beta reads bits, not words. Design the words: rename instructions or change their operand order in the instruction set, then write Countdown in your language.",
+    ],
+    idea: [
+      "An assembler is only a translator. Same bits, any words you choose.",
+      "Um montador é só um tradutor. Os mesmos bits, as palavras que você escolher.",
+      "An assembler is only a translator. Same bits, any words you choose.",
+      "An assembler is only a translator. Same bits, any words you choose.",
+      "An assembler is only a translator. Same bits, any words you choose.",
+      "An assembler is only a translator. Same bits, any words you choose.",
     ],
   },
 };

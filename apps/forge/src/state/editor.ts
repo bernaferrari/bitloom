@@ -9,6 +9,7 @@ import { captureSelection, preparePaste, pasteWouldRecurse, type SelectionClipbo
 import { recursivePasteWarning } from "./clipboardCopy";
 import { assessConnection, samePin, type ConnectionRef } from "../model/connection";
 import { firstInstancePath, simulationContext } from "../model/circuitNavigation";
+import { clearOffset, settleDrop, takenBoxes } from "../canvas/freeSpot";
 
 export interface Camera {
   x: number;
@@ -201,9 +202,27 @@ export function live(fn: (c: Circuit) => Circuit) {
 export function endGesture() {
   const s = editor.get();
   if (gestureBase && gestureBase.project !== s.project) {
+    settleDroppedParts(gestureBase.project);
     editor.set({ past: [...s.past.slice(-HISTORY), gestureBase.project], future: [] });
   }
   gestureBase = null;
+}
+
+/** A part let go right on top of another slides to the nearest clear spot, inside the same undo step. */
+function settleDroppedParts(base: Project) {
+  const s = editor.get();
+  const before = base.circuits[s.active];
+  const after = s.project.circuits[s.active];
+  if (!before || !after || before === after) return;
+  const drop = settleDrop(before, after, s.project);
+  if (!drop) return;
+  const { ids, notes, dx, dy } = drop;
+  live((c) => ({
+    ...c,
+    parts: c.parts.map((p) => (ids.has(p.id) ? { ...p, x: p.x + dx, y: p.y + dy } : p)),
+    notes: c.notes.map((n) => (notes.has(n.id) ? { ...n, x: n.x + dx, y: n.y + dy } : n)),
+    wires: c.wires.map((w) => (w.via && ids.has(w.from.part) && ids.has(w.to.part) ? { ...w, via: shiftVia(w.via, dx, dy) } : w)),
+  }));
 }
 
 /** Abandon only the live gesture. A later commit, undo, or project switch always wins. */
@@ -217,10 +236,18 @@ export function cancelGesture(): boolean {
   return true;
 }
 
+/**
+ * The latest history step, for feedback layers that show what an undo or redo changed. Bumped just
+ * before the change lands, so the render that shows the new project can read it.
+ */
+export const historyEvent = { seq: 0, kind: null as "undo" | "redo" | null };
+
 export function undo() {
   const s = editor.get();
   const prev = s.past[s.past.length - 1];
   if (!prev) return;
+  historyEvent.seq++;
+  historyEvent.kind = "undo";
   editor.set({
     project: prev,
     past: s.past.slice(0, -1),
@@ -233,6 +260,8 @@ export function redo() {
   const s = editor.get();
   const next = s.future[0];
   if (!next) return;
+  historyEvent.seq++;
+  historyEvent.kind = "redo";
   editor.set({
     project: next,
     future: s.future.slice(1),
@@ -529,9 +558,19 @@ export interface GridBox { x0: number; y0: number; x1: number; y1: number }
 export type PastePlacement = (bounds: GridBox) => { dx: number; dy: number };
 
 export function paste(offset = 2, place?: PastePlacement) {
-  if (!clipboard) return;
+  if (!clipboard) return false;
   const next = applyPaste(clipboard, offset, place);
   if (next) clipboard = next;
+  return !!next;
+}
+
+/** What Copy holds in this window (the system clipboard mirrors it for other tabs). */
+export const clipboardContents = () => clipboard;
+
+/** Paste a copy that came from elsewhere (another tab or window); it becomes this window's clipboard. */
+export function pasteFrom(source: SelectionClipboard, offset = 2, place?: PastePlacement) {
+  clipboard = source;
+  return paste(offset, place);
 }
 
 /** Move a prepared paste as one block (parts, notes and manual wire routes), e.g. into view. */
@@ -545,6 +584,10 @@ function placePaste(next: SelectionClipboard, project: Project, place: PastePlac
     x1: Math.max(...boxes.map((b) => b.x + b.w)),
     y1: Math.max(...boxes.map((b) => b.y + b.h)),
   });
+  return shiftPaste(next, dx, dy);
+}
+
+function shiftPaste(next: SelectionClipboard, dx: number, dy: number): SelectionClipboard {
   if (!dx && !dy) return next;
   return {
     ...next,
@@ -554,10 +597,19 @@ function placePaste(next: SelectionClipboard, project: Project, place: PastePlac
   };
 }
 
+/** New parts never land on top of old ones: the pasted block slides, as one, to the nearest clear spot. */
+function clearPaste(next: SelectionClipboard, project: Project, circuit: Circuit): SelectionClipboard {
+  const lookup = { ...project, circuits: { ...project.circuits, ...next.circuits } };
+  const { dx, dy } = clearOffset(next.parts.map((part) => partBounds(part, lookup)), takenBoxes(circuit.parts, project));
+  return shiftPaste(next, dx, dy);
+}
+
 function applyPaste(source: SelectionClipboard, offset: number, place?: PastePlacement): SelectionClipboard | null {
   const s = editor.get();
   const prepared = preparePaste(source, s.project, offset);
-  const next = place ? placePaste(prepared, s.project, place) : prepared;
+  const placed = place ? placePaste(prepared, s.project, place) : prepared;
+  // An Alt-drag copy (offset 0) is positioned by the hand; every other paste and duplicate is nudged clear.
+  const next = offset ? clearPaste(placed, s.project, activeCircuit(s)) : placed;
   if (pasteWouldRecurse(next, s.project, s.active)) {
     toast(recursivePasteWarning(s.locale), "warn");
     return null;
@@ -599,11 +651,19 @@ export function setNoteText(id: string, text: string) {
 
 /* ---------- Chips ---------- */
 
+/**
+ * Switches, buttons, clocks, lights and displays are how you drive and read a chip, so they stay on the
+ * board when a selection becomes a chip: the chip gets a pin for each one and they stay wired to it.
+ */
+export function staysOutsideChip(part: Part) {
+  return LIBRARY[part.kind]?.category === "io" && part.kind !== "const";
+}
+
 /** Figma-style "create component": turn the selection into a reusable chip. */
 export function makeChipFromSelection(name: string) {
   const s = editor.get();
   const c = activeCircuit(s);
-  const sel = new Set(s.selection.filter((id) => c.parts.some((p) => p.id === id && !p.locked)));
+  const sel = new Set(s.selection.filter((id) => c.parts.some((p) => p.id === id && !p.locked && !staysOutsideChip(p))));
   if (!sel.size) return null;
   const inside = c.parts.filter((p) => sel.has(p.id));
   const bounds = inside.map((p) => partBounds(p, s.project));

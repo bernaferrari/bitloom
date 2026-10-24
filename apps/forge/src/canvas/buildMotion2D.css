@@ -1,0 +1,46 @@
+/* Build feedback on the 2D board (BuildMotion2D.tsx). Short Web Animations drive these elements;
+   the styles only say what they look like. Reduced motion never creates them. */
+.cs-motion-ghost {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* Undo / redo: where a part was, drawn as a faint, desaturated copy. */
+.cs-motion-was {
+  filter: grayscale(1);
+}
+.cs-motion-mark {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+/* A wire end snapping into its pin: a thin ring contracting onto the pin dot. */
+.cs-snap-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* Workshop: a lane's first correct delivery (green = correct). */
+.cs-lane-beat {
+  fill: none;
+  stroke: var(--sig-high);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* Cursors say what a press will do: a movable part can be grabbed (and is held while pressed),
+   switches and buttons are pressed (pointer, from .part .interactive), pins draw wires (crosshair). */
+.cs-clear-board .cv-top .part:not(.locked) {
+  cursor: grab;
+}
+.cs-clear-board .cv-top .part:not(.locked):active {
+  cursor: grabbing;
+}
+.cs-motion {
+  pointer-events: none;
+}

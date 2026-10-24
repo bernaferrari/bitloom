@@ -9,7 +9,8 @@ import { levelById } from "../game/levels";
 import { EXAMPLES } from "../game/examples";
 import { startLevel } from "../ui/LevelPanel";
 import { I } from "../ui/icons";
-import { AppNav } from "../ui/AppNav";
+import { AppHeader } from "../ui/AppNav";
+import { ChipBadge, Glyph } from "../ui/screenKit";
 import { LocalePicker } from "../ui/LocalePicker";
 import { celebrate } from "../ui/Overlays";
 import { PARTS, TOPICS, topicById, type Section, type Topic } from "./syllabus";
@@ -225,12 +226,9 @@ export function Course() {
 
   return (
     <div className="course">
-      <header className="course-top">
-        <AppNav current="course" />
-        <div className="forge-right">
-          <LocalePicker />
-        </div>
-      </header>
+      <AppHeader current="course">
+        <LocalePicker compact />
+      </AppHeader>
       <div className={`cs-course-body${navOpen ? " cs-nav-open" : ""}`}>
         <button
           className="cs-scrim"
@@ -241,7 +239,8 @@ export function Course() {
         <aside className="cs-side" aria-label={t(C.syllabus)}>
           <div className="cs-side-head">
             <div className="cs-side-title">
-              <span>{t(C.course)}</span>
+              <Glyph kind="bulb" lit={prog.got > 0} />
+              <span className="cs-side-name">{t(C.course)}</span>
               <button className="cs-icon-btn cs-side-close" aria-label={t(C.close)} onClick={() => setNavOpen(false)}>
                 <I.x size={16} />
               </button>
@@ -262,11 +261,16 @@ export function Course() {
           <nav className="cs-side-scroll">
             {PARTS.map((p, pi) => {
               const list = TOPICS.filter((x) => x.part === pi);
+              const all = list.reduce((n, x) => n + x.sections.length, 0);
+              const got = list.reduce((n, x) => n + x.sections.filter((s) => sectionDone(x, s, done)).length, 0);
               return (
                 <section key={pi} className="cs-chapter">
                   <h3>
-                    <span>{t(C.chapter).replace("{n}", String(pi + 1))}</span>
-                    {t(p)}
+                    <ChipBadge label={pi + 1} ratio={all ? got / all : 0} size={36} />
+                    <span className="cs-chapter-names">
+                      <small>{t(C.chapter).replace("{n}", String(pi + 1))}</small>
+                      {t(p)}
+                    </span>
                   </h3>
                   {list.map((x) => {
                     const n = x.sections.length;
@@ -309,14 +313,14 @@ export function Course() {
             })}
           </nav>
         </aside>
-        <main className="cs-main" ref={mainRef}>
+        <main className="cs-main cs-kit-paper" ref={mainRef}>
           <div className="cs-column">
             <button className="btn cs-syllabus-btn" onClick={() => setNavOpen(true)}>
               <I.book size={15} />
               {t(C.syllabus)}
             </button>
             <header className="cs-topic-head">
-              <div className="cs-kicker">
+              <div className="cs-kit-eyebrow cs-kicker">
                 {t(C.chapter).replace("{n}", String(topic.part + 1))} · {t(PARTS[topic.part]!)} · <span className="cs-code">{topic.code}</span>
               </div>
               <h1>{t(topic.title)}</h1>

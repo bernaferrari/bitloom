@@ -143,7 +143,7 @@ export function Leaderboard({ order, mine, submit = true, rows = 10, bare }: Lea
       <div className="w-row">
         {me && (
           <>
-            <div className="readout forge-accent">
+            <div className="readout cs-readout-mine">
               <b>{me.score}</b>
               <span>{t(L.yourBest)}</span>
             </div>

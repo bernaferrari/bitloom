@@ -20,6 +20,7 @@ import {
   undo,
 } from "./editor";
 import { captureSelection, preparePaste } from "./clipboard";
+import { partBounds } from "../model/geometry";
 import { recursivePasteWarning } from "./clipboardCopy";
 
 const part = (id: string, kind: string, props: Part["props"] = {}): Part => ({ id, kind, x: 4, y: 6, rot: 0, props });
@@ -65,7 +66,12 @@ describe("copy and duplicate preserve a useful clipboard", () => {
     duplicateSelection(0);
     expect(activeCircuit().parts.at(-1)!.kind).toBe("led");
     paste();
-    expect(activeCircuit().parts.at(-1)).toMatchObject({ kind: "switch", x: 6, y: 8 });
+    // The copy of "a" would land on "a" itself, so it slides to the nearest clear spot.
+    const pasted = activeCircuit().parts.at(-1)!;
+    expect(pasted.kind).toBe("switch");
+    const original = partBounds(activeCircuit().parts.find((p) => p.id === "a")!, editor.get().project);
+    const box = partBounds(pasted, editor.get().project);
+    expect(box.x >= original.x + original.w || box.y >= original.y + original.h || box.x + box.w <= original.x || box.y + box.h <= original.y).toBe(true);
   });
 
   it("keeps the last copy when there is nothing reusable selected, without creating history", () => {
@@ -95,8 +101,11 @@ describe("copy and duplicate preserve a useful clipboard", () => {
     const connection = c.wires.at(-1)!;
     expect(connection.from.part).toBe(copied[0]!.id);
     expect(connection.to.part).toBe(copied[1]!.id);
-    expect(connection.via).toEqual([{ x: 14, y: 10 }, { x: 14, y: 16 }]);
-    expect(c.notes.at(-1)).toMatchObject({ x: 4, y: 5, text: "Inverter from NAND" });
+    // The duplicate lands clear of the original; routes and notes move with it as one block.
+    const dx = copied[0]!.x - 4, dy = copied[0]!.y - 6;
+    expect(copied[1]).toMatchObject({ x: 4 + dx, y: 6 + dy });
+    expect(connection.via).toEqual([{ x: 12 + dx, y: 8 + dy }, { x: 12 + dx, y: 14 + dy }]);
+    expect(c.notes.at(-1)).toMatchObject({ x: 2 + dx, y: 3 + dy, text: "Inverter from NAND" });
     expect(editor.get().selection).toEqual([...copied.map((p) => p.id), c.notes.at(-1)!.id]);
     expect(editor.get().past).toHaveLength(1);
     undo();
@@ -278,7 +287,9 @@ describe("paste protects chip composition", () => {
     paste();
     expect(activeCircuit().parts).toHaveLength(5);
     // A rejected paste must not advance the clipboard's cascading offset or replace its content.
-    expect(activeCircuit().parts.slice(-2)).toMatchObject([{ kind: "switch", x: 6, y: 8 }, { kind: "chip", x: 6, y: 8, props: { circuit: "inverter" } }]);
+    const [sw, chip] = activeCircuit().parts.slice(-2);
+    expect(sw).toMatchObject({ kind: "switch" });
+    expect(chip).toMatchObject({ kind: "chip", x: sw!.x, y: sw!.y, props: { circuit: "inverter" } });
     expect(activeCircuit().notes).toHaveLength(2);
     expect(editor.get().past).toHaveLength(1);
     undo();
@@ -356,5 +367,47 @@ describe("paste placement", () => {
     const pasted = activeCircuit().parts.find((part) => part.id === editor.get().selection[0])!;
     expect({ x: pasted.x, y: pasted.y }).toEqual({ x: 46, y: 5 });
     expect(editor.get().past).toHaveLength(1);
+  });
+});
+
+describe("the system clipboard carries a copy between tabs and windows", () => {
+  it("round-trips a copy with its chip definitions through text", async () => {
+    const { decodeClipboard, encodeClipboard, CLIPBOARD_MARKER } = await import("./clipboard");
+    const { readProject } = await import("./share");
+    loadProject(fixture());
+    const source = editor.get().project;
+    const clip = captureSelection(source, activeCircuit(), activeCircuit().parts.map((p) => p.id))!;
+    const text = encodeClipboard(clip, "pt");
+    const raw = JSON.parse(text) as { forge: string; summary: string };
+    expect(raw.forge).toBe(CLIPBOARD_MARKER);
+    expect(raw.summary).toContain("Forge");
+    const back = decodeClipboard(text, readProject)!;
+    expect(back.project).toBe(clip.project);
+    expect(back.parts.map((p) => p.id)).toEqual(clip.parts.map((p) => p.id));
+    expect(back.wires).toHaveLength(clip.wires.length);
+    expect(Object.keys(back.circuits).sort()).toEqual(Object.keys(clip.circuits).sort());
+  });
+
+  it("refuses anything that is not exactly a Forge copy", async () => {
+    const { decodeClipboard, encodeClipboard } = await import("./clipboard");
+    const { readProject } = await import("./share");
+    loadProject(fixture());
+    const clip = captureSelection(editor.get().project, activeCircuit(), activeCircuit().parts.map((p) => p.id))!;
+    const good = JSON.parse(encodeClipboard(clip)) as Record<string, unknown>;
+    const bad = (patch: Record<string, unknown>) => decodeClipboard(JSON.stringify({ ...good, ...patch }), readProject);
+    expect(decodeClipboard("hello", readProject)).toBeNull();
+    expect(decodeClipboard('{"forge":"forge-selection"', readProject)).toBeNull();
+    expect(decodeClipboard("[1,2]", readProject)).toBeNull();
+    expect(bad({ forge: "other" })).toBeNull();
+    expect(bad({ v: 2 })).toBeNull();
+    expect(bad({ parts: "nope" })).toBeNull();
+    expect(bad({ parts: [], notes: [] })).toBeNull();
+    expect(bad({ parts: [{ id: "x", kind: "warp-drive", x: 0, y: 0 }] })).toBeNull();
+    expect(bad({ parts: [{ id: "x", kind: "and", x: Infinity, y: 0 }] })).toBeNull();
+    expect(bad({ wires: [{ id: "w", from: { part: "ghost", pin: "o" }, to: { part: "nobody", pin: "i" } }] })).toBeNull();
+    expect(bad({ circuits: [] })).toBeNull();
+    expect(bad({ project: 7 })).toBeNull();
+    // A chip that arrives without its definition can't be built.
+    expect(bad({ circuits: {} })).toBeNull();
   });
 });

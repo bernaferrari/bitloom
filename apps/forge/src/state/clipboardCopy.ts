@@ -10,3 +10,17 @@ const recursivePaste = {
 } satisfies Record<Locale, string> & Text;
 
 export const recursivePasteWarning = (locale: Locale) => tx(recursivePaste, locale);
+
+const summary = {
+  en: "Forge circuit: {parts} parts, {wires} wires. Paste it into Forge.",
+  pt: "Circuito do Forge: {parts} peças, {wires} fios. Cole no Forge.",
+  fr: "Forge circuit: {parts} parts, {wires} wires. Paste it into Forge.",
+  hi: "Forge circuit: {parts} parts, {wires} wires. Paste it into Forge.",
+  "zh-TW": "Forge circuit: {parts} parts, {wires} wires. Paste it into Forge.",
+  "zh-CN": "Forge circuit: {parts} parts, {wires} wires. Paste it into Forge.",
+} satisfies Record<Locale, string> & Text;
+
+const fill = (text: string, vars: Record<string, number>) => text.replace(/\{(\w+)\}/g, (match, name: string) => (vars[name] !== undefined ? String(vars[name]) : match));
+
+/** The human line inside a copy on the system clipboard. */
+export const clipboardSummaryText = (locale: Locale, vars: { parts: number; wires: number }) => fill(tx(summary, locale), vars);

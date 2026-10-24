@@ -1,11 +1,21 @@
 import { LIBRARY } from "../model/library";
 import { placedPins } from "../model/geometry";
-import type { Circuit, Project, Vec } from "../model/types";
+import type { Circuit, Part, Project, Vec } from "../model/types";
 
 /*
  * Circuit physics: the shared, honest facts the 2D and 3D layers draw (see DESIGN-SYSTEM.md).
  * Nothing here changes the simulation; it only observes it.
  */
+
+/** Placed pins per part object (a part is immutable: a move makes a new object). Chips also depend on their definition. */
+const pinCache = new WeakMap<Part, { circuits: Project["circuits"]; pins: ReturnType<typeof placedPins> }>();
+function pinsOf(part: Part, project: Project) {
+  const hit = pinCache.get(part);
+  if (hit && (part.kind !== "chip" || hit.circuits === project.circuits)) return hit.pins;
+  const pins = placedPins(part, project);
+  pinCache.set(part, { circuits: project.circuits, pins });
+  return pins;
+}
 
 /** What the physics layer needs from the engine. */
 export interface PhysicsEngine {
@@ -36,7 +46,7 @@ export class HeatMeter {
       const def = LIBRARY[part.kind];
       if (part.kind !== "chip" && (!def || def.category === "wiring")) continue;
       let signature = "";
-      for (const pin of placedPins(part, project)) {
+      for (const pin of pinsOf(part, project)) {
         if (pin.spec.dir !== "out") continue;
         const { v, u } = engine.value(engine.netAt(part.id, pin.spec.id, "out"), pin.spec.width);
         signature += `${v}:${u},`;
@@ -114,7 +124,7 @@ export function loosePlugs(circuit: Circuit, project: Project): PinSpot[] {
   const spots: PinSpot[] = [];
   for (const part of circuit.parts) {
     if (part.kind === "tag-recv") continue;
-    for (const pin of placedPins(part, project)) {
+    for (const pin of pinsOf(part, project)) {
       if (pin.spec.dir !== "in" || pin.spec.pull !== undefined || connected.has(`${part.id}:${pin.spec.id}`)) continue;
       spots.push({ part: part.id, pin: pin.spec.id, pos: pin.pos, dir: pin.dir });
     }
@@ -126,33 +136,18 @@ export function loosePlugs(circuit: Circuit, project: Project): PinSpot[] {
  * Drivers fighting over one signal: two wires into one input, or two Send tags with the same name.
  * Only drivers that currently disagree spark: that is when real hardware shorts.
  */
-export function conflicts(circuit: Circuit, project: Project, engine: PhysicsEngine): PinSpot[] {
-  const spots: PinSpot[] = [];
-  const byPart = new Map(circuit.parts.map((part) => [part.id, part]));
-  const pinOf = (partId: string, pinId: string) => {
-    const part = byPart.get(partId);
-    return part ? placedPins(part, project).find((pin) => pin.spec.id === pinId) : undefined;
-  };
-  const valueOf = (partId: string, pinId: string, dir: "in" | "out") => {
-    const pin = pinOf(partId, pinId);
-    if (!pin) return null;
-    const { v, u } = engine.value(engine.netAt(partId, pinId, dir), pin.spec.width);
-    return `${v}:${u}`;
-  };
-  const into = new Map<string, { part: string; pin: string }[]>();
+/** Inputs with more than one driver, and Send tags sharing a name: the only places drivers can fight. */
+const contested = new WeakMap<Circuit, { inputs: [string, PinRefLite[]][]; tags: string[][]; byPart: Map<string, Part> }>();
+type PinRefLite = { part: string; pin: string };
+function contestedOf(circuit: Circuit) {
+  let hit = contested.get(circuit);
+  if (hit) return hit;
+  const into = new Map<string, PinRefLite[]>();
   for (const wire of circuit.wires) {
     const key = `${wire.to.part}:${wire.to.pin}`;
     const list = into.get(key);
     if (list) list.push(wire.from);
     else into.set(key, [wire.from]);
-  }
-  for (const [key, sources] of into) {
-    if (sources.length < 2) continue;
-    const values = new Set(sources.map((source) => valueOf(source.part, source.pin, "out")));
-    if (values.size < 2) continue;
-    const [partId, pinId] = key.split(":") as [string, string];
-    const pin = pinOf(partId, pinId);
-    if (pin) spots.push({ part: partId, pin: pinId, pos: pin.pos, dir: pin.dir });
   }
   const senders = new Map<string, string[]>();
   for (const part of circuit.parts) {
@@ -161,8 +156,38 @@ export function conflicts(circuit: Circuit, project: Project, engine: PhysicsEng
     if (list) list.push(part.id);
     else senders.set(part.label, [part.id]);
   }
-  for (const ids of senders.values()) {
-    if (ids.length < 2) continue;
+  hit = {
+    inputs: [...into].filter(([, sources]) => sources.length > 1),
+    tags: [...senders.values()].filter((ids) => ids.length > 1),
+    byPart: new Map(circuit.parts.map((part) => [part.id, part])),
+  };
+  contested.set(circuit, hit);
+  return hit;
+}
+
+export function conflicts(circuit: Circuit, project: Project, engine: PhysicsEngine): PinSpot[] {
+  const spots: PinSpot[] = [];
+  // Most circuits have no contested input at all: nothing to look at on a clock tick.
+  const { inputs, tags, byPart } = contestedOf(circuit);
+  if (!inputs.length && !tags.length) return spots;
+  const pinOf = (partId: string, pinId: string) => {
+    const part = byPart.get(partId);
+    return part ? pinsOf(part, project).find((pin) => pin.spec.id === pinId) : undefined;
+  };
+  const valueOf = (partId: string, pinId: string, dir: "in" | "out") => {
+    const pin = pinOf(partId, pinId);
+    if (!pin) return null;
+    const { v, u } = engine.value(engine.netAt(partId, pinId, dir), pin.spec.width);
+    return `${v}:${u}`;
+  };
+  for (const [key, sources] of inputs) {
+    const values = new Set(sources.map((source) => valueOf(source.part, source.pin, "out")));
+    if (values.size < 2) continue;
+    const [partId, pinId] = key.split(":") as [string, string];
+    const pin = pinOf(partId, pinId);
+    if (pin) spots.push({ part: partId, pin: pinId, pos: pin.pos, dir: pin.dir });
+  }
+  for (const ids of tags) {
     const values = new Set(ids.map((id) => valueOf(id, "i", "in")));
     if (values.size < 2) continue;
     for (const id of ids) {

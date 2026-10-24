@@ -23,9 +23,14 @@ export interface ProgramGrade {
 export function gradeProgram(src: string, pz: ProgramPuzzle): ProgramGrade {
   const prog = assemble(src);
   if (prog.errors.length) return { pass: false, size: prog.words.length, steps: 0, results: [] };
+  return gradeWords(prog.words, pz);
+}
+
+/** Grade already-assembled Mini-Beta words (from any assembler, including your own language). */
+export function gradeWords(words: number[], pz: Pick<ProgramPuzzle, "tests">): ProgramGrade {
   let steps = 0;
   const results = pz.tests.map((t) => {
-    const m = new MiniBeta(prog.words, t.inputs).run();
+    const m = new MiniBeta(words, t.inputs).run();
     steps += m.steps;
     const pass = m.halted && m.outputs.length === t.expect.length && m.outputs.every((v, i) => v === t.expect[i]);
     // a friendly reason when it's wrong
@@ -42,7 +47,7 @@ export function gradeProgram(src: string, pz: ProgramPuzzle): ProgramGrade {
               : "Some outputs have the wrong value.";
     return { pass, got: m.outputs, expect: t.expect, inputs: t.inputs, why };
   });
-  return { pass: results.every((r) => r.pass), size: prog.words.length, steps, results };
+  return { pass: results.every((r) => r.pass), size: words.length, steps, results };
 }
 
 /** ★★★ at or under par size, ★★ within 50%, ★ for any working program. */

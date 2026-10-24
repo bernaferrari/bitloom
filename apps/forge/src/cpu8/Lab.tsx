@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Editor } from "../beta/BetaLab";
 import "../beta/beta.css";
 import { assemble } from "./asm";
 import { OP_BY_NAME } from "./isa";
-import { gradeProgram, programStars, type ProgramGrade, type ProgramPuzzle } from "./grade";
+import { gradeWords, programStars, type ProgramGrade, type ProgramPuzzle } from "./grade";
 export type { ProgramGrade, ProgramPuzzle } from "./grade";
 import { sfx } from "../ui/sound";
 import { getProgress } from "../state/storage";
@@ -19,6 +19,12 @@ import { useMachine } from "./useMachine";
 import { Stars } from "../ui/game/Stars";
 import type { PuzzleWithRef } from "./puzzles";
 import { I } from "../ui/icons";
+import { assembleIsa, opExample, opSyntax } from "../isa/assemble";
+import { highlightIsa } from "../isa/highlight";
+import { isaErrorMessage, isaUi } from "../isa/isaCopy";
+import { MINIBETA, loadIsa } from "../isa/persist";
+import { isOwnLanguage, type IsaSpec } from "../isa/spec";
+import { useIsa } from "../isa/useIsa";
 
 /** The Mini-Beta you built in chapter 6 (your saved solution to the finale), if you have one. */
 export function myCpu(): { project: Project; gates: number } | null {
@@ -65,21 +71,82 @@ function highlight(src: string) {
 }
 
 const KEY = (id: string) => `forge:cpu8:${id}`;
+const LANG_KEY = "forge:cpu8:lang";
 
-export function MiniBetaLab({
-  puzzle,
-  onSolved,
-  next,
-}: {
+type Lang = "beta" | "mine";
+
+/** One error, ready to show: where it is and what is wrong. */
+interface ShownError {
+  line: number;
+  where: string;
+  message: string;
+}
+
+/**
+ * The program lab. Code is written either in the Mini-Beta's own assembly or in the language you
+ * designed in the instruction set editor (both make Mini-Beta bits). `own` is the puzzle that asks
+ * for your own language: it always uses yours, and only passes once the language is really yours.
+ */
+export function MiniBetaLab(props: {
   puzzle: PuzzleWithRef & ProgramPuzzle;
   onSolved?: (g: ProgramGrade, stars: number) => void;
   /** Where to go after a pass; becomes the one primary button. */
   next?: { label: string; go: () => void };
+  own?: boolean;
+  onEditIsa?: () => void;
+}) {
+  const locale = useStore(editor, (s) => s.locale);
+  const spec = useIsa(MINIBETA);
+  // the switch appears once you have a language of your own for the Mini-Beta
+  const hasMine = !!loadIsa(MINIBETA);
+  const [picked, setPicked] = useState<Lang>(() => (localStorage.getItem(LANG_KEY) === "mine" ? "mine" : "beta"));
+  const lang: Lang = props.own ? "mine" : hasMine ? picked : "beta";
+  const choose = (l: Lang) => {
+    setPicked(l);
+    try {
+      localStorage.setItem(LANG_KEY, l);
+    } catch {
+      /* ignore */
+    }
+  };
+  const switcher =
+    !props.own && hasMine ? (
+      <div className="cs-cpu-lang" role="group" aria-label={isaUi(locale, "language")}>
+        {(["beta", "mine"] as const).map((l) => (
+          <button key={l} type="button" aria-pressed={lang === l} onClick={() => choose(l)}>
+            {l === "beta" ? isaUi(locale, "langBeta") : isaUi(locale, "langMine")}
+          </button>
+        ))}
+      </div>
+    ) : null;
+  return <LabBody key={lang} {...props} lang={lang} spec={spec} switcher={switcher} />;
+}
+
+function LabBody({
+  puzzle,
+  onSolved,
+  next,
+  own,
+  onEditIsa,
+  lang,
+  spec,
+  switcher,
+}: {
+  puzzle: PuzzleWithRef & ProgramPuzzle;
+  onSolved?: (g: ProgramGrade, stars: number) => void;
+  next?: { label: string; go: () => void };
+  own?: boolean;
+  onEditIsa?: () => void;
+  lang: Lang;
+  spec: IsaSpec;
+  switcher: ReactNode;
 }) {
   const locale = useStore(editor, (s) => s.locale);
   const u = (key: Parameters<typeof programUi>[1], vars?: Record<string, string | number>) =>
     programUi(locale, key, vars);
-  const [src, setSrc] = useState(() => localStorage.getItem(KEY(puzzle.id)) ?? u("starter"));
+  const mine = lang === "mine";
+  const store = KEY(mine ? `${puzzle.id}:isa` : puzzle.id);
+  const [src, setSrc] = useState(() => localStorage.getItem(store) ?? (mine ? isaUi(locale, "starter") : u("starter")));
   const [testIdx, setTestIdx] = useState(0);
   const [grade, setGrade] = useState<ProgramGrade | null>(null);
   const [allOps, setAllOps] = useState(false);
@@ -91,29 +158,67 @@ export function MiniBetaLab({
   const codeRef = useRef<HTMLDivElement>(null);
   const typed = useRef(false);
   const cpu = useMemo(() => myCpu(), []);
-  const prog = useMemo(() => assemble(src), [src]);
+  const prog = useMemo(() => {
+    if (!mine) {
+      const p = assemble(src);
+      return { words: p.words, lines: p.lines, errors: p.errors.map((e): ShownError => ({ line: e.line, where: u("line", { n: e.line }), message: e.message })) };
+    }
+    const p = assembleIsa(spec, src);
+    return {
+      words: p.words,
+      lines: p.lines,
+      errors: p.errors.map((e): ShownError => ({ line: e.line, where: isaUi(locale, "where", { line: e.line, col: e.col }), message: isaErrorMessage(locale, e) })),
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [src, mine, spec, locale]);
+  const hl = useMemo(() => (mine ? highlightIsa(spec) : highlight), [mine, spec]);
   const errorLines = new Set(prog.errors.map((e) => e.line));
   const test = puzzle.tests[testIdx]!;
-  const run = useMachine(prog.words, prog.lines, src, test.inputs, locale, `${puzzle.id}|${src}|${testIdx}`);
+  const run = useMachine(prog.words, prog.lines, src, test.inputs, locale, `${puzzle.id}|${lang}|${src}|${testIdx}`);
   const featured = useMemo(() => usedOps(puzzle.reference), [puzzle.reference]);
   const shownOps = allOps ? PALETTE.map((p) => p.name) : featured;
-  const stars = grade ? programStars(grade, puzzle) : 0;
+  /** Instructions you can add: the Mini-Beta's, or your language's (one per name). */
+  const palette = useMemo(() => {
+    if (!mine) return PALETTE.filter((p) => shownOps.includes(p.name)).map((p) => ({ name: p.name, template: p.template, plain: opPlain(locale, p.name), formula: opFormula(p.name, locale) }));
+    const seen = new Set<string>();
+    return spec.ops
+      .filter((o) => (seen.has(o.name.toUpperCase()) ? false : (seen.add(o.name.toUpperCase()), true)))
+      .map((o) => ({ name: o.name, template: opExample(spec, o), plain: o.note ?? "", formula: opSyntax(o) }));
+  }, [mine, spec, shownOps, locale]);
+  /** The own-language puzzle only counts once the language really is yours. */
+  const notYours = !!own && !isOwnLanguage(spec);
+  const passed = !!grade?.pass && !notYours;
+  const stars = grade && passed ? programStars(grade, puzzle) : 0;
 
   useEffect(() => {
     try {
-      localStorage.setItem(KEY(puzzle.id), src);
+      localStorage.setItem(store, src);
     } catch {
       /* ignore */
     }
     setGrade(null);
     setOnCpu(null);
-  }, [src, puzzle.id]);
+  }, [src, store, spec]);
+
+  const check = (auto = false) => {
+    const g: ProgramGrade = prog.errors.length ? { pass: false, size: prog.words.length, steps: 0, results: [] } : gradeWords(prog.words, puzzle);
+    setGrade(g);
+    const ok = g.pass && !notYours;
+    sfx(ok ? "success" : "fail");
+    if (ok) onSolved?.(g, programStars(g, puzzle));
+    else if (!auto) {
+      // show the first failing test on the machine, so the mismatch is right there
+      const bad = g.results.findIndex((r) => !r.pass);
+      if (bad >= 0) {
+        setTestIdx(bad);
+        setReplay((n) => n + 1);
+      }
+    }
+  };
 
   const runOnCpu = () => {
     if (!cpu || prog.errors.length) return sfx("fail");
-    const runs = puzzle.tests.map((t, i) =>
-      runCpu(cpu.project, prog.words, t.inputs, u("test", { n: i + 1 })),
-    );
+    const runs = puzzle.tests.map((t, i) => runCpu(cpu.project, prog.words, t.inputs, u("test", { n: i + 1 })));
     setOnCpu({ runs, playing: true });
     sfx("tick");
   };
@@ -125,6 +230,12 @@ export function MiniBetaLab({
     // the verdict can land below the fold: bring it into view
     void resultRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [grade]);
+  /** A Run that reaches the end grades every test: a passing run is a solved program. */
+  const ended = !!run.m && !run.playing && (run.m.halted || run.m.starved || run.m.steps >= 10_000);
+  useEffect(() => {
+    if (ended && !grade && !prog.errors.length) check(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ended]);
 
   const step = () => {
     if (prog.errors.length) return sfx("fail");
@@ -134,21 +245,6 @@ export function MiniBetaLab({
   const play = () => {
     if (prog.errors.length) return sfx("fail");
     run.play();
-  };
-  const check = () => {
-    const g = gradeProgram(src, puzzle);
-    setGrade(g);
-    const st = programStars(g, puzzle);
-    sfx(g.pass ? "success" : "fail");
-    if (g.pass) onSolved?.(g, st);
-    else {
-      // show the first failing test on the machine, so the mismatch is right there
-      const bad = g.results.findIndex((r) => !r.pass);
-      if (bad >= 0) {
-        setTestIdx(bad);
-        setReplay((n) => n + 1);
-      }
-    }
   };
   /** Add an instruction on its own line at the cursor. */
   const insert = (template: string) => {
@@ -166,48 +262,54 @@ export function MiniBetaLab({
     });
   };
   const pcLine = run.m && !run.m.halted ? prog.lines[run.m.pc] : undefined;
-  const passed = !!grade?.pass;
 
   return (
     <div className="cs-cpu-lab">
       <section className="cs-cpu-code" ref={codeRef}>
         <div className="cs-cpu-code-head">
           <b>{u("code")}</b>
+          {switcher}
           <span className="mono">
             {u("costSize")} {prog.words.length}
           </span>
         </div>
+        {mine && (
+          <div className="cs-cpu-own">
+            <span>{isOwnLanguage(spec) ? isaUi(locale, "ownStrip", { name: spec.name }) : isaUi(locale, "ownStripStock")}</span>
+            {onEditIsa && (
+              <button type="button" className="cs-cpu-link" onClick={onEditIsa}>
+                {isaUi(locale, "editIsa")}
+              </button>
+            )}
+          </div>
+        )}
         <div className="bl cs-cpu-editor" onFocus={() => (typed.current = true)}>
-          <Editor value={src} onChange={setSrc} errorLines={errorLines} pcLine={pcLine} hl={highlight} />
+          <Editor value={src} onChange={setSrc} errorLines={errorLines} pcLine={pcLine} hl={hl} />
         </div>
         {prog.errors.length > 0 && (
           <div className="cs-cpu-errors" role="alert">
             {prog.errors.slice(0, 4).map((e, i) => (
               <div key={i}>
-                <b>{u("line", { n: e.line })}</b> {e.message}
+                <b>{e.where}</b> {e.message}
               </div>
             ))}
           </div>
         )}
         <div className="cs-cpu-palette">
           <div className="cs-cpu-palette-head">
-            <b>{allOps ? u("paletteAll") : u("palette")}</b>
+            <b>{mine ? spec.name : allOps ? u("paletteAll") : u("palette")}</b>
             <span>{u("paletteHint")}</span>
-            <button type="button" className="cs-cpu-link" onClick={() => setAllOps(!allOps)} aria-expanded={allOps}>
-              {allOps ? u("paletteFewer") : u("paletteAll")}
-            </button>
+            {!mine && (
+              <button type="button" className="cs-cpu-link" onClick={() => setAllOps(!allOps)} aria-expanded={allOps}>
+                {allOps ? u("paletteFewer") : u("paletteAll")}
+              </button>
+            )}
           </div>
           <div className="cs-cpu-ops">
-            {PALETTE.filter((p) => shownOps.includes(p.name)).map((p) => (
-              <button
-                key={p.name}
-                type="button"
-                className="cs-cpu-op"
-                onClick={() => insert(p.template)}
-                title={`${p.template}  ·  ${opFormula(p.name, locale)}`}
-              >
+            {palette.map((p) => (
+              <button key={p.name} type="button" className="cs-cpu-op" onClick={() => insert(p.template)} title={`${p.template}  ·  ${p.formula}`}>
                 <code>{p.name}</code>
-                <span>{opPlain(locale, p.name)}</span>
+                <span>{p.plain}</span>
               </button>
             ))}
           </div>
@@ -220,19 +322,14 @@ export function MiniBetaLab({
             <button type="button" className="cs-cpu-btn" onClick={step}>
               <I.step size={16} /> {u("step")}
             </button>
-            <button type="button" className="cs-cpu-btn" onClick={play} aria-pressed={run.playing}>
+            <button type="button" className="cs-cpu-btn" data-variant={passed ? undefined : "primary"} onClick={play} aria-pressed={run.playing} title={u("autoChecked")}>
               {run.playing ? <I.pause size={16} /> : <I.play size={16} />} {run.playing ? u("pause") : u("run")}
             </button>
             <button type="button" className="cs-cpu-btn" data-variant="ghost" onClick={run.reset} disabled={!run.m}>
               <I.reset size={16} /> {u("reset")}
             </button>
           </div>
-          <button
-            type="button"
-            className="cs-cpu-btn"
-            data-variant={passed && next ? undefined : "primary"}
-            onClick={check}
-          >
+          <button type="button" className="cs-cpu-btn" onClick={() => check()}>
             <I.check size={16} /> {u("check")}
           </button>
         </div>
@@ -270,20 +367,31 @@ export function MiniBetaLab({
         />
 
         {grade && (
-          <div className="cs-cpu-result" data-pass={grade.pass || undefined} role="status" ref={resultRef}>
+          <div className="cs-cpu-result" data-pass={passed || undefined} data-almost={(grade.pass && notYours) || undefined} role="status" ref={resultRef}>
             <div className="cs-cpu-result-head">
               <b>
-                {grade.pass
-                  ? u("works")
-                  : grade.results.length
-                    ? u("failsTests", { n: grade.results.filter((r) => !r.pass).length, total: grade.results.length })
-                    : prog.errors[0]
-                      ? `${u("line", { n: prog.errors[0].line })} · ${prog.errors[0].message}`
-                      : ""}
+                {grade.pass && notYours
+                  ? isaUi(locale, "needOwnTitle")
+                  : grade.pass
+                    ? u("works")
+                    : grade.results.length
+                      ? u("failsTests", { n: grade.results.filter((r) => !r.pass).length, total: grade.results.length })
+                      : prog.errors[0]
+                        ? `${prog.errors[0].where} · ${prog.errors[0].message}`
+                        : ""}
               </b>
-              {grade.pass && <Stars n={stars} className="cs-cpu-stars" size={20} label={`${stars}/3`} />}
+              {passed && <Stars n={stars} className="cs-cpu-stars" size={20} label={`${stars}/3`} />}
             </div>
-            {grade.pass ? (
+            {grade.pass && notYours ? (
+              <>
+                <p className="cs-cpu-result-note">{isaUi(locale, "needOwn")}</p>
+                {onEditIsa && (
+                  <button type="button" className="cs-cpu-btn" data-variant="primary" onClick={onEditIsa}>
+                    {isaUi(locale, "editIsa")} <I.arrowRight size={16} />
+                  </button>
+                )}
+              </>
+            ) : grade.pass ? (
               <>
                 <div className="cs-cpu-costs">
                   <div data-par={grade.size <= puzzle.par.size || undefined}>
@@ -297,6 +405,7 @@ export function MiniBetaLab({
                     <span>{u("costPar", { n: puzzle.par.steps })}</span>
                   </div>
                 </div>
+                {own && <p className="cs-cpu-result-note">{isaUi(locale, "ownPassed", { name: spec.name })}</p>}
                 {stars < 3 && <p className="cs-cpu-result-note">{u("starsRule", { n: puzzle.par.size })}</p>}
                 {next && (
                   <button type="button" className="cs-cpu-btn" data-variant="primary" onClick={next.go}>
@@ -315,13 +424,7 @@ export function MiniBetaLab({
         )}
 
         {cpu && (
-          <button
-            type="button"
-            className="cs-cpu-btn"
-            onClick={runOnCpu}
-            disabled={prog.errors.length > 0}
-            title={u("runMineHint")}
-          >
+          <button type="button" className="cs-cpu-btn" onClick={runOnCpu} disabled={prog.errors.length > 0} title={u("runMineHint")}>
             <I.chip size={16} /> {u("runMine")}
           </button>
         )}
@@ -332,7 +435,12 @@ export function MiniBetaLab({
             gates={cpu.gates}
             expect={puzzle.tests.map((t) => t.expect)}
             playing={onCpu.playing}
-            onPlayed={() => setOnCpu({ ...onCpu, playing: false })}
+            onPlayed={() => {
+              setOnCpu({ ...onCpu, playing: false });
+              // your own CPU getting every test right is a solve too
+              const same = (a: number[], b: number[]) => a.length === b.length && a.every((v, i) => v === b[i]);
+              if (!grade && onCpu.runs.every((r, i) => r.pass && same(r.got, puzzle.tests[i]!.expect))) check(true);
+            }}
             onPick={(i) => (setTestIdx(i), setOnCpu({ ...onCpu, playing: true }))}
           />
         )}
@@ -340,6 +448,7 @@ export function MiniBetaLab({
     </div>
   );
 }
+
 
 /** Your program, on the computer you built from NAND gates: the run plays back, then every test's verdict. */
 function OnYourCpu({

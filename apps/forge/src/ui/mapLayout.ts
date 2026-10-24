@@ -151,14 +151,41 @@ export function puzzleNumber(n: ResearchNode): number {
 
 /**
  * The single step Home, the map and a solved puzzle's "Next" button all point at: the
- * lowest-numbered open puzzle, else the first objective (lessons, workshop goals, orders).
+ * lowest-numbered open puzzle. With none open, the open step that unlocks the next puzzle (a
+ * lesson or a workshop goal it needs), and only then the first objective (orders included).
  */
 export function nextStep(
   state: Map<string, string>,
   objectives: ResearchNode[],
 ): ResearchNode | undefined {
-  const open = NODES.filter((n) => n.kind === "level" && state.get(n.id) === "available" && puzzleNumber(n) > 0).sort(
-    (a, b) => puzzleNumber(a) - puzzleNumber(b),
-  );
-  return open[0] ?? objectives[0];
+  const byNumber = (a: ResearchNode, b: ResearchNode) => puzzleNumber(a) - puzzleNumber(b);
+  const puzzles = NODES.filter((n) => n.kind === "level" && puzzleNumber(n) > 0).sort(byNumber);
+  const open = puzzles.find((n) => state.get(n.id) === "available");
+  if (open) return open;
+  for (const p of puzzles) {
+    if (state.get(p.id) !== "locked") continue;
+    const gate = p.deps.map((d) => nodeById(d)).find((d) => d && state.get(d.id) === "available");
+    if (gate) return gate;
+  }
+  return objectives[0];
+}
+
+export type Tally = { done: number; total: number };
+
+/**
+ * One way to count, on every screen: puzzles are the campaign's puzzles (LEVELS), and the other
+ * steps on the map (lessons, workshop goals, orders, CPU programs) are counted on their own.
+ * Pass `chapter` to count one chapter of the map.
+ */
+export function tallies(state: Map<string, string>, chapter?: number): Record<ResearchNode["kind"], Tally> {
+  const of = chapter === undefined ? null : nodeChapters();
+  const out = { level: { done: 0, total: 0 }, topic: { done: 0, total: 0 }, milestone: { done: 0, total: 0 }, order: { done: 0, total: 0 }, program: { done: 0, total: 0 } };
+  for (const n of NODES) {
+    if (of && of.get(n.id) !== chapter) continue;
+    if (n.kind === "level" && !levelById(n.ref)) continue;
+    const t = out[n.kind];
+    t.total++;
+    if (state.get(n.id) === "done") t.done++;
+  }
+  return out;
 }

@@ -548,7 +548,18 @@ export class Engine {
 
   /* ---------- Stats ---------- */
 
+  /** Gates, transistors and the critical path depend only on the compiled structure: computed once per compile. */
   stats() {
+    if (this.statsFor !== this.nodes) {
+      this.statsCache = this.computeStats();
+      this.statsFor = this.nodes;
+    }
+    return { ...this.statsCache!, path: [...this.statsCache!.path] };
+  }
+  private statsFor: SimNode[] | null = null;
+  private statsCache: ReturnType<Engine["computeStats"]> | null = null;
+
+  private computeStats() {
     let gates = 0;
     let transistors = 0;
     for (const n of this.nodes) {

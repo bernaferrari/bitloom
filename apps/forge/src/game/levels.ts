@@ -1,5 +1,6 @@
 import type { Locale, Text } from "../i18n";
 import { CAMPAIGN_LEVELS } from "./campaignLevels";
+import { ARC_LEVELS } from "./blueprintArc";
 import type { CpuSpec } from "../cpu8/harness";
 
 export interface LevelIO {
@@ -611,7 +612,10 @@ const ORDER = [
   // Logic from NAND
   "not", "and", "and3", "or", "nor", "mirror", "anotb", "xor", "xnor", "parity", "majority", "sop", "gate", "mux", "mux4", "demux", "dec1", "dec2", "encoder",
   // Arithmetic
-  "half", "full", "adder4", "inc4", "addc4", "adder8", "negate", "sub4", "eq4", "lt4", "shift1", "barrel", "mul2", "flags", "lts4",
+  "half", "full", "adder4",
+  // The blueprint arc: make a chip, repeat it, upgrade every copy (blueprintArc.ts)
+  "chipit", "repeat4", "upgrade",
+  "inc4", "addc4", "adder8", "negate", "sub4", "eq4", "lt4", "shift1", "barrel", "mul2", "flags", "lts4",
   // Memory
   "norlatch", "latch", "dlatch", "flipflop", "reg1", "toggle", "counter", "dff2", "shift4", "reg4", "counter4", "pick4", "ram4", "regfile", "rom",
   // State machines
@@ -627,6 +631,7 @@ const ORDER = [
 const ALL: Record<string, Level> = {
   ...Object.fromEntries(BASE.map((l) => [l.id, l])),
   ...Object.fromEntries(Object.entries(CAMPAIGN_LEVELS).map(([id, l]) => [id, { id, ...l }])),
+  ...Object.fromEntries(Object.entries(ARC_LEVELS).map(([id, l]) => [id, { id, ...l }])),
 };
 
 export const LEVELS: Level[] = ORDER.map((id) => {

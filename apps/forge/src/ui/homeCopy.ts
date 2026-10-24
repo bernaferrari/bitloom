@@ -72,6 +72,9 @@ const copy = {
   ],
   hoursAgo: ["{n} h ago", "há {n} h", "il y a {n} h", "{n} घंटे पहले", "{n} 小時前", "{n} 小时前"],
   pathsTitle: ["Pick a way in", "Escolha por onde começar", "Choisis par où commencer", "शुरू करने का तरीका चुनें", "選擇開始方式", "选择开始方式"],
+  pathsSub: ["Four ways in, one world. Everything you finish shows on Progress.", "Quatro caminhos, um só mundo. Tudo o que você conclui aparece em Progresso.", "Four ways in, one world. Everything you finish shows on Progress.", "Four ways in, one world. Everything you finish shows on Progress.", "Four ways in, one world. Everything you finish shows on Progress.", "Four ways in, one world. Everything you finish shows on Progress."],
+  recentSub: ["Saved on this device as you build.", "Salvos neste aparelho enquanto você monta.", "Saved on this device as you build.", "Saved on this device as you build.", "Saved on this device as you build.", "Saved on this device as you build."],
+  examplesSub: ["Real circuits, already running. Open one and change anything.", "Circuitos de verdade, já funcionando. Abra um e mude o que quiser.", "Real circuits, already running. Open one and change anything.", "Real circuits, already running. Open one and change anything.", "Real circuits, already running. Open one and change anything.", "Real circuits, already running. Open one and change anything."],
   playTitle: ["Puzzle map", "Mapa de desafios", "Carte des défis", "पहेली मानचित्र", "關卡地圖", "关卡地图"],
   playBlurb: [
     "Solve puzzles, from one wire to a working CPU.",
@@ -91,6 +94,7 @@ const copy = {
     "互動課程，從位元到平行處理器。",
     "互动课程，从比特到并行处理器。",
   ],
+  learnSteps: ["{done} of {total} lesson steps done", "{done} de {total} passos de lição feitos", "{done} of {total} lesson steps done", "{done} of {total} lesson steps done", "{done} of {total} lesson steps done", "{done} of {total} lesson steps done"],
   learnProgress: ["{done} of {total} topics started", "{done} de {total} tópicos iniciados", "{done} sur {total} thèmes commencés", "{total} में से {done} विषय शुरू", "已開始 {done}/{total} 個主題", "已开始 {done}/{total} 个主题"],
   workshopBlurb: [
     "Put the circuits you solved to work filling factory orders.",

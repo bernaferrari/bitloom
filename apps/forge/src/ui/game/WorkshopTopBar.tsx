@@ -5,6 +5,7 @@ import { editor, engine, exitChip, openCircuit, requestFit, setView, toast, undo
 import { signalView, setSignalDetail } from "../../state/signalView";
 import { useStore } from "../../state/store";
 import { downloadJson, shareLink } from "../../state/storage";
+import { ShareButton } from "../share/SharePopover";
 import { FactoryCard } from "../Factory";
 import { I } from "../icons";
 import { LocalePicker } from "../LocalePicker";
@@ -135,6 +136,8 @@ export function WorkshopTopBar() {
       </div>
 
       <div className="gm-top gm-top-right" ref={root}>
+        {/* A puzzle shares as a solution link: the friend who opens it sees the same puzzle checked again. */}
+        {level && !inChip && <ShareButton />}
         <button
           type="button"
           className="cs-game-icon tip"
@@ -229,7 +232,7 @@ export function WorkshopTopBar() {
             <MenuItem icon="search" label={t("gm.commands")} kbd="⌘K" onClick={() => openModal("palette")} />
             <hr />
             <MenuItem icon="download" label={t("top.export")} onClick={() => (downloadJson(project), setPop(null))} />
-            <MenuItem icon="share" label={t("top.share")} onClick={() => (share(), setPop(null))} />
+            {!level && <MenuItem icon="share" label={t("top.share")} onClick={() => (share(), setPop(null))} />}
           </div>
         )}
       </div>

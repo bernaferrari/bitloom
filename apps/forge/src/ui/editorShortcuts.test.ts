@@ -31,19 +31,31 @@ afterEach(() => {
 });
 
 describe("editor shortcuts respect native controls", () => {
-  it("leaves button activation, selection navigation and deletion to the focused control", () => {
+  it("leaves button activation, selection navigation and list deletion to the focused control", () => {
     const button = document.createElement("button");
     const icon = document.createElement("span");
     button.append(icon);
-    document.body.append(button);
+    const option = document.createElement("div");
+    option.setAttribute("role", "option");
+    document.body.append(button, option);
     button.focus();
-    for (const key of [" ", "Enter", "ArrowLeft", "Backspace", "Delete"]) {
+    for (const key of [" ", "Enter", "ArrowLeft"]) {
       expect(press(icon, key).defaultPrevented).toBe(false);
     }
+    for (const key of ["Backspace", "Delete"]) press(option, key);
     expect(keyState.space).toBe(false);
     expect(activeCircuit().parts[0]).toMatchObject({ x: 10, y: 12, rot: 0 });
     expect(activeCircuit().parts).toHaveLength(1);
     expect(editor.get().view).toBe("2d");
+  });
+
+  it("still deletes the selection after a click on an inspector button such as Rotate", () => {
+    const button = document.createElement("button");
+    document.body.append(button);
+    button.focus();
+    editor.set({ selection: [activeCircuit().parts[0]!.id] });
+    press(button, "Delete");
+    expect(activeCircuit().parts).toHaveLength(0);
   });
 
   it("does not steal editable text or modal shortcuts", () => {

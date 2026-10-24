@@ -5,7 +5,7 @@ import type { Circuit, ChipVersion, Part, Project, Wire } from "../model/types";
 import { circuitArea } from "../sim/area";
 import { circuitTiming } from "../sim/timing";
 import { chipLoopText } from "./chipLoopCopy";
-import { activeCircuit, commit, editor, makeChipFromSelection, toast } from "./editor";
+import { activeCircuit, commit, editor, makeChipFromSelection, staysOutsideChip, toast } from "./editor";
 import { uid } from "./store";
 import { revealRegion } from "../canvas/place";
 
@@ -67,8 +67,14 @@ export function takeChipRename(chipId: string) {
 export function makeChipNow(): string | null {
   const s = editor.get();
   const circuit = activeCircuit(s);
-  const selected = new Set(s.selection.filter((id) => circuit.parts.some((part) => part.id === id && !part.locked)));
-  if (!selected.size) return null;
+  const movable = circuit.parts.filter((part) => s.selection.includes(part.id) && !part.locked);
+  if (!movable.length) return null;
+  // Switches and lights stay on the board as the chip's pins; a selection of only those has no inside.
+  const selected = new Set(movable.filter((part) => !staysOutsideChip(part)).map((part) => part.id));
+  if (!selected.size) {
+    toast(chipLoopText(s.locale, "onlyIo"), "warn");
+    return null;
+  }
   const name = autoChipName(circuit, selected, s.project, s.locale);
   const chipId = makeChipFromSelection(name);
   if (!chipId) return null;

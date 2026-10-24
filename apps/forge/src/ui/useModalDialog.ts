@@ -13,6 +13,17 @@ function focusableWithin(dialog: HTMLDialogElement): HTMLElement[] {
   });
 }
 
+/**
+ * A text field never gets the keyboard back when a dialog closes unless it really opened the dialog:
+ * otherwise a sheet opened by a shortcut or a click (Safari leaves focus where it was on button
+ * clicks) would hand focus back to a name field, and the next shortcut keys would be typed into it.
+ */
+function isTextEntry(element: Element | null): boolean {
+  if (!(element instanceof HTMLElement)) return false;
+  if (element.isContentEditable || element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement) return true;
+  return element instanceof HTMLInputElement && !["button", "checkbox", "radio", "range", "color", "file", "submit", "reset", "image"].includes(element.type);
+}
+
 /** Capture a durable trigger before a temporary menu item unmounts. */
 export function rememberModalOpener(element: HTMLElement | null) {
   if (!openDialogs.size && element?.isConnected) sessionOpener = element;
@@ -27,8 +38,11 @@ export function useModalDialog(open: boolean, onClose: () => void) {
   useLayoutEffect(() => {
     const dialog = ref.current;
     if (!open || !dialog) return;
-    if (!sessionOpener)
-      sessionOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (!sessionOpener) {
+      const active = document.activeElement;
+      if (isTextEntry(active)) (active as HTMLElement).blur();
+      else sessionOpener = active instanceof HTMLElement ? active : null;
+    }
     openDialogs.add(dialog);
     const isTop = () => [...openDialogs].at(-1) === dialog;
     const touch =

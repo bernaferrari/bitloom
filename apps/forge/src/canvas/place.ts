@@ -7,6 +7,8 @@ import { resolveConnectionPort } from "../model/connection";
 import { connectionMessage } from "../ui/connectionCopy";
 import { quickConnectionWarning } from "../ui/quickConnectionCopy";
 import { partLabel } from "../i18n";
+import { ghostRect, placeHeld } from "../ui/game/placing";
+import { nearestFreeSpot, takenBoxes, unionBox } from "./freeSpot";
 
 export const viewport = { w: 800, h: 600 };
 
@@ -29,54 +31,36 @@ function sizeOf(kind: string, chipId?: string) {
   return def.geom(def.defaults);
 }
 
-/** Find the closest clear integer top-left, without scanning empty grid cells or changing the camera. */
-function automaticPosition(x: number, y: number, size: { w: number; h: number }) {
+/** Find the closest clear integer top-left on the active circuit, without changing the camera. */
+export function freeSpotFor(x: number, y: number, size: { w: number; h: number }) {
   const state = editor.get();
-  const gap = 1;
-  // Each rectangle describes the integer top-left positions that would overlap an existing body + gap.
-  const blocked = activeCircuit(state).parts.map((part) => {
-    const bounds = partBounds(part, state.project);
-    return {
-      x0: Math.floor(bounds.x - size.w - gap) + 1,
-      x1: Math.ceil(bounds.x + bounds.w + gap) - 1,
-      y0: Math.floor(bounds.y - size.h - gap) + 1,
-      y1: Math.ceil(bounds.y + bounds.h + gap) - 1,
-    };
-  });
-  if (!blocked.some((box) => x >= box.x0 && x <= box.x1 && y >= box.y0 && y <= box.y1)) return { x, y };
+  // The new part's own caption row needs room too, so it never prints over the part under it.
+  return nearestFreeSpot(x, y, { w: size.w, h: size.h + 1 }, takenBoxes(activeCircuit(state).parts, state.project));
+}
 
-  // A nearest free point has the original x or touches a forbidden rectangle's vertical edge.
-  // At each such x, merging blocked y intervals gives the closest free y directly.
-  const columns = [...new Set([x, ...blocked.flatMap((box) => [box.x0 - 1, box.x1 + 1])])]
-    .sort((a, b) => Math.abs(a - x) - Math.abs(b - x) || b - a);
-  let best = { x, y };
-  let distance = Infinity;
-  for (const column of columns) {
-    const dx2 = (column - x) ** 2;
-    if (dx2 > distance) break;
-    const intervals = blocked.filter((box) => column >= box.x0 && column <= box.x1).sort((a, b) => a.y0 - b.y0);
-    const merged: { y0: number; y1: number }[] = [];
-    for (const interval of intervals) {
-      const last = merged.at(-1);
-      if (last && interval.y0 <= last.y1 + 1) last.y1 = Math.max(last.y1, interval.y1);
-      else merged.push({ y0: interval.y0, y1: interval.y1 });
-    }
-    const band = merged.find((interval) => y >= interval.y0 && y <= interval.y1);
-    const row = band ? y - (band.y0 - 1) < band.y1 + 1 - y ? band.y0 - 1 : band.y1 + 1 : y;
-    const d2 = dx2 + (row - y) ** 2;
-    if (d2 < distance) {
-      best = { x: column, y: row };
-      distance = d2;
-    }
-  }
-  return best;
+/** Where the held part would really land for a pointer at a world point: the ghost, nudged clear of other parts. */
+export function heldLanding(wx: number, wy: number) {
+  const p = editor.get().placing;
+  if (!p) return null;
+  const r = ghostRect(p.kind, p.chip, p.rot, wx, wy);
+  const spot = freeSpotFor(r.x, r.y, r);
+  return { ...r, x: spot.x, y: spot.y, nudged: spot.x !== r.x || spot.y !== r.y };
+}
+
+/** Click-to-place: stamp the held part at the nearest clear spot under the pointer. */
+export function placeHeldFree(wx: number, wy: number) {
+  // The Workshop floor has its own tile rules.
+  if (editor.get().project.workshop) return placeHeld(wx, wy);
+  const landing = heldLanding(wx, wy);
+  if (!landing) return null;
+  return placeHeld(landing.x + landing.w / 2, landing.y + landing.h / 2);
 }
 
 /** Place a part centred on a world point (grid units). */
 export function placeAt(kind: string, wx: number, wy: number, chipId?: string) {
   const g = sizeOf(kind, chipId);
-  const x = Math.round(wx - g.w / 2);
-  const y = Math.round(wy - g.h / 2);
+  // A drop over a part lands beside it instead of on top of it.
+  const { x, y } = freeSpotFor(Math.round(wx - g.w / 2), Math.round(wy - g.h / 2), g);
   const id = addPart(kind, x, y, kind === "chip" ? { circuit: chipId! } : {});
   sfx("drop");
   return id;
@@ -110,7 +94,7 @@ export function placeFromQuickAdd(q: QuickAdd, kind: string, chipId?: string) {
       y = Math.round(q.wy - py);
     }
   } else {
-    const position = automaticPosition(x, y, g);
+    const position = freeSpotFor(x, y, g);
     x = position.x;
     y = position.y;
   }
@@ -153,4 +137,12 @@ export function revealRegion(r: { x0: number; y0: number; x1: number; y1: number
   const dx = r.x0 * G < left ? r.x0 * G - left : r.x1 * G > right ? r.x1 * G - right : 0;
   const dy = r.y0 * G < top ? r.y0 * G - top : r.y1 * G > bottom ? r.y1 * G - bottom : 0;
   if (dx || dy) editor.set({ camera: { ...cam, x: cam.x + dx, y: cam.y + dy } });
+}
+
+/** Bring the current selection into view after it landed somewhere new (a paste nudged clear, a duplicate). */
+export function revealSelection() {
+  const s = editor.get();
+  const selected = new Set(s.selection);
+  const box = unionBox(activeCircuit(s).parts.filter((part) => selected.has(part.id)).map((part) => partBounds(part, s.project)));
+  if (box) revealRegion({ x0: box.x - 1, y0: box.y - 1, x1: box.x + box.w + 1, y1: box.y + box.h + 1 });
 }

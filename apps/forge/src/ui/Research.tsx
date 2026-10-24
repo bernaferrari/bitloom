@@ -1,3 +1,4 @@
+import { ChipBadge } from "./screenKit";
 import { layoutLength } from "../layoutStyle";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -5,7 +6,7 @@ import { CHAPTERS, levelById } from "../game/levels";
 import { scoreKind } from "../game/score";
 import { tx, type Locale } from "../i18n";
 import { LIBRARY } from "../model/library";
-import { NODES, nodeById, researchProgress, type NodeState, type ResearchNode } from "../game/research";
+import { NODES, mapFocus, nodeById, unlockFrontier, type NodeState, type ResearchNode } from "../game/research";
 import { editor } from "../state/editor";
 import { useStore } from "../state/store";
 import { getProgress } from "../state/storage";
@@ -22,7 +23,7 @@ import { UPGRADES, factory, lineRate, upgradeState } from "../game/factory";
 import { TOPICS } from "../course/syllabus";
 import { homeText, kindLabel } from "./homeCopy";
 import { mapText, type MapKey } from "./mapCopy";
-import { chapterCount, layoutChapter, nextStep, nodeChapters, puzzleNumber } from "./mapLayout";
+import { chapterCount, layoutChapter, nextStep, nodeChapters, puzzleNumber, tallies } from "./mapLayout";
 import { Stars, starCount } from "./game/Stars";
 import { programText } from "../cpu8/programCopy";
 import "./researchMap.css";
@@ -64,12 +65,19 @@ function nodeTitle(n: ResearchNode, locale: Locale) {
 export function Research() {
   const locale = useStore(editor, (s) => s.locale);
   const { state, objectives } = useResearch();
-  const prog = researchProgress();
+  // Puzzles are counted the same way as Home and Progress; the other steps get their own counts.
+  const count = tallies(state);
   const next = nextStep(state, objectives);
   const also = objectives.filter((o) => o.id !== next?.id).slice(0, 2);
   const chapters = nodeChapters();
   const names = CHAPTERS[locale] ?? CHAPTERS.en;
-  const [selected, setSelected] = useState<string | null>(null);
+  // A link to a locked puzzle lands here with that puzzle open and what unlocks it.
+  const [focus] = useState(() => {
+    const f = mapFocus.get();
+    if (f.node) mapFocus.set({ node: null, locked: false });
+    return f;
+  });
+  const [selected, setSelected] = useState<string | null>(focus.node);
   const [overrides, setOverrides] = useState<Record<number, boolean>>({});
   const lane = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(1000);
@@ -98,7 +106,8 @@ export function Research() {
         const done = members.filter((n) => state.get(n.id) === "done").length;
         const open = members.filter((n) => state.get(n.id) === "available").length;
         const status = done === members.length ? "done" : done + open === 0 ? "locked" : "current";
-        return { i, total: members.length, done, open, status } as const;
+        const puzzles = tallies(state, i).level;
+        return { i, total: members.length, done, open, status, puzzles } as const;
       }).filter((c) => c.total > 0),
     [chapters, state],
   );
@@ -107,8 +116,9 @@ export function Research() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [summaries, width, narrow],
   );
+  const focusChapter = focus.node ? chapters.get(focus.node) : undefined;
   const isOpen = (c: (typeof summaries)[number]) =>
-    overrides[c.i] ?? (next ? chapters.get(next.id) === c.i : c.status === "current");
+    overrides[c.i] ?? (focusChapter !== undefined ? focusChapter === c.i : next ? chapters.get(next.id) === c.i : c.status === "current");
 
   // Open on the frontier: the next step is in view, not the very first node.
   const nextRef = useRef<HTMLButtonElement>(null);
@@ -131,15 +141,22 @@ export function Research() {
       <AppHeader current="research">
         <LocalePicker compact />
       </AppHeader>
-      <div className="cs-map-scroll">
+      <div className="cs-map-scroll cs-kit-paper">
         <div className="cs-map-inner">
           <section className="cs-map-hero" aria-labelledby="map-title">
             <div className="cs-map-hero-copy">
-              <h1 id="map-title">{homeText(locale, "playTitle")}</h1>
+              <h1 id="map-title" className="cs-kit-title">{homeText(locale, "playTitle")}</h1>
               <div className="cs-map-overall">
-                <progress max={prog.total} value={prog.done} aria-hidden="true" />
-                <span>{mapText(locale, "doneOf", { done: prog.done, total: prog.total })}</span>
+                <progress max={count.level.total} value={count.level.done} aria-hidden="true" />
+                <span>{homeText(locale, "puzzlesSolved", { done: count.level.done, total: count.level.total })}</span>
               </div>
+              <p className="cs-map-tallies">
+                <span>{mapText(locale, "alsoOnMap")}</span>
+                <span>{mapText(locale, "lessonsTally", count.topic)}</span>
+                <span>{mapText(locale, "goalsTally", count.milestone)}</span>
+                <span>{mapText(locale, "ordersTally", count.order)}</span>
+                <span>{mapText(locale, "programsTally", count.program)}</span>
+              </p>
             </div>
             {next ? (
               <div className="cs-map-next">
@@ -196,21 +213,19 @@ export function Research() {
                     aria-expanded={open}
                     onClick={() => setOverrides({ ...overrides, [c.i]: !open })}
                   >
-                    <span className="cs-map-chapter-num" aria-hidden="true">
-                      {c.status === "done" ? <I.check size={16} /> : c.status === "locked" ? <I.lock size={14} /> : c.i + 1}
-                    </span>
+                    <ChipBadge label={c.i + 1} ratio={c.total ? c.done / c.total : 0} locked={c.status === "locked"} size={48} />
                     <span className="cs-map-chapter-titles">
                       <small>{mapText(locale, "chapter", { n: c.i + 1 })}</small>
                       <b id={`map-ch-${c.i}`}>{names[c.i] ?? CHAPTERS.en[c.i]}</b>
                     </span>
                     <span className="cs-map-chapter-progress">
-                      <progress max={c.total} value={c.done} aria-hidden="true" />
+                      <progress max={c.puzzles.total} value={c.puzzles.done} aria-hidden="true" />
                       <span>
                         {c.status === "done"
                           ? mapText(locale, "chapterDone")
                           : c.status === "locked"
                             ? mapText(locale, "chapterLocked")
-                            : `${c.done}/${c.total}`}
+                            : mapText(locale, "chapterPuzzles", c.puzzles)}
                       </span>
                       {!open && c.status === "current" && c.open > 0 && (
                         <span className="cs-map-ready">{mapText(locale, "readyCount", { n: c.open })}</span>
@@ -309,6 +324,7 @@ export function Research() {
           node={sel}
           state={state}
           locale={locale}
+          lockedLink={focus.locked && sel.id === focus.node}
           onClose={() => setSelected(null)}
           onPick={(id) => setSelected(id)}
         />
@@ -351,12 +367,15 @@ function NodeDetail({
   node: n,
   state,
   locale,
+  lockedLink = false,
   onClose,
   onPick,
 }: {
   node: ResearchNode;
   state: Map<string, NodeState>;
   locale: Locale;
+  /** Opened from a link to this puzzle while it is still locked. */
+  lockedLink?: boolean;
   onClose: () => void;
   onPick: (id: string) => void;
 }) {
@@ -364,6 +383,8 @@ function NodeDetail({
   const s = state.get(n.id)!;
   const blurb = nodeBlurb(n, locale);
   const missing = n.deps.filter((d) => state.get(d) !== "done").map((d) => nodeById(d)!);
+  const frontier = s === "locked" ? unlockFrontier(n.id, state) : [];
+  const way = frontier[0];
   const parts = (n.unlocks ?? []).map((k) => partLabel(locale, k, LIBRARY[k]?.name ?? k));
   const stars = s === "done" ? levelStars(n) : 0;
   const best = n.kind === "level" ? getProgress()[n.ref]?.best : undefined;
@@ -394,6 +415,15 @@ function NodeDetail({
           </button>
         </div>
         <h2 id="map-detail-title">{nodeTitle(n, locale)}</h2>
+        {lockedLink && s === "locked" && (
+          <div className="cs-map-locked-link" role="status">
+            <I.lock size={15} aria-hidden="true" />
+            <span>
+              <b>{mapText(locale, "lockedLink")}</b>
+              {mapText(locale, "lockedLinkBody")}
+            </span>
+          </div>
+        )}
         {blurb && <p className="cs-map-detail-blurb">{blurb}</p>}
         {stars > 0 && (
           <div className="cs-map-detail-score">
@@ -437,6 +467,14 @@ function NodeDetail({
             <button className="cs-map-primary" onClick={() => goToNode(n)}>
               <I.play size={15} />
               {mapText(locale, s === "done" && n.kind === "level" ? "playAgain" : ACTION[n.kind])}
+            </button>
+          )}
+          {s === "locked" && way && (
+            <button className="cs-map-primary" onClick={() => goToNode(way)}>
+              <I.play size={15} />
+              <span className="cs-map-primary-text">
+                {nodeKind(way, locale)} · {nodeTitle(way, locale)}
+              </span>
             </button>
           )}
           {(n.kind === "level" || n.kind === "topic" || n.kind === "program") && (

@@ -141,9 +141,26 @@ async function inflate(b64: string) {
   return new Response(stream).text();
 }
 
+/**
+ * A share link for this project. Plain boards (and puzzle boards, as a solution) use `#/s/` links,
+ * which open read-only (share.ts); a recorded demo still travels in the older `#c=` form.
+ */
 export async function shareLink(p: Project, demo?: CircuitDemo) {
+  if (!demo) {
+    const { makeShareLink, shareUrl } = await import("./share");
+    const { MAX_READ_CHARS } = await import("./shareCodec");
+    const link = await makeShareLink(p);
+    if (link.ok) return link.url;
+    // Over the comfortable size: still hand it out while it can open; past that, say so.
+    const { encodeShare } = await import("./share");
+    const body = await encodeShare({ kind: p.levelId ? "solution" : "circuit", project: p, levelId: p.levelId });
+    if (body.length <= MAX_READ_CHARS) return shareUrl(body);
+    const { shareText } = await import("../ui/share/shareCopy");
+    toast(shareText(editor.get().locale, "tooBig"), "warn");
+    throw new Error("too big for a link");
+  }
   const project = { ...p, levelId: undefined };
-  const data = await deflate(JSON.stringify(demo ? { forgeDemo: 1, project, demo } : project));
+  const data = await deflate(JSON.stringify({ forgeDemo: 1, project, demo }));
   return `${location.origin}${location.pathname}#c=${data}`;
 }
 
@@ -165,11 +182,19 @@ export async function readShareHash(): Promise<Project | null> {
   return (await readSharedCircuit())?.project ?? null;
 }
 
+/** File names keep accents and scripts ("Circuito_sem_título.forge.json"), never path characters. */
+export function forgeFileName(name: string) {
+  const base = name.normalize("NFC").replace(/[^\p{L}\p{N}_-]+/gu, "_").replace(/^_+|_+$/g, "").slice(0, 80);
+  return `${base || "circuit"}.forge.json`;
+}
+
 export function downloadJson(p: Project) {
-  const blob = new Blob([JSON.stringify(p, null, 2)], { type: "application/json" });
+  // Never the undo history (that is editor state), never campaign bookkeeping.
+  const { levelId: _level, workshop: _workshop, sandbox: _sandbox, ...project } = p;
+  const blob = new Blob([JSON.stringify(project, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `${p.name.replace(/[^\w-]+/g, "_") || "circuit"}.forge.json`;
+  a.download = forgeFileName(p.name);
   a.click();
-  URL.revokeObjectURL(a.href);
+  setTimeout(() => URL.revokeObjectURL(a.href), 0);
 }

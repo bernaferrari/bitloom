@@ -9,29 +9,10 @@
 }
 .cs-progress-body {
   width: 100%;
-  max-width: 1120px;
+  max-width: calc(var(--screen-max) + 2 * var(--screen-pad));
   margin: 0 auto;
-  padding: 32px 32px 96px;
+  padding: 40px var(--screen-pad) 96px;
   box-sizing: border-box;
-}
-.cs-progress-intro {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
-  margin-bottom: 24px;
-}
-.cs-progress-intro h1 {
-  margin: 0 0 4px;
-  font-size: var(--text-xl);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-.cs-progress-intro p {
-  margin: 0;
-  color: var(--text-2);
-  font-size: var(--text-md);
 }
 .cs-progress-next {
   display: flex;
@@ -97,19 +78,21 @@
 /* Stats */
 .cs-progress-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  margin-bottom: 40px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
 }
 .cs-progress-stat {
+  gap: 8px;
+  padding: 16px 18px 18px;
+}
+.cs-progress-stat-top {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 16px 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-  box-shadow: var(--shadow-1);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cs-progress-stat-top small {
+  padding-top: 2px;
 }
 .cs-progress-stat small {
   color: var(--text-2);
@@ -131,36 +114,17 @@
   margin-top: auto;
 }
 
-/* Sections */
-.cs-progress-section {
-  margin-bottom: 40px;
-}
-.cs-progress-section h2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 4px;
-  font-size: var(--text-lg);
-  font-weight: 600;
-}
-.cs-progress-sub {
-  margin: 0 0 16px;
-  color: var(--text-3);
-  font-size: var(--text-sm);
-}
-.cs-progress-count {
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--panel-3);
-  color: var(--text-2);
-  font: 500 var(--text-xs) var(--mono);
-}
-
 /* Chapter badges */
+/* Eight chapters: one row of eight, or two calm rows of four, never seven and an orphan. */
 .cs-progress-badges {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 1100px) {
+  .cs-progress-badges {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 .cs-progress-badge {
   display: flex;
@@ -175,10 +139,18 @@
   text-align: center;
   cursor: pointer;
   box-shadow: var(--shadow-1);
+  transition:
+    border-color 140ms,
+    box-shadow 160ms,
+    transform 160ms var(--ease);
 }
 .cs-progress-badge:hover {
   border-color: var(--line-2);
   box-shadow: var(--shadow-2);
+  transform: translateY(-1px);
+}
+.cs-progress-badge .cs-kit-chipbadge {
+  margin-bottom: 4px;
 }
 .cs-progress-badge:focus-visible {
   outline: none;
@@ -193,37 +165,12 @@
   color: var(--text-3);
   font: 500 var(--text-xs) var(--mono);
 }
-.cs-progress-ring-track {
-  fill: var(--panel-2);
-  stroke: var(--panel-3);
-  stroke-width: 4;
-}
-.cs-progress-ring-fill {
-  fill: none;
-  stroke: var(--sig-high);
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-.cs-progress-ring text {
-  fill: var(--text-2);
-  font: 600 15px var(--font);
-}
-.cs-progress-badge[data-done] .cs-progress-ring-track {
-  fill: var(--sig-high);
-}
-.cs-progress-ring-check {
-  fill: none;
-  stroke: var(--sig-high-ink);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 /* Skills */
 .cs-progress-parts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+  align-items: start;
 }
 .cs-progress-part {
   display: flex;
@@ -285,7 +232,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px 16px;
-  margin: 12px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -299,6 +246,29 @@
   color: var(--text);
   font-size: var(--text-md);
   line-height: 1.45;
+  box-shadow: var(--shadow-1);
+}
+.cs-progress-empty-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: var(--shadow-1);
+}
+.cs-progress-empty-btn:hover {
+  background: var(--panel-2);
+}
+.cs-progress-empty-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
 }
 .cs-progress-ideas li span {
   display: grid;
@@ -381,7 +351,7 @@
 }
 @media (max-width: 600px) {
   .cs-progress-body {
-    padding: 20px 16px 64px;
+    padding: 24px 16px 64px;
   }
   .cs-progress-actions {
     width: 100%;
@@ -393,6 +363,13 @@
   }
   .cs-progress-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .cs-progress-stat {
+    padding: 14px;
+  }
+  .cs-progress-stat .cs-kit-glyph {
+    display: none;
   }
   .cs-progress-stat b {
     font-size: 24px;
@@ -409,8 +386,17 @@
   .cs-progress-badge b {
     font-size: var(--text-xs);
   }
-  .cs-progress-ring {
-    width: 40px;
-    height: 40px;
+  .cs-progress-badge .cs-kit-chipbadge {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-progress-badge {
+    transition: none;
+  }
+  .cs-progress-badge:hover {
+    transform: none;
   }
 }

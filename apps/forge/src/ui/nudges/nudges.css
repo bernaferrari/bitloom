@@ -1,0 +1,117 @@
+/* A quiet, once-only hint above the parts bar: one line, one action, one way to dismiss it. */
+.cs-nudge {
+  position: absolute;
+  left: 50%;
+  bottom: 136px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: max-content;
+  max-width: min(520px, calc(100% - 24px));
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  box-shadow: var(--shadow-2);
+  font-size: var(--text-sm);
+  color: var(--text);
+  transform: translateX(-50%);
+  animation: cs-nudge-in 180ms var(--ease);
+}
+.cs-nudge-wide {
+  width: min(520px, calc(100% - 24px));
+  gap: 8px;
+  padding: 6px 6px 6px 14px;
+  border-radius: var(--radius);
+}
+.cs-nudge-icon {
+  flex: none;
+  color: var(--accent);
+}
+.cs-nudge-text {
+  min-width: 0;
+  line-height: 1.4;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+.cs-nudge-action {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-weight: 500;
+  color: var(--accent-2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cs-nudge-wide .cs-nudge-action {
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+}
+.cs-nudge-action:hover {
+  background: var(--accent-bg);
+}
+.cs-nudge-action kbd {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--panel-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: 500 11px var(--font);
+  color: var(--text-2);
+}
+.cs-nudge-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+}
+.cs-nudge-close:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+.cs-nudge-action:focus-visible,
+.cs-nudge-close:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+@keyframes cs-nudge-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+}
+@media (pointer: coarse) {
+  .cs-nudge-action,
+  .cs-nudge-close {
+    min-height: 40px;
+  }
+  .cs-nudge-close {
+    width: 40px;
+    height: 40px;
+  }
+}
+/* On a phone the puzzle's Properties button sits just above the parts: stay clear of it. */
+@media (max-width: 599px) {
+  .cs-nudge {
+    bottom: 208px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-nudge {
+    animation: none;
+  }
+}

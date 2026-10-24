@@ -80,11 +80,15 @@
 .cs-side-title {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 12px;
   font-size: var(--text-lg);
   font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--text);
-  margin-bottom: 12px;
+  margin-bottom: 16px;
+}
+.cs-side-name {
+  flex: 1;
 }
 .cs-icon-btn.cs-side-close {
   display: none;
@@ -99,7 +103,7 @@
   display: block;
   height: 100%;
   border-radius: 99px;
-  background: var(--accent);
+  background: var(--sig-high);
   transition: width 200ms var(--ease);
 }
 .cs-side-stats {
@@ -134,18 +138,24 @@
   padding: 12px 12px 40px;
 }
 .cs-chapter + .cs-chapter {
-  margin-top: 18px;
+  margin-top: 24px;
 }
 .cs-chapter h3 {
   display: flex;
-  flex-direction: column;
-  gap: 1px;
-  margin: 0 8px 6px;
+  align-items: center;
+  gap: 10px;
+  margin: 0 4px 8px 2px;
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text);
 }
-.cs-chapter h3 span {
+.cs-chapter-names {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.cs-chapter-names small {
   font-size: var(--text-xs);
   font-weight: 500;
   color: var(--text-3);
@@ -281,15 +291,13 @@
   margin-bottom: 24px;
 }
 .cs-kicker {
-  font-size: var(--text-xs);
-  font-weight: 500;
-  color: var(--text-3);
+  margin: 0;
 }
 .cs-code {
   font-family: var(--mono);
 }
 .cs-topic-head h1 {
-  margin: 8px 0 6px;
+  margin: 0 0 8px;
   font-size: var(--text-2xl);
   line-height: 1.15;
   font-weight: 600;

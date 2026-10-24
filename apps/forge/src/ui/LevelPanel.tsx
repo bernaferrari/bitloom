@@ -13,13 +13,18 @@ import { CpuTicker, CpuTrace } from "../cpu8/CpuView";
 import { failureText } from "../cpu8/harness";
 import { diagnose, type Diagnosis } from "../game/diagnose";
 import { HINTS } from "../game/hints";
-import { hintReached, markTried, recordSolve, revealHint, usedHelp } from "../game/help";
+import { hintReached, isAssisted, markTried, recordSolve, revealHint, usedHelp } from "../game/help";
 import { ghostModeFor, placeReference, referenceWidth } from "../game/solutions";
 import { newParts } from "../game/toys";
 import { clearGhost, ghost } from "../game/ghost";
 import { editor, engine, loadProject, setView } from "../state/editor";
 import { useStore } from "../state/store";
-import { loadStored, saveProgress, saveProject } from "../state/storage";
+import { getProgress, loadStored, saveProgress, saveProject } from "../state/storage";
+import { circuitTiming } from "../sim/timing";
+import { solveAchievements, unlockAchievements } from "../game/achievements";
+import { installAchievements } from "./game/achievementWatch";
+import { ScoreCard } from "./game/ScoreSpread";
+import { scoreText } from "./game/scoreCopy";
 import { celebrate } from "./Overlays";
 import { goToNode, notifyProgress, useResearch } from "./Objectives";
 import { nextStep } from "./mapLayout";
@@ -35,6 +40,9 @@ import { TutorialPulse } from "./game/TutorialPulse";
 import { GOALS } from "../game/goals";
 import { Stars, starCount } from "./game/Stars";
 import { mapText } from "./mapCopy";
+import { isArcLevel } from "../game/blueprintArc";
+import { arcStartBoard, arcStatus, withArcGoals } from "../game/blueprintGoals";
+import { ArcFreeBuild, ArcInside, ArcSteps, ArcWin } from "./game/ArcSteps";
 
 /**
  * On a phone or a portrait tablet, a small puzzle starts with its switches and lights closer together (just room for the
@@ -61,10 +69,16 @@ export function startLevel(level: Level) {
     // keep the player's work but refresh unlocked chips
     const circuits = { ...fresh.circuits, ...Object.fromEntries(Object.entries(stored.circuits).filter(([id]) => id === stored.main || !fresh.circuits[id])) };
     loadProject({ ...stored, circuits });
-  } else loadProject(level.carry ? carryOver(level, fresh) : fresh);
+  } else {
+    const start = level.carry ? carryOver(level, fresh) : fresh;
+    // The blueprint arc starts from a board that is already set up: the gates to pack, or your chip lined up with its pins.
+    loadProject(isArcLevel(level.id) ? arcStartBoard(level.id, start, (p) => placeReference(level, p.circuits[p.main]!, p, "full", "n_")) : start);
+  }
   if (preferredView === "iso" || preferredView === "3d") setView(preferredView);
   editor.set({ levelPanel: true, running: false, bottom: null });
 }
+
+installAchievements();
 
 /** Has the player started building? (Diagnosis waits until there is something to diagnose.) Locked parts, like a frame level's Screen, don't count. */
 const hasWork = (c: Circuit) => c.wires.length > 0 || c.parts.some((p) => !LIBRARY[p.kind]?.boundary && !p.locked);
@@ -102,6 +116,10 @@ export function LevelPanel() {
   const [ghostOn, setGhostOn] = useState(true);
   const [settled, setSettled] = useState(false);
   const [explore, setExplore] = useState(false);
+  /** "Try again": the solved board this attempt started from. The check waits until the board changes. */
+  const [improveFrom, setImproveFrom] = useState<Circuit | null>(null);
+  /** Your best on this puzzle before the latest solve, to say "New best" honestly. */
+  const [previousBest, setPreviousBest] = useState<number | undefined>(undefined);
   const confirmed = useRef<{ projectId: string; circuit: Circuit; result: RunResult } | null>(null);
   const checkTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const stopCheck = () => {
@@ -127,6 +145,8 @@ export function LevelPanel() {
     stopCheck();
     setPanel(null);
     setExplore(false);
+    setImproveFrom(null);
+    setPreviousBest(undefined);
     confirmed.current = null;
     const r = level ? Math.min(hintReached(level.id), (HINTS[level.id]?.length ?? 0) - 1) : -1;
     setReached(r);
@@ -158,13 +178,15 @@ export function LevelPanel() {
   }, [canvasBusy]);
   // Live checking: every edit re-runs the tests silently, so rows go green as you build.
   // (CPU levels stop at the first failing program while you build: the full run happens on the check.)
-  const live = useMemo(() => (level && active === project.main ? runLevel(level, project, { fast: true }) : null), [level, project, active]);
+  const live = useMemo(() => (level && active === project.main ? withArcGoals(level, project, runLevel(level, project, { fast: true })) : null), [level, project, active]);
   const livePass = !!live?.pass;
   // No "Test" button: the moment the circuit is right, the check plays by itself
   // (after a short beat, so a half-placed wire never triggers it mid-gesture).
   const autoTest = useRef<() => void>(() => {});
   useEffect(() => {
     if (!livePass || !practiceReady || canvasBusy || experimentActive || project.sandbox) return;
+    // Trying again: the board you just solved stays as it is until you change something.
+    if (improveFrom && improveFrom === circuit) return;
     const cached = confirmed.current;
     if (cached && cached.projectId === project.id && cached.circuit === circuit) {
       setResult(cached.result);
@@ -174,7 +196,7 @@ export function LevelPanel() {
     sfx("pass");
     const tm = setTimeout(() => autoTest.current(), 450);
     return () => clearTimeout(tm);
-  }, [livePass, practiceReady, canvasBusy, circuit, project.id, project.sandbox, experimentActive]);
+  }, [livePass, practiceReady, canvasBusy, circuit, project.id, project.sandbox, experimentActive, improveFrom]);
 
   const solvedNow = !!(result?.pass && result && shown >= result.cases.length);
   // Rungs 3 and 4 can draw the circuit as a ghost on the canvas.
@@ -196,6 +218,8 @@ export function LevelPanel() {
     [],
   );
 
+  // The upgrade puzzle follows you into the chip: what a change there means, and the way back.
+  if (level?.id === "upgrade" && active !== project.main && project.circuits[active]?.isChip) return <ArcInside chipId={active} />;
   if (!level || active !== project.main || !circuit) return null;
   const idx = LEVELS.indexOf(level);
   const next = LEVELS[idx + 1];
@@ -226,9 +250,19 @@ export function LevelPanel() {
     // End the check on a row that lights an output, so the moment of success shows a lit light.
     if (level.fn) show([...r.cases].reverse().find((c) => Object.values(c.expected).some((v) => v === 1)));
     confirmed.current = { projectId: project.id, circuit, result: r };
+    const before = getProgress()[level.id]?.best;
+    setPreviousBest(before);
+    setImproveFrom(null);
     // `best` is the level's score: gates, delay or gates × delay (lower is better in every unit)
     saveProgress(level.id, { best: scoreOf(level, r), solvedAt: Date.now(), main: project.main, circuits: project.circuits });
     recordSolve(level.id, usedHelp(level.id));
+    unlockAchievements(
+      solveAchievements(
+        { level, gates: r.gates, critical: r.critical, ps: Math.round(circuitTiming(circuit, project).periodPs), previousBest: before, circuit },
+        getProgress(),
+        isAssisted,
+      ),
+    );
     newParts(level).forEach(markTried);
     saveProject(project);
     notifyProgress();
@@ -280,7 +314,7 @@ export function LevelPanel() {
 
   const test = () => {
     stopCheck();
-    const r = runLevel(level, project);
+    const r = withArcGoals(level, project, runLevel(level, project));
     setResult(r);
     setShown(0);
     // The first lesson ends on the light the learner actually turned on.
@@ -339,7 +373,12 @@ export function LevelPanel() {
   // Why it isn't right yet: after a failed check, or once the player pauses with a wrong circuit.
   const failed = done && result && !result.pass ? result : null;
   const quiet = settled && !canvasBusy;
-  const why: Diagnosis | null = failed && !canvasBusy ? diagnose(level, failed, circuit) : quiet && live && !live.pass && hasWork(circuit) ? diagnose(level, live, circuit) : null;
+  // The blueprint arc's steps speak first: no wiring advice while the copies to wire don't exist yet.
+  const arcWaiting = level.id === "repeat4" && arcStatus(level.id, project, { critical: 0 }).copies < 4;
+  const liveWhy = quiet && live && !live.pass && hasWork(circuit) && !arcWaiting ? diagnose(level, live, circuit) : null;
+  // In the arc, "wire this pin" is the current step already; the card only adds advice the steps don't give.
+  const stepSaysIt = isArcLevel(level.id) && (liveWhy?.key === "unwiredOut" || liveWhy?.key === "unwiredIn");
+  const why: Diagnosis | null = failed && !canvasBusy ? diagnose(level, failed, circuit) : stepSaysIt ? null : liveWhy;
   // CPU levels: the harness names the first cycle that went wrong (unless a pin isn't even wired yet)
   const cpuRuns = (failed ?? (result && !done ? null : live))?.cpu;
   const pinWhy = why?.key === "unwiredOut" || why?.key === "unwiredIn";
@@ -391,15 +430,19 @@ export function LevelPanel() {
   const stepsText = (n: number) => (n === 1 ? t("game.stepsOne") : t("game.stepsMany", { n }));
   const kind = scoreKind(level);
   const stars = solved && result && !level.cpu && !level.frame && level.id !== "wire" ? starCount(level, scoreOf(level, result)) : 0;
-  const cost =
-    solved && result && !level.cpu && !level.frame && level.id !== "wire"
-      ? {
-          mine: `${gatesText(result.gates)} · ${stepsText(result.critical)}`,
-          best: kind === "gates" ? gatesText(level.par) : kind === "delay" ? stepsText(level.par) : null,
-          met: scoreOf(level, result) <= level.par,
-          beat: scoreOf(level, result) < level.par,
-        }
-      : null;
+  /** The level's score in words: "4 gates", "3 steps" (gates × delay has no short unit). */
+  const formatScore = (n: number) => (kind === "gates" ? gatesText(n) : kind === "delay" ? stepsText(n) : null);
+  const scoredBoard = solved && result && !level.cpu && !level.frame && level.id !== "wire";
+  const mine = scoredBoard ? { gates: result.gates, ps: Math.round(circuitTiming(circuit, project).periodPs) } : null;
+  const savedBest = getProgress()[level.id]?.best;
+  const improving = !!improveFrom && !solved;
+  const tryAgain = () => {
+    stopCheck();
+    setImproveFrom(circuit);
+    setResult(null);
+    setPanel(null);
+    setExplore(false);
+  };
 
   return (
     <>
@@ -419,7 +462,7 @@ export function LevelPanel() {
               <b>{t(level.id === "wire" ? "tutorial.lightOn" : "level.correct")}</b>
               {stars > 0 && <Stars n={stars} size={18} className="cs-goal-stars" label={mapText(locale, "stars", { n: stars })} />}
             </div>
-            <p>{winWhy}</p>
+            {isArcLevel(level.id) ? <ArcWin levelId={level.id} /> : <p>{winWhy}</p>}
           </div>
           {level.unlock && next && (
             <p className="cs-goal-earned">
@@ -427,27 +470,22 @@ export function LevelPanel() {
               {t("game.chipEarned", { name: level.unlock.name })}
             </p>
           )}
-          {cost && (
-            <div className="cs-goal-cost" title={t("game.costTip")}>
-              <div className="cs-goal-cost-row">
-                <span>{t("game.yours")}</span>
-                <b>{cost.mine}</b>
-              </div>
-              {cost.best && (
-                <div className="cs-goal-cost-row">
-                  <span>{t("game.ourBest")}</span>
-                  <b>{cost.best}</b>
-                </div>
-              )}
-              {cost.best && (
-                <p className={`cs-goal-cost-note${cost.met ? " met" : ""}`}>
-                  {cost.met && <I.sparkle size={14} aria-hidden />}
-                  {t(cost.beat ? "game.beatBest" : cost.met ? "game.matchedBest" : "game.tryBest")}
-                </p>
-              )}
-            </div>
+          {mine && result && (
+            <ScoreCard
+              level={level}
+              locale={locale}
+              mine={mine}
+              score={scoreOf(level, result)}
+              previousBest={previousBest}
+              formatScore={formatScore}
+              stars={stars}
+              notes={{ beat: t("game.beatBest"), met: t("game.matchedBest"), tryIt: t("game.tryBest") }}
+              yours={{ label: t("game.yours"), text: `${gatesText(result.gates)} · ${stepsText(result.critical)}` }}
+              onTryAgain={tryAgain}
+            />
           )}
           <ContinueLevel level={level} />
+          {level.id === "upgrade" && <ArcFreeBuild />}
           {level.id !== "wire" && (
             <button type="button" className="cs-goal-link" aria-expanded={explore} aria-controls={`${id}-experiment`} onClick={() => setExplore(!explore)}>
               {t("level.explore")}
@@ -475,6 +513,19 @@ export function LevelPanel() {
         </>
       ) : !experimentActive ? (
         <>
+          {improving && savedBest !== undefined && (
+            <p className="cs-goal-improve" role="status">
+              <span>
+                {scoreText(locale, "improving", { value: formatScore(savedBest) ?? String(savedBest) })}
+                {savedBest > level.par && formatScore(level.par) ? ` ${scoreText(locale, "improvingTarget", { value: formatScore(level.par)! })}` : ""}
+              </span>
+              {improveFrom === circuit && (
+                <button type="button" onClick={() => setImproveFrom(null)}>
+                  {scoreText(locale, "showResult")}
+                </button>
+              )}
+            </p>
+          )}
           <p className={`lv-goal cs-goal-text${!tutorial && !GOALS[level.id] ? " cs-goal-story-text" : ""}`} role={tutorial && !stepText ? "status" : undefined}>
             {goalText}
           </p>
@@ -489,6 +540,7 @@ export function LevelPanel() {
               <I.plus size={14} aria-hidden /> {t("tutorial.placeNand")}
             </button>
           )}
+          {isArcLevel(level.id) && <ArcSteps levelId={level.id} live={live} />}
           {(level.picture || level.frame) && <ShaderPreview level={level} cases={(result && done ? result : live)?.cases ?? []} painting={painting} />}
           {level.id !== "wire" && !(firstGate && gateStep === 1) && (
             <div className="lv-progress cs-goal-progress" role="progressbar" aria-label={t("level.correctProgress", { n: right, total })} aria-valuemin={0} aria-valuemax={total} aria-valuenow={right} aria-valuetext={t("level.correctProgress", { n: right, total })}>
@@ -503,7 +555,7 @@ export function LevelPanel() {
                   <i className="forge-layout-width" style={({ "--forge-layout-width": layoutLength(`${(right / Math.max(1, total)) * 100}%`) } as CSSProperties)} />
                 </span>
               )}
-              <span className="cs-goal-count">{t("game.rowsRight", { n: right, total })}</span>
+              <span className="cs-goal-count">{t("game.rowsRight", { n: result ? rows.slice(0, shown).filter((c) => c.pass).length : right, total })}</span>
             </div>
           )}
           {playing !== null && result?.cpu?.[playing] && <CpuTicker key={playing} run={result.cpu[playing]!} ms={Math.max(260, Math.min(1100, 5200 / result.cpu.length))} onDone={() => played(playing)} label={`${playing + 1}/${result.cpu.length} · ${result.cpu[playing]!.name}`} />}

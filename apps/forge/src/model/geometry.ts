@@ -98,9 +98,13 @@ export function routeWire(a: Vec, da: Vec, b: Vec, db: Vec, lane = 0): Vec[] {
   const bH = db.y === 0;
   if (aH && bH) {
     const forward = da.x > 0 ? b1.x >= a1.x - 0.01 : b1.x <= a1.x + 0.01;
+    // Facing pins closer than two stubs: go straight across (or jog once between them), never loop back.
+    const close = da.x === -db.x && !forward && (b.x - a.x) * da.x > 0.01;
     if (forward && da.x === -db.x) {
       const mid = Math.round((a.x + b.x) / 2) + lane;
       pts.push({ x: mid, y: a.y }, { x: mid, y: b.y });
+    } else if (close) {
+      if (!eq(a.y, b.y)) pts.push({ x: (a.x + b.x) / 2, y: a.y }, { x: (a.x + b.x) / 2, y: b.y });
     } else {
       const midY = eq(a.y, b.y) ? a.y + 3 + lane : Math.round((a.y + b.y) / 2) + lane;
       const xa = da.x > 0 ? Math.max(a1.x, da.x === db.x ? b1.x : a1.x) : Math.min(a1.x, da.x === db.x ? b1.x : a1.x);

@@ -111,3 +111,40 @@ describe("an empty, usable workbench", () => {
     expect(editor.get().past).toHaveLength(1);
   });
 });
+
+describe("a blank board after the blueprint arc", () => {
+  const fa = { ...emptyCircuit("Full adder"), id: "c_fa", isChip: true };
+  const solvedUpgrade = () => {
+    const main = { ...emptyCircuit("Main"), id: "c_main", parts: [0, 1, 2, 3].map((i) => ({ id: `fa${i}`, kind: "chip", x: 0, y: i * 10, rot: 0 as const, props: { circuit: "c_fa" } })) };
+    localStorage.setItem("forge:progress", JSON.stringify({ upgrade: { best: 8, solvedAt: 1, main: "c_main", circuits: { c_main: main, c_fa: fa } } }));
+    act(() => root.render(<WorkbenchEmptyState onAllParts={onAllParts} />));
+    act(() => editor.set({ locale: "en" }));
+  };
+
+  it("offers starters that use the loop, your own chip first", () => {
+    solvedUpgrade();
+    expect(host.querySelector("h3")?.textContent).toBe(workbenchEntryCopy("en", "loopTitle"));
+    for (const key of ["adder8", "halfChip", "counter"] as const) expect(button(workbenchEntryCopy("en", key)), key).toBeTruthy();
+    expect(document.getElementById(button("8-bit adder").getAttribute("aria-describedby")!)?.textContent).toBe("Your Full adder chip, selected. Repeat it ×8.");
+  });
+
+  it("brings your chip along, one copy placed and selected, in one undoable step", () => {
+    solvedUpgrade();
+    act(() => button("8-bit adder").click());
+    const s = editor.get(), circuit = s.project.circuits[s.active]!;
+    expect(s.project.circuits.c_fa?.name).toBe("Full adder");
+    expect(circuit.parts.map((part) => part.kind)).toEqual(["chip"]);
+    expect(s.selection).toEqual([circuit.parts[0]!.id]);
+    expect(s.past).toHaveLength(1);
+    act(() => undo());
+    expect(editor.get().project.circuits.c_fa).toBeUndefined();
+  });
+
+  it("hands over a half adder with its gates selected, one ⌘G from a chip", () => {
+    solvedUpgrade();
+    act(() => button("Your next chip").click());
+    const s = editor.get(), circuit = s.project.circuits[s.active]!;
+    expect(s.selection.map((id) => circuit.parts.find((part) => part.id === id)!.kind)).toEqual(["xor", "and"]);
+    expect(circuit.wires).toHaveLength(6);
+  });
+});

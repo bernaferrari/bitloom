@@ -156,10 +156,12 @@ import { applySelectionMove, captureSelectionMove, draggedSegmentVia } from "../
 import { acquirePort, PORT_ACQUISITION_PX } from "../render/portAcquisition";
 import { TouchChipActivation } from "./touchChipActivation";
 import { createIOHardware3D } from "./ioHardware3d";
+import { bridgedHops } from "./perf/bigCircuit3d";
+import { chooseCaptionSlot, RectIndex, SegmentIndex, type CaptionRect } from "./captionPlacement3d";
 
 export type Mode3D = "iso" | "3d" | "pcb";
 /** The 2D canvas zoom range (src/canvas/Canvas2D.tsx MIN_ZOOM / MAX_ZOOM). */
-const MIN_ZOOM_2D = 0.2;
+const MIN_ZOOM_2D = 0.04;
 const MAX_ZOOM_2D = 6;
 
 /** Shallow instrument housing: the operation stays visible at the working camera angle. */
@@ -239,7 +241,16 @@ const REF: Record<string, string> = {
 /** Net handle (part, pin, dir) so entries can be re-resolved after the engine recompiles. */
 type NetKey = [string, string, "in" | "out"];
 
+/** One spot a gate's plain word can take: its board box (2D px) and the plain and paper-backed prints. */
+interface CaptionSpot {
+  rect: CaptionRect;
+  plain: [Batch, number];
+  backed: [Batch, number];
+}
+
 interface Dyn {
+  /** Gate captions: both spots are built once; placeCaptions shows one after every wire layout. */
+  captions: { pid?: string; id: string; below: CaptionSpot; above: CaptionSpot }[];
   hardware: { id: string; kind: "led" | "switch" | "button"; driven: boolean; view: ReturnType<typeof createIOHardware3D>; net: number; nk: NetKey; pid?: string }[];
   wires: { mesh: THREE.Mesh; net: number; width: number; pts: Vec[]; len: number; to: number }[];
   leds: {
@@ -344,9 +355,11 @@ const PART_LISTS = [
   "decals",
   "breakouts",
   "relays",
+  "captions",
 ] as const;
 
 const emptyDyn = (): Dyn => ({
+  captions: [],
   hardware: [],
   wires: [],
   leds: [],
@@ -374,6 +387,12 @@ interface BeltShape {
   make: ((w: number) => THREE.Matrix4) | null;
 }
 const PXW = S / G; // world units per 2D px
+/** Board px kept clear around a caption's glyphs: a cable's half width plus a hair. */
+const CAPTION_CLEARANCE = 2.5;
+/** A backed caption tag rests just above an unlifted cable's top. */
+/** Distance (2D px) from a gate's top edge to its word when the word moves above it: clears the block's height. */
+const CAPTION_ABOVE = 13;
+const CAPTION_TAG_Y = 0.009 + CONDUCTOR_THICKNESS / 2 + 0.0014;
 const I4 = new THREE.Matrix4();
 // A cable crossing another simply lies over it: it rises by about one cable thickness plus a
 // hair of clearance, over a gentle run, like a real cable on a desk (never a sharp hop).
@@ -900,6 +919,7 @@ export function Scene3D({
       builtCircuit = circuit ?? null;
       if (!circuit) return;
       buildScene(circuit, p, pcb, animate);
+      placeCaptions();
       batches.finalize(root);
       if ((workshop || signalEnabled) && !pcb) {
         flowSim = new PacketFlow(tracks, { ...DEFAULT_FLOW, cap: PACKET_CAP });
@@ -962,9 +982,10 @@ export function Scene3D({
       if (workshop && termKeyOf(circuit, p) !== builtFor.termKey) buildHub(circuit, p, false);
       for (const pid of removed) removePart3D(pid);
       for (const part of added) addPart3D(part, p, false, 0);
-      batches.flush();
       renet();
       buildWires(circuit, p, false);
+      placeCaptions();
+      batches.flush();
       ensureFloor(circuit, p);
       if (hovered && !builtParts.has(hovered)) setHover(null);
       refresh();
@@ -973,6 +994,22 @@ export function Scene3D({
       perf.lastUpdateMs = performance.now() - t0;
       syncSkyline();
       return fresh;
+    };
+
+    /** Put each gate's word on the side no cable crosses (run after every wire layout, never per frame). */
+    const placeCaptions = () => {
+      if (!dyn.captions.length) return;
+      // rendered routes are the cables as drawn (rounded bends), in grid units
+      const wires = new SegmentIndex([...renderedRoutes.values()].map((r) => r.map((q) => ({ x: q.x * G, y: q.y * G }))));
+      const parts = new RectIndex(dyn.rects.map((r) => ({ id: r.id, x0: r.x0 * G, y0: r.y0 * G, x1: r.x1 * G, y1: r.y1 * G })));
+      for (const c of dyn.captions) {
+        const slot = chooseCaptionSlot(c.below.rect, c.above.rect, wires, parts, c.id);
+        for (const side of ["below", "above"] as const) {
+          const spot = c[side];
+          batches.setShown(spot.plain[0], spot.plain[1], slot.side === side && !slot.backed);
+          batches.setShown(spot.backed[0], spot.backed[1], slot.side === side && slot.backed);
+        }
+      }
     };
 
     /** Engine net ids change on every recompile: re-resolve every live entry. */
@@ -1341,7 +1378,7 @@ export function Scene3D({
       routes = plan ? plan.routes : routeCircuit(circuit, p);
       const hopsOver = new Map<string, { x: number; y: number }[]>();
       const junctionsOf = new Map<string, { x: number; y: number }[]>();
-      for (const h of plan?.hops ?? [])
+      for (const h of bridgedHops(plan, circuit.wires.length))
         (hopsOver.get(h.over) ?? hopsOver.set(h.over, []).get(h.over)!).push(h);
       for (const j of plan?.junctions ?? [])
         (junctionsOf.get(j.wire) ?? junctionsOf.set(j.wire, []).get(j.wire)!).push(j);
@@ -2132,26 +2169,51 @@ export function Scene3D({
       const dOff = decal(false);
       const dOn = decal(true);
       // The plain word under the symbol ("both", "flip"), printed on the paper and always upright.
+      // Both spots (under / over the part, as in 2D) are instanced now; placeCaptions picks one
+      // once the wires are laid, so a cable never runs through the word.
       const caption = workshop ? "" : friendlyName(k, editor.get().locale);
       if (caption) {
-        const d = gateCaptionDecal(caption);
-        const at = new THREE.Vector3(W / 2, 0, H + 6.5 * PXW).applyMatrix4(cur.bodyM);
-        batches.add(
-          `gcap:${caption}`,
-          () => ({
-            geo: decalGeo.clone(),
-            mat: new THREE.MeshBasicMaterial({ map: d.tex, transparent: true, depthWrite: false, toneMapped: false }),
-            cast: false,
-            receive: false,
-            order: 3,
-          }),
-          cur.pre,
-          new THREE.Matrix4().compose(new THREE.Vector3(at.x, 0.0026, at.z), new THREE.Quaternion(), new THREE.Vector3(d.w * PXW, 1, d.h * PXW)),
-          0xffffff,
-          0,
-          cur.delay,
-          cur.id,
-        );
+        const plain = gateCaptionDecal(caption);
+        const backed = gateCaptionDecal(caption, true);
+        const origin = new THREE.Vector3().setFromMatrixPosition(cur.pre);
+        const print = (d: typeof plain, at: THREE.Vector3, y: number, key: string) =>
+          batches.add(
+            key,
+            () => ({
+              geo: decalGeo.clone(),
+              mat: new THREE.MeshBasicMaterial({ map: d.tex, transparent: true, depthWrite: false, toneMapped: false }),
+              cast: false,
+              receive: false,
+              order: 3,
+            }),
+            cur.pre,
+            new THREE.Matrix4().compose(new THREE.Vector3(at.x, y, at.z), new THREE.Quaternion(), new THREE.Vector3(d.w * PXW, 1, d.h * PXW)),
+            0xffffff,
+            0,
+            cur.delay,
+            cur.id,
+          );
+        const spot = (localZ: number): CaptionSpot => {
+          const at = new THREE.Vector3(W / 2, 0, localZ).applyMatrix4(cur.bodyM);
+          const cx = (origin.x + at.x) / PXW;
+          const cz = (origin.z + at.z) / PXW;
+          // the printed glyphs plus a cable's half width on every side
+          const hw = plain.w / 2 + CAPTION_CLEARANCE;
+          const hh = 3 + CAPTION_CLEARANCE;
+          return {
+            rect: { x0: cx - hw, y0: cz - hh, x1: cx + hw, y1: cz + hh },
+            plain: print(plain, at, 0.0026, `gcap:${caption}`),
+            // the backed tag lies on top of any cable passing under it
+            backed: print(backed, at, CAPTION_TAG_Y, `gcapb:${caption}`),
+          };
+        };
+        // The camera looks from the south, so the block hides a strip as deep as it is tall behind it
+        // (about 6 px in 3D, 9 px in iso): the word above sits past that, the word below hugs the part.
+        const entry = { id: part.id, below: spot(H + 6.5 * PXW), above: spot(-CAPTION_ABOVE * PXW) };
+        batches.setShown(entry.above.plain[0], entry.above.plain[1], false);
+        batches.setShown(entry.below.backed[0], entry.below.backed[1], false);
+        batches.setShown(entry.above.backed[0], entry.above.backed[1], false);
+        dyn.captions.push(entry);
       }
       const junctionHidden = junctionFaces.isVisible(part.id);
       for (const cover of covers) batches.setShown(cover[0], cover[1], !junctionHidden);

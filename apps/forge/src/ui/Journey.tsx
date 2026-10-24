@@ -20,9 +20,11 @@ import { PARTS } from "../course/syllabus";
 import { I } from "./icons";
 import { goToNode, useResearch } from "./Objectives";
 import { kindLabel } from "./homeCopy";
-import { chapterCount, nextStep, nodeChapters } from "./mapLayout";
+import { chapterCount, nextStep, nodeChapters, tallies } from "./mapLayout";
+import { AchievementsSection } from "./game/Achievements";
 import { progressText } from "./progressCopy";
 import { programText } from "../cpu8/programCopy";
+import { ChipBadge, EmptyState, Glyph, SectionHead, type GlyphKind } from "./screenKit";
 import "./progress.css";
 
 /* ---------- What each activity teaches ---------- */
@@ -46,6 +48,13 @@ export interface TopicMastery {
   /** Lesson steps finished and in total (0 of 0 for topics still being written). */
   stepsDone: number;
   steps: number;
+}
+
+/** Lesson steps done and in total, the same count Progress shows; loads the course once. */
+export async function lessonStepTotals() {
+  await loadCourse();
+  const topics = topicMastery();
+  return { done: topics.reduce((n, t) => n + t.stepsDone, 0), total: topics.reduce((n, t) => n + t.steps, 0) };
 }
 
 /**
@@ -134,21 +143,22 @@ export function Journey() {
     const names = CHAPTERS[locale] ?? CHAPTERS.en;
     return Array.from({ length: chapterCount() }, (_, i) => {
       const members = NODES.filter((n) => of.get(n.id) === i);
-      const done = members.filter((n) => st.get(n.id) === "done").length;
-      return { i, name: names[i] ?? CHAPTERS.en[i]!, done, total: members.length };
+      // Puzzles, counted as on Home and the map's chapter headers.
+      const { done, total } = tallies(st, i).level;
+      return { i, name: names[i] ?? CHAPTERS.en[i]!, done, total: members.length ? total : 0 };
     }).filter((c) => c.total > 0);
   }, [locale]);
 
   return (
-    <div className="journey cs-progress">
+    <div className="journey cs-progress cs-kit-paper">
       <AppHeader current="journey">
         <LocalePicker compact />
       </AppHeader>
       <div className="cs-progress-body">
-        <div className="cs-progress-intro">
+        <div className="cs-kit-screen-head">
           <div>
-            <h1>{p("title")}</h1>
-            <p>{p("sub")}</p>
+            <h1 className="cs-kit-title">{p("title")}</h1>
+            <p className="cs-kit-lede">{p("sub")}</p>
           </div>
           <div className="cs-progress-actions">
           {resume && (
@@ -182,16 +192,15 @@ export function Journey() {
         </div>
 
         <section className="cs-progress-stats" aria-label={p("title")}>
-          <Stat value={hours ? `${hours}h ${mins}m` : `${mins}m`} label={p("time")} />
-          <Stat value={solved} of={p("ofTotal", { total: LEVELS.length })} label={p("puzzles")} ratio={solved / LEVELS.length} />
-          <Stat value={stepsDone} of={p("ofTotal", { total: steps })} label={p("lessons")} ratio={stepsDone / Math.max(1, steps)} />
-          <Stat value={programs} of={p("ofTotal", { total: PUZZLES.length })} label={p("programs")} ratio={programs / PUZZLES.length} />
-          {hub.total > 0 && <Stat value={hub.total.toLocaleString(locale)} label={p("items")} />}
+          <Stat glyph="clock" lit={secs > 0} value={hours ? `${hours}h ${mins}m` : `${mins}m`} label={p("time")} />
+          <Stat glyph="nodes" lit={solved > 0} value={solved} of={p("ofTotal", { total: LEVELS.length })} label={p("puzzles")} ratio={solved / LEVELS.length} />
+          <Stat glyph="bulb" lit={stepsDone > 0} value={stepsDone} of={p("ofTotal", { total: steps })} label={p("lessons")} ratio={stepsDone / Math.max(1, steps)} />
+          <Stat glyph="chip" lit={programs > 0} value={programs} of={p("ofTotal", { total: PUZZLES.length })} label={p("programs")} ratio={programs / PUZZLES.length} />
+          {hub.total > 0 && <Stat glyph="bus" lit value={hub.total.toLocaleString(locale)} label={p("items")} />}
         </section>
 
-        <section className="cs-progress-section" aria-labelledby="pr-chapters">
-          <h2 id="pr-chapters">{p("chapters")}</h2>
-          <p className="cs-progress-sub">{p("chaptersSub")}</p>
+        <section className="cs-kit-section" aria-labelledby="pr-chapters">
+          <SectionHead id="pr-chapters" glyph={<Glyph kind="chip" lit={chapters.some((c) => c.done > 0)} />} title={p("chapters")} sub={p("chaptersSub")} />
           <div className="cs-progress-badges">
             {chapters.map((c) => (
               <button
@@ -200,7 +209,7 @@ export function Journey() {
                 data-done={c.done === c.total || undefined}
                 onClick={() => editor.set({ screen: "research", placing: null })}
               >
-                <Ring ratio={c.done / c.total} done={c.done === c.total} label={c.i + 1} />
+                <ChipBadge ratio={c.done / c.total} label={c.i + 1} />
                 <b>{c.name}</b>
                 <small>
                   {c.done}/{c.total}
@@ -210,9 +219,10 @@ export function Journey() {
           </div>
         </section>
 
-        <section className="cs-progress-section" aria-labelledby="pr-skills">
-          <h2 id="pr-skills">{p("skills")}</h2>
-          <p className="cs-progress-sub">{p("skillsSub")}</p>
+        <AchievementsSection locale={locale} />
+
+        <section className="cs-kit-section" aria-labelledby="pr-skills">
+          <SectionHead id="pr-skills" glyph={<Glyph kind="gate" lit={stepsDone > 0} />} title={p("skills")} sub={p("skillsSub")} />
           <div className="cs-progress-parts">
             {[0, 1, 2].map((part) => {
               const list = topics.filter((x) => x.part === part);
@@ -251,10 +261,8 @@ export function Journey() {
           </div>
         </section>
 
-        <section className="cs-progress-section" aria-labelledby="pr-ideas">
-          <h2 id="pr-ideas">
-            {p("ideas")} <span className="cs-progress-count">{ideas.length}</span>
-          </h2>
+        <section className="cs-kit-section" aria-labelledby="pr-ideas">
+          <SectionHead id="pr-ideas" glyph={<Glyph kind="bulb" lit={ideas.length > 0} />} title={p("ideas")} count={ideas.length} />
           {ideas.length ? (
             <ul className="cs-progress-ideas">
               {ideas.map((x, i) => (
@@ -267,7 +275,11 @@ export function Journey() {
               ))}
             </ul>
           ) : (
-            <p className="cs-progress-sub">{p("none")}</p>
+            <EmptyState title={p("noneTitle")} body={p("none")}>
+              <button className="cs-progress-empty-btn" onClick={() => editor.set({ screen: "research", placing: null })}>
+                <I.map size={15} aria-hidden="true" /> {p("noneAction")}
+              </button>
+            </EmptyState>
           )}
         </section>
       </div>
@@ -275,42 +287,31 @@ export function Journey() {
   );
 }
 
-function Stat({ value, of, label, ratio }: { value: string | number; of?: string; label: string; ratio?: number }) {
+function Stat({
+  glyph,
+  lit,
+  value,
+  of,
+  label,
+  ratio,
+}: {
+  glyph: GlyphKind;
+  lit: boolean;
+  value: string | number;
+  of?: string;
+  label: string;
+  ratio?: number;
+}) {
   return (
-    <div className="cs-progress-stat">
-      <small>{label}</small>
+    <div className="cs-kit-card cs-progress-stat">
+      <span className="cs-progress-stat-top">
+        <small>{label}</small>
+        <Glyph kind={glyph} lit={lit} />
+      </span>
       <b>
         {value} {of && <span>{of}</span>}
       </b>
       {ratio !== undefined && <progress max={1} value={ratio} aria-hidden="true" />}
     </div>
-  );
-}
-
-/** A chapter badge: a ring that fills as the chapter is finished. */
-function Ring({ ratio, done, label }: { ratio: number; done: boolean; label: number }) {
-  const r = 22;
-  const c = 2 * Math.PI * r;
-  return (
-    <svg className="cs-progress-ring" viewBox="0 0 52 52" width={52} height={52} aria-hidden="true">
-      <circle cx={26} cy={26} r={r} className="cs-progress-ring-track" />
-      {ratio > 0 && (
-        <circle
-          cx={26}
-          cy={26}
-          r={r}
-          className="cs-progress-ring-fill"
-          strokeDasharray={`${c * ratio} ${c}`}
-          transform="rotate(-90 26 26)"
-        />
-      )}
-      {done ? (
-        <path d="M18 26.5l5.5 5.5L34 21" className="cs-progress-ring-check" />
-      ) : (
-        <text x={26} y={26} textAnchor="middle" dominantBaseline="central">
-          {label}
-        </text>
-      )}
-    </svg>
   );
 }

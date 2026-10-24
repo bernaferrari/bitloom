@@ -1,5 +1,5 @@
 import { tx } from "../i18n";
-import { useEffect, useId, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useReducer, useRef, useState } from "react";
 import { PUZZLES } from "../cpu8/puzzles";
 import { G, type Project, type ViewMode } from "../model/types";
 import { partGeom, propsOf } from "../model/library";
@@ -37,6 +37,7 @@ import { readProgramStars } from "../cpu8/progress";
 import { firstPixelText } from "../game/firstPixelCopy";
 import { firstPixelCompleted, openFirstPixel } from "../state/firstPixelSession";
 import { homeText, kindLabel } from "./homeCopy";
+import { Glyph, PathArt, SectionHead, type ArtKind } from "./screenKit";
 import type { Locale } from "../i18n";
 import "./firstPixel.css";
 import "./homeWorkspace.css";
@@ -54,6 +55,15 @@ export function Home() {
   const [projects, setProjects] = useState<ProjectMeta[]>(listCircuits);
   const refresh = () => setProjects(listCircuits());
   const [showAll, setShowAll] = useState(false);
+  // The same lesson-step count as Progress, once the course modules load (topics until then).
+  const [lessonSteps, setLessonSteps] = useState<{ done: number; total: number } | null>(null);
+  useEffect(() => {
+    let live = true;
+    void import("./Journey").then((m) => m.lessonStepTotals()).then((totals) => live && totals.total > 0 && setLessonSteps(totals));
+    return () => {
+      live = false;
+    };
+  }, []);
   const topicsStarted = useMemo(
     () => new Set(Object.keys(readDone()).map((key) => key.split("/")[0])).size,
     [],
@@ -175,13 +185,15 @@ export function Home() {
         </section>
 
         <section className="cs-home-paths" aria-labelledby="home-paths-title">
-          <div className="cs-home-section-head">
-            <h2 id="home-paths-title">{copy("pathsTitle")}</h2>
-          </div>
+          <SectionHead
+            id="home-paths-title"
+            glyph={<Glyph kind="nodes" lit={puzzlesDone > 0} />}
+            title={copy("pathsTitle")}
+            sub={copy("pathsSub")}
+          />
           <div className="cs-home-path-grid">
             <PathCard
-              tone="play"
-              icon={<I.map size={20} />}
+              art="map"
               title={copy("playTitle")}
               blurb={copy("playBlurb")}
               meta={copy("playProgress", { done: puzzlesDone, total: LEVELS.length })}
@@ -189,20 +201,19 @@ export function Home() {
               onOpen={() => editor.set({ screen: "research" })}
             />
             <PathCard
-              tone="learn"
-              icon={<I.book size={20} />}
+              art="course"
               title={copy("learnTitle")}
               blurb={copy("learnBlurb")}
-              meta={copy("learnProgress", {
-                done: Math.min(topicsStarted, TOPICS.length),
-                total: TOPICS.length,
-              })}
-              progress={Math.min(topicsStarted, TOPICS.length) / TOPICS.length}
+              meta={
+                lessonSteps
+                  ? copy("learnSteps", lessonSteps)
+                  : copy("learnProgress", { done: Math.min(topicsStarted, TOPICS.length), total: TOPICS.length })
+              }
+              progress={lessonSteps ? lessonSteps.done / Math.max(1, lessonSteps.total) : Math.min(topicsStarted, TOPICS.length) / TOPICS.length}
               onOpen={() => editor.set({ screen: "course" })}
             />
             <PathCard
-              tone="workshop"
-              icon={<I.factory size={20} />}
+              art="workshop"
               title={t("research.workshop")}
               blurb={copy("workshopBlurb")}
               meta={
@@ -210,11 +221,11 @@ export function Home() {
                   ? copy("workshopProgress", { n: hub.total.toLocaleString(locale) })
                   : copy("workshopEmpty")
               }
+              lit={hub.total > 0}
               onOpen={openWorkshop}
             />
             <PathCard
-              tone="cpu"
-              icon={<I.terminal size={20} />}
+              art="cpu"
               title={copy("program")}
               blurb={copy("cpuBlurb")}
               meta={copy("cpuProgress", { done: programsSolved, total: PUZZLES.length })}
@@ -231,16 +242,19 @@ export function Home() {
 
         {projects.length > 0 && (
           <section className="cs-home-recents" aria-labelledby="home-recent-title">
-            <div className="cs-home-section-head">
-              <h2 id="home-recent-title">{t("home.recent")}</h2>
-              <span className="cs-home-count">{projects.length}</span>
-              <span className="cs-home-spacer" />
+            <SectionHead
+              id="home-recent-title"
+              glyph={<Glyph kind="gate" lit />}
+              title={t("home.recent")}
+              sub={copy("recentSub")}
+              count={projects.length}
+            >
               {projects.length > RECENT_LIMIT && (
                 <button className="cs-home-textlink" onClick={() => setShowAll(!showAll)}>
                   {showAll ? copy("showFewer") : copy("showAll", { n: projects.length })}
                 </button>
               )}
-            </div>
+            </SectionHead>
             <div className="cs-home-cards">
               {shown.map((m, i) => (
                 <RecentCard key={m.id} meta={m} latest={i === 0} onChange={refresh} />
@@ -250,8 +264,13 @@ export function Home() {
         )}
 
         <section data-home-section="examples" aria-labelledby="home-examples-title">
-          <div className="cs-home-section-head" id="home-examples">
-            <h2 id="home-examples-title">{t("home.examples")}</h2>
+          <div id="home-examples">
+            <SectionHead
+              id="home-examples-title"
+              glyph={<Glyph kind="digit" lit />}
+              title={t("home.examples")}
+              sub={copy("examplesSub")}
+            />
           </div>
           <div className="cs-home-cards">
             {EXAMPLES.map((ex) => (
@@ -478,34 +497,35 @@ function bounds(project: Project) {
 /* ---------- Ways in ---------- */
 
 function PathCard({
-  tone,
-  icon,
+  art,
   title,
   blurb,
   meta,
   progress,
+  lit,
   onOpen,
 }: {
-  tone: "play" | "learn" | "workshop" | "cpu";
-  icon: ReactNode;
+  art: ArtKind;
   title: string;
   blurb: string;
   meta: string;
   progress?: number;
+  /** Lit without a meter: the Workshop has made something. */
+  lit?: boolean;
   onOpen: () => void;
 }) {
   return (
-    <button className="cs-home-path-card" data-tone={tone} onClick={onOpen}>
-      <span className="cs-home-path-icon" aria-hidden="true">
-        {icon}
+    <button className="cs-kit-card cs-home-path-card" onClick={onOpen}>
+      <span className="cs-kit-card-art cs-home-path-art">
+        <PathArt kind={art} ratio={progress ?? (lit ? 1 : 0)} />
       </span>
-      <b>{title}</b>
-      <span className="cs-home-path-blurb">{blurb}</span>
-      <span className="cs-home-path-meta">
-        {progress !== undefined && (
-          <progress className="cs-home-path-progress" max={1} value={progress} aria-hidden="true" />
-        )}
-        <em>{meta}</em>
+      <span className="cs-kit-card-body">
+        <b className="cs-kit-card-title">{title}</b>
+        <span className="cs-kit-card-text">{blurb}</span>
+        <span className="cs-kit-card-meta">
+          {progress !== undefined && <progress className="cs-kit-meter" max={1} value={progress} aria-hidden="true" />}
+          <span>{meta}</span>
+        </span>
       </span>
     </button>
   );
@@ -532,7 +552,7 @@ function ExampleCard({
   const project = useMemo(() => build(locale), [build, locale]);
   return (
     <button
-      className="cs-home-card"
+      className="cs-kit-card cs-home-card"
       aria-label={`${t("home.open")} ${name}`}
       aria-describedby={descriptionId}
       onClick={() => {
@@ -541,12 +561,17 @@ function ExampleCard({
         editor.set({ running: true, speed });
       }}
     >
-      <div className="cs-home-thumb">
+      <div className="cs-kit-card-art cs-home-thumb">
         <CircuitThumb project={project} />
+        <span className="cs-home-run" aria-hidden="true">
+          <I.play size={12} />
+        </span>
       </div>
-      <div className="cs-home-card-meta">
-        <b>{name}</b>
-        <span id={descriptionId}>{blurb}</span>
+      <div className="cs-kit-card-body">
+        <b className="cs-kit-card-title">{name}</b>
+        <span className="cs-kit-card-text" id={descriptionId}>
+          {blurb}
+        </span>
       </div>
     </button>
   );
@@ -604,18 +629,18 @@ function RecentCard({
     onChange();
   };
   return (
-    <div className="cs-home-card cs-home-recent">
+    <div className="cs-kit-card cs-home-card cs-home-recent" data-interactive>
       <button
         className="cs-home-card-open"
         aria-label={openLabel}
         aria-describedby={descriptionId}
         onClick={() => loadProject(project)}
       >
-        <div className="cs-home-thumb">
+        <div className="cs-kit-card-art cs-home-thumb">
           <CircuitThumb project={project} />
         </div>
       </button>
-      <div className="cs-home-card-meta">
+      <div className="cs-kit-card-body cs-home-recent-body">
         {renaming ? (
           <input
             className="cs-home-rename"
@@ -631,9 +656,9 @@ function RecentCard({
             }}
           />
         ) : (
-          <b>{meta.name}</b>
+          <b className="cs-kit-card-title">{meta.name}</b>
         )}
-        <span id={descriptionId}>
+        <span className="cs-kit-card-text" id={descriptionId}>
           {homeText(locale, meta.parts === 1 ? "onePart" : "parts", { n: meta.parts })} · {ago}
         </span>
       </div>
@@ -710,10 +735,8 @@ function TeachStrip({ locale }: { locale: Locale }) {
     }
   };
   return (
-    <section className="cs-home-teach" aria-labelledby="home-teach-title">
-      <span className="cs-home-path-icon" data-tone="learn" aria-hidden="true">
-        <I.share size={18} />
-      </span>
+    <section className="cs-kit-card cs-home-teach" aria-labelledby="home-teach-title">
+      <Glyph kind="fanout" lit />
       <div className="cs-home-teach-copy">
         <h2 id="home-teach-title">{homeText(locale, "teachTitle")}</h2>
         <p>{homeText(locale, "teachBody")}</p>

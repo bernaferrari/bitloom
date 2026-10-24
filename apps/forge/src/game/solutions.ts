@@ -5,6 +5,7 @@ import { build } from "./netBuilder";
 import { CPU_REFERENCES } from "./cpuSolutions";
 import { SPEED_REFERENCES } from "./gpuSolutions";
 import { SCREEN_ID } from "./levels";
+import { ARC_REFERENCES } from "./blueprintArc";
 
 /**
  * Reference solutions, one per level. Tests run every one of them through the real checker,
@@ -416,6 +417,7 @@ export const REFERENCES: Record<string, Reference> = {
   },
   full: { ...fullAdder("", "IN:A", "IN:B", "IN:Cin", "OUT:S", "OUT:Cout"), ghost: false },
   adder4,
+  ...ARC_REFERENCES,
   norlatch: {
     parts: [nor("qn", 0, -4), nor("q", 1, 1)],
     wires: [["IN:S", "qn.i0"], ["q.o", "qn.i1"], ["IN:R", "q.i0"], ["qn.o", "q.i1"], ["q.o", "OUT:Q"]],

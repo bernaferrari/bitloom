@@ -21,3 +21,19 @@ export function saveProgramStars(id: string, stars: number): boolean {
   }
   return true;
 }
+
+export type ProgramState = "done" | "open" | "locked";
+
+/**
+ * Programs open one after another, never out of order: a program is open when the one before it
+ * is solved and the Puzzle map has opened it too (`mapOpen`). Solved programs always stay open.
+ */
+export function programStates(ids: string[], stars: Record<string, number>, mapOpen: (id: string) => boolean): ProgramState[] {
+  const out: ProgramState[] = [];
+  ids.forEach((id, i) => {
+    if (stars[id]) out.push("done");
+    else if ((i === 0 || out[i - 1] === "done") && mapOpen(id)) out.push("open");
+    else out.push("locked");
+  });
+  return out;
+}

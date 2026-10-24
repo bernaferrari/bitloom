@@ -1,0 +1,59 @@
+/*
+ * Physical feedback on the parts themselves (2D board, palette previews, Home cards).
+ * Every value here mirrors real hardware: a toggle snaps to its detent, a push cap sinks onto
+ * its skirt, an LED warms up fast and cools a little slower. Reduced motion makes them instant.
+ */
+
+/* Toggle: ~90 ms ease-out to the detent. No overshoot: a real toggle clicks, it does not wobble. */
+.cs-switch-knob {
+  transition: transform 90ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.cs-switch-track {
+  transition:
+    fill 90ms ease-out,
+    stroke 90ms ease-out;
+}
+
+/* Push button: the cap goes down quickly (60 ms) and returns on its spring a little slower. */
+.cs-button-cap {
+  transition: transform 110ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+[data-button-state="down"] > .cs-button-cap {
+  transform: translateY(1.6px);
+  transition-duration: 60ms;
+}
+.cs-button-cap-face {
+  transition: fill 60ms ease-out;
+}
+
+/* LED: warm-up ~70 ms, cool-down ~140 ms (fill, the faint halo and the glint together). */
+.cs-bulb-lens {
+  transition:
+    fill 140ms ease-in,
+    stroke 140ms ease-in;
+}
+.cs-bulb-halo,
+.cs-bulb-glint {
+  transition: opacity 140ms ease-in;
+}
+[data-light-state="high"] > .cs-bulb-lens {
+  transition-duration: 70ms;
+  transition-timing-function: ease-out;
+}
+[data-light-state="high"] > .cs-bulb-halo,
+[data-light-state="high"] > .cs-bulb-glint {
+  transition-duration: 70ms;
+  transition-timing-function: ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-switch-knob,
+  .cs-switch-track,
+  .cs-button-cap,
+  .cs-button-cap-face,
+  .cs-bulb-lens,
+  .cs-bulb-halo,
+  .cs-bulb-glint {
+    transition: none;
+  }
+}

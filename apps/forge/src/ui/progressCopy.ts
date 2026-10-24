@@ -24,8 +24,8 @@ const copy = {
   next: ["Up next", "A seguir", "À suivre", "अगला", "下一步", "下一步"],
   chapters: ["Chapters", "Capítulos", "Chapitres", "अध्याय", "章節", "章节"],
   chaptersSub: [
-    "Finish every step in a chapter to earn its badge.",
-    "Termine todos os passos de um capítulo para ganhar o selo.",
+    "Solve every puzzle in a chapter to earn its badge.",
+    "Resolva todos os desafios de um capítulo para ganhar o selo.",
     "Termine toutes les étapes d’un chapitre pour gagner son badge.",
     "किसी अध्याय के सारे कदम पूरे करो और उसका बैज पाओ।",
     "完成一章的所有步驟，就能拿到徽章。",
@@ -49,6 +49,8 @@ const copy = {
     "動手做點東西吧，你用到的每個概念都會出現在這裡。",
     "动手做点东西吧，你用到的每个概念都会出现在这里。",
   ],
+  noneTitle: ["Nothing wired up yet", "Nada ligado ainda", "Nothing wired up yet", "Nothing wired up yet", "Nothing wired up yet", "Nothing wired up yet"],
+  noneAction: ["Open the Puzzle map", "Abrir o Mapa de desafios", "Open the Puzzle map", "Open the Puzzle map", "Open the Puzzle map", "Open the Puzzle map"],
   partOf: ["Part {n}", "Parte {n}", "Partie {n}", "भाग {n}", "第 {n} 部分", "第 {n} 部分"],
 } satisfies Record<string, Translations>;
 

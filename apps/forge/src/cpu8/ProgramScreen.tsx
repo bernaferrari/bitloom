@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { editor } from "../state/editor";
 import { useStore } from "../state/store";
 import { celebrate } from "../ui/Overlays";
@@ -13,8 +13,12 @@ import { PUZZLES } from "./puzzles";
 import { Stars } from "../ui/game/Stars";
 import { CpuIntro } from "./CpuIntro";
 import { PALETTE, opFormula, roadTo } from "./machine";
-import { readProgramStars as readStars, saveProgramStars } from "./progress";
+import { programStates, readProgramStars as readStars, saveProgramStars } from "./progress";
+import { LANGUAGE_PUZZLE } from "./language";
+import { IsaEditor } from "../isa/IsaEditor";
+import { isaUi } from "../isa/isaCopy";
 import { opPlain, programText, programUi } from "./programCopy";
+import { Glyph } from "../ui/screenKit";
 import "./programs.css";
 
 /** Chapter 7: write programs for the Mini-Beta, the 8-bit CPU with the Beta's instruction set. */
@@ -25,19 +29,26 @@ export function ProgramScreen() {
     key: Parameters<typeof programUi>[1],
     vars?: Record<string, string | number>,
   ) => programUi(locale, key, vars);
-  // puzzles open with the research map: each one sits in the CPU chapter, between the parts you build
+  // programs open one by one, in order, as the research map reaches them; your own language comes last
   const { state } = useResearch();
-  const open = (i: number) => state.get(`pg-${PUZZLES[i]!.id}`) !== "locked";
-  const asked = PUZZLES.findIndex((p) => p.id === editor.get().programId);
-  const firstOpen = PUZZLES.findIndex((p, i) => open(i) && !stars[p.id]);
+  const ALL = [...PUZZLES, LANGUAGE_PUZZLE];
+  const states = programStates(
+    ALL.map((p) => p.id),
+    stars,
+    (id) => state.get(`pg-${id}`) !== "locked",
+  );
+  const open = (i: number) => states[i] !== "locked";
+  const asked = ALL.findIndex((p) => p.id === editor.get().programId);
+  const firstOpen = states.findIndex((st) => st === "open");
   const [idx, setIdx] = useState(asked >= 0 ? asked : Math.max(0, firstOpen));
   const [sheet, setSheet] = useState(false);
-  const pz = PUZZLES[idx]!;
-  const title = (i: number) =>
-    programText(locale, PUZZLES[i]!.id, "title") || PUZZLES[i]!.title;
-  /** What to finish before a locked puzzle opens. */
+  const [isa, setIsa] = useState(editor.get().programId === "isa");
+  const pz = ALL[idx]!;
+  const own = pz.id === LANGUAGE_PUZZLE.id;
+  const title = (i: number) => programText(locale, ALL[i]!.id, "title") || ALL[i]!.title;
+  /** What to finish before a locked puzzle opens: the program before it, then the map. */
   const missing = (i: number): ResearchNode[] =>
-    (nodeById(`pg-${PUZZLES[i]!.id}`)?.deps ?? [])
+    (nodeById(`pg-${ALL[i]!.id}`)?.deps ?? [])
       .filter((d) => state.get(d) !== "done")
       .map((d) => nodeById(d))
       .filter((n): n is ResearchNode => !!n);
@@ -45,15 +56,25 @@ export function ProgramScreen() {
     missing(i)
       .map((n) => tx(n.title, locale))
       .join(", ");
+  /** Why a program is closed, as one sentence: the program before it first, then the map. */
+  const why = (i: number) => (i > 0 && states[i - 1] !== "done" ? `${u("solveFirst", { title: title(i - 1) })}.` : u("opensAfter", { list: needs(i) }));
   const hasCpu = !!myCpu();
   /** Nothing open yet: the screen explains itself and points at the one next step. */
-  const intro = !open(0);
+  const intro = !open(0) && !isa;
   const road = open(idx) ? null : roadTo(`pg-${pz.id}`, state);
   const solved = PUZZLES.filter((p) => stars[p.id]).length;
   const pick = (i: number) => {
     setIdx(i);
-    editor.set({ programId: PUZZLES[i]!.id });
+    setIsa(false);
+    editor.set({ programId: ALL[i]!.id });
   };
+  const openIsa = () => {
+    setIsa(true);
+    setSheet(false);
+    editor.set({ programId: "isa" });
+  };
+  /** The previous program is unsolved: going there is the one next step. */
+  const prevUnsolved = idx > 0 && states[idx - 1] !== "done" ? idx - 1 : -1;
 
   return (
     <div className="programs cs-programs">
@@ -71,48 +92,48 @@ export function ProgramScreen() {
       <div className="cs-programs-body">
         <nav className="cs-programs-list" aria-label={u("puzzles")}>
           <div className="cs-programs-list-head">
-            <b>{u("puzzles")}</b>
-            <small>
-              {u("solvedOf", { done: solved, total: PUZZLES.length })}
-            </small>
+            <Glyph kind="chip" lit={solved > 0} />
+            <span className="cs-programs-list-title">
+              <b>{u("puzzles")}</b>
+              <small>
+                {u("solvedOf", { done: solved, total: PUZZLES.length })}
+              </small>
+            </span>
+            <progress className="cs-kit-meter" max={PUZZLES.length} value={solved} aria-hidden="true" />
           </div>
-          {PUZZLES.map((p, i) => {
-            const s = stars[p.id] ? "done" : open(i) ? "open" : "locked";
+          {ALL.map((p, i) => {
+            const st = states[i]!;
             return (
-              <button
-                key={p.id}
-                className="cs-programs-item"
-                data-state={s}
-                aria-current={i === idx && !intro ? "true" : undefined}
-                onClick={() => pick(i)}
-                title={
-                  s === "locked"
-                    ? u("opensAfter", { list: needs(i) })
-                    : undefined
-                }
-              >
-                <span className="cs-programs-n" aria-hidden="true">
-                  {s === "done" ? (
-                    <I.check size={13} />
-                  ) : s === "locked" ? (
-                    <I.lock size={12} />
-                  ) : (
-                    i + 1
-                  )}
-                </span>
-                <span className="cs-programs-name">{title(i)}</span>
-                {s === "done" && (
-                  <Stars
-                    n={stars[p.id] ?? 0}
-                    className="cs-cpu-stars"
-                    size={11}
-                  />
-                )}
-              </button>
+              <Fragment key={p.id}>
+                {i === PUZZLES.length && <div className="cs-programs-list-sep" role="presentation" />}
+                <button
+                  className="cs-programs-item"
+                  data-state={st}
+                  aria-current={i === idx && !intro && !isa ? "true" : undefined}
+                  onClick={() => pick(i)}
+                  title={st === "locked" ? why(i) : undefined}
+                >
+                  <span className="cs-programs-n" aria-hidden="true">
+                    {st === "done" ? <I.check size={13} /> : st === "locked" ? <I.lock size={12} /> : i + 1}
+                  </span>
+                  <span className="cs-programs-name">{title(i)}</span>
+                  {st === "done" && <Stars n={stars[p.id] ?? 0} className="cs-cpu-stars" size={11} />}
+                </button>
+              </Fragment>
             );
           })}
+          <div className="cs-programs-list-sep" role="presentation" />
+          <button className="cs-programs-item cs-programs-tool" aria-current={isa ? "true" : undefined} onClick={openIsa}>
+            <span className="cs-programs-n" aria-hidden="true">
+              <I.code size={13} />
+            </span>
+            <span className="cs-programs-name">
+              {isaUi(locale, "navTitle")}
+              <small>{isaUi(locale, "navSub")}</small>
+            </span>
+          </button>
         </nav>
-        <main className="cs-programs-main">
+        <main className="cs-programs-main cs-kit-paper">
           {sheet && (
             <section
               className="cs-programs-sheet"
@@ -131,14 +152,16 @@ export function ProgramScreen() {
               </div>
             </section>
           )}
-          {intro ? (
+          {isa ? (
+            <IsaEditor />
+          ) : intro ? (
             <CpuIntro gateId={`pg-${PUZZLES[0]!.id}`} state={state} />
           ) : (
             <>
               <div className="cs-programs-head">
                 <div className="cs-programs-head-text">
-                  <small>
-                    {u("title")} · {idx + 1}/{PUZZLES.length}
+                  <small className="cs-kit-eyebrow">
+                    {u("title")} · {idx + 1}/{ALL.length}
                     {hasCpu && (
                       <span className="cs-programs-badge">{u("ownCpu")}</span>
                     )}
@@ -161,8 +184,13 @@ export function ProgramScreen() {
                   </span>
                   <div>
                     <h2>{u("lockedTitle")}</h2>
-                    <p>{u("opensAfter", { list: needs(idx) })}</p>
-                    {road?.next && (
+                    <p>{why(idx)}</p>
+                    {prevUnsolved >= 0 ? (
+                      <button type="button" className="cs-cpu-btn" data-variant="primary" onClick={() => pick(prevUnsolved)}>
+                        {u("goThere", { title: title(prevUnsolved) })}
+                        <I.arrowRight size={16} />
+                      </button>
+                    ) : road?.next && (
                       <button
                         type="button"
                         className="cs-cpu-btn"
@@ -179,8 +207,10 @@ export function ProgramScreen() {
                 <MiniBetaLab
                   key={pz.id}
                   puzzle={pz}
+                  own={own}
+                  onEditIsa={openIsa}
                   next={
-                    idx < PUZZLES.length - 1 && open(idx + 1)
+                    idx < ALL.length - 1 && open(idx + 1)
                       ? {
                           label: u("next", { title: title(idx + 1) }),
                           go: () => pick(idx + 1),
@@ -188,15 +218,16 @@ export function ProgramScreen() {
                       : undefined
                   }
                   onSolved={(_, s) => {
+                    // a Run passes every time; only a better result is a celebration
                     if (saveProgramStars(pz.id, s)) {
                       setStars(readStars());
                       notifyProgress();
+                      celebrate();
                     }
-                    celebrate();
                   }}
                 />
               )}
-              {stars[pz.id] && idx < PUZZLES.length - 1 && !open(idx + 1) && (
+              {stars[pz.id] && idx < ALL.length - 1 && !open(idx + 1) && (
                 <p className="cs-programs-next-locked">
                   {u("nextLocked", { list: needs(idx + 1) })}
                 </p>

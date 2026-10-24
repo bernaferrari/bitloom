@@ -88,3 +88,11 @@
   .cs-workbench-starter-sketch { width: 84px; height: 36px; }
 }
 .cs-workbench-starter-sketch .cs-workbench-sketch-label { font-size: 8px; }
+
+/* After the blueprint arc: the loop's picture and starters that end one gesture from it. */
+.cs-workbench-loop-chip { fill: var(--panel); stroke: var(--part-stroke); stroke-width: 2px; }
+.cs-workbench-loop-glyph { fill: var(--gate-ink); font: 600 11px var(--mono); text-anchor: middle; }
+.cs-workbench-sketch-ghost { stroke-dasharray: 3 3; stroke: var(--text-3); }
+.cs-workbench-sketch-select { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 1.5px; stroke-dasharray: 4 3; }
+.cs-workbench-sketch-display { fill: var(--lcd-bg); }
+.cs-workbench-starter-sketch .cs-workbench-sketch-digit { fill: var(--bulb-on); font: 600 20px var(--mono); }

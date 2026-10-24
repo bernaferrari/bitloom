@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHAPTERS, LEVELS, levelById } from "./levels";
 import { CAMPAIGN_LEVELS } from "./campaignLevels";
+import { ARC_LEVELS } from "./blueprintArc";
 import { NODES } from "./research";
 import { HINTS } from "./hints";
 import { LESSONS } from "./lessons";
@@ -22,7 +23,7 @@ describe("campaign structure", () => {
   it("keeps the first 23 levels", () => {
     const first = ["wire", "not", "and", "or", "anotb", "xor", "gate", "mux", "dec1", "dec2", "half", "full", "adder4", "norlatch", "latch", "dlatch", "flipflop", "reg1", "toggle", "counter", "checker", "blend", "alu"];
     for (const id of first) expect(levelById(id), id).toBeDefined();
-    expect(LEVELS.length).toBe(first.length + Object.keys(CAMPAIGN_LEVELS).length);
+    expect(LEVELS.length).toBe(first.length + Object.keys(CAMPAIGN_LEVELS).length + Object.keys(ARC_LEVELS).length);
   });
 
   it("only offers chips that come earlier and are actually earned as chips", () => {

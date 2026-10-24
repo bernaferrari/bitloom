@@ -1,0 +1,743 @@
+/* Instruction set editor: the bits, the instructions, the registers; a live line and a bench beside them. */
+.cs-isa {
+  --isa-0: #ece8fb;
+  --isa-0-ink: #5638c4;
+  --isa-1: #e2eefa;
+  --isa-1-ink: #1d64a3;
+  --isa-2: #fbe6ef;
+  --isa-2-ink: #ab2c66;
+  --isa-3: #def2ef;
+  --isa-3-ink: #136b62;
+  --isa-4: #f5ecda;
+  --isa-4-ink: #845d0f;
+  --isa-5: #e8ebf0;
+  --isa-5-ink: #475264;
+  --isa-6: #eef4da;
+  --isa-6-ink: #56741a;
+  --isa-7: #fbe7df;
+  --isa-7-ink: #ab4326;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1240px;
+}
+.cs-isa [data-hue="0"] {
+  --hue: var(--isa-0);
+  --hue-ink: var(--isa-0-ink);
+}
+.cs-isa [data-hue="1"] {
+  --hue: var(--isa-1);
+  --hue-ink: var(--isa-1-ink);
+}
+.cs-isa [data-hue="2"] {
+  --hue: var(--isa-2);
+  --hue-ink: var(--isa-2-ink);
+}
+.cs-isa [data-hue="3"] {
+  --hue: var(--isa-3);
+  --hue-ink: var(--isa-3-ink);
+}
+.cs-isa [data-hue="4"] {
+  --hue: var(--isa-4);
+  --hue-ink: var(--isa-4-ink);
+}
+.cs-isa [data-hue="5"] {
+  --hue: var(--isa-5);
+  --hue-ink: var(--isa-5-ink);
+}
+.cs-isa [data-hue="6"] {
+  --hue: var(--isa-6);
+  --hue-ink: var(--isa-6-ink);
+}
+.cs-isa [data-hue="7"] {
+  --hue: var(--isa-7);
+  --hue-ink: var(--isa-7-ink);
+}
+
+/* ---------- Head ---------- */
+.cs-isa-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+.cs-isa-head-text {
+  flex: 1 1 420px;
+  max-width: 680px;
+}
+.cs-isa-head-text p {
+  margin: 4px 0 0;
+  color: var(--text-2);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+.cs-isa-name {
+  width: 100%;
+  margin: 0;
+  padding: 2px 6px;
+  margin-inline-start: -7px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: 600 var(--text-xl) / 1.25 var(--font);
+  letter-spacing: -0.02em;
+}
+.cs-isa-name:hover {
+  border-color: var(--line);
+}
+.cs-isa-name:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--panel);
+  box-shadow: var(--focus);
+}
+.cs-isa-head-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.cs-isa-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 200px;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+.cs-isa select,
+.cs-isa input:not([type="checkbox"]) {
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font: 400 var(--text-sm) var(--font);
+}
+.cs-isa .mono {
+  font-family: var(--mono);
+}
+.cs-isa select {
+  max-width: 280px;
+  cursor: pointer;
+}
+.cs-isa input:not([type="checkbox"]):focus,
+.cs-isa select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus);
+}
+.cs-isa input.cs-isa-name {
+  height: auto;
+  padding: 2px 6px;
+  border-color: transparent;
+  background: transparent;
+  font: 600 var(--text-xl) / 1.25 var(--font);
+}
+.cs-isa input.cs-isa-name:hover {
+  border-color: var(--line);
+}
+.cs-isa input.cs-isa-name:focus {
+  background: var(--panel);
+}
+.cs-isa-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 6px 6px 6px 12px;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent-2);
+  font-size: var(--text-sm);
+}
+.cs-isa-notice .cs-cpu-link {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* ---------- Layout: the set on the left, try + bench beside it ---------- */
+.cs-isa-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
+  gap: 20px;
+  align-items: start;
+}
+.cs-isa-spec,
+.cs-isa-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.cs-isa-side {
+  position: sticky;
+  top: 0;
+}
+.cs-isa-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-1);
+}
+.cs-isa-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+}
+.cs-isa-card-head h2 {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.cs-isa-card-head > small {
+  margin-inline-start: auto;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+.cs-isa-card-head .cs-isa-seg {
+  margin-inline-start: auto;
+}
+.cs-isa-lead {
+  margin: -6px 0 0;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.cs-isa-hint {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+.cs-isa-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.cs-isa-card-foot .cs-cpu-btn[data-variant="ghost"] {
+  margin-inline-start: -10px;
+  color: var(--accent-2);
+}
+.cs-isa-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+}
+.cs-isa-seg button {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-2);
+  font: 500 var(--text-sm) var(--font);
+  cursor: pointer;
+}
+.cs-isa-seg button[aria-pressed="true"] {
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: var(--shadow-1);
+}
+.cs-isa-seg button:focus-visible,
+.cs-isa-x:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+.cs-isa-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.cs-isa-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+/* ---------- The bit ruler ---------- */
+.cs-isa-ruler {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.cs-isa-ruler-row {
+  display: grid;
+  grid-template-columns: repeat(var(--forge-layout-bits), minmax(0, 1fr));
+  gap: 2px;
+}
+.cs-isa-ruler-index span {
+  color: var(--text-3);
+  font: 500 10px var(--mono);
+  text-align: center;
+}
+.cs-isa-band {
+  grid-column: var(--forge-layout-col);
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 34px;
+  border-radius: 6px;
+  background: var(--hue);
+  color: var(--hue-ink);
+  overflow: hidden;
+}
+.cs-isa-band b {
+  overflow: hidden;
+  padding: 0 4px;
+  font: 600 var(--text-xs) var(--mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-isa-ruler-empty {
+  height: 34px;
+  border: 1px dashed var(--line-2);
+  border-radius: 6px;
+}
+
+/* One encoded word */
+.cs-isa-word {
+  gap: 4px;
+}
+.cs-isa-word-names span,
+.cs-isa-word-from span {
+  grid-column: var(--forge-layout-col);
+  grid-row: 1;
+  overflow: hidden;
+  min-width: 0;
+  font: 500 11px var(--mono);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-isa-word-names span {
+  padding: 2px 0;
+  border-bottom: 2px solid var(--hue-ink);
+  color: var(--hue-ink);
+  font-weight: 600;
+}
+.cs-isa-word-from span {
+  color: var(--text-2);
+}
+.cs-isa-word-bits span {
+  display: grid;
+  place-items: center;
+  height: 30px;
+  border-radius: 4px;
+  background: var(--panel-2);
+  color: var(--text-3);
+  font: 500 var(--text-sm) var(--mono);
+}
+.cs-isa-word-bits span[data-hue] {
+  background: var(--hue);
+  color: color-mix(in srgb, var(--hue-ink) 50%, transparent);
+}
+.cs-isa-word-bits span[data-one] {
+  font-weight: 700;
+}
+.cs-isa-word-bits span[data-hue][data-one] {
+  color: var(--hue-ink);
+}
+
+/* ---------- Fields table ---------- */
+.cs-isa-fields {
+  display: flex;
+  flex-direction: column;
+}
+.cs-isa-fields-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(150px, 1.3fr) 168px 36px;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+.cs-isa-fields-row:last-child {
+  border-bottom: 0;
+}
+.cs-isa-th {
+  padding: 0 0 6px;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+.cs-isa-fields-row select,
+.cs-isa-fields-row input {
+  width: 100%;
+}
+.cs-isa-cell-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cs-isa-swatch {
+  flex-shrink: 0;
+  width: 12px;
+  height: 24px;
+  border-radius: 4px;
+  background: var(--hue);
+  box-shadow: inset 0 0 0 1.5px var(--hue-ink);
+}
+.cs-isa-cell-bits {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-3);
+}
+.cs-isa-cell-bits input {
+  width: 46px;
+  text-align: center;
+}
+.cs-isa-cell-bits small {
+  margin-inline-start: 4px;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+.cs-isa-x {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+}
+.cs-isa-x:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+.cs-isa-issue {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--sig-err);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+[data-invalid] > span input,
+[data-invalid] > span select {
+  border-color: color-mix(in srgb, var(--sig-err) 55%, var(--line-2));
+}
+
+/* ---------- Instructions table ---------- */
+.cs-isa-ops {
+  display: flex;
+  flex-direction: column;
+}
+.cs-isa-ops-row {
+  display: grid;
+  grid-template-columns: 92px minmax(120px, 1fr) calc(var(--forge-layout-opcodes) * 58px) auto 32px;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.cs-isa-ops-row:last-of-type {
+  border-bottom: 0;
+}
+.cs-isa-ops-row input {
+  width: 100%;
+}
+.cs-isa-mnemonic {
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.cs-isa-opcodes {
+  display: grid;
+  grid-template-columns: repeat(var(--forge-layout-opcodes), minmax(0, 1fr));
+  gap: 4px;
+}
+.cs-isa-opcodes input {
+  padding: 0 4px;
+  text-align: center;
+}
+.cs-isa-th .cs-isa-opcodes span {
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+}
+.cs-isa-note {
+  grid-column: 1 / -2;
+}
+.cs-isa .cs-isa-note input {
+  height: 26px;
+  padding: 0 6px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--text-xs);
+}
+.cs-isa .cs-isa-note input:hover {
+  border-color: var(--line);
+}
+.cs-isa-pattern {
+  display: flex;
+  font: 500 11px / 1 var(--mono);
+}
+.cs-isa-pattern span {
+  display: grid;
+  place-items: center;
+  width: 9px;
+  height: 22px;
+  color: var(--text-3);
+}
+.cs-isa-ops[data-wide] .cs-isa-pattern span {
+  width: 7px;
+}
+.cs-isa-pattern span[data-hue] {
+  background: var(--hue);
+  color: var(--hue-ink);
+}
+.cs-isa-pattern span[data-fixed] {
+  font-weight: 700;
+}
+.cs-isa-pattern span:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.cs-isa-pattern span:last-child {
+  border-radius: 0 4px 4px 0;
+}
+.cs-isa-empty {
+  margin: 0;
+  padding: 18px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+.cs-isa-regs {
+  width: 100%;
+}
+
+/* ---------- Try a line ---------- */
+.cs-isa-try {
+  gap: 14px;
+}
+.cs-isa .cs-isa-try-input {
+  height: 44px;
+  font-size: var(--text-md);
+}
+.cs-isa-try-error {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cs-isa-try-error code {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  color: var(--sig-err);
+  font-size: var(--text-sm);
+  white-space: pre;
+  overflow-x: auto;
+}
+.cs-isa-try-error p {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.cs-isa-try-error b {
+  color: var(--sig-err);
+  font-weight: 600;
+}
+
+/* ---------- Bench ---------- */
+.cs-isa-bench {
+  gap: 12px;
+}
+.cs-isa-editor.bl {
+  display: block;
+}
+.cs-isa-editor .bl-editor {
+  height: 200px;
+}
+.cs-isa-listing summary {
+  color: var(--text-2);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  cursor: pointer;
+}
+.cs-isa-listing ol {
+  max-height: 180px;
+  margin: 8px 0 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+.cs-isa-listing li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  font-size: 11px;
+}
+.cs-isa-listing li > .mono {
+  width: 24px;
+  color: var(--text-3);
+  white-space: pre;
+}
+.cs-isa-listing code {
+  display: flex;
+  font: 500 11px / 1.4 var(--mono);
+}
+.cs-isa-listing code span {
+  padding: 0 0.5px;
+  color: var(--text-3);
+}
+.cs-isa-listing code span[data-hue] {
+  background: var(--hue);
+  color: var(--hue-ink);
+}
+.cs-isa-listing-src {
+  overflow: hidden;
+  color: var(--text-2);
+  font-family: var(--mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-isa-warn {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--sig-x) 12%, var(--panel));
+  color: color-mix(in srgb, var(--sig-x) 55%, var(--text));
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+.cs-isa-io {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.cs-isa-io label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+.cs-isa-result {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--sig-err) 35%, var(--line));
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--sig-err) 6%, var(--panel));
+  font-size: var(--text-sm);
+}
+.cs-isa-result[data-pass] {
+  border-color: color-mix(in srgb, var(--sig-high) 40%, var(--line));
+  background: color-mix(in srgb, var(--sig-high) 8%, var(--panel));
+}
+.cs-isa-result b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.cs-isa-result b svg {
+  color: var(--sig-err);
+}
+.cs-isa-result[data-pass] b svg {
+  color: var(--sig-high);
+}
+.cs-isa-result p {
+  margin: 0;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+.cs-isa-result small {
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+
+/* Beside the program list a laptop can be narrow: stack before the table gets cramped. */
+.cs-programs-main:has(> .cs-isa) {
+  container-type: inline-size;
+}
+@container (max-width: 1060px) {
+  .cs-isa-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-isa-side {
+    position: static;
+  }
+}
+@media (max-width: 640px) {
+  .cs-isa-head-tools {
+    flex: 1 1 100%;
+  }
+  .cs-isa-pick {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .cs-isa select {
+    width: 100%;
+  }
+  .cs-isa select {
+    max-width: none;
+  }
+  .cs-isa-card {
+    padding: 14px 14px 16px;
+  }
+  .cs-isa-fields-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px;
+  }
+  .cs-isa-fields-row .cs-isa-cell-bits {
+    grid-column: 1 / 3;
+    grid-row: 2;
+  }
+  .cs-isa-fields-row > span:last-of-type {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .cs-isa-fields-row.cs-isa-th {
+    display: none;
+  }
+  .cs-isa-ops-row {
+    grid-template-columns: 84px minmax(0, 1fr) 32px;
+  }
+  .cs-isa-ops-row.cs-isa-th {
+    display: none;
+  }
+  .cs-isa-ops-row .cs-isa-opcodes {
+    grid-column: 1;
+  }
+  .cs-isa-ops-row .cs-isa-pattern-cell {
+    grid-column: 2 / 4;
+    overflow-x: auto;
+  }
+  .cs-isa-ops-row > span:nth-child(5) {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .cs-isa-note {
+    grid-column: 1 / -1;
+  }
+  .cs-isa-io {
+    grid-template-columns: 1fr;
+  }
+}

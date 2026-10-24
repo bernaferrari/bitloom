@@ -139,6 +139,7 @@ const COPY = {
   notCircuit: { en: "That file isn’t a Forge circuit.", pt: "Esse arquivo não é um circuito do Forge.", fr: "Ce fichier n’est pas un circuit Forge.", hi: "यह फ़ाइल Forge सर्किट नहीं है।", "zh-TW": "這個檔案不是 Forge 電路。", "zh-CN": "这个文件不是 Forge 电路。" },
   commands: { en: "Search commands", pt: "Buscar comandos", fr: "Rechercher une commande", hi: "कमांड खोजें", "zh-TW": "搜尋指令", "zh-CN": "搜索命令" },
   sound: { en: "Sound", pt: "Som", fr: "Son", hi: "ध्वनि", "zh-TW": "音效", "zh-CN": "音效" },
+  volume: { en: "Volume", pt: "Volume", fr: "Volume", hi: "आवाज़", "zh-TW": "音量", "zh-CN": "音量" },
   allParts: { en: "All parts", pt: "Todas as peças", fr: "Toutes les pièces", hi: "सभी पुर्ज़े", "zh-TW": "所有元件", "zh-CN": "所有元件" },
   partsBar: { en: "Parts", pt: "Peças", fr: "Pièces", hi: "पुर्ज़े", "zh-TW": "元件", "zh-CN": "元件" },
   pickPart: { en: "Pick a part, then click the board", pt: "Escolha uma peça e clique na placa", fr: "Choisissez une pièce, puis cliquez sur la planche", hi: "एक पुर्ज़ा चुनें, फिर बोर्ड पर क्लिक करें", "zh-TW": "選一個元件，再點一下板子", "zh-CN": "选一个元件，再点一下板子" },

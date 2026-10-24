@@ -15,8 +15,9 @@ const part = (id: string, kind: string, bits: number): Part => ({
   props: { bits },
 });
 
+/** Two bodies are clear with a one-cell gap, plus the caption row printed under each one. */
 function separated(a: ReturnType<typeof partBounds>, b: ReturnType<typeof partBounds>) {
-  return a.x + a.w + 1 <= b.x || b.x + b.w + 1 <= a.x || a.y + a.h + 1 <= b.y || b.y + b.h + 1 <= a.y;
+  return a.x + a.w + 1 <= b.x || b.x + b.w + 1 <= a.x || a.y + a.h + 2 <= b.y || b.y + b.h + 2 <= a.y;
 }
 function automaticFixture(parts: Part[], chips: Project["circuits"] = {}) {
   const project = fixture();
@@ -94,11 +95,11 @@ describe("automatic quick-add placement", () => {
     expect(activeCircuit().parts[0]!.rot).toBe(1);
   });
 
-  it("leaves explicit manual placement and wire-origin pin alignment exact", () => {
+  it("drops a part beside the one under it, and keeps wire-origin pin alignment exact", () => {
     automaticFixture([part("gate", "and", 1), { ...part("source", "switch", 1), x: -10 }]);
     const gate = partBounds(activeCircuit().parts[0]!, editor.get().project);
     const id = placeAt("not", gate.x + gate.w / 2, gate.y + gate.h / 2);
-    expect(separated(partBounds(activeCircuit().parts.find((p) => p.id === id)!, editor.get().project), gate)).toBe(false);
+    expect(separated(partBounds(activeCircuit().parts.find((p) => p.id === id)!, editor.get().project), gate)).toBe(true);
     placeFromQuickAdd({ wx: 0, wy: 1, sx: 0, sy: 0, from: { part: "source", pin: "o", dir: "out" } }, "led");
     const added = activeCircuit().parts.at(-1)!;
     expect(added).toMatchObject({ x: 0, y: 0 });

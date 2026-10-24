@@ -119,8 +119,8 @@ describe("learning completion workflows", () => {
     await finishCheck();
     expect(host.querySelector('[role="status"]')?.textContent).toMatch(/^Your circuit works\./);
     // the cost of what you built sits calmly next to our best; improving it is optional
-    expect(host.querySelector(".cs-goal-cost")?.textContent).toContain("Our best");
-    expect(host.querySelector(".cs-goal-cost")?.textContent).toContain("Optional");
+    expect(host.querySelector(".cs-spread")?.textContent).toContain("Our best");
+    expect(host.querySelector(".cs-spread")?.textContent).toContain("Optional");
     expect(button("Next puzzle")).toBeDefined();
     expect(host.querySelectorAll(".lv-next")).toHaveLength(1);
     expect(host.querySelector(".lv-stars, .lv-gates, .lv-assisted")).toBeNull();
@@ -316,5 +316,78 @@ describe("learning completion workflows", () => {
     cases[1]!.focus();
     act(() => cases[1]!.click());
     expect(engine.getInput("io_A")).toBe(1);
+  });
+});
+
+function oneNand() {
+  const project = buildLevelProject(levelById("not")!);
+  const main = project.circuits[project.main]!;
+  main.parts.push({ id: "g", kind: "nand", x: 0, y: 0, rot: 0, props: { inputs: 2, bits: 1 } });
+  main.wires.push({ id: "a0", from: { part: "io_A", pin: "o" }, to: { part: "g", pin: "i0" } }, { id: "a1", from: { part: "io_A", pin: "o" }, to: { part: "g", pin: "i1" } }, { id: "y", from: { part: "g", pin: "o" }, to: { part: "io_Y", pin: "i" } });
+  return project;
+}
+
+describe("the solved puzzle's score card", () => {
+  const filled = () => host.querySelectorAll(".cs-goal-stars svg[data-on]").length;
+  const note = () => host.querySelector(".cs-spread-note")?.textContent ?? "";
+
+  it("the words always agree with the stars, and wait for them to land", async () => {
+    mount(oneNand());
+    await finishCheck();
+    expect(filled()).toBe(3);
+    expect(note()).toContain("You matched our best design.");
+    // the note's entrance is timed by the number of stars (CSS waits for the last one)
+    expect(host.querySelector(".cs-spread")?.getAttribute("data-stars")).toBe("3");
+    act(() => root.unmount());
+    root = createRoot(host);
+    localStorage.clear();
+    mount(threeInverters());
+    await finishCheck();
+    expect(filled()).toBe(2);
+    expect(note()).not.toMatch(/matched|Better than our best/);
+    expect(note()).toContain("Our best: 1 gate.");
+    expect(host.querySelector(".cs-spread")?.getAttribute("data-stars")).toBe("2");
+  });
+
+  it("shows gates, delay and gates × delay among typical solutions, with your bar marked", async () => {
+    mount(threeInverters());
+    await finishCheck();
+    const rows = [...host.querySelectorAll(".cs-spread-row")];
+    expect(rows.map((r) => r.querySelector(".cs-spread-label")?.textContent)).toEqual(["Gates", "Delay", "Gates × delay"]);
+    expect(rows[0]!.querySelector(".cs-spread-value")?.textContent).toBe("3");
+    expect(rows[1]!.querySelector(".cs-spread-value")?.textContent).toMatch(/ps$/);
+    for (const r of rows) expect(r.querySelectorAll(".cs-spread-bar[data-me]")).toHaveLength(1);
+    expect(rows[0]!.hasAttribute("data-scored")).toBe(true);
+    // honest label: typical solutions, explained on request, never "players"
+    expect(host.querySelector(".cs-spread-source")?.textContent).toContain("Typical solutions");
+    expect(host.textContent).not.toMatch(/players/i);
+    act(() => host.querySelector<HTMLButtonElement>("button.cs-spread-source")!.click());
+    expect(host.querySelector(".cs-spread-why")?.textContent).toContain("Not real players.");
+  });
+
+  it("Try again keeps the board, waits for a change, and says New best when you improve", async () => {
+    const project = threeInverters();
+    mount(project);
+    await finishCheck();
+    const board = editor.get().project.circuits[project.main];
+    click("Try again");
+    await finishCheck();
+    expect(host.querySelector(".cs-spread")).toBeNull();
+    expect(editor.get().project.circuits[project.main]).toBe(board);
+    expect(host.querySelector(".cs-goal-improve")?.textContent).toContain("Your board is kept. Best so far: 3 gates.");
+    // remove two inverters: one NAND is the best design
+    act(() =>
+      commit((c) => ({
+        ...c,
+        parts: c.parts.filter((p) => p.id !== "nand_1" && p.id !== "nand_2"),
+        wires: [...c.wires.filter((w) => !["nand_1", "nand_2"].includes(w.to.part) && !["nand_1", "nand_2"].includes(w.from.part)), { id: "y2", from: { part: "nand_0", pin: "o" }, to: { part: "io_Y", pin: "i" } }],
+      })),
+    );
+    await finishCheck();
+    await finishCheck();
+    expect(filled()).toBe(3);
+    expect(note()).toContain("New best. You were at 3 gates.");
+    expect(note()).toContain("You matched our best design.");
+    expect(getProgress().not?.best).toBe(1);
   });
 });

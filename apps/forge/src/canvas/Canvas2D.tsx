@@ -36,7 +36,7 @@ import { openChipDialog } from "../ui/Overlays";
 import { addNote, deleteSelection, duplicateSelection, requestFit, rotateSelection, selectAll } from "../state/editor";
 import { sfx } from "../ui/sound";
 import { useT } from "../ui/useT";
-import { DETAIL_ZOOM, buildScene, computeNets, isLod, setFittedZoom, pickSegment, pickWire, viewRect, visibleParts, type PartInfo, type PinInfo, type Scene, type WireInfo } from "./scene";
+import { DETAIL_ZOOM, buildScene, computeNets, isLod, setFittedZoom, pickSegment, pickWire, viewRect, type PartInfo, type PinInfo, type Scene, type WireInfo } from "./scene";
 import { FlowLayer } from "./flowLayer";
 import { DiePlatforms, FloorDefs, HubBuildings, LaneStrips, floorStyle, hubKey, hubLayout } from "./FactoryFloor";
 import { currentOrder } from "../ui/Hub";
@@ -66,6 +66,7 @@ import { partArea } from "../sim/area";
 import { circuitGates, timingColor } from "./partDelay";
 import { circuitTiming } from "../sim/timing";
 import { CircuitPhysics2D } from "./CircuitPhysics2D";
+import { BuildMotion2D } from "./BuildMotion2D";
 import { insertWidthAdapter, type AdapterPin } from "./widthAdapter";
 import { snapStraight, straightAnchors, type SmartGuide, type StraightAnchor } from "./wireGuides";
 import { boardRename, labelSide, renamesOnDoubleClick, startBoardRename, stopBoardRename } from "./boardRename";
@@ -148,7 +149,8 @@ type Drag =
 
 type Hover = HoverRef;
 
-export const MIN_ZOOM = 0.2;
+/** Far enough out to see a whole CPU; level of detail keeps it fast and readable. */
+export const MIN_ZOOM = 0.04;
 /** Workshop: below this zoom machine text is illegible, so machines draw icon + lamp only. */
 const FACTORY_LITE_ZOOM = 0.75;
 export const MAX_ZOOM = 6;
@@ -240,7 +242,17 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
   }, [scene]);
   // engine.nodes is replaced on every compile, which is when net numbers change.
   const compiled = engine.nodes;
-  const nets = useMemo(() => computeNets(scene, engine), [scene, compiled]);
+  // A move or a re-route keeps every net (same compile): only changed pins ask the engine again.
+  // (The same chip opened through another instance resolves to other nets: the instance path is part of it.)
+  const instancePath = useStore(editor, (s) => s.instanceTrail);
+  const netsBefore = useRef<{ scene: Scene; nets: ReturnType<typeof computeNets>; compiled: unknown; path: unknown } | null>(null);
+  const nets = useMemo(() => {
+    const before = netsBefore.current;
+    return computeNets(scene, engine, before && before.compiled === compiled && before.path === instancePath ? before : null);
+  }, [scene, compiled, instancePath]);
+  useLayoutEffect(() => {
+    netsBefore.current = { scene, nets, compiled, path: instancePath };
+  }, [scene, nets, compiled, instancePath]);
   const boundsReporter = useRef(new SelectionBoundsReporter());
   useLayoutEffect(() => {
     boundsReporter.current.publish(selectionBounds2D(scene, selection, cam, explaining), onSelectionBoundsChange);
@@ -290,7 +302,8 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
     const k = factory ? 1 : 0.55;
     const added: PartInfo[] = [];
     for (const p of scene.parts) if (!old.partById.has(p.part.id) && !p.part.id.startsWith("hub_")) added.push(p);
-    if (added.length && added.length <= 32) {
+    // The squash-and-stretch thunk is a Workshop-floor effect; on the plain board BuildMotion2D seats parts.
+    if (factory && added.length && added.length <= 32) {
       added.forEach((p, i) => {
         const delay = Math.min(i, 16) * 28;
         const el = svgRef.current?.querySelector(`[data-part="${CSS.escape(p.part.id)}"] .cv-lift`);
@@ -303,7 +316,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
           ],
           { duration: 360, delay, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" },
         );
-        if (factory) l.juice("dust", p.x0 * G, p.y0 * G, (p.x1 - p.x0) * G, (p.y1 - p.y0) * G, { delay: delay + 70 });
+        l.juice("dust", p.x0 * G, p.y0 * G, (p.x1 - p.x0) * G, (p.y1 - p.y0) * G, { delay: delay + 70 });
       });
     }
     const removed = old.parts.filter((p) => !scene.partById.has(p.part.id) && !p.part.id.startsWith("hub_"));
@@ -442,7 +455,8 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
         const card = canvasControlBox(el, ".cs-first-pixel");
         if (card && card.w < W * 0.7) { padL = card.x + card.w + 32; padR = 56; padT = 72; padB = 96; }
         else if (card) { padT = card.y + card.h + 24; padB = 96; padL = padR = W < 600 ? 12 : 32; }
-      } else if (s.project.levelId && s.levelPanel && s.active === s.project.main) {
+      } else if (s.project.levelId && s.levelPanel) {
+        // Inside a chip during a puzzle the goal card and hotbar still cover the board: frame around them.
         const insets = lessonFitInsets(W, H, canvasControlBox(el, ".lv-card"), canvasControlBox(el, ".gm-hotbar-wrap"));
         padL = insets.left;
         padR = insets.right;
@@ -994,10 +1008,31 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
   const z = cam.zoom;
   const lod = isLod(z);
   const detail = z >= DETAIL_ZOOM;
-  const gridStep = z < 0.5 ? G * 10 : G * 2;
+  const gridStep = z < 0.1 ? G * 50 : z < 0.5 ? G * 10 : G * 2;
   const view = { x: cam.x, y: cam.y, w: size.w / z, h: size.h / z };
+  // Parts live in square tiles (bigger when zoomed out). The board draws the tiles the view touches:
+  // a pan only mounts and unmounts tiles at the edge, and an edit only re-renders the tile it touched.
   const vr = viewRect(cam, size.w, size.h, 80);
-  const visParts = visibleParts(scene, vr);
+  const tile = Math.max(PART_TILE, PART_TILE / 2 ** Math.floor(Math.log2(z)));
+  const tiles = useMemo(() => partTiles(scene, tile), [scene, tile]);
+  const tx0 = Math.floor((vr.x0 - PART_REACH) / tile),
+    ty0 = Math.floor((vr.y0 - PART_REACH) / tile),
+    tx1 = Math.floor(vr.x1 / tile),
+    ty1 = Math.floor(vr.y1 / tile);
+  const shown = useMemo(() => {
+    const out: { key: string; infos: PartInfo[] }[] = [];
+    for (let ty = ty0; ty <= ty1; ty++)
+      for (let tx = tx0; tx <= tx1; tx++) {
+        const infos = tiles.get(`${tx},${ty}`);
+        if (infos) out.push({ key: `${tx},${ty}`, infos });
+      }
+    return out;
+  }, [tiles, tx0, ty0, tx1, ty1]);
+  const visParts = useMemo(() => shown.flatMap((t) => t.infos), [shown]);
+  /** Zoom in quarter-octave steps for zoom-dependent drawing, so a smooth zoom re-renders a few times, not every frame. */
+  const glyphZoom = 2 ** (Math.round(Math.log2(z) * 4) / 4);
+  const lite = factory && z < FACTORY_LITE_ZOOM;
+  const simVersion = engine.getVersion();
 
   const wireDraft = dragView?.type === "wire" ? dragView : null;
   const wireAssessment = useMemo(() => wireDraft?.target ? assessConnection(project, circuit, wireDraft.from, wireDraft.target, { ignoreWireId: wireDraft.reattach?.wire }) : null, [project, circuit, wireDraft?.from, wireDraft?.target, wireDraft?.reattach]);
@@ -1022,6 +1057,108 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
     const pts = wireDraftPoints(a, { x: wireDraft.cur.x / G, y: wireDraft.cur.y / G }, target, owner ? partBounds(owner, project) : undefined);
     return roundedPath(pts.map((p) => ({ x: p.x * G, y: p.y * G })), 6);
   }, [wireDraft, scene, circuit, project]);
+
+  // The parts and pins only change with the document, the signals, the selection and the zoom tier:
+  // panning reuses them as they are (only the world transform moves).
+  // Parts render in chunks that only re-render when one of their parts, its signals, or the drawing
+  // style changed: dragging one part of a 4,000-part CPU re-renders one chunk, not the whole board.
+  const renderPart = (info: PartInfo) => {
+            const part = info.part;
+            const sel = selSet.has(part.id);
+            const chipC = part.kind === "chip" ? project.circuits[String(part.props.circuit)] : undefined;
+            if (lod) {
+              const W = (info.x1 - info.x0) * G;
+              const H = (info.y1 - info.y0) * G;
+              return (
+                <g key={part.id} data-part={part.id} className={`part kind-${part.kind} cv-lod-part${sel ? " selected" : ""}${part.locked ? " locked" : ""}`} transform={`translate(${part.x * G} ${part.y * G})`}>
+                  <PartLod kind={part.kind} W={W} H={H} hue={partHue(part.kind, part.props, chipC?.color)} lit={litFor(info)} selected={sel} glyph={chipC ? chipC.glyph || chipC.name.slice(0, 4).toUpperCase() : undefined} showGlyph={!!chipC && W * glyphZoom >= 26 && H * glyphZoom >= 12} factory={factory} />
+                </g>
+              );
+            }
+            const { sig, key } = sigFor(info);
+            const isInput = part.kind === "switch" || part.kind === "number" || part.kind === "button";
+            const st = part.kind === "screen" ? engine.nodeAt(part.id)?.state : undefined;
+            return (
+              <PartView
+                key={part.id}
+                info={info}
+                sig={sig}
+                sigKey={key}
+                selected={sel}
+                critical={!!critical?.has(part.id)}
+                locale={locale}
+                input={isInput ? engine.getInput(part.id) : undefined}
+                inputDriven={isInput && engine.inputIsDriven(part.id)}
+                fb={st?.fb}
+                fbVer={st ? (st.ver ?? 0) + (st.fb?.length ?? 0) * 1e6 : undefined}
+                chipName={chipC?.name}
+                chipColor={chipC ? (chipC.color ?? "#7c5cff") : undefined}
+                chipGlyph={chipC?.glyph}
+                chipCost={chipC ? platformCostText(locale, circuitGates(chipC, project), circuitTiming(chipC, project).slowestPs, partArea(part, project)) : undefined}
+                detail={detail}
+                factory={factory}
+                lite={lite}
+              />
+            );
+          };
+  const chunks = shown;
+  const chunkSignals = useMemo(
+    () =>
+      chunks.map(({ infos }) => {
+        let sig = "";
+        for (const info of infos) {
+          const kind = info.part.kind;
+          if (lod) sig += litFor(info) ? "1" : "0";
+          else {
+            sig += sigFor(info).key;
+            if (kind === "switch" || kind === "number" || kind === "button") sig += `|${engine.getInput(info.part.id)}${engine.inputIsDriven(info.part.id) ? "d" : ""}`;
+            if (kind === "screen") {
+              const st = engine.nodeAt(info.part.id)?.state;
+              sig += `|${st ? (st.ver ?? 0) + (st.fb?.length ?? 0) * 1e6 : ""}`;
+            }
+          }
+          sig += ",";
+        }
+        return sig;
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [chunks, lod, nets, simVersion],
+  );
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const chunkStyle = useMemo(() => ({}), [lod, glyphZoom, detail, selSet, critical, locale, factory, lite]);
+  // A chunk re-renders only when these change, so the element list itself is kept too (a pan builds nothing).
+  const partsLayer = useMemo(
+    () =>
+      chunks.map(({ key, infos }, i) => (
+        <PartChunk key={key} infos={infos} signals={chunkSignals[i]!} look={chunkStyle} circuits={infos.some((info) => info.part.kind === "chip") ? project.circuits : null} render={renderPart} />
+      )),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [chunks, chunkSignals, chunkStyle, project.circuits],
+  );
+  const draftFrom = wireDraft?.from;
+  const draftPin = wireDraft?.pin;
+  const draftTarget = wireDraft?.target ? `${wireDraft.target.part}:${wireDraft.target.pin}` : null;
+  const draftMisfit = wireAssessment?.status === "width-mismatch";
+  const pinsLayer = useMemo(
+    () => !lod && (
+            <g data-pins="">
+              {visParts.map((info) =>
+                info.pins.map((p) => {
+                  const connected = p.spec.dir === "in" ? scene.connectedIn.has(p.key) : scene.connectedOut.has(p.key);
+                  const net = nets.pin[p.idx] ?? -1;
+                  const val = net >= 0 ? netVal(net, p.spec.width) : null;
+                  const color = val ? sigColor({ ...val, w: p.spec.width }) : "var(--pin-idle)";
+                  const compatible = !!draftFrom && !!draftPin && connectionCompatibility({ ...draftFrom, dir: draftPin.spec.dir, width: draftPin.spec.width }, { part: p.part, pin: p.spec.id, dir: p.spec.dir, width: p.spec.width }) === "connect";
+                  const isTarget = draftTarget === p.key;
+                  const misfit = isTarget && draftMisfit;
+                  return <PinView key={p.key} pin={p} connected={connected} color={color} compatible={compatible} isTarget={isTarget} misfit={misfit} tone={isTarget ? wireTone : "ready"} hovered={hoverPin === p.key || draftPin?.key === p.key} zoom={z} />;
+                }),
+              )}
+            </g>
+          ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [visParts, lod, scene, nets, simVersion, draftFrom, draftPin, draftTarget, draftMisfit, wireTone, hoverPin, z],
+  );
 
   /* ---------- Wire segment affordance: highlight the grabbable run, resize cursor along its normal ---------- */
   const segDrag = dragView?.type === "seg" ? dragView : null;
@@ -1128,66 +1265,12 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
           {!factory && !lod && <CircuitPhysics2D circuit={circuit} project={project} parts={visParts} />}
 
           {/* Parts (culled to the viewport; simplified blocks when zoomed far out) */}
-          {visParts.map((info) => {
-            const part = info.part;
-            const sel = selSet.has(part.id);
-            const chipC = part.kind === "chip" ? project.circuits[String(part.props.circuit)] : undefined;
-            if (lod) {
-              const W = (info.x1 - info.x0) * G;
-              const H = (info.y1 - info.y0) * G;
-              return (
-                <g key={part.id} data-part={part.id} className={`part kind-${part.kind} cv-lod-part${sel ? " selected" : ""}${part.locked ? " locked" : ""}`} transform={`translate(${part.x * G} ${part.y * G})`}>
-                  <PartLod kind={part.kind} W={W} H={H} hue={partHue(part.kind, part.props, chipC?.color)} lit={litFor(info)} selected={sel} glyph={chipC ? chipC.glyph || chipC.name.slice(0, 4).toUpperCase() : undefined} showGlyph={!!chipC && W * z >= 26 && H * z >= 12} factory={factory} />
-                </g>
-              );
-            }
-            const { sig, key } = sigFor(info);
-            const isInput = part.kind === "switch" || part.kind === "number" || part.kind === "button";
-            const st = part.kind === "screen" ? engine.nodeAt(part.id)?.state : undefined;
-            return (
-              <PartView
-                key={part.id}
-                info={info}
-                sig={sig}
-                sigKey={key}
-                selected={sel}
-                critical={!!critical?.has(part.id)}
-                locale={locale}
-                input={isInput ? engine.getInput(part.id) : undefined}
-                inputDriven={isInput && engine.inputIsDriven(part.id)}
-                fb={st?.fb}
-                fbVer={st ? (st.ver ?? 0) + (st.fb?.length ?? 0) * 1e6 : undefined}
-                chipName={chipC?.name}
-                chipColor={chipC ? (chipC.color ?? "#7c5cff") : undefined}
-                chipGlyph={chipC?.glyph}
-                chipCost={chipC ? platformCostText(locale, circuitGates(chipC, project), circuitTiming(chipC, project).slowestPs, partArea(part, project)) : undefined}
-                detail={detail}
-                factory={factory}
-                lite={factory && z < FACTORY_LITE_ZOOM}
-              />
-            );
-          })}
+          {partsLayer}
 
           <SignalFlow2D scene={scene} nets={nets} camera={cam} width={size.w} height={size.h} selection={selection} explainedParts={explainedParts} />
 
           {/* Pins on top so they are always grabbable (hidden when zoomed far out) */}
-          {!lod && (
-            <g data-pins="">
-              {visParts.map((info) =>
-                info.pins.map((p) => {
-                  const connected = p.spec.dir === "in" ? scene.connectedIn.has(p.key) : scene.connectedOut.has(p.key);
-                  const net = nets.pin[p.idx] ?? -1;
-                  const val = net >= 0 ? netVal(net, p.spec.width) : null;
-                  const color = val ? sigColor({ ...val, w: p.spec.width }) : "var(--pin-idle)";
-                  const compatible = !!wireDraft && connectionCompatibility({ ...wireDraft.from, dir: wireDraft.pin.spec.dir, width: wireDraft.pin.spec.width }, { part: p.part, pin: p.spec.id, dir: p.spec.dir, width: p.spec.width }) === "connect";
-                  const isTarget = !!wireDraft?.target && wireDraft.target.part === p.part && wireDraft.target.pin === p.spec.id;
-                  const misfit = isTarget && wireAssessment?.status === "width-mismatch";
-                  return <PinView key={p.key} pin={p} connected={connected} color={color} compatible={compatible} isTarget={isTarget} misfit={misfit} tone={isTarget ? wireTone : "ready"} hovered={hoverPin === p.key || (!!wireDraft && wireDraft.pin.key === p.key)} zoom={z} />;
-                }),
-              )}
-            </g>
-          )}
-
+          {pinsLayer}
           {/* End handles of selected wires: drag one onto another pin to re-attach it */}
           {!lod &&
             selection.map((id) => {
@@ -1210,6 +1293,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
             })}
 
           <GhostLayer circuit={circuit} project={project} />
+          <BuildMotion2D scene={scene} factory={factory} />
           {wireDraft && draftPath && <path d={draftPath} className="wire-draft" data-wire-tone={wireTone} data-wire-width={wireDraft.pin.spec.width > 1 ? "bus" : undefined} />}
           {wireDraft?.target && wireAssessment?.status === "width-mismatch" && (
             <WidthMisfit
@@ -1274,6 +1358,41 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
     </div>
   );
 }
+
+/** Side of a render tile in grid units at 100 % (tiles double in size with every halving of the zoom). */
+const PART_TILE = 24;
+/** How far a part may reach left of or above its tile's corner (labels included). */
+const PART_REACH = 16;
+
+/** Parts by tile, keyed "tx,ty" from their top-left corner. The lists are stable for a scene. */
+function partTiles(scene: Scene, tile: number) {
+  const tiles = new Map<string, PartInfo[]>();
+  for (const info of scene.parts) {
+    const key = `${Math.floor(info.x0 / tile)},${Math.floor(info.y0 / tile)}`;
+    const list = tiles.get(key);
+    if (list) list.push(info);
+    else tiles.set(key, [info]);
+  }
+  return tiles;
+}
+
+interface PartChunkProps {
+  infos: PartInfo[];
+  /** Every signal the chunk's parts show, as one string. */
+  signals: string;
+  /** Changes whenever the drawing style (zoom tier, selection, timing, locale …) does. */
+  look: object;
+  /** Chip definitions, for chunks holding chips (their names and costs). */
+  circuits: Record<string, unknown> | null;
+  render: (info: PartInfo) => React.ReactNode;
+}
+
+const PartChunk = memo(
+  function PartChunk({ infos, render }: PartChunkProps) {
+    return <>{infos.map(render)}</>;
+  },
+  (a, b) => a.signals === b.signals && a.look === b.look && a.circuits === b.circuits && a.infos.length === b.infos.length && a.infos.every((info, i) => info === b.infos[i]),
+);
 
 /* ---------- Part & pin views (memoised: a tick only re-renders what changed) ---------- */
 

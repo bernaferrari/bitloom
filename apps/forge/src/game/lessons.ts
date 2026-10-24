@@ -421,6 +421,60 @@ export const LESSONS: Record<string, Lesson> = {
       "zh-CN": "这是 T 触发器：D = Q̄。它把时钟频率减半，所以串起来就是异步（行波）计数器。同步计数器的每一位共用同一个时钟，更安全，因为所有位在同一瞬间改变。",
     },
   },
+  chipit: {
+    simple: {
+      en: "A chip is a circuit with a lid. Inside are exactly the same gates; outside it is one tidy part with pins, named after what it makes.",
+      pt: "Um chip é um circuito com tampa. Dentro estão exatamente as mesmas portas; por fora é uma peça arrumada com pinos, com o nome do que ela produz.",
+      fr: "A chip is a circuit with a lid. Inside are exactly the same gates; outside it is one tidy part with pins, named after what it makes.",
+      hi: "A chip is a circuit with a lid. Inside are exactly the same gates; outside it is one tidy part with pins, named after what it makes.",
+      "zh-TW": "A chip is a circuit with a lid. Inside are exactly the same gates; outside it is one tidy part with pins, named after what it makes.",
+      "zh-CN": "A chip is a circuit with a lid. Inside are exactly the same gates; outside it is one tidy part with pins, named after what it makes.",
+    },
+    deeper: {
+      en: "Hierarchy is how every real chip is designed: a GPU with billions of transistors is a few blocks, each made of smaller blocks, down to standard cells. Each block hides its inside behind its pins, so you think about what it does, not how. Forge never hides it for good: double-click a chip to open it, still running.",
+      pt: "Hierarquia é como todo chip real é projetado: uma GPU com bilhões de transistores são alguns blocos, cada um feito de blocos menores, até as células padrão. Cada bloco esconde o interior atrás dos pinos, então você pensa no que ele faz, não em como. O Forge nunca esconde de vez: clique duas vezes num chip para abri-lo, ainda funcionando.",
+      fr: "Hierarchy is how every real chip is designed: a GPU with billions of transistors is a few blocks, each made of smaller blocks, down to standard cells. Each block hides its inside behind its pins, so you think about what it does, not how. Forge never hides it for good: double-click a chip to open it, still running.",
+      hi: "Hierarchy is how every real chip is designed: a GPU with billions of transistors is a few blocks, each made of smaller blocks, down to standard cells. Each block hides its inside behind its pins, so you think about what it does, not how. Forge never hides it for good: double-click a chip to open it, still running.",
+      "zh-TW": "Hierarchy is how every real chip is designed: a GPU with billions of transistors is a few blocks, each made of smaller blocks, down to standard cells. Each block hides its inside behind its pins, so you think about what it does, not how. Forge never hides it for good: double-click a chip to open it, still running.",
+      "zh-CN": "Hierarchy is how every real chip is designed: a GPU with billions of transistors is a few blocks, each made of smaller blocks, down to standard cells. Each block hides its inside behind its pins, so you think about what it does, not how. Forge never hides it for good: double-click a chip to open it, still running.",
+    },
+  },
+  repeat4: {
+    simple: {
+      en: "Repeat stamps copies of one design and wires each copy's carry out into the next copy's carry in, like a row of identical blocks.",
+      pt: "Repetir carimba cópias de um projeto e liga o vai-um de saída de cada cópia ao vai-um de entrada da próxima, como uma fileira de blocos iguais.",
+      fr: "Repeat stamps copies of one design and wires each copy's carry out into the next copy's carry in, like a row of identical blocks.",
+      hi: "Repeat stamps copies of one design and wires each copy's carry out into the next copy's carry in, like a row of identical blocks.",
+      "zh-TW": "Repeat stamps copies of one design and wires each copy's carry out into the next copy's carry in, like a row of identical blocks.",
+      "zh-CN": "Repeat stamps copies of one design and wires each copy's carry out into the next copy's carry in, like a row of identical blocks.",
+    },
+    deeper: {
+      en: "This is a bit-sliced array: one slice per bit, joined by the carry. Real datapaths are laid out the same way, so one carefully designed slice is reused 32 or 64 times. The price of a ripple is time: the carry walks through every slice, so the delay grows with the number of bits.",
+      pt: "Isto é um arranjo fatiado por bit: uma fatia por bit, unidas pelo vai-um. Datapaths reais são montados assim, então uma fatia bem projetada é reusada 32 ou 64 vezes. O preço da propagação é tempo: o vai-um passa por todas as fatias, então o atraso cresce com o número de bits.",
+      fr: "This is a bit-sliced array: one slice per bit, joined by the carry. Real datapaths are laid out the same way, so one carefully designed slice is reused 32 or 64 times. The price of a ripple is time: the carry walks through every slice, so the delay grows with the number of bits.",
+      hi: "This is a bit-sliced array: one slice per bit, joined by the carry. Real datapaths are laid out the same way, so one carefully designed slice is reused 32 or 64 times. The price of a ripple is time: the carry walks through every slice, so the delay grows with the number of bits.",
+      "zh-TW": "This is a bit-sliced array: one slice per bit, joined by the carry. Real datapaths are laid out the same way, so one carefully designed slice is reused 32 or 64 times. The price of a ripple is time: the carry walks through every slice, so the delay grows with the number of bits.",
+      "zh-CN": "This is a bit-sliced array: one slice per bit, joined by the carry. Real datapaths are laid out the same way, so one carefully designed slice is reused 32 or 64 times. The price of a ripple is time: the carry walks through every slice, so the delay grows with the number of bits.",
+    },
+  },
+  upgrade: {
+    simple: {
+      en: "Every copy is the same chip. Improve it once, and every copy gets better at the same moment.",
+      pt: "Toda cópia é o mesmo chip. Melhore uma vez, e todas as cópias melhoram no mesmo instante.",
+      fr: "Every copy is the same chip. Improve it once, and every copy gets better at the same moment.",
+      hi: "Every copy is the same chip. Improve it once, and every copy gets better at the same moment.",
+      "zh-TW": "Every copy is the same chip. Improve it once, and every copy gets better at the same moment.",
+      "zh-CN": "Every copy is the same chip. Improve it once, and every copy gets better at the same moment.",
+    },
+    deeper: {
+      en: "In a ripple adder the critical path is the carry chain: Cin → Cout in every slice, then the last sum. Removing one gate from that path inside the slice saves one gate per bit. Designers put the latest-arriving signal, here Cin, closest to the output; a 3-input OR or NAND–NAND logic cuts a stage. Carry lookahead goes further and computes the carries in parallel.",
+      pt: "Num somador por propagação o caminho crítico é a cadeia do vai-um: Cin → Cout em cada fatia, depois a última soma. Tirar uma porta desse caminho dentro da fatia economiza uma porta por bit. Projetistas colocam o sinal que chega por último, aqui o Cin, mais perto da saída; um OR de 3 entradas ou lógica NAND–NAND corta um estágio. O carry lookahead vai além e calcula os vai-uns em paralelo.",
+      fr: "In a ripple adder the critical path is the carry chain: Cin → Cout in every slice, then the last sum. Removing one gate from that path inside the slice saves one gate per bit. Designers put the latest-arriving signal, here Cin, closest to the output; a 3-input OR or NAND–NAND logic cuts a stage. Carry lookahead goes further and computes the carries in parallel.",
+      hi: "In a ripple adder the critical path is the carry chain: Cin → Cout in every slice, then the last sum. Removing one gate from that path inside the slice saves one gate per bit. Designers put the latest-arriving signal, here Cin, closest to the output; a 3-input OR or NAND–NAND logic cuts a stage. Carry lookahead goes further and computes the carries in parallel.",
+      "zh-TW": "In a ripple adder the critical path is the carry chain: Cin → Cout in every slice, then the last sum. Removing one gate from that path inside the slice saves one gate per bit. Designers put the latest-arriving signal, here Cin, closest to the output; a 3-input OR or NAND–NAND logic cuts a stage. Carry lookahead goes further and computes the carries in parallel.",
+      "zh-CN": "In a ripple adder the critical path is the carry chain: Cin → Cout in every slice, then the last sum. Removing one gate from that path inside the slice saves one gate per bit. Designers put the latest-arriving signal, here Cin, closest to the output; a 3-input OR or NAND–NAND logic cuts a stage. Carry lookahead goes further and computes the carries in parallel.",
+    },
+  },
 };
 
 /* Lessons for the chapter 2–5 levels added later. English for now; other languages fall back to it. */

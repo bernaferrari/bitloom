@@ -12,9 +12,9 @@
   overflow: auto;
 }
 .cs-map-inner {
-  max-width: 1280px;
+  max-width: calc(var(--screen-max) + 2 * var(--screen-pad));
   margin: 0 auto;
-  padding: 28px 32px 96px;
+  padding: 40px var(--screen-pad) 96px;
 }
 
 /* ---------- Hero: where you are, what is next ---------- */
@@ -27,10 +27,7 @@
   flex-wrap: wrap;
 }
 .cs-map-hero h1 {
-  margin: 0 0 10px;
-  font-size: var(--text-xl);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  margin: 0 0 12px;
 }
 .cs-map-overall {
   display: flex;
@@ -184,7 +181,7 @@
 }
 .cs-map-chapter {
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   background: var(--panel);
   box-shadow: var(--shadow-1);
 }
@@ -198,9 +195,9 @@
   gap: 14px;
   width: 100%;
   min-height: 72px;
-  padding: 12px 20px;
+  padding: 12px 20px 12px 14px;
   border: 0;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--text);
   text-align: start;
@@ -209,26 +206,6 @@
 .cs-map-chapter-head:focus-visible {
   outline: none;
   box-shadow: var(--focus);
-}
-.cs-map-chapter-num {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--accent-bg);
-  color: var(--accent-2);
-  font-size: var(--text-md);
-  font-weight: 600;
-}
-.cs-map-chapter[data-state="done"] .cs-map-chapter-num {
-  background: var(--sig-high);
-  color: var(--sig-high-ink);
-}
-.cs-map-chapter[data-state="locked"] .cs-map-chapter-num {
-  background: var(--panel-3);
-  color: var(--text-3);
 }
 .cs-map-chapter-titles {
   display: flex;
@@ -816,4 +793,48 @@
 }
 .cs-map-hero-copy {
   min-width: 0;
+}
+
+/* The other steps on the map, counted on their own next to the puzzle count. */
+.cs-map-tallies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 8px 0 0;
+  font-size: var(--text-xs);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.cs-map-tallies span:first-child {
+  color: var(--text-2);
+  font-weight: 500;
+}
+/* A link pointed at a puzzle that is still locked: say so, then offer the way there. */
+.cs-map-locked-link {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-bg);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.cs-map-locked-link svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+.cs-map-locked-link b {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
+}
+.cs-map-primary-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

@@ -4,6 +4,7 @@ import { buildBenchProject, runSceneBench } from "./bench";
 import { buildScene, computeNets, isLod, pickWire, pointAtLength, viewRect, visibleParts, visibleWires } from "./scene";
 import { PACKET_CAP, PacketSystem, packetDuration, packetEase, packetPos } from "./packets";
 import type { Project } from "../model/types";
+import { budget, machineFactor } from "../perf/measure";
 
 describe("canvas bench", () => {
   it("precomputes routes and nets for ~2,000 parts quickly", () => {
@@ -14,10 +15,13 @@ describe("canvas bench", () => {
     const eng = new Engine();
     eng.compile(project, project.main);
     runSceneBench(project, eng); // warm up the JIT
-    const r = runSceneBench(project, eng);
-    console.log(`[bench] ${r.parts} parts / ${r.wires} wires: scene ${r.sceneMs.toFixed(1)} ms, nets ${r.netsMs.toFixed(1)} ms, move ${r.moveMs.toFixed(1)} ms`);
-    expect(r.sceneMs + r.netsMs).toBeLessThan(300);
-    expect(r.moveMs).toBeLessThan(150);
+    // Medians of several runs, against budgets scaled to how busy this machine is right now
+    // (parallel test workers and agents share the CPU), so the test measures the code, not the load.
+    const k = machineFactor();
+    const r = runSceneBench(project, eng, 7);
+    console.log(`[bench] ${r.parts} parts / ${r.wires} wires: scene ${r.sceneMs.toFixed(1)} ms, nets ${r.netsMs.toFixed(1)} ms, move ${r.moveMs.toFixed(1)} ms (machine ×${k.toFixed(1)})`);
+    expect(r.sceneMs + r.netsMs).toBeLessThan(budget(300, k));
+    expect(r.moveMs).toBeLessThan(budget(150, k));
   });
 
   it("incremental rebuild reuses untouched parts and routes", () => {

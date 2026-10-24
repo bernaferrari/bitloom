@@ -1,6 +1,8 @@
 import { G } from "../model/types";
 import { screenToWorld, zoomAt } from "../canvas/Canvas2D";
-import { viewport } from "../canvas/place";
+import { placeHeldFree, revealSelection, viewport } from "../canvas/place";
+import { decodeClipboard, encodeClipboard } from "../state/clipboard";
+import { readProject } from "../state/share";
 import {
   activeCircuit,
   addNote,
@@ -11,8 +13,11 @@ import {
   editor,
   enterChip,
   exitChip,
+  clipboardContents,
   paste,
+  pasteFrom,
   redo,
+  type PastePlacement,
   requestFit,
   rotateSelection,
   selectAll,
@@ -27,6 +32,7 @@ import { startBoardRename } from "../canvas/boardRename";
 import { tr } from "./useT";
 import { editorChromeCopy } from "./editorChromeCopy";
 import { cancelPlacing, cycleHotbarPage, rotatePlacing, selectHotbarSlot } from "./game/placing";
+import { finishPlacement } from "./game/placementMode";
 import { pickFreeBuildPart } from "./PartsBar";
 import { isFirstPixelProject } from "../game/firstPixel";
 
@@ -50,8 +56,6 @@ export function handlesEditorShortcut(e: KeyboardEvent): boolean {
     "End",
     "PageUp",
     "PageDown",
-    "Backspace",
-    "Delete",
   ].includes(e.key);
   if (
     !e.metaKey &&
@@ -62,7 +66,61 @@ export function handlesEditorShortcut(e: KeyboardEvent): boolean {
     )
   )
     return false;
+  // A plain button has no use for Delete, so after clicking Rotate in the inspector Delete still deletes the part;
+  // only lists whose items can be removed keep it.
+  if (!e.metaKey && !e.ctrlKey && (e.key === "Backspace" || e.key === "Delete") && target?.closest?.("[role='listbox'], [role='option'], [role='menuitem'], [role='tab']"))
+    return false;
   return true;
+}
+
+/** Like Figma: a paste lands next to the original while that is on screen, otherwise in the middle of the view. */
+const intoView: PastePlacement = (b) => {
+  const cam = editor.get().camera;
+  const view = { x0: cam.x / G, y0: cam.y / G, x1: (cam.x + viewport.w / cam.zoom) / G, y1: (cam.y + viewport.h / cam.zoom) / G };
+  if (b.x1 > view.x0 && b.x0 < view.x1 && b.y1 > view.y0 && b.y0 < view.y1) return { dx: 0, dy: 0 };
+  return { dx: Math.round((view.x0 + view.x1 - b.x0 - b.x1) / 2), dy: Math.round((view.y0 + view.y1 - b.y0 - b.y1) / 2) };
+};
+
+/** The text this window last put on the system clipboard: reading it back means "our own copy". */
+let lastWritten = "";
+
+/** Mirror this window's copy onto the system clipboard, so another tab or Forge window can paste it. */
+function shareCopy() {
+  const clip = clipboardContents();
+  if (!clip) return;
+  const text = encodeClipboard(clip, editor.get().locale);
+  lastWritten = text;
+  navigator.clipboard?.writeText(text).catch(() => {
+    /* No permission: this window's own copy still works. */
+  });
+}
+
+/** Paste from the system clipboard when it holds a Forge copy from elsewhere, else this window's copy. */
+export function pasteText(text: string | null | undefined) {
+  const outside = text && text !== lastWritten ? decodeClipboard(text, readProject) : null;
+  const done = outside ? pasteFrom(outside, 2, intoView) : paste(2, intoView);
+  if (done) revealSelection();
+  return done;
+}
+
+let pasteTimer: ReturnType<typeof setTimeout> | undefined;
+function waitForPaste() {
+  clearTimeout(pasteTimer);
+  pasteTimer = setTimeout(() => {
+    pasteTimer = undefined;
+    pasteText(null);
+  }, 120);
+}
+
+function onPasteEvent(e: ClipboardEvent) {
+  const target = e.target as Element | null;
+  if (target?.closest?.("input, textarea, select, [contenteditable]:not([contenteditable='false']), [role='dialog'], [aria-modal='true']")) return;
+  // Only a ⌘V that the board itself saw counts (not a paste from the browser's menu over a panel).
+  if (pasteTimer === undefined) return;
+  clearTimeout(pasteTimer);
+  pasteTimer = undefined;
+  e.preventDefault();
+  pasteText(e.clipboardData?.getData("text/plain"));
 }
 
 /** Install the editor keyboard contract, keeping it independent of React rendering. */
@@ -100,27 +158,30 @@ export function listenEditorKeys(lastPointer: () => { x: number; y: number }): (
     }
     if (mod && k === "c") {
       const n = copySelection();
-      if (n) toast(tr("toast.copied", { n }));
+      if (n) {
+        shareCopy();
+        toast(tr("toast.copied", { n }));
+      }
       return;
     }
     if (mod && k === "x") {
-      if (copySelection()) deleteSelection();
+      if (copySelection()) {
+        shareCopy();
+        deleteSelection();
+      }
       return;
     }
     if (mod && k === "v") {
-      e.preventDefault();
-      // Like Figma: a paste lands next to the original while that is on screen, otherwise in the middle of the view.
-      paste(2, (b) => {
-        const cam = editor.get().camera;
-        const view = { x0: cam.x / G, y0: cam.y / G, x1: (cam.x + viewport.w / cam.zoom) / G, y1: (cam.y + viewport.h / cam.zoom) / G };
-        if (b.x1 > view.x0 && b.x0 < view.x1 && b.y1 > view.y0 && b.y0 < view.y1) return { dx: 0, dy: 0 };
-        return { dx: Math.round((view.x0 + view.x1 - b.x0 - b.x1) / 2), dy: Math.round((view.y0 + view.y1 - b.y0 - b.y1) / 2) };
-      });
+      // The browser's own paste event brings the system clipboard (a copy from another tab or window).
+      // A replayed key never gets one, so it pastes this window's copy now; a swallowed real one, shortly after.
+      if (e.isTrusted) waitForPaste();
+      else pasteText(null);
       return;
     }
     if (mod && k === "d") {
       e.preventDefault();
       duplicateSelection();
+      revealSelection();
       return;
     }
     if (mod && k === "a") {
@@ -154,6 +215,16 @@ export function listenEditorKeys(lastPointer: () => { x: number; y: number }): (
     }
     if (e.shiftKey && (e.code === "Digit1" || e.key === "!")) {
       requestFit();
+      return;
+    }
+    // Holding a part: Enter stamps it under the pointer (at the nearest clear spot), no mouse click needed.
+    if (s.placing && k === "enter" && s.view === "2d") {
+      e.preventDefault();
+      const pointer = lastPointer();
+      // Before the pointer has been over the board, the middle of the view is the natural spot.
+      const at = pointer.x || pointer.y ? pointer : { x: viewport.w / 2, y: viewport.h / 2 };
+      const w = screenToWorld(s.camera, at.x, at.y);
+      finishPlacement(placeHeldFree(w.x / G, w.y / G), e.shiftKey);
       return;
     }
     // Levels and the Workshop share a hotbar; its printed shortcuts must work in both.
@@ -285,11 +356,15 @@ export function listenEditorKeys(lastPointer: () => { x: number; y: number }): (
   };
   window.addEventListener("blur", resetPan);
   window.addEventListener("keydown", onKey);
+  document.addEventListener("paste", onPasteEvent);
   window.addEventListener("keyup", onUp);
   return () => {
     resetPan();
     window.removeEventListener("blur", resetPan);
     window.removeEventListener("keydown", onKey);
+    document.removeEventListener("paste", onPasteEvent);
+    clearTimeout(pasteTimer);
+    pasteTimer = undefined;
     window.removeEventListener("keyup", onUp);
   };
 }

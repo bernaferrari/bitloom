@@ -75,6 +75,11 @@
   --text-lg: 18px;
   --text-xl: 24px;
   --text-2xl: 34px;
+  /* Screens that are not the board share one width and one gap between sections. */
+  --screen-max: 1136px;
+  --screen-pad: 32px;
+  --space-section: 56px;
+  --space-section-sm: 40px;
   --focus: 0 0 0 3px rgba(67, 82, 214, 0.35);
   --ease: cubic-bezier(0.2, 0.9, 0.2, 1);
 

@@ -45,8 +45,6 @@ export interface WireInfo {
   pts: Vec[];
   /** Rendered centerline in world pixels, including crossing bridges. */
   px: Vec[];
-  /** Crossing points in grid units, retained to invalidate an otherwise unchanged route. */
-  hops: Vec[];
   /** Visible overpass spans, redrawn over crossing wires without changing connectivity. */
   bridges: Vec[][];
   /** Rounded SVG path in world pixels (also used to build a canvas Path2D). */
@@ -89,6 +87,8 @@ export interface Scene {
   fanout: Map<string, number>;
   connectedIn: Set<string>;
   connectedOut: Set<string>;
+  /** The route plan, kept so the next edit re-plans incrementally. */
+  plan?: RoutePlan;
 }
 
 export interface Rect {
@@ -126,12 +126,12 @@ function longestRunMid(pts: Vec[]): Vec | null {
 
 const samePts = (p: Vec[], q: Vec[]) => p.length === q.length && p.every((v, i) => v.x === q[i]!.x && v.y === q[i]!.y);
 
-function wireInfo(wire: Wire, from: PartInfo, to: PartInfo, prev: WireInfo | undefined, planned: Vec[] | undefined, hops: Vec[]): WireInfo | null {
+function wireInfo(wire: Wire, from: PartInfo, to: PartInfo, prev: WireInfo | undefined, planned: Vec[] | undefined): WireInfo | null {
   const a = from.pins.find((p) => p.spec.id === wire.from.pin);
   const b = to.pins.find((p) => p.spec.id === wire.to.pin);
   if (!a || !b) return null;
   const pts = planned ?? routeWithVia(a.pos, a.dir, b.pos, b.dir, wire.via);
-  if (prev && prev.wire === wire && prev.from === from && prev.to === to && samePts(prev.pts, pts) && samePts(prev.hops, hops)) return prev;
+  if (prev && prev.wire === wire && prev.from === from && prev.to === to && samePts(prev.pts, pts)) return prev;
   // Schematic convention (IEEE 315, KiCad, Logisim): wires that are not connected simply cross;
   // only a junction dot means connected. The crossing points stay known (`hops`) for 3D, where a
   // cable really does lie over another, but the 2D line is drawn straight through.
@@ -156,7 +156,6 @@ function wireInfo(wire: Wire, from: PartInfo, to: PartInfo, prev: WireInfo | und
     pts,
     px,
     d: visual.path,
-    hops,
     bridges: visual.bridges,
     cum,
     len: cum[cum.length - 1]!,
@@ -174,11 +173,66 @@ function wireInfo(wire: Wire, from: PartInfo, to: PartInfo, prev: WireInfo | und
   };
 }
 
+/** A wire joined to its two placed parts: kept while the wire and both parts are unchanged. */
+interface WireLink {
+  from: PartInfo;
+  to: PartInfo;
+  outKey: string;
+  inKey: string;
+  req: RouteReq | null;
+  via: Wire["via"];
+  /** The ends it was made for (a wire object edited in place gets a new link). */
+  ends: readonly [string, string, string, string];
+}
+const wireLinks = new WeakMap<Wire, WireLink>();
+
+function linkOf(w: Wire, from: PartInfo | undefined, to: PartInfo | undefined, project: Project): WireLink | null {
+  if (!from || !to) return null;
+  const known = wireLinks.get(w);
+  if (known && known.from === from && known.to === to && known.via === w.via && known.ends[0] === w.from.part && known.ends[1] === w.from.pin && known.ends[2] === w.to.part && known.ends[3] === w.to.pin) return known;
+  const a = from.pins.find((p) => p.spec.id === w.from.pin);
+  const b = to.pins.find((p) => p.spec.id === w.to.pin);
+  const outKey = `${w.from.part}:${w.from.pin}`;
+  const req: RouteReq | null = a && b ? { id: w.id, src: outKey, a: a.pos, da: a.dir, b: b.pos, db: b.dir, via: w.via, ...(w.from.part === w.to.part ? { body: partBounds(from.part, project) } : {}) } : null;
+  const link = { from, to, outKey, inKey: `${w.to.part}:${w.to.pin}`, req, via: w.via, ends: [w.from.part, w.from.pin, w.to.part, w.to.pin] as const };
+  wireLinks.set(w, link);
+  return link;
+}
+
+/** One obstacle object per placed part, so an unchanged part is recognised by identity. */
+const obstacles = new WeakMap<PartInfo, { x: number; y: number; w: number; h: number }>();
+function obstacleOf(p: PartInfo) {
+  let o = obstacles.get(p);
+  if (!o) obstacles.set(p, (o = { x: p.x0, y: p.y0, w: p.x1 - p.x0, h: p.y1 - p.y0 }));
+  return o;
+}
+
 /**
  * Index a circuit for rendering. Pass the previous scene to reuse parts and wire routes that did not change
  * (dragging one part re-routes only the wires touching it).
  */
 export function buildScene(circuit: Circuit, project: Project, prev?: Scene | null): Scene {
+  // React's development double render asks for the same scene twice in a row: hand back the first.
+  const last = lastBuild;
+  const stamp = stampOf(circuit);
+  if (last && last.circuit === circuit && last.project === project && last.prev === (prev ?? null) && sameStamp(last.stamp, stamp)) return last.scene;
+  const scene = buildSceneNow(circuit, project, prev);
+  lastBuild = { circuit, project, prev: prev ?? null, scene, stamp };
+  return scene;
+}
+
+let lastBuild: { circuit: Circuit; project: Project; prev: Scene | null; scene: Scene; stamp: unknown[] } | null = null;
+
+/** Everything a scene reads from the circuit, so a document edited in place is never served stale. */
+function stampOf(circuit: Circuit): unknown[] {
+  const out: unknown[] = [circuit.parts.length, circuit.wires.length];
+  for (const p of circuit.parts) out.push(p, p.x, p.y, p.rot, p.kind, p.props, p.label);
+  for (const w of circuit.wires) out.push(w, w.via, w.from, w.to, w.from.part, w.from.pin, w.to.part, w.to.pin);
+  return out;
+}
+const sameStamp = (a: unknown[], b: unknown[]) => a.length === b.length && a.every((v, i) => v === b[i]);
+
+function buildSceneNow(circuit: Circuit, project: Project, prev?: Scene | null): Scene {
   const reuse = prev && prev.circuit.id === circuit.id ? prev : null;
   const parts: PartInfo[] = [];
   const partById = new Map<string, PartInfo>();
@@ -197,40 +251,38 @@ export function buildScene(circuit: Circuit, project: Project, prev?: Scene | nu
   }
   // Route every wire together: shared trunks, separate lanes, junction dots and crossing hops.
   const reqs: RouteReq[] = [];
+  const links: (WireLink | null)[] = [];
   for (const w of circuit.wires) {
-    const a = partById.get(w.from.part)?.pins.find((p) => p.spec.id === w.from.pin);
-    const b = partById.get(w.to.part)?.pins.find((p) => p.spec.id === w.to.pin);
-    if (a && b) reqs.push({ id: w.id, src: `${w.from.part}:${w.from.pin}`, a: a.pos, da: a.dir, b: b.pos, db: b.dir, via: w.via, ...(w.from.part === w.to.part ? { body: partBounds(partById.get(w.from.part)!.part, project) } : {}) });
+    const link = linkOf(w, partById.get(w.from.part), partById.get(w.to.part), project);
+    links.push(link);
+    if (link?.req) reqs.push(link.req);
   }
   // Automatic routes go around part bodies (the same obstacles routeCircuit uses for thumbnails and 3D).
-  const plan = planRoutes(reqs, parts.map((p) => ({ x: p.x0, y: p.y0, w: p.x1 - p.x0, h: p.y1 - p.y0 })));
-  const hopsOf = new Map<string, Vec[]>();
-  for (const hop of plan.hops) {
-    const list = hopsOf.get(hop.over);
-    if (list) list.push({ x: hop.x, y: hop.y });
-    else hopsOf.set(hop.over, [{ x: hop.x, y: hop.y }]);
-  }
+  const plan = planRoutes(reqs, parts.map(obstacleOf), reuse?.plan);
   // Clock lines: every branch of a signal that comes from a clock or reaches a clock input.
   const clockSources = new Set<string>();
-  for (const w of circuit.wires) {
-    const src = `${w.from.part}:${w.from.pin}`;
-    if (partById.get(w.from.part)?.part.kind === "clock" || pinByKey.get(`${w.to.part}:${w.to.pin}`)?.spec.clock) clockSources.add(src);
-  }
+  circuit.wires.forEach((w, i) => {
+    const link = links[i];
+    const outKey = link ? link.outKey : `${w.from.part}:${w.from.pin}`;
+    if (partById.get(w.from.part)?.part.kind === "clock" || pinByKey.get(link ? link.inKey : `${w.to.part}:${w.to.pin}`)?.spec.clock) clockSources.add(outKey);
+  });
   const wires: WireInfo[] = [];
   const wireById = new Map<string, WireInfo>();
   const fanout = new Map<string, number>();
   const connectedIn = new Set<string>();
   const connectedOut = new Set<string>();
-  for (const w of circuit.wires) {
-    const outKey = `${w.from.part}:${w.from.pin}`;
-    const inKey = `${w.to.part}:${w.to.pin}`;
+  for (let i = 0; i < circuit.wires.length; i++) {
+    const w = circuit.wires[i]!;
+    const link = links[i];
+    const outKey = link ? link.outKey : `${w.from.part}:${w.from.pin}`;
+    const inKey = link ? link.inKey : `${w.to.part}:${w.to.pin}`;
     fanout.set(outKey, (fanout.get(outKey) ?? 0) + 1);
     connectedOut.add(outKey);
     connectedIn.add(inKey);
     const from = partById.get(w.from.part);
     const to = partById.get(w.to.part);
     if (!from || !to) continue;
-    let info = wireInfo(w, from, to, reuse?.wireById.get(w.id), plan.routes.get(w.id), hopsOf.get(w.id) ?? []);
+    let info = wireInfo(w, from, to, reuse?.wireById.get(w.id), plan.routes.get(w.id));
     if (!info) continue;
     const clock = clockSources.has(outKey);
     if ((info.idx !== wires.length && info.idx !== -1) || (info.clock ?? false) !== clock) info = { ...info };
@@ -239,7 +291,10 @@ export function buildScene(circuit: Circuit, project: Project, prev?: Scene | nu
     wires.push(info);
     wireById.set(w.id, info);
   }
-  return { circuit, project, parts, partById, pins, pinByKey, wires, wireById, fanout, connectedIn, connectedOut, junctions: plan.junctions, hops: plan.hops };
+  const scene = { circuit, project, parts, partById, pins, pinByKey, wires, wireById, fanout, connectedIn, connectedOut, junctions: plan.junctions, plan } as Scene;
+  // Crossings are found on first use (the 2D board draws wires straight through them).
+  Object.defineProperty(scene, "hops", { enumerable: false, configurable: true, get: () => plan.hops });
+  return scene;
 }
 
 /* ---------- Nets (per engine compile) ---------- */
@@ -255,11 +310,21 @@ export interface SceneNets {
   pin: Int32Array;
 }
 
-/** Resolve every wire's and pin's net once per compile so render loops only read numbers. */
-export function computeNets(scene: Scene, eng: NetSource): SceneNets {
+/**
+ * Resolve every wire's and pin's net once per compile so render loops only read numbers. With the
+ * previous scene and its nets (same compile), unchanged pins keep their net without asking the engine.
+ */
+export function computeNets(scene: Scene, eng: NetSource, before?: { scene: Scene; nets: SceneNets } | null): SceneNets {
   const wire = new Int32Array(scene.wires.length);
   const pin = new Int32Array(scene.pins.length);
-  for (const p of scene.pins) pin[p.idx] = eng.netAt(p.part, p.spec.id, p.spec.dir);
+  const old = before && before.scene.circuit.id === scene.circuit.id ? before : null;
+  // Positions in the old pin list are the old indices (reused pin objects were re-indexed in place).
+  const at = new Map<string, number>();
+  old?.scene.pins.forEach((p, i) => at.set(p.key, i));
+  for (const p of scene.pins) {
+    const i = at.get(p.key);
+    pin[p.idx] = i !== undefined && old!.scene.pins[i]!.spec.dir === p.spec.dir ? old!.nets.pin[i]! : eng.netAt(p.part, p.spec.id, p.spec.dir);
+  }
   for (const w of scene.wires) {
     const src = scene.pinByKey.get(`${w.wire.from.part}:${w.wire.from.pin}`);
     wire[w.idx] = src && src.spec.dir === "out" ? pin[src.idx]! : eng.netAt(w.wire.from.part, w.wire.from.pin, "out");

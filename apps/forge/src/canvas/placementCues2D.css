@@ -1,0 +1,38 @@
+/* Overlapping parts and where a held part will really land (PlacementCues2D). */
+.cs-placement-cues {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cs-overlap-cue,
+.cs-landing-cue {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+}
+/* Soft, not alarming: the overlap is allowed, it just reads as "these two share a spot". */
+.cs-overlap-cue {
+  margin: -3px;
+  padding: 3px;
+  box-sizing: content-box;
+  border: 1.5px solid color-mix(in srgb, var(--sig-err) 55%, transparent);
+  background: color-mix(in srgb, var(--sig-err) 6%, transparent);
+}
+.cs-landing-cue {
+  border: 1.5px dashed var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  animation: cs-landing-in 120ms var(--ease, ease-out);
+}
+@keyframes cs-landing-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-landing-cue {
+    animation: none;
+  }
+}

@@ -58,6 +58,14 @@ const COPY = {
   },
   copies: { en: "Copies", pt: "Cópias", fr: "Copies", hi: "प्रतियाँ", "zh-TW": "份數", "zh-CN": "份数" },
   yourChips: { en: "Your chips", pt: "Seus chips", fr: "Vos puces", hi: "आपकी चिप", "zh-TW": "你的晶片", "zh-CN": "你的芯片" },
+  onlyIo: {
+    en: "Switches and lights stay outside a chip as its pins. Select the gates between them too.",
+    pt: "Chaves e luzes ficam fora do chip, como os pinos dele. Selecione também as portas entre elas.",
+    fr: "Switches and lights stay outside a chip as its pins. Select the gates between them too.",
+    hi: "Switches and lights stay outside a chip as its pins. Select the gates between them too.",
+    "zh-TW": "Switches and lights stay outside a chip as its pins. Select the gates between them too.",
+    "zh-CN": "Switches and lights stay outside a chip as its pins. Select the gates between them too.",
+  },
   chip: { en: "Chip", pt: "Chip", fr: "Puce", hi: "चिप", "zh-TW": "晶片", "zh-CN": "芯片" },
 } satisfies Record<string, Text>;
 

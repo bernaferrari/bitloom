@@ -135,6 +135,27 @@ describe("physical input and indicator hardware", () => {
     });
     expect(a.pickables.length).toBeLessThanOrEqual(6);
   });
+  it("warms a bulb up in ~70 ms and cools it in ~140 ms, with its glow following the glass", () => {
+    const { callbacks } = resources();
+    const bulb = createIOHardware3D({ kind: "led", w: 0.2, h: 0.2 }, callbacks);
+    bulb.update({ v: 0, u: 0 });
+    const lens = bulb.group.getObjectByName("io-led-lens") as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+    const halo = bulb.group.getObjectByName("io-led-halo")!;
+    bulb.update({ v: 1, u: 0 }, true);
+    expect(lens.material.emissiveIntensity).toBe(0);
+    expect(bulb.advance(0.035)).toBe(true);
+    expect(lens.material.emissiveIntensity).toBeGreaterThan(0.3);
+    expect(lens.material.emissiveIntensity).toBeLessThan(1.15);
+    expect(bulb.advance(0.05)).toBe(false);
+    expect(lens.material.emissiveIntensity).toBeCloseTo(1.15);
+    expect(halo.visible).toBe(true);
+    bulb.update({ v: 0, u: 0 }, true);
+    bulb.advance(0.07);
+    expect(lens.material.emissiveIntensity).toBeGreaterThan(0);
+    bulb.advance(0.08);
+    expect(lens.material.emissiveIntensity).toBe(0);
+    expect(halo.visible).toBe(false);
+  });
 });
 
 it.each(["led", "switch", "button"] as const)("opens a genuine recessed cable entrance in the %s housing", kind => {

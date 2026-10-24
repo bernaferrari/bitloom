@@ -26,7 +26,7 @@ export function lessonFitInsets(width: number, height: number, card?: ScreenBox,
 export function fitViewport(bounds: Rect, width: number, height: number, insets: FitInsets): Camera {
   const availableWidth = Math.max(1, width - insets.left - insets.right);
   const availableHeight = Math.max(1, height - insets.top - insets.bottom);
-  const zoom = Math.min(2.6, Math.max(0.2, Math.min(availableWidth / Math.max(1, bounds.x1 - bounds.x0), availableHeight / Math.max(1, bounds.y1 - bounds.y0))));
+  const zoom = Math.min(2.6, Math.max(0.04, Math.min(availableWidth / Math.max(1, bounds.x1 - bounds.x0), availableHeight / Math.max(1, bounds.y1 - bounds.y0))));
   const centreX = insets.left + availableWidth / 2;
   const centreY = insets.top + availableHeight / 2;
   return { zoom, x: (bounds.x0 + bounds.x1) / 2 - centreX / zoom, y: (bounds.y0 + bounds.y1) / 2 - centreY / zoom };

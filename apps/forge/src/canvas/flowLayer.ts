@@ -142,6 +142,24 @@ export class FlowLayer {
   private raf = 0;
   private factory = false;
   private flowWires: WireInfo[] = [];
+  /** The last wire assembly (bucketed paths), reused while only the camera position changes. */
+  private assembly: {
+    key: string;
+    scene: Scene;
+    nets: SceneNets;
+    selection: ReadonlySet<string>;
+    pal: unknown;
+    explaining: boolean;
+    buckets: Map<string, { color: string; width: number; dash: boolean; path: Path2D }>;
+    sheaths: Map<number, Path2D>;
+    cores: Map<number, Path2D>;
+    strandPaths: Map<string, { color: string; width: number; path: Path2D }>;
+    clockLines: Map<string, Path2D>;
+    pills: { w: WireInfo; v: number; u: number; color: string }[];
+    badges: Map<string, { w: WireInfo; color: string }>;
+    flowWires: WireInfo[];
+    flowCount: number;
+  } | null = null;
   private bursts: Burst[] = [];
   private floats: Floater[] = [];
   private unsub: () => void;
@@ -265,6 +283,9 @@ export class FlowLayer {
   /** Fire a one-shot effect at a world-px rect (x, y, w, h). Ignored under reduced motion. */
   juice(kind: JuiceKind, x: number, y: number, w = 0, h = 0, opts: { delay?: number; color?: string; k?: number } = {}) {
     if (this.reduced || this.bursts.length > 160) return;
+    // On the plain board, BuildMotion2D owns build feedback (a seat, a snap ring, a shrink-fade);
+    // sparks and smoke puffs are Workshop-floor juice.
+    if (!this.factory) return;
     const color = opts.color ?? (kind === "spark" ? this.pal.accent2 : kind === "poof" ? "#a3adc2" : "#aab4c8");
     this.bursts.push({ kind, x, y, w, h, t0: performance.now() + (opts.delay ?? 0), color, k: opts.k ?? 1 });
     this.schedule();
@@ -397,7 +418,9 @@ export class FlowLayer {
       return;
     }
     const z = this.cam.zoom;
-    const r: Rect = viewRect(this.cam, this.w, this.h, 24);
+    const view = viewRect(this.cam, this.w, this.h, 24);
+    const tile = 160 / G / 2 ** Math.floor(Math.log2(z));
+    const r: Rect = { x0: Math.floor(view.x0 / tile) * tile, y0: Math.floor(view.y0 / tile) * tile, x1: Math.ceil(view.x1 / tile) * tile, y1: Math.ceil(view.y1 / tile) * tile };
     const vis = visibleWires(scene, r);
     this.worldTransform(ctx);
     ctx.lineCap = "round";
@@ -437,62 +460,79 @@ export class FlowLayer {
     const belts = this.factory && !lod;
     if (belts) this.drawBeds(ctx, vis, val);
 
-    // Bucket wires by look so each bucket is a single stroke() call.
-    const buckets = new Map<string, { color: string; width: number; dash: boolean; path: Path2D }>();
-    const bucket = (color: string, width: number, dash: boolean) => {
-      const key = `${color}|${width}|${dash ? 1 : 0}`;
-      let b = buckets.get(key);
-      if (!b) buckets.set(key, (b = { color, width, dash, path: new Path2D() }));
-      return b;
-    };
-    // Ribbon cables: a blue sheath, a paper core, then one lit or dark strand per bit.
-    const sheaths = new Map<number, Path2D>();
-    const cores = new Map<number, Path2D>();
-    const strandPaths = new Map<string, { color: string; width: number; path: Path2D }>();
-    const clockLines = new Map<string, Path2D>();
-    const pills: { w: WireInfo; v: number; u: number; color: string }[] = [];
-    const badges = new Map<string, { w: WireInfo; color: string }>();
-    const px = 1 / z; // one screen pixel in world units
-    for (const w of vis) {
-      const { v, u } = val(w);
-      const color = this.color(w, v, u);
-      const bus = w.width > 1;
-      const high = !bus && !u && v === 1;
-      const allUnknown = u === mask(w.width);
-      let width = this.wireWidth(w, high);
-      if (lod) width = Math.min(width, (bus ? 2 : high ? 1.4 : 1) * px) * (this.factory ? 1.8 : 1);
-      const dash = allUnknown && !w.mismatch;
-      if (!lod && !belts && bus && !w.mismatch && !allUnknown && ribbonVisible(w.width, z)) {
-        const sheath = sheaths.get(width) ?? new Path2D();
-        sheaths.set(width, sheath);
-        sheath.addPath(this.path(w));
-        const core = cores.get(width) ?? new Path2D();
-        cores.set(width, core);
-        core.addPath(this.path(w));
-        const lines = this.strands(w);
-        const strandWidth = ribbonPitch(w.width) * 0.64;
-        for (let i = 0; i < lines.length; i++) {
-          const bit = (u >>> i) & 1 ? this.pal.x : (v >>> i) & 1 ? this.pal.high : this.pal.low;
-          const key = `${bit}|${strandWidth}`;
-          let sp = strandPaths.get(key);
-          if (!sp) strandPaths.set(key, (sp = { color: bit, width: strandWidth, path: new Path2D() }));
-          sp.path.addPath(lines[i]!);
+    // Bucket wires by look so each bucket is a single stroke() call. Panning keeps the same buckets (the
+    // cull rect snaps to coarse tiles): only the transform changes, so a pan frame is a few stroke() calls.
+    const asmKey = `${r.x0},${r.y0},${r.x1},${r.y1},${z},${this.engine.version},${lod ? 1 : 0},${belts ? 1 : 0}`;
+    const cached = this.assembly;
+    let buckets: Map<string, { color: string; width: number; dash: boolean; path: Path2D }>;
+    let sheaths: Map<number, Path2D>;
+    let cores: Map<number, Path2D>;
+    let strandPaths: Map<string, { color: string; width: number; path: Path2D }>;
+    let clockLines: Map<string, Path2D>;
+    let pills: { w: WireInfo; v: number; u: number; color: string }[];
+    let badges: Map<string, { w: WireInfo; color: string }>;
+    if (cached && cached.key === asmKey && cached.scene === scene && cached.nets === nets && cached.selection === this.selection && cached.pal === this.pal && cached.explaining === this.explaining) {
+      ({ buckets, sheaths, cores, strandPaths, clockLines, pills, badges } = cached);
+      this.flowWires = cached.flowWires;
+      this.flowCount = cached.flowCount;
+    } else {
+      buckets = new Map<string, { color: string; width: number; dash: boolean; path: Path2D }>();
+      const bucket = (color: string, width: number, dash: boolean) => {
+        const key = `${color}|${width}|${dash ? 1 : 0}`;
+        let b = buckets.get(key);
+        if (!b) buckets.set(key, (b = { color, width, dash, path: new Path2D() }));
+        return b;
+      };
+      // Ribbon cables: a blue sheath, a paper core, then one lit or dark strand per bit.
+      sheaths = new Map<number, Path2D>();
+      cores = new Map<number, Path2D>();
+      strandPaths = new Map<string, { color: string; width: number; path: Path2D }>();
+      clockLines = new Map<string, Path2D>();
+      pills = [];
+      badges = new Map<string, { w: WireInfo; color: string }>();
+      const px = 1 / z; // one screen pixel in world units
+      for (const w of vis) {
+        const { v, u } = val(w);
+        const color = this.color(w, v, u);
+        const bus = w.width > 1;
+        const high = !bus && !u && v === 1;
+        const allUnknown = u === mask(w.width);
+        let width = this.wireWidth(w, high);
+        if (lod) width = Math.min(width, (bus ? 2 : high ? 1.4 : 1) * px) * (this.factory ? 1.8 : 1);
+        const dash = allUnknown && !w.mismatch;
+        if (!lod && !belts && bus && !w.mismatch && !allUnknown && ribbonVisible(w.width, z)) {
+          const sheath = sheaths.get(width) ?? new Path2D();
+          sheaths.set(width, sheath);
+          sheath.addPath(this.path(w));
+          const core = cores.get(width) ?? new Path2D();
+          cores.set(width, core);
+          core.addPath(this.path(w));
+          const lines = this.strands(w);
+          const strandWidth = ribbonPitch(w.width) * 0.64;
+          for (let i = 0; i < lines.length; i++) {
+            const bit = (u >>> i) & 1 ? this.pal.x : (v >>> i) & 1 ? this.pal.high : this.pal.low;
+            const key = `${bit}|${strandWidth}`;
+            let sp = strandPaths.get(key);
+            if (!sp) strandPaths.set(key, (sp = { color: bit, width: strandWidth, path: new Path2D() }));
+            sp.path.addPath(lines[i]!);
+          }
+        } else bucket(color, width, dash).path.addPath(this.path(w));
+        if (w.clock && !lod && !belts && !bus && !dash) {
+          let ticks = clockLines.get(color);
+          if (!ticks) clockLines.set(color, (ticks = new Path2D()));
+          ticks.addPath(this.path(w));
         }
-      } else bucket(color, width, dash).path.addPath(this.path(w));
-      if (w.clock && !lod && !belts && !bus && !dash) {
-        let ticks = clockLines.get(color);
-        if (!ticks) clockLines.set(color, (ticks = new Path2D()));
-        ticks.addPath(this.path(w));
+        if (!lod && this.flowCount < FLOW_CAP && !w.mismatch && (high || (belts && bus && !u && v !== 0))) {
+          if (belts) this.flowWires.push(w);
+          this.flowCount++;
+        }
+        // Calm canvas: a selected bus shows its value on the cable (hover uses the card), and a wrong one always does.
+        if (!lod && w.mid && (w.mismatch || (this.selection.has(w.wire.id) && bus && z >= 0.5))) pills.push({ w, v, u, color });
+        // One width mark per cable, next to its driver (fan-out branches share it).
+        const src = `${w.wire.from.part}:${w.wire.from.pin}`;
+        if (!lod && bus && z * BUS_WIDTH_FONT_SIZE >= 9.5 && w.len > 30 && !w.mismatch && !badges.has(src)) badges.set(src, { w, color });
       }
-      if (!lod && this.flowCount < FLOW_CAP && !w.mismatch && (high || (belts && bus && !u && v !== 0))) {
-        if (belts) this.flowWires.push(w);
-        this.flowCount++;
-      }
-      // Calm canvas: a selected bus shows its value on the cable (hover uses the card), and a wrong one always does.
-      if (!lod && w.mid && (w.mismatch || (this.selection.has(w.wire.id) && bus && z >= 0.5))) pills.push({ w, v, u, color });
-      // One width mark per cable, next to its driver (fan-out branches share it).
-      const src = `${w.wire.from.part}:${w.wire.from.pin}`;
-      if (!lod && bus && z * BUS_WIDTH_FONT_SIZE >= 9.5 && w.len > 30 && !w.mismatch && !badges.has(src)) badges.set(src, { w, color });
+      this.assembly = { key: asmKey, scene, nets, selection: this.selection, pal: this.pal, explaining: this.explaining, buckets, sheaths, cores, strandPaths, clockLines, pills, badges, flowWires: this.flowWires, flowCount: this.flowCount };
     }
     for (const b of buckets.values()) {
       ctx.strokeStyle = b.color;

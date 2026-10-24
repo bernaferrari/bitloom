@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { emptyProject } from "./editor";
 import { parseRoute, routeFor } from "./route";
+import { shareView } from "./share";
 
 const state = (screen: Parameters<typeof routeFor>[0]["screen"], extra: Partial<Parameters<typeof routeFor>[0]> = {}) => ({
   screen,
@@ -59,5 +60,19 @@ describe("hash routes", () => {
     expect(parseRoute("#")).toBeNull();
     expect(parseRoute("#c=eyJwYXJ0cyI6W119")).toBeNull();
     expect(parseRoute("#c=/map")).toBeNull();
+  });
+
+  it("reads share links and keeps them in the address while the shared board is shown", () => {
+    expect(parseRoute("#/s/AQEabc-_9")).toEqual({ screen: "shared", body: "AQEabc-_9" });
+    expect(parseRoute("#/s/not%20base64")).toBeNull();
+    const project = emptyProject("Shared");
+    shareView.set({ view: { kind: "circuit", project, body: "AQEabc" } });
+    try {
+      expect(routeFor(state("editor", { project }))).toBe("#/s/AQEabc");
+      expect(routeFor(state("home", { project }))).toBe("#/");
+      expect(routeFor(state("editor"))).toBe("#/build");
+    } finally {
+      shareView.set({ view: null });
+    }
   });
 });

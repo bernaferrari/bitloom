@@ -289,14 +289,25 @@ export function gateDecal(kind: string, W: number, H: number, rot: Rot, on: bool
 }
 
 /** The plain word under a gate ("both", "flip"), printed on the paper like the 2D caption. */
-export function gateCaptionDecal(text: string): Decal {
-  const key = `cap|${text}`;
+export function gateCaptionDecal(text: string, backed = false): Decal {
+  const key = `cap|${text}|${backed ? 1 : 0}`;
   const hit = decals.get(key);
   if (hit) return hit;
   const probe = document.createElement("canvas").getContext("2d")!;
   setFont(probe, "500 6px Inter, sans-serif", 0.1);
-  const tw = Math.ceil(probe.measureText(text).width) + 2;
+  const tw = Math.ceil(probe.measureText(text).width) + (backed ? 6 : 2);
   return makeDecal(key, tw, 8, 0, (ctx) => {
+    if (backed) {
+      // A small paper tag the same colour as the slab, with the slab's edge tone as a hairline:
+      // a cable passing here reads as running under the word, not through it.
+      ctx.beginPath();
+      ctx.roundRect(0.5, 0.5, tw - 1, 7, 2);
+      ctx.fillStyle = PAL.slab;
+      ctx.fill();
+      ctx.lineWidth = 0.5;
+      ctx.strokeStyle = PAL.slabSide;
+      ctx.stroke();
+    }
     setFont(ctx, "500 6px Inter, sans-serif", 0.1);
     ctx.fillStyle = PAL.caption;
     ctx.textBaseline = "middle";

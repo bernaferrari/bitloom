@@ -4,9 +4,9 @@
   color: var(--text);
 }
 .cs-home-inner {
-  max-width: 1200px;
+  max-width: calc(var(--screen-max) + 2 * var(--screen-pad));
   margin: 0 auto;
-  padding: 0 32px 64px;
+  padding: 0 var(--screen-pad) 64px;
 }
 .cs-home-top {
   display: flex;
@@ -252,33 +252,20 @@
   line-height: 1.45;
 }
 
-/* ---------- Sections ---------- */
-.cs-home-section-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 16px;
-}
-.cs-home-section-head h2 {
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.cs-home-count {
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--panel-3);
-  color: var(--text-2);
-  font: 500 var(--text-xs) var(--mono);
+/* ---------- Sections (cards, heads and meters come from screenKit.css) ---------- */
+.cs-home-paths,
+.cs-home-recents,
+[data-home-section="examples"] {
+  margin-bottom: var(--space-section);
 }
 .cs-home-textlink {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 40px;
-  padding: 0 4px;
+  padding: 0 8px;
   border: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-2);
   font-size: var(--text-sm);
@@ -286,137 +273,73 @@
   cursor: pointer;
 }
 .cs-home-textlink:hover {
-  color: var(--accent-2);
+  background: var(--panel-3);
+  color: var(--text);
+}
+.cs-home-textlink:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+.cs-home-paths > .cs-home-textlink {
+  margin-top: 12px;
 }
 
-/* Every way into Forge is visible on Home, each with its own honest progress. */
-.cs-home-paths {
-  margin-bottom: 48px;
-}
+/* Every way into Forge is visible on Home, each with a tiny piece of itself and honest progress. */
 .cs-home-path-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 .cs-home-path-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  min-height: 188px;
-  padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-  color: var(--text);
-  text-align: start;
-  cursor: pointer;
-  box-shadow: var(--shadow-1);
-  transition:
-    border-color 140ms,
-    box-shadow 160ms,
-    transform 160ms var(--ease);
+  min-height: 248px;
 }
-.cs-home-path-card:hover {
-  border-color: var(--line-2);
-  box-shadow: var(--shadow-2);
-  transform: translateY(-1px);
-}
-.cs-home-path-card:focus-visible {
-  outline: none;
-  box-shadow: var(--focus);
-}
-.cs-home-path-icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  margin-bottom: 8px;
-  flex-shrink: 0;
-  border-radius: 10px;
-  background: var(--accent-bg);
-  color: var(--accent-2);
-}
-.cs-home-path-card b {
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.cs-home-path-blurb {
-  color: var(--text-2);
-  font-size: var(--text-sm);
-  line-height: 1.45;
-}
-.cs-home-path-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-  margin-top: auto;
-  padding-top: 12px;
-}
-.cs-home-path-meta em {
-  color: var(--text-3);
-  font-size: var(--text-xs);
-  font-style: normal;
-  font-weight: 500;
-}
-.cs-home-path-progress {
-  width: 100%;
-  height: 6px;
-  border: 0;
-  border-radius: 3px;
-  background: var(--panel-3);
-  overflow: hidden;
-  appearance: none;
-}
-.cs-home-path-progress::-webkit-progress-bar {
-  background: var(--panel-3);
-}
-.cs-home-path-progress::-webkit-progress-value {
-  border-radius: 3px;
-  background: var(--accent);
-}
-.cs-home-path-progress::-moz-progress-bar {
-  background: var(--accent);
+.cs-home-path-art {
+  height: 104px;
+  padding: 8px 12px;
 }
 
 /* ---------- Circuit cards ---------- */
-.cs-home-recents,
-[data-home-section="examples"] {
-  margin-bottom: 48px;
-}
 .cs-home-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
   gap: 16px;
 }
-.cs-home-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-  color: var(--text);
-  text-align: start;
-  overflow: visible;
-  cursor: pointer;
+.cs-home-thumb {
+  height: 136px;
+  place-items: stretch;
+}
+.cs-home-thumb svg {
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  box-sizing: border-box;
+}
+/* Examples open running: a small play mark says so when you point at one. */
+.cs-home-run {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
   box-shadow: var(--shadow-1);
+  opacity: 0;
+  transform: scale(0.9);
   transition:
-    border-color 140ms,
-    box-shadow 160ms;
+    opacity 140ms,
+    transform 160ms var(--ease);
 }
-.cs-home-card:hover {
-  border-color: var(--line-2);
-  box-shadow: var(--shadow-2);
+.cs-home-card:hover .cs-home-run,
+.cs-home-card:focus-visible .cs-home-run {
+  opacity: 1;
+  transform: none;
 }
-.cs-home-card:focus-visible,
-.cs-home-card-open:focus-visible {
-  outline: none;
-  box-shadow: var(--focus);
+.cs-home-card .cs-kit-card-text {
+  color: var(--text-3);
 }
 .cs-home-recent {
   cursor: default;
@@ -430,53 +353,11 @@
   background: transparent;
   cursor: pointer;
 }
-.cs-home-thumb {
-  position: relative;
-  height: 136px;
-  border-bottom: 1px solid var(--line);
-  border-radius: var(--radius) var(--radius) 0 0;
-  background-color: var(--canvas);
-  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1.4px);
-  background-size: 12px 12px;
-  overflow: hidden;
+.cs-home-card-open:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
 }
-.cs-home-thumb svg {
-  width: 100%;
-  height: 100%;
-  padding: 6px;
-  box-sizing: border-box;
-}
-.cs-home-latest {
-  position: absolute;
-  left: 10px;
-  top: 10px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
-.cs-home-card-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 12px 14px 14px;
-  min-width: 0;
-}
-.cs-home-card-meta b {
-  font-size: var(--text-md);
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.cs-home-card-meta span {
-  color: var(--text-3);
-  font-size: var(--text-xs);
-  line-height: 1.45;
-}
-.cs-home-recent .cs-home-card-meta {
+.cs-home-recent-body {
   padding-inline-end: 52px;
 }
 .cs-home-rename {
@@ -484,7 +365,7 @@
   margin: -4px 0 0 -6px;
   padding: 0 6px;
   border: 1px solid var(--accent);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--panel);
   color: var(--text);
   font: 600 var(--text-md) var(--font);
@@ -537,7 +418,7 @@
   height: 40px;
   padding: 0 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text);
   font-size: var(--text-sm);
@@ -565,17 +446,10 @@
 
 /* ---------- Teachers ---------- */
 .cs-home-teach {
-  display: flex;
+  flex-direction: row;
   align-items: center;
   gap: 16px;
   padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-  box-shadow: var(--shadow-1);
-}
-.cs-home-teach .cs-home-path-icon {
-  margin: 0;
 }
 .cs-home-teach-copy {
   flex: 1;
@@ -626,6 +500,9 @@
   .cs-home-path-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .cs-home-path-card {
+    min-height: 0;
+  }
   .cs-home-teach {
     flex-wrap: wrap;
   }
@@ -673,33 +550,30 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
-  .cs-home-path-card {
-    display: grid;
-    grid-template-columns: 40px minmax(0, 1fr);
-    gap: 2px 14px;
-    min-height: 0;
-    padding: 16px;
+  .cs-home-path-art {
+    height: 88px;
   }
-  .cs-home-path-icon {
-    grid-row: span 3;
-    margin: 0;
+  .cs-home-path-card .cs-kit-card-body {
+    padding: 12px 16px 14px;
   }
-  .cs-home-path-meta {
-    padding-top: 8px;
+  .cs-home-paths,
+  .cs-home-recents,
+  [data-home-section="examples"] {
+    margin-bottom: var(--space-section-sm);
+  }
+  .cs-home-thumb {
+    height: 152px;
   }
   .cs-home-teach {
+    flex-wrap: wrap;
     padding: 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .cs-home-primary,
-  .cs-home-path-card,
-  .cs-home-card,
+  .cs-home-run,
   .cs-home-board-wire {
     transition: none;
-  }
-  .cs-home-path-card:hover {
-    transform: none;
   }
 }
 .cs-home-spacer {

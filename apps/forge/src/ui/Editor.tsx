@@ -3,7 +3,8 @@ import { G } from "../model/types";
 import { validNandRealization } from "../model/nandPackage";
 import type { ScreenBox } from "../canvas/signalLayout";
 import { Canvas2D, screenToWorld } from "../canvas/Canvas2D";
-import { openPartPicker, placeAt } from "../canvas/place";
+import { openPartPicker, placeAt, placeHeldFree } from "../canvas/place";
+import { PlacementCues2D } from "../canvas/PlacementCues2D";
 import { editor, engine, setView } from "../state/editor";
 import { useStore } from "../state/store";
 import { beginCanvasPointer, listenCanvasActivity } from "../state/canvasActivity";
@@ -24,7 +25,7 @@ import { Hotbar } from "./game/Hotbar";
 import { OrderHud } from "./game/OrderHud";
 import { PlacementGhost } from "./game/PlacementGhost";
 import { WorkshopTopBar } from "./game/WorkshopTopBar";
-import { cancelPlacing, placeHeld } from "./game/placing";
+import { cancelPlacing } from "./game/placing";
 import { finishPlacement } from "./game/placementMode";
 import { GameProperties } from "./game/GameProperties";
 import { CircuitNavigator } from "./CircuitNavigator";
@@ -34,6 +35,10 @@ import { DemoPanel } from "./DemoPanel";
 import { isFirstPixelProject } from "../game/firstPixel";
 import { WorkbenchEmptyState } from "./WorkbenchEmptyState";
 import { PlacementActions } from "./PlacementActions";
+import { Nudges } from "./nudges/Nudges";
+import { shareView } from "../state/share";
+import { SharedBanner } from "./share/SharedBanner";
+import { ChallengeCard } from "./share/ChallengeCard";
 
 const lastPointer = { x: 0, y: 0 };
 const PhysicalBoardPreview = lazy(() => import("../view3d/PhysicalBoardPreview").then((module) => ({ default: module.PhysicalBoardPreview })));
@@ -46,6 +51,9 @@ export function Editor() {
   // A blank circuit stays a pro editor with panels.
   const game = !!project.workshop || !!project.levelId;
   const workshop = !!project.workshop;
+  // A shared link on screen: read-only, so no building chrome, and a banner instead of the top bar.
+  const shared = useStore(shareView, (s) => (s.view?.project.id === project.id ? s.view : null));
+  const viewing = !!shared;
   const firstPixel = isFirstPixelProject(project);
   const physical = validNandRealization(project.nandRealization) ? project.nandRealization : null;
   const panels = useProfessionalPanels();
@@ -93,8 +101,9 @@ export function Editor() {
       data-pro-panels={game ? undefined : panels.open ? "open" : "closed"}
       data-inspected-parts={game || !inspectedParts.length ? undefined : inspectedParts.join(" ")}
       data-selection-bounds={game || !selectionBounds ? undefined : JSON.stringify(selectionBounds)}
+      data-shared={shared?.kind}
     >
-      {game ? <WorkshopTopBar /> : <TopBar panelsOpen={panels.open} onTogglePanels={panels.toggle} onShowCircuitDetails={panels.showDetails} panelsId={panelsId} />}
+      {game ? <WorkshopTopBar /> : shared ? <SharedBanner view={shared} /> : <TopBar panelsOpen={panels.open} onTogglePanels={panels.toggle} onShowCircuitDetails={panels.showDetails} panelsId={panelsId} />}
       {game ? (
         drawer && (
           <div className="gm-drawer">
@@ -134,7 +143,7 @@ export function Editor() {
           e.preventDefault();
           const p = stageLocal(e);
           const w = screenToWorld(s.camera, p.x, p.y);
-          const id = placeHeld(w.x / G, w.y / G);
+          const id = placeHeldFree(w.x / G, w.y / G);
           finishPlacement(id, e.shiftKey);
         }}
         onClickCapture={(e) => {
@@ -175,7 +184,7 @@ export function Editor() {
           placeAt(kind, w.x / G, w.y / G, chip);
         }}
       >
-        {!game && <ProfessionalPanels open={panels.open} detailsOpen={panels.detailsOpen} id={panelsId} onClose={panels.close} onShowParts={panels.show} onInspectorSelectionChange={setInspectedParts} selectionBounds={selectionBounds} />}
+        {!game && !viewing && <ProfessionalPanels open={panels.open} detailsOpen={panels.detailsOpen} id={panelsId} onClose={panels.close} onShowParts={panels.show} onInspectorSelectionChange={setInspectedParts} selectionBounds={selectionBounds} />}
         {/* One world: the 2D canvas stays mounted (underneath) while the 3D view loads, and mounts early while the
             3D camera flies back to top-down, so a view switch never re-fits or flashes. Same tree slot either way. */}
         {(view === "2d" || leaving2d || (!ready3d && viewFrom === "2d" && view !== "pcb")) && (
@@ -183,8 +192,9 @@ export function Editor() {
         )}
         {view === "2d" ? (
           <>
-            {!game && <WorkbenchEmptyState onAllParts={panels.show} />}
-            <QuickAdd />
+            {!game && !viewing && <WorkbenchEmptyState onAllParts={panels.show} />}
+            {!viewing && <QuickAdd />}
+            <PlacementCues2D stage={stageRef} />
             {placing && <PlacementGhost stage={stageRef} />}
           </>
         ) : (
@@ -197,7 +207,7 @@ export function Editor() {
               onStats={setBom}
               explainedParts={inspectedParts}
               onSelectionBoundsChange={report3DSelection}
-              toolbar={!game && view !== "pcb" ? <Toolbar onAdd={panels.show} /> : undefined}
+              toolbar={!game && !viewing && view !== "pcb" ? <Toolbar onAdd={panels.show} /> : undefined}
             />}
             {view === "pcb" && !physical && bom.length > 0 && (
               <div className="pcb-legend">
@@ -212,9 +222,11 @@ export function Editor() {
             )}
           </>
         )}
-        {!game && view === "2d" && <Toolbar onAdd={firstPixel ? openPartPicker : panels.show} />}
-        {!game && <PlacementActions />}
+        {!game && !viewing && view === "2d" && <Toolbar onAdd={firstPixel ? openPartPicker : panels.show} />}
+        {!game && !viewing && <PlacementActions />}
+        {!game && <ChallengeCard />}
         <LevelPanel />
+        {!viewing && <Nudges />}
         <FirstPixelPanel />
         <PicturePanel />
         <DemoPanel />

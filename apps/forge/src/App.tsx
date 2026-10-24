@@ -17,6 +17,7 @@ import { Home } from "./ui/Home";
 import { Confetti, Toasts } from "./ui/Overlays";
 import { notifyProgress } from "./ui/Objectives";
 import { usePlayClock } from "./ui/playClock";
+import { ShareNotice } from "./ui/share/ShareNotice";
 
 export function App() {
   const screen = useStore(editor, (s) => s.screen);
@@ -49,6 +50,7 @@ export function App() {
       <Confetti />
       <RevealCard />
       <OrderComplete />
+      <ShareNotice />
     </>
   );
 }

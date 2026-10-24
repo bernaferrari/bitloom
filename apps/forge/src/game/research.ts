@@ -63,6 +63,10 @@ export const NODES: ResearchNode[] = [
   L("half", 4, ["lv-xor"], "➕", { en: "Half adder", pt: "Meio somador", fr: "Demi-additionneur", hi: "हाफ ऐडर", "zh-TW": "半加器", "zh-CN": "半加器" }),
   L("full", 4, ["lv-half"], "➕", { en: "Full adder", pt: "Somador completo", fr: "Additionneur complet", hi: "फुल ऐडर", "zh-TW": "全加器", "zh-CN": "全加器" }),
   L("adder4", 4, ["lv-full"], "🔢", { en: "4-bit adder", pt: "Somador de 4 bits", fr: "Additionneur 4 bits", hi: "4-बिट ऐडर", "zh-TW": "4 位元加法器", "zh-CN": "4 位加法器" }, ["add"]),
+  // The blueprint arc: the reusable-block loop, learned by doing it (blueprintArc.ts)
+  L("chipit", 4, ["lv-adder4"], "📦", { en: "Make it a chip", pt: "Vire um chip", fr: "Make it a chip", hi: "Make it a chip", "zh-TW": "Make it a chip", "zh-CN": "Make it a chip" }),
+  L("repeat4", 4, ["lv-chipit"], "🧱", { en: "Repeat ×4", pt: "Repita ×4", fr: "Repeat ×4", hi: "Repeat ×4", "zh-TW": "Repeat ×4", "zh-CN": "Repeat ×4" }),
+  L("upgrade", 4, ["lv-repeat4"], "⚡", { en: "Upgrade every copy", pt: "Melhore todas as cópias", fr: "Upgrade every copy", hi: "Upgrade every copy", "zh-TW": "Upgrade every copy", "zh-CN": "Upgrade every copy" }),
   M("sum", 4, ["lv-adder4"], "🧾", { en: "A calculator", pt: "Uma calculadora", fr: "Une calculatrice", hi: "एक कैलकुलेटर", "zh-TW": "一台計算機", "zh-CN": "一台计算器" }, { en: "Make a Display show 12 by adding two numbers with an adder.", pt: "Faça um Display mostrar 12 somando dois números com um somador.", fr: "Fais afficher 12 en additionnant deux nombres avec un additionneur.", hi: "ऐडर से दो संख्याएँ जोड़कर Display पर 12 दिखाओ।", "zh-TW": "用加法器把兩個數相加，讓 Display 顯示 12。", "zh-CN": "用加法器把两个数相加，让显示器显示 12。" }),
   // Tier 5 — memory
   C("seq", 5, ["tp-comb"], "🔁", { en: "Sequential logic", pt: "Lógica sequencial", fr: "Logique séquentielle", hi: "सीक्वेंशियल लॉजिक", "zh-TW": "循序邏輯", "zh-CN": "时序逻辑" }),
@@ -268,4 +272,33 @@ export function researchProgress() {
   const st = researchState();
   const done = [...st.values()].filter((v) => v === "done").length;
   return { done, total: NODES.length };
+}
+
+/** A puzzle the map still shows as locked (its prerequisites are not done). Unknown ids are not locked. */
+export function isLevelLocked(levelId: string, state = researchState()): boolean {
+  return state.get(`lv-${levelId}`) === "locked";
+}
+
+/**
+ * Where the Puzzle map should open: set when a link pointed at a locked puzzle, so the map can
+ * show that puzzle and what unlocks it instead of silently landing at the top.
+ */
+export const mapFocus = createStore<{ node: string | null; locked: boolean }>({ node: null, locked: false });
+
+/** The open steps that lead to a locked node: its nearest prerequisites you can do right now. */
+export function unlockFrontier(id: string, state = researchState()): ResearchNode[] {
+  const out: ResearchNode[] = [];
+  const seen = new Set<string>();
+  const walk = (nid: string) => {
+    const n = nodeById(nid);
+    if (!n || seen.has(nid)) return;
+    seen.add(nid);
+    for (const d of n.deps) {
+      const s = state.get(d);
+      if (s === "available" && !out.some((x) => x.id === d)) out.push(nodeById(d)!);
+      else if (s === "locked") walk(d);
+    }
+  };
+  walk(id);
+  return out.sort((a, b) => a.tier - b.tier);
 }

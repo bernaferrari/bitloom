@@ -931,7 +931,18 @@ export interface ChipPin {
   width: number;
 }
 
+const boundaryCache = new WeakMap<Circuit, { inputs: ChipPin[]; outputs: ChipPin[] }>();
+
+/** A chip's pins, from its input and output parts in reading order. Cached per circuit version (treat as read-only). */
 export function chipBoundary(c: Circuit): { inputs: ChipPin[]; outputs: ChipPin[] } {
+  const hit = boundaryCache.get(c);
+  if (hit) return hit;
+  const result = chipBoundaryNow(c);
+  boundaryCache.set(c, result);
+  return result;
+}
+
+function chipBoundaryNow(c: Circuit): { inputs: ChipPin[]; outputs: ChipPin[] } {
   const inputs: ChipPin[] = [];
   const outputs: ChipPin[] = [];
   const sorted = [...c.parts].sort((a, b) => a.y - b.y || a.x - b.x);

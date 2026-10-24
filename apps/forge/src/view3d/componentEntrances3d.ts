@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { Brush, Evaluator, SUBTRACTION } from "three-bvh-csg";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { localPin } from "../model/geometry";
 import type { PinSpec } from "../model/library";
 
@@ -37,6 +38,34 @@ function bore(entrance: CableEntrance, offsetY: number) {
   return geometry;
 }
 
+/** Merge cutters into as few geometries as possible, never merging two whose bounds overlap. */
+function disjointGroups(cutters: THREE.BufferGeometry[]): THREE.BufferGeometry[] {
+  const groups: { boxes: THREE.Box3[]; parts: THREE.BufferGeometry[] }[] = [];
+  for (const geometry of cutters) {
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox!.clone().expandByScalar(1e-4);
+    const group = groups.find((g) => g.boxes.every((other) => !other.intersectsBox(box)));
+    if (group) {
+      group.boxes.push(box);
+      group.parts.push(geometry);
+    } else groups.push({ boxes: [box], parts: [geometry] });
+  }
+  return groups.flatMap(({ parts }) => {
+    if (parts.length === 1) return parts;
+    const flat = parts.map((g) => {
+      const n = g.index ? g.toNonIndexed() : g.clone();
+      n.clearGroups();
+      for (const name of Object.keys(n.attributes)) if (name !== "position" && name !== "normal" && name !== "uv") n.deleteAttribute(name);
+      return n;
+    });
+    const merged = mergeGeometries(flat, false);
+    for (const g of flat) g.dispose();
+    if (!merged) return parts;
+    for (const g of parts) g.dispose();
+    return [merged];
+  });
+}
+
 /** Build-time boolean geometry, cached by the host. Consumes the supplied source geometry.
  * The original cap/side material indices survive; new bore walls use the side finish.
  */
@@ -55,7 +84,9 @@ export function carveComponentEntrances(source: THREE.BufferGeometry, entrances:
       cutters.push(well);
     }
   }
-  for (const geometry of cutters) {
+  // One subtraction per group of cutters that do not touch each other: a 32-pin chip is carved in two
+  // passes instead of 64 (each pass re-meshes the whole body, so this was the cost of opening 3D).
+  for (const geometry of disjointGroups(cutters)) {
     const cutter = new Brush(geometry, side);
     cutter.updateMatrixWorld(true);
     const next = evaluator.evaluate(brush, cutter, SUBTRACTION);
