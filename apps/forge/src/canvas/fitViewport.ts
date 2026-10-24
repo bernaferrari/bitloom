@@ -6,9 +6,17 @@ export interface FitInsets { left: number; right: number; top: number; bottom: n
 
 /** Lesson chrome occupies the top and bottom. Keep the circuit horizontally centred. */
 export function lessonFitInsets(width: number, height: number, card?: ScreenBox, hotbar?: ScreenBox): FitInsets {
-  const side = Math.min(80, width * 0.1);
+  // Phones keep only a thin margin, so switches and pins stay big enough for a child's finger.
+  const side = width < 600 ? 12 : Math.min(80, width * 0.1);
+  const bottomInset = hotbar ? Math.max(80, height - hotbar.y + 20) : 128;
+  // A goal card docked at the left of a wide screen owns that whole column: Hint, Why and Learn grow it
+  // downwards after the Fit, so the circuit is framed to its right rather than below it.
+  if (card && width >= 900 && card.x < width * 0.2 && card.x + card.w < width * 0.4) {
+    const left = card.x + card.w + 32;
+    return { left, right: Math.max(side, 32), top: 72, bottom: Math.min(bottomInset, height - 200) };
+  }
   const top = card ? Math.max(80, card.y + card.h + 20) : 104;
-  const bottom = hotbar ? Math.max(80, height - hotbar.y + 20) : 128;
+  const bottom = bottomInset;
   const vertical = top + bottom;
   // Very short views still retain a usable region; normal desktop/portrait views use the measured chrome.
   const scale = vertical > height - 120 ? Math.max(0, (height - 120) / vertical) : 1;

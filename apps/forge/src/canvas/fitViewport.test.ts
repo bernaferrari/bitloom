@@ -88,3 +88,16 @@ describe("explicit circuit framing", () => {
     expect(camera).not.toEqual(manual);
   });
 });
+
+describe("goal card docked at the left", () => {
+  it("frames the circuit to the right of the card, so Hint or Learn growing it never covers a switch", () => {
+    const insets = lessonFitInsets(1440, 844, { x: 16, y: 16, w: 340, h: 200 }, { x: 618, y: 720, w: 204, h: 108 });
+    expect(insets.left).toBe(388);
+    const bounds = firstWireBounds();
+    const camera = fitViewport(bounds, 1440, 844, insets);
+    expect((bounds.x0 - camera.x) * camera.zoom).toBeGreaterThanOrEqual(388 - 0.001);
+  });
+  it("keeps only a thin side margin on a phone", () => {
+    expect(lessonFitInsets(390, 788).left).toBe(12);
+  });
+});

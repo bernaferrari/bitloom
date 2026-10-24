@@ -1,8 +1,10 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { G, type Circuit, type Project } from "../model/types";
 import { engine } from "../state/editor";
-import { ClockEdges, HeatMeter, clockedParts, conflicts, loosePlugs, type PinSpot } from "../sim/physics";
+import { ClockEdges, HeatMeter, PULSE_MS, pulseShape, clockedParts, conflicts, loosePlugs, type PinSpot } from "../sim/physics";
 import type { PartInfo } from "./scene";
+import { guideTargets, nearGuideTarget } from "./guideTargets";
+import { useStore } from "../state/store";
 import "./circuitPhysics2D.css";
 
 const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -16,9 +18,12 @@ export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, projec
   const meter = useRef(new HeatMeter());
   const edges = useRef(new ClockEdges(engine));
   const [heat, setHeat] = useState<ReadonlyMap<string, number>>(new Map());
-  const [pulse, setPulse] = useState(0);
+  const [pulse, setPulse] = useState<{ n: number; life: number; peak: number }>({ n: 0, life: PULSE_MS, peak: 0.7 });
+  const lastEdge = useRef(-Infinity);
   const [sparks, setSparks] = useState<PinSpot[]>([]);
-  const plugs = useMemo(() => loosePlugs(circuit, project), [circuit, project]);
+  const targets = useStore(guideTargets, (s) => s.points);
+  // A pin a tutorial is pointing at shows only the dashed "drop here" ring, not a loose plug as well.
+  const plugs = useMemo(() => loosePlugs(circuit, project).filter((spot) => !nearGuideTarget(targets, spot.pos.x * G, spot.pos.y * G)), [circuit, project, targets]);
   const clocked = useMemo(() => new Set(clockedParts(circuit)), [circuit]);
 
   useEffect(() => {
@@ -26,7 +31,12 @@ export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, projec
       const now = performance.now();
       meter.current.observe(circuit, project, engine, now);
       setHeat(new Map(meter.current.read(now)));
-      if (edges.current.rose(engine) && !reducedMotion()) setPulse((n) => n + 1);
+      if (edges.current.rose(engine) && !reducedMotion()) {
+        // Same rule as 3D: every edge rings, but a fast clock's ring is shorter and fainter, so rings never stack.
+        const shape = pulseShape(now - lastEdge.current);
+        lastEdge.current = now;
+        setPulse((previous) => ({ n: previous.n + 1, ...shape }));
+      }
       setSparks(conflicts(circuit, project, engine));
     };
     look();
@@ -60,13 +70,14 @@ export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, projec
           />
         );
       })}
-      {pulse > 0 &&
+      {pulse.n > 0 &&
         parts
           .filter((info) => clocked.has(info.part.id))
           .map((info) => (
             <rect
-              key={`pulse-${info.part.id}-${pulse}`}
+              key={`pulse-${info.part.id}-${pulse.n}`}
               className="cs-clock-pulse"
+              style={{ "--forge-layout-pulse-ms": `${Math.round(pulse.life)}ms`, "--forge-layout-pulse-peak": pulse.peak.toFixed(2) } as CSSProperties}
               x={info.x0 * G - 3}
               y={info.y0 * G - 3}
               width={(info.x1 - info.x0) * G + 6}

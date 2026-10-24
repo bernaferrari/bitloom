@@ -55,7 +55,7 @@ export function FactoryCard({ compact = false }: { compact?: boolean }) {
                 <div key={id} className={`fac-line${f.retool === id ? " retool" : ""}`}>
                   <span className="fac-sym">{o.symbol}</span>
                   <span className="fac-name">{tx(o.title, locale)}</span>
-                  <span className={`fac-belt${(true) && (`${Math.max(0.3, 2 / Math.max(rate, 0.1))}s`) != null ? " forge-layout-animation-duration" : ''}`} style={({ "--forge-layout-animation-duration": `${Math.max(0.3, 2 / Math.max(rate, 0.1))}s` } as CSSProperties)} />
+                  <span className="fac-belt forge-layout-animation-duration" style={({ "--forge-layout-animation-duration": `${Math.max(0.3, 2 / Math.max(rate, 0.1))}s` } as CSSProperties)} />
                   <code>{rate.toFixed(1)}/s</code>
                   <b className="fac-stock" title={t("fac.stock")}>{stock(id).toLocaleString()}</b>
                   {!id.startsWith("endless-") &&
@@ -94,7 +94,7 @@ export function FactoryCard({ compact = false }: { compact?: boolean }) {
                         <span key={p} className={have >= n || st === "owned" ? "ok" : ""} title={o ? tx(o.title, locale) : p}>
                           <i>{o?.symbol ?? p}</i>
                           <span className="fac-meter">
-                            <span className={`${(true) && (`${Math.min(100, (have / n) * 100)}%`) != null ? " forge-layout-width" : ''}`} style={({ "--forge-layout-width": layoutLength(`${Math.min(100, (have / n) * 100)}%`) } as CSSProperties)} />
+                            <span className="forge-layout-width" style={({ "--forge-layout-width": layoutLength(`${Math.min(100, (have / n) * 100)}%`) } as CSSProperties)} />
                           </span>
                           {st === "owned" ? n : `${Math.min(have, n)}/${n}`}
                         </span>

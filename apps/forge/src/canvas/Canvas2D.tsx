@@ -20,6 +20,7 @@ import {
   live,
   paste,
   reattachWire,
+  setLabel,
   setNoteText,
   setWireVia,
   setWireViaLive,
@@ -65,6 +66,8 @@ import { circuitGates, timingColor } from "./partDelay";
 import { circuitTiming } from "../sim/timing";
 import { CircuitPhysics2D } from "./CircuitPhysics2D";
 import { insertWidthAdapter, type AdapterPin } from "./widthAdapter";
+import { snapStraight, straightAnchors, type SmartGuide, type StraightAnchor } from "./wireGuides";
+import { boardRename, labelSide, renamesOnDoubleClick, startBoardRename, stopBoardRename } from "./boardRename";
 
 /** Zoom tiers keep every word on the board at 10 px or more on screen (DESIGN-SYSTEM.md). */
 export function zoomTier(zoom: number): "near" | "mid" | "far" | "overview" {
@@ -100,6 +103,8 @@ type Drag =
       origin: Map<string, Vec>;
       /** Manual routes of wires with both ends in the moving set: they travel along. */
       vias: Map<string, Vec[]>;
+      /** Wires leaving the moving set, for the straight-wire smart guide. */
+      anchors: StraightAnchor[];
       moved: boolean;
       clicked?: string;
       shiftToggle?: string;
@@ -170,6 +175,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
   const tool = useStore(editor, (s) => s.tool);
   const locale = useStore(editor, (s) => s.locale);
   const fit = useStore(editor, () => fitSignal.get());
+  const renaming = useStore(boardRename, (s) => s.id);
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const circuit = project.circuits[active]!;
   /** Workshop floor: machines, belts and buildings instead of the clean schematic look. */
@@ -192,11 +198,14 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
   const [panning, setPanning] = useState(false);
   const [menu, setMenu] = useState<{ sx: number; sy: number; wx: number; wy: number; part?: string } | null>(null);
   const [fitOffer, setFitOffer] = useState<FitOffer | null>(null);
+  const [guide, setGuide] = useState<SmartGuide | null>(null);
   useEffect(() => {
     if (!fitOffer) return;
     const timer = setTimeout(() => setFitOffer(null), 6000);
     return () => clearTimeout(timer);
   }, [fitOffer]);
+  // A name being typed belongs to this circuit; leaving it (or the editor) ends the edit.
+  useEffect(() => () => stopBoardRename(), [active]);
   const selSet = useMemo(() => new Set(selection), [selection]);
   const showCritical = useStore(editor, (s) => s.showCritical);
   const timingView = useStore(editor, (s) => s.timingView);
@@ -411,7 +420,8 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
         x0 = Math.min(x0, p.x - (hub ? 6 : leftLabel ? labelRoom(p.label) : 0));
         y0 = Math.min(y0, p.y - (hub ? 8 : 2));
         x1 = Math.max(x1, p.x + bw + (hub ? 7 : rightLabel ? labelRoom(p.label) : 0));
-        y1 = Math.max(y1, p.y + bh + (hub ? 4 : 0));
+        // Gates and chips carry a caption under the body ("both", "5 gates · 69 ps"): keep it in frame.
+        y1 = Math.max(y1, p.y + bh + (hub ? 4 : 1.2));
       }
       for (const n of c.notes) {
         x0 = Math.min(x0, n.x);
@@ -427,7 +437,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
       if (isFirstPixelProject(s.project)) {
         const card = canvasControlBox(el, ".cs-first-pixel");
         if (card && card.w < W * 0.7) { padL = card.x + card.w + 32; padR = 56; padT = 72; padB = 96; }
-        else if (card) { padT = card.y + card.h + 24; padB = 96; padL = 32; padR = 32; }
+        else if (card) { padT = card.y + card.h + 24; padB = 96; padL = padR = W < 600 ? 12 : 32; }
       } else if (s.project.levelId && s.levelPanel && s.active === s.project.main) {
         const insets = lessonFitInsets(W, H, canvasControlBox(el, ".lv-card"), canvasControlBox(el, ".gm-hotbar-wrap"));
         padL = insets.left;
@@ -438,10 +448,17 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
         // Workshop HUD: order card on top (~90px), hotbar at the bottom (~120px), tool rail on the left (~64px).
         const phone = W < 640;
         const order = canvasControlBox(el, ".gm-order");
+        const dock = canvasControlBox(el, ".gm-hotbar-wrap");
         padT = Math.max(phone ? 96 : 108, order ? order.y + order.h + 20 : 0);
-        padB = phone ? 132 : 144;
+        // Keep the factory above the hotbar and its family tabs, whatever their height.
+        padB = Math.max(phone ? 132 : 144, dock ? H - dock.y + 20 : 0);
         padL = phone ? 72 : 96;
         padR = phone ? 16 : 40;
+        // On a wide screen the order card sits at the left: frame the factory beside it, not below it.
+        if (order && !phone && W >= 900 && order.x < W * 0.2 && order.x + order.w < W * 0.45) {
+          padL = Math.max(padL, order.x + order.w + 28);
+          padT = 72;
+        }
         // the hub panel may be open at the top-left: keep the factory clear of it on wide screens
         const hub = document.querySelector<HTMLElement>(".hub");
         if (hub && !phone) {
@@ -451,6 +468,12 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
         }
         // never squeeze the free area to nothing on tiny screens
         if (W - padL - padR < 160) padL = padR = 12;
+        if (H - padT - padB < 160) padT = padB = 24;
+      } else if (!s.project.levelId) {
+        // Free build: frame the circuit in the board space above the dock (tools, parts bar, cost, zoom).
+        const dock = canvasControlBox(el, ".cs-editor-dock");
+        if (dock) padB = Math.max(padB, H - dock.y + 24);
+        padT = 56;
         if (H - padT - padB < 160) padT = padB = 24;
       }
       editor.set({ camera: fitViewport({ x0: x0 * G, y0: y0 * G, x1: x1 * G, y1: y1 * G }, W, H, { left: padL, right: padR, top: padT, bottom: padB }) });
@@ -487,6 +510,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
     }
     setDragView(null);
     setPanning(false);
+    setGuide(null);
     if (d?.type === "press") setUserInput(d.key, 0);
     else if (d?.type === "move" || (d?.type === "seg" && d.moved)) cancelGesture();
     else if (d?.type === "marquee" && editor.get().project.id === d.project && editor.get().active === d.active) editor.set({ selection: d.originalSelection });
@@ -633,7 +657,8 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
       const cur = activeCircuit();
       const { origin, vias } = captureSelectionMove(cur, sel);
       beginGesture();
-      drag.current = { type: "move", gx: w.x / G, gy: w.y / G, origin, vias, moved: false, clicked: id, shiftToggle, inputAction, before: s.selection, sx, sy };
+      const anchors = origin.size <= 40 ? straightAnchors(scene, new Set(origin.keys())) : [];
+      drag.current = { type: "move", gx: w.x / G, gy: w.y / G, origin, vias, anchors, moved: false, clicked: id, shiftToggle, inputAction, before: s.selection, sx, sy };
       return;
     }
 
@@ -709,8 +734,11 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
     } else if (d.type === "move") {
       if (!d.moved && Math.hypot(sx - d.sx, sy - d.sy) < 4) return;
       const dx = Math.round(w.x / G - d.gx);
-      const dy = Math.round(w.y / G - d.gy);
+      // A pin one cell off its partner's row takes that row, so the wire runs straight (⌘/Ctrl: no snapping).
+      const snap = e.metaKey || e.ctrlKey ? { dy: Math.round(w.y / G - d.gy), guide: null } : snapStraight(d.anchors, dx, Math.round(w.y / G - d.gy));
+      const dy = snap.dy;
       if (!d.moved) d.moved = true;
+      setGuide((previous) => previous?.x0 === snap.guide?.x0 && previous?.x1 === snap.guide?.x1 && previous?.y === snap.guide?.y ? previous : snap.guide);
       live((c) => applySelectionMove(c, d, dx, dy));
     } else if (d.type === "seg") {
       d.cur = { x: w.x / G, y: w.y / G };
@@ -749,6 +777,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
     drag.current = null;
     setDragView(null);
     setPanning(false);
+    setGuide(null);
     if (!d) return;
     if (d.type === "move") {
       endGesture();
@@ -843,8 +872,11 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
     if (partEl) {
       const id = partEl.getAttribute("data-part")!;
       const part = partOf(id);
-      if (part?.kind === "chip") enterChip(id);
+      // Double-click a name to type a new one, like a layer in Figma; double-click a body to look inside.
+      if (part && !part.locked && target.closest(".part-label")) startBoardRename(id);
+      else if (part?.kind === "chip") enterChip(id);
       else if (part && canOpenGateCircuit(part)) openGateCircuit(id);
+      else if (part && renamesOnDoubleClick(part)) startBoardRename(id);
       return;
     }
     const noteEl = target.closest("[data-note]");
@@ -1122,6 +1154,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
           )}
           {project.levelId === "wire" && !project.sandbox && active === project.main && <WireGuide2D scene={scene} camera={cam} width={size.w} height={size.h} />}
 
+          {guide && <line className="cs-smart-guide" x1={(guide.x0 - 3) * G} y1={guide.y * G} x2={(guide.x1 + 3) * G} y2={guide.y * G} pointerEvents="none" />}
           {dragView?.type === "marquee" && (
             <rect
               className="marquee"
@@ -1136,7 +1169,8 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
       <canvas ref={fxCv} className="cv-fx" aria-hidden />
       {wirePreview && <WirePreview state={wirePreview} />}
       {factory && <div className="cv-vignette" aria-hidden />}
-      {tip && hover && !dragView && (
+      {renaming && scene.partById.get(renaming) && <BoardRename key={renaming} info={scene.partById.get(renaming)!} cam={cam} />}
+      {tip && hover && !dragView && !renaming && (
         <div className="hover-tip cs-canvas-overlay cs-board-tip" style={{ "--canvas-overlay-x": `${hover.sx + 14}px`, "--canvas-overlay-y": `${hover.sy + 14}px` } as CSSProperties}>
           <span className="cs-board-tip-row">
             <b>{tip.text}</b>
@@ -1402,6 +1436,45 @@ function PartLabel({ part, w, h, text }: { part: Part; w: number; h: number; tex
     <text x={(w * G) / 2} y={-6} className="part-label" textAnchor="middle">
       {text}
     </text>
+  );
+}
+
+/** Type a part's name where the board shows it. Enter or clicking away keeps it, Esc puts the old one back. */
+function BoardRename({ info, cam }: { info: PartInfo; cam: Camera }) {
+  const part = info.part;
+  const side = labelSide(part);
+  const cancelled = useRef(false);
+  const gx = side === "left" ? info.x0 : side === "right" ? info.x1 : (info.x0 + info.x1) / 2;
+  const gy = side === "top" ? info.y0 : (info.y0 + info.y1) / 2;
+  const sx = (gx * G - cam.x) * cam.zoom + (side === "left" ? -6 : side === "right" ? 6 : 0);
+  const sy = (gy * G - cam.y) * cam.zoom - (side === "top" ? 6 : 0);
+  const finish = (input: HTMLInputElement) => {
+    const next = input.value.trim();
+    if (!cancelled.current && next !== (part.label ?? "")) setLabel(part.id, next);
+    stopBoardRename();
+  };
+  return (
+    <input
+      className="cs-board-rename cs-canvas-overlay"
+      data-side={side}
+      style={{ "--canvas-overlay-x": `${sx}px`, "--canvas-overlay-y": `${sy}px` } as CSSProperties}
+      defaultValue={part.label ?? ""}
+      aria-label={part.label || part.kind}
+      spellCheck={false}
+      autoFocus
+      onFocus={(event) => event.currentTarget.select()}
+      onPointerDown={(event) => event.stopPropagation()}
+      onKeyDown={(event) => {
+        event.stopPropagation();
+        if (event.nativeEvent.isComposing) return;
+        if (event.key === "Enter") event.currentTarget.blur();
+        if (event.key === "Escape") {
+          cancelled.current = true;
+          event.currentTarget.blur();
+        }
+      }}
+      onBlur={(event) => finish(event.currentTarget)}
+    />
   );
 }
 

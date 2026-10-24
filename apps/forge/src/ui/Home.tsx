@@ -9,6 +9,7 @@ import { editor, emptyProject, loadProject } from "../state/editor";
 import { useStore } from "../state/store";
 import {
   deleteProject,
+  getProgress,
   listProjects,
   loadStored,
   openWithoutSaving,
@@ -25,8 +26,10 @@ import { playSeconds } from "./playClock";
 import { CloudSave } from "./social";
 import { isConfigured } from "../net/api";
 import { WORKSHOP_ID, goToNode, openWorkshop, useResearch } from "./Objectives";
+import { LEVELS } from "../game/levels";
 import { researchProgress, type ResearchNode } from "../game/research";
-import { nextStep } from "./mapLayout";
+import { nextStep, puzzleNumber } from "./mapLayout";
+import { mapText } from "./mapCopy";
 import { readHub } from "../game/hub";
 import { TOPICS } from "../course/syllabus";
 import { readDone } from "../course/progress";
@@ -63,6 +66,9 @@ export function Home() {
   // Continue a learning journey before offering the separate production mode.
   const next: ResearchNode | undefined = nextStep(researchState, objs);
   const research = researchProgress();
+  // The same count as Progress: real puzzles, not every step on the map.
+  const progress = getProgress();
+  const puzzlesDone = LEVELS.filter((level) => progress[level.id]).length;
   const pixelDone = firstPixelCompleted();
   const hub = useMemo(() => readHub(), []);
   const played = playSeconds();
@@ -102,7 +108,7 @@ export function Home() {
     : next
       ? {
           label: copy("continue"),
-          sub: `${kindLabel(locale, next.kind)} · ${tx(next.title, locale)}`,
+          sub: `${puzzleNumber(next) ? mapText(locale, "puzzleN", { n: puzzleNumber(next) }) : kindLabel(locale, next.kind)} · ${tx(next.title, locale)}`,
           run: () => goToNode(next),
         }
       : { label: copy("openMap"), sub: copy("allSolved"), run: () => editor.set({ screen: "research" }) };
@@ -152,7 +158,7 @@ export function Home() {
               </button>
             </div>
             <button className="cs-home-stats" onClick={() => editor.set({ screen: "journey" })}>
-              <span>{copy("puzzlesSolved", { done: research.done, total: research.total })}</span>
+              <span>{copy("puzzlesSolved", { done: puzzlesDone, total: LEVELS.length })}</span>
               {played >= 60 && (
                 <>
                   <span aria-hidden="true">·</span>
@@ -178,8 +184,8 @@ export function Home() {
               icon={<I.map size={20} />}
               title={copy("playTitle")}
               blurb={copy("playBlurb")}
-              meta={copy("playProgress", { done: research.done, total: research.total })}
-              progress={research.total ? research.done / research.total : 0}
+              meta={copy("playProgress", { done: puzzlesDone, total: LEVELS.length })}
+              progress={LEVELS.length ? puzzlesDone / LEVELS.length : 0}
               onOpen={() => editor.set({ screen: "research" })}
             />
             <PathCard

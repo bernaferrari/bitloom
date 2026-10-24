@@ -1,8 +1,10 @@
 import { G, type Circuit, type Project } from "../../model/types";
 import { placedPins } from "../../model/geometry";
+import { partGeom } from "../../model/library";
 import { editor } from "../../state/editor";
 import { useStore } from "../../state/store";
 import { useT } from "../useT";
+import { useGuideTarget } from "../../canvas/guideTargets";
 
 interface Hop {
   from: { x: number; y: number };
@@ -54,6 +56,7 @@ export function pinWorld(project: Project, ref: PinRef) {
 export function PinPulse({ from, to }: { from: { x: number; y: number }; to: { x: number; y: number } }) {
   const t = useT();
   const camera = useStore(editor, (s) => s.camera);
+  useGuideTarget(to);
   const sx = (x: number) => (x - camera.x) * camera.zoom;
   const sy = (y: number) => (y - camera.y) * camera.zoom;
   const a = { x: sx(from.x), y: sy(from.y) };
@@ -68,6 +71,34 @@ export function PinPulse({ from, to }: { from: { x: number; y: number }; to: { x
       <g className="cs-tutorial-pulse-label" transform={`translate(${a.x} ${labelY})`}>
         <rect x={-54} y={-13} width={108} height={24} rx={8} />
         <text y={4}>{t("game.dragFrom")}</text>
+      </g>
+    </svg>
+  );
+}
+
+/** Board rectangle (world units) of a part's body, without its label; null when it is missing. */
+export function partWorld(project: Project, part: string) {
+  const owner = project.circuits[project.main]?.parts.find((p) => p.id === part);
+  if (!owner) return null;
+  const g = partGeom(owner, project);
+  const turned = owner.rot % 2 === 1;
+  return { x: owner.x * G, y: owner.y * G, w: (turned ? g.h : g.w) * G, h: (turned ? g.w : g.h) * G };
+}
+
+/** Same language as PinPulse for a control to press: a pulsing outline on the part, one short label above it. */
+export function PressPulse({ box, label }: { box: { x: number; y: number; w: number; h: number }; label: string }) {
+  const camera = useStore(editor, (s) => s.camera);
+  const x = (box.x - camera.x) * camera.zoom;
+  const y = (box.y - camera.y) * camera.zoom;
+  const w = box.w * camera.zoom;
+  const h = box.h * camera.zoom;
+  const width = Math.max(96, label.length * 7.2 + 24);
+  return (
+    <svg className="cs-tutorial-pulse" aria-hidden data-tutorial-pulse="press">
+      <rect className="cs-tutorial-press" x={x - 5} y={y - 5} width={w + 10} height={h + 10} rx={10} />
+      <g className="cs-tutorial-pulse-label" transform={`translate(${x + w / 2} ${y - 22})`}>
+        <rect x={-width / 2} y={-13} width={width} height={24} rx={8} />
+        <text y={4}>{label}</text>
       </g>
     </svg>
   );

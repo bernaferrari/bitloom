@@ -1,0 +1,242 @@
+/* Workshop order card: goal, throughput and the one next step, readable in three seconds. */
+
+/* The card and its details dock stack in one column; a taller card pushes the dock down. */
+.cs-order-column {
+  position: absolute;
+  top: var(--game-card-top);
+  left: var(--game-gap);
+  z-index: 7;
+  width: 360px;
+  max-height: calc(100% - var(--game-card-top) - var(--game-hotbar-h) - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.cs-order-column > * {
+  pointer-events: auto;
+}
+.cs-order-column > .gm-order.cs-order {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  width: auto;
+  flex: none;
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+.cs-order-column .gm-hubdock {
+  min-height: 0;
+  display: flex;
+}
+.cs-order-column .gm-hubdock.closed {
+  display: none;
+}
+.cs-order-column .gm-hubdock .hub {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  width: 100%;
+  max-height: none;
+  min-height: 0;
+  overflow: auto;
+}
+.cs-order-column .gm-hubdock .hub-mini {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+}
+
+.cs-order-io {
+  margin: -2px 0 0;
+  font: 500 var(--text-xs) var(--mono);
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-order-rate.live {
+  color: var(--sig-high);
+}
+.cs-order-lanes {
+  align-items: center;
+}
+.cs-order-lanes em {
+  margin-left: 4px;
+  font-style: normal;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+/* the next step: one sentence, one optional action */
+.cs-order-step {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin: 0;
+  padding: 6px 6px 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  color: var(--text);
+}
+.cs-order-step > span:not(.cs-order-step-dot) {
+  flex: 1;
+  min-width: 0;
+}
+.cs-order-step-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.cs-order-step.fix .cs-order-step-dot {
+  border-radius: 2px;
+  background: var(--sig-err);
+  transform: rotate(45deg);
+}
+.cs-order-step.ok .cs-order-step-dot {
+  background: var(--sig-high);
+}
+.cs-order-step.ok > svg {
+  flex: none;
+  color: var(--sig-high);
+}
+.cs-order-step.wait .cs-order-step-dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--text-3);
+}
+.cs-order-step-action {
+  flex: none;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--accent);
+}
+.cs-order-step-action:hover {
+  background: var(--accent-bg);
+}
+.cs-order-step-action:focus-visible,
+.cs-order-fix-primary:focus-visible,
+.cs-order-fix-secondary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+/* width repair: lanes wired for an older order */
+.cs-order-fix {
+  flex: 1 0 100%;
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--sig-err) 6%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--sig-err) 28%, var(--line));
+  animation: cs-order-fix-in 180ms var(--ease);
+}
+@keyframes cs-order-fix-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.cs-order-fix-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+.cs-order-fix-pill {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--sig-err);
+  background: var(--panel);
+  font: 600 var(--text-xs) var(--mono);
+  color: var(--sig-err);
+  white-space: nowrap;
+}
+.cs-order-fix-body,
+.cs-order-fix-note {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  color: var(--text-2);
+}
+.cs-order-fix-note {
+  color: var(--text-3);
+}
+.cs-order-fix-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cs-order-fix-primary,
+.cs-order-fix-secondary {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.cs-order-fix-primary {
+  border: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.cs-order-fix-primary:hover {
+  background: var(--accent-2);
+}
+.cs-order-fix-secondary {
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--text);
+}
+.cs-order-fix-secondary:hover {
+  background: var(--panel-2);
+}
+
+@media (max-width: 860px) {
+  .cs-order-column {
+    right: var(--game-gap);
+    width: auto;
+    max-height: calc(100% - var(--game-card-top) - var(--game-hotbar-h) - 16px);
+  }
+  .cs-order-fix {
+    padding: 10px;
+  }
+}
+@media (max-width: 600px) {
+  /* phones: the title, the 4 → 1 pill and the two buttons say enough; the board needs the room */
+  .cs-order-fix-body,
+  .cs-order-fix-note {
+    display: none;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .cs-order-step-action,
+  .cs-order-fix-primary,
+  .cs-order-fix-secondary {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-order-fix {
+    animation: none;
+  }
+}

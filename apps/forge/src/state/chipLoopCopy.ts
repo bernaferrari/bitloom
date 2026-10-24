@@ -2,12 +2,12 @@ import { tx, type Locale, type Text } from "../i18n";
 
 const COPY = {
   made: {
-    en: "Made chip “{name}”. Rename it in the inspector; double-click to look inside.",
-    pt: "Chip “{name}” criado. Renomeie no inspetor; clique duas vezes para ver por dentro.",
-    fr: "Puce « {name} » créée. Renommez-la dans l’inspecteur ; double-cliquez pour voir l’intérieur.",
-    hi: "चिप “{name}” बनी। इंस्पेक्टर में नाम बदलें; अंदर देखने के लिए डबल-क्लिक करें।",
-    "zh-TW": "已建立晶片「{name}」。可在檢視器中改名，按兩下查看內部。",
-    "zh-CN": "已创建芯片“{name}”。可在检查器中改名，双击查看内部。",
+    en: "Made chip “{name}”. Type a name now, or keep building.",
+    pt: "Chip “{name}” criado. Digite um nome agora ou continue montando.",
+    fr: "Puce « {name} » créée. Tapez un nom maintenant, ou continuez.",
+    hi: "चिप “{name}” बनी। अभी नाम लिखें, या बनाते रहें।",
+    "zh-TW": "已建立晶片「{name}」。現在就輸入名稱，或繼續搭建。",
+    "zh-CN": "已创建芯片“{name}”。现在就输入名称，或继续搭建。",
   },
   upgraded: { en: "{name} v{v}", pt: "{name} v{v}", fr: "{name} v{v}", hi: "{name} v{v}", "zh-TW": "{name} v{v}", "zh-CN": "{name} v{v}" },
   faster: { en: "{n}% faster", pt: "{n}% mais rápido", fr: "{n} % plus rapide", hi: "{n}% तेज़", "zh-TW": "快 {n}%", "zh-CN": "快 {n}%" },

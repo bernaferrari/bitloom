@@ -25,6 +25,9 @@ export function BottomPanel() {
     { id: "table", icon: "table" },
     { id: "verilog", icon: "code" },
   ];
+  // The timeline is as tall as its rows (one per watched signal), never a tall empty sheet.
+  const traceRows = useSyncExternalStore(engine.subscribe, () => engine.traces.length);
+  const wavesHeight = Math.max(64, Math.min(248, traceRows * 36 + 24));
   if (!tab) return null;
   const close = () => {
     editor.set({ bottom: null });
@@ -59,7 +62,11 @@ export function BottomPanel() {
         </div>
         <button type="button" className="icon-btn" aria-label={editorChromeCopy(locale, "closeAnalysis")} onClick={close}><I.x size={17} /></button>
       </div>}
-        <div className="bottom-body">
+        <div
+          className={`bottom-body${tab === "waves" && !game ? " forge-layout-height" : ""}`}
+          data-fit-content={tab === "waves" && !game ? "" : undefined}
+          style={tab === "waves" && !game ? ({ "--forge-layout-height": layoutLength(wavesHeight) } as CSSProperties) : undefined}
+        >
           {tab === "waves" && <Waves />}
           {tab === "table" && <TruthTable />}
           {tab === "verilog" && <Verilog />}

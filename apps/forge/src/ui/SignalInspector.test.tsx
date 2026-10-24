@@ -195,7 +195,8 @@ describe("Inspector observes the real circuit", () => {
     const correction = host.querySelector("[data-signal-width-mismatch]")!;
     expect(correction.textContent).toContain("The wire brings 4 bits but this pin takes 1 bit.");
     expect(correction.parentElement?.querySelector("strong")?.textContent).toBe("12");
-    expect(host.querySelectorAll(".cs-inspector-port-issue")).toHaveLength(7);
+    // One correction for the wrong width, one line listing every pin with nothing plugged in.
+    expect(host.querySelectorAll(".cs-inspector-port-issue")).toHaveLength(2);
     expect([...host.querySelectorAll(".cs-inspector-unconnected")].at(-1)?.parentElement?.querySelector("strong")?.textContent?.split(", ")).toContain("15");
   });
 

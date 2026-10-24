@@ -78,7 +78,10 @@ function threeInverters() {
 describe("learning completion workflows", () => {
   it("keeps the goal about correctness and offers hints without a penalty", () => {
     mount(buildLevelProject(levelById("not")!));
-    expect(host.querySelector('[role="progressbar"]')?.getAttribute("aria-valuetext")).toBe("0 of 2 checks pass");
+    // The goal stays visible while the first step teaches placing; there is nothing to check yet.
+    expect(host.textContent).toContain("Make Y the opposite of A.");
+    expect(host.textContent).toContain("Drag NAND from the parts bar onto the board.");
+    expect(host.querySelector('[role="progressbar"]')).toBeNull();
     expect(host.querySelector(".lv-gates, .lv-stars, .lv-assisted")).toBeNull();
     expect(host.textContent).not.toMatch(/\bpar\b|best score|stars|with help/i);
     click("Hint");
@@ -118,7 +121,7 @@ describe("learning completion workflows", () => {
     // the cost of what you built sits calmly next to our best; improving it is optional
     expect(host.querySelector(".cs-goal-cost")?.textContent).toContain("Our best");
     expect(host.querySelector(".cs-goal-cost")?.textContent).toContain("Optional");
-    expect(button("Next level")).toBeDefined();
+    expect(button("Next puzzle")).toBeDefined();
     expect(host.querySelectorAll(".lv-next")).toHaveLength(1);
     expect(host.querySelector(".lv-stars, .lv-gates, .lv-assisted")).toBeNull();
     expect(host.textContent).not.toMatch(/\bpar\b|with help|can you get there|improve.*gates/i);
@@ -128,7 +131,7 @@ describe("learning completion workflows", () => {
     expect(hintReached("not")).toBe(2);
     expect(button("Explore improvements").getAttribute("aria-expanded")).toBe("false");
     expect(host.querySelector(".cs-experiment-launch")).toBeNull();
-    click("Next level");
+    click("Next puzzle");
     expect(experimentStore.get().session).toBeNull();
     expect(editor.get().project.id !== project.id || editor.get().screen !== "editor").toBe(true);
   });
@@ -161,7 +164,7 @@ describe("learning completion workflows", () => {
     act(() => setUserInput("io_A", 1));
     await finishCheck();
     act(() => editor.set({ view: "3d", view3dReady: false, viewLeaving: null }));
-    click("Next level");
+    click("Next puzzle");
     expect(editor.get().project.levelId).toBe("not");
     expect(editor.get().project.workshop).toBeUndefined();
     expect(editor.get().screen).toBe("editor");
@@ -208,7 +211,7 @@ describe("learning completion workflows", () => {
     expect(getProgress().wire).toBeUndefined();
     act(() => { setUserInput("io_A", 0); setUserInput("io_A", 1); });
     await finishCheck();
-    expect(host.textContent).toContain("Your circuit works.");
+    expect(host.textContent).toContain("You turned the light on!");
     expect(host.textContent).toContain("Your wire carries A’s signal to Y.");
     expect(engine.value(engine.netAt("io_Y", "i", "in"), 1)).toMatchObject({ v: 1, u: 0 });
     expect(getProgress().wire).toBeDefined();
@@ -218,10 +221,10 @@ describe("learning completion workflows", () => {
     const project = threeInverters();
     mount(project);
     await finishCheck();
-    expect(button("Next level")).toBeDefined();
+    expect(button("Next puzzle")).toBeDefined();
     act(() => commit((c) => ({ ...c, parts: c.parts.map((p) => p.id === "nand_0" ? { ...p, label: "First inversion" } : p) })));
     await finishCheck();
-    expect(button("Next level")).toBeDefined();
+    expect(button("Next puzzle")).toBeDefined();
     expect(getProgress().not?.circuits[project.main]?.parts.find((p) => p.id === "nand_0")?.label).toBe("First inversion");
   });
 
@@ -276,7 +279,7 @@ describe("learning completion workflows", () => {
     expect(editor.get().camera).toEqual(before.camera);
     expect(editor.get().selection).toEqual(before.selection);
     expect(engine.getInput("io_A")).toBe(0);
-    expect(button("Next level")).toBeDefined();
+    expect(button("Next puzzle")).toBeDefined();
     expect(experimentStore.get().session).toBeNull();
     expect(localStorage.getItem("forge:progress")).toBe(progress);
   });

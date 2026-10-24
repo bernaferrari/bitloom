@@ -59,6 +59,7 @@ const copy = {
   build: ["Build your first pixel", "Crie seu primeiro pixel", "Crée ton premier pixel", "अपना पहला पिक्सेल बनाएँ", "打造你的第一個像素", "打造你的第一个像素"],
   entryBlurb: ["A switch. A light. A little memory.", "Um interruptor. Uma luz. Um pouco de memória.", "Un interrupteur. Une lampe. Un peu de mémoire.", "एक स्विच। एक लाइट। थोड़ी मेमोरी।", "一個開關。一盞燈。一點記憶。", "一个开关。一盏灯。一点记忆。"],
   firstDiscoveries: ["Your first discoveries", "Suas primeiras descobertas", "Tes premières découvertes", "आपकी पहली खोजें", "你的初次發現", "你的初次发现"],
+  toPuzzles: ["Go to the puzzles", "Ir para os desafios", "Aller aux défis", "पहेलियों पर जाएँ", "前往關卡", "前往关卡"],
   signal: ["Signal", "Sinal", "Signal", "सिग्नल", "訊號", "信号"],
   circuit: ["Circuit", "Circuito", "Circuit", "सर्किट", "電路", "电路"],
   pixel: ["Pixel", "Pixel", "Pixel", "पिक्सेल", "像素", "像素"],

@@ -346,6 +346,10 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
+/* Without a status mark, the text takes the whole row (room for "+3 parts"). */
+.cs-map-node-text:last-child {
+  grid-column: 2 / -1;
+}
 .cs-map-node-text small {
   color: var(--text-3);
   font-size: var(--text-xs);
@@ -369,11 +373,13 @@
   color: var(--sig-high-ink);
 }
 .cs-map-plus {
+  margin-inline-start: 6px;
   padding: 1px 6px;
   border-radius: 999px;
   background: var(--accent-bg);
   color: var(--accent-2);
-  font: 600 11px var(--mono);
+  font: 600 11px var(--font);
+  white-space: nowrap;
 }
 .cs-map-stars {
   display: inline-flex;

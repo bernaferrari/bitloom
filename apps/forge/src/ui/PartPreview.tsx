@@ -34,7 +34,7 @@ export const PartPreview = memo(function PartPreview({ kind, chip, className }: 
         sig={{}}
         sigKey=""
         locale={editor.get().locale}
-        input={kind === "switch" ? 1 : 0}
+        input={0}
         preview
         chip={chip ? { name: chip.name, color: chip.color ?? "#7c8cff", glyph: chip.glyph } : undefined}
       />

@@ -19,7 +19,10 @@ import { useStore } from "../state/store";
 import { openCircuitNavigator } from "./CircuitNavigator";
 import { rememberModalOpener } from "./useModalDialog";
 import { I } from "./icons";
-import { PinPulse, pinWorld } from "./game/TutorialPulse";
+import { PinPulse, PressPulse, partWorld, pinWorld } from "./game/TutorialPulse";
+import { useT } from "./useT";
+import { goToNode, useResearch } from "./Objectives";
+import { nextStep } from "./mapLayout";
 import "./game/gameClear.css";
 import "./firstPixel.css";
 
@@ -29,6 +32,10 @@ export function FirstPixelPanel() {
 }
 
 function FirstPixelGuide() {
+  const t = useT();
+  // After the tour, the puzzles are one click away: the same next step Home and the map show.
+  const { state: research, objectives } = useResearch();
+  const next = nextStep(research, objectives);
   const project = useStore(editor, (s) => s.project);
   const active = useStore(editor, (s) => s.active);
   const locale = useStore(editor, (s) => s.locale);
@@ -111,6 +118,8 @@ function FirstPixelGuide() {
         to: pinWorld(project, observation.stage === "light" ? { part: FIRST_PIXEL_IDS.light, pin: "i" } : { part: FIRST_PIXEL_IDS.screen, pin: "c" }),
       }
     : null;
+  // The last discovery is a press, not a wire: point at WRITE the same way.
+  const press = !repair && !achieved && observation.stage === "store" && view === "2d" && !placing ? partWorld(project, FIRST_PIXEL_IDS.write) : null;
   const inspectRepair = () => {
     if (!repair || repair.kind === "missing") return;
     const current = editor.get();
@@ -124,6 +133,7 @@ function FirstPixelGuide() {
   return (
     <>
     {hop?.from && hop.to && <PinPulse from={hop.from} to={hop.to} />}
+    {press && <PressPulse box={press} label={t("tutorial.pressWrite")} />}
     <section
       ref={guide}
       className={`cs-first-pixel${minimized ? " cs-first-pixel-mini" : ""}`}
@@ -227,15 +237,23 @@ function FirstPixelGuide() {
                 <I.arrowRight size={15} aria-hidden="true" />
               </button>
         )}
-        <button
-          ref={navigatorButton}
-          type="button"
-          className="btn ghost cs-first-pixel-keys"
-          aria-haspopup="dialog"
-          onClick={openCircuitNavigator}
-        >
-          <I.layers size={15} aria-hidden="true" /> {text("keyboard")}
-        </button>
+        {achieved && next && (
+          <button type="button" className="btn" onClick={() => goToNode(next)}>
+            {text("toPuzzles")}
+          </button>
+        )}
+        {/* Only while a wire is the task: once you only press or explore, it is noise. */}
+        {(connection || repair) && (
+          <button
+            ref={navigatorButton}
+            type="button"
+            className="btn ghost cs-first-pixel-keys"
+            aria-haspopup="dialog"
+            onClick={openCircuitNavigator}
+          >
+            <I.layers size={15} aria-hidden="true" /> {text("keyboard")}
+          </button>
+        )}
       </div>
       {launchError && <p className="cs-first-pixel-learning" role="alert">{pictureText(locale, "storage")}</p>}
       {achieved && (

@@ -130,3 +130,27 @@ export function placeFromQuickAdd(q: QuickAdd, kind: string, chipId?: string) {
   }
   editor.set({ quickAdd: null });
 }
+
+/**
+ * Bring a region (grid units) into the free board space, the way Figma scrolls to what you just made:
+ * pan the least amount needed, and zoom out only when it cannot fit at the current zoom.
+ */
+export function revealRegion(r: { x0: number; y0: number; x1: number; y1: number }, clear = { top: 64, bottom: 150, side: 48 }) {
+  const cam = editor.get().camera;
+  const availW = Math.max(80, viewport.w - clear.side * 2);
+  const availH = Math.max(80, viewport.h - clear.top - clear.bottom);
+  const w = (r.x1 - r.x0) * G;
+  const h = (r.y1 - r.y0) * G;
+  const zoom = Math.max(0.2, Math.min(cam.zoom, availW / Math.max(1, w), availH / Math.max(1, h)));
+  if (zoom < cam.zoom) {
+    editor.set({ camera: { zoom, x: (r.x0 * G + w / 2) - (clear.side + availW / 2) / zoom, y: (r.y0 * G + h / 2) - (clear.top + availH / 2) / zoom } });
+    return;
+  }
+  const left = cam.x + clear.side / zoom;
+  const right = cam.x + (viewport.w - clear.side) / zoom;
+  const top = cam.y + clear.top / zoom;
+  const bottom = cam.y + (viewport.h - clear.bottom) / zoom;
+  const dx = r.x0 * G < left ? r.x0 * G - left : r.x1 * G > right ? r.x1 * G - right : 0;
+  const dy = r.y0 * G < top ? r.y0 * G - top : r.y1 * G > bottom ? r.y1 * G - bottom : 0;
+  if (dx || dy) editor.set({ camera: { ...cam, x: cam.x + dx, y: cam.y + dy } });
+}

@@ -56,6 +56,13 @@ function star() {
   return starTexture;
 }
 
+/** How long one clock ring lasts and how strong it starts, given the time since the previous edge. */
+export function pulseShape(sinceLastEdge: number) {
+  const gap = Number.isFinite(sinceLastEdge) && sinceLastEdge > 0 ? sinceLastEdge : Infinity;
+  const life = Math.min(PULSE_MS, Math.max(90, gap * 0.8));
+  return { life, peak: 0.7 * Math.sqrt(life / PULSE_MS) };
+}
+
 /**
  * Circuit physics in 3D, the same laws as the 2D board: busy parts warm the paper under them, every
  * clocked part rings on the same clock edge, fighting drivers spark, and unconnected inputs have an
@@ -73,7 +80,8 @@ export class PhysicsOverlay3D {
   private readonly plugMaterial = new THREE.MeshStandardMaterial({ color: PLUG, roughness: 0.5 });
   private readonly stubMaterial = new THREE.MeshStandardMaterial({ color: "#c3c8d0", roughness: 0.6 });
   private heatMeshes = new Map<string, THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>>();
-  private pulses: { mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>; t0: number; size: number }[] = [];
+  private pulses: { mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>; t0: number; size: number; life: number; peak: number }[] = [];
+  private lastEdge = -Infinity;
 
   constructor(private readonly scale: number, private readonly floorY: () => number) {
     this.group.add(this.heatGroup, this.pulseGroup, this.sparkGroup, this.plugGroup);
@@ -105,8 +113,14 @@ export class PhysicsOverlay3D {
     }
   }
 
-  /** One clock edge: a ring grows from under every clocked part at the same instant. */
+  /**
+   * One clock edge: a ring grows from under every clocked part at the same instant. A fast clock
+   * rings just as often, but each ring is shorter and fainter, so rings never pile up into a thick
+   * band (32 Hz used to stack about fifteen 480 ms rings on top of each other).
+   */
   pulse(rects: readonly PhysicsRect[], ids: ReadonlySet<string>, now: number) {
+    const { life, peak } = pulseShape(now - this.lastEdge);
+    this.lastEdge = now;
     for (const r of rects) {
       if (!ids.has(r.id)) continue;
       const mesh = new THREE.Mesh(this.ring, new THREE.MeshBasicMaterial({ color: PULSE, transparent: true, depthWrite: false, toneMapped: false }));
@@ -114,7 +128,7 @@ export class PhysicsOverlay3D {
       const size = Math.max(r.x1 - r.x0, r.y1 - r.y0) * this.scale * 1.15;
       mesh.position.set(((r.x0 + r.x1) / 2) * this.scale, this.floorY() + 0.006, ((r.y0 + r.y1) / 2) * this.scale);
       this.pulseGroup.add(mesh);
-      this.pulses.push({ mesh, t0: now, size });
+      this.pulses.push({ mesh, t0: now, size, life, peak });
     }
   }
 
@@ -159,7 +173,7 @@ export class PhysicsOverlay3D {
   frame(now: number, reduced: boolean): boolean {
     for (let i = this.pulses.length - 1; i >= 0; i--) {
       const p = this.pulses[i]!;
-      const k = (now - p.t0) / PULSE_MS;
+      const k = (now - p.t0) / p.life;
       if (k >= 1 || reduced) {
         this.pulseGroup.remove(p.mesh);
         p.mesh.material.dispose();
@@ -168,7 +182,7 @@ export class PhysicsOverlay3D {
       }
       const s = p.size * (1 + 0.25 * (1 - (1 - k) ** 3));
       p.mesh.scale.set(s, 1, s);
-      p.mesh.material.opacity = 0.8 * (1 - k);
+      p.mesh.material.opacity = p.peak * (1 - k);
     }
     if (!reduced) {
       const flicker = 0.55 + 0.45 * Math.abs(Math.sin(now / 37));

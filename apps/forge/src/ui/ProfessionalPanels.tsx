@@ -61,11 +61,14 @@ export function ProfessionalPanels({ open, detailsOpen = false, id, onClose, onI
     const stage = element?.closest<HTMLElement>(".stage");
     if (!visible || !contextual || !element || !stage) return;
     const lesson = stage.querySelector<HTMLElement>(".cs-first-pixel");
+    const dock = stage.querySelector<HTMLElement>(".cs-editor-dock");
     const contents = [element.querySelector<HTMLElement>(".cs-pro-panel-header"), element.querySelector<HTMLElement>(".cs-experiment-panel"), element.querySelector<HTMLElement>('.cs-pro-properties-panel:not([hidden]) .insp')].filter((node): node is HTMLElement => !!node);
     const measure = () => {
       const bounds = stage.getBoundingClientRect();
       const contentHeight = 2 + contents.reduce((sum, node) => sum + node.getBoundingClientRect().height, 0);
-      const bottomInset = parseFloat(getComputedStyle(element).getPropertyValue("--context-panel-bottom-inset")) || 96;
+      // The card never covers the dock: tools, parts bar, cost readout and zoom stay reachable.
+      const dockBox = dock?.getBoundingClientRect();
+      const bottomInset = Math.max(parseFloat(getComputedStyle(element).getPropertyValue("--context-panel-bottom-inset")) || 96, dockBox?.height ? Math.ceil(bounds.bottom - dockBox.top + 8) : 0);
       const lessonBounds = lesson?.getBoundingClientRect();
       const reserved = lessonBounds?.width && lessonBounds.height ? [{ x: lessonBounds.left - bounds.left, y: lessonBounds.top - bounds.top, w: lessonBounds.width, h: lessonBounds.height }] : [];
       const next = { width: bounds.width, height: bounds.height, contentHeight: Math.ceil(contentHeight), bottomInset, reserved };
@@ -75,6 +78,7 @@ export function ProfessionalPanels({ open, detailsOpen = false, id, onClose, onI
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
     observer?.observe(stage);
     if (lesson) observer?.observe(lesson);
+    if (dock) observer?.observe(dock);
     for (const content of contents) observer?.observe(content);
     return () => observer?.disconnect();
   }, [visible, contextual, activePane, project, selection, experimenting]);

@@ -23,6 +23,7 @@ import {
 } from "../state/editor";
 import { makeChipNow } from "../state/chipLoop";
 import { keyState } from "./keys";
+import { startBoardRename } from "../canvas/boardRename";
 import { tr } from "./useT";
 import { editorChromeCopy } from "./editorChromeCopy";
 import { cancelPlacing, cycleHotbarPage, rotatePlacing, selectHotbarSlot } from "./game/placing";
@@ -108,7 +109,13 @@ export function listenEditorKeys(lastPointer: () => { x: number; y: number }): (
     }
     if (mod && k === "v") {
       e.preventDefault();
-      paste(2);
+      // Like Figma: a paste lands next to the original while that is on screen, otherwise in the middle of the view.
+      paste(2, (b) => {
+        const cam = editor.get().camera;
+        const view = { x0: cam.x / G, y0: cam.y / G, x1: (cam.x + viewport.w / cam.zoom) / G, y1: (cam.y + viewport.h / cam.zoom) / G };
+        if (b.x1 > view.x0 && b.x0 < view.x1 && b.y1 > view.y0 && b.y0 < view.y1) return { dx: 0, dy: 0 };
+        return { dx: Math.round((view.x0 + view.x1 - b.x0 - b.x1) / 2), dy: Math.round((view.y0 + view.y1 - b.y0 - b.y1) / 2) };
+      });
       return;
     }
     if (mod && k === "d") {
@@ -243,10 +250,17 @@ export function listenEditorKeys(lastPointer: () => { x: number; y: number }): (
         });
         break;
       }
-      case "enter": {
-        const id = s.selection[0];
+      case "enter":
+      case "f2": {
+        const id = s.selection.length === 1 ? s.selection[0] : undefined;
         const part = id ? activeCircuit(s).parts.find((p) => p.id === id) : undefined;
-        if (part?.kind === "chip") enterChip(part.id);
+        if (!part) break;
+        // Enter opens a chip; on anything else (and F2 everywhere) it types a new name on the board.
+        if (part.kind === "chip" && k === "enter") enterChip(part.id);
+        else if (!part.locked && s.view === "2d") {
+          e.preventDefault();
+          startBoardRename(part.id);
+        }
         break;
       }
       case "arrowleft":

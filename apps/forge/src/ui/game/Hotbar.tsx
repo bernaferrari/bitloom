@@ -88,19 +88,26 @@ export function Hotbar() {
       )}
       {pages.length > 1 && (
         <div className="cs-hotbar-pages" role="tablist" aria-label={t("gm.parts")}>
-          {pages.map((p, i) => (
-            <button
-              type="button"
-              key={`${p.id}${i}`}
-              role="tab"
-              aria-selected={i === pageIdx}
-              className={`cs-hotbar-page${i === pageIdx ? " on" : ""}`}
-              onClick={() => hotbarStore.set({ page: i })}
-            >
-              {t(`cat.${p.id}`)}
-              {p.items.some((a) => !seen.has(slotKey(a))) && <b className="cs-hotbar-dot" aria-hidden />}
-            </button>
-          ))}
+          {/* One tab per family; a family with more than ten parts (many chips) pages inside its own tab. */}
+          {[...new Set(pages.map((p) => p.id))].map((id) => {
+            const mine = pages.flatMap((p, i) => (p.id === id ? [i] : []));
+            const at = mine.indexOf(pageIdx);
+            const current = at >= 0;
+            return (
+              <button
+                type="button"
+                key={id}
+                role="tab"
+                aria-selected={current}
+                className={`cs-hotbar-page${current ? " on" : ""}`}
+                onClick={() => hotbarStore.set({ page: current ? mine[(at + 1) % mine.length]! : mine[0]! })}
+              >
+                {t(`cat.${id}`)}
+                {mine.length > 1 && current && <span className="cs-hotbar-page-count">{at + 1}/{mine.length}</span>}
+                {mine.some((i) => pages[i]!.items.some((a) => !seen.has(slotKey(a)))) && <b className="cs-hotbar-dot" aria-hidden />}
+              </button>
+            );
+          })}
           <button type="button" className="cs-hotbar-page cs-hotbar-page-key tip" data-tip={t("gm.nextPage")} aria-label={t("gm.nextPage")} onClick={() => cycleHotbarPage(1)}>
             <kbd>Q</kbd>
           </button>
@@ -139,6 +146,8 @@ export function Hotbar() {
             </button>
           );
         })}
+        {/* A puzzle whose few parts all fit in the bar has nothing more to browse. */}
+        {(!inLevel || pages.length > 1) && <>
         <span className="cs-hotbar-sep" aria-hidden />
         <button
           type="button"
@@ -153,6 +162,7 @@ export function Hotbar() {
           <span className="cs-slot-name">{t("gm.allParts")}</span>
           <kbd className="cs-slot-key cs-slot-key-end" aria-hidden>B</kbd>
         </button>
+        </>}
       </nav>
     </div>
   );

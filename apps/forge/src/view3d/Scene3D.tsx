@@ -3112,7 +3112,18 @@ export function Scene3D({
       } else if (how === "from2d") {
         anim = null;
         const top = topPoseFrom2D();
-        startPose(top, modePose(m, top), 750);
+        // When the 2D board showed the whole circuit, land on the same framing as Fit: tilting keeps
+        // the scale, which pushed tall boards under the dock and wide ones off the side.
+        const fit = isFirstPixelProject(live.current.project) ? null : fittedPose(m);
+        startPose(top, fit && top.vh >= fit.vh * 0.85 ? fit : modePose(m, top), 750);
+      } else if (how === "frame" && animate && interactive) {
+        // First open: fly in from above onto exactly what Fit shows, clear of the order card and dock.
+        const fit = fittedPose(m);
+        if (fit) {
+          anim = null;
+          const above: Pose = { target: fit.target.clone(), dir: new THREE.Vector3(0, 1, 0.02).normalize(), vh: fit.vh * 1.05, fov: fit.fov };
+          startPose(above, fit, 1100);
+        }
       } else if (how === "dive-in" || how === "dive-out") {
         // Opening a chip: the camera arrives inside, close to the middle, and pulls back until the
         // whole inner circuit (running live for this exact instance) fits. Backing out starts on
@@ -3149,6 +3160,13 @@ export function Scene3D({
       markDirty();
     };
 
+    /** The pose Fit would choose for a mode's angle: every part, wire and note inside the free area. */
+    const fittedPose = (m: Mode3D): Pose | null => {
+      const points = cameraPoints();
+      if (!points.length || el.clientWidth < 1 || el.clientHeight < 1) return null;
+      const p = poseFor(m);
+      return frameCameraPose({ target: center.clone(), dir: p.dir.clone(), vh: radius, fov: p.fov }, points, el.clientWidth, el.clientHeight, cameraRegion());
+    };
     /** Smoothly fly the camera to look at a point from the current direction. */
     const flyTo = (target: THREE.Vector3, size: number) => {
       const dir = camera.position.clone().sub(controls.target);
@@ -3407,7 +3425,12 @@ export function Scene3D({
       if (card) {
         if (card.width < width * 0.42 && width > 900) x = Math.max(x, card.right - box.left + 24);
         else y = Math.max(y, card.bottom - box.top + 24);
+        // Game screens draw the stage under the top bar; the card's top edge is where free space starts.
+        y = Math.max(y, card.top - box.top);
       }
+      // Game screens float the camera dock at the top-right: frame the board below it.
+      const dock = stage?.classList.contains("gm") ? el.parentElement?.querySelector(":scope > .cs-camera-dock")?.getBoundingClientRect() : undefined;
+      if (dock && dock.height > 0) y = Math.max(y, dock.bottom - box.top + 12);
       const hotbar = stage?.querySelector(".gm-hotbar-wrap")?.getBoundingClientRect();
       if (hotbar) bottom = Math.min(bottom, hotbar.top - box.top - 20);
       // A short viewport still needs a useful framing region.
@@ -4516,6 +4539,13 @@ export function Scene3D({
     const smp = { x: 0, y: 0, dx: 1, dy: 0, h: 0 };
     const rgb: [number, number, number] = [0, 0, 0];
     const tipPos = new THREE.Vector3();
+    /** The hover card's highest allowed top: below the editor's top bar, which may overlap the stage. */
+    let tipTop = 8;
+    const measureTipTop = () => {
+      const bar = el.closest(".editor")?.querySelector(".topbar, .cs-game-bar")?.getBoundingClientRect();
+      tipTop = Math.max(8, (bar ? bar.bottom - el.getBoundingClientRect().top : 0) + 8);
+    };
+    measureTipTop();
     const showJunctionFace = (id: string, visible: boolean) => {
       const gate = dyn.gates.find((candidate) => candidate.id === id);
       if (!gate?.dOff || !gate.dOn) return;
@@ -4768,10 +4798,18 @@ export function Scene3D({
       if (hovered && tipRef.current) {
         const r = dyn.rects.find((x) => x.id === hovered);
         if (r) {
+          // Above the part when there is room; below it near the top bar; never off the sides.
+          const tip = tipRef.current;
           tipPos.set(((r.x0 + r.x1) / 2) * S, r.top + 0.08, r.y0 * S).project(camera);
           const x = ((tipPos.x + 1) / 2) * el.clientWidth;
-          const y = ((1 - tipPos.y) / 2) * el.clientHeight;
-          tipRef.current.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, calc(-100% - 10px))`;
+          let y = ((1 - tipPos.y) / 2) * el.clientHeight - 10 - tip.offsetHeight;
+          if (y < tipTop) {
+            tipPos.set(((r.x0 + r.x1) / 2) * S, 0, r.y1 * S).project(camera);
+            y = ((1 - tipPos.y) / 2) * el.clientHeight + 14;
+          }
+          const half = tip.offsetWidth / 2;
+          const cx = Math.min(el.clientWidth - half - 8, Math.max(half + 8, x));
+          tip.style.transform = `translate(${Math.round(cx - half)}px, ${Math.round(y)}px)`;
         }
       }
       perf.cpuMs += (performance.now() - now - perf.cpuMs) * 0.1;
@@ -4789,6 +4827,7 @@ export function Scene3D({
     raf = requestAnimationFrame(loop);
 
     const ro = new ResizeObserver(() => {
+      measureTipTop();
       const w = el.clientWidth;
       const h = el.clientHeight;
       renderer.setSize(w, h);

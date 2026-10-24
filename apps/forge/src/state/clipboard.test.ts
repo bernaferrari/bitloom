@@ -339,3 +339,22 @@ describe("paste protects chip composition", () => {
     expect(Object.keys(editor.get().project.circuits)).toEqual(Object.keys(before.project.circuits));
   });
 });
+
+describe("paste placement", () => {
+  it("moves the whole pasted block where the placement says, as one step", () => {
+    const project = emptyProject("Paste");
+    project.circuits[project.main]!.parts.push({ id: "g", kind: "and", x: 4, y: 6, rot: 0, props: {} });
+    loadProject(project);
+    editor.set({ selection: ["g"] });
+    copySelection();
+    let seen: { x0: number; y0: number } | null = null;
+    paste(2, (bounds) => {
+      seen = bounds;
+      return { dx: 40, dy: -3 };
+    });
+    expect(seen).toMatchObject({ x0: 6, y0: 8 });
+    const pasted = activeCircuit().parts.find((part) => part.id === editor.get().selection[0])!;
+    expect({ x: pasted.x, y: pasted.y }).toEqual({ x: 46, y: 5 });
+    expect(editor.get().past).toHaveLength(1);
+  });
+});

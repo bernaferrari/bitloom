@@ -15,6 +15,29 @@ const WAIT = new THREE.Color("#f59e0b");
 /** The slowest part's tower, in world units: about one part-width, so the board stays readable. */
 const MAX_TOWER = 0.75;
 
+let pillTexture: THREE.DataTexture | null = null;
+/** A rounded patch with a feathered edge, so the "waits for" light reads as light on paper, not a sticker. */
+function softPatch() {
+  if (pillTexture) return pillTexture;
+  const n = 64;
+  const data = new Uint8Array(n * n * 4);
+  const half = 0.5 - 0.12;
+  const radius = 0.16;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const px = Math.abs((x + 0.5) / n - 0.5), py = Math.abs((y + 0.5) / n - 0.5);
+    const qx = Math.max(px - (half - radius), 0), qy = Math.max(py - (half - radius), 0);
+    const outside = Math.hypot(qx, qy) - radius;
+    const a = Math.min(1, Math.max(0, 0.5 - outside / 0.1));
+    const i = (y * n + x) * 4;
+    data[i] = data[i + 1] = data[i + 2] = 255;
+    data[i + 3] = Math.round(255 * a * a * (3 - 2 * a));
+  }
+  pillTexture = new THREE.DataTexture(data, n, n, THREE.RGBAFormat);
+  pillTexture.magFilter = THREE.LinearFilter;
+  pillTexture.needsUpdate = true;
+  return pillTexture;
+}
+
 /**
  * Time made visible in 3D, without anything moving along wires:
  * - hovering a part lights the paper under the chain it waits for, warmer towards the part itself;
@@ -44,14 +67,16 @@ export class TimingOverlay3D {
       const last = i === ids.length - 1;
       const material = new THREE.MeshBasicMaterial({
         color: WAIT,
+        map: softPatch(),
         transparent: true,
-        opacity: last ? 0.34 : 0.12 + (0.16 * (i + 1)) / ids.length,
+        opacity: last ? 0.3 : 0.1 + (0.14 * (i + 1)) / ids.length,
         depthWrite: false,
         toneMapped: false,
       });
       const mesh = new THREE.Mesh(this.plate, material);
       mesh.rotation.x = -Math.PI / 2;
-      const pad = 0.2;
+      // The feathered edge needs room around the part: about a third of a cell each side.
+      const pad = 0.34;
       mesh.scale.set((r.x1 - r.x0) * this.scale + pad, (r.y1 - r.y0) * this.scale + pad, 1);
       mesh.position.set(((r.x0 + r.x1) / 2) * this.scale, 0.016, ((r.y0 + r.y1) / 2) * this.scale);
       this.chain.add(mesh);

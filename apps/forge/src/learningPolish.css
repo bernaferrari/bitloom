@@ -23,13 +23,6 @@
   pointer-events: none;
   user-select: none;
 }
-.cs-wire-guide .cs-wire-guide-copy text {
-  font: 500 12px Inter, ui-sans-serif, system-ui, sans-serif;
-  fill: var(--text-2);
-}
-.cs-wire-guide .cs-wire-guide-end text {
-  font: 500 12px Inter, ui-sans-serif, system-ui, sans-serif;
-}
 .cs-level-explore {
   margin-block-start: 12px;
   border-radius: 8px;

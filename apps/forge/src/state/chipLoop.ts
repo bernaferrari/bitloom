@@ -1,5 +1,5 @@
 import { circuitGates } from "../canvas/partDelay";
-import { partGeom } from "../model/library";
+import { LIBRARY, partGeom } from "../model/library";
 import { partBounds } from "../model/geometry";
 import type { Circuit, ChipVersion, Part, Project, Wire } from "../model/types";
 import { circuitArea } from "../sim/area";
@@ -7,6 +7,7 @@ import { circuitTiming } from "../sim/timing";
 import { chipLoopText } from "./chipLoopCopy";
 import { activeCircuit, commit, editor, makeChipFromSelection, toast } from "./editor";
 import { uid } from "./store";
+import { revealRegion } from "../canvas/place";
 
 /*
  * The reusable-block loop, like a factory game: build something once, make it a chip in one
@@ -37,9 +38,29 @@ export function autoChipName(circuit: Circuit, selected: ReadonlySet<string>, pr
     const label = circuit.parts.find((part) => part.id === wire.to.part)?.label;
     if (label && !labels.includes(label)) labels.push(label);
   }
+  // A selection that holds its own lights is named after them, top to bottom ("S + Cout").
+  if (!labels.length)
+    for (const part of [...circuit.parts].sort((a, b) => a.y - b.y || a.x - b.x))
+      if (selected.has(part.id) && LIBRARY[part.kind]?.boundary === "output" && part.label && !labels.includes(part.label)) labels.push(part.label);
   if (labels.length) return labels.slice(0, 2).join(" + ") + (labels.length > 2 ? " …" : "");
   const count = Object.values(project.circuits).filter((c) => c.isChip).length + 1;
   return `${chipLoopText(locale, "chip")} ${count}`;
+}
+
+/** The word on a chip's face: a short name whole ("ALU", "COUNTER"), a longer one by its initials ("Full adder" → "FA"). */
+export function chipGlyph(name: string) {
+  const clean = name.trim();
+  if (clean.length <= 8) return clean.toUpperCase();
+  const words = clean.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  return (words.length > 1 ? words.map((word) => [...word][0]).join("") : [...clean].slice(0, 4).join("")).slice(0, 4).toUpperCase();
+}
+
+/** The chip whose name field should take the keyboard next, so a new chip can be named by just typing. */
+let renameNext: string | null = null;
+export function takeChipRename(chipId: string) {
+  if (renameNext !== chipId) return false;
+  renameNext = null;
+  return true;
 }
 
 /** One gesture: the selection becomes a chip named after its outputs, recorded as version 1. */
@@ -53,7 +74,8 @@ export function makeChipNow(): string | null {
   if (!chipId) return null;
   const project = editor.get().project;
   const chip = project.circuits[chipId]!;
-  editor.set({ project: { ...project, circuits: { ...project.circuits, [chipId]: { ...chip, versions: [{ v: 1, at: Date.now(), ...chipMetrics(chip, project) }] } } } });
+  editor.set({ project: { ...project, circuits: { ...project.circuits, [chipId]: { ...chip, glyph: chipGlyph(name), versions: [{ v: 1, at: Date.now(), ...chipMetrics(chip, project) }] } } } });
+  renameNext = chipId;
   toast(chipLoopText(s.locale, "made", { name }), "ok");
   return chipId;
 }
@@ -136,7 +158,8 @@ export function repeatPart(partId: string, total: number): number {
   const part = circuit.parts.find((candidate) => candidate.id === partId);
   if (!part || part.locked || total < 2) return 0;
   const g = partGeom(part, s.project);
-  const step = (part.rot % 2 === 0 ? g.h : g.w) + 2;
+  // Room under each copy for its caption ("5 gates · 69 ps") and a clear lane for the chain wire.
+  const step = (part.rot % 2 === 0 ? g.h : g.w) + 4;
   const links = chainPins(part, s.project);
   const copies: Part[] = [];
   const wires: Wire[] = [];
@@ -163,6 +186,8 @@ export function repeatPart(partId: string, total: number): number {
     previous = copy;
   }
   commit((c) => ({ ...c, parts: [...c.parts, ...copies], wires: [...c.wires, ...wires] }), { selection: [part.id, ...copies.map((copy) => copy.id)] });
+  const last = copies[copies.length - 1];
+  if (last) revealRegion({ x0: column - 2, y0: part.y - 1, x1: column + width + 2, y1: last.y + step });
   const chain = links[0] ? chipLoopText(s.locale, "chained", { from: links[0].fromLabel, to: links[0].toLabel }) : "";
   toast(chipLoopText(s.locale, "repeated", { n: copies.length, chain }), "ok");
   return copies.length;

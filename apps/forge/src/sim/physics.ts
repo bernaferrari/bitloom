@@ -93,9 +93,11 @@ export class ClockEdges {
   }
 }
 
-/** Parts that receive the clock edge: clocks and every kind of memory. */
+/** Parts that receive the clock edge: clocks and every clocked memory. A ROM reads without a clock. */
 export function clockedParts(circuit: Circuit): string[] {
-  return circuit.parts.filter((part) => part.kind === "clock" || LIBRARY[part.kind]?.category === "memory").map((part) => part.id);
+  return circuit.parts
+    .filter((part) => part.kind === "clock" || (LIBRARY[part.kind]?.category === "memory" && part.kind !== "rom"))
+    .map((part) => part.id);
 }
 
 export interface PinSpot {
@@ -169,4 +171,18 @@ export function conflicts(circuit: Circuit, project: Project, engine: PhysicsEng
     }
   }
   return spots;
+}
+
+/** How long one clock ring lasts at a slow clock (ms). */
+export const PULSE_MS = 480;
+
+/**
+ * How long one clock ring lasts and how strong it starts, given the time since the previous edge.
+ * Every edge still rings, but a fast clock's ring is shorter and fainter, so rings never stack into a
+ * thick band. The 3D layer uses the same rule (src/view3d/physics3d.ts).
+ */
+export function pulseShape(sinceLastEdge: number) {
+  const gap = Number.isFinite(sinceLastEdge) && sinceLastEdge > 0 ? sinceLastEdge : Infinity;
+  const life = Math.min(PULSE_MS, Math.max(90, gap * 0.8));
+  return { life, peak: 0.7 * Math.sqrt(life / PULSE_MS) };
 }

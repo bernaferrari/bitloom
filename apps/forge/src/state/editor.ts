@@ -524,15 +524,40 @@ export function copySelection() {
   return next.parts.length + next.notes.length;
 }
 
-export function paste(offset = 2) {
+export interface GridBox { x0: number; y0: number; x1: number; y1: number }
+/** Where a paste lands: given the pasted bounds (grid units), how far to move it. */
+export type PastePlacement = (bounds: GridBox) => { dx: number; dy: number };
+
+export function paste(offset = 2, place?: PastePlacement) {
   if (!clipboard) return;
-  const next = applyPaste(clipboard, offset);
+  const next = applyPaste(clipboard, offset, place);
   if (next) clipboard = next;
 }
 
-function applyPaste(source: SelectionClipboard, offset: number): SelectionClipboard | null {
+/** Move a prepared paste as one block (parts, notes and manual wire routes), e.g. into view. */
+function placePaste(next: SelectionClipboard, project: Project, place: PastePlacement): SelectionClipboard {
+  const lookup = { ...project, circuits: { ...project.circuits, ...next.circuits } };
+  const boxes = [...next.parts.map((part) => partBounds(part, lookup)), ...next.notes.map((note) => ({ x: note.x, y: note.y, w: 14, h: 6 }))];
+  if (!boxes.length) return next;
+  const { dx, dy } = place({
+    x0: Math.min(...boxes.map((b) => b.x)),
+    y0: Math.min(...boxes.map((b) => b.y)),
+    x1: Math.max(...boxes.map((b) => b.x + b.w)),
+    y1: Math.max(...boxes.map((b) => b.y + b.h)),
+  });
+  if (!dx && !dy) return next;
+  return {
+    ...next,
+    parts: next.parts.map((part) => ({ ...part, x: part.x + dx, y: part.y + dy })),
+    notes: next.notes.map((note) => ({ ...note, x: note.x + dx, y: note.y + dy })),
+    wires: next.wires.map((wire) => (wire.via ? { ...wire, via: shiftVia(wire.via, dx, dy) } : wire)),
+  };
+}
+
+function applyPaste(source: SelectionClipboard, offset: number, place?: PastePlacement): SelectionClipboard | null {
   const s = editor.get();
-  const next = preparePaste(source, s.project, offset);
+  const prepared = preparePaste(source, s.project, offset);
+  const next = place ? placePaste(prepared, s.project, place) : prepared;
   if (pasteWouldRecurse(next, s.project, s.active)) {
     toast(recursivePasteWarning(s.locale), "warn");
     return null;
@@ -704,12 +729,16 @@ export function saveCircuitAsChip(name: string) {
   return id;
 }
 
+/** Where you were looking in each circuit you stepped into a chip from: coming back puts you there again. */
+const returnCameras = new Map<string, Camera>();
+
 export function enterChip(partId: string) {
   const s = editor.get();
   const part = activeCircuit(s).parts.find((p) => p.id === partId);
   if (!part || part.kind !== "chip") return;
   const cid = String(part.props.circuit);
   if (!s.project.circuits[cid]) return;
+  returnCameras.set(s.active, s.camera);
   editor.set({ active: cid, trail: [...s.trail, s.active], instanceTrail: [...s.instanceTrail, partId], selection: [] });
   requestFit();
 }
@@ -719,16 +748,18 @@ export function openCircuit(id: string) {
   if (!s.project.circuits[id] || id === s.active) return;
   const ancestor = s.trail.indexOf(id);
   const path = firstInstancePath(s.project, id);
-  editor.set({ active: id, trail: ancestor >= 0 ? s.trail.slice(0, ancestor) : path?.circuits ?? [s.project.main], instanceTrail: ancestor >= 0 ? s.instanceTrail.slice(0, Math.max(0, s.instanceTrail.length - (s.trail.length - ancestor))) : path?.instances ?? [], selection: [] });
-  requestFit();
+  const camera = ancestor >= 0 ? returnCameras.get(id) : undefined;
+  editor.set({ active: id, trail: ancestor >= 0 ? s.trail.slice(0, ancestor) : path?.circuits ?? [s.project.main], instanceTrail: ancestor >= 0 ? s.instanceTrail.slice(0, Math.max(0, s.instanceTrail.length - (s.trail.length - ancestor))) : path?.instances ?? [], selection: [], ...(camera ? { camera } : {}) });
+  if (!camera) requestFit();
 }
 
 export function exitChip() {
   const s = editor.get();
   const back = s.trail[s.trail.length - 1];
   if (!back) return;
-  editor.set({ active: back, trail: s.trail.slice(0, -1), instanceTrail: s.instanceTrail.slice(0, -1), selection: [] });
-  requestFit();
+  const camera = returnCameras.get(back);
+  editor.set({ active: back, trail: s.trail.slice(0, -1), instanceTrail: s.instanceTrail.slice(0, -1), selection: [], ...(camera ? { camera } : {}) });
+  if (!camera) requestFit();
 }
 
 export function updateChipMeta(id: string, patch: Partial<Pick<Circuit, "name" | "color" | "glyph">>) {

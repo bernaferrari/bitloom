@@ -221,13 +221,14 @@ export function Editor() {
         {/* in the game layout the goal card / order bar carry the objective; the HUD would collide with the hotbar */}
         {game ? (
           <>
+            {/* The order card and its details stack in one column, so a taller card never covers them. */}
             {workshop && active === project.main && (
-              <OrderHud dockOpen={dock} onToggleDock={() => setDock(!dock)} />
-            )}
-            {/* HubPanel runs the factory, so it stays mounted; the dock only hides it */}
-            {workshop && active === project.main && (
-              <div className={`gm-hubdock${dock ? "" : " closed"}`} aria-hidden={!dock}>
-                <HubPanel />
+              <div className="cs-order-column">
+                <OrderHud dockOpen={dock} onToggleDock={() => setDock(!dock)} />
+                {/* HubPanel runs the factory, so it stays mounted; the dock only hides it */}
+                <div className={`gm-hubdock${dock ? "" : " closed"}`} aria-hidden={!dock}>
+                  <HubPanel />
+                </div>
               </div>
             )}
             {bottom && (

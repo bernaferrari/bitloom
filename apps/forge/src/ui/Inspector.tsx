@@ -298,6 +298,8 @@ function PartInspector({ part }: { part: Part }) {
 
       {isInput && !parentDriven && <InputValueEditor key={`${project.id}:${active}:${instanceTrail.join("/")}:${part.id}`} id={part.id} bits={part.kind === "number" ? bits : 1} />}
       {parentDriven && <ParentInputSource part={part} />}
+      {/* Name, version and Repeat come first: they are what you reach for right after making a chip. */}
+      <ChipLoopPanel part={part} />
       <SignalInspector part={part} mode="value" />
       {lookInside && <section className="insp-section cs-insp-inside">
         <button type="button" className="btn cs-insp-inside-btn" onClick={() => (chip ? enterChip(part.id) : openGateCircuit(part.id))}>
@@ -306,7 +308,6 @@ function PartInspector({ part }: { part: Part }) {
           {chip && <kbd>↵</kbd>}
         </button>
       </section>}
-      <ChipLoopPanel part={part} />
       {relayCopy && <section className="insp-section" data-relay-explanation="" aria-label={relayCopy.title}>
         <h4>{relayCopy.title}</h4>
         <p>{relayCopy.description}</p>
@@ -614,7 +615,9 @@ function MultiInspector({ parts }: { parts: Part[] }) {
   };
 
   const counts = new Map<string, number>();
-  for (const p of parts) counts.set(p.kind, (counts.get(p.kind) ?? 0) + 1);
+  // Chips count by their own name ("4× Full adder"), parts by their kind.
+  const kindName = (p: Part) => (p.kind === "chip" ? partName(p, project) : LIBRARY[p.kind] ? pt.name(p.kind, LIBRARY[p.kind]!.name) : p.kind);
+  for (const p of parts) counts.set(kindName(p), (counts.get(kindName(p)) ?? 0) + 1);
   return (
     <div className="insp">
       <div className="insp-head">
@@ -623,7 +626,7 @@ function MultiInspector({ parts }: { parts: Part[] }) {
         </div>
         <div>
           <h3>{t("inspector.selected", { n: parts.length })}</h3>
-          <p>{[...counts].map(([k, n]) => `${n}× ${LIBRARY[k] ? pt.name(k, LIBRARY[k]!.name) : "chip"}`).join(", ")}</p>
+          <p>{[...counts].map(([name, n]) => `${n}× ${name}`).join(", ")}</p>
         </div>
       </div>
       {movable.length > 1 && (

@@ -94,14 +94,15 @@
   .cs-camera-action:enabled:hover { background: var(--panel-2); color: var(--text); }
   .cs-camera-action:enabled:hover::after { visibility: visible; transition-delay: 300ms; }
 }
-.gm .cs-camera-dock { left: 14px; right: auto; top: auto; bottom: 132px; }
+/* Game screens: the parts bar and its category tabs own the bottom; the camera sits top-right. */
+.gm .cs-camera-dock { left: auto; right: var(--game-gap, 14px); top: var(--game-card-top, 14px); bottom: auto; }
 @media (max-width: 400px) {
   .cs-camera-action:first-child span { max-width: 44px; overflow: hidden; text-overflow: ellipsis; }
 }
 @media (max-width: 600px) {
   .scene3d .v3-hint, .scene3d .scene-hud { bottom: 78px; max-width: calc(100% - 28px); }
   .gm .scene3d .v3-hint { bottom: 194px; }
-  .gm .cs-camera-dock { bottom: 208px; }
+  .gm .cs-camera-dock { top: auto; bottom: 208px; left: 14px; right: auto; }
   .gm:has(.cs-game-properties-panel) .cs-camera-dock { visibility: hidden; }
 }
 

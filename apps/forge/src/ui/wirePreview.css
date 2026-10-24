@@ -74,3 +74,20 @@
     font-size: 12px;
   }
 }
+/* Free build and puzzles: the parts bar / hotbar owns the bottom edge, so the wiring hint sits at the top. */
+.editor:not(.gm) .cs-wire-preview {
+  top: 12px;
+  bottom: auto;
+}
+/* Puzzles are full-bleed under their floating top bar. */
+.editor:has(.lv-card) .cs-wire-preview {
+  top: 68px;
+  bottom: auto;
+}
+/* On a phone the goal card spans the top: the hint sits just above the hotbar instead. */
+@media (max-width: 600px) {
+  .editor:has(.lv-card) .cs-wire-preview {
+    top: auto;
+    bottom: 124px;
+  }
+}

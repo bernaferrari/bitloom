@@ -24,3 +24,17 @@ it("opens the selected occurrence as an editable implementation and restores it 
   expect(editor.get().project.circuits).toEqual(project.circuits);
   expect(editor.get().active).toBe("main");
 });
+
+it("puts the plain gate back, with no undo step, when you only looked inside", () => {
+  const project: Project = { id: "p2", main: "main", name: "AND", updatedAt: 0, circuits: { main: { id: "main", name: "Main", notes: [], wires: [],
+    parts: [{ id: "gate", kind: "and", x: 8, y: 0, rot: 0, props: {} }] } } };
+  loadProject(project);
+  editor.set({ camera: { x: 12, y: 34, zoom: 1.2 } });
+  expect(openGateCircuit("gate")).toBe(true);
+  exitChip();
+  const s = editor.get();
+  expect(s.project.circuits).toEqual(project.circuits);
+  expect(s.past).toHaveLength(0);
+  expect(s.selection).toEqual(["gate"]);
+  expect(s.camera).toEqual({ x: 12, y: 34, zoom: 1.2 });
+});

@@ -8,9 +8,25 @@ import { laneCost, outId } from "../../game/hubsim";
 import { hubLive } from "../../game/hubLive";
 import { objectives, useResearchVersion } from "../../game/research";
 import { goToNode } from "../Objectives";
-import { editor } from "../../state/editor";
+import { editor, undo } from "../../state/editor";
 import { useStore } from "../../state/store";
-import { checkCurrentProductionLine, currentOrder, hubLanes, isRetool, productionCheckStore } from "../Hub";
+import { blueprintFor } from "../../game/blueprints";
+import { workshopWidthIssues } from "../../game/hubRepair";
+import { unlockedParts } from "../../game/research";
+import type { Project } from "../../model/types";
+import {
+  canAutoBuild,
+  checkCurrentProductionLine,
+  currentOrder,
+  hubGhostStore,
+  hubLanes,
+  isRetool,
+  productionCheckStore,
+  repairWorkshop,
+  type WorkshopRepair,
+} from "../Hub";
+import { orderHudText, type OrderHudCopyKey } from "./orderHudCopy";
+import "./orderHud.css";
 import { I } from "../icons";
 import { useT } from "../useT";
 
@@ -50,6 +66,13 @@ export function OrderHud({ dockOpen, onToggleDock }: { dockOpen: boolean; onTogg
     return worst;
   }, [project, lanes, main]);
 
+  // Lanes wired for an older order (e.g. 4-bit supply into 1-bit gates): explain once, fix in one click.
+  const widths = useMemo(() => (order ? workshopWidthIssues(project, lanes) : null), [order, project, lanes]);
+  const bp = useMemo(() => (order ? blueprintFor(order, project, unlockedParts()) : null), [order, project, rv]);
+  const showGhost = useStore(hubGhostStore, (s) => s.show);
+  const [repaired, setRepaired] = useState<{ text: string; project: Project } | null>(null);
+  const say = (key: OrderHudCopyKey, vars?: Record<string, string | number>) => orderHudText(locale, key, vars);
+
   if (!order)
     return (
       <section className="gm-order cs-order cs-order-idle" aria-label={t("research.next")}>
@@ -76,10 +99,50 @@ export function OrderHud({ dockOpen, onToggleDock }: { dockOpen: boolean; onTogg
   const delivered = isLive ? live.progress : Math.min(order.amount, hub.delivered[order.id] ?? 0);
   const pct = Math.min(100, Math.round((delivered / order.amount) * 100));
   const idx = ORDERS.indexOf(order);
-  const label = order.id.startsWith("endless-") ? t("fac.endless", { n: order.id.slice(8) }) : `${t("hub.order")} ${idx + 1}`;
+  const label = order.id.startsWith("endless-")
+    ? t("fac.endless", { n: order.id.slice(8) })
+    : isRetool(order) || idx < 0
+      ? t("fac.retool")
+      : `${t("hub.order")} ${idx + 1}`;
   const flowing = running && rate > 0.05;
   const title = tx(order.title, locale);
   const flow = `${order.inputs.map((i) => i.label).join(", ")} → ${order.outputs.map((o) => o.label).join(", ")}`;
+  const signature = (ios: { label: string; bits: number }[]) => ios.map((io) => (io.bits > 1 ? `${io.label}[${io.bits}]` : io.label)).join(" ");
+  const statusOf = (l: number) => (running && isLive ? live.status[l] : undefined);
+  const okLanes = linked.filter((_, l) => statusOf(l) === "ok").length;
+  const fix = widths && widths.issues.length > 0 && widths.typical ? widths : null;
+  const rebuildable = canAutoBuild(order, bp);
+  const runRepair = (mode: WorkshopRepair) => {
+    const done = repairWorkshop(mode, order, lanes);
+    if (!done) return;
+    const text = mode === "wires" ? say("fixedWires", { count: done.wires }) : say(mode === "rebuild" ? "fixedRebuilt" : "fixedCleared", { n: done.lanes });
+    setRepaired({ text, project: editor.get().project });
+    // After clearing, the blueprint ghost shows what goes where.
+    if (mode === "clear" && bp) hubGhostStore.set({ show: true });
+  };
+  const step = nextStep();
+
+  function nextStep(): { text: string; tone: "build" | "fix" | "ok" | "wait"; action?: { label: string; run: () => void } } | null {
+    if (fix || pct >= 100) return null;
+    if (!running) return { text: say("stepPaused"), tone: "wait" };
+    const why = { label: say("stepWhy"), run: () => !dockOpen && onToggleDock() };
+    const big = linked.findIndex((_, l) => statusOf(l) === "big");
+    if (big >= 0) return { text: say("stepTooBig", { n: big + 1 }), tone: "fix", action: why };
+    const bad = linked.findIndex((_, l) => statusOf(l) === "bad");
+    if (bad >= 0 && okLanes === 0) return { text: say("stepWrong", { n: bad + 1 }), tone: "fix", action: why };
+    if (okLanes === 0) {
+      if (linked.some((_, l) => statusOf(l) === "warm")) return { text: say("stepSettling"), tone: "wait" };
+      const free = linked.findIndex((on) => !on);
+      if (free < 0) return null;
+      return {
+        text: say("stepBuild", { inputs: order!.inputs.map((io) => io.label).join(", "), outputs: order!.outputs.map((io) => io.label).join(", "), n: free + 1 }),
+        tone: "build",
+        action: bp ? { label: showGhost ? say("hideGhost") : say("showMe"), run: () => hubGhostStore.set({ show: !showGhost }) } : undefined,
+      };
+    }
+    if (okLanes < lanes) return { text: say("stepScale", { ok: okLanes, total: lanes }), tone: "build" };
+    return { text: say("stepAll", { left: Math.max(0, order!.amount - delivered).toLocaleString() }), tone: "ok" };
+  }
 
   return (
     <section className={`gm-order cs-order${flowing ? " flowing" : ""}${pct >= 100 ? " done" : ""}`} aria-label={`${label}: ${title}`}>
@@ -91,6 +154,9 @@ export function OrderHud({ dockOpen, onToggleDock }: { dockOpen: boolean; onTogg
           {label} · {t("game.deliver", { n: order.amount.toLocaleString() })}
         </p>
         <h2 className="cs-order-title">{title}</h2>
+        <p className="cs-order-io" aria-label={flow}>
+          {signature(order.inputs)} <span aria-hidden>→</span> {signature(order.outputs)}
+        </p>
         <div
           className="cs-order-progress"
           role="progressbar"
@@ -107,25 +173,24 @@ export function OrderHud({ dockOpen, onToggleDock }: { dockOpen: boolean; onTogg
             {delivered.toLocaleString()} <em>/ {order.amount.toLocaleString()}</em>
           </span>
         </div>
-        {(dockOpen || slowest) && (
-          <div className="cs-order-stats">
-            <span className="cs-order-rate" title={t("gm.rate")}>
-              {t("game.rate", { n: rate.toFixed(1) })}
+        <div className="cs-order-stats">
+          <span className={`cs-order-rate${flowing ? " live" : ""}`} title={t("gm.rate")}>
+            {t("game.rate", { n: rate.toFixed(1) })}
+          </span>
+          <span className="cs-order-lanes" title={t("gm.lanesTip", { n: linked.filter(Boolean).length, total: lanes })}>
+            {linked.map((on, l) => {
+              const st = statusOf(l);
+              const cls = st === "ok" ? "ok" : st === "bad" || st === "big" ? "bad" : st === "warm" ? "warm" : on ? "wired" : "";
+              return <i key={l} className={cls} aria-hidden />;
+            })}
+            <em>{say("lanes", { ok: okLanes, total: lanes })}</em>
+          </span>
+          {dockOpen && slowest && (
+            <span className="cs-order-slow" title={t("game.slowestTip")}>
+              {t("game.slowest", { l: slowest.lane + 1, steps: slowest.steps === 1 ? t("game.stepsOne") : t("game.stepsMany", { n: slowest.steps }) })}
             </span>
-            {slowest && (
-              <span className="cs-order-slow" title={t("game.slowestTip")}>
-                {t("game.slowest", { l: slowest.lane + 1, steps: slowest.steps === 1 ? t("game.stepsOne") : t("game.stepsMany", { n: slowest.steps }) })}
-              </span>
-            )}
-            {dockOpen && <span className="cs-order-lanes" aria-label={t("gm.lanesTip", { n: linked.filter(Boolean).length, total: lanes })} title={t("gm.lanesTip", { n: linked.filter(Boolean).length, total: lanes })}>
-              {linked.map((on, l) => {
-                const st = running && isLive ? live.status[l] : undefined;
-                const cls = st === "ok" ? "ok" : st === "bad" || st === "big" ? "bad" : st === "warm" ? "warm" : on ? "wired" : "";
-                return <i key={l} className={cls} />;
-              })}
-            </span>}
-          </div>
-        )}
+          )}
+        </div>
       </div>
       {!order.id.startsWith("endless-") && !isRetool(order) && (
         <button
@@ -141,6 +206,54 @@ export function OrderHud({ dockOpen, onToggleDock }: { dockOpen: boolean; onTogg
         </button>
       )}
       <DockToggle open={dockOpen} onClick={onToggleDock} alert={running && isLive && live.status.some((x) => x === "bad" || x === "big")} />
+      {fix && (
+        <div className="cs-order-fix" role="alert">
+          <p className="cs-order-fix-title">
+            <span className="cs-order-fix-pill" aria-hidden>
+              {fix.typical!.from} → {fix.typical!.to}
+            </span>
+            {say("fixTitle")}
+          </p>
+          <p className="cs-order-fix-body">{say("fixBody", { count: fix.issues.length, from: fix.typical!.from, to: fix.typical!.to })}</p>
+          <div className="cs-order-fix-actions">
+            {rebuildable && fix.lanes.length > 0 ? (
+              <button type="button" className="cs-order-fix-primary" title={say("fixRebuildHelp")} onClick={() => runRepair("rebuild")}>
+                {say("fixRebuild", { n: fix.lanes.length })}
+              </button>
+            ) : (
+              fix.lanes.length > 0 && (
+                <button type="button" className="cs-order-fix-primary" title={say("fixClearHelp")} onClick={() => runRepair("clear")}>
+                  {say("fixClear")}
+                </button>
+              )
+            )}
+            <button type="button" className="cs-order-fix-secondary" title={say("fixWiresHelp")} onClick={() => runRepair("wires")}>
+              {say("fixWires", { count: fix.issues.length })}
+            </button>
+          </div>
+          <p className="cs-order-fix-note">{say("fixUndoable")}</p>
+        </div>
+      )}
+      {!fix && repaired && repaired.project === project && (
+        <div className="cs-order-step ok" role="status">
+          <I.check size={14} aria-hidden />
+          <span>{repaired.text}</span>
+          <button type="button" className="cs-order-step-action" onClick={() => { undo(); setRepaired(null); }}>
+            {say("undo")}
+          </button>
+        </div>
+      )}
+      {step && (
+        <div className={`cs-order-step ${step.tone}`} role="status">
+          <span className="cs-order-step-dot" aria-hidden />
+          <span>{step.text}</span>
+          {step.action && (
+            <button type="button" className="cs-order-step-action" onClick={step.action.run}>
+              {step.action.label}
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }

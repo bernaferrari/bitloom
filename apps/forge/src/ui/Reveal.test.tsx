@@ -63,7 +63,7 @@ describe("research presentation during optional experiments", () => {
 
   it("dismisses an already visible unlock when exploration starts and does not replay it on Return", () => {
     act(() => showReveal("lv-wire"));
-    expect(host.querySelector(".reveal")?.textContent).toContain("First wire");
+    expect(host.querySelector(".reveal")?.textContent).toContain("Make the light turn on");
     act(() => expect(startExperiment("smaller").ok).toBe(true));
     expect(host.querySelector(".reveal")).toBeNull();
     expect(revealStore.get().queue).toEqual([]);
@@ -76,7 +76,7 @@ describe("research presentation during optional experiments", () => {
       editor.set({ screen: "home" });
       showReveal("lv-wire");
     });
-    expect(host.querySelector(".reveal")?.textContent).toContain("Unlocked");
+    expect(host.querySelector(".reveal")?.textContent).toContain("Make the light turn on");
     const close = host.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!;
     act(() => close.click());
     expect(host.querySelector(".reveal")).toBeNull();

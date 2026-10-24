@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Part } from "../model/types";
 import { formatArea } from "../sim/area";
 import { formatPs } from "../sim/timing";
-import { chainPins, chipUses, repeatPart } from "../state/chipLoop";
+import { chainPins, chipGlyph, chipUses, repeatPart, takeChipRename } from "../state/chipLoop";
 import { chipLoopText } from "../state/chipLoopCopy";
 import { editor, updateChipMeta } from "../state/editor";
 import { useStore } from "../state/store";
@@ -17,10 +17,17 @@ export function ChipLoopPanel({ part }: { part: Part }) {
   const project = useStore(editor, (s) => s.project);
   const locale = useStore(editor, (s) => s.locale);
   const [count, setCount] = useState(4);
+  const nameField = useRef<HTMLInputElement>(null);
   const say = (key: Parameters<typeof chipLoopText>[1], vars?: Record<string, string | number>) => chipLoopText(locale, key, vars);
   const chip = part.kind === "chip" ? project.circuits[String(part.props.circuit)] : undefined;
   const links = chainPins(part, project);
   const canRepeat = !part.locked && (!!chip || links.length > 0);
+  // A chip made a moment ago takes the keyboard: type its real name ("Full adder") and press Enter.
+  useEffect(() => {
+    if (!chip || !takeChipRename(chip.id)) return;
+    nameField.current?.focus({ preventScroll: true });
+    nameField.current?.select();
+  }, [chip]);
   if (!chip && !canRepeat) return null;
   const versions = chip?.versions ?? [];
   const latest = versions[versions.length - 1];
@@ -32,17 +39,23 @@ export function ChipLoopPanel({ part }: { part: Part }) {
           <label className="cs-chip-name">
             <span>{say("chipName")}</span>
             <input
+              ref={nameField}
               key={chip.id + chip.name}
               defaultValue={chip.name}
               aria-label={say("chipName")}
+              spellCheck={false}
               onKeyDown={(event) => {
                 event.stopPropagation();
                 if (event.key === "Enter") event.currentTarget.blur();
+                if (event.key === "Escape") {
+                  event.currentTarget.value = chip.name;
+                  event.currentTarget.blur();
+                }
               }}
               onBlur={(event) => {
                 const name = event.currentTarget.value.trim();
                 // One name for the definition: every copy shows it, the face carries its first letters.
-                if (name && name !== chip.name) updateChipMeta(chip.id, { name, glyph: name.slice(0, 4).toUpperCase() });
+                if (name && name !== chip.name) updateChipMeta(chip.id, { name, glyph: chipGlyph(name) });
               }}
             />
           </label>

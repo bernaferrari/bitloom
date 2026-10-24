@@ -22,7 +22,8 @@ import { UPGRADES, factory, lineRate, upgradeState } from "../game/factory";
 import { TOPICS } from "../course/syllabus";
 import { homeText, kindLabel } from "./homeCopy";
 import { mapText, type MapKey } from "./mapCopy";
-import { chapterCount, layoutChapter, nextStep, nodeChapters } from "./mapLayout";
+import { chapterCount, layoutChapter, nextStep, nodeChapters, puzzleNumber } from "./mapLayout";
+import { Stars, starCount } from "./game/Stars";
 import { programText } from "../cpu8/programCopy";
 import "./researchMap.css";
 
@@ -41,15 +42,19 @@ function levelStars(n: ResearchNode): number {
   const best = getProgress()[n.ref]?.best;
   const level = levelById(n.ref);
   if (best === undefined || !level) return 0;
-  if (best <= level.par) return 3;
-  if (best <= Math.ceil(level.par * 1.5) + 1) return 2;
-  return 1;
+  return starCount(level, best);
 }
 
 function scoreValue(locale: Locale, n: ResearchNode, value: number) {
   const level = levelById(n.ref);
   const kind = level ? scoreKind(level) : "gates";
   return mapText(locale, kind === "delay" ? "delay" : kind === "gates" ? "gates" : "score", { n: value });
+}
+
+/** "Puzzle 4": the same number the puzzle shows in its own top bar. Other steps keep their kind. */
+function nodeKind(n: ResearchNode, locale: Locale) {
+  const number = puzzleNumber(n);
+  return number ? mapText(locale, "puzzleN", { n: number }) : kindLabel(locale, n.kind);
 }
 
 function nodeTitle(n: ResearchNode, locale: Locale) {
@@ -144,7 +149,7 @@ export function Research() {
                     <I.play size={16} />
                   </span>
                   <span className="cs-map-play-text">
-                    <small>{kindLabel(locale, next.kind)}</small>
+                    <small>{nodeKind(next, locale)}</small>
                     <b>{nodeTitle(next, locale)}</b>
                   </span>
                 </button>
@@ -258,7 +263,7 @@ export function Research() {
                             data-state={s}
                             data-next={isNext || undefined}
                             data-selected={selected === n.id || undefined}
-                            aria-label={`${nodeTitle(n, locale)}, ${kindLabel(locale, n.kind)}, ${mapText(locale, s === "available" ? "ready" : s)}`}
+                            aria-label={`${nodeTitle(n, locale)}, ${nodeKind(n, locale)}, ${mapText(locale, s === "available" ? "ready" : s)}`}
                             onClick={() => setSelected(n.id)}
                           >
                             {isNext && <span className="cs-map-node-tag">{mapText(locale, "upNext")}</span>}
@@ -267,9 +272,14 @@ export function Research() {
                             </span>
                             <span className="cs-map-node-text">
                               <b>{nodeTitle(n, locale)}</b>
-                              <small>{kindLabel(locale, n.kind)}</small>
+                              <small>
+                                {nodeKind(n, locale)}
+                                {s === "available" && n.unlocks?.length ? (
+                                  <span className="cs-map-plus">{mapText(locale, "plusParts", { n: n.unlocks.length })}</span>
+                                ) : null}
+                              </small>
                             </span>
-                            <span className="cs-map-node-status" aria-hidden="true">
+                            {(s === "done" || s === "locked") && <span className="cs-map-node-status" aria-hidden="true">
                               {s === "done" ? (
                                 stars ? (
                                   <Stars n={stars} />
@@ -280,10 +290,8 @@ export function Research() {
                                 )
                               ) : s === "locked" ? (
                                 <I.lock size={13} />
-                              ) : n.unlocks?.length ? (
-                                <span className="cs-map-plus">+{n.unlocks.length}</span>
                               ) : null}
-                            </span>
+                            </span>}
                           </button>
                         );
                       })}
@@ -307,18 +315,6 @@ export function Research() {
       )}
       {readHub().completed.length > 0 && <FactoryDock />}
     </div>
-  );
-}
-
-function Stars({ n }: { n: number }) {
-  return (
-    <span className="cs-map-stars">
-      {[0, 1, 2].map((i) => (
-        <svg key={i} viewBox="0 0 12 12" width={11} height={11} data-on={i < n || undefined}>
-          <path d="M6 .8l1.6 3.3 3.6.5-2.6 2.5.6 3.6L6 9l-3.2 1.7.6-3.6L.8 4.6l3.6-.5z" />
-        </svg>
-      ))}
-    </span>
   );
 }
 
@@ -391,7 +387,7 @@ function NodeDetail({
             {KIND_ICON[n.kind]({ size: 18 })}
           </span>
           <span className="cs-map-detail-kind">
-            {kindLabel(locale, n.kind)} · {mapText(locale, s === "available" ? "ready" : s)}
+            {nodeKind(n, locale)} · {mapText(locale, s === "available" ? "ready" : s)}
           </span>
           <button className="cs-map-icon-btn" onClick={onClose} aria-label={mapText(locale, "close")} autoFocus>
             <I.x size={16} />

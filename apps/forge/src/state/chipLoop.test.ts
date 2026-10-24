@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Part, Project } from "../model/types";
-import { chainPins, chipUses, installChipVersions, makeChipNow, repeatPart } from "./chipLoop";
+import { chainPins, chipGlyph, chipUses, installChipVersions, makeChipNow, repeatPart, takeChipRename } from "./chipLoop";
 import { activeCircuit, commit, editor, enterChip, exitChip, loadProject } from "./editor";
 
 const part = (id: string, kind: string, x: number, y: number, label?: string, props: Part["props"] = {}): Part => ({ id, kind, x, y, rot: 0, props, ...(label ? { label } : {}) });
@@ -34,6 +34,24 @@ describe("the reusable-block loop", () => {
     expect(chip.versions?.map((v) => v.v)).toEqual([1]);
     expect(chip.versions![0]!.gates).toBe(2);
     expect(chipUses(editor.get().project, id)).toBe(1);
+  });
+
+  it("names a whole selection, lights included, after its own lights and hands the name field the keyboard", () => {
+    loadProject(halfAdder());
+    editor.set({ selection: ["a", "b", "x", "n", "s", "c"], locale: "en" });
+    const id = makeChipNow()!;
+    const chip = editor.get().project.circuits[id]!;
+    expect(chip.name).toBe("Sum + Carry");
+    expect(chip.glyph).toBe("SC");
+    expect(takeChipRename(id)).toBe(true);
+    expect(takeChipRename(id)).toBe(false);
+  });
+
+  it("puts a short name whole on the chip face and a longer one by its initials", () => {
+    expect(chipGlyph("ALU")).toBe("ALU");
+    expect(chipGlyph("Full adder")).toBe("FA");
+    expect(chipGlyph("4-bit ripple adder")).toBe("4BRA");
+    expect(chipGlyph("Accumulator")).toBe("ACCU");
   });
 
   it("records version 2 when you leave a chip whose inside changed, and every copy uses it", () => {

@@ -51,6 +51,7 @@ import {
   workshopValidator,
   type WorkshopValidation,
 } from "../game/workshopValidation";
+import { clearWorkshopLanes, removeWidthIssues, workshopWidthIssues } from "../game/hubRepair";
 import { startExperiment } from "../state/experiments";
 import { blueprintCost, blueprintFor, instantiate, type Blueprint } from "../game/blueprints";
 import { clearGhost, dies, ghost } from "../game/ghost";
@@ -540,6 +541,55 @@ export function buildBlueprint(o: Order, lanes: number, bp: Blueprint, lanesToFi
   return n;
 }
 
+/** Whether one click may build this blueprint: your own chip, or an order you already finished. */
+export function canAutoBuild(order: Order, bp: Blueprint | null) {
+  return !!bp && (bp.source === "chip" || readHub().completed.includes(order.id));
+}
+
+export type WorkshopRepair = "rebuild" | "clear" | "wires";
+
+/**
+ * Fix lanes wired for an older order (e.g. 4-bit supply into 1-bit gates) in one undoable edit.
+ * "wires" removes only the wires that do not fit; "clear" empties the broken lanes; "rebuild"
+ * clears them and builds the blueprint there. Healthy lanes and hub terminals are never touched.
+ */
+export function repairWorkshop(mode: WorkshopRepair, order: Order, lanes: number) {
+  const project = editor.get().project;
+  const report = workshopWidthIssues(project, lanes);
+  if (!report.issues.length) return null;
+  const bp = mode === "rebuild" ? blueprintFor(order, project, unlockedParts()) : null;
+  if (mode === "rebuild" && !canAutoBuild(order, bp)) return null;
+  const prefix = `bp${Date.now().toString(36)}_`;
+  const loose = { ...report, issues: report.issues.filter((issue) => issue.lane === null) };
+  commit(
+    (c) => {
+      if (mode === "wires") return removeWidthIssues(c, report);
+      let next = removeWidthIssues(clearWorkshopLanes(c, report.lanes, lanes), loose);
+      if (bp)
+        for (const lane of report.lanes) {
+          const pos = blueprintColumn(order, lanes, bp, lane);
+          const inst = instantiate(bp, lane, pos.x, pos.y, prefix);
+          next = {
+            ...next,
+            parts: [...next.parts, ...inst.parts],
+            wires: [
+              ...next.wires.filter(
+                (w) => !inst.wires.some((x) => x.to.part === w.to.part && x.to.pin === w.to.pin),
+              ),
+              ...inst.wires,
+            ],
+          };
+        }
+      return next;
+    },
+    { selection: [] },
+  );
+  return { lanes: report.lanes.length, wires: report.issues.length };
+}
+
+/** The blueprint ghost on the floor; the order card and the details panel share one switch. */
+export const hubGhostStore = createStore<{ show: boolean }>({ show: false });
+
 /** Package a multi-part selection as a reusable chip whose pins are named like the hub (A, B → Y). */
 export function packageSelection(o: Order) {
   const name = `${o.symbol} unit`;
@@ -864,7 +914,8 @@ export function HubPanel() {
   const par = useMemo(() => (order && bp ? blueprintCost(bp, order, project) : null), [order, bp]);
   // the first orders show the ghost on the floor by default — the same hint as the first level
   const novice = completedCount < 2;
-  const [showGhost, setShowGhost] = useState(novice);
+  const showGhost = useStore(hubGhostStore, (st) => st.show);
+  const setShowGhost = (show: boolean) => hubGhostStore.set({ show });
   useEffect(() => {
     if (novice) setShowGhost(true);
   }, [order?.id, novice]);
@@ -982,7 +1033,7 @@ export function HubPanel() {
       )}
       <div className="hub-bar">
         <i
-          className={`${true && `${pct}%` != null ? " forge-layout-width" : ""}`}
+          className="forge-layout-width"
           style={{ "--forge-layout-width": layoutLength(`${pct}%`) } as CSSProperties}
         />
         <span>
@@ -1072,7 +1123,7 @@ export function HubPanel() {
             {t("hub.blueprint")}: {bp.name}
           </button>
           {/* auto-build only copies what you already know how to make (your chip, or an order you finished) */}
-          {(bp.source === "chip" || hub.completed.includes(order.id)) && (
+          {canAutoBuild(order, bp) && (
             <button
               className="btn sm primary"
               onClick={() => {
@@ -1127,7 +1178,7 @@ export function HubPanel() {
           {Array.from(frame).map((c, i) => (
             <i
               key={i}
-              className={`${painted.has(i) ? "on" : ""}${true && painted.has(i) && (c ? DISPLAY_COLORS[c]! : "var(--forge-paint-empty-pixel)") != null ? " forge-layout-background" : ""}`}
+              className={painted.has(i) ? "on forge-layout-background" : ""}
               style={
                 painted.has(i)
                   ? ({

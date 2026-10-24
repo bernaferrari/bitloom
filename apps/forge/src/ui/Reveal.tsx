@@ -7,6 +7,7 @@ import { experimentStore } from "../state/experiments";
 import { createStore, useStore } from "../state/store";
 import { PartPreview } from "./PartPreview";
 import { I } from "./icons";
+import { mapText } from "./mapCopy";
 import "./game/gameClear.css";
 
 /**
@@ -46,11 +47,20 @@ export function RevealCard() {
     <div className="reveal cs-unlock" key={id}>
       <div className="reveal-card cs-unlock-card" role="status">
         <button className="icon-btn" type="button" aria-label={translate(locale, "gm.close")} onClick={next}><I.x size={16} aria-hidden /></button>
-        <small><I.check size={14} aria-hidden /> {translate(locale, "game.unlocked")}</small>
-        <h3>{tx(n.title, locale)}</h3>
+        {/* What you finished is the small line; what you earned is the headline. */}
+        {parts.length > 0 ? (
+          <>
+            <small><I.check size={14} aria-hidden /> {tx(n.title, locale)}</small>
+            <h3>{mapText(locale, "newWorkshopParts")}</h3>
+          </>
+        ) : (
+          <>
+            <small><I.check size={14} aria-hidden /> {translate(locale, "game.unlocked")}</small>
+            <h3>{tx(n.title, locale)}</h3>
+          </>
+        )}
         {parts.length > 0 && (
           <>
-            <small className="reveal-sub">{translate(locale, "research.newParts")}</small>
             <div className="reveal-parts">
               {parts.map((k) => (
                 <div key={k} className="reveal-part">

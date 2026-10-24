@@ -8,7 +8,7 @@ import { LESSONS } from "../game/lessons";
 import { LEVELS, levelById, type Level } from "../game/levels";
 import { buildLevelProject, carryOver, runLevel, screenPixels, type CaseResult, type RunResult } from "../game/runner";
 import { scoreKind, scoreOf } from "../game/score";
-import { markMilestone, nodeById } from "../game/research";
+import { markMilestone } from "../game/research";
 import { CpuTicker, CpuTrace } from "../cpu8/CpuView";
 import { failureText } from "../cpu8/harness";
 import { diagnose, type Diagnosis } from "../game/diagnose";
@@ -17,11 +17,12 @@ import { hintReached, markTried, recordSolve, revealHint, usedHelp } from "../ga
 import { ghostModeFor, placeReference } from "../game/solutions";
 import { newParts } from "../game/toys";
 import { clearGhost, ghost } from "../game/ghost";
-import { editor, engine, loadProject, setView, toast } from "../state/editor";
+import { editor, engine, loadProject, setView } from "../state/editor";
 import { useStore } from "../state/store";
 import { loadStored, saveProgress, saveProject } from "../state/storage";
 import { celebrate } from "./Overlays";
 import { goToNode, notifyProgress, useResearch } from "./Objectives";
+import { nextStep } from "./mapLayout";
 import { sfx } from "./sound";
 import { useT } from "./useT";
 import { LIBRARY } from "../model/library";
@@ -32,6 +33,8 @@ import { I } from "./icons";
 import { startPlacing } from "./game/placing";
 import { TutorialPulse } from "./game/TutorialPulse";
 import { GOALS } from "../game/goals";
+import { Stars, starCount } from "./game/Stars";
+import { mapText } from "./mapCopy";
 
 export function startLevel(level: Level) {
   const current = editor.get();
@@ -204,6 +207,8 @@ export function LevelPanel() {
       return;
     }
     setPanel(null);
+    // End the check on a row that lights an output, so the moment of success shows a lit light.
+    if (level.fn) show([...r.cases].reverse().find((c) => Object.values(c.expected).some((v) => v === 1)));
     confirmed.current = { projectId: project.id, circuit, result: r };
     // `best` is the level's score: gates, delay or gates × delay (lower is better in every unit)
     saveProgress(level.id, { best: scoreOf(level, r), solvedAt: Date.now(), main: project.main, circuits: project.circuits });
@@ -223,7 +228,6 @@ export function LevelPanel() {
       markMilestone("gpu");
       notifyProgress();
     }
-    if (level.unlock && next) setTimeout(() => toast(t("level.unlock", { name: level.unlock!.name }), "ok"), 700);
   };
 
   /** Frame levels: play the check on your real Screen, a couple of clock ticks per frame, until the picture is complete. */
@@ -353,12 +357,11 @@ export function LevelPanel() {
   const gateStep = nands.length === 0 ? 1 : inputCount < 2 ? 2 : 3;
   const tutorial = level.id === "wire" ? { n: livePass ? 2 : 1, total: 2 } : firstGate ? { n: gateStep, total: 3 } : null;
   const goal = tx(GOALS[level.id] ?? level.story, locale);
-  const goalText =
-    level.id === "wire"
-      ? t(livePass ? "tutorial.flip" : "game.wireConnect")
-      : firstGate
-        ? t(gateStep === 1 ? (placing?.kind === "nand" ? "tutorial.placeOnCanvas" : "game.placeNandFromBar") : gateStep === 2 ? "tutorial.nandInputs" : "tutorial.nandOutput")
-        : goal;
+  const goalText = level.id === "wire" ? t(livePass ? "tutorial.flip" : "game.wireConnect") : goal;
+  // The first gate is taught in steps, but the goal stays on screen: the step says how, the goal says why.
+  const stepText = firstGate
+    ? t(gateStep === 1 ? (placing?.kind === "nand" ? "tutorial.placeOnCanvas" : "game.placeNandFromBar") : gateStep === 2 ? "tutorial.nandInputs" : "tutorial.nandOutput")
+    : null;
   const lesson = LESSONS[level.id];
   // After a win: one line about why it works. The first lesson ends on what the wire just did.
   const winWhy = level.id === "wire" ? t("tutorial.learned") : lesson ? tx(lesson.simple, locale) : t("level.correctChecks", { n: result?.cases.length ?? total });
@@ -371,6 +374,7 @@ export function LevelPanel() {
   const gatesText = (n: number) => (n === 1 ? t("game.gatesOne") : t("game.gatesMany", { n }));
   const stepsText = (n: number) => (n === 1 ? t("game.stepsOne") : t("game.stepsMany", { n }));
   const kind = scoreKind(level);
+  const stars = solved && result && !level.cpu && !level.frame && level.id !== "wire" ? starCount(level, scoreOf(level, result)) : 0;
   const cost =
     solved && result && !level.cpu && !level.frame && level.id !== "wire"
       ? {
@@ -395,9 +399,18 @@ export function LevelPanel() {
       {!experimentActive && solved ? (
         <>
           <div className="lv-win cs-goal-win" role="status">
-            <b>{t("level.correct")}</b>
+            <div className="cs-goal-win-head">
+              <b>{t(level.id === "wire" ? "tutorial.lightOn" : "level.correct")}</b>
+              {stars > 0 && <Stars n={stars} size={18} className="cs-goal-stars" label={mapText(locale, "stars", { n: stars })} />}
+            </div>
             <p>{winWhy}</p>
           </div>
+          {level.unlock && next && (
+            <p className="cs-goal-earned">
+              <span className="cs-goal-earned-chip" aria-hidden>{level.unlock.glyph}</span>
+              {t("game.chipEarned", { name: level.unlock.name })}
+            </p>
+          )}
           {cost && (
             <div className="cs-goal-cost" title={t("game.costTip")}>
               <div className="cs-goal-cost-row">
@@ -446,16 +459,22 @@ export function LevelPanel() {
         </>
       ) : !experimentActive ? (
         <>
-          <p className={`lv-goal cs-goal-text${!tutorial && !GOALS[level.id] ? " cs-goal-story-text" : ""}`} role={tutorial ? "status" : undefined}>
+          <p className={`lv-goal cs-goal-text${!tutorial && !GOALS[level.id] ? " cs-goal-story-text" : ""}`} role={tutorial && !stepText ? "status" : undefined}>
             {goalText}
           </p>
+          {stepText && (
+            <p className="cs-goal-now" role="status">
+              <span className="cs-goal-now-num" aria-hidden>{gateStep}</span>
+              {stepText}
+            </p>
+          )}
           {firstGate && gateStep === 1 && placing?.kind !== "nand" && (
             <button type="button" className="cs-goal-chip" onClick={() => startPlacing({ kind: "nand" })}>
               <I.plus size={14} aria-hidden /> {t("tutorial.placeNand")}
             </button>
           )}
           {(level.picture || level.frame) && <ShaderPreview level={level} cases={(result && done ? result : live)?.cases ?? []} painting={painting} />}
-          {level.id !== "wire" && (
+          {level.id !== "wire" && !(firstGate && gateStep === 1) && (
             <div className="lv-progress cs-goal-progress" role="progressbar" aria-label={t("level.correctProgress", { n: right, total })} aria-valuemin={0} aria-valuemax={total} aria-valuenow={right} aria-valuetext={t("level.correctProgress", { n: right, total })}>
               {total <= 24 ? (
                 <span className="lv-dots">
@@ -468,7 +487,7 @@ export function LevelPanel() {
                   <i className="forge-layout-width" style={({ "--forge-layout-width": layoutLength(`${(right / Math.max(1, total)) * 100}%`) } as CSSProperties)} />
                 </span>
               )}
-              <span className="cs-goal-count">{right}/{total}</span>
+              <span className="cs-goal-count">{t("game.rowsRight", { n: right, total })}</span>
             </div>
           )}
           {playing !== null && result?.cpu?.[playing] && <CpuTicker key={playing} run={result.cpu[playing]!} ms={Math.max(260, Math.min(1100, 5200 / result.cpu.length))} onDone={() => played(playing)} label={`${playing + 1}/${result.cpu.length} · ${result.cpu[playing]!.name}`} />}
@@ -630,7 +649,8 @@ function caseText(c: CaseResult, inputs: string[], outputs: string[], t: (key: s
 function ContinueLevel({ level }: { level: Level }) {
   const t = useT();
   const { state, objectives } = useResearch();
-  const next = LEVELS.map((candidate) => nodeById(`lv-${candidate.id}`)).find((node) => node && state.get(node.id) === "available") ?? objectives[0];
+  // The same single next step as Home and the Puzzle map, so "Next" never disagrees with them.
+  const next = nextStep(state, objectives);
   const proceed = () => {
     if (level.frame) editor.set({ screen: "journey" });
     else if (level.id === "minibeta") editor.set({ screen: "programs", programId: undefined });

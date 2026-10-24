@@ -603,8 +603,8 @@ Object.assign(copy, {
   "placement.cancelAction": ["Cancel placement", "Cancelar colocação", "Annuler le placement", "रखना रद्द करें", "取消放置", "取消放置"],
   "placement.cancelHint": ["Esc cancels", "Esc cancela", "Échap annule", "Esc रद्द करता है", "Esc 可取消", "Esc 可取消"],
   "game.puzzleMap": ["Puzzle map", "Mapa de desafios", "Carte des défis", "पहेली नक्शा", "謎題地圖", "谜题地图"],
-  "game.levelTitle": ["Level {n} · {title}", "Fase {n} · {title}", "Niveau {n} · {title}", "स्तर {n} · {title}", "第 {n} 關 · {title}", "第 {n} 关 · {title}"],
-  "game.level": ["Level {n}", "Fase {n}", "Niveau {n}", "स्तर {n}", "第 {n} 關", "第 {n} 关"],
+  "game.levelTitle": ["Puzzle {n} · {title}", "Desafio {n} · {title}", "Défi {n} · {title}", "पहेली {n} · {title}", "第 {n} 關 · {title}", "第 {n} 关 · {title}"],
+  "game.level": ["Puzzle {n}", "Desafio {n}", "Défi {n}", "पहेली {n}", "第 {n} 關", "第 {n} 关"],
   "game.more": ["More", "Mais", "Plus", "और", "更多", "更多"],
   "game.undo": ["Undo", "Desfazer", "Annuler", "पूर्ववत करें", "復原", "撤销"],
   "game.values": ["Values on wires", "Valores nos fios", "Valeurs sur les fils", "तारों पर मान", "導線上的數值", "导线上的数值"],
@@ -616,7 +616,7 @@ Object.assign(copy, {
   "game.help": ["Help", "Ajuda", "Aide", "मदद", "說明", "帮助"],
   "game.truthTable": ["Truth table", "Tabela-verdade", "Table de vérité", "ट्रुथ टेबल", "真值表", "真值表"],
   "game.solved": ["Solved!", "Resolvido!", "Réussi !", "हल हो गया!", "完成了！", "完成了！"],
-  "game.nextLevel": ["Next level", "Próxima fase", "Niveau suivant", "अगला स्तर", "下一關", "下一关"],
+  "game.nextLevel": ["Next puzzle", "Próximo desafio", "Défi suivant", "अगली पहेली", "下一關", "下一关"],
   "game.moreAboutWin": ["More", "Mais", "Plus", "और", "更多", "更多"],
   "game.wrongRow": ["Wrong row", "Linha errada", "Ligne fausse", "गलत पंक्ति", "錯誤的列", "错误的行"],
   "game.showRow": ["Show this row on the circuit", "Mostrar esta linha no circuito", "Montrer cette ligne sur le circuit", "यह पंक्ति सर्किट पर दिखाएँ", "在電路上顯示這一列", "在电路上显示这一行"],
@@ -692,6 +692,17 @@ Object.assign(copy, {
     "將 NAND 的輸出連到 Y。現在 0 變成 1，1 變成 0。",
     "将 NAND 的输出连到 Y。现在 0 变成 1，1 变成 0。",
   ],
+  "game.rowsRight": ["{n} of {total} right", "{n} de {total} certos", "{n} sur {total} justes", "{total} में से {n} सही", "{total} 個中對了 {n} 個", "{total} 个中对了 {n} 个"],
+  "game.chipEarned": [
+    "From now on, {name} waits in your parts bar as a chip.",
+    "De agora em diante, {name} fica na sua barra de peças como um chip.",
+    "Désormais, {name} t’attend dans ta barre des pièces, sous forme de puce.",
+    "अब से {name} एक चिप बनकर आपकी पुर्ज़ों की पट्टी में मिलेगा।",
+    "從現在起，{name} 會以晶片的形式出現在零件列。",
+    "从现在起，{name} 会以芯片的形式出现在零件栏。",
+  ],
+  "tutorial.lightOn": ["You turned the light on!", "Você acendeu a luz!", "Tu as allumé la lumière !", "आपने बत्ती जला दी!", "你把燈點亮了！", "你把灯点亮了！"],
+  "tutorial.pressWrite": ["Press WRITE", "Aperte WRITE", "Appuie sur WRITE", "WRITE दबाएँ", "按下 WRITE", "按下 WRITE"],
 } satisfies Record<string, Translations>);
 
 const locales = ["en", "pt", "fr", "hi", "zh-TW", "zh-CN"] as const;

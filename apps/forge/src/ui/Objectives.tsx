@@ -27,21 +27,26 @@ export function notifyProgress() {
   const doneNow = new Set([...st].filter(([, s]) => s === "done").map(([id]) => id));
   if (known) {
     const fresh = [...doneNow].filter((id) => !known!.has(id));
-    const locale = editor.get().locale;
+    const { locale, screen, project } = editor.get();
+    // A puzzle solved on screen already says so in its goal card, with its own Next button.
+    const onScreen = (n: ResearchNode) => screen === "editor" && n.kind === "level" && n.ref === project.levelId;
     let revealed = false;
+    let quiet = true;
     for (const id of fresh) {
       const n = nodeById(id)!;
       const parts = (n.unlocks ?? []).map((k) => partLabel(locale, k, LIBRARY[k]?.name ?? k));
       // big moments (new parts, milestones) get the reveal card; small ones a toast
       const big = parts.length > 0 || n.kind === "milestone";
       revealed ||= big;
+      quiet &&= onScreen(n);
+      if (!big && onScreen(n)) continue;
       setTimeout(() => {
         if (big) showReveal(id);
         else toast(`${tx(n.title, locale)} ✓`, "ok");
         sfx("unlock");
       }, 900);
     }
-    if (fresh.length && !revealed) {
+    if (fresh.length && !revealed && !quiet) {
       const next = objectives(1)[0];
       if (next) setTimeout(() => toast(`${translate(locale, "research.next")}: ${tx(next.title, locale)}`, "info"), 2600);
     }

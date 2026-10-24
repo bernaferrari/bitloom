@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Circuit, Part, Project, Wire } from "../model/types";
 import { Engine } from "./engine";
-import { ClockEdges, HEAT_HALF_LIFE_MS, HeatMeter, clockedParts, conflicts, loosePlugs } from "./physics";
+import { ClockEdges, HEAT_HALF_LIFE_MS, HeatMeter, clockedParts, conflicts, loosePlugs, PULSE_MS, pulseShape } from "./physics";
 
 const part = (id: string, kind: string, x = 0, y = 0, label?: string): Part => ({ id, kind, x, y, rot: 0, props: {}, ...(label ? { label } : {}) });
 const wire = (id: string, from: string, to: string, toPin = "i0", fromPin = "o"): Wire => ({ id, from: { part: from, pin: fromPin }, to: { part: to, pin: toPin } });
@@ -29,7 +29,7 @@ describe("circuit physics", () => {
   });
 
   it("reports one rising edge per clock cycle and rings clocks and memory together", () => {
-    const circuit: Circuit = { id: "m", name: "m", notes: [], parts: [part("c", "clock"), part("r", "reg", 6), part("g", "and", 12)], wires: [] };
+    const circuit: Circuit = { id: "m", name: "m", notes: [], parts: [part("c", "clock"), part("r", "reg", 6), part("g", "and", 12), part("m", "rom", 18)], wires: [] };
     const { engine } = run(circuit);
     const edges = new ClockEdges(engine);
     engine.tick();
@@ -56,5 +56,14 @@ describe("circuit physics", () => {
     expect(conflicts(circuit, p, engine)).toEqual([]);
     engine.setInput("a", 1);
     expect(conflicts(circuit, p, engine).map((spot) => spot.part).sort()).toEqual(["s1", "s2"]);
+  });
+});
+
+describe("clock ring shape", () => {
+  it("rings fully at a slow clock and shorter, fainter at a fast one, so rings never stack", () => {
+    expect(pulseShape(Infinity)).toEqual({ life: PULSE_MS, peak: 0.7 });
+    const fast = pulseShape(1000 / 32);
+    expect(fast.life).toBe(90);
+    expect(fast.peak).toBeLessThan(0.35);
   });
 });

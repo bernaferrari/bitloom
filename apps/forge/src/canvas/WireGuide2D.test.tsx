@@ -55,7 +55,9 @@ describe("first-wire contextual guidance", () => {
     // Copy may say "pin" (DESIGN-SYSTEM.md vocabulary) or the older "port".
     expect(guide()?.getAttribute("aria-label")).toMatch(/^Drag from A’s (round )?(pin|port) to Y’s (round )?(pin|port)\.$/);
     expect(guide()?.getAttribute("pointer-events")).toBe("none");
-    expect(guide()?.querySelectorAll("circle")).toHaveLength(2);
+    // The tour's pulse: a ring and dot on A's pin, a dashed ring on Y's pin, one label.
+    expect(guide()?.querySelectorAll("circle")).toHaveLength(3);
+    expect(guide()?.textContent).toBe("Drag from here");
     expect(host.querySelector("animate,animateMotion,.ghost-hint,.coach")).toBeNull();
     act(() => commit((c) => ({ ...c, wires: [{ id: "first", from: { part: "io_A", pin: "o" }, to: { part: "io_Y", pin: "i" } }] })));
     render();
@@ -105,7 +107,7 @@ describe("first-wire contextual guidance", () => {
     card.className = "reveal-card";
     vi.spyOn(card, "getBoundingClientRect").mockReturnValue({ x: 0, y: 120, left: 0, top: 120, right: 800, bottom: 210, width: 800, height: 90, toJSON() {} });
     await act(async () => { document.body.append(card); });
-    const label = host.querySelector<SVGGElement>(".cs-wire-guide-copy")!;
+    const label = host.querySelector<SVGGElement>("[data-wire-guide-copy]")!;
     expect(label.getAttribute("display")).toBe("inline");
     const position = label.getAttribute("transform")!.match(/translate\(([^ ]+) ([^)]+)\)/)!;
     const y = Number(position[2]) + 200;

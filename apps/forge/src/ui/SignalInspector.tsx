@@ -122,17 +122,18 @@ export function SignalInspector({ part, more, mode = "all" }: { part: Part; more
   const renderOperand = (port: typeof observed[number]) => <span key={port.pin.id} className="cs-inspector-operand"><small>{pinName(part, port.pin, port.pin.id)}</small>{renderValue(port)}</span>;
   const operation = ["not", "buf"].includes(part.kind) ? null : part.kind.replace(/^n(and|or)$/, "$1").replace("xnor", "xor").toUpperCase();
   const inverted = ["nand", "nor", "xnor"].includes(part.kind);
+  // Every input with nothing plugged in is listed once ("A, B, Cin · No source connected"), not one card each.
   const hiddenIssues = new Map<string, { labels: string[]; mismatch: boolean }>();
-  if (!equation) for (const port of morePorts) {
-    const label = pinName(part, port.pin, port.pin.id);
-    const add = (message: string, mismatch: boolean) => {
-      const group = hiddenIssues.get(message);
-      if (group) { if (!group.labels.includes(label)) group.labels.push(label); }
-      else hiddenIssues.set(message, { labels: [label], mismatch });
-    };
-    if (port.pin.dir === "in" && !port.connections.length && port.pin.pull === undefined) add(text("unconnected"), false);
-    for (const connection of port.connections) if (connection.sourceWidth !== connection.targetWidth) add(text("mismatch", { from: bitWord(connection.sourceWidth), to: bitWord(connection.targetWidth) }), true);
-  }
+  const addIssue = (label: string, message: string, mismatch: boolean) => {
+    const group = hiddenIssues.get(message);
+    if (group) { if (!group.labels.includes(label)) group.labels.push(label); }
+    else hiddenIssues.set(message, { labels: [label], mismatch });
+  };
+  const floating = (port: typeof observed[number]) => port.pin.dir === "in" && !port.connections.length && port.pin.pull === undefined;
+  for (const port of [...(equation ? observed : visiblePorts), ...(equation ? [] : morePorts)])
+    if (floating(port)) addIssue(pinName(part, port.pin, port.pin.id), text("unconnected"), false);
+  if (!equation) for (const port of morePorts)
+    for (const connection of port.connections) if (connection.sourceWidth !== connection.targetWidth) addIssue(pinName(part, port.pin, port.pin.id), text("mismatch", { from: bitWord(connection.sourceWidth), to: bitWord(connection.targetWidth) }), true);
   if (!ports.length) return null;
   const moreDetails = (
     <details className="cs-inspector-more">
@@ -171,10 +172,8 @@ export function SignalInspector({ part, more, mode = "all" }: { part: Part; more
       {morePorts.length > 0 && <MoreSignals key={part.id} label={text("morePorts", { n: morePorts.length })}>{() => <ul className="cs-inspector-ports">{morePorts.map(renderPort)}</ul>}</MoreSignals>}
     </>}
     {(equation ? observed : visiblePorts).map((port) => {
-      const floating = port.pin.dir === "in" && !port.connections.length && port.pin.pull === undefined;
       const mismatches = port.connections.filter((connection) => connection.sourceWidth !== connection.targetWidth);
-      return floating || mismatches.length ? <div key={port.pin.id} className="cs-inspector-port-issue"><strong>{pinName(part, port.pin, port.pin.id)}</strong>
-        {floating && <p className="cs-inspector-unconnected">{text("unconnected")}</p>}
+      return mismatches.length ? <div key={port.pin.id} className="cs-inspector-port-issue"><strong>{pinName(part, port.pin, port.pin.id)}</strong>
         {mismatches.map((connection, index) => <p key={index} className="cs-inspector-width-hint" data-signal-width-mismatch>{text("mismatch", { from: bitWord(connection.sourceWidth), to: bitWord(connection.targetWidth) })}</p>)}
       </div> : null;
     })}

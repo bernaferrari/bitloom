@@ -1,4 +1,4 @@
-import { CHAPTERS, levelById } from "../game/levels";
+import { CHAPTERS, LEVELS, levelById } from "../game/levels";
 import { NODES, nodeById, type ResearchNode } from "../game/research";
 
 /**
@@ -142,17 +142,23 @@ function elbow(x1: number, y1: number, x2: number, y2: number, ym: number) {
   ].join(" ");
 }
 
+/** A puzzle's number, as shown in the editor ("Puzzle 4") and on the map; 0 for other steps. */
+export function puzzleNumber(n: ResearchNode): number {
+  if (n.kind !== "level") return 0;
+  const level = levelById(n.ref);
+  return level ? LEVELS.indexOf(level) + 1 : 0;
+}
+
 /**
- * The single step Home and the map point at: the earliest open puzzle (by chapter, then depth),
- * else the first objective (lessons, workshop goals, orders).
+ * The single step Home, the map and a solved puzzle's "Next" button all point at: the
+ * lowest-numbered open puzzle, else the first objective (lessons, workshop goals, orders).
  */
 export function nextStep(
   state: Map<string, string>,
   objectives: ResearchNode[],
 ): ResearchNode | undefined {
-  const chapters = nodeChapters();
-  const open = NODES.filter((n) => n.kind === "level" && state.get(n.id) === "available").sort(
-    (a, b) => chapters.get(a.id)! - chapters.get(b.id)! || a.tier - b.tier,
+  const open = NODES.filter((n) => n.kind === "level" && state.get(n.id) === "available" && puzzleNumber(n) > 0).sort(
+    (a, b) => puzzleNumber(a) - puzzleNumber(b),
   );
   return open[0] ?? objectives[0];
 }

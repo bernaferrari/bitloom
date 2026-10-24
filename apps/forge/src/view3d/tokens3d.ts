@@ -190,6 +190,33 @@ function pinLabels(ctx: CanvasRenderingContext2D, pins: PinSpec[], W: number, H:
   }
 }
 
+/**
+ * Width a centred line can use at row `y` once the side pin names there are printed, so a title
+ * like "Counter" never runs into "en" and a cost line never runs into "RGB". Local decal px.
+ */
+export function centredRoom(ctx: CanvasRenderingContext2D, pins: PinSpec[], W: number, y: number, rot: Rot) {
+  if (rot % 2) return W - 8;
+  setFont(ctx, "500 6.25px Inter, sans-serif", 0.1);
+  let side = 3;
+  for (const p of pins) {
+    if ((p.side !== "l" && p.side !== "r") || (!p.label && !p.clock)) continue;
+    if (Math.abs(p.at * G - y) > 7) continue;
+    side = Math.max(side, p.clock && !p.label ? 8 : 4 + ctx.measureText(p.label ?? "").width + 3);
+  }
+  return Math.max(12, W - 2 * side);
+}
+
+/** Set the largest font (down to `min` px) at which `text` fits in `room`; returns that size. */
+function fitFont(ctx: CanvasRenderingContext2D, text: string, room: number, weight: number, size: number, min: number, spacing = 0) {
+  let px = size;
+  for (; px > min; px -= 0.25) {
+    setFont(ctx, `${weight} ${px}px Inter, sans-serif`, spacing * (px / size));
+    if (ctx.measureText(text).width <= room) return px;
+  }
+  setFont(ctx, `${weight} ${min}px Inter, sans-serif`, spacing * (min / size));
+  return min;
+}
+
 /** Classic slanted 7-segment digit; lit segments glow softly in their colour, like a real display. */
 function segments(ctx: CanvasRenderingContext2D, on: boolean[], color: string, x: number, y: number, s: number) {
   ctx.save();
@@ -525,23 +552,37 @@ export function partDecal(t: TopInput): Decal {
           ctx.fill(P(`M${cx - 3.2} 0 A3.2 3.2 0 0 0 ${cx + 3.2} 0 Z`));
         } else outline(ctx, P(rr(0.7, 0.7, W - 1.4, H - 1.4, 4.5)));
         upright(ctx, rot, cx, cy, () => {
-          setFont(ctx, symbol ? "600 15px Inter, sans-serif" : "700 8.5px Inter, sans-serif", symbol ? 0 : 0.51);
           ctx.fillStyle = ink;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           const costLine = isChip && t.chip?.cost && H >= 30 ? t.chip.cost : "";
-          if (title) ctx.fillText(title, cx, stored !== null ? cy - (part.kind === "counter" ? 15 : 5) : costLine ? cy - 3 : cy + 0.5);
+          const titleY = stored !== null ? cy - (part.kind === "counter" ? 15 : 5) : costLine ? cy - 3 : cy + 0.5;
+          if (title) {
+            // Shrink a long name before it reaches the pin names printed beside it.
+            if (symbol) setFont(ctx, "600 15px Inter, sans-serif", 0);
+            else fitFont(ctx, title, centredRoom(ctx, pins, W, titleY, rot), 700, 8.5, 6, 0.51);
+            ctx.fillStyle = ink;
+            ctx.fillText(title, cx, titleY);
+          }
           if (costLine) {
-            // The platform's three costs, printed small under its name.
-            setFont(ctx, "500 4.6px Inter, sans-serif", 0.3);
+            // The platform's three costs, printed small under its name, clear of the side pin names.
+            const room = centredRoom(ctx, pins, W, cy + 7, rot);
+            const parts = costLine.split(" · ");
+            let line = costLine;
+            fitFont(ctx, line, room, 500, 4.6, 3.8, 0.3);
+            while (parts.length > 1 && ctx.measureText(line).width > room) {
+              parts.pop();
+              line = parts.join(" · ");
+            }
+            ctx.fillStyle = ink;
             ctx.globalAlpha = 0.72;
-            ctx.fillText(costLine, cx, cy + 7);
+            ctx.fillText(line, cx, cy + 7);
             ctx.globalAlpha = 1;
-            setFont(ctx, symbol ? "600 15px Inter, sans-serif" : "700 8.5px Inter, sans-serif", symbol ? 0 : 0.51);
           }
           if (stored !== null) {
             const readoutY = cy + (part.kind === "counter" ? -1 : 7);
-            const readoutWidth = Math.min(W - 12, Math.max(W * 0.56, stored.length * 5.5 + 8));
+            // The readout window stays clear of the pin names beside it ("en", "clr").
+            const readoutWidth = Math.min(W - 12, centredRoom(ctx, pins, W, readoutY, rot) - 2, Math.max(W * 0.56, stored.length * 5.5 + 8));
             ctx.fillStyle = PAL.lcdBg;
             ctx.fill(P(rr(cx - readoutWidth / 2, readoutY - 6, readoutWidth, 12, 3)));
             setFont(ctx, `600 9px ${MONO}`);
