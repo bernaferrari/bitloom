@@ -24,7 +24,7 @@ export function Toasts() {
     <div className="toasts">
       {toasts.map((t) => (
         <div key={t.id} className={`toast cs-toast ${t.tone ?? ""}`} role="status">
-          {t.tone === "ok" ? <I.check size={16} aria-hidden /> : t.tone === "warn" ? <span className="cs-toast-mark" aria-hidden>!</span> : null}
+          <span className="cs-toast-mark" aria-hidden />
           <span>{t.text}</span>
         </div>
       ))}
@@ -293,58 +293,4 @@ export function Shortcuts() {
 
 const WORD_KEYS = { drag: 1, dragPin: 1, dragWire: 1, dragEnd: 1, doubleClick: 1, scroll: 1, pinch: 1 } as const;
 
-/* ---------- Confetti ---------- */
 
-const confettiStore = createStore<{ n: number }>({ n: 0 });
-export const celebrate = () => confettiStore.set((s) => ({ n: s.n + 1 }));
-
-export function Confetti() {
-  const n = useStore(confettiStore, (s) => s.n);
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    if (!n || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const c = ref.current!;
-    const ctx = c.getContext("2d")!;
-    c.width = innerWidth * devicePixelRatio;
-    c.height = innerHeight * devicePixelRatio;
-    ctx.scale(devicePixelRatio, devicePixelRatio);
-    const colors = ["#34f5a0", "#7c8cff", "#ffb547", "#ff5a5f", "#5ac8fa", "#f472b6"];
-    const bits = Array.from({ length: 160 }, () => ({
-      x: innerWidth / 2 + (Math.random() - 0.5) * 200,
-      y: innerHeight * 0.45,
-      vx: (Math.random() - 0.5) * 16,
-      vy: -Math.random() * 16 - 6,
-      r: Math.random() * Math.PI,
-      vr: (Math.random() - 0.5) * 0.4,
-      s: 4 + Math.random() * 6,
-      c: colors[Math.floor(Math.random() * colors.length)]!,
-      text: Math.random() < 0.25 ? (Math.random() < 0.5 ? "1" : "0") : "",
-    }));
-    let raf = 0;
-    const start = performance.now();
-    const loop = (now: number) => {
-      ctx.clearRect(0, 0, innerWidth, innerHeight);
-      for (const b of bits) {
-        b.vy += 0.45;
-        b.vx *= 0.99;
-        b.x += b.vx;
-        b.y += b.vy;
-        b.r += b.vr;
-        ctx.save();
-        ctx.translate(b.x, b.y);
-        ctx.rotate(b.r);
-        ctx.fillStyle = b.c;
-        if (b.text) {
-          ctx.font = `700 ${b.s * 2.4}px JetBrains Mono, monospace`;
-          ctx.fillText(b.text, 0, 0);
-        } else ctx.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2);
-        ctx.restore();
-      }
-      if (now - start < 2600) raf = requestAnimationFrame(loop);
-      else ctx.clearRect(0, 0, innerWidth, innerHeight);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [n]);
-  return <canvas ref={ref} className="confetti forge-layout-width-100vw forge-layout-height-100vh"  />;
-}

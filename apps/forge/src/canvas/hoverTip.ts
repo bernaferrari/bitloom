@@ -54,8 +54,9 @@ export function hoverTip(h: HoverRef | null, scene: Scene, nets: SceneNets, proj
     const info = scene.partById.get(pp.part);
     const owner = info?.part.label || (info ? nameOf(info.part, project, locale) : "");
     const pin = pp.spec.label ?? boardText(locale, pp.spec.dir === "in" ? "input" : "output");
-    const text = owner ? boardText(locale, "of", { pin, part: owner }) : pin;
-    const size = width > 1 ? boardText(locale, "bits", { n: width }) : undefined;
+    // Precise, like a datasheet: "S · out · 4 bit". The part it belongs to is the quiet second line.
+    const text = [pin, boardText(locale, pp.spec.dir === "in" ? "pinIn" : "pinOut"), boardText(locale, "bit", { n: width })].join(" · ");
+    const size = owner || undefined;
     if (net < 0 && pp.spec.dir === "in") {
       const floating = pp.spec.pull !== undefined ? boardText(locale, "pulled", { v: pp.spec.pull }) : boardText(locale, "floating");
       return { text, sub: size ? `${size} · ${floating}` : floating, value: pp.spec.pull !== undefined ? `= ${pp.spec.pull}` : undefined, tone: pp.spec.pull !== undefined ? "low" : "unknown" };

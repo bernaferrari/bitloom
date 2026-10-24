@@ -24,7 +24,9 @@ import { chapterCount, nextStep, nodeChapters, tallies } from "./mapLayout";
 import { AchievementsSection } from "./game/Achievements";
 import { progressText } from "./progressCopy";
 import { programText } from "../cpu8/programCopy";
-import { ChipBadge, EmptyState, Glyph, SectionHead, type GlyphKind } from "./screenKit";
+import { ChipBadge, EmptyState, SectionHead } from "./screenKit";
+import { puzzleCodeOf } from "../game/puzzleOrder";
+import { mapText } from "./mapCopy";
 import "./progress.css";
 
 /* ---------- What each activity teaches ---------- */
@@ -163,9 +165,6 @@ export function Journey() {
           <div className="cs-progress-actions">
           {resume && (
             <button className="cs-progress-resume" onClick={() => editor.set({ screen: "course", courseTopic: resume.id })}>
-              <span className="cs-progress-resume-icon" aria-hidden="true">
-                <I.book size={16} />
-              </span>
               <span>
                 <small>
                   {resume.stepsDone ? p("resume") : p("startLesson")} ·{" "}
@@ -177,30 +176,28 @@ export function Journey() {
           )}
           {next && (
             <button className="cs-progress-next" onClick={() => goToNode(next)}>
-              <span className="cs-progress-next-icon" aria-hidden="true">
-                <I.play size={16} />
-              </span>
               <span>
                 <small>
-                  {p("next")} · {kindLabel(locale, next.kind)}
+                  {p("next")} · {next.kind === "level" && puzzleCodeOf(next.ref) ? mapText(locale, "puzzleN", { n: puzzleCodeOf(next.ref) }) : kindLabel(locale, next.kind)}
                 </small>
                 <b>{next.kind === "program" ? programText(locale, next.ref, "title") || tx(next.title, locale) : tx(next.title, locale)}</b>
               </span>
+              <I.arrowRight size={16} aria-hidden="true" />
             </button>
           )}
           </div>
         </div>
 
         <section className="cs-progress-stats" aria-label={p("title")}>
-          <Stat glyph="clock" lit={secs > 0} value={hours ? `${hours}h ${mins}m` : `${mins}m`} label={p("time")} />
-          <Stat glyph="nodes" lit={solved > 0} value={solved} of={p("ofTotal", { total: LEVELS.length })} label={p("puzzles")} ratio={solved / LEVELS.length} />
-          <Stat glyph="bulb" lit={stepsDone > 0} value={stepsDone} of={p("ofTotal", { total: steps })} label={p("lessons")} ratio={stepsDone / Math.max(1, steps)} />
-          <Stat glyph="chip" lit={programs > 0} value={programs} of={p("ofTotal", { total: PUZZLES.length })} label={p("programs")} ratio={programs / PUZZLES.length} />
-          {hub.total > 0 && <Stat glyph="bus" lit value={hub.total.toLocaleString(locale)} label={p("items")} />}
+          <Stat value={hours ? `${hours}h ${mins}m` : `${mins}m`} label={p("time")} />
+          <Stat value={solved} of={`/${LEVELS.length}`} label={p("puzzles")} ratio={solved / LEVELS.length} />
+          <Stat value={stepsDone} of={`/${steps}`} label={p("lessons")} ratio={stepsDone / Math.max(1, steps)} />
+          <Stat value={programs} of={`/${PUZZLES.length}`} label={p("programs")} ratio={programs / PUZZLES.length} />
+          {hub.total > 0 && <Stat value={hub.total.toLocaleString(locale)} label={p("items")} />}
         </section>
 
         <section className="cs-kit-section" aria-labelledby="pr-chapters">
-          <SectionHead id="pr-chapters" glyph={<Glyph kind="chip" lit={chapters.some((c) => c.done > 0)} />} title={p("chapters")} sub={p("chaptersSub")} />
+          <SectionHead id="pr-chapters" title={p("chapters")} sub={p("chaptersSub")} />
           <div className="cs-progress-badges">
             {chapters.map((c) => (
               <button
@@ -209,7 +206,7 @@ export function Journey() {
                 data-done={c.done === c.total || undefined}
                 onClick={() => editor.set({ screen: "research", placing: null })}
               >
-                <ChipBadge ratio={c.done / c.total} label={c.i + 1} />
+                <ChipBadge ratio={c.done / c.total} label={c.i + 1} size={48} />
                 <b>{c.name}</b>
                 <small>
                   {c.done}/{c.total}
@@ -222,7 +219,7 @@ export function Journey() {
         <AchievementsSection locale={locale} />
 
         <section className="cs-kit-section" aria-labelledby="pr-skills">
-          <SectionHead id="pr-skills" glyph={<Glyph kind="gate" lit={stepsDone > 0} />} title={p("skills")} sub={p("skillsSub")} />
+          <SectionHead id="pr-skills" title={p("skills")} sub={p("skillsSub")} />
           <div className="cs-progress-parts">
             {[0, 1, 2].map((part) => {
               const list = topics.filter((x) => x.part === part);
@@ -262,7 +259,7 @@ export function Journey() {
         </section>
 
         <section className="cs-kit-section" aria-labelledby="pr-ideas">
-          <SectionHead id="pr-ideas" glyph={<Glyph kind="bulb" lit={ideas.length > 0} />} title={p("ideas")} count={ideas.length} />
+          <SectionHead id="pr-ideas" title={p("ideas")} count={ideas.length} />
           {ideas.length ? (
             <ul className="cs-progress-ideas">
               {ideas.map((x, i) => (
@@ -287,29 +284,13 @@ export function Journey() {
   );
 }
 
-function Stat({
-  glyph,
-  lit,
-  value,
-  of,
-  label,
-  ratio,
-}: {
-  glyph: GlyphKind;
-  lit: boolean;
-  value: string | number;
-  of?: string;
-  label: string;
-  ratio?: number;
-}) {
+function Stat({ value, of, label, ratio }: { value: string | number; of?: string; label: string; ratio?: number }) {
   return (
-    <div className="cs-kit-card cs-progress-stat">
-      <span className="cs-progress-stat-top">
-        <small>{label}</small>
-        <Glyph kind={glyph} lit={lit} />
-      </span>
+    <div className="cs-progress-stat">
+      <small>{label}</small>
       <b>
-        {value} {of && <span>{of}</span>}
+        {value}
+        {of && <span>{of}</span>}
       </b>
       {ratio !== undefined && <progress max={1} value={ratio} aria-hidden="true" />}
     </div>

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { timingColor } from "../canvas/partDelay";
 import type { CircuitTiming } from "../sim/timing";
+import { STAGE } from "./theme3d";
 
 export interface TimingRect {
   id: string;
@@ -65,11 +66,14 @@ export class TimingOverlay3D {
       const r = byId.get(id);
       if (!r) return;
       const last = i === ids.length - 1;
+      // On the night bench the wait is light on a dark board: it adds, a little stronger.
+      const night = STAGE.name === "dark";
       const material = new THREE.MeshBasicMaterial({
         color: WAIT,
         map: softPatch(),
         transparent: true,
-        opacity: last ? 0.3 : 0.1 + (0.14 * (i + 1)) / ids.length,
+        opacity: (last ? 0.3 : 0.1 + (0.14 * (i + 1)) / ids.length) * (night ? 1.25 : 1),
+        blending: night ? THREE.AdditiveBlending : THREE.NormalBlending,
         depthWrite: false,
         toneMapped: false,
       });

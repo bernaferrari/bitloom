@@ -266,14 +266,14 @@ addStrings("fr", {
   "level.goal": "Objectif",
   "level.test": "Tester",
   "level.testing": "Test en cours…",
-  "level.pass": "Résolu !",
+  "level.pass": "Résolu.",
   "level.fail": "Pas tout à fait",
   "level.parts": "Composants autorisés",
   "level.next": "Niveau suivant",
   "level.gates": "{n} portes",
   "level.par": "Objectif {n}",
   "level.best": "Record {n}",
-  "level.unlock": "{name} débloqué comme puce !",
+  "level.unlock": "{name} débloqué comme puce.",
   "level.hint": "Indice",
   "saves.title": "Sauvegardes",
   "journey.title": "Ton parcours",
@@ -296,7 +296,7 @@ addStrings("fr", {
   "saves.full": "Stockage plein — exporte ta progression depuis Accueil › Sauvegardes.",
   "level.table": "Table",
   "level.tryRow": "Essayer les entrées du cas {n}",
-  "level.improve": "Réussi ! Le par est de {par} portes — tu peux y arriver ?",
+  "level.improve": "Réussi. Le par est de {par} portes : tu peux y arriver ?",
   "level.case": "Cas",
   "level.expected": "attendu",
   "level.got": "obtenu",
@@ -304,7 +304,7 @@ addStrings("fr", {
   "level.liveRows": "{n} sur {total} lignes justes",
   "level.learn": "Apprendre",
   "level.deeper": "Approfondir",
-  "level.flipIt": "Maintenant clique sur A pour le basculer !",
+  "level.flipIt": "Maintenant clique sur A pour le basculer.",
   "level.sandbox": "Construction libre",
   "chip.name": "Nom de la puce",
   "chip.create": "Créer la puce",
@@ -350,7 +350,7 @@ addStrings("fr", {
   "diag.forgets":
     "{out} a juste quand les entrées changent, mais oublie quand elles se calment. Il doit garder sa valeur.",
   // English placeholders until translated
-  "diag.jumpy": "{out} jumps at every flicker. It should hold still until the input has settled.",
+  "diag.jumpy": "{out} changes on every glitch of its input. It should hold until the input settles.",
   "diag.signMix":
     "{out} is wrong only when {a} and {b} have different top bits. For signed numbers the top bit means 'negative'.",
   "diag.lowByOne":

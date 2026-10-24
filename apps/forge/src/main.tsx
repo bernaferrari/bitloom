@@ -1,4 +1,5 @@
 import "./state/boot";
+import { installTheme } from "./state/theme";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
@@ -12,6 +13,8 @@ import "./i18n-hi";
 import "./i18n-zh-TW";
 import "./i18n-zh-CN";
 import { App } from "./App";
+
+installTheme();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

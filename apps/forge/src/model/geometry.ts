@@ -218,7 +218,8 @@ export function moveSegment(pts: readonly Vec[], k: number, d: number, da: Vec, 
 export const viaOf = (pts: readonly Vec[]): Vec[] => pts.slice(1, -1).map((p) => ({ x: p.x, y: p.y }));
 
 /** SVG path with softly rounded corners. Points are in pixels. */
-export function roundedPath(points: Vec[], radius: number): string {
+/** `sharp` keeps a corner square: a junction is a clean T, never a curly brace. */
+export function roundedPath(points: Vec[], radius: number, sharp?: (p: Vec) => boolean): string {
   if (points.length === 0) return "";
   let d = `M${points[0]!.x} ${points[0]!.y}`;
   for (let i = 1; i < points.length - 1; i++) {
@@ -227,7 +228,11 @@ export function roundedPath(points: Vec[], radius: number): string {
     const p2 = points[i + 1]!;
     const l1 = Math.hypot(p1.x - p0.x, p1.y - p0.y);
     const l2 = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-    const r = Math.min(radius, l1 / 2, l2 / 2);
+    const r = sharp?.(p1) ? 0 : Math.min(radius, l1 / 2, l2 / 2);
+    if (r <= 0) {
+      d += ` L${p1.x} ${p1.y}`;
+      continue;
+    }
     const a = { x: p1.x - ((p1.x - p0.x) / l1) * r, y: p1.y - ((p1.y - p0.y) / l1) * r };
     const b = { x: p1.x + ((p2.x - p1.x) / l2) * r, y: p1.y + ((p2.y - p1.y) / l2) * r };
     d += ` L${a.x} ${a.y} Q${p1.x} ${p1.y} ${b.x} ${b.y}`;

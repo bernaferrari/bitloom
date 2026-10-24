@@ -37,7 +37,7 @@ export function CpuIntro({ gateId, state }: { gateId: string; state: Map<string,
   return (
     <div className="cs-cpu-intro">
       <div className="cs-cpu-intro-text">
-        <small className="cs-kit-eyebrow">{u("title")}</small>
+        <small className="cs-programs-eyebrow">{u("title")}</small>
         <h1 className="cs-kit-title">{u("heroTitle")}</h1>
         <p className="cs-cpu-intro-lead">{u("heroLead")}</p>
         <p className="cs-cpu-intro-later">
@@ -48,7 +48,7 @@ export function CpuIntro({ gateId, state }: { gateId: string; state: Map<string,
         <div className="cs-cpu-gate">
           <div className="cs-cpu-gate-head">
             <span className="cs-cpu-gate-icon" aria-hidden="true">
-              <I.lock size={16} />
+              <I.lock size={14} />
             </span>
             <b>{road.gate ? u("heroLocked", { title: tx(road.gate.title, locale) }) : u("lockedTitle")}</b>
           </div>

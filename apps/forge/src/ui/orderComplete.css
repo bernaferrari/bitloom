@@ -1,0 +1,67 @@
+/* Order complete (DESIGN-SYSTEM.md, Precision): a calm result sheet, the measures in one mono strip. */
+.cs-completion-modal .cs-completion-card {
+  width: min(420px, 100%);
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3);
+}
+.cs-completion-modal .cs-completion-label {
+  font-size: var(--text-xs);
+  color: var(--text-2);
+}
+.cs-completion-modal .cs-completion-label svg {
+  color: var(--sig-high);
+}
+.cs-completion-modal .cs-completion-heading {
+  align-items: baseline;
+  gap: 10px;
+}
+.cs-completion-modal .cs-completion-heading h2 {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.cs-completion-modal .cs-completion-symbol {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  font: 500 var(--text-sm) var(--mono);
+  color: var(--text-3);
+}
+.cs-completion-modal .cs-completion-lead {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.cs-completion-modal .cs-completion-measures {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  border-block: 1px solid var(--line);
+}
+.cs-completion-modal .cs-completion-measures div {
+  gap: 4px;
+  padding: 10px 0;
+}
+.cs-completion-modal .cs-completion-measures div + div {
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--line);
+}
+.cs-completion-modal .cs-completion-measures dt {
+  font-size: 11px;
+  color: var(--text-3);
+}
+.cs-completion-modal .cs-completion-measures dd {
+  margin: 0;
+  font: 500 var(--text-md) var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.cs-completion-modal .cs-completion-explore {
+  border-block-start: 0;
+  padding-block-start: 0;
+}
+.cs-completion-modal .cs-completion-explore summary {
+  font-size: var(--text-sm);
+}

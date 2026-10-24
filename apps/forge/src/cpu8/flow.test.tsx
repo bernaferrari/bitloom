@@ -63,7 +63,7 @@ describe("Run grades the program", () => {
     runToEnd();
     expect(solved).toHaveBeenCalledTimes(1);
     expect(solved.mock.calls[0]![1]).toBe(3);
-    expect(host.textContent).toContain("Your program works");
+    expect(host.textContent).toContain("Passes every test");
   });
 
   it("a Run of a wrong program reports the failing tests and solves nothing", () => {

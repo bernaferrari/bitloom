@@ -3,7 +3,6 @@ import { placedPins } from "../../model/geometry";
 import { partGeom } from "../../model/library";
 import { editor } from "../../state/editor";
 import { useStore } from "../../state/store";
-import { useT } from "../useT";
 import { useGuideTarget } from "../../canvas/guideTargets";
 import { GUIDE_PILL, GuidePill, guidePillWidth } from "../../canvas/GuidePill";
 
@@ -52,26 +51,21 @@ export function pinWorld(project: Project, ref: PinRef) {
 
 /**
  * Show, don't tell: one pulsing ring sits on the exact pin to drag from, a quiet ring marks
- * where to drop it, and nothing else is said on the board.
+ * where to drop it. The words live in one line of the spec panel, never in a bubble on the board.
  */
 export function PinPulse({ from, to }: { from: { x: number; y: number }; to: { x: number; y: number } }) {
-  const t = useT();
   const camera = useStore(editor, (s) => s.camera);
   useGuideTarget(to);
   const sx = (x: number) => (x - camera.x) * camera.zoom;
   const sy = (y: number) => (y - camera.y) * camera.zoom;
   const a = { x: sx(from.x), y: sy(from.y) };
   const b = { x: sx(to.x), y: sy(to.y) };
-  const text = t("game.dragFrom");
   return (
     <svg className="cs-tutorial-pulse" aria-hidden data-tutorial-pulse>
       <line className="cs-tutorial-pulse-path" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
       <circle className="cs-tutorial-pulse-target" cx={b.x} cy={b.y} r={GUIDE_PILL.ring} />
       <circle className="cs-tutorial-pulse-ring" cx={a.x} cy={a.y} r={GUIDE_PILL.ring} />
       <circle className="cs-tutorial-pulse-dot" cx={a.x} cy={a.y} r={GUIDE_PILL.dot} />
-      <g className="cs-tutorial-pulse-label" transform={`translate(${a.x} ${a.y - GUIDE_PILL.gap})`}>
-        <GuidePill text={text} width={guidePillWidth(text)} />
-      </g>
     </svg>
   );
 }

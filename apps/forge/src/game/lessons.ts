@@ -1,6 +1,6 @@
 import type { Text } from "../i18n";
 
-/** Two layers of explanation per level: one a kid can follow, one that would hold up in a university lecture. */
+/** Two layers of explanation per level: a plain, exact one anyone can follow, and one that would hold up in a university lecture. */
 export interface Lesson {
   simple: Text;
   deeper: Text;
@@ -9,8 +9,8 @@ export interface Lesson {
 export const LESSONS: Record<string, Lesson> = {
   wire: {
     simple: {
-      en: "A wire carries a signal: 1 means 'on', 0 means 'off'. Whatever goes in one end comes out the other.",
-      pt: "Um fio carrega um sinal: 1 quer dizer 'ligado', 0 quer dizer 'desligado'. O que entra numa ponta sai na outra.",
+      en: "A wire carries one signal: 1 (on) or 0 (off). Both ends always hold the same value.",
+      pt: "Um fio carrega um sinal: 1 (ligado) ou 0 (desligado). As duas pontas têm sempre o mesmo valor.",
       fr: "Un fil transporte un signal : 1 veut dire « allumé », 0 veut dire « éteint ». Ce qui entre d’un côté ressort de l’autre.",
       hi: "तार एक सिग्नल ले जाता है: 1 का मतलब 'चालू', 0 का मतलब 'बंद'। जो एक सिरे में जाता है, वही दूसरे सिरे से निकलता है।",
       "zh-TW": "導線傳送訊號：1 代表「開」，0 代表「關」。從一端進去的，就會從另一端出來。",
@@ -27,12 +27,12 @@ export const LESSONS: Record<string, Lesson> = {
   },
   not: {
     simple: {
-      en: "A NAND gate says 'no' only when both inputs say 'yes'. If you plug the same signal into both inputs, it just flips it!",
-      pt: "Uma porta NAND diz 'não' só quando as duas entradas dizem 'sim'. Se você ligar o mesmo sinal nas duas entradas, ela simplesmente inverte!",
-      fr: "Une porte NAND dit « non » seulement quand ses deux entrées disent « oui ». Si tu branches le même signal sur les deux entrées, elle l’inverse, tout simplement !",
-      hi: "NAND गेट 'नहीं' तभी कहता है जब दोनों इनपुट 'हाँ' कहें। अगर तुम दोनों इनपुट में एक ही सिग्नल डालो, तो वह उसे बस उल्टा कर देता है!",
-      "zh-TW": "NAND 閘只有在兩個輸入都說「是」時才說「不」。如果把同一個訊號接到兩個輸入，它就會把訊號反過來！",
-      "zh-CN": "与非门（NAND）只有在两个输入都说“是”时才说“不”。如果把同一个信号接到两个输入上，它就会把信号反过来！",
+      en: "NAND · not both: the output is 0 only when both inputs are 1. Tie both inputs to the same signal and it inverts it (NOT).",
+      pt: "NAND · não ambos: a saída é 0 só quando as duas entradas são 1. Ligue o mesmo sinal nas duas entradas e ela o inverte (NOT).",
+      fr: "NAND · not both: the output is 0 only when both inputs are 1. Tie both inputs to the same signal and it inverts it (NOT).",
+      hi: "NAND · not both: the output is 0 only when both inputs are 1. Tie both inputs to the same signal and it inverts it (NOT).",
+      "zh-TW": "NAND · not both: the output is 0 only when both inputs are 1. Tie both inputs to the same signal and it inverts it (NOT).",
+      "zh-CN": "NAND · not both: the output is 0 only when both inputs are 1. Tie both inputs to the same signal and it inverts it (NOT).",
     },
     deeper: {
       en: "NAND is functionally complete: every Boolean function can be built from it alone. In CMOS a 2-input NAND is 4 transistors (two PMOS in parallel pulling up, two NMOS in series pulling down). Gates are naturally inverting in CMOS, which is why NAND and NOR are cheaper than AND and OR.",
@@ -45,12 +45,12 @@ export const LESSONS: Record<string, Lesson> = {
   },
   and: {
     simple: {
-      en: "AND is like a door with two locks: it only opens when both keys are turned.",
-      pt: "AND é como uma porta com duas fechaduras: só abre quando as duas chaves estão viradas.",
-      fr: "AND, c’est comme une porte avec deux serrures : elle ne s’ouvre que quand les deux clés sont tournées.",
-      hi: "AND दो तालों वाले दरवाज़े जैसा है: वह तभी खुलता है जब दोनों चाबियाँ घुमाई जाएँ।",
-      "zh-TW": "AND 閘就像有兩道鎖的門：兩把鑰匙都轉開才會打開。",
-      "zh-CN": "与门（AND）就像一扇有两把锁的门：只有两把钥匙都转开，它才会打开。",
+      en: "AND · both: the output is 1 only when both inputs are 1.",
+      pt: "AND · ambos: a saída é 1 só quando as duas entradas são 1.",
+      fr: "AND · both: the output is 1 only when both inputs are 1.",
+      hi: "AND · both: the output is 1 only when both inputs are 1.",
+      "zh-TW": "AND · both: the output is 1 only when both inputs are 1.",
+      "zh-CN": "AND · both: the output is 1 only when both inputs are 1.",
     },
     deeper: {
       en: "AND = NOT(NAND). That's 6 transistors versus NAND's 4 — the extra inverter is the price of a non-inverting gate. Real synthesis tools push inversions around ('bubble pushing') to avoid paying it.",
@@ -63,12 +63,12 @@ export const LESSONS: Record<string, Lesson> = {
   },
   or: {
     simple: {
-      en: "OR is like a doorbell with two buttons: pressing either one rings it.",
-      pt: "OR é como uma campainha com dois botões: apertar qualquer um faz tocar.",
-      fr: "OR, c’est comme une sonnette à deux boutons : appuyer sur n’importe lequel la fait sonner.",
-      hi: "OR दो बटन वाली डोरबेल जैसा है: किसी भी एक को दबाओ, घंटी बज जाएगी।",
-      "zh-TW": "OR 閘就像有兩個按鈕的門鈴：按任何一個都會響。",
-      "zh-CN": "或门（OR）就像有两个按钮的门铃：按哪一个都会响。",
+      en: "OR · either: the output is 1 when at least one input is 1.",
+      pt: "OR · qualquer um: a saída é 1 quando pelo menos uma entrada é 1.",
+      fr: "OR · either: the output is 1 when at least one input is 1.",
+      hi: "OR · either: the output is 1 when at least one input is 1.",
+      "zh-TW": "OR · either: the output is 1 when at least one input is 1.",
+      "zh-CN": "OR · either: the output is 1 when at least one input is 1.",
     },
     deeper: {
       en: "De Morgan's laws: (A·B)' = A' + B' and (A + B)' = A'·B'. So A + B = (A'·B')' = NAND(A', B'). De Morgan lets you trade AND for OR by inverting inputs and outputs — the backbone of logic optimisation.",
@@ -81,8 +81,8 @@ export const LESSONS: Record<string, Lesson> = {
   },
   xor: {
     simple: {
-      en: "XOR asks 'are these different?'. It's 1 when exactly one input is on. It's how computers add.",
-      pt: "XOR pergunta 'são diferentes?'. É 1 quando exatamente uma entrada está ligada. É assim que computadores somam.",
+      en: "XOR · different: the output is 1 when exactly one input is 1. It is the sum bit of binary addition.",
+      pt: "XOR · diferente: a saída é 1 quando exatamente uma entrada é 1. É o bit de soma da adição binária.",
       fr: "XOR demande « est-ce qu’ils sont différents ? ». Il vaut 1 quand exactement une entrée est allumée. C’est comme ça que les ordinateurs additionnent.",
       hi: "XOR पूछता है 'क्या ये अलग हैं?'। जब ठीक एक इनपुट चालू हो, तब यह 1 होता है। कंप्यूटर इसी से जोड़ते हैं।",
       "zh-TW": "XOR 閘問的是「這兩個不一樣嗎？」。剛好只有一個輸入是開的時候，它就是 1。電腦就是這樣做加法的。",
@@ -99,12 +99,12 @@ export const LESSONS: Record<string, Lesson> = {
   },
   mux: {
     simple: {
-      en: "A multiplexer is a railway switch: S decides which train (A or B) gets to continue on the track.",
-      pt: "Um multiplexador é um desvio de trilho: S decide qual trem (A ou B) segue em frente.",
-      fr: "Un multiplexeur est un aiguillage de chemin de fer : S décide quel train (A ou B) continue sur la voie.",
-      hi: "मल्टीप्लेक्सर रेलवे के कांटे जैसा है: S तय करता है कि कौन-सी ट्रेन (A या B) पटरी पर आगे जाएगी।",
-      "zh-TW": "多工器就像鐵路的轉轍器：S 決定哪一列火車（A 或 B）可以繼續往前開。",
-      "zh-CN": "多路选择器就像铁路的道岔：S 决定哪列火车（A 或 B）可以继续往前开。",
+      en: "A multiplexer (chooser) passes one input to the output: S = 0 selects A, S = 1 selects B.",
+      pt: "Um multiplexador (seletor) passa uma das entradas para a saída: S = 0 escolhe A, S = 1 escolhe B.",
+      fr: "A multiplexer (chooser) passes one input to the output: S = 0 selects A, S = 1 selects B.",
+      hi: "A multiplexer (chooser) passes one input to the output: S = 0 selects A, S = 1 selects B.",
+      "zh-TW": "A multiplexer (chooser) passes one input to the output: S = 0 selects A, S = 1 selects B.",
+      "zh-CN": "A multiplexer (chooser) passes one input to the output: S = 0 selects A, S = 1 selects B.",
     },
     deeper: {
       en: "Y = A·S' + B·S. Any function of n variables can be built from one 2ⁿ:1 mux by putting the truth table on its data inputs — which is exactly how FPGA lookup tables (LUTs) work.",
@@ -153,12 +153,12 @@ export const LESSONS: Record<string, Lesson> = {
   },
   adder4: {
     simple: {
-      en: "Chain four full adders and the carry 'ripples' from one to the next, like dominoes.",
-      pt: "Encadeie quatro somadores completos e o vai-um 'propaga' de um para o outro, como dominós.",
-      fr: "Enchaîne quatre additionneurs complets et la retenue « se propage » de l’un à l’autre, comme des dominos.",
-      hi: "चार फ़ुल ऐडर को जोड़ो, और कैरी डोमिनो की तरह एक से अगले तक 'लहराता' हुआ जाता है।",
-      "zh-TW": "把四個全加法器串起來，進位就會像骨牌一樣一個接一個「漣波」傳下去。",
-      "zh-CN": "把四个全加器串起来，进位就会像多米诺骨牌一样，一个接一个地“行波”传下去。",
+      en: "Chain four full adders and the carry ripples from each column to the next. That chain sets the adder's delay.",
+      pt: "Encadeie quatro somadores completos e o vai-um se propaga de cada coluna para a próxima. Essa cadeia define o atraso do somador.",
+      fr: "Chain four full adders and the carry ripples from each column to the next. That chain sets the adder's delay.",
+      hi: "Chain four full adders and the carry ripples from each column to the next. That chain sets the adder's delay.",
+      "zh-TW": "Chain four full adders and the carry ripples from each column to the next. That chain sets the adder's delay.",
+      "zh-CN": "Chain four full adders and the carry ripples from each column to the next. That chain sets the adder's delay.",
     },
     deeper: {
       en: "A ripple-carry adder's delay grows linearly with width: the carry crosses every bit. Turn on slow motion (M) and watch it. Real CPUs and GPUs use carry-lookahead or prefix adders (Kogge–Stone) to get logarithmic delay at the cost of more gates.",
@@ -171,12 +171,12 @@ export const LESSONS: Record<string, Lesson> = {
   },
   latch: {
     simple: {
-      en: "Two gates feeding each other can remember! Once set, the loop holds the value by itself.",
-      pt: "Duas portas alimentando uma à outra conseguem lembrar! Depois de ativado, o laço segura o valor sozinho.",
-      fr: "Deux portes qui s’alimentent l’une l’autre peuvent se souvenir ! Une fois activée, la boucle garde la valeur toute seule.",
-      hi: "एक-दूसरे को खिलाने वाले दो गेट याद रख सकते हैं! एक बार सेट होने पर लूप खुद ही मान को थामे रखता है।",
-      "zh-TW": "兩個互相回饋的閘可以記住東西！一旦設定好，迴路就會自己保住那個值。",
-      "zh-CN": "两个互相反馈的门能记住东西！一旦设定好，回路就会自己保持那个值。",
+      en: "Two gates that feed each other form a loop that holds a value. That loop is 1 bit of memory.",
+      pt: "Duas portas que alimentam uma à outra formam um laço que guarda um valor. Esse laço é 1 bit de memória.",
+      fr: "Two gates that feed each other form a loop that holds a value. That loop is 1 bit of memory.",
+      hi: "Two gates that feed each other form a loop that holds a value. That loop is 1 bit of memory.",
+      "zh-TW": "Two gates that feed each other form a loop that holds a value. That loop is 1 bit of memory.",
+      "zh-CN": "Two gates that feed each other form a loop that holds a value. That loop is 1 bit of memory.",
     },
     deeper: {
       en: "The cross-coupled pair is bistable: two stable states and one unstable one. If S and R release at the same instant the latch can go metastable — balanced between 0 and 1 for an unbounded time. It's why asynchronous inputs need synchroniser flip-flops.",
@@ -189,12 +189,12 @@ export const LESSONS: Record<string, Lesson> = {
   },
   dlatch: {
     simple: {
-      en: "A D latch is a camera with the shutter open: while E is on, Q copies D. When E turns off, the photo is taken.",
-      pt: "Um latch D é uma câmera com o obturador aberto: enquanto E está ligado, Q copia D. Quando E desliga, a foto é tirada.",
-      fr: "Un verrou D, c’est un appareil photo à l’obturateur ouvert : tant que E est allumé, Q recopie D. Quand E s’éteint, la photo est prise.",
-      hi: "D लैच खुले शटर वाले कैमरे जैसा है: जब तक E चालू है, Q, D की नक़ल करता है। जब E बंद होता है, फ़ोटो खिंच जाती है।",
-      "zh-TW": "D 閂鎖器就像快門打開的相機：E 開著時，Q 複製 D。E 一關，照片就拍下來了。",
-      "zh-CN": "D 锁存器就像一台快门打开的相机：E 开着时，Q 复制 D。E 一关，照片就拍下来了。",
+      en: "A D latch is transparent while E = 1: Q follows D. When E goes to 0, Q keeps the last value.",
+      pt: "Um latch D é transparente enquanto E = 1: Q segue D. Quando E vai a 0, Q guarda o último valor.",
+      fr: "A D latch is transparent while E = 1: Q follows D. When E goes to 0, Q keeps the last value.",
+      hi: "A D latch is transparent while E = 1: Q follows D. When E goes to 0, Q keeps the last value.",
+      "zh-TW": "A D latch is transparent while E = 1: Q follows D. When E goes to 0, Q keeps the last value.",
+      "zh-CN": "A D latch is transparent while E = 1: Q follows D. When E goes to 0, Q keeps the last value.",
     },
     deeper: {
       en: "Latches are level-sensitive ('transparent'). Building a pipeline from them is tricky because data can race through several stages during one enable pulse — the motivation for edge-triggered flip-flops.",
@@ -207,8 +207,8 @@ export const LESSONS: Record<string, Lesson> = {
   },
   flipflop: {
     simple: {
-      en: "A flip-flop only listens at the exact moment the clock goes up. That's how all parts of a computer stay in step.",
-      pt: "Um flip-flop só escuta no instante em que o clock sobe. É assim que todas as partes de um computador andam no mesmo passo.",
+      en: "A flip-flop samples D only at the rising edge of the clock (0 → 1). That keeps every part of a computer in step.",
+      pt: "Um flip-flop lê D só na borda de subida do clock (0 → 1). Isso mantém todas as partes de um computador no mesmo passo.",
       fr: "Une bascule n’écoute qu’au moment précis où l’horloge monte. C’est comme ça que toutes les parties d’un ordinateur restent au même rythme.",
       hi: "फ्लिप-फ्लॉप सिर्फ़ उसी पल सुनता है जब क्लॉक ऊपर जाती है। इसी तरह कंप्यूटर के सारे हिस्से एक ताल में चलते हैं।",
       "zh-TW": "正反器只在時脈上升的那一瞬間聽輸入。電腦的所有部分就是這樣保持同步的。",
@@ -261,8 +261,8 @@ export const LESSONS: Record<string, Lesson> = {
   },
   blend: {
     simple: {
-      en: "To halve a binary number, slide every digit one place to the right — no maths needed, just wires.",
-      pt: "Para dividir um número binário por dois, deslize cada dígito uma casa para a direita — sem contas, só fios.",
+      en: "Halving a binary number shifts every bit one place right. It costs no gates, only wiring.",
+      pt: "Dividir um número binário por dois desloca cada bit uma casa para a direita. Não custa portas, só fios.",
       fr: "Pour diviser un nombre binaire par deux, décale chaque chiffre d’un cran vers la droite — pas besoin de calcul, juste des fils.",
       hi: "बाइनरी संख्या को आधा करने के लिए हर अंक को एक जगह दाईं ओर खिसका दो — कोई गणित नहीं, बस तार।",
       "zh-TW": "要把二進位數字減半，只要把每個位數往右移一位——不用計算，只要導線。",
@@ -279,12 +279,12 @@ export const LESSONS: Record<string, Lesson> = {
   },
   alu: {
     simple: {
-      en: "An ALU is a calculator with a menu. It computes every answer at once and OP picks which one comes out.",
-      pt: "Uma ULA é uma calculadora com cardápio. Ela calcula todas as respostas de uma vez e OP escolhe qual sai.",
-      fr: "Une UAL (ALU), c’est une calculatrice avec un menu. Elle calcule toutes les réponses à la fois et OP choisit celle qui sort.",
-      hi: "ALU मेन्यू वाले कैलकुलेटर जैसा है। यह सारे जवाब एक साथ निकालता है और OP चुनता है कि कौन-सा बाहर आए।",
-      "zh-TW": "ALU 就像一台附菜單的計算機。它一次算出所有答案，再由 OP 決定輸出哪一個。",
-      "zh-CN": "ALU 就像一台带菜单的计算器。它一次算出所有答案，再由 OP 决定输出哪一个。",
+      en: "An ALU (arithmetic logic unit) computes every operation at once; OP selects which result comes out.",
+      pt: "Uma ULA (unidade lógica e aritmética) calcula todas as operações ao mesmo tempo; OP escolhe qual resultado sai.",
+      fr: "An ALU (arithmetic logic unit) computes every operation at once; OP selects which result comes out.",
+      hi: "An ALU (arithmetic logic unit) computes every operation at once; OP selects which result comes out.",
+      "zh-TW": "An ALU (arithmetic logic unit) computes every operation at once; OP selects which result comes out.",
+      "zh-CN": "An ALU (arithmetic logic unit) computes every operation at once; OP selects which result comes out.",
     },
     deeper: {
       en: "Computing all results in parallel and selecting with a mux trades area for speed. Add a register file and a program counter, decode instructions into OP, and you have a CPU. Copy that datapath many times, share one instruction stream between the copies, and you have a GPU core.",
@@ -297,12 +297,12 @@ export const LESSONS: Record<string, Lesson> = {
   },
   anotb: {
     simple: {
-      en: "'A and not B' is a rule with an exception: yes to A, unless B says no. Rules like this are everywhere: 'play outside, unless it's raining'.",
-      pt: "'A e não B' é uma regra com exceção: sim para A, a menos que B diga não. Regras assim estão em todo lugar: 'brinque lá fora, a menos que esteja chovendo'.",
-      fr: "« A et pas B » est une règle avec une exception : oui à A, sauf si B dit non. On en trouve partout : « va jouer dehors, sauf s’il pleut ».",
-      hi: "'A और B नहीं' एक अपवाद वाला नियम है: A को हाँ, जब तक B मना न करे। ऐसे नियम हर जगह हैं: 'बाहर खेलो, जब तक बारिश न हो'।",
-      "zh-TW": "「A 而且不是 B」是一條有例外的規則：A 說好，除非 B 反對。這種規則到處都是：「去外面玩，除非下雨」。",
-      "zh-CN": "“A 而且不是 B”是一条有例外的规则：A 说好，除非 B 反对。这种规则到处都是：“去外面玩，除非下雨”。",
+      en: "'A and not B' (A·B̄) is 1 only when A is 1 and B is 0: B blocks A.",
+      pt: "'A e não B' (A·B̄) é 1 só quando A é 1 e B é 0: B bloqueia A.",
+      fr: "'A and not B' (A·B̄) is 1 only when A is 1 and B is 0: B blocks A.",
+      hi: "'A and not B' (A·B̄) is 1 only when A is 1 and B is 0: B blocks A.",
+      "zh-TW": "'A and not B' (A·B̄) is 1 only when A is 1 and B is 0: B blocks A.",
+      "zh-CN": "'A and not B' (A·B̄) is 1 only when A is 1 and B is 0: B blocks A.",
     },
     deeper: {
       en: "A·B̄ is called inhibition: B inhibits A. Every 2-input Boolean function is an OR of terms like this, one per row where the output is 1. This sum-of-products form turns any truth table into a circuit, mechanically.",
@@ -315,12 +315,12 @@ export const LESSONS: Record<string, Lesson> = {
   },
   gate: {
     simple: {
-      en: "An AND gate can act as a tap: one input carries the signal, the other decides whether it flows. Computers use this trick everywhere to switch signals on and off.",
-      pt: "Uma porta AND pode funcionar como torneira: uma entrada leva o sinal, a outra decide se ele passa. Computadores usam esse truque em todo lugar para ligar e desligar sinais.",
-      fr: "Une porte AND peut servir de robinet : une entrée porte le signal, l’autre décide s’il passe. Les ordinateurs utilisent cette astuce partout pour allumer et couper des signaux.",
-      hi: "AND गेट नल की तरह काम कर सकता है: एक इनपुट सिग्नल लाता है, दूसरा तय करता है कि वह बहे या नहीं। कंप्यूटर सिग्नल चालू-बंद करने के लिए यह तरकीब हर जगह इस्तेमाल करते हैं।",
-      "zh-TW": "AND 閘可以當水龍頭：一個輸入帶著訊號，另一個決定它能不能流過。電腦到處都用這招來開關訊號。",
-      "zh-CN": "AND 门可以当水龙头：一个输入带着信号，另一个决定它能不能流过。计算机到处都用这招来开关信号。",
+      en: "AND as an enable: one input carries the signal, the other decides whether it passes. Chips use this everywhere to switch signals on and off.",
+      pt: "AND como habilitação (enable): uma entrada leva o sinal, a outra decide se ele passa. Chips usam isso em todo lugar para ligar e desligar sinais.",
+      fr: "AND as an enable: one input carries the signal, the other decides whether it passes. Chips use this everywhere to switch signals on and off.",
+      hi: "AND as an enable: one input carries the signal, the other decides whether it passes. Chips use this everywhere to switch signals on and off.",
+      "zh-TW": "AND as an enable: one input carries the signal, the other decides whether it passes. Chips use this everywhere to switch signals on and off.",
+      "zh-CN": "AND as an enable: one input carries the signal, the other decides whether it passes. Chips use this everywhere to switch signals on and off.",
     },
     deeper: {
       en: "Using AND to pass or block a signal is called gating. On an n-bit bus you AND every bit with the same enable. Doing it to a clock (clock gating) is one of the main ways chips save power.",
@@ -333,8 +333,8 @@ export const LESSONS: Record<string, Lesson> = {
   },
   dec1: {
     simple: {
-      en: "A decoder turns a number into a pointer: exactly one output lights up, the one with that number.",
-      pt: "Um decodificador transforma um número num ponteiro: exatamente uma saída acende, a que tem aquele número.",
+      en: "A decoder turns a number into one active line: exactly one output is 1, the one with that number.",
+      pt: "Um decodificador transforma um número em uma linha ativa: exatamente uma saída é 1, a que tem aquele número.",
       fr: "Un décodeur transforme un nombre en pointeur : une seule sortie s’allume, celle qui porte ce numéro.",
       hi: "डिकोडर एक संख्या को पॉइंटर में बदल देता है: ठीक एक आउटपुट जलता है, उसी नंबर वाला।",
       "zh-TW": "解碼器把數字變成指標：剛好一個輸出會亮，就是那個編號的。",
@@ -351,12 +351,12 @@ export const LESSONS: Record<string, Lesson> = {
   },
   dec2: {
     simple: {
-      en: "Two bits can name four things. A 2-to-4 decoder lights the one you named, like calling a lift to one of four floors.",
-      pt: "Dois bits podem nomear quatro coisas. Um decodificador 2 para 4 acende a que você nomeou, como chamar o elevador para um de quatro andares.",
-      fr: "Deux bits peuvent nommer quatre choses. Un décodeur 2 vers 4 allume celle que tu as nommée, comme appeler l’ascenseur à l’un de quatre étages.",
-      hi: "दो बिट चार चीज़ों के नाम रख सकते हैं। 2-से-4 डिकोडर वही जलाता है जिसका तुमने नाम लिया, जैसे लिफ़्ट को चार में से एक मंज़िल पर बुलाना।",
-      "zh-TW": "兩個位元可以替四樣東西命名。2 對 4 解碼器會點亮你叫到的那個，就像把電梯叫到四層樓中的某一層。",
-      "zh-CN": "两个位可以给四样东西命名。2-4 译码器会点亮你叫到的那个，就像把电梯叫到四层楼中的某一层。",
+      en: "Two bits can name four things. A 2-to-4 decoder sets exactly one of its four outputs to 1: the one you named.",
+      pt: "Dois bits podem nomear quatro coisas. Um decodificador 2 para 4 põe em 1 exatamente uma das quatro saídas: a que você nomeou.",
+      fr: "Two bits can name four things. A 2-to-4 decoder sets exactly one of its four outputs to 1: the one you named.",
+      hi: "Two bits can name four things. A 2-to-4 decoder sets exactly one of its four outputs to 1: the one you named.",
+      "zh-TW": "Two bits can name four things. A 2-to-4 decoder sets exactly one of its four outputs to 1: the one you named.",
+      "zh-CN": "Two bits can name four things. A 2-to-4 decoder sets exactly one of its four outputs to 1: the one you named.",
     },
     deeper: {
       en: "An n-to-2ⁿ decoder makes every minterm of its inputs, so a decoder plus one OR gate can build any Boolean function. In a memory, the row decoder turns an address into one word line, choosing which row of cells to read.",
@@ -387,8 +387,8 @@ export const LESSONS: Record<string, Lesson> = {
   },
   reg1: {
     simple: {
-      en: "A register bit only listens when you tell it to. The rest of the time it keeps its value, tick after tick.",
-      pt: "Um bit de registrador só escuta quando você manda. No resto do tempo ele guarda seu valor, tique após tique.",
+      en: "A register bit loads a new value only when LD = 1. Otherwise it keeps its value, tick after tick.",
+      pt: "Um bit de registrador só carrega um valor novo quando LD = 1. Senão, guarda seu valor, tique após tique.",
       fr: "Un bit de registre n’écoute que quand tu le lui demandes. Le reste du temps, il garde sa valeur, tic après tic.",
       hi: "रजिस्टर का बिट तभी सुनता है जब तुम कहो। बाक़ी समय वह टिक के बाद टिक अपना मान थामे रखता है।",
       "zh-TW": "暫存器的位元只在你叫它時才聽。其他時候，它一拍又一拍地保持原本的值。",
@@ -405,12 +405,12 @@ export const LESSONS: Record<string, Lesson> = {
   },
   toggle: {
     simple: {
-      en: "A toggle flips on every tick: on, off, on, off. It's the heartbeat every counter is built from.",
-      pt: "Um alternador inverte a cada tique: liga, desliga, liga, desliga. É a batida de coração da qual todo contador é feito.",
-      fr: "Un basculeur s’inverse à chaque tic : allumé, éteint, allumé, éteint. C’est le battement de cœur dont tout compteur est fait.",
-      hi: "टॉगल हर टिक पर पलटता है: चालू, बंद, चालू, बंद। यही वह धड़कन है जिससे हर काउंटर बनता है।",
-      "zh-TW": "翻轉器每拍翻一次：開、關、開、關。它就是組成每個計數器的心跳。",
-      "zh-CN": "翻转器每拍翻一次：开、关、开、关。它就是组成每个计数器的心跳。",
+      en: "A toggle inverts on every tick: 0, 1, 0, 1. It is bit 0 of every binary counter.",
+      pt: "Um alternador inverte a cada tique: 0, 1, 0, 1. É o bit 0 de todo contador binário.",
+      fr: "A toggle inverts on every tick: 0, 1, 0, 1. It is bit 0 of every binary counter.",
+      hi: "A toggle inverts on every tick: 0, 1, 0, 1. It is bit 0 of every binary counter.",
+      "zh-TW": "A toggle inverts on every tick: 0, 1, 0, 1. It is bit 0 of every binary counter.",
+      "zh-CN": "A toggle inverts on every tick: 0, 1, 0, 1. It is bit 0 of every binary counter.",
     },
     deeper: {
       en: "This is a T flip-flop: D = Q̄. It halves the clock frequency, so a chain of them makes a ripple counter. Synchronous counters, where every bit shares one clock, are safer because all bits change at the same moment.",
@@ -486,7 +486,7 @@ Object.assign(LESSONS, {
     "AND is associative, (A·B)·C = A·(B·C), so any tree shape gives the same answer. A chain of n−1 gates is n−1 gate delays deep; a balanced tree is only log₂ n deep for the same gate count. In CMOS, gates with many inputs get slow because their transistors stack in series, so wide ANDs are built as trees.",
   ),
   nor: lesson(
-    "NOR is 1 only when everything is off: an 'all quiet' detector.",
+    "NOR · neither: the output is 1 only when every input is 0.",
     "NOR = ¬(A + B) = ¬A·¬B (De Morgan). A CMOS NOR puts its PMOS transistors in series, and PMOS conduct less well than NMOS, so a NOR is usually a little slower than a NAND of the same size. That's one reason cell libraries and synthesis tools favour NAND.",
   ),
   mirror: lesson(
@@ -494,7 +494,7 @@ Object.assign(LESSONS, {
     "Duality: swap AND with OR and 0 with 1 in any true Boolean identity and you get another true identity. So NOR is functionally complete, just like NAND. The Apollo Guidance Computer was built almost entirely from one chip type: a pair of 3-input NOR gates.",
   ),
   xnor: lesson(
-    "XNOR says 'these match'. Put one on every bit and you can compare whole numbers.",
+    "XNOR · equal: the output is 1 when both inputs match. One per bit compares whole numbers.",
     "XNOR = ¬(A ⊕ B) = A·B + ¬A·¬B, the one-bit equality test. XOR is addition without carry (arithmetic modulo 2), so XNOR is that sum flipped. Comparators, parity trees and error-correcting codes are built from these two gates.",
   ),
   parity: lesson(
@@ -502,7 +502,7 @@ Object.assign(LESSONS, {
     "Parity is the XOR of all the bits. It catches any single flipped bit but misses two. Hamming codes use several parity checks over overlapping groups of bits to locate a single error and fix it, which is what ECC memory does. A tree of XORs is log₂ n deep; a chain is n − 1 deep.",
   ),
   majority: lesson(
-    "Majority is a vote: whichever value has more inputs wins. Your full adder's carry is the majority of A, B and Cin!",
+    "Majority outputs the value held by most of its inputs. Your full adder's carry is the majority of A, B and Cin.",
     "Any truth table is an OR of ANDs (a sum of products), and by De Morgan an AND-then-OR circuit is the same as NAND-then-NAND. So two levels of NAND can build any function. Majority voting is also used for reliability: triple modular redundancy runs three copies of a circuit and lets them vote.",
   ),
   sop: lesson(
@@ -514,11 +514,11 @@ Object.assign(LESSONS, {
     "This is bit-slicing: design one bit, repeat it n times, share the control signals. Shared control (like the one NOT on S) is paid once; the datapath is paid per bit. Real datapaths are drawn as one slice and tiled 32 or 64 times.",
   ),
   demux: lesson(
-    "A demultiplexer is a railway junction: one input comes in, and S decides which track it leaves on.",
+    "A demultiplexer routes one input to one of several outputs; S selects which one.",
     "A 1-to-2ⁿ demux is a decoder whose outputs are ANDed with the data, so with D tied to 1 it is a decoder. Memories use the same pattern: the address is decoded into one word line, and the write enable is the 'data' that gets routed to it.",
   ),
   encoder: lesson(
-    "A priority encoder turns 'which buttons are pressed?' into one number, and the most important button wins.",
+    "A priority encoder outputs the number of the highest input that is 1.",
     "Without priority, an encoder only makes sense when exactly one input is on. Priority encoders decide which device an interrupt controller serves first, and they find the leading 1 when floating-point hardware normalises a number. Real ones add a 'valid' output, so that 'nothing pressed' can be told apart from 'button 0 pressed'.",
   ),
   inc4: lesson(
@@ -562,7 +562,7 @@ Object.assign(LESSONS, {
     "An n × n array multiplier makes n² AND partial products and adds them with about n² full adders, and the product needs 2n bits. Faster designs (Wallace and Dadda trees) add many partial products in parallel with carry-save adders. You'll need a multiplier later, for circles and lighting on your GPU.",
   ),
   flags: lesson(
-    "Flags are notes the adder leaves behind: was the answer zero? negative? too big to fit?",
+    "Flags are status bits from the adder: is the result zero, negative, or too big to fit?",
     "Z is the NOR of the sum bits, N the top bit, C the carry-out (unsigned overflow). V is signed overflow: the operands share a sign but the result doesn't; equivalently, the carry into the top bit differs from the carry out of it. Branch instructions test combinations of flags: 'branch if less' (signed) tests N XOR V.",
   ),
   lts4: lesson(
@@ -598,7 +598,7 @@ Object.assign(LESSONS, {
     "Two reads and a write per cycle fit instructions like ADD rd, ra, rb. Writes happen at the edge and reads are combinational, so reading the register that is being written shows the old value until the edge; pipelined CPUs fix that with bypassing. MIT's Beta has 32 registers, and R31 always reads 0.",
   ),
   rom: lesson(
-    "A ROM is a cheat sheet: instead of computing the answer, look it up.",
+    "A ROM (read-only memory) stores answers in advance: instead of computing a result, look it up by address.",
     "Any n-input function fits in a ROM of 2ⁿ words. That's exactly how FPGAs work: their logic is made of small lookup tables (LUTs, usually 6 inputs) that get loaded when the chip powers up. ROMs also hold microcode, fonts, and the sine tables GPUs use.",
   ),
   edge: lesson(

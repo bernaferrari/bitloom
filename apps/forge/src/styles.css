@@ -34,7 +34,6 @@
   --seg-off: #1d2129;
   --radius: 12px;
   --shadow: 0 10px 40px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
-  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --ease: cubic-bezier(0.2, 0.9, 0.2, 1);
   color-scheme: dark;
 }
@@ -1360,18 +1359,18 @@ kbd {
 }
 .toast {
   padding: 9px 14px;
-  border-radius: 10px;
-  background: #1e2433;
+  border-radius: var(--radius-sm);
+  background: var(--panel);
   border: 1px solid var(--line-2);
   box-shadow: var(--shadow);
   font-weight: 500;
   animation: toast 220ms var(--ease);
 }
 .toast.ok {
-  border-color: rgba(52, 245, 160, 0.4);
+  border-color: var(--line);
 }
 .toast.warn {
-  border-color: rgba(245, 165, 36, 0.5);
+  border-color: var(--line);
 }
 @keyframes toast {
   from {
@@ -1383,7 +1382,7 @@ kbd {
 .scrim {
   position: fixed;
   inset: 0;
-  background: rgba(31, 37, 48, 0.28);
+  background: var(--scrim);
   backdrop-filter: blur(2px);
   z-index: 50;
   display: grid;
@@ -4315,7 +4314,7 @@ kbd {
 .title-top .forge-grow { flex: 1; }
 .title-mark { opacity: .85; display: inline-flex; }
 .title-link { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2); padding: 6px 8px; border-radius: 8px; }
-.title-link:hover { color: var(--text); background: rgba(255,255,255,.05); }
+.title-link:hover { color: var(--text); background: var(--panel-2); }
 .title-col { position: absolute; left: max(32px, calc(50vw - 560px)); top: 50%; transform: translateY(-52%); width: min(420px, calc(100vw - 64px)); }
 .title-word { margin: 0; font: 800 clamp(56px, 8vw, 104px)/0.9 Inter, sans-serif; letter-spacing: 0.08em; color: var(--text); text-shadow: 0 2px 30px rgba(0,0,0,.5); }
 .title-word::after { content: ""; display: block; width: 72px; height: 3px; margin-top: 18px; border-radius: 2px; background: var(--sig-high); box-shadow: 0 0 14px rgba(52,245,160,.6); }
@@ -4410,10 +4409,10 @@ body:lang(zh-CN) {
 
 /* Saves menu on the title screen */
 .saves { position: relative; }
-.saves-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: 300px; padding: 10px; border-radius: 14px; background: linear-gradient(180deg, #1d2235, #151926); border: 1px solid rgba(255,255,255,.1); box-shadow: 0 18px 50px rgba(0,0,0,.5); display: flex; flex-direction: column; gap: 2px; animation: reveal-fade .15s ease-out; }
+.saves-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: 300px; padding: 6px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow-2); display: flex; flex-direction: column; gap: 1px; animation: reveal-fade .15s ease-out; }
 .saves-pop p { margin: 2px 4px 8px; font-size: 12px; line-height: 1.45; color: var(--text-3); }
-.saves-pop button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 9px; font-size: 13px; color: var(--text-2); }
-.saves-pop button:hover, .saves-pop button:focus-visible { background: rgba(255,255,255,.06); color: var(--text); }
+.saves-pop button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--radius-sm); font-size: 13px; color: var(--text); }
+.saves-pop button:hover, .saves-pop button:focus-visible { background: var(--panel-2); color: var(--text); }
 
 /* ---------- Your journey: the "I learned a ton" payoff ---------- */
 .journey { height: 100%; overflow: auto; background: radial-gradient(900px 500px at 80% -10%, rgba(52,245,160,.08), transparent 60%), var(--bg); }

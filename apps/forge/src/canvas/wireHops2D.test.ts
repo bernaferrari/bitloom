@@ -3,7 +3,7 @@ import { G, type Circuit, type Project } from "../model/types";
 import { Engine } from "../sim/engine";
 import { buildScene, computeNets, pickWire, pointAtLength } from "./scene";
 import { wirePath2D } from "./wireHops2D";
-import { FlowLayer } from "./flowLayer";
+import { FlowLayer, underpassGap } from "./flowLayer";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -20,12 +20,12 @@ function crossingProject(reverse = false): Project {
   return { id: "crossings", name: "Crossings", main: "main", updatedAt: 0, circuits: { main: circuit } };
 }
 
-describe("2D crossings are plain, like a printed schematic", () => {
-  it.each([false, true])("draws an unconnected crossing straight through, still knows it and keeps both wires pickable (%s)", (reverse) => {
+describe("2D crossings are underpasses: the vertical wire breaks, only a dot connects", () => {
+  it.each([false, true])("keeps the over-wire straight, still knows the crossing and keeps both wires pickable (%s)", (reverse) => {
     const project = crossingProject(reverse), circuit = project.circuits.main!;
     const engine = new Engine(); engine.compile(project, "main");
     const scene = buildScene(circuit, project), over = scene.wireById.get("over")!;
-    // The crossing is known (3D lays one cable over the other) but 2D draws no jump.
+    // Horizontal over vertical, in 2D and 3D alike; the over-wire itself never bends.
     expect(scene.hops).toContainEqual({ x: 12, y: 5, over: "over", under: "under" });
     expect(over.px.every((point) => point.y === 5 * G)).toBe(true);
     expect(over.bridges).toEqual([]);
@@ -63,19 +63,25 @@ describe("2D overpass shapes", () => {
 
 
 describe("2D crossing paint", () => {
-  it("paints the over-wire as one straight stroke with no separator cut", () => {
+  it("cuts a clean gap of board around the over-wire in the under-wire, then repaints the over-wire through it", () => {
     class FakePath {
       paths: string[];
+      rects: number[][] = [];
       constructor(path = "") { this.paths = path ? [path] : []; }
       addPath(path: FakePath) { this.paths.push(...path.paths); }
+      rect(...r: number[]) { this.rects.push(r); }
     }
     vi.stubGlobal("Path2D", FakePath);
     vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
     vi.stubGlobal("cancelAnimationFrame", vi.fn());
-    const context = new Proxy<Record<string, unknown>>({}, { get(target, key) {
-      if (!(String(key) in target)) target[String(key)] = vi.fn();
-      return target[String(key)];
-    } });
+    const ops: string[] = [];
+    const context = new Proxy<Record<string, unknown>>({}, {
+      get(target, key) {
+        if (!(String(key) in target)) target[String(key)] = vi.fn();
+        return target[String(key)];
+      },
+      set(target, key, value) { if (key === "globalCompositeOperation") ops.push(String(value)); target[String(key)] = value; return true; },
+    });
     const canvas = () => ({ width: 0, height: 0, getContext: () => context }) as unknown as HTMLCanvasElement;
     const project = crossingProject(), engine = new Engine(); engine.compile(project, "main");
     const scene = buildScene(project.circuits.main!, project), wire = scene.wireById.get("over")!;
@@ -84,8 +90,47 @@ describe("2D crossing paint", () => {
       layer.setScene(scene, computeNets(scene, engine)); layer.setView({ x: 0, y: 0, zoom: 2 }, 1000, 1000); layer.flush();
       const stroke = context.stroke as ReturnType<typeof vi.fn>;
       const painted = stroke.mock.calls.flatMap(([path]) => path instanceof FakePath ? path.paths : []);
-      expect(painted).toContain(wire.d);
-      expect(context.clip).not.toHaveBeenCalled();
+      expect(painted.filter((d) => d === wire.d).length).toBeGreaterThanOrEqual(2);
+      expect(ops).toContain("destination-out");
+      const fill = context.fill as ReturnType<typeof vi.fn>;
+      const holes = fill.mock.calls.map(([path]) => path).find((path): path is FakePath => path instanceof FakePath && path.rects.length > 0)!;
+      expect(holes.rects).toHaveLength(1);
+      const [x, y, w, h] = holes.rects[0]!;
+      // Centred on the vertical wire at the crossing, taller than the over-wire by a clear gap each side.
+      expect(x! + w! / 2).toBeCloseTo(12 * G);
+      expect(y! + h! / 2).toBeCloseTo(5 * G);
+      expect(h!).toBeGreaterThan(3 * 1.5);
+      expect(context.clip).toHaveBeenCalledWith(holes);
     } finally { layer.dispose(); }
+  });
+
+  it("keeps the gap readable zoomed out and modest zoomed in", () => {
+    expect(underpassGap(2, 1)).toBeCloseTo(2.5);
+    expect(underpassGap(2, 0.6) * 0.6).toBeGreaterThanOrEqual(1.99);
+    expect(underpassGap(2, 0.05)).toBeLessThanOrEqual(G / 3);
+  });
+});
+
+describe("2D junctions are clean T's", () => {
+  it("keeps a branch's corner square at its junction node, so a fork never reads as a brace", () => {
+    const circuit: Circuit = { id: "main", name: "Fork", notes: [], parts: [
+      { id: "b", kind: "switch", x: 0, y: 6, rot: 0, props: {} },
+      { id: "u", kind: "led", x: 20, y: 2, rot: 0, props: {} },
+      { id: "d", kind: "led", x: 20, y: 12, rot: 0, props: {} },
+    ], wires: [
+      { id: "up", from: { part: "b", pin: "o" }, to: { part: "u", pin: "i" } },
+      { id: "down", from: { part: "b", pin: "o" }, to: { part: "d", pin: "i" } },
+    ] };
+    const project: Project = { id: "fork", name: "Fork", main: "main", updatedAt: 0, circuits: { main: circuit } };
+    const scene = buildScene(circuit, project);
+    expect(scene.junctions).toHaveLength(1);
+    const node = scene.junctions[0]!;
+    for (const id of ["up", "down"]) {
+      const w = scene.wireById.get(id)!;
+      expect(w.square).toContainEqual({ x: node.x * G, y: node.y * G });
+      // The path passes straight through the node's corner: a line join there, never a curve.
+      expect(w.d).toContain(`L${node.x * G} ${node.y * G}`);
+      expect(w.d).not.toContain(`Q${node.x * G} ${node.y * G}`);
+    }
   });
 });

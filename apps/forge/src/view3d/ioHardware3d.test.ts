@@ -1,4 +1,5 @@
 import { MACHINE_FINISH } from "./tokens3d";
+import { STAGE } from "./theme3d";
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { bulbLook, controlLook, createIOHardware3D, readoutLook, type IOHardwareResources } from "./ioHardware3d";
@@ -43,7 +44,7 @@ describe("physical input and indicator hardware", () => {
     }
   });
 
-  it("prints an exact 0, 1 or X directly on the bulb, lit in its own colour only for 1", () => {
+  it("prints an exact 0, 1 or X in mono on the LED lens, lit in its own colour only for 1", () => {
     const { callbacks } = resources(), hardware = createIOHardware3D({ kind: "led", w: 0.2, h: 0.2, color: "#ff5a5f" }, callbacks);
     const lens = hardware.group.getObjectByName("io-led-lens") as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
     const value = hardware.group.getObjectByName("io-led-value") as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
@@ -61,7 +62,7 @@ describe("physical input and indicator hardware", () => {
     hardware.update(signals[1]); expect(lens.material.emissiveIntensity).toBeGreaterThan(0);
   });
 
-  it("seats a round glass dome on a white ceramic base, like the other hardware", () => {
+  it("sets a flat round lens in a thin bezel of the part finish: no dome, no socket", () => {
     const hardware = createIOHardware3D({ kind: "led", w: 0.2, h: 0.2 }, resources().callbacks);
     hardware.group.updateMatrixWorld(true);
     const ray = new THREE.Raycaster(new THREE.Vector3(0.1, 1, 0.1), new THREE.Vector3(0, -1, 0));
@@ -69,32 +70,42 @@ describe("physical input and indicator hardware", () => {
     expect(first?.object.name).toBe("io-led-lens");
     const rim = hardware.group.getObjectByName("io-led-housing") as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial[]>;
     expect(`#${rim.material[0]!.color.getHexString()}`).toBe(MACHINE_FINISH.ceramic.toLowerCase());
+    const lens = hardware.group.getObjectByName("io-led-lens") as THREE.Mesh;
+    lens.geometry.computeBoundingBox();
+    const box = lens.geometry.boundingBox!;
+    // A lens, not a dome: far wider than it is tall.
+    expect(box.max.y - box.min.y).toBeLessThan((box.max.x - box.min.x) / 6);
+    expect(hardware.group.getObjectByName("io-led-aura")).toBeUndefined();
   });
 
-  it("slides the toggle knob to the 1 side, colours the pill like the board and centres it when unknown", () => {
+  it("slides the square block to the 1 end of a slot coloured like the board, and parks it mid-slot when unknown", () => {
     const hardware = createIOHardware3D({ kind: "switch", w: 0.4, h: 0.2 }, resources().callbacks);
     const knob = hardware.group.getObjectByName("io-switch-knob")!;
-    const pill = hardware.group.getObjectByName("io-switch-housing") as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+    const slot = hardware.group.getObjectByName("io-switch-track") as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+    const value = hardware.group.getObjectByName("io-switch-value")!;
     hardware.update(signals[0]); const low = knob.position.x;
-    expect(pill.material.color.getHexString()).toBe(controlLook(signals[0]).fill.slice(1));
+    expect(slot.material.color.getHexString()).toBe(controlLook(signals[0]).fill.slice(1));
     hardware.update(signals[1]); const high = knob.position.x;
-    expect(pill.material.color.getHexString()).toBe(controlLook(signals[1]).fill.slice(1));
+    expect(slot.material.color.getHexString()).toBe(controlLook(signals[1]).fill.slice(1));
     expect(high).toBeGreaterThan(low);
-    expect(low + high).toBeCloseTo(0.4);
-    hardware.update(signals[2]); expect(knob.position.x).toBeCloseTo(0.2);
+    // The slot sits on the left like the 2D toggle; the value is printed on the body to its right.
+    expect(high).toBeLessThan(0.26);
+    expect(value.position.x).toBeGreaterThan(high);
+    hardware.update(signals[2]); expect(knob.position.x).toBeCloseTo((low + high) / 2);
     expect(hardware.group.userData.state).toBe("unknown");
   });
 
   it("animates a toggle only when asked, over the board's 160 ms", () => {
     const hardware = createIOHardware3D({ kind: "switch", w: 0.4, h: 0.2 }, resources().callbacks);
     const knob = hardware.group.getObjectByName("io-switch-knob")!;
+    hardware.update(signals[1]); const high = knob.position.x;
     hardware.update(signals[0]); const low = knob.position.x;
     hardware.update(signals[1], true);
     expect(knob.position.x).toBeCloseTo(low);
     expect(hardware.advance(0.08)).toBe(true);
     expect(knob.position.x).toBeGreaterThan(low);
     expect(hardware.advance(0.1)).toBe(false);
-    expect(knob.position.x).toBeCloseTo(0.3);
+    expect(knob.position.x).toBeCloseTo(high);
   });
 
   it("depresses the matching momentary cap only while the observed signal is high", () => {
@@ -135,7 +146,7 @@ describe("physical input and indicator hardware", () => {
     });
     expect(a.pickables.length).toBeLessThanOrEqual(6);
   });
-  it("warms a bulb up in ~70 ms and cools it in ~140 ms, with its glow following the glass", () => {
+  it("warms an LED up in ~70 ms and cools it in ~140 ms, with its glow following the lens", () => {
     const { callbacks } = resources();
     const bulb = createIOHardware3D({ kind: "led", w: 0.2, h: 0.2 }, callbacks);
     bulb.update({ v: 0, u: 0 });
@@ -145,9 +156,9 @@ describe("physical input and indicator hardware", () => {
     expect(lens.material.emissiveIntensity).toBe(0);
     expect(bulb.advance(0.035)).toBe(true);
     expect(lens.material.emissiveIntensity).toBeGreaterThan(0.3);
-    expect(lens.material.emissiveIntensity).toBeLessThan(1.15);
+    expect(lens.material.emissiveIntensity).toBeLessThan(STAGE.ledGlow);
     expect(bulb.advance(0.05)).toBe(false);
-    expect(lens.material.emissiveIntensity).toBeCloseTo(1.15);
+    expect(lens.material.emissiveIntensity).toBeCloseTo(STAGE.ledGlow);
     expect(halo.visible).toBe(true);
     bulb.update({ v: 0, u: 0 }, true);
     bulb.advance(0.07);

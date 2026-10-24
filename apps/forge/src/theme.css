@@ -69,14 +69,17 @@
   --seg-off: #2a313d;
 
   /* Shape, depth, type, motion. */
-  --radius-sm: 8px;
-  --radius: 12px;
-  --radius-lg: 16px;
-  --shadow-1: 0 1px 2px rgba(31, 37, 48, 0.06), 0 1px 1px rgba(31, 37, 48, 0.04);
-  --shadow-2: 0 6px 20px rgba(31, 37, 48, 0.1), 0 1px 3px rgba(31, 37, 48, 0.06);
-  --shadow-3: 0 18px 48px rgba(31, 37, 48, 0.16), 0 2px 6px rgba(31, 37, 48, 0.08);
+  /* Precision: small radii, hairlines, almost no shadow (DESIGN-SYSTEM.md, Direction). */
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 10px;
+  --shadow-1: 0 1px 1px rgba(31, 37, 48, 0.04);
+  --shadow-2: 0 2px 8px rgba(31, 37, 48, 0.06), 0 0 0 1px rgba(31, 37, 48, 0.04);
+  --shadow-3: 0 12px 32px rgba(31, 37, 48, 0.12), 0 0 0 1px rgba(31, 37, 48, 0.05);
   --shadow: var(--shadow-2);
   --font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Numbers, ids, pins, formulas, costs and timings. Hindi and Chinese add fallbacks in styles.css. */
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --text-xs: 12px;
   --text-sm: 13px;
   --text-md: 15px;
@@ -89,6 +92,8 @@
   --space-section: 56px;
   --space-section-sm: 40px;
   --focus: 0 0 0 3px rgba(67, 82, 214, 0.35);
+  /* Behind dialogs and sheets. */
+  --scrim: rgba(31, 37, 48, 0.28);
   --ease: cubic-bezier(0.2, 0.9, 0.2, 1);
 
   /* Game chrome used to be dark glass; it is now the same white card as everything else. */
@@ -112,6 +117,142 @@
   --forge-paint-depth: rgba(31, 37, 48, 0.1);
   --forge-paint-shadow: rgba(31, 37, 48, 0.06);
   --forge-paint-logo: #1f2530;
+
+  /* Board-only: parts, displays, pins, notes and heat (moved from render/clearBoard.css). */
+  --switch-off-ink: var(--text-3);
+  --knob-rim: rgba(31, 37, 48, 0.28);
+  --btn-skirt: #c3c8d0;
+  --btn-rim: #9aa1ab;
+  --btn-rim-on: #178a5c;
+  --sig-high-bg: #e3f5ec;
+  --sig-high-text: #137a50;
+  --sig-x-text: #a86a00;
+  --sig-bus-bg: rgba(47, 127, 216, 0.1);
+  --sig-x-bg: #fdf3dd;
+  --bulb-x: #fdf3dd;
+  --bulb-rim-on: rgba(31, 37, 48, 0.3);
+  --bulb-rim-off: #9aa1ab;
+  --lcd-rim: #0f141c;
+  --lcd-bus: #8cc4ff;
+  --lcd-dim: #8b95a5;
+  /* Heat and the critical path: warm, never a signal colour. */
+  --board-heat: #f08a3c;
+  --board-hover: rgba(31, 37, 48, 0.14);
+  --note-bg: #fbf8ec;
+  --note-line: #e6dfc4;
+  --note-ink: #4a4636;
+  --marker-bg: #ffffff;
+  /* How much of its own colour a dark LED's lens shows. */
+  --led-tint: 16%;
+  /* The quiet well a value sits in on probes, number inputs and readouts (2D and 3D). */
+  --board-field: #f2efe8;
+}
+
+
+/*
+ * Night bench: the dark theme (DESIGN-SYSTEM.md, Direction). Only tokens change here; every screen,
+ * the 2D board and 3D read these. Signal meaning is the same as in the light theme.
+ */
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --canvas: #12151c;
+  --bg: #12151c;
+  --panel: #1a1e28;
+  --panel-2: #20252f;
+  --panel-3: #272c38;
+  --line: #2a2f3c;
+  --line-2: #363c4b;
+
+  --text: #e7eaf2;
+  --text-2: #aab0c0;
+  --text-3: #7d8497;
+
+  --accent: #7c8cff;
+  --accent-2: #93a0ff;
+  --accent-bg: rgba(124, 140, 255, 0.14);
+  --on-accent: #0f1220;
+
+  --sig-high: #4ade9b;
+  --sig-high-ink: #0f1a14;
+  --sig-low: #4a5163;
+  --sig-bus: #5aa9ff;
+  --sig-x: #f5b342;
+  --sig-err: #ff6b6b;
+  --sig-none: #3a4050;
+
+  --tag-violet: #b48cf2;
+  --tag-pink: #f08cbf;
+  --tag-teal: #4cc3c9;
+  --tag-brown: #c9935f;
+  --tag-black: #c4c9d6;
+  --tag-olive: #c2c25a;
+
+  --part-bg: #1a1e28;
+  --part-stroke: #aab0c0;
+  --gate-fill: #1a1e28;
+  --gate-stroke: #aab0c0;
+  --gate-ink: #e7eaf2;
+  --gate-caption: #7d8497;
+  --pin-idle: #7d8497;
+  --pin-in: #7d8497;
+  --pin-out: #aab0c0;
+  --grid-dot: #262b37;
+  --knob: #e7eaf2;
+  --knob-on: #eef1f6;
+  --btn-cap: #2a2f3c;
+  --switch-off-bg: #2a2f3c;
+  --switch-on-bg: #4ade9b;
+  --switch-on-ink: #0f1a14;
+  --led-off: #272c38;
+  --bulb-on: #ffd166;
+  --bulb-off: #272c38;
+  --bulb-rim: #5d6477;
+  --bulb-ink-off: #7d8497;
+  --lcd-bg: #0b0e14;
+  --lcd-ink: #7dffc4;
+  --seg-off: #1d222c;
+
+  --shadow-1: none;
+  --shadow-2: 0 0 0 1px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-3: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 16px 40px rgba(0, 0, 0, 0.45);
+  --focus: 0 0 0 3px rgba(124, 140, 255, 0.4);
+  --scrim: rgba(5, 7, 12, 0.55);
+
+  --gm-glass: rgba(26, 30, 40, 0.96);
+  --gm-glass-2: #1a1e28;
+  --gm-edge: rgba(255, 255, 255, 0.06);
+  --gm-edge-2: rgba(255, 255, 255, 0.12);
+  --workspace-panel: rgba(26, 30, 40, 0.96);
+  --forge-paint-depth: rgba(0, 0, 0, 0.3);
+  --forge-paint-shadow: rgba(0, 0, 0, 0.25);
+  --forge-paint-logo: #e7eaf2;
+
+  /* Board-only, Night bench. */
+  --switch-off-ink: var(--text-3);
+  --knob-rim: rgba(0, 0, 0, 0.35);
+  --btn-skirt: #12151c;
+  --btn-rim: #4a5163;
+  --btn-rim-on: #2fae74;
+  --sig-high-bg: rgba(74, 222, 155, 0.14);
+  --sig-high-text: #4ade9b;
+  --sig-x-text: #f5b342;
+  --sig-bus-bg: rgba(90, 169, 255, 0.14);
+  --sig-x-bg: rgba(245, 179, 66, 0.14);
+  --bulb-x: rgba(245, 179, 66, 0.16);
+  --bulb-rim-on: rgba(255, 255, 255, 0.22);
+  --bulb-rim-off: #4a5163;
+  --lcd-rim: #000000;
+  --lcd-bus: #8cc4ff;
+  --lcd-dim: #7d8497;
+  --board-heat: #ff9a52;
+  --board-hover: rgba(0, 0, 0, 0.5);
+  --note-bg: #20242d;
+  --note-line: #3a3a30;
+  --note-ink: #d8d4c2;
+  --marker-bg: #1a1e28;
+  --led-tint: 9%;
+  --board-field: #222732;
 }
 
 body {

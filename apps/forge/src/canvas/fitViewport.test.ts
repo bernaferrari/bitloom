@@ -54,7 +54,9 @@ describe("explicit circuit framing", () => {
     expect((left + right) / 2).toBeCloseTo(width / 2, 8);
     expect(left).toBeGreaterThanOrEqual(insets.left - 0.001);
     expect(right).toBeLessThanOrEqual(width - insets.right + 0.001);
-    expect(right - left).toBeGreaterThan(500);
+    // Working scale (DESIGN-SYSTEM.md, Precision): a tiny board may open up to 2.4×, never a showcase blow-up.
+    expect(camera.zoom).toBeLessThanOrEqual(2.4);
+    expect(right - left).toBeGreaterThan(400);
     expect(top).toBeGreaterThanOrEqual(card.y + card.h + 20);
     expect(bottom).toBeLessThanOrEqual(hotbar.y - 20);
     expect(canvasControlBox(svg, ".missing")).toBeUndefined();
@@ -99,6 +101,17 @@ describe("goal card docked at the left", () => {
   });
   it("keeps only a thin side margin on a phone", () => {
     expect(lessonFitInsets(390, 788).left).toBe(12);
+  });
+});
+
+describe("working scale", () => {
+  it("lets very small boards open closer and eases normal boards down to 1.6×", async () => {
+    const { workingMaxZoom } = await import("./fitViewport");
+    expect(workingMaxZoom({ x0: 0, y0: 0, x1: 240, y1: 80 })).toBeCloseTo(2.4);
+    expect(workingMaxZoom({ x0: 0, y0: 0, x1: 1200, y1: 600 })).toBeCloseTo(1.6);
+    const mid = workingMaxZoom({ x0: 0, y0: 0, x1: 500, y1: 200 });
+    expect(mid).toBeGreaterThan(1.6);
+    expect(mid).toBeLessThan(2.4);
   });
 });
 

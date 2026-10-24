@@ -16,7 +16,6 @@ import { opPlain, programUi, programWhy } from "./programCopy";
 import { PALETTE, opFormula, usedOps, usesMemory } from "./machine";
 import { FrontPanel } from "./FrontPanel";
 import { useMachine } from "./useMachine";
-import { Stars } from "../ui/game/Stars";
 import type { PuzzleWithRef } from "./puzzles";
 import { I } from "../ui/icons";
 import { assembleIsa, opExample, opSyntax } from "../isa/assemble";
@@ -380,7 +379,6 @@ function LabBody({
                         ? `${prog.errors[0].where} · ${prog.errors[0].message}`
                         : ""}
               </b>
-              {passed && <Stars n={stars} className="cs-cpu-stars" size={20} label={`${stars}/3`} />}
             </div>
             {grade.pass && notYours ? (
               <>

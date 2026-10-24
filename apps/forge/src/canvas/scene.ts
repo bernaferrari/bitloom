@@ -49,6 +49,8 @@ export interface WireInfo {
   bridges: Vec[][];
   /** Rounded SVG path in world pixels (also used to build a canvas Path2D). */
   d: string;
+  /** Corners (world px) kept square because they sit on a junction node: a clean T, never a brace. */
+  square: Vec[];
   /** Cumulative pixel length at each route point; last entry = total length. */
   cum: number[];
   len: number;
@@ -126,16 +128,21 @@ function longestRunMid(pts: Vec[]): Vec | null {
 
 const samePts = (p: Vec[], q: Vec[]) => p.length === q.length && p.every((v, i) => v.x === q[i]!.x && v.y === q[i]!.y);
 
-function wireInfo(wire: Wire, from: PartInfo, to: PartInfo, prev: WireInfo | undefined, planned: Vec[] | undefined): WireInfo | null {
+/** Junction nodes by grid key, for squaring the corners that meet them. */
+export const nodeKey = (x: number, y: number) => `${Math.round(x * 100)},${Math.round(y * 100)}`;
+
+function wireInfo(wire: Wire, from: PartInfo, to: PartInfo, prev: WireInfo | undefined, planned: Vec[] | undefined, nodes: Set<string>): WireInfo | null {
   const a = from.pins.find((p) => p.spec.id === wire.from.pin);
   const b = to.pins.find((p) => p.spec.id === wire.to.pin);
   if (!a || !b) return null;
   const pts = planned ?? routeWithVia(a.pos, a.dir, b.pos, b.dir, wire.via);
-  if (prev && prev.wire === wire && prev.from === from && prev.to === to && samePts(prev.pts, pts)) return prev;
+  const corners: Vec[] = [];
+  if (nodes.size) for (let i = 1; i < pts.length - 1; i++) if (nodes.has(nodeKey(pts[i]!.x, pts[i]!.y))) corners.push({ x: pts[i]!.x * G, y: pts[i]!.y * G });
+  if (prev && prev.wire === wire && prev.from === from && prev.to === to && samePts(prev.pts, pts) && samePts(prev.square, corners)) return prev;
   // Schematic convention (IEEE 315, KiCad, Logisim): wires that are not connected simply cross;
   // only a junction dot means connected. The crossing points stay known (`hops`) for 3D, where a
   // cable really does lie over another, but the 2D line is drawn straight through.
-  const visual = wirePath2D(pts.map((p) => ({ x: p.x * G, y: p.y * G })), []);
+  const visual = wirePath2D(pts.map((p) => ({ x: p.x * G, y: p.y * G })), [], corners);
   const px = visual.points;
   const cum = [0];
   let x0 = Infinity,
@@ -156,6 +163,7 @@ function wireInfo(wire: Wire, from: PartInfo, to: PartInfo, prev: WireInfo | und
     pts,
     px,
     d: visual.path,
+    square: corners,
     bridges: visual.bridges,
     cum,
     len: cum[cum.length - 1]!,
@@ -211,12 +219,12 @@ function obstacleOf(p: PartInfo) {
  * Index a circuit for rendering. Pass the previous scene to reuse parts and wire routes that did not change
  * (dragging one part re-routes only the wires touching it).
  */
-export function buildScene(circuit: Circuit, project: Project, prev?: Scene | null): Scene {
+export function buildScene(circuit: Circuit, project: Project, prev?: Scene | null, settle = false): Scene {
   // React's development double render asks for the same scene twice in a row: hand back the first.
   const last = lastBuild;
   const stamp = stampOf(circuit);
   if (last && last.circuit === circuit && last.project === project && last.prev === (prev ?? null) && sameStamp(last.stamp, stamp)) return last.scene;
-  const scene = buildSceneNow(circuit, project, prev);
+  const scene = buildSceneNow(circuit, project, prev, settle);
   lastBuild = { circuit, project, prev: prev ?? null, scene, stamp };
   return scene;
 }
@@ -232,7 +240,7 @@ function stampOf(circuit: Circuit): unknown[] {
 }
 const sameStamp = (a: unknown[], b: unknown[]) => a.length === b.length && a.every((v, i) => v === b[i]);
 
-function buildSceneNow(circuit: Circuit, project: Project, prev?: Scene | null): Scene {
+function buildSceneNow(circuit: Circuit, project: Project, prev: Scene | null | undefined, settle: boolean): Scene {
   const reuse = prev && prev.circuit.id === circuit.id ? prev : null;
   const parts: PartInfo[] = [];
   const partById = new Map<string, PartInfo>();
@@ -258,7 +266,8 @@ function buildSceneNow(circuit: Circuit, project: Project, prev?: Scene | null):
     if (link?.req) reqs.push(link.req);
   }
   // Automatic routes go around part bodies (the same obstacles routeCircuit uses for thumbnails and 3D).
-  const plan = planRoutes(reqs, parts.map(obstacleOf), reuse?.plan);
+  // `settle`: an idle re-plan finishes the detours an edit's frame budget left undone.
+  const plan = planRoutes(reqs, parts.map(obstacleOf), reuse?.plan, { settle });
   // Clock lines: every branch of a signal that comes from a clock or reaches a clock input.
   const clockSources = new Set<string>();
   circuit.wires.forEach((w, i) => {
@@ -271,6 +280,7 @@ function buildSceneNow(circuit: Circuit, project: Project, prev?: Scene | null):
   const fanout = new Map<string, number>();
   const connectedIn = new Set<string>();
   const connectedOut = new Set<string>();
+  const nodes = new Set(plan.junctions.map((j) => nodeKey(j.x, j.y)));
   for (let i = 0; i < circuit.wires.length; i++) {
     const w = circuit.wires[i]!;
     const link = links[i];
@@ -282,7 +292,7 @@ function buildSceneNow(circuit: Circuit, project: Project, prev?: Scene | null):
     const from = partById.get(w.from.part);
     const to = partById.get(w.to.part);
     if (!from || !to) continue;
-    let info = wireInfo(w, from, to, reuse?.wireById.get(w.id), plan.routes.get(w.id));
+    let info = wireInfo(w, from, to, reuse?.wireById.get(w.id), plan.routes.get(w.id), nodes);
     if (!info) continue;
     const clock = clockSources.has(outKey);
     if ((info.idx !== wires.length && info.idx !== -1) || (info.clock ?? false) !== clock) info = { ...info };

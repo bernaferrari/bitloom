@@ -1,11 +1,10 @@
 /*
- * Puzzle map: each chapter is one road of puzzles in play order. Solved stops are green (a 1),
- * the next one is the indigo action, open ones are white, locked ones are small and quiet.
- * Lessons, workshop goals, orders and programs ride along as small chips beside their puzzle.
+ * Puzzle map, drawn like a research tree: one hairline track per chapter in play order, small
+ * rounded-square nodes carrying the puzzle id in mono (02.06). Solved = green, Up next = an indigo
+ * outline with a small Play action, open = ink outline, locked = a quiet square on a dashed track.
+ * Lessons, workshop goals, orders and programs ride along as small tags beside their puzzle.
  */
 .cs-map {
-  /* The soft indigo of the stretch to the next puzzle and its halo. */
-  --road-next: #d9ddf8;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -22,6 +21,11 @@
   margin: 0 auto;
   padding: 40px var(--screen-pad) 96px;
 }
+.cs-map .mono,
+.cs-map-code {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
 
 /* ---------- Hero: how far you are, what is next ---------- */
 .cs-map-hero {
@@ -29,7 +33,9 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  margin-bottom: 24px;
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
   flex-wrap: wrap;
 }
 .cs-map-hero h1 {
@@ -48,9 +54,9 @@
 }
 .cs-map progress {
   width: 160px;
-  height: 6px;
+  height: 4px;
   border: 0;
-  border-radius: 3px;
+  border-radius: 2px;
   background: var(--panel-3);
   overflow: hidden;
   appearance: none;
@@ -59,7 +65,7 @@
   background: var(--panel-3);
 }
 .cs-map progress::-webkit-progress-value {
-  border-radius: 3px;
+  border-radius: 2px;
   background: var(--sig-high);
 }
 .cs-map progress::-moz-progress-bar {
@@ -68,18 +74,17 @@
 .cs-map-play {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  min-width: 280px;
+  gap: 16px;
+  min-height: 48px;
+  min-width: 260px;
   max-width: 100%;
-  padding: 8px 20px 8px 10px;
+  padding: 6px 14px 6px 16px;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   background: var(--accent);
   color: var(--on-accent);
   text-align: start;
   cursor: pointer;
-  box-shadow: var(--shadow-1);
   transition: background 120ms;
 }
 .cs-map-play:hover {
@@ -89,15 +94,9 @@
   outline: none;
   box-shadow: var(--focus);
 }
-.cs-map-play-icon {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  padding-left: 2px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
+.cs-map-play > svg {
+  flex: none;
+  margin-inline-start: auto;
 }
 .cs-map-play-text {
   display: flex;
@@ -105,8 +104,10 @@
   min-width: 0;
 }
 .cs-map-play-text small {
-  font-size: var(--text-xs);
-  opacity: 0.85;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  opacity: 0.8;
 }
 .cs-map-play-text b {
   overflow: hidden;
@@ -120,7 +121,7 @@
   color: var(--text-2);
 }
 
-/* ---------- The road: one continuous road through every chapter ---------- */
+/* ---------- The track: one continuous hairline through every chapter ---------- */
 .cs-map-lane {
   margin-top: 8px;
 }
@@ -134,41 +135,35 @@
   overflow: visible;
   pointer-events: none;
 }
-.cs-map-road-edge,
 .cs-map-road-base,
 .cs-map-road-fill {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* A soft white road with a subtle edge, sitting on the paper. */
-.cs-map-road-edge {
-  stroke: var(--line-2);
-  stroke-width: 16;
-}
-.cs-map-road-edge[data-locked] {
-  stroke: var(--line);
-}
 .cs-map-road-base {
-  stroke: var(--panel);
-  stroke-width: 12;
+  stroke: var(--text-3);
+  stroke-width: 1.5;
 }
 .cs-map-road-base[data-locked] {
-  stroke: var(--panel-2);
+  stroke: var(--line-2);
+  stroke-dasharray: 3 5;
+  stroke-linecap: butt;
 }
 /* The stretch from where you are to the next puzzle. */
 .cs-map-road-base[data-next] {
-  stroke: var(--road-next);
+  stroke: var(--accent);
+  stroke-width: 2;
 }
 .cs-map-road-fill {
   stroke: var(--sig-high);
-  stroke-width: 10;
+  stroke-width: 2;
 }
-/* A puzzle solved since the map was last open: its stretch of road fills in once. */
+/* A puzzle solved since the map was last open: its stretch of track fills in once. */
 .cs-map-road-fill[data-fresh] {
   stroke-dasharray: 1 1;
   stroke-dashoffset: 1;
-  animation: cs-map-fill 800ms var(--ease) 350ms forwards;
+  animation: cs-map-fill 700ms var(--ease) 300ms forwards;
 }
 @keyframes cs-map-fill {
   to {
@@ -180,32 +175,47 @@
   padding: 0;
   list-style: none;
 }
-/* Something centred on the road (a puzzle, a signpost badge). */
+/* Something centred on the track (a puzzle, a chapter node). */
 .cs-map-at {
   position: absolute;
   transform: translate(-50%, -50%);
 }
-/* A block beside the road. */
+/* A block beside the track. */
 .cs-map-box {
   position: absolute;
   display: flex;
   min-width: 0;
 }
 
-/* ---------- Chapter signposts ---------- */
-.cs-map-sign-badge {
+/* ---------- Chapter headers ---------- */
+.cs-map-sign-node {
   display: grid;
   place-items: center;
-  padding: 4px;
-  border-radius: 14px;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--text-2);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font: 600 12px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.cs-map-sign[data-state="done"] .cs-map-sign-node {
+  border-color: var(--sig-high);
+  background: color-mix(in srgb, var(--sig-high) 12%, var(--panel));
+  color: var(--sig-high);
+}
+.cs-map-sign[data-state="locked"] .cs-map-sign-node {
+  border: 1px dashed var(--line-2);
   background: var(--bg);
+  color: var(--text-3);
 }
 .cs-map-sign-text {
   align-items: center;
   gap: 16px;
   padding: 0 4px 0 6px;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text);
   text-align: start;
@@ -222,21 +232,23 @@
 }
 .cs-map-sign-copy small {
   color: var(--text-3);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font: 500 11px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .cs-map-sign-copy b {
   font-size: var(--text-md);
   font-weight: 600;
+  letter-spacing: -0.01em;
 }
 .cs-map-sign[data-expanded] .cs-map-sign-copy b {
+  margin-top: 2px;
   font-size: var(--text-xl);
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
 .cs-map-sign-goal {
-  margin-top: 2px;
+  margin-top: 4px;
   color: var(--text-2);
   font-size: var(--text-sm);
 }
@@ -244,11 +256,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 8px;
+  margin-top: 10px;
   color: var(--text-2);
   font-size: var(--text-xs);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
 }
 .cs-map-sign-progress progress {
   width: 140px;
@@ -256,8 +266,6 @@
 .cs-map-sign-count {
   color: var(--text-3);
   font-size: var(--text-xs);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .cs-map-sign[data-state="locked"] .cs-map-sign-copy b {
@@ -267,13 +275,14 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
   color: var(--text-3);
 }
 .cs-map-sign-text:hover .cs-map-sign-toggle {
   background: var(--panel-3);
+  color: var(--text);
 }
 .cs-map-sign-toggle svg {
   transition: transform 160ms var(--ease);
@@ -282,78 +291,89 @@
   transform: rotate(180deg);
 }
 
-/* ---------- Puzzles ---------- */
+/* ---------- Puzzle nodes ---------- */
 .cs-map-dot {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 32px;
   padding: 0;
-  border: 2px solid var(--text-3);
-  border-radius: 50%;
+  border: 1.5px solid var(--text-2);
+  border-radius: var(--radius-sm);
   background: var(--panel);
   color: var(--text);
   cursor: pointer;
-  box-shadow: var(--shadow-1);
   transition:
-    transform 160ms var(--ease),
-    box-shadow 140ms;
+    border-color 120ms,
+    box-shadow 120ms;
+}
+.cs-map-code {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 .cs-map-dot:hover {
-  transform: translate(-50%, -50%) scale(1.06);
+  border-color: var(--text);
 }
 .cs-map-dot:focus-visible,
 .cs-map-stop[data-selected] .cs-map-dot {
   outline: none;
   box-shadow: var(--focus);
 }
-.cs-map-dot-number {
-  font-size: var(--text-md);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
 .cs-map-stop[data-state="done"] .cs-map-dot {
-  border-color: var(--panel);
-  background: var(--sig-high);
-  color: var(--sig-high-ink);
+  border-color: var(--sig-high);
+  background: color-mix(in srgb, var(--sig-high) 12%, var(--panel));
+  color: var(--sig-high);
 }
+/* Locked: a small quiet square; its id sits in the title. The button keeps a 28 px target. */
 .cs-map-stop[data-state="locked"] .cs-map-dot {
-  width: 32px;
-  height: 32px;
-  border: 2px solid var(--panel);
-  background: var(--panel-3);
-  color: var(--text-3);
-  box-shadow: none;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+}
+.cs-map-stop[data-state="locked"] .cs-map-dot::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 2px;
+  background: var(--bg);
+}
+.cs-map-stop[data-state="locked"] .cs-map-dot:hover::before {
+  border-color: var(--text-3);
 }
 .cs-map-stop[data-next] .cs-map-dot {
-  width: 72px;
-  height: 72px;
-  padding-left: 4px;
-  border: 0;
-  background: var(--accent);
-  color: var(--on-accent);
-  box-shadow:
-    0 0 0 6px var(--road-next),
-    var(--shadow-2);
+  width: 52px;
+  height: 36px;
+  border: 2px solid var(--accent);
+  background: var(--panel);
+  color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-bg);
 }
 .cs-map-stop[data-next] .cs-map-dot:hover {
-  background: var(--accent-2);
+  background: var(--accent-bg);
 }
 .cs-map-stop[data-next] .cs-map-dot:focus-visible {
   box-shadow:
-    0 0 0 6px var(--road-next),
+    0 0 0 4px var(--accent-bg),
     var(--focus);
 }
+.cs-map-stop[data-next] .cs-map-code {
+  font-size: 12px;
+}
 .cs-map-dot[data-fresh] {
-  animation: cs-map-solved 420ms var(--ease) 1000ms backwards;
+  animation: cs-map-solved 360ms var(--ease) 900ms backwards;
 }
 @keyframes cs-map-solved {
   from {
-    transform: translate(-50%, -50%) scale(0.7);
+    border-color: var(--text-2);
+    background: var(--panel);
+    color: var(--text);
   }
 }
 
-/* Title beside the road. */
+/* Title beside the track. */
 .cs-map-label {
   flex-direction: column;
   justify-content: center;
@@ -364,11 +384,11 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
+  gap: 1px;
   max-width: 100%;
   padding: 2px 6px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: none;
   color: inherit;
   text-align: start;
@@ -384,16 +404,20 @@
   align-items: center;
   gap: 8px;
   color: var(--text-3);
-  font-size: var(--text-xs);
-  font-weight: 500;
+  font: 500 11px var(--mono);
+  letter-spacing: 0.02em;
 }
 .cs-map-title b {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
   max-width: 100%;
   overflow: hidden;
   color: var(--text);
   font-size: var(--text-md);
   font-weight: 600;
-  line-height: 1.25;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -403,33 +427,49 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
-.cs-map-stop[data-next] .cs-map-title b {
-  font-size: var(--text-lg);
-}
 .cs-map-stop[data-state="locked"] .cs-map-title b {
   color: var(--text-3);
   font-size: var(--text-sm);
   font-weight: 500;
 }
+.cs-map-stop[data-state="locked"] .cs-map-code {
+  flex: none;
+  font-size: 11px;
+  font-weight: 500;
+}
 .cs-map-up {
-  color: var(--accent-2);
+  color: var(--accent);
   font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 .cs-map-stop[data-lane]:not([data-next]) .cs-map-up {
   color: var(--text-2);
 }
-.cs-map-stars {
+.cs-map-stop[data-state="done"] .cs-map-title small {
+  color: var(--text-3);
+}
+/* Up next's one small action. */
+.cs-map-go {
   display: inline-flex;
-  gap: 1px;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  margin-inline-start: 6px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
 }
-.cs-map-stars svg {
-  fill: var(--panel-3);
-}
-.cs-map-stars svg[data-on] {
-  fill: #e8a317;
+.cs-map-go:hover {
+  background: var(--accent-2);
 }
 
-/* Satellites on the far side of the road (wide screens). */
+/* Satellites on the far side of the track (wide screens). */
 .cs-map-side {
   align-items: center;
   justify-content: flex-end;
@@ -441,14 +481,10 @@
   min-width: 96px;
 }
 
-/* "Or try" lanes weigh the same as a main-road puzzle: white, numbered, an indigo ring on hover. */
-.cs-map-stop[data-lane]:not([data-next]) .cs-map-dot {
-  width: 56px;
-  height: 56px;
-}
+/* "Or try" lanes weigh the same as a puzzle on the main track; indigo outline on hover. */
 .cs-map-stop[data-lane]:not([data-next]) .cs-map-dot:hover {
   border-color: var(--accent);
-  box-shadow: 0 0 0 4px var(--road-next);
+  color: var(--accent);
 }
 
 /* ---------- A folded run of locked puzzles ---------- */
@@ -456,14 +492,11 @@
   display: contents;
 }
 .cs-map-more-dot {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 2px solid var(--panel);
-  border-radius: 50%;
-  background: var(--panel-3);
-  color: var(--text-3);
+  width: 10px;
+  height: 10px;
+  border: 1px dashed var(--line-2);
+  border-radius: 2px;
+  background: var(--bg);
 }
 .cs-map-more-text {
   align-items: center;
@@ -493,9 +526,10 @@
   padding-left: 6px;
 }
 .cs-map-stuck-label {
-  color: var(--text-2);
-  font-size: var(--text-xs);
-  font-weight: 600;
+  color: var(--text-3);
+  font: 500 11px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .cs-map-stuck-chips {
   display: flex;
@@ -507,8 +541,7 @@
   color: var(--text);
 }
 .cs-map-sat-num {
-  font-size: 10px;
-  font-weight: 700;
+  font: 600 10px var(--mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -523,9 +556,10 @@
 }
 .cs-map-sats-label {
   flex: none;
-  color: var(--text-2);
-  font-size: var(--text-xs);
-  font-weight: 600;
+  color: var(--text-3);
+  font: 500 11px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .cs-map-sat {
   display: inline-flex;
@@ -534,10 +568,10 @@
   gap: 6px;
   min-width: 0;
   max-width: 220px;
-  height: 28px;
-  padding: 0 10px 0 5px;
+  height: 26px;
+  padding: 0 8px 0 6px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--panel);
   color: var(--text-2);
   font-size: var(--text-xs);
@@ -546,6 +580,7 @@
 }
 .cs-map-sat:hover {
   border-color: var(--text-3);
+  color: var(--text);
 }
 .cs-map-sat:focus-visible {
   outline: none;
@@ -555,10 +590,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--panel-2);
+  min-width: 14px;
+  height: 14px;
   color: var(--text-3);
 }
 .cs-map-sat-text {
@@ -571,27 +604,26 @@
   color: var(--text);
 }
 .cs-map-sat[data-state="available"] .cs-map-sat-icon {
-  background: var(--road-next);
-  color: var(--accent-2);
+  color: var(--accent);
 }
 .cs-map-sat[data-state="done"] .cs-map-sat-icon {
-  background: var(--sig-high);
-  color: var(--sig-high-ink);
+  color: var(--sig-high);
 }
 .cs-map-sat[data-state="locked"] {
-  border-color: var(--line);
+  border-style: dashed;
+  border-color: var(--line-2);
   background: transparent;
   color: var(--text-3);
 }
 .cs-map-sat[data-next] {
   border-color: var(--accent);
   background: var(--accent-bg);
-  color: var(--accent-2);
+  color: var(--accent);
   font-weight: 600;
 }
 .cs-map-sat[data-more] {
   flex: none;
-  padding: 0 8px;
+  padding: 0 6px;
   border-color: transparent;
   background: transparent;
   color: var(--text-3);
@@ -639,18 +671,21 @@
 .cs-map-node-icon {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1.5px solid var(--accent);
   border-radius: var(--radius-sm);
-  background: var(--accent-bg);
-  color: var(--accent-2);
+  color: var(--accent);
+  font: 600 11px var(--mono);
 }
 .cs-map-detail[data-state="done"] .cs-map-node-icon {
-  background: rgba(31, 169, 113, 0.12);
+  border-color: var(--sig-high);
+  background: color-mix(in srgb, var(--sig-high) 12%, var(--panel));
   color: var(--sig-high);
 }
 .cs-map-detail[data-state="locked"] .cs-map-node-icon {
-  background: var(--panel-3);
+  border: 1px dashed var(--line-2);
   color: var(--text-3);
 }
 .cs-map-detail-kind {
@@ -693,19 +728,23 @@
 .cs-map-detail-score {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   color: var(--text-2);
-  font-size: var(--text-sm);
+  font: 500 var(--text-xs) var(--mono);
+  font-variant-numeric: tabular-nums;
 }
-.cs-map-detail-score .cs-map-stars svg {
-  width: 16px;
-  height: 16px;
+.cs-map-detail-score span:first-child {
+  color: var(--sig-high);
 }
 .cs-map-detail-block h3 {
   margin: 0 0 8px;
   color: var(--text-3);
-  font-size: var(--text-xs);
-  font-weight: 600;
+  font: 500 11px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .cs-map-detail-chips {
   display: flex;
@@ -713,12 +752,11 @@
   gap: 6px;
 }
 .cs-map-part {
-  padding: 4px 10px;
+  padding: 3px 8px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--panel-2);
-  font-size: var(--text-xs);
-  font-weight: 500;
+  font: 500 var(--text-xs) var(--mono);
 }
 .cs-map-needs {
   display: flex;
@@ -777,7 +815,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 40px;
+  height: 36px;
   padding: 0 16px;
   border-radius: var(--radius-sm);
   font-size: var(--text-sm);
@@ -814,9 +852,8 @@
   margin-top: 32px;
   padding: 20px 24px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   background: var(--panel);
-  box-shadow: var(--shadow-1);
 }
 .cs-map-records h2 {
   margin: 0;
@@ -884,7 +921,7 @@
   height: 44px;
   padding: 0 16px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--panel);
   color: var(--text);
   font-size: var(--text-sm);
@@ -905,7 +942,7 @@
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--accent);
   color: var(--on-accent);
   font-size: 11px;
@@ -929,7 +966,7 @@
     min-width: 0;
   }
   .cs-map-scrim {
-    background: rgba(31, 37, 48, 0.24);
+    background: var(--scrim);
   }
   .cs-map-detail {
     top: auto;
@@ -943,19 +980,16 @@
   }
 }
 .cs-map-road[data-mode="column"] .cs-map-dot {
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 30px;
 }
 .cs-map-road[data-mode="column"] .cs-map-stop[data-state="locked"] .cs-map-dot {
   width: 28px;
   height: 28px;
 }
 .cs-map-road[data-mode="column"] .cs-map-stop[data-next] .cs-map-dot {
-  width: 56px;
-  height: 56px;
-  box-shadow:
-    0 0 0 5px var(--road-next),
-    var(--shadow-2);
+  width: 48px;
+  height: 34px;
 }
 .cs-map-road[data-mode="column"] .cs-map-label {
   gap: 4px;
@@ -971,7 +1005,7 @@
   white-space: nowrap;
 }
 .cs-map-road[data-mode="column"] .cs-map-sat {
-  height: 32px;
+  height: 30px;
 }
 .cs-map-road[data-mode="column"] .cs-map-sign[data-expanded] .cs-map-sign-copy b {
   font-size: var(--text-lg);
@@ -988,9 +1022,6 @@
   .cs-map-play,
   .cs-map-sign-toggle svg {
     transition: none;
-  }
-  .cs-map-dot:hover {
-    transform: translate(-50%, -50%);
   }
   .cs-map-detail,
   .cs-map-dot[data-fresh] {
@@ -1030,4 +1061,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* Stars (ui/game/Stars.tsx) where other screens still show them; the map itself shows scores in mono. */
+.cs-map-stars {
+  display: inline-flex;
+  gap: 1px;
+}
+.cs-map-stars svg {
+  fill: var(--panel-3);
+}
+.cs-map-stars svg[data-on] {
+  fill: var(--bulb-on);
 }

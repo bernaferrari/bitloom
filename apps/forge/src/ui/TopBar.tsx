@@ -21,6 +21,7 @@ import type { ViewMode } from "../model/types";
 import type { Locale } from "../i18n";
 import { I, Logo } from "./icons";
 import { LocalePicker } from "./LocalePicker";
+import { ThemeChoices } from "./ThemePicker";
 import { useT } from "./useT";
 import { openPartPicker, viewport } from "../canvas/place";
 import { SignalDetailChoices } from "./SignalToggle";
@@ -297,6 +298,7 @@ function MoreMenu({ learning, panelsOpen, panelsId, onTogglePanels, onShowCircui
               <I.globe size={18} aria-hidden /><span>{text("language")}</span>
               <LocalePicker />
             </div>
+            <div className="cs-chrome-option cs-more-theme"><ThemeChoices row /></div>
             <button type="button" className="cs-chrome-option" onClick={run(() => editor.set({ shortcuts: true }))}>
               <I.keyboard size={18} aria-hidden /><span>{t("shortcuts.title")}</span><kbd>?</kbd>
             </button>

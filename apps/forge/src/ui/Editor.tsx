@@ -23,6 +23,7 @@ import { listenEditorKeys } from "./editorShortcuts";
 import { tr } from "./useT";
 import { I } from "./icons";
 import { Hotbar } from "./game/Hotbar";
+import { CostReadout } from "./game/CostReadout";
 import { OrderHud } from "./game/OrderHud";
 import { PlacementGhost } from "./game/PlacementGhost";
 import { WorkshopTopBar } from "./game/WorkshopTopBar";
@@ -253,6 +254,7 @@ export function Editor() {
               </div>
             )}
             <Hotbar />
+            <CostReadout />
             <GameProperties />
           </>
         ) : null}

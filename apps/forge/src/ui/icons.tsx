@@ -309,21 +309,28 @@ export const I = {
       <circle cx="12" cy="12" r="2.8" />
     </>,
   ),
+  sun: make(
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+    </>,
+  ),
+  moon: make(<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" />),
+  monitor: make(
+    <>
+      <rect x="3" y="4.5" width="18" height="12" rx="1.5" />
+      <path d="M9 20h6M12 16.5V20" />
+    </>,
+  ),
 };
 
 export function Logo({ size = 24 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" className="brand-mark">
-      <defs>
-        <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--accent)" />
-          <stop offset="1" stopColor="var(--sig-high)" />
-        </linearGradient>
-      </defs>
-      <rect width="32" height="32" rx="9" fill="var(--forge-paint-logo)" />
-      <path d="M8 9.5h7.5a6.5 6.5 0 010 13H8z" fill="none" stroke="url(#lg)" strokeWidth="2.6" strokeLinejoin="round" />
-      <path d="M22 16h4" stroke="var(--sig-high)" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M4 13h4M4 19h4" stroke="var(--accent)" strokeWidth="2.6" strokeLinecap="round" />
+    <svg width={size} height={size} viewBox="0 0 32 32" className="brand-mark" aria-hidden="true">
+      <rect width="32" height="32" rx="6" fill="var(--forge-paint-logo)" />
+      <path d="M9.5 9.5h6a6.5 6.5 0 010 13h-6z" fill="none" stroke="var(--bg)" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M5 13h4.5M5 19h4.5" stroke="var(--bg)" strokeWidth="2" strokeLinecap="round" />
+      <path d="M22 16h5" stroke="var(--sig-high)" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }

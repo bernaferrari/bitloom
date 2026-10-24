@@ -23,7 +23,7 @@ const ui = {
   instructionsTitle: ["What the CPU understands", "O que a CPU entende", "Ce que le CPU comprend", "CPU क्या समझता है", "CPU 看得懂的指令", "CPU 看得懂的指令"],
   puzzles: ["Programs", "Programas", "Programmes", "प्रोग्राम", "程式", "程序"],
   solvedOf: ["{done} of {total} solved", "{done} de {total} resolvidos", "{done} sur {total} résolus", "{total} में से {done} हल", "已解出 {done}/{total}", "已解出 {done}/{total}"],
-  idea: ["The idea", "A ideia", "L’idée", "विचार", "重點", "要点"],
+  idea: ["Idea", "Ideia", "Idée", "विचार", "重點", "要点"],
   ownCpu: ["Runs on your own CPU", "Roda na sua própria CPU", "Tourne sur ton propre CPU", "तुम्हारे अपने CPU पर चलता है", "在你自己的 CPU 上執行", "在你自己的 CPU 上运行"],
   lockedTitle: ["Not open yet", "Ainda fechado", "Pas encore ouvert", "अभी बंद है", "尚未開放", "尚未开放"],
   lockedBody: [
@@ -155,8 +155,8 @@ const ui = {
   ],
   heroLocked: ["Opens after {title}", "Abre depois de {title}", "S’ouvre après {title}", "{title} के बाद खुलेगा", "完成「{title}」後開放", "完成“{title}”后开放"],
   heroPath: [
-    "{done} of {total} steps on the way are done.",
-    "{done} de {total} passos do caminho já feitos.",
+    "{done}/{total} steps on the way done",
+    "{done}/{total} passos do caminho feitos",
     "{done} étapes sur {total} du chemin sont faites.",
     "रास्ते के {total} में से {done} कदम पूरे।",
     "路上 {total} 步已完成 {done} 步。",
@@ -221,21 +221,21 @@ const ui = {
   ],
 
 
-  // The result: stars and cost, the way puzzle games score a program.
-  works: ["Your program works", "Seu programa funciona", "Ton programme marche", "तुम्हारा प्रोग्राम चलता है", "你的程式成功了", "你的程序成功了"],
+  // The result: pass or fail, then cost against par.
+  works: ["Passes every test", "Passa em todos os testes", "Réussit tous les tests", "सारे टेस्ट पास", "通過全部測試", "通过全部测试"],
   failsTests: ["{n} of {total} tests fail", "{n} de {total} testes falham", "{n} tests sur {total} échouent", "{total} में से {n} टेस्ट फ़ेल", "{total} 個測試有 {n} 個失敗", "{total} 个测试有 {n} 个失败"],
   costSize: ["Instructions", "Instruções", "Instructions", "निर्देश", "指令數", "指令数"],
   costSteps: ["Cycles", "Ciclos", "Cycles", "चक्र", "週期", "周期"],
   costPar: ["best known {n}", "melhor conhecido {n}", "meilleur connu {n}", "सबसे अच्छा {n}", "已知最佳 {n}", "已知最佳 {n}"],
   starsRule: [
-    "Three stars at {n} instructions or fewer.",
-    "Três estrelas com {n} instruções ou menos.",
-    "Trois étoiles à {n} instructions ou moins.",
-    "{n} या कम निर्देशों पर तीन सितारे।",
-    "{n} 個指令以內拿三顆星。",
-    "{n} 条指令以内拿三颗星。",
+    "Par is {n} instructions or fewer.",
+    "O par é {n} instruções ou menos.",
+    "Le par est de {n} instructions ou moins.",
+    "Par: {n} या कम निर्देश।",
+    "標準：{n} 個指令以內。",
+    "标准：{n} 条指令以内。",
   ],
-  starsBest: ["Best: {n} of 3 stars", "Melhor: {n} de 3 estrelas", "Meilleur : {n} étoiles sur 3", "सबसे अच्छा: 3 में से {n} सितारे", "最佳：3 顆星中的 {n} 顆", "最佳：3 颗星中的 {n} 颗"],
+  starsBest: ["Best: {n}/3", "Melhor: {n}/3", "Meilleur : {n}/3", "सबसे अच्छा: {n}/3", "最佳：{n}/3", "最佳：{n}/3"],
   showTest: ["Show test {n}", "Mostrar teste {n}", "Voir le test {n}", "टेस्ट {n} दिखाओ", "查看測試 {n}", "查看测试 {n}"],
 } satisfies Record<string, Translations>;
 
@@ -293,12 +293,12 @@ const puzzles: Record<string, PuzzleCopy> = {
   echo: {
     title: ["Echo", "Eco", "Écho", "गूँज", "回聲", "回声"],
     story: [
-      "Read one number and write it straight back out. Your first program!",
-      "Leia um número e escreva ele de volta. Seu primeiro programa!",
-      "Lis un nombre et réécris-le tel quel. Ton premier programme !",
-      "एक संख्या पढ़ो और उसे वैसे ही वापस लिखो। तुम्हारा पहला प्रोग्राम!",
-      "讀入一個數字，然後原封不動寫出來。你的第一個程式！",
-      "读入一个数字，然后原样写出来。你的第一个程序！",
+      "Read one number and write it back out unchanged.",
+      "Leia um número e escreva-o de volta, sem mudar.",
+      "Lis un nombre et réécris-le tel quel.",
+      "एक संख्या पढ़ो और उसे वैसे ही वापस लिखो।",
+      "讀入一個數字，然後原封不動寫出來。",
+      "读入一个数字，然后原样写出来。",
     ],
     idea: [
       "A program is a list of instructions the CPU runs top to bottom.",

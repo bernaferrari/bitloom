@@ -32,7 +32,9 @@ describe("continuous crossing bridges", () => {
     const rounded = roundWirePolyline([{ x: 0, y: 20 }, { x: 50, y: 20 }, { x: 50, y: 60 }], hops, 6);
     const spans = crossingSpans(rounded, hops, 6);
     expect(spans).toHaveLength(1);
-    expect(spans[0]!.x1).toBeCloseTo(49.5);
+    // The ramp down shortens to fit before the bend instead of stepping straight down.
+    expect(spans[0]!.x1).toBeGreaterThan(49);
+    expect(spans[0]!.x1).toBeLessThanOrEqual(49.5);
     expect(bridgePolyline(rounded, spans, 5.5).find((p) => p.x === 49)?.lift).toBe(5.5);
   });
   it("does not move endpoints, duplicate crossings or unaffected bends", () => {

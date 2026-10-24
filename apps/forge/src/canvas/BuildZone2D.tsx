@@ -4,7 +4,7 @@ import { G, type Circuit, type Project } from "../model/types";
 import "./buildZone2D.css";
 
 /**
- * The room a puzzle saves for your circuit: a very faint rounded plate between the inputs and the outputs.
+ * The room a puzzle saves for your circuit: one hairline dashed frame between the inputs and the outputs.
  * It only frames a fresh board, and fades away with the first part or wire you add.
  */
 export const BuildZone2D = memo(function BuildZone2D({ circuit, project }: { circuit: Circuit; project: Project }) {
@@ -31,7 +31,7 @@ export const BuildZone2D = memo(function BuildZone2D({ circuit, project }: { cir
       y={y0 * G}
       width={(x1 - x0) * G}
       height={(y1 - y0) * G}
-      rx={12}
+      rx={4}
       pointerEvents="none"
     />
   );

@@ -4,8 +4,9 @@
  * (2–4, 5–8, 9–16, 17+ bits), so a 3-bit cable, a byte and a 32-bit word are told apart at a glance.
  * `tier` (0…6, log2) is kept for the spatial views, whose terminals scale with it.
  */
-export const WIRE_STROKE = 2.6;
-const CABLE_STROKES = [4.4, 5.8, 7.2, 8.4] as const;
+export const WIRE_STROKE = 2;
+/** Precision weights: a 1-bit wire is 2 px beside 1.25 px part outlines; cables step up clearly from there. */
+const CABLE_STROKES = [4.2, 5.2, 6.4, 7.6] as const;
 
 /** Small cables at or below this many bits can be drawn as one strand per bit (a ribbon cable). */
 export const RIBBON_MAX_BITS = 8;

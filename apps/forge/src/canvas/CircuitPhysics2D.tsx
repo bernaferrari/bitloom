@@ -79,12 +79,12 @@ export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, projec
           <rect
             key={`heat-${info.part.id}`}
             className="cs-heat"
-            x={info.x0 * G - 6}
-            y={info.y0 * G - 6}
-            width={(info.x1 - info.x0) * G + 12}
-            height={(info.y1 - info.y0) * G + 12}
-            rx={10}
-            opacity={Math.min(0.55, h * 0.6)}
+            x={info.x0 * G - 4}
+            y={info.y0 * G - 4}
+            width={(info.x1 - info.x0) * G + 8}
+            height={(info.y1 - info.y0) * G + 8}
+            rx={6}
+            opacity={Math.min(0.16, h * 0.2)}
           />
         );
       })}
@@ -94,11 +94,11 @@ export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, projec
               key={`pulse-${info.part.id}-${pulse.n}`}
               className="cs-clock-pulse"
               style={{ "--forge-layout-pulse-ms": `${Math.round(pulse.life)}ms`, "--forge-layout-pulse-peak": pulse.peak.toFixed(2) } as CSSProperties}
-              x={info.x0 * G - 3}
-              y={info.y0 * G - 3}
-              width={(info.x1 - info.x0) * G + 6}
-              height={(info.y1 - info.y0) * G + 6}
-              rx={7}
+              x={info.x0 * G - 2.5}
+              y={info.y0 * G - 2.5}
+              width={(info.x1 - info.x0) * G + 5}
+              height={(info.y1 - info.y0) * G + 5}
+              rx={4.5}
             />
           ))}
       {/* A puzzle asks for a wire in one calm language: a dashed "connect here" ring on the open pin. */}
@@ -114,30 +114,21 @@ export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, projec
 
 /** An open input on a puzzle: a quiet dashed ring around the pin that says "a wire goes here". */
 function ConnectRing({ spot }: { spot: PinSpot }) {
-  return <circle className="cs-connect-ring" cx={spot.pos.x * G} cy={spot.pos.y * G} r={5.5} data-connect-ring="" />;
+  return <circle className="cs-connect-ring" cx={spot.pos.x * G} cy={spot.pos.y * G} r={3.5} data-connect-ring="" />;
 }
 
 /**
- * An unplugged cable end resting next to the pin: a short grey lead that droops away from the pin and
- * ends in a small two-prong plug. Drawn calm (grey, solid), so it reads as "not connected yet", not as an error.
+ * Free build: an unconnected input (a floating input has no defined value) gets a tiny open lead, a
+ * short amber dashed stub leaving the pin. Precise and small: it says "not connected yet", not "error".
  */
 function LoosePlug({ spot }: { spot: PinSpot }) {
   const x = spot.pos.x * G;
   const y = spot.pos.y * G;
   const ox = spot.dir.x, oy = spot.dir.y;
-  // A horizontal pin droops down; a vertical pin swings sideways.
-  const sx = oy === 0 ? 0 : 1, sy = ox === 0 ? 0 : 1;
-  const start = { x: x + ox * 3.5, y: y + oy * 3.5 };
-  const end = { x: x + ox * 11 + sx * 5, y: y + oy * 11 + sy * 5 };
-  const ctrl = { x: x + ox * 11, y: y + oy * 11 };
-  const angle = (Math.atan2(end.y - ctrl.y, end.x - ctrl.x) * 180) / Math.PI;
   return (
     <g className="cs-loose-plug" data-loose-plug="">
-      <path d={`M${start.x} ${start.y} Q${ctrl.x} ${ctrl.y} ${end.x} ${end.y}`} />
-      <g transform={`translate(${end.x} ${end.y}) rotate(${angle})`}>
-        <rect x={0} y={-2.4} width={5} height={4.8} rx={1.2} />
-        <path className="cs-loose-plug-prongs" d="M5 -1.2h2M5 1.2h2" />
-      </g>
+      <path d={`M${x + ox * 3} ${y + oy * 3} L${x + ox * 8} ${y + oy * 8}`} />
+      <circle cx={x + ox * 9.5} cy={y + oy * 9.5} r={1.5} />
     </g>
   );
 }
@@ -148,9 +139,9 @@ function Spark({ spot }: { spot: PinSpot }) {
   const y = spot.pos.y * G;
   return (
     <g className="cs-spark" transform={`translate(${x} ${y})`}>
-      <circle r={8} className="cs-spark-flash" />
-      {[0, 60, 120, 180, 240, 300].map((a) => (
-        <line key={a} x1={0} y1={-3} x2={0} y2={-13} transform={`rotate(${a})`} />
+      <circle r={5} className="cs-spark-flash" />
+      {[30, 90, 150, 210, 270, 330].map((a) => (
+        <line key={a} x1={0} y1={-3.5} x2={0} y2={-8} transform={`rotate(${a})`} />
       ))}
     </g>
   );

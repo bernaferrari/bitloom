@@ -262,7 +262,7 @@ function NameChip({ levelId }: { levelId: ArcId }) {
 export function ArcFreeBuild() {
   const locale = useStore(editor, (s) => s.locale);
   return (
-    <button type="button" className="cs-goal-link cs-arc-free" onClick={() => loadProject(emptyProject())}>
+    <button type="button" className="cs-spec-link cs-arc-free" onClick={() => loadProject(emptyProject())}>
       <I.filePlus size={14} aria-hidden />
       {arcText(locale, "freeBuild")}
     </button>

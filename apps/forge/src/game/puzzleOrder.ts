@@ -72,3 +72,15 @@ export function puzzleChapterOf(levelId: string): number {
   puzzleSequence();
   return byLevel!.get(levelId)?.chapter ?? levelById(levelId)?.chapter ?? 0;
 }
+
+/**
+ * A puzzle's id in mono, chapter and place in that chapter: "02.03" is the third puzzle shown in
+ * chapter 2 (chapters counted from 1). Empty when the level is not a campaign puzzle.
+ */
+export function puzzleCodeOf(levelId: string | undefined): string {
+  if (!levelId) return "";
+  const stop = (puzzleSequence(), byLevel!.get(levelId));
+  if (!stop) return "";
+  const index = cached!.filter((s) => s.chapter === stop.chapter && s.number <= stop.number).length;
+  return `${String(stop.chapter + 1).padStart(2, "0")}.${String(index).padStart(2, "0")}`;
+}

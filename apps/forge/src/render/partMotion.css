@@ -19,7 +19,7 @@
   transition: transform 110ms cubic-bezier(0.3, 0.7, 0.4, 1);
 }
 [data-button-state="down"] > .cs-button-cap {
-  transform: translateY(1.6px);
+  transform: translateY(0.8px);
   transition-duration: 60ms;
 }
 .cs-button-cap-face {

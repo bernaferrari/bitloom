@@ -1,7 +1,6 @@
 import { Fragment, useState } from "react";
 import { editor } from "../state/editor";
 import { useStore } from "../state/store";
-import { celebrate } from "../ui/Overlays";
 import { AppHeader } from "../ui/AppNav";
 import { LocalePicker } from "../ui/LocalePicker";
 import { goToNode, notifyProgress, useResearch } from "../ui/Objectives";
@@ -10,7 +9,6 @@ import { tx } from "../i18n";
 import { I } from "../ui/icons";
 import { MiniBetaLab, myCpu } from "./Lab";
 import { PUZZLES } from "./puzzles";
-import { Stars } from "../ui/game/Stars";
 import { CpuIntro } from "./CpuIntro";
 import { PALETTE, opFormula, roadTo } from "./machine";
 import { programStates, readProgramStars as readStars, saveProgramStars } from "./progress";
@@ -18,7 +16,6 @@ import { LANGUAGE_PUZZLE } from "./language";
 import { IsaEditor } from "../isa/IsaEditor";
 import { isaUi } from "../isa/isaCopy";
 import { opPlain, programText, programUi } from "./programCopy";
-import { Glyph } from "../ui/screenKit";
 import "./programs.css";
 
 /** Chapter 7: write programs for the Mini-Beta, the 8-bit CPU with the Beta's instruction set. */
@@ -92,11 +89,10 @@ export function ProgramScreen() {
       <div className="cs-programs-body">
         <nav className="cs-programs-list" aria-label={u("puzzles")}>
           <div className="cs-programs-list-head">
-            <Glyph kind="chip" lit={solved > 0} />
             <span className="cs-programs-list-title">
               <b>{u("puzzles")}</b>
-              <small>
-                {u("solvedOf", { done: solved, total: PUZZLES.length })}
+              <small className="mono" title={u("solvedOf", { done: solved, total: PUZZLES.length })}>
+                {solved}/{PUZZLES.length}
               </small>
             </span>
             <progress className="cs-kit-meter" max={PUZZLES.length} value={solved} aria-hidden="true" />
@@ -114,10 +110,9 @@ export function ProgramScreen() {
                   title={st === "locked" ? why(i) : undefined}
                 >
                   <span className="cs-programs-n" aria-hidden="true">
-                    {st === "done" ? <I.check size={13} /> : st === "locked" ? <I.lock size={12} /> : i + 1}
+                    {st === "done" ? <I.check size={12} /> : st === "locked" ? <I.lock size={11} /> : String(i + 1).padStart(2, "0")}
                   </span>
                   <span className="cs-programs-name">{title(i)}</span>
-                  {st === "done" && <Stars n={stars[p.id] ?? 0} className="cs-cpu-stars" size={11} />}
                 </button>
               </Fragment>
             );
@@ -125,7 +120,7 @@ export function ProgramScreen() {
           <div className="cs-programs-list-sep" role="presentation" />
           <button className="cs-programs-item cs-programs-tool" aria-current={isa ? "true" : undefined} onClick={openIsa}>
             <span className="cs-programs-n" aria-hidden="true">
-              <I.code size={13} />
+              <I.code size={12} />
             </span>
             <span className="cs-programs-name">
               {isaUi(locale, "navTitle")}
@@ -160,8 +155,11 @@ export function ProgramScreen() {
             <>
               <div className="cs-programs-head">
                 <div className="cs-programs-head-text">
-                  <small className="cs-kit-eyebrow">
-                    {u("title")} · {idx + 1}/{ALL.length}
+                  <small className="cs-programs-eyebrow">
+                    <span>{u("puzzles")}</span>
+                    <span className="mono">
+                      {String(idx + 1).padStart(2, "0")}/{String(ALL.length).padStart(2, "0")}
+                    </span>
                     {hasCpu && (
                       <span className="cs-programs-badge">{u("ownCpu")}</span>
                     )}
@@ -170,17 +168,14 @@ export function ProgramScreen() {
                   <p>{programText(locale, pz.id, "story") || pz.story}</p>
                 </div>
                 <p className="cs-programs-idea">
-                  <I.sparkle size={15} aria-hidden="true" />
-                  <span>
-                    <b>{u("idea")}</b>{" "}
-                    {programText(locale, pz.id, "idea") || pz.idea}
-                  </span>
+                  <b>{u("idea")}</b>
+                  <span>{programText(locale, pz.id, "idea") || pz.idea}</span>
                 </p>
               </div>
               {!open(idx) ? (
                 <div className="cs-programs-locked">
                   <span className="cs-programs-locked-icon" aria-hidden="true">
-                    <I.lock size={18} />
+                    <I.lock size={14} />
                   </span>
                   <div>
                     <h2>{u("lockedTitle")}</h2>
@@ -218,11 +213,10 @@ export function ProgramScreen() {
                       : undefined
                   }
                   onSolved={(_, s) => {
-                    // a Run passes every time; only a better result is a celebration
+                    // a Run passes every time; only a better result is saved
                     if (saveProgramStars(pz.id, s)) {
                       setStars(readStars());
                       notifyProgress();
-                      celebrate();
                     }
                   }}
                 />

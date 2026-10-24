@@ -13,6 +13,7 @@ import { startExperiment, type ExperimentGoal } from "../state/experiments";
 import { workshopValidator } from "../game/workshopValidation";
 import { I } from "./icons";
 import { useModalDialog } from "./useModalDialog";
+import "./orderComplete.css";
 
 /**
  * A working production line is a complete achievement. Legacy scores remain compatible
@@ -124,33 +125,31 @@ export function OrderComplete() {
           </button>
         </header>
         <div className="cs-completion-heading">
-          <span className="cs-completion-symbol" aria-hidden>
+          <code className="cs-completion-symbol" aria-hidden>
             {o.symbol}
-          </span>
+          </code>
           <h2 id={titleId}>{tx(o.title, locale)}</h2>
         </div>
         <p className="cs-completion-lead">{t("oc.ready")}</p>
-        <details className="cs-completion-details">
-          <summary>{t("oc.details")}</summary>
-          <dl className="cs-completion-measures">
-            <div>
-              <dt>{t("oc.gates")}</dt>
-              <dd>{c.gatesPerLane}</dd>
-            </div>
-            <div>
-              <dt>{t("experiment.delay")}</dt>
-              <dd>{c.critical}</dd>
-            </div>
-            <div>
-              <dt>{t("oc.rate")}</dt>
-              <dd>{c.rate.toFixed(1)}</dd>
-            </div>
-            <div>
-              <dt>{t("oc.time")}</dt>
-              <dd>{mm ? `${mm}:${String(ss).padStart(2, "0")}` : `${ss}s`}</dd>
-            </div>
-          </dl>
-        </details>
+        {/* The measures are the result: one mono strip, not hidden behind a disclosure. */}
+        <dl className="cs-completion-measures">
+          <div>
+            <dt>{t("oc.gates")}</dt>
+            <dd>{c.gatesPerLane}</dd>
+          </div>
+          <div>
+            <dt>{t("experiment.delay")}</dt>
+            <dd>{c.critical}</dd>
+          </div>
+          <div>
+            <dt>{t("oc.rate")}</dt>
+            <dd>{c.rate.toFixed(1)}</dd>
+          </div>
+          <div>
+            <dt>{t("oc.time")}</dt>
+            <dd>{mm ? `${mm}:${String(ss).padStart(2, "0")}` : `${ss}s`}</dd>
+          </div>
+        </dl>
         {c.project && (
           <details className="cs-completion-explore">
             <summary>{t("oc.explore")}</summary>

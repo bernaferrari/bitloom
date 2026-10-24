@@ -10,9 +10,7 @@ import { EXAMPLES } from "../game/examples";
 import { startLevel } from "../ui/LevelPanel";
 import { I } from "../ui/icons";
 import { AppHeader } from "../ui/AppNav";
-import { ChipBadge, Glyph } from "../ui/screenKit";
 import { LocalePicker } from "../ui/LocalePicker";
-import { celebrate } from "../ui/Overlays";
 import { PARTS, TOPICS, topicById, type Section, type Topic } from "./syllabus";
 import { T, useTx } from "./kit";
 import "./install";
@@ -40,8 +38,8 @@ const C = {
   skip: T("Skip for now", "Pular por enquanto", "Passer pour l’instant", "अभी छोड़ो", "先跳過", "先跳过"),
   nextTopic: T("Next topic", "Próximo tópico", "Sujet suivant", "अगला टॉपिक", "下一個主題", "下一个主题"),
   finish: T("Finish", "Concluir", "Terminer", "पूरा करो", "完成", "完成"),
-  showIdea: T("Show me the idea", "Mostre a ideia", "Montre-moi l’idée", "आइडिया दिखाओ", "給我看看思路", "给我看看思路"),
-  idea: T("The idea", "A ideia", "L’idée", "आइडिया", "核心概念", "核心概念"),
+  showIdea: T("Show the idea", "Mostrar a ideia", "Afficher l’idée", "आइडिया दिखाओ", "顯示核心概念", "显示核心概念"),
+  idea: T("Idea", "Ideia", "Idée", "आइडिया", "核心概念", "核心概念"),
   deeper: T("Go deeper", "Ir mais fundo", "Approfondir", "और गहराई में", "深入一點", "再深入一点"),
   deeperSub: T("University level", "Nível universitário", "Niveau universitaire", "यूनिवर्सिटी लेवल", "大學程度", "大学水平"),
   openAgain: T("Open again", "Abrir de novo", "Rouvrir", "फिर से खोलो", "再次開啟", "再次打开"),
@@ -82,12 +80,12 @@ const C = {
   rank: T("Your rank", "Seu nível", "Ton rang", "तुम्हारी रैंक", "你的等級", "你的等级"),
   newRank: T("New rank:", "Novo nível:", "Nouveau rang :", "नई रैंक:", "新等級：", "新等级："),
   topicDone: T(
-    "Topic complete. Nice work.",
-    "Tópico concluído. Mandou bem.",
-    "Sujet terminé. Bien joué.",
-    "टॉपिक पूरा हुआ। बढ़िया काम।",
-    "主題完成，做得好。",
-    "主题完成，做得好。",
+    "Topic complete.",
+    "Tópico concluído.",
+    "Sujet terminé.",
+    "टॉपिक पूरा हुआ।",
+    "主題完成。",
+    "主题完成。",
   ),
 };
 
@@ -186,7 +184,6 @@ export function Course() {
     (sid: string) => {
       markDone(`${topic.id}/${sid}`);
       setDone(readDone());
-      celebrate();
     },
     [topic.id],
   );
@@ -199,7 +196,6 @@ export function Course() {
 
   const prog = useMemo(() => courseProgress(), [done]);
   const rank = rankFor(prog.got / Math.max(1, prog.total));
-  const stars = useMemo(() => betaStars(), [done]);
   const lastRank = useRef(rank.title.en);
   useEffect(() => {
     if (lastRank.current !== rank.title.en) {
@@ -239,7 +235,6 @@ export function Course() {
         <aside className="cs-side" aria-label={t(C.syllabus)}>
           <div className="cs-side-head">
             <div className="cs-side-title">
-              <Glyph kind="bulb" lit={prog.got > 0} />
               <span className="cs-side-name">{t(C.course)}</span>
               <button className="cs-icon-btn cs-side-close" aria-label={t(C.close)} onClick={() => setNavOpen(false)}>
                 <I.x size={16} />
@@ -250,11 +245,13 @@ export function Course() {
             </div>
             <div className="cs-side-stats">
               <span>
-                <b>{prog.got}</b>/{prog.total} {t(C.stepsDone)}
+                <b className="mono">
+                  {prog.got}/{prog.total}
+                </b>{" "}
+                {t(C.stepsDone)}
               </span>
               <span className="cs-rank" title={t(C.rank)}>
                 {t(rank.title)}
-                {stars > 0 && <em>★ {stars}</em>}
               </span>
             </div>
           </div>
@@ -266,7 +263,9 @@ export function Course() {
               return (
                 <section key={pi} className="cs-chapter">
                   <h3>
-                    <ChipBadge label={pi + 1} ratio={all ? got / all : 0} size={36} />
+                    <span className="cs-chapter-n" data-done={(all > 0 && got === all) || undefined} aria-hidden>
+                      {String(pi + 1).padStart(2, "0")}
+                    </span>
                     <span className="cs-chapter-names">
                       <small>{t(C.chapter).replace("{n}", String(pi + 1))}</small>
                       {t(p)}
@@ -320,7 +319,7 @@ export function Course() {
               {t(C.syllabus)}
             </button>
             <header className="cs-topic-head">
-              <div className="cs-kit-eyebrow cs-kicker">
+              <div className="cs-kicker">
                 {t(C.chapter).replace("{n}", String(topic.part + 1))} · {t(PARTS[topic.part]!)} · <span className="cs-code">{topic.code}</span>
               </div>
               <h1>{t(topic.title)}</h1>
@@ -332,7 +331,7 @@ export function Course() {
                   </span>
                   <span aria-hidden>·</span>
                   <span>
-                    {topic.sections.length} {t(C.steps)}
+                    {topicGot}/{topic.sections.length} {t(C.steps)}
                   </span>
                   {allDone && (
                     <span className="cs-meta-done">
@@ -398,29 +397,18 @@ export function Course() {
   );
 }
 
+/** A topic's progress: a small square that fills from the bottom, a green check once complete. */
 function Ring({ value }: { value: number }) {
-  const r = 8;
-  const c = 2 * Math.PI * r;
   if (value >= 1)
     return (
       <span className="cs-ring cs-ring-full" aria-hidden>
-        <I.check size={11} />
+        <I.check size={10} />
       </span>
     );
   return (
-    <svg width={20} height={20} className="cs-ring" aria-hidden>
-      <circle cx={10} cy={10} r={r} className="cs-ring-bg" />
-      {value > 0 && (
-        <circle
-          cx={10}
-          cy={10}
-          r={r}
-          className="cs-ring-fg"
-          strokeDasharray={`${c * value} ${c}`}
-          transform="rotate(-90 10 10)"
-        />
-      )}
-    </svg>
+    <span className="cs-ring" aria-hidden>
+      {value > 0 && <i className="forge-layout-height" style={{ "--forge-layout-height": layoutLength(pct(value)) } as CSSProperties} />}
+    </span>
   );
 }
 
@@ -474,7 +462,7 @@ function SectionCard({
       {section.lab && (
         <div className={`cs-lab${W ? "" : " cs-lab-main"}`}>
           <span className="cs-lab-icon" aria-hidden>
-            <I.flask size={20} />
+            <I.flask size={16} />
           </span>
           <div className="cs-lab-text">
             <small>{t(section.lab.level ? C.labPuzzle : C.labCircuit)}</small>
@@ -491,10 +479,7 @@ function SectionCard({
       <div className={`cs-idea${why ? " cs-open" : ""}`}>
         {why ? (
           <>
-            <div className="cs-idea-head">
-              <I.sparkle size={15} />
-              {t(C.idea)}
-            </div>
+            <div className="cs-idea-head">{t(C.idea)}</div>
             <p>{t(section.simple)}</p>
             <button className="cs-deeper" aria-expanded={deeper} onClick={() => setDeeper(!deeper)}>
               <I.chevronDown size={14} />
@@ -505,7 +490,7 @@ function SectionCard({
           </>
         ) : (
           <button className="cs-reveal" onClick={() => setWhy(true)}>
-            <I.sparkle size={14} />
+            <I.chevronDown size={14} />
             {t(C.showIdea)}
           </button>
         )}

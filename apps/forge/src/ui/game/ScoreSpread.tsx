@@ -6,7 +6,6 @@ import { binIndex, metricOf, scoredMetric, spreadOf, typicalSamples, type Histog
 import { getLeaderboard, isConfigured, submitScore } from "../../net/api";
 import { formatPs } from "../../sim/timing";
 import { layoutLength } from "../../layoutStyle";
-import { I } from "../icons";
 import { scoreText } from "./scoreCopy";
 import "./scoreSpread.css";
 
@@ -80,23 +79,14 @@ export interface ScoreCardProps {
   level: Level;
   locale: Locale;
   mine: Measure;
-  /** The level's score for this board (lower is better) and par. */
+  /** The level's score for this board (lower is better). */
   score: number;
-  /** Your best before this solve, in the level's unit (undefined on a first solve). */
-  previousBest?: number;
-  /** "4 gates", "3 steps": the level's unit, in words. */
-  formatScore: (n: number) => string | null;
-  /** Filled stars: the note waits for them to land, so the words never run ahead of the stars. */
-  stars: number;
-  /** The localized result notes, from the existing goal-card copy. */
-  notes: { beat: string; met: string; tryIt: string };
   /** Shown instead of the histograms when a puzzle has nothing comparable: "Yours  4 gates · 3 steps". */
   yours: { label: string; text: string };
-  onTryAgain: () => void;
 }
 
-/** Your result, how it compares, and one click to try for better with the same board. */
-export function ScoreCard({ level, locale, mine, score, previousBest, formatScore, stars, notes, yours, onTryAgain }: ScoreCardProps) {
+/** Where your board sits among typical solutions (or real players): one thin histogram per measure. */
+export function ScoreCard({ level, locale, mine, score, yours }: ScoreCardProps) {
   const id = useId();
   const [why, setWhy] = useState(false);
   const typical = useMemo(() => typicalView(level, mine), [level, mine.gates, mine.ps]);
@@ -104,74 +94,55 @@ export function ScoreCard({ level, locale, mine, score, previousBest, formatScor
   const view = players ?? typical;
   const scored = scoredMetric(level);
   const met = score <= level.par;
-  const beat = score < level.par;
-  const improved = previousBest !== undefined && score < previousBest;
-  const best = formatScore(level.par);
-  const was = previousBest !== undefined ? formatScore(previousBest) : null;
   const value = (m: Metric, n: number) => (m === "delay" ? formatPs(n) : n.toLocaleString(locale));
   const s = (key: Parameters<typeof scoreText>[1], vars?: Record<string, string | number>) => scoreText(locale, key, vars);
 
-  return (
-    <div className="cs-spread" data-stars={stars}>
-      {view && (
-        <>
-          <div className="cs-spread-head">
-            {view.source === "typical" ? (
-              <button type="button" className="cs-spread-source" aria-expanded={why} aria-controls={`${id}-why`} onClick={() => setWhy(!why)}>
-                {s("typical")}
-                <span className="cs-spread-info" aria-hidden>
-                  i
-                </span>
-              </button>
-            ) : (
-              <span className="cs-spread-source">{s("players", { n: view.total.toLocaleString(locale) })}</span>
-            )}
-            <span className="cs-spread-rank">{view.better > 0 ? s(view.source === "players" ? "betterThan" : scored === "gates" ? "fewerGates" : scored === "delay" ? "fasterThan" : "betterThan", { p: view.better }) : met ? s("atFront") : null}</span>
-          </div>
-          {why && view.source === "typical" && (
-            <p className="cs-spread-why" id={`${id}-why`}>
-              {s("typicalTip", { n: view.total.toLocaleString(locale) })}
-            </p>
-          )}
-          <ul className="cs-spread-rows">
-            {METRICS.map((m) => (
-              <li key={m} className="cs-spread-row" data-scored={m === scored || undefined}>
-                <span className="cs-spread-label">{s(m)}</span>
-                <b className="cs-spread-value">{value(m, view.mine[m])}</b>
-                <Bars hist={view.hist[m]} mark={view.mine[m]} label={`${s(m)} ${value(m, view.mine[m])}`} />
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {!view && (
-        <div className="cs-spread-yours">
-          <span>{yours.label}</span>
-          <b>{yours.text}</b>
-        </div>
-      )}
-      <div className="cs-spread-foot">
-        <p className="cs-spread-note" data-met={met || undefined} data-beat={beat || improved || undefined} role="status">
-          {met && <I.sparkle size={14} aria-hidden />}
-          <span>
-            {improved && was ? `${s("newBest", { value: was })} ` : ""}
-            {beat ? notes.beat : met ? notes.met : best ? `${s("ourBestIs", { value: best })} ${notes.tryIt}` : notes.tryIt}
-          </span>
-        </p>
-        <button type="button" className="cs-spread-again" title={s("tryAgainTip")} onClick={onTryAgain}>
-          <I.undo size={14} aria-hidden />
-          {s("tryAgain")}
-        </button>
+  if (!view)
+    return (
+      <div className="cs-spread cs-spread-yours">
+        <span>{yours.label}</span>
+        <code>{yours.text}</code>
       </div>
+    );
+  return (
+    <div className="cs-spread">
+      <div className="cs-spread-head">
+        {view.source === "typical" ? (
+          <button type="button" className="cs-spread-source" aria-expanded={why} aria-controls={`${id}-why`} onClick={() => setWhy(!why)}>
+            {s("typical")}
+            <span className="cs-spread-info" aria-hidden>
+              ?
+            </span>
+          </button>
+        ) : (
+          <span className="cs-spread-source">{s("players", { n: view.total.toLocaleString(locale) })}</span>
+        )}
+        <code className="cs-spread-rank">{view.better > 0 ? s(view.source === "players" ? "betterThan" : scored === "gates" ? "fewerGates" : scored === "delay" ? "fasterThan" : "betterThan", { p: view.better }) : met ? s("atFront") : null}</code>
+      </div>
+      {why && view.source === "typical" && (
+        <p className="cs-spread-why" id={`${id}-why`}>
+          {s("typicalTip", { n: view.total.toLocaleString(locale) })}
+        </p>
+      )}
+      <ul className="cs-spread-rows">
+        {METRICS.map((m) => (
+          <li key={m} className="cs-spread-row" data-scored={m === scored || undefined}>
+            <span className="cs-spread-label">{s(m)}</span>
+            <code className="cs-spread-value">{value(m, view.mine[m])}</code>
+            <Bars hist={view.hist[m]} mark={view.mine[m]} label={`${s(m)} ${value(m, view.mine[m])}`} axis={[value(m, view.hist[m].min), value(m, view.hist[m].max)]} />
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
-/** One small histogram: a bar per bin, yours in the accent colour with a caret under it. */
-function Bars({ hist, mark, label }: { hist: Histogram; mark: number; label: string }) {
+/** One thin histogram: a bar per bin, yours in the accent colour, the range in mono under it. */
+function Bars({ hist, mark, label, axis }: { hist: Histogram; mark: number; label: string; axis: [string, string] }) {
   const peak = Math.max(1, ...hist.bins.map((b) => b.count));
   const at = binIndex(hist, mark);
   return (
+    <span className="cs-spread-chart">
     <span className="cs-spread-bars" role="img" aria-label={label}>
       {hist.bins.map((b, i) => (
         <i
@@ -182,6 +153,11 @@ function Bars({ hist, mark, label }: { hist: Histogram; mark: number; label: str
           style={{ "--forge-layout-height": layoutLength(`${b.count ? Math.max(10, (b.count / peak) * 100) : 0}%`) } as CSSProperties}
         />
       ))}
+    </span>
+    <span className="cs-spread-axis" aria-hidden>
+      <code>{axis[0]}</code>
+      <code>{axis[1]}</code>
+    </span>
     </span>
   );
 }

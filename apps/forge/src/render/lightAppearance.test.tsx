@@ -38,7 +38,7 @@ describe("a small logical instrument", () => {
     // A round bulb: lit in its own colour, frosted glass faintly tinted with it when 0, pale amber with a dashed rim when unknown.
     const lens = drawn.querySelector("[data-light-lens]")!;
     expect(lens.tagName.toLowerCase()).toBe("circle");
-    expect(lens.getAttribute("fill")).toBe(state === "high" ? appearance.lens : state === "low" ? `color-mix(in srgb, ${String(propsOf(light).color ?? "#ffc93c")} 16%, var(--bulb-off))` : "var(--bulb-x)");
+    expect(lens.getAttribute("fill")).toBe(state === "high" ? appearance.lens : state === "low" ? `color-mix(in srgb, ${String(propsOf(light).color ?? "#ffc93c")} var(--led-tint), var(--bulb-off))` : "var(--bulb-x)");
     expect(lens.getAttribute("stroke-dasharray")).toBe(state === "unknown" ? "2.4 2" : null);
     expect(drawn.querySelector("text")?.getAttribute("fill")).toBe(state === "high" ? appearance.ink : state === "low" ? "var(--bulb-ink-off)" : "var(--sig-x-text)");
   });
@@ -69,12 +69,15 @@ describe("a small logical instrument", () => {
     }
   });
 
-  it("keeps a switch-height bulb on a 3×2 footprint with its input at the left centre, on the grid", () => {
-    expect(LIBRARY.led!.geom(propsOf(light))).toEqual({ w: 3, h: 2, pins: [{ id: "i", dir: "in", side: "l", at: 1, width: 1 }] });
-    // The dome is 1.1–1.2× a switch's height (both parts are 2 cells tall).
-    const dome = Number(render().querySelector("[data-light-lens]")?.getAttribute("r")) * 2;
-    expect(dome / 20).toBeGreaterThanOrEqual(1.1);
-    expect(dome / 20).toBeLessThanOrEqual(1.2);
+  it("is a precise LED on the 2×2 footprint with its input at the left centre, where saves expect it", () => {
+    expect(LIBRARY.led!.geom(propsOf(light))).toEqual({ w: 2, h: 2, pins: [{ id: "i", dir: "in", side: "l", at: 1, width: 1 }] });
+    // One round lens about a switch's height (both are 2 cells tall), inside its footprint: no dome, no socket.
+    const lens = render().querySelector("[data-light-lens]")!;
+    const dome = Number(lens.getAttribute("r")) * 2;
+    expect(dome / 20).toBeGreaterThanOrEqual(0.75);
+    expect(dome / 20).toBeLessThanOrEqual(0.9);
+    expect(Number(lens.getAttribute("cx")) + dome / 2).toBeLessThanOrEqual(20);
+    expect(render().querySelectorAll("rect")).toHaveLength(0);
     expect(render().querySelector(".interactive, [tabindex], button")).toBeNull();
   });
 
@@ -92,8 +95,8 @@ describe("a small logical instrument", () => {
 
   it.each([0, 1, 2, 3] as Rot[])("keeps the bit upright at rotation %i without adding targets", (rot) => {
     const drawn = render({ v: 1, u: 0, w: 1 }, { part: { ...light, rot }, selected: true, factory: true, lite: true });
-    // The lens sits beside its socket, so the bit turns about the lens centre, not the box centre.
-    expect(drawn.querySelector("text")?.parentElement?.getAttribute("transform")).toBe(`rotate(${-rot * 90} 17.75 10)`);
+    // The bit turns about the lens centre.
+    expect(drawn.querySelector("text")?.parentElement?.getAttribute("transform")).toBe(`rotate(${-rot * 90} 11.5 10)`);
     expect(drawn.querySelector('[stroke="var(--accent)"]')).not.toBeNull();
     expect(drawn.querySelector(".interactive, [tabindex], button")).toBeNull();
   });

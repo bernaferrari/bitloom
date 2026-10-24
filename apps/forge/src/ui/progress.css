@@ -17,16 +17,19 @@
 .cs-progress-next {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  padding: 8px 20px 8px 10px;
+  gap: 20px;
+  min-height: 52px;
+  padding: 7px 14px 7px 16px;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   background: var(--accent);
   color: var(--on-accent);
   text-align: start;
   cursor: pointer;
-  box-shadow: var(--shadow-1);
+}
+.cs-progress-next > svg {
+  flex: none;
+  margin-inline-start: auto;
 }
 .cs-progress-next:hover {
   background: var(--accent-2);
@@ -35,21 +38,13 @@
   outline: none;
   box-shadow: var(--focus);
 }
-.cs-progress-next-icon {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
-}
-.cs-progress-next span:last-child {
+.cs-progress-next > span {
   display: flex;
   flex-direction: column;
 }
 .cs-progress-next small {
-  font-size: var(--text-xs);
-  opacity: 0.85;
+  font: 500 11px var(--mono);
+  opacity: 0.82;
 }
 .cs-progress-next b {
   font-size: var(--text-md);
@@ -57,9 +52,9 @@
 }
 .cs-progress progress {
   width: 100%;
-  height: 6px;
+  height: 4px;
   border: 0;
-  border-radius: 3px;
+  border-radius: 2px;
   background: var(--panel-3);
   overflow: hidden;
   appearance: none;
@@ -68,46 +63,46 @@
   background: var(--panel-3);
 }
 .cs-progress progress::-webkit-progress-value {
-  border-radius: 3px;
+  border-radius: 2px;
   background: var(--sig-high);
 }
 .cs-progress progress::-moz-progress-bar {
   background: var(--sig-high);
 }
 
-/* Stats */
+/* Stats: one instrument readout, cells split by hairlines, values in mono. */
 .cs-progress-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  overflow: hidden;
 }
 .cs-progress-stat {
-  gap: 8px;
-  padding: 16px 18px 18px;
-}
-.cs-progress-stat-top {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-.cs-progress-stat-top small {
-  padding-top: 2px;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px 20px 18px;
+  box-shadow: -1px 0 0 var(--line);
 }
 .cs-progress-stat small {
-  color: var(--text-2);
-  font-size: var(--text-sm);
+  color: var(--text-3);
+  font: 500 11px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .cs-progress-stat b {
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font: 500 28px var(--mono);
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
+  line-height: 1.1;
 }
 .cs-progress-stat b span {
   color: var(--text-3);
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0;
 }
 .cs-progress-stat progress {
@@ -138,16 +133,10 @@
   color: var(--text);
   text-align: center;
   cursor: pointer;
-  box-shadow: var(--shadow-1);
-  transition:
-    border-color 140ms,
-    box-shadow 160ms,
-    transform 160ms var(--ease);
+  transition: border-color 120ms;
 }
 .cs-progress-badge:hover {
-  border-color: var(--line-2);
-  box-shadow: var(--shadow-2);
-  transform: translateY(-1px);
+  border-color: var(--text-3);
 }
 .cs-progress-badge .cs-kit-chipbadge {
   margin-bottom: 4px;
@@ -180,13 +169,13 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
-  box-shadow: var(--shadow-1);
 }
 .cs-progress-part h3 {
   margin: 4px 6px 6px;
   color: var(--text-3);
-  font-size: var(--text-xs);
-  font-weight: 600;
+  font: 500 11px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .cs-progress-topic {
   display: grid;
@@ -244,9 +233,8 @@
   border-radius: var(--radius);
   background: var(--panel);
   color: var(--text);
-  font-size: var(--text-md);
-  line-height: 1.45;
-  box-shadow: var(--shadow-1);
+  font-size: var(--text-sm);
+  line-height: 1.5;
 }
 .cs-progress-empty-btn {
   display: inline-flex;
@@ -261,7 +249,6 @@
   font-size: var(--text-sm);
   font-weight: 500;
   cursor: pointer;
-  box-shadow: var(--shadow-1);
 }
 .cs-progress-empty-btn:hover {
   background: var(--panel-2);
@@ -273,12 +260,10 @@
 .cs-progress-ideas li span {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 16px;
+  height: 20px;
   flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--sig-high);
-  color: var(--sig-high-ink);
+  color: var(--sig-high);
 }
 
 /* Two ways forward: pick up the lesson (secondary) or play what's next on the map (primary). */
@@ -291,15 +276,14 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 56px;
-  padding: 8px 20px 8px 10px;
+  min-height: 52px;
+  padding: 7px 16px;
   border: 1px solid var(--line-2);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   background: var(--panel);
   color: var(--text);
   text-align: start;
   cursor: pointer;
-  box-shadow: var(--shadow-1);
 }
 .cs-progress-resume:hover {
   background: var(--panel-2);
@@ -308,22 +292,13 @@
   outline: none;
   box-shadow: var(--focus);
 }
-.cs-progress-resume-icon {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--accent-bg);
-  color: var(--accent-2);
-}
-.cs-progress-resume span:last-child {
+.cs-progress-resume > span {
   display: flex;
   flex-direction: column;
 }
 .cs-progress-resume small {
-  color: var(--text-2);
-  font-size: var(--text-xs);
+  color: var(--text-3);
+  font: 500 11px var(--mono);
 }
 .cs-progress-resume b {
   font-size: var(--text-md);
@@ -363,16 +338,15 @@
   }
   .cs-progress-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
   }
   .cs-progress-stat {
     padding: 14px;
-  }
-  .cs-progress-stat .cs-kit-glyph {
-    display: none;
+    box-shadow:
+      -1px 0 0 var(--line),
+      0 -1px 0 var(--line);
   }
   .cs-progress-stat b {
-    font-size: 24px;
+    font-size: 22px;
   }
   /* Eight badges in two calm rows instead of a long scroll of cards. */
   .cs-progress-badges {
@@ -395,8 +369,5 @@
 @media (prefers-reduced-motion: reduce) {
   .cs-progress-badge {
     transition: none;
-  }
-  .cs-progress-badge:hover {
-    transform: none;
   }
 }

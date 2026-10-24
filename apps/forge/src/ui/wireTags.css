@@ -23,7 +23,7 @@
   border: 0;
   padding: 0;
   background: var(--swatch, var(--panel));
-  box-shadow: inset 0 0 0 1px rgba(31, 37, 48, 0.14);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--part-stroke) 20%, transparent);
   cursor: pointer;
   transition: transform 120ms var(--ease), box-shadow 120ms var(--ease);
 }

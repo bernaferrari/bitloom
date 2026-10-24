@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
-import { puzzleNumberOf } from "../../game/puzzleOrder";
+import { puzzleCodeOf, puzzleNumberOf } from "../../game/puzzleOrder";
+import { parText } from "./parText";
+import { specText } from "./specCopy";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ViewMode } from "../../model/types";
 import { editor, engine, exitChip, openCircuit, requestFit, setView, toast, undo } from "../../state/editor";
@@ -9,6 +11,7 @@ import { downloadJson, shareLink } from "../../state/storage";
 import { ShareButton } from "../share/SharePopover";
 import { FactoryCard } from "../Factory";
 import { I } from "../icons";
+import { ThemeChoices } from "../ThemePicker";
 import { LocalePicker } from "../LocalePicker";
 import { useT } from "../useT";
 import { tx } from "../../i18n";
@@ -81,6 +84,8 @@ export function WorkshopTopBar() {
   const showRun = !locked && (!level || !level.fn);
   const levelNo = puzzleNumberOf(level?.id);
   const levelName = level ? tx(level.title, locale) : "";
+  const code = puzzleCodeOf(level?.id);
+  const par = level ? parText(level, t) : null;
 
   const share = async () => {
     const url = await shareLink(project);
@@ -126,11 +131,11 @@ export function WorkshopTopBar() {
             </span>
           </nav>
         ) : (
-          <h1 className="cs-game-title">
+          <h1 className="cs-game-title" aria-label={level ? t("game.levelTitle", { n: levelNo, title: levelName }) : undefined}>
             {level ? (
               <>
-                <span className="cs-game-title-long">{t("game.levelTitle", { n: levelNo, title: levelName })}</span>
-                <span className="cs-game-title-short">{t("game.level", { n: levelNo })}</span>
+                {code && <code className="cs-game-code" aria-hidden>{code}</code>}
+                <span className="cs-game-title-text" aria-hidden>{levelName}</span>
               </>
             ) : (
               t("research.workshop")
@@ -140,6 +145,11 @@ export function WorkshopTopBar() {
       </div>
 
       <div className="gm-top gm-top-right" ref={root}>
+        {par && !inChip && (
+          <code className="cs-game-par">
+            {specText(locale, "par")} {par}
+          </code>
+        )}
         {/* A puzzle shares as a solution link: the friend who opens it sees the same puzzle checked again. */}
         {level && !inChip && <ShareButton />}
         {!locked && <>
@@ -234,6 +244,7 @@ export function WorkshopTopBar() {
               <span>{t("game.language")}</span>
               <LocalePicker compact />
             </div>
+            <div className="cs-game-menu-theme"><ThemeChoices row /></div>
             <MenuItem icon="keyboard" label={t("shortcuts.title")} kbd="?" onClick={() => openModal("shortcuts")} />
             <MenuItem icon="search" label={t("gm.commands")} kbd="⌘K" onClick={() => openModal("palette")} />
             <hr />

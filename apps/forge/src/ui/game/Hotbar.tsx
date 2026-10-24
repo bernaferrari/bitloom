@@ -146,7 +146,6 @@ export function Hotbar() {
                 {a.chip ? <ChipTileArt chip={a.chip} /> : <PartPreview kind={a.kind} />}
               </span>
               <span className="cs-slot-name">{name}</span>
-              {friendly && <span className="cs-slot-word">{friendly}</span>}
             </button>
           );
         })}

@@ -181,7 +181,7 @@ const en: Dict = {
   "hub.floating": "“?” means nothing drives that output — a wire is missing.",
   "hub.warming": "Lane {n} is earning the hub's trust (a few correct results in a row)…",
   "hub.piped":
-    "{n} pipelined lane(s) locked on — results arrive {l} tick(s) later. Throughput stays high!",
+    "{n} pipelined lane(s) locked on — results arrive {l} tick(s) later. Throughput stays high.",
   "hub.max": "max",
   "hub.paused": "Press play (top right) — the hub only works while the factory runs.",
   "hub.howTo":
@@ -196,7 +196,7 @@ const en: Dict = {
   "hub.tooBig":
     "Lane {n} doesn't fit its {w}×{h} die. Package your design into a chip (select it → 📦) — chips are compact — or build it smaller.",
   "hub.learnMore": "The idea behind it",
-  "hub.nice": "Nice!",
+  "hub.nice": "Done",
   "hub.buildIt": "Build it",
   "hub.package": "Package selection as a blueprint chip",
   "hub.packaged": "Packaged! Its pins match the hub — select it and Replicate.",
@@ -232,12 +232,12 @@ const en: Dict = {
   "fac.retoolHint": "Re-tooling: deliver {n} with a faster design to raise this line’s rate.",
   "fac.cancel": "Stop re-tooling",
   "fac.stock": "in stock",
-  "fac.bought": "Upgrade unlocked!",
+  "fac.bought": "Upgrade unlocked",
   "fac.endless": "Endless order #{n}",
   "fac.mystery": "Find the function: Y for ABC = 000…111",
   "hub.lanes": "lanes",
   "hub.waiting": "No order right now — research the next node to get one.",
-  "hub.allDone": "Every order delivered. Your factory computes everything — even frames!",
+  "hub.allDone": "Every order delivered. Your factory computes everything, frames included.",
   "research.objectives": "Objectives",
   "research.records": "Your records (gates × delay — lower is better)",
   "research.tree": "Map",
@@ -252,7 +252,7 @@ const en: Dict = {
   "research.unlocks": "Unlocks",
   "research.parts": "parts",
   "research.newParts": "New parts",
-  "research.allDone": "Everything researched. You built a computer — and a GPU!",
+  "research.allDone": "Everything researched: a computer and a GPU, built from gates.",
   "top.share": "Share",
   "top.course": "Course",
   "home.course": "The course",
@@ -265,14 +265,14 @@ const en: Dict = {
   "level.goal": "Goal",
   "level.test": "Test",
   "level.testing": "Testing…",
-  "level.pass": "Solved!",
+  "level.pass": "Solved.",
   "level.fail": "Not quite",
   "level.parts": "Allowed parts",
   "level.next": "Next level",
   "level.gates": "{n} gates",
   "level.par": "Par {n}",
   "level.best": "Best {n}",
-  "level.unlock": "Unlocked {name} as a chip!",
+  "level.unlock": "{name} is now available as a chip.",
   "level.hint": "Hint",
   "saves.title": "Saves",
   "journey.title": "Your journey",
@@ -295,7 +295,7 @@ const en: Dict = {
   "saves.full": "Storage is full — export your progress from Home › Saves to keep it safe.",
   "level.table": "Table",
   "level.tryRow": "Try inputs from case {n}",
-  "level.improve": "Solved! Par is {par} gates — can you get there?",
+  "level.improve": "Solved. Par is {par} gates: can you reach it?",
   "level.case": "Case",
   "level.expected": "expected",
   "level.got": "got",
@@ -303,7 +303,7 @@ const en: Dict = {
   "level.liveRows": "{n} of {total} rows right",
   "level.learn": "Learn",
   "level.deeper": "Go deeper",
-  "level.flipIt": "Now click A to flip it!",
+  "level.flipIt": "Now click A to toggle it.",
   "level.sandbox": "Free build",
   "chip.name": "Chip name",
   "chip.create": "Create chip",
@@ -321,7 +321,7 @@ const en: Dict = {
   "gm.allParts": "All parts",
   "gm.noParts": "Research to unlock parts",
   "gm.new": "NEW",
-  "gm.allDone": "Every order delivered — build anything!",
+  "gm.allDone": "Every order delivered. Build anything.",
   "gm.noOrder": "Research the next node to get an order",
   "gm.rate": "Items delivered per second",
   "gm.perSec": "items/s",
@@ -349,7 +349,7 @@ const en: Dict = {
   "try.chip": "your {name} chip",
   "try.got": "Got it",
   "diag.oscillating":
-    "It keeps flickering and never settles. A loop through an odd number of inverters fights itself.",
+    "The output oscillates and never settles: a loop through an odd number of inverters has no stable state.",
   "diag.unwiredOut": "{name} isn't connected to anything yet. Wire something into it.",
   "diag.unwiredIn": "{name} isn't connected yet, and the answer needs it.",
   "diag.floating": "Something is floating: {name} gets no clear 0 or 1. Is every gate input wired?",
@@ -367,8 +367,8 @@ const en: Dict = {
   "diag.noLoop":
     "Nothing loops back yet, so it can't remember. Feed a gate's output back into another gate.",
   "diag.forgets":
-    "{out} is right while things change, but forgets when the inputs go quiet. It needs to hold its value.",
-  "diag.jumpy": "{out} jumps at every flicker. It should hold still until the input has settled.",
+    "{out} is right while the inputs change, but loses its value when they stop. It needs to hold its value.",
+  "diag.jumpy": "{out} changes on every glitch of its input. It should hold until the input settles.",
   "diag.signMix":
     "{out} is wrong only when {a} and {b} have different top bits. For signed numbers the top bit means 'negative'.",
   "diag.lowByOne":
@@ -381,7 +381,7 @@ const en: Dict = {
   "diag.earlyTick":
     "{out} is one tick early: it shows now what is due at the next tick. Does it need one more flip-flop?",
   "diag.oneRow": "Right on every row but one: {row}. Look closely at that one.",
-  "diag.oneOutput": "{ok} is perfect. Only {bad} needs work.",
+  "diag.oneOutput": "{ok} is correct. Only {bad} is wrong.",
   "diag.generic": "{n} rows don't match yet. The red ones show where.",
 };
 
@@ -537,7 +537,7 @@ const pt: Dict = {
   "hub.floating": "“?” significa que nada aciona essa saída — falta um fio.",
   "hub.warming": "A pista {n} está ganhando a confiança do hub (alguns acertos seguidos)…",
   "hub.piped":
-    "{n} pista(s) em pipeline travadas — os resultados chegam {l} tique(s) depois. A vazão continua alta!",
+    "{n} pista(s) em pipeline travadas — os resultados chegam {l} tique(s) depois. A vazão continua alta.",
   "hub.max": "máx",
   "hub.paused": "Aperte play (canto superior direito) — o hub só funciona com a fábrica rodando.",
   "hub.howTo":
@@ -552,7 +552,7 @@ const pt: Dict = {
   "hub.tooBig":
     "A pista {n} não cabe no die de {w}×{h}. Empacote seu projeto num chip (selecione → 📦) — chips são compactos — ou construa menor.",
   "hub.learnMore": "A ideia por trás",
-  "hub.nice": "Legal!",
+  "hub.nice": "Feito",
   "hub.buildIt": "Construir",
   "hub.package": "Empacotar seleção como chip-planta",
   "hub.packaged": "Empacotado! Os pinos combinam com o hub — selecione e Replique.",
@@ -589,12 +589,12 @@ const pt: Dict = {
     "Reformando: entregue {n} com um projeto mais rápido para aumentar a taxa desta linha.",
   "fac.cancel": "Parar reforma",
   "fac.stock": "em estoque",
-  "fac.bought": "Melhoria desbloqueada!",
+  "fac.bought": "Melhoria desbloqueada",
   "fac.endless": "Pedido infinito #{n}",
   "fac.mystery": "Descubra a função: Y para ABC = 000…111",
   "hub.lanes": "pistas",
   "hub.waiting": "Sem pedido agora — pesquise o próximo nó para ganhar um.",
-  "hub.allDone": "Todos os pedidos entregues. Sua fábrica calcula tudo — até quadros!",
+  "hub.allDone": "Todos os pedidos entregues. Sua fábrica calcula tudo, inclusive quadros.",
   "research.objectives": "Objetivos",
   "research.records": "Seus recordes (portas × atraso — menor é melhor)",
   "research.tree": "Mapa",
@@ -609,7 +609,7 @@ const pt: Dict = {
   "research.unlocks": "Desbloqueia",
   "research.parts": "peças",
   "research.newParts": "Peças novas",
-  "research.allDone": "Tudo pesquisado. Você construiu um computador — e uma GPU!",
+  "research.allDone": "Tudo pesquisado: um computador e uma GPU, feitos de portas.",
   "top.share": "Compartilhar",
   "top.course": "Curso",
   "home.course": "O curso",
@@ -622,14 +622,14 @@ const pt: Dict = {
   "level.goal": "Objetivo",
   "level.test": "Testar",
   "level.testing": "Testando…",
-  "level.pass": "Resolvido!",
+  "level.pass": "Resolvido.",
   "level.fail": "Quase",
   "level.parts": "Peças permitidas",
   "level.next": "Próxima fase",
   "level.gates": "{n} portas",
   "level.par": "Meta {n}",
   "level.best": "Recorde {n}",
-  "level.unlock": "{name} desbloqueado como chip!",
+  "level.unlock": "{name} agora disponível como chip.",
   "level.hint": "Dica",
   "saves.title": "Salvamentos",
   "journey.title": "Sua jornada",
@@ -653,7 +653,7 @@ const pt: Dict = {
     "Armazenamento cheio — exporte seu progresso em Início › Salvamentos para não perder nada.",
   "level.table": "Tabela",
   "level.tryRow": "Experimentar entradas do caso {n}",
-  "level.improve": "Resolvido! O par é {par} portas — consegue chegar lá?",
+  "level.improve": "Resolvido. O par é {par} portas: consegue chegar lá?",
   "level.case": "Caso",
   "level.expected": "esperado",
   "level.got": "obtido",
@@ -661,7 +661,7 @@ const pt: Dict = {
   "level.liveRows": "{n} de {total} linhas certas",
   "level.learn": "Aprender",
   "level.deeper": "Ir mais fundo",
-  "level.flipIt": "Agora clique em A para alternar!",
+  "level.flipIt": "Agora clique em A para alternar.",
   "level.sandbox": "Modo livre",
   "chip.name": "Nome do chip",
   "chip.create": "Criar chip",
@@ -680,7 +680,7 @@ const pt: Dict = {
   "gm.allParts": "Todas as peças",
   "gm.noParts": "Pesquise para desbloquear peças",
   "gm.new": "NOVO",
-  "gm.allDone": "Todos os pedidos entregues — construa o que quiser!",
+  "gm.allDone": "Todos os pedidos entregues. Construa o que quiser.",
   "gm.noOrder": "Pesquise o próximo nó para receber um pedido",
   "gm.rate": "Itens entregues por segundo",
   "gm.perSec": "itens/s",
@@ -709,7 +709,7 @@ const pt: Dict = {
   "try.chip": "seu chip {name}",
   "try.got": "Entendi",
   "diag.oscillating":
-    "Fica piscando e nunca se acalma. Um laço com um número ímpar de inversores briga consigo mesmo.",
+    "A saída oscila e nunca se estabiliza: um laço com um número ímpar de inversores não tem estado estável.",
   "diag.unwiredOut": "{name} ainda não está ligado a nada. Ligue algo nele.",
   "diag.unwiredIn": "{name} ainda não está ligado, e a resposta precisa dele.",
   "diag.floating":
@@ -727,8 +727,8 @@ const pt: Dict = {
   "diag.noLoop":
     "Nada volta em laço ainda, então não dá para lembrar. Leve a saída de uma porta de volta para outra porta.",
   "diag.forgets":
-    "{out} acerta quando algo muda, mas esquece quando as entradas sossegam. Ele precisa segurar o valor.",
-  "diag.jumpy": "{out} pula a cada tremida. Ele deve ficar parado até a entrada se acalmar.",
+    "{out} acerta enquanto as entradas mudam, mas perde o valor quando elas param. Ele precisa manter o valor.",
+  "diag.jumpy": "{out} muda a cada oscilação da entrada. Deve se manter até a entrada estabilizar.",
   "diag.signMix":
     "{out} só erra quando {a} e {b} têm bits mais altos diferentes. Em números com sinal, o bit mais alto quer dizer 'negativo'.",
   "diag.lowByOne":
@@ -741,7 +741,7 @@ const pt: Dict = {
   "diag.earlyTick":
     "{out} está um tique adiantado: mostra agora o que é para o próximo tique. Falta um flip-flop?",
   "diag.oneRow": "Certo em todas as linhas menos uma: {row}. Olhe bem para ela.",
-  "diag.oneOutput": "{ok} está perfeito. Só falta acertar {bad}.",
+  "diag.oneOutput": "{ok} está correto. Só {bad} está errado.",
   "diag.generic": "{n} linhas ainda não batem. As vermelhas mostram onde.",
 };
 
@@ -781,7 +781,7 @@ const blurbPt: Dict = {
   const: "Um valor fixo, como ligar ao VCC ou GND.",
   led: "Acende quando a entrada é 1.",
   probe: "Mostra o valor de um fio ou barramento.",
-  seg7: "Sete entradas de segmento, a até g. Faça seu decodificador!",
+  seg7: "Sete entradas de segmento, a até g. Faça seu decodificador.",
   hex: "Mostra um valor de 4 bits como dígito hexadecimal.",
   screen:
     "Um framebuffer de pixels. A cada borda do clock com WE=1, pinta a cor C em (X, Y). O começo de uma GPU.",

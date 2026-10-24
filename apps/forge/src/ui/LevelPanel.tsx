@@ -25,10 +25,15 @@ import { solveAchievements, unlockAchievements } from "../game/achievements";
 import { installAchievements } from "./game/achievementWatch";
 import { ScoreCard } from "./game/ScoreSpread";
 import { scoreText } from "./game/scoreCopy";
-import { celebrate } from "./Overlays";
 import { goToNode, notifyProgress, useResearch } from "./Objectives";
 import { nextStep } from "./mapLayout";
-import { puzzleNumberOf } from "../game/puzzleOrder";
+import { puzzleCodeOf, puzzleNumberOf } from "../game/puzzleOrder";
+import { plainGoal, specFormulas } from "../game/specFormula";
+import { parText } from "./game/parText";
+import { formatPs } from "../sim/timing";
+import { achievementById, type AchievementId } from "../game/achievements";
+import { specText } from "./game/specCopy";
+import "./game/specPanel.css";
 import { sfx } from "./sound";
 import { useT } from "./useT";
 import { LIBRARY } from "../model/library";
@@ -39,8 +44,6 @@ import { I } from "./icons";
 import { startPlacing } from "./game/placing";
 import { TutorialPulse } from "./game/TutorialPulse";
 import { GOALS } from "../game/goals";
-import { Stars, starCount } from "./game/Stars";
-import { mapText } from "./mapCopy";
 import { isArcLevel } from "../game/blueprintArc";
 import { arcStartBoard, arcStatus, withArcGoals } from "../game/blueprintGoals";
 import { ArcFreeBuild, ArcInside, ArcSteps, ArcWin } from "./game/ArcSteps";
@@ -123,6 +126,10 @@ export function LevelPanel() {
   const [improveFrom, setImproveFrom] = useState<Circuit | null>(null);
   /** Your best on this puzzle before the latest solve, to say "New best" honestly. */
   const [previousBest, setPreviousBest] = useState<number | undefined>(undefined);
+  /** Achievements this solve unlocked: one quiet line in the result strip, never a pop. */
+  const [earned, setEarned] = useState<AchievementId[]>([]);
+  /** Phones: the spec is a compact sheet that opens on demand. Desktop always shows it whole. */
+  const [open, setOpen] = useState(false);
   const confirmed = useRef<{ projectId: string; circuit: Circuit; result: RunResult } | null>(null);
   const checkTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const stopCheck = () => {
@@ -150,6 +157,8 @@ export function LevelPanel() {
     setExplore(false);
     setImproveFrom(null);
     setPreviousBest(undefined);
+    setEarned([]);
+    setOpen(false);
     confirmed.current = null;
     const r = level ? Math.min(hintReached(level.id), (HINTS[level.id]?.length ?? 0) - 1) : -1;
     setReached(r);
@@ -259,25 +268,19 @@ export function LevelPanel() {
     // `best` is the level's score: gates, delay or gates × delay (lower is better in every unit)
     saveProgress(level.id, { best: scoreOf(level, r), solvedAt: Date.now(), main: project.main, circuits: project.circuits });
     recordSolve(level.id, usedHelp(level.id));
-    unlockAchievements(
+    setEarned(unlockAchievements(
       solveAchievements(
         { level, gates: r.gates, critical: r.critical, ps: Math.round(circuitTiming(circuit, project).periodPs), previousBest: before, circuit },
         getProgress(),
         isAssisted,
       ),
-    );
+    ));
     newParts(level).forEach(markTried);
     saveProject(project);
     notifyProgress();
     sfx("success");
-    celebrate();
-    // the chapter finale gets a second wave
-    if (level.id === "minibeta") setTimeout(celebrate, 900);
     if (level.frame) {
-      // the game's finale: three waves, and the GPU milestone at the end of the map
-      setTimeout(celebrate, 800);
-      setTimeout(celebrate, 1700);
-      setTimeout(() => sfx("success"), 900);
+      // the GPU milestone at the end of the map
       markMilestone("gpu");
       notifyProgress();
     }
@@ -415,30 +418,38 @@ export function LevelPanel() {
   const gateStep = nands.length === 0 ? 1 : inputCount < 2 ? 2 : 3;
   const tutorial = level.id === "wire" ? { n: livePass ? 2 : 1, total: 2 } : firstGate ? { n: gateStep, total: 3 } : null;
   const goal = tx(GOALS[level.id] ?? level.story, locale);
-  const goalText = level.id === "wire" ? t(livePass ? "tutorial.flip" : "game.wireConnect") : goal;
-  // The first gate is taught in steps, but the goal stays on screen: the step says how, the goal says why.
-  const stepText = firstGate
-    ? t(gateStep === 1 ? (placing?.kind === "nand" ? "tutorial.placeOnCanvas" : "game.placeNandFromBar") : gateStep === 2 ? "tutorial.nandInputs" : "tutorial.nandOutput")
-    : null;
+  // The one instruction for right now: it lives here, not in a bubble on the board.
+  const stepText =
+    level.id === "wire"
+      ? t(livePass ? "tutorial.flip" : "game.wireConnect")
+      : firstGate
+        ? t(gateStep === 1 ? (placing?.kind === "nand" ? "tutorial.placeOnCanvas" : "game.placeNandFromBar") : gateStep === 2 ? "tutorial.nandInputs" : "tutorial.nandOutput")
+        : null;
   const lesson = LESSONS[level.id];
-  // After a win: one line about why it works. The first lesson ends on what the wire just did.
-  const winWhy = level.id === "wire" ? t("tutorial.learned") : lesson ? tx(lesson.simple, locale) : t("level.correctChecks", { n: result?.cases.length ?? total });
   // The one row to look at: the diagnosed row, else the first failing one.
   const pointCase = whyCase ?? (failed || why ? (failed ?? live)?.cases.find((c) => !c.pass) : undefined);
   const rowText = pointCase && !level.cpu && !level.frame ? caseText(pointCase, inputs, outputs, t) : null;
   const showFail = !frameWhy && !cpuBad && !shownWhy && failed && !level.cpu && !level.frame;
   const levelNo = puzzleNumberOf(level.id);
+  const code = puzzleCodeOf(level.id);
+  const title = tx(level.title, locale);
+  const formulas = specFormulas(level);
+  // A goal that already states the formula keeps only its plain words under it.
+  const plain = formulas ? plainGoal(goal) : goal;
   // Factorio-style: the cost of what you built, calmly, next to our best. Improving is optional.
   const gatesText = (n: number) => (n === 1 ? t("game.gatesOne") : t("game.gatesMany", { n }));
   const stepsText = (n: number) => (n === 1 ? t("game.stepsOne") : t("game.stepsMany", { n }));
   const kind = scoreKind(level);
-  const stars = solved && result && !level.cpu && !level.frame && level.id !== "wire" ? starCount(level, scoreOf(level, result)) : 0;
   /** The level's score in words: "4 gates", "3 steps" (gates × delay has no short unit). */
   const formatScore = (n: number) => (kind === "gates" ? gatesText(n) : kind === "delay" ? stepsText(n) : null);
+  const par = parText(level, t);
   const scoredBoard = solved && result && !level.cpu && !level.frame && level.id !== "wire";
   const mine = scoredBoard ? { gates: result.gates, ps: Math.round(circuitTiming(circuit, project).periodPs) } : null;
+  const score = result && scoredBoard ? scoreOf(level, result) : null;
+  const parState = score === null ? null : score < level.par ? "underPar" : score === level.par ? "atPar" : "overPar";
   const savedBest = getProgress()[level.id]?.best;
   const improving = !!improveFrom && !solved;
+  const improved = score !== null && previousBest !== undefined && score < previousBest;
   const tryAgain = () => {
     stopCheck();
     setImproveFrom(circuit);
@@ -446,139 +457,200 @@ export function LevelPanel() {
     setPanel(null);
     setExplore(false);
   };
+  // Small truth tables sit in the spec itself, ticking live; larger ones open from "Truth table".
+  const inlineTable = !level.cpu && !level.frame && level.id !== "wire" && rows.length > 0 && rows.length <= 8;
+  const rowsPassed = result ? rows.slice(0, shown).filter((c) => c.pass).length : right;
+  const markOf = (c: CaseResult, i: number): "pass" | "fail" | "idle" => {
+    if (result) return i < shown ? (c.pass ? "pass" : "fail") : "idle";
+    if (!live) return "idle";
+    if (c.pass) return "pass";
+    return quiet && hasWork(circuit) ? "fail" : "idle";
+  };
+  const isOpen = open;
+
+  const table = (
+    <table className="cs-spec-table">
+      <thead>
+        <tr>
+          {inputs.map((l) => (
+            <th key={l}>{l}</th>
+          ))}
+          {outputs.map((l, k) => (
+            <th key={l} className={`cs-spec-out${k === 0 ? " cs-spec-split" : ""}`}>
+              {l}
+            </th>
+          ))}
+          <th className="cs-spec-mark-col" aria-label={specText(locale, "rows", { n: rowsPassed, total })} />
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((c, i) => {
+          const mark = markOf(c, i);
+          const glyph = mark === "pass" ? "✓" : mark === "fail" ? "✗" : "·";
+          return (
+            <tr key={i} data-mark={mark} data-point={c === pointCase || undefined}>
+              {inputs.map((l) => (
+                <td key={l}>{c.inputs[l] ?? "·"}</td>
+              ))}
+              {outputs.map((l, k) => (
+                <td key={l} className={k === 0 ? "cs-spec-split" : undefined}>
+                  {c.expected[l] ?? "·"}
+                  {mark === "fail" && c.got[l] !== c.expected[l] && c.expected[l] !== undefined ? <span className="cs-spec-got">≠{c.got[l]}</span> : null}
+                </td>
+              ))}
+              <td className="cs-spec-mark">
+                {level.fn ? (
+                  <button type="button" className="cs-spec-try" onClick={() => show(c)} aria-label={specText(locale, "tryRow", { n: i + 1 })} title={specText(locale, "tryRow", { n: i + 1 })}>
+                    {glyph}
+                  </button>
+                ) : (
+                  glyph
+                )}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+
+  const earnedTitles = earned.flatMap((a) => {
+    const found = achievementById(a);
+    return found ? [tx(found.title, locale)] : [];
+  });
+  const earnedLine = earnedTitles.length ? scoreText(locale, "unlocked", { title: earnedTitles.join(", ") }) : "";
 
   return (
     <>
-    <section onPointerDownCapture={() => { pressInCard.current = true; }} className={`lv-card cs-goal${solved && !experimentActive ? " solved" : ""}${failed && !experimentActive ? " failed" : ""}`} aria-label={t("game.levelTitle", { n: levelNo, title: tx(level.title, locale) })}>
-      <header className="cs-goal-head">
-        <span className={`cs-goal-num${solved && !experimentActive ? " solved" : ""}`} aria-hidden>
-          {solved && !experimentActive ? <I.check size={16} /> : levelNo}
-        </span>
-        <h2 className="cs-goal-name">{tx(level.title, locale)}</h2>
-        {tutorial && !solved && !experimentActive && <span className="cs-goal-step">{t("game.stepOf", tutorial)}</span>}
+    <section
+      onPointerDownCapture={() => { pressInCard.current = true; }}
+      className={`lv-card cs-goal cs-spec${solved && !experimentActive ? " solved" : ""}${failed && !experimentActive ? " failed" : ""}`}
+      data-open={isOpen || undefined}
+      aria-label={t("game.levelTitle", { n: levelNo, title })}
+    >
+      <header className="cs-spec-head">
+        <span className="cs-spec-label">{specText(locale, "spec")}</span>
+        {code && <code className="cs-spec-id">{code}</code>}
+        <h2 className="cs-spec-title">{title}</h2>
+        {!experimentActive && (
+          <>
+            {/* Phones: the folded sheet still shows the score at a glance. */}
+            {!solved && level.id !== "wire" && !level.cpu && !level.frame && <code className="cs-spec-tally" aria-hidden>{rowsPassed}/{total}</code>}
+            <button type="button" className="cs-spec-fold" aria-expanded={isOpen} aria-controls={`${id}-body`} aria-label={specText(locale, isOpen ? "hideSpec" : "showSpec")} onClick={() => setOpen(!open)}>
+              <I.chevronDown size={16} aria-hidden className={`cs-goal-caret${isOpen ? " open" : ""}`} />
+            </button>
+          </>
+        )}
       </header>
 
       {!experimentActive && solved ? (
-        <>
-          <div className="lv-win cs-goal-win" role="status">
-            <div className="cs-goal-win-head">
-              <b>{t(level.id === "wire" ? "tutorial.lightOn" : "level.correct")}</b>
-              {stars > 0 && <Stars n={stars} size={18} className="cs-goal-stars" label={mapText(locale, "stars", { n: stars })} />}
-            </div>
-            {isArcLevel(level.id) ? <ArcWin levelId={level.id} /> : <p>{winWhy}</p>}
-          </div>
-          {level.unlock && next && (
-            <p className="cs-goal-earned">
-              <span className="cs-goal-earned-chip" aria-hidden>{level.unlock.glyph}</span>
-              {t("game.chipEarned", { name: level.unlock.name })}
+        <div className="cs-result" role="status">
+          <p className="cs-result-line">
+            <I.check size={14} aria-hidden className="cs-result-check" />
+            <b>{specText(locale, "solved")}</b>
+            {mine && (
+              <code>
+                {gatesText(mine.gates)} · {formatPs(mine.ps)}
+              </code>
+            )}
+          </p>
+          {(par || parState || improved) && mine && (
+            <p className="cs-result-sub" data-state={parState ?? undefined}>
+              {[par ? `${specText(locale, "par")} ${par}` : null, parState ? specText(locale, parState) : null, improved && previousBest !== undefined ? scoreText(locale, "newBest", { value: formatScore(previousBest) ?? String(previousBest) }) : null].filter(Boolean).join(" · ")}
             </p>
           )}
+          {level.id === "wire" && <p className="cs-result-note">{t("tutorial.learned")}</p>}
+          {isArcLevel(level.id) && <ArcWin levelId={level.id} />}
           {mine && result && (
             <ScoreCard
               level={level}
               locale={locale}
               mine={mine}
               score={scoreOf(level, result)}
-              previousBest={previousBest}
-              formatScore={formatScore}
-              stars={stars}
-              notes={{ beat: t("game.beatBest"), met: t("game.matchedBest"), tryIt: t("game.tryBest") }}
               yours={{ label: t("game.yours"), text: `${gatesText(result.gates)} · ${stepsText(result.critical)}` }}
-              onTryAgain={tryAgain}
             />
           )}
-          <ContinueLevel level={level} />
+          {level.unlock && next && <p className="cs-result-note">{t("game.chipEarned", { name: level.unlock.name })}</p>}
+          {earnedLine && <p className="cs-result-note">{earnedLine}</p>}
+          <div className="cs-result-actions">
+            <ContinueLevel level={level} />
+            {scoredBoard && (
+              <button type="button" className="btn cs-result-improve" title={specText(locale, "improveTip")} onClick={tryAgain}>
+                {specText(locale, "improve")}
+              </button>
+            )}
+            {level.id !== "wire" && (
+              <button type="button" className="cs-spec-link" aria-expanded={explore} aria-controls={`${id}-experiment`} onClick={() => setExplore(!explore)}>
+                {t("level.explore")}
+                <I.chevronDown size={14} aria-hidden className={`cs-goal-caret${explore ? " open" : ""}`} />
+              </button>
+            )}
+          </div>
           {level.id === "upgrade" && <ArcFreeBuild />}
-          {level.id !== "wire" && (
-            <button type="button" className="cs-goal-link" aria-expanded={explore} aria-controls={`${id}-experiment`} onClick={() => setExplore(!explore)}>
-              {t("level.explore")}
-              <I.chevronDown size={14} aria-hidden className={`cs-goal-caret${explore ? " open" : ""}`} />
-            </button>
-          )}
           {level.frame ? (
             <details className="cs-level-built"><summary>{t("level.built")}</summary><GpuDone level={level} result={result!} /></details>
           ) : result?.cpu ? (
             <details className="cs-level-built"><summary>{t("level.built")}</summary><div className={`cpu-done${level.id === "minibeta" ? " finale" : ""}`}>
-              {level.id === "minibeta" ? (
-                <>
-                  <b>You built a computer.</b>
-                  <p>
-                    From NAND gates to a CPU that ran {result.cpu.length} programs and {result.cpu.reduce((n, r) => n + r.cycles.length, 0)} instructions, exactly like the reference. Now write your own programs and run them on it.
-                  </p>
-                </>
-              ) : (
-                <p>
-                  Your CPU ran {result.cpu.length} programs, {result.cpu.reduce((n, r) => n + r.cycles.length, 0)} instructions in all, cycle for cycle like the reference.
-                </p>
-              )}
+              <p>
+                {result.cpu.length} programs, {result.cpu.reduce((n, r) => n + r.cycles.length, 0)} instructions, cycle for cycle like the reference.
+                {level.id === "minibeta" ? " Write your own programs and run them on it." : ""}
+              </p>
             </div></details>
           ) : null}
-        </>
+        </div>
       ) : !experimentActive ? (
-        <>
+        <div className="cs-spec-body" id={`${id}-body`}>
           {improving && savedBest !== undefined && (
-            <p className="cs-goal-improve" role="status">
+            <p className="cs-spec-improve" role="status">
               <span>
                 {scoreText(locale, "improving", { value: formatScore(savedBest) ?? String(savedBest) })}
                 {savedBest > level.par && formatScore(level.par) ? ` ${scoreText(locale, "improvingTarget", { value: formatScore(level.par)! })}` : ""}
               </span>
               {improveFrom === circuit && (
-                <button type="button" onClick={() => setImproveFrom(null)}>
+                <button type="button" className="cs-spec-link" onClick={() => setImproveFrom(null)}>
                   {scoreText(locale, "showResult")}
                 </button>
               )}
             </p>
           )}
-          <p className={`lv-goal cs-goal-text${!tutorial && !GOALS[level.id] ? " cs-goal-story-text" : ""}`} role={tutorial && !stepText ? "status" : undefined}>
-            {goalText}
-          </p>
-          {stepText && (
-            <p className="cs-goal-now" role="status">
-              <span className="cs-goal-now-num" aria-hidden>{gateStep}</span>
-              {stepText}
-            </p>
-          )}
-          {firstGate && gateStep === 1 && placing?.kind !== "nand" && (
-            <button type="button" className="cs-goal-chip" onClick={() => startPlacing({ kind: "nand" })}>
-              <I.plus size={14} aria-hidden /> {t("tutorial.placeNand")}
-            </button>
-          )}
+          {formulas ? (
+            <div className="cs-spec-formula">
+              {formulas.map((f) => (
+                <code key={f}>{f}</code>
+              ))}
+            </div>
+          ) : null}
+          <p className={formulas ? "cs-spec-plain" : "lv-goal cs-spec-goal"}>{plain}</p>
           {isArcLevel(level.id) && <ArcSteps levelId={level.id} live={live} />}
           {(level.picture || level.frame) && <ShaderPreview level={level} cases={(result && done ? result : live)?.cases ?? []} painting={painting} />}
-          {level.id !== "wire" && !(firstGate && gateStep === 1) && (
-            <div className="lv-progress cs-goal-progress" role="progressbar" aria-label={t("level.correctProgress", { n: right, total })} aria-valuemin={0} aria-valuemax={total} aria-valuenow={right} aria-valuetext={t("level.correctProgress", { n: right, total })}>
-              {total <= 24 ? (
-                <span className="lv-dots">
-                  {rows.map((c, i) => (
-                    <i key={i} className={result ? (i < shown ? (c.pass ? "ok" : "bad") : "") : c.pass ? "ok" : ""} />
-                  ))}
-                </span>
-              ) : (
-                <span className="cs-goal-bar">
-                  <i className="forge-layout-width" style={({ "--forge-layout-width": layoutLength(`${(right / Math.max(1, total)) * 100}%`) } as CSSProperties)} />
-                </span>
-              )}
-              <span className="cs-goal-count">{t("game.rowsRight", { n: result ? rows.slice(0, shown).filter((c) => c.pass).length : right, total })}</span>
+          {inlineTable ? (
+            <div className="cs-spec-table-wrap">{table}</div>
+          ) : level.id !== "wire" ? (
+            <div className="cs-spec-progress" role="progressbar" aria-label={t("level.correctProgress", { n: right, total })} aria-valuemin={0} aria-valuemax={total} aria-valuenow={right} aria-valuetext={t("level.correctProgress", { n: right, total })}>
+              <span className="cs-spec-bar">
+                <i className="forge-layout-width" style={({ "--forge-layout-width": layoutLength(`${(rowsPassed / Math.max(1, total)) * 100}%`) } as CSSProperties)} />
+              </span>
+              <code className="cs-spec-count">{specText(locale, "rows", { n: rowsPassed, total })}</code>
             </div>
-          )}
+          ) : null}
           {playing !== null && result?.cpu?.[playing] && <CpuTicker key={playing} run={result.cpu[playing]!} ms={Math.max(260, Math.min(1100, 5200 / result.cpu.length))} onDone={() => played(playing)} label={`${playing + 1}/${result.cpu.length} · ${result.cpu[playing]!.name}`} />}
           {frameWhy ? (
-            <p className={`lv-why cs-goal-why${failed ? " failed" : ""}`}>
+            <p className={`lv-why cs-spec-why${failed ? " failed" : ""}`}>
               {failed ? <b>{t("level.fail")}. </b> : null}
               {frameWhy}
             </p>
           ) : cpuBad ? (
-            <button type="button" className={`lv-why cs-goal-why${failed ? " failed" : ""}`} onClick={() => setPanel("table")}>
+            <button type="button" className={`lv-why cs-spec-why${failed ? " failed" : ""}`} onClick={() => setPanel("table")}>
               {failed ? <b>{t("level.fail")}. </b> : null}
               {cpuBad.name}: {failureText(cpuBad)}
             </button>
           ) : shownWhy || showFail ? (
             <button
               type="button"
-              className={`lv-why cs-goal-why${failed ? " failed" : ""}`}
+              className={`lv-why cs-spec-why${failed ? " failed" : ""}`}
               title={t("game.showRow")}
               onClick={() => {
-                setPanel("table");
+                if (!inlineTable) setPanel("table");
                 show(pointCase);
               }}
             >
@@ -586,30 +658,45 @@ export function LevelPanel() {
                 {failed ? <b>{t("level.fail")}. </b> : null}
                 {shownWhy ? t(`diag.${shownWhy.key}`, shownWhy.vars) : null}
               </span>
-              {rowText && <code className="cs-goal-row">{rowText}</code>}
+              {rowText && <code className="cs-spec-row">{rowText}</code>}
             </button>
           ) : null}
-          <div className="cs-goal-actions">
-            {hints.length > 0 && (
-              <button type="button" className={`cs-goal-tool${panel === "hint" ? " on" : ""}`} onClick={openHint} aria-pressed={panel === "hint"}>
-                <I.sparkle size={14} aria-hidden />
-                {t("level.hint")}
-              </button>
+          {stepText && (
+            <p className="cs-spec-step" role="status">
+              {tutorial && <code className="cs-spec-step-num">{tutorial.n}/{tutorial.total}</code>}
+              <span>{stepText}</span>
+              {firstGate && gateStep === 1 && placing?.kind !== "nand" && (
+                <button type="button" className="cs-spec-link" onClick={() => startPlacing({ kind: "nand" })}>
+                  {t("tutorial.placeNand")}
+                </button>
+              )}
+            </p>
+          )}
+          <div className="cs-spec-foot">
+            {par && (
+              <code className="cs-spec-par">
+                {specText(locale, "par")} {par}
+              </code>
             )}
-            {level.id !== "wire" && (
-              <button type="button" className={`cs-goal-tool${panel === "table" ? " on" : ""}`} onClick={() => setPanel(panel === "table" ? null : "table")} aria-pressed={panel === "table"}>
-                <I.table size={14} aria-hidden />
-                {t("game.truthTable")}
-              </button>
-            )}
-            {lesson && (
-              <button type="button" className={`cs-goal-tool${panel === "learn" ? " on" : ""}`} onClick={() => setPanel(panel === "learn" ? null : "learn")} aria-pressed={panel === "learn"}>
-                <I.book size={14} aria-hidden />
-                {t("level.learn")}
-              </button>
-            )}
+            <span className="cs-spec-tools">
+              {hints.length > 0 && (
+                <button type="button" className={`cs-spec-tool${panel === "hint" ? " on" : ""}`} onClick={openHint} aria-pressed={panel === "hint"}>
+                  {t("level.hint")}
+                </button>
+              )}
+              {lesson && (
+                <button type="button" className={`cs-spec-tool${panel === "learn" ? " on" : ""}`} onClick={() => setPanel(panel === "learn" ? null : "learn")} aria-pressed={panel === "learn"}>
+                  {t("level.learn")}
+                </button>
+              )}
+              {level.id !== "wire" && !inlineTable && (
+                <button type="button" className={`cs-spec-tool${panel === "table" ? " on" : ""}`} onClick={() => setPanel(panel === "table" ? null : "table")} aria-pressed={panel === "table"}>
+                  {t("game.truthTable")}
+                </button>
+              )}
+            </span>
           </div>
-        </>
+        </div>
       ) : null}
 
       <div id={`${id}-experiment`}><ExperimentPanel showLaunch={solved && explore && !experimentActive} /></div>
@@ -659,50 +746,13 @@ export function LevelPanel() {
           </details>
         </div>
       )}
-      {!experimentActive && !solved && panel === "table" && level.cpu && <div className="lv-extra cs-goal-extra cpu-extra">{cpuRuns?.length ? <CpuTrace runs={cpuRuns} /> : <p>Build a CPU, and every program it must run shows up here, cycle by cycle.</p>}</div>}
+      {!experimentActive && !solved && panel === "table" && level.cpu && <div className="lv-extra cs-goal-extra cpu-extra">{cpuRuns?.length ? <CpuTrace runs={cpuRuns} /> : <p>Build the CPU; every program it must run appears here, cycle by cycle.</p>}</div>}
       {!experimentActive && !solved && panel === "table" && level.frame && (
         <div className="lv-extra cs-goal-extra">
           <p>The checker clocks your GPU {level.frame.cycles} times, then compares every pixel of the Screen with the target. Wrong pixels are outlined in red.</p>
         </div>
       )}
-      {!experimentActive && !solved && panel === "table" && !level.cpu && !level.frame && (
-        <div className="lv-extra cs-goal-extra cs-goal-table scroll">
-          <table>
-            <thead>
-              <tr>
-                {inputs.map((l) => (
-                  <th key={l}>{l}</th>
-                ))}
-                {outputs.map((l) => (
-                  <th key={l} className="cs-goal-out">
-                    {l}
-                  </th>
-                ))}
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((c, i) => {
-                const st = result ? (i < shown ? (c.pass ? "pass" : "fail") : "pending") : live ? (c.pass ? "live-pass" : "live-fail") : "pending";
-                return (
-                  <tr key={i} className={`${st}${level.fn ? " pick" : ""}${c === pointCase ? " point" : ""}`}>
-                    {inputs.map((l) => (
-                      <td key={l}>{c.inputs[l] ?? "·"}</td>
-                    ))}
-                    {outputs.map((l) => (
-                      <td key={l}>
-                        {c.expected[l] ?? "·"}
-                        {(result || why) && !c.pass && c.got[l] !== c.expected[l] && c.expected[l] !== undefined ? <span className="cs-goal-got"> ≠{c.got[l]}</span> : null}
-                      </td>
-                    ))}
-                    <td className="res">{level.fn ? <button type="button" className="cs-goal-try" onClick={() => show(c)} aria-label={t("level.tryRow", { n: i + 1 })} title={t("level.tryRow", { n: i + 1 })}>{c.pass ? <I.check size={13} aria-hidden /> : <I.arrowRight size={13} aria-hidden />}</button> : c.pass ? <I.check size={13} aria-hidden /> : ""}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+      {!experimentActive && !solved && panel === "table" && !level.cpu && !level.frame && !inlineTable && <div className="lv-extra cs-goal-extra cs-spec-table-wrap scroll">{table}</div>}
     </section>
     {!experimentActive && !solved && <TutorialPulse />}
     </>

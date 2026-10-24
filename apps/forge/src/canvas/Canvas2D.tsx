@@ -1,7 +1,7 @@
 import { canOpenGateCircuit } from "../model/gateCircuit";
 import { openGateCircuit } from "../state/gateCircuit";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { G, type Note, type Part, type Vec } from "../model/types";
+import { G, type Circuit, type Note, type Project, type Part, type Vec } from "../model/types";
 import { LIBRARY, partGeom, propsOf } from "../model/library";
 import { partBounds, placedPins, roundedPath, routeWire, segmentIsHorizontal } from "../model/geometry";
 import { wheelAction } from "./wheel";
@@ -26,7 +26,7 @@ import {
   type Camera,
 } from "../state/editor";
 import { createStore, useStore } from "../state/store";
-import { MachineBase, PartBody, PartLod, SvgDefs, machineRound, partHue, rotTransform, sigColor, type Sig } from "../render/PartBody";
+import { MachineBase, PartBody, PartLod, SvgDefs, machineRound, partHue, rotTransform, type Sig } from "../render/PartBody";
 import { keyState } from "../ui/keys";
 import { viewport } from "./place";
 import { dies, ghost } from "../game/ghost";
@@ -47,7 +47,7 @@ import { WireGuide2D } from "./WireGuide2D";
 import { BuildZone2D } from "./BuildZone2D";
 import { setUserInput } from "../state/inputInteraction";
 import { canvasControlBox } from "./canvasOcclusion";
-import { STAGED_FILL, STAGED_FILL_PHONE, STAGED_MAX_ZOOM, createFitRequestTracker, createLayoutMemory, fitViewport, lessonFitInsets } from "./fitViewport";
+import { STAGED_FILL, STAGED_FILL_PHONE, createFitRequestTracker, createLayoutMemory, fitViewport, lessonFitInsets } from "./fitViewport";
 import { LONG_PRESS_MS, TOUCH_SLOP_PX, touchPartAt } from "./touchTarget";
 import "./canvasInteraction.css";
 import { isFirstPixelProject } from "../game/firstPixel";
@@ -244,10 +244,19 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
 
   /* ---------- Scene: geometry, routes and nets, rebuilt only when the document changes ---------- */
   const prevScene = useRef<Scene | null>(null);
-  const scene = useMemo(() => buildScene(circuit, project, prevScene.current), [circuit, project]);
+  // An edit re-plans within a frame's budget; once the board is idle, one settle pass finishes any
+  // detour that budget left undone, so two signals never stay drawn on one line.
+  const [settled, setSettled] = useState<{ circuit: Circuit; project: Project } | null>(null);
+  const settle = settled?.circuit === circuit && settled.project === project;
+  const scene = useMemo(() => buildScene(circuit, project, prevScene.current, settle), [circuit, project, settle]);
   useLayoutEffect(() => {
     prevScene.current = scene;
   }, [scene]);
+  useEffect(() => {
+    if (settle || !scene.plan?.pending) return;
+    const timer = window.setTimeout(() => setSettled({ circuit, project }), 160);
+    return () => window.clearTimeout(timer);
+  }, [scene, settle, circuit, project]);
   // engine.nodes is replaced on every compile, which is when net numbers change.
   const compiled = engine.nodes;
   // A move or a re-route keeps every net (same compile): only changed pins ask the engine again.
@@ -281,7 +290,14 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
       );
     };
     layer.current = l;
+    // Light and Night bench swap tokens on <html data-theme>: the canvas layers re-read them and repaint.
+    const theme = new MutationObserver(() => {
+      if (svgRef.current) l.readPalette(svgRef.current);
+      l.flush();
+    });
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class", "style"] });
     return () => {
+      theme.disconnect();
       l.dispose();
       layer.current = null;
     };
@@ -338,7 +354,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
         const b = w.px[w.px.length - 1]!;
         const delay = added.length ? 120 + Math.min(i, 16) * 28 : 0;
         l.juice("spark", a.x, a.y, 0, 0, { delay, k });
-        l.juice("spark", b.x, b.y, 0, 0, { delay: delay + 60, k, color: "#34f5a0" });
+        l.juice("spark", b.x, b.y, 0, 0, { delay: delay + 60, k });
       });
     }
   }, [scene, factory]);
@@ -510,7 +526,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
       }
       framedLayouts.remember(`${s.project.id}:${s.active}`, W, H);
       // A puzzle is staged: the circuit and its solution room fill a calm share of the free space beside the goal card.
-      const camera = fitViewport({ x0: x0 * G, y0: y0 * G, x1: x1 * G, y1: y1 * G }, W, H, { left: padL, right: padR, top: padT, bottom: padB }, staged ? { maxZoom: STAGED_MAX_ZOOM, fill: W < 600 ? STAGED_FILL_PHONE : STAGED_FILL } : undefined);
+      const camera = fitViewport({ x0: x0 * G, y0: y0 * G, x1: x1 * G, y1: y1 * G }, W, H, { left: padL, right: padR, top: padT, bottom: padB }, staged ? { fill: W < 600 ? STAGED_FILL_PHONE : STAGED_FILL } : undefined);
       // Small circuits keep full detail at the zoom Fit chose; big ones (a CPU) still simplify for speed.
       setFittedZoom(c.parts.length <= FULL_DETAIL_PARTS ? camera.zoom : Infinity);
       editor.set({ camera });
@@ -1164,13 +1180,11 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
               {visParts.map((info) =>
                 info.pins.map((p) => {
                   const connected = p.spec.dir === "in" ? scene.connectedIn.has(p.key) : scene.connectedOut.has(p.key);
-                  const net = nets.pin[p.idx] ?? -1;
-                  const val = net >= 0 ? netVal(net, p.spec.width) : null;
-                  const color = val ? sigColor({ ...val, w: p.spec.width }) : "var(--pin-idle)";
                   const compatible = !!draftFrom && !!draftPin && connectionCompatibility({ ...draftFrom, dir: draftPin.spec.dir, width: draftPin.spec.width }, { part: p.part, pin: p.spec.id, dir: p.spec.dir, width: p.spec.width }) === "connect";
                   const isTarget = draftTarget === p.key;
                   const misfit = isTarget && draftMisfit;
-                  return <PinView key={p.key} pin={p} connected={connected} color={color} compatible={compatible} isTarget={isTarget} misfit={misfit} tone={isTarget ? wireTone : "ready"} hovered={hoverPin === p.key || draftPin?.key === p.key} zoom={z} />;
+                  const dimmed = !!draftFrom && !compatible && !isTarget && draftPin?.key !== p.key;
+                  return <PinView key={p.key} pin={p} connected={connected} compatible={compatible} dimmed={dimmed} isTarget={isTarget} misfit={misfit} tone={isTarget ? wireTone : "ready"} hovered={hoverPin === p.key || draftPin?.key === p.key} zoom={z} />;
                 }),
               )}
             </g>
@@ -1483,11 +1497,20 @@ const PartView = memo(
     a.lite === b.lite,
 );
 
+/** A pin's lead reaches this far out of the part (world px): half a cell, so a wire turning one cell out still meets it straight. */
+export const PIN_LEAD = 5;
+
+/**
+ * A pin is a short lead that belongs to the part (KiCad / Turing Complete), never a dot: dots mean
+ * junctions only. A wire meets the lead's end flush. An output carries a small arrow notch pointing
+ * out of the part (Shapez 2 ports), an unwired pin a hollow "plug here" ring at its tip, and a bus
+ * lead is as thick as its cable.
+ */
 const PinView = memo(function PinView({
   pin: p,
   connected,
-  color,
   compatible,
+  dimmed,
   isTarget,
   misfit,
   tone,
@@ -1496,8 +1519,8 @@ const PinView = memo(function PinView({
 }: {
   pin: PinInfo;
   connected: boolean;
-  color: string;
   compatible: boolean;
+  dimmed: boolean;
   isTarget: boolean;
   misfit?: boolean;
   tone: string;
@@ -1506,59 +1529,34 @@ const PinView = memo(function PinView({
 }) {
   const width = p.spec.width;
   const lit = hovered || isTarget;
+  // The same width as the wire it takes, which stops growing on screen above the working zoom.
+  const thick = busAppearance(width).stroke * Math.min(1, 1.6 / zoom) * (lit ? 1.25 : 1);
+  const dx = p.dir.x, dy = p.dir.y;
+  const tip = { x: dx * PIN_LEAD, y: dy * PIN_LEAD };
+  const ink = misfit ? "var(--sig-x)" : lit ? "var(--accent)" : "var(--part-stroke)";
+  const out = p.spec.dir === "out";
+  // Notch: a small filled triangle on the lead, pointing away from the part.
+  const half = width > 1 ? Math.max(1.1, thick / 2 - 0.9) : 2.1;
+  const base = width > 1 ? 1 : 0.6, point = width > 1 ? 3.9 : 4.1;
+  const notch = out ? `${dx * base - dy * half},${dy * base + dx * half} ${dx * point},${dy * point} ${dx * base + dy * half},${dy * base - dx * half}` : "";
+  const horizontal = dy === 0;
   return (
-    <g transform={`translate(${p.pos.x * G} ${p.pos.y * G})`} data-pin-width={width > 1 ? width : undefined}>
+    <g transform={`translate(${p.pos.x * G} ${p.pos.y * G})`} data-pin-width={width > 1 ? width : undefined} className={dimmed ? "cs-pin-dim" : undefined}>
       <circle r={9 / zoom} className="pin-hit" data-pin={p.spec.id} data-part-of={p.part} />
-      {(compatible || isTarget) && <circle r={isTarget ? 7.5 : 6} className={`pin-halo${isTarget ? " target" : ""}${misfit ? " cs-pin-misfit" : ""}`} data-wire-tone={tone} />}
-      {width > 1 ? (
-        <PortBar pin={p} connected={connected} color={color} lit={lit} misfit={!!misfit} showCount={!connected || lit} />
-      ) : (
-        <circle
-          r={lit ? 3.6 : connected ? 1.6 : 2.4}
-          className={`pin ${p.spec.dir}${lit ? " cs-pin-lit" : ""}`}
-          data-connected={connected || undefined}
-          fill={connected && !lit ? color : "var(--part-bg)"}
-          stroke={misfit ? "var(--sig-x)" : lit ? "var(--accent)" : connected ? color : p.spec.dir === "in" ? "var(--pin-in)" : "var(--pin-out)"}
-          strokeWidth={lit ? 1.6 : 1.3}
-          pointerEvents="none"
-        />
-      )}
+      {(compatible || isTarget) && <circle cx={tip.x / 2} cy={tip.y / 2} r={isTarget ? 7.5 : 6} className={`pin-halo${isTarget ? " target" : ""}${misfit ? " cs-pin-misfit" : ""}`} data-wire-tone={tone} />}
+      <g pointerEvents="none" className={`pin ${p.spec.dir}${lit ? " cs-pin-lit" : ""}`} data-connected={connected || undefined}>
+        <line x1={0} y1={0} x2={tip.x} y2={tip.y} stroke={ink} strokeWidth={thick} strokeLinecap="butt" />
+        {out && <polygon points={notch} fill={width > 1 ? "var(--part-bg)" : ink} />}
+        {!connected && <circle cx={tip.x} cy={tip.y} r={width > 1 ? thick / 2 + 0.6 : 2} fill="var(--part-bg)" stroke={ink} strokeWidth={1.1} />}
+        {width > 1 && !connected && (
+          <text x={horizontal ? dx * (PIN_LEAD + 4) : thick / 2 + 3} y={horizontal ? -thick / 2 - 4 : dy * (PIN_LEAD + 3)} className="cs-port-count" textAnchor={horizontal ? (dx > 0 ? "start" : "end") : "start"} dominantBaseline="central">
+            {width}
+          </text>
+        )}
+      </g>
     </g>
   );
 });
-
-/**
- * A multi-bit pin is a short port bar as thick as the cable it takes, with its bit count beside it,
- * so an 8-bit output visibly cannot plug into a 1-bit dot.
- */
-function PortBar({ pin: p, connected, color, lit, misfit, showCount }: { pin: PinInfo; connected: boolean; color: string; lit: boolean; misfit: boolean; showCount: boolean }) {
-  const thick = busAppearance(p.spec.width).stroke;
-  const length = 6;
-  const horizontal = p.dir.y === 0;
-  const x = horizontal ? (p.dir.x > 0 ? -1 : -length + 1) : -thick / 2;
-  const y = horizontal ? -thick / 2 : p.dir.y > 0 ? -1 : -length + 1;
-  const tx = horizontal ? p.dir.x * (length + 3) : thick / 2 + 3;
-  const ty = horizontal ? -thick / 2 - 4 : p.dir.y * (length + 2);
-  return (
-    <g pointerEvents="none" className="cs-port-bar">
-      <rect
-        x={x}
-        y={y}
-        width={horizontal ? length : thick}
-        height={horizontal ? thick : length}
-        rx={1.5}
-        fill={connected && !lit ? color : "var(--part-bg)"}
-        stroke={misfit ? "var(--sig-x)" : lit ? "var(--accent)" : "var(--sig-bus)"}
-        strokeWidth={lit ? 1.6 : 1.2}
-      />
-      {showCount && (
-        <text x={tx} y={ty} className="cs-port-count" textAnchor={horizontal ? (p.dir.x > 0 ? "start" : "end") : "start"} dominantBaseline="central">
-          {p.spec.width}
-        </text>
-      )}
-    </g>
-  );
-}
 
 /** "8 → 1 won't fit": a calm amber card beside the pin the wire cannot plug into. */
 function WidthMisfit({ x, y, zoom, text }: { x: number; y: number; zoom: number; text: string }) {

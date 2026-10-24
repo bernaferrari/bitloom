@@ -2,6 +2,7 @@ import { busAppearance } from "../render/busAppearance";
 import * as THREE from "three";
 import type { Vec } from "../model/types";
 import { TERMINAL_MAX_CABLE_WIDTH } from "./terminal3d";
+import { SIGNAL_GLOW } from "./theme3d";
 
 /** A shallow oval cable fits the existing sleeve without a coplanar top plate. */
 export const CONDUCTOR_THICKNESS = 0.012;
@@ -9,6 +10,27 @@ export const CONDUCTOR_THICKNESS = 0.012;
 /** Keep bits narrower than bundles, including selected wires and distant previews. */
 export function conductorWidth(width: number, scale: number, signalBits = 64) {
   return Math.min(width, TERMINAL_MAX_CABLE_WIDTH / scale * busAppearance(signalBits).terminalFraction);
+}
+
+/**
+ * The cable finish. Its instance colour is the signal colour; on the night bench a cable carrying a
+ * 1 (green-dominant colour) also lights itself softly by SIGNAL_GLOW, so a 1 glows without bloom or
+ * any per-frame work. One shared uniform: a theme switch never recompiles the program.
+ */
+export function conductorMaterial() {
+  const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0 });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uSignalGlow = SIGNAL_GLOW;
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform float uSignalGlow;")
+      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+#ifdef USE_COLOR
+  float forgeHigh = smoothstep(0.12, 0.3, vColor.g - max(vColor.r, vColor.b));
+  totalEmissiveRadiance += vColor.rgb * forgeHigh * uSignalGlow;
+#endif`);
+  };
+  material.customProgramCacheKey = () => "forge-conductor";
+  return material;
 }
 
 export function conductorSegmentGeometry() {
@@ -27,6 +49,19 @@ export function conductorJointFrame(point: Vec, height: number, width: number, s
   return new THREE.Matrix4().set(
     diameter, 0, 0, point.x * scale,
     0, CONDUCTOR_THICKNESS, 0, height,
+    0, 0, diameter, point.y * scale,
+    0, 0, 0, 1,
+  );
+}
+
+/** A junction's solder knob: a squat dome clearly wider and taller than the cables that meet in it. */
+export const JUNCTION_KNOB = { across: 1.9, tall: 1.7 };
+export function junctionKnobFrame(point: Vec, height: number, width: number, scale: number) {
+  const diameter = conductorWidth(width, scale) * scale * JUNCTION_KNOB.across;
+  const tall = CONDUCTOR_THICKNESS * JUNCTION_KNOB.tall;
+  return new THREE.Matrix4().set(
+    diameter, 0, 0, point.x * scale,
+    0, tall, 0, height + (tall - CONDUCTOR_THICKNESS) / 2,
     0, 0, diameter, point.y * scale,
     0, 0, 0, 1,
   );

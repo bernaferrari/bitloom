@@ -25,14 +25,33 @@ export function lessonFitInsets(width: number, height: number, card?: ScreenBox,
 
 /**
  * A staged board (a puzzle beside its goal card): the starting parts plus the room the solution needs
- * fill about this share of the free area on the limiting side (labels included, so the parts themselves
- * take about 70–78%): a switch reads as a real toggle and the board feels composed, not lost in paper.
+ * fill at most this share of the free area on the limiting side. Small puzzles hit the zoom cap first
+ * and sit centred in calm paper at working scale.
  */
-export const STAGED_FILL = 0.84;
+export const STAGED_FILL = 0.55;
 /** A phone has no width to spare: nearly the whole free width goes to the circuit. */
 export const STAGED_FILL_PHONE = 0.94;
-/** Never so close that one switch turns into a cartoon (a 4-cell switch is ~170 px here). */
-export const STAGED_MAX_ZOOM = 4.2;
+/**
+ * Working scale (DESIGN-SYSTEM.md, Precision): parts are drawn at a working scale, never a showcase one.
+ * A 4-cell switch is ~64 px at this zoom, an LED ~32 px, and every word on the board is at least 10 px.
+ * Fit never frames a normal board closer than this; zooming in by hand still goes to MAX_ZOOM.
+ */
+export const WORKING_MAX_ZOOM = 1.6;
+/** A very small board (the first puzzles: two switches and a light) may open this close: a switch is ~90 px. */
+export const SMALL_BOARD_MAX_ZOOM = 2.4;
+/** Kept for callers that want the plain cap. */
+export const STAGED_MAX_ZOOM = WORKING_MAX_ZOOM;
+
+/**
+ * The Fit cap for a board of this size (world px, labels and solution room included): small boards get
+ * up to 2.4× so precise parts are comfortably large, and the cap eases down to the 1.6× working scale
+ * as the board grows. Part outlines stay thin at any zoom (their screen width is clamped in CSS).
+ */
+export function workingMaxZoom(bounds: Rect) {
+  const span = Math.max(bounds.x1 - bounds.x0, (bounds.y1 - bounds.y0) * 1.4);
+  const t = Math.min(1, Math.max(0, (span - 320) / 380));
+  return SMALL_BOARD_MAX_ZOOM - (SMALL_BOARD_MAX_ZOOM - WORKING_MAX_ZOOM) * t;
+}
 
 export interface FitOptions {
   maxZoom?: number;
@@ -41,7 +60,7 @@ export interface FitOptions {
 }
 
 export function fitViewport(bounds: Rect, width: number, height: number, insets: FitInsets, options: FitOptions = {}): Camera {
-  const { maxZoom = 2.6, fill = 1 } = options;
+  const { maxZoom = workingMaxZoom(bounds), fill = 1 } = options;
   const availableWidth = Math.max(1, width - insets.left - insets.right);
   const availableHeight = Math.max(1, height - insets.top - insets.bottom);
   const zoom = Math.min(maxZoom, Math.max(0.04, fill * Math.min(availableWidth / Math.max(1, bounds.x1 - bounds.x0), availableHeight / Math.max(1, bounds.y1 - bounds.y0))));

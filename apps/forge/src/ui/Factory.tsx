@@ -6,7 +6,6 @@ import { orderById, readHub, type Order } from "../game/hub";
 import { UPGRADES, boost, buyUpgrade, endlessOrder, factory, lineRate, setRetool, stock, upgradeState } from "../game/factory";
 import { editor, toast } from "../state/editor";
 import { useStore } from "../state/store";
-import { celebrate } from "./Overlays";
 import { sfx } from "./sound";
 import { useT } from "./useT";
 import { I } from "./icons";
@@ -111,8 +110,7 @@ export function FactoryCard({ compact = false }: { compact?: boolean }) {
                     onClick={() => {
                       if (buyUpgrade(u.id)) {
                         sfx("unlock");
-                        celebrate();
-                        toast(`${u.icon} ${t("fac.bought")} ${tx(u.title, locale)}`, "ok");
+                                              toast(`${t("fac.bought")}: ${tx(u.title, locale)}`, "ok");
                       } else sfx("fail");
                     }}
                   >

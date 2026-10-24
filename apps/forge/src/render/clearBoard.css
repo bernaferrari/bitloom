@@ -1,53 +1,9 @@
 /*
- * The clear schematic: one board that reads the same to a child and to an engineer.
- * Standard gate shapes in white with a dark outline, thick wires that are green for 1 and grey
- * for 0, toggle switches and round bulbs. The 2.5D and 3D views reuse these tokens.
- * Global defaults live in src/theme.css; this scope pins the board look wherever it is used.
+ * The Precision schematic (DESIGN-SYSTEM.md, Direction: Precision): one board that reads the same to a
+ * child and to an engineer. IEEE gate shapes with 1.25 px outlines, mono names and values, slide toggles
+ * and round LEDs. Every colour is a token: src/theme.css owns the shared ones (light in :root, Night
+ * bench under html[data-theme="dark"]); the few board-only ones below follow the same two themes.
  */
-.cs-clear-board {
-  --canvas: #f7f5ef;
-  --grid-dot: #d9d5c9;
-  --part-bg: #ffffff;
-  --part-stroke: #2c3442;
-  --gate-fill: #ffffff;
-  --gate-stroke: #2c3442;
-  --gate-ink: #2c3442;
-  --gate-caption: #7a7f88;
-  --sig-high: #1fa971;
-  --sig-high-ink: #ffffff;
-  --sig-low: #c3c8d0;
-  --sig-bus: #2f7fd8;
-  --sig-x: #d98a00;
-  --sig-err: #e5484d;
-  --sig-none: #cdd1d8;
-  --pin-idle: #8a909a;
-  --pin-in: #8a909a;
-  --pin-out: #5f6670;
-  --knob: #ffffff;
-  --knob-on: #ffffff;
-  --btn-cap: #e3e6eb;
-  --switch-off-bg: #d5d9e0;
-  --switch-on-bg: #1fa971;
-  --switch-on-ink: #ffffff;
-  --led-off: #e6e8ec;
-  --bulb-on: #ffc93c;
-  --bulb-off: #e6e8ec;
-  --bulb-rim: #9aa1ab;
-  --bulb-ink-off: #6b717b;
-  --text: #2c3442;
-  --text-2: #4b5260;
-  --text-3: #7a7f88;
-  --panel: #ffffff;
-  --panel-2: #f1efe8;
-  --line: #e4e0d6;
-  --line-2: #cfcabd;
-  --accent: #4f5bd5;
-  --accent-2: #4f5bd5;
-  --accent-bg: rgba(79, 91, 213, 0.12);
-  --forge-paint-depth: rgba(44, 52, 66, 0.1);
-  --forge-paint-shadow: rgba(44, 52, 66, 0.06);
-}
-
 .canvas-wrap.cs-clear-board:not(.cv-factory) .cv-bg,
 svg.cs-clear-board {
   background: var(--canvas);
@@ -62,55 +18,28 @@ svg.cs-clear-board {
   font-weight: 700;
 }
 
-/* ---------- Board-only tokens (parts, displays, pins); global so previews and thumbnails match ---------- */
-:root {
-  --switch-off-rim: #b4bac4;
-  --switch-on-rim: #178a5c;
-  --switch-off-ink: #6b717b;
-  --knob-rim: rgba(31, 37, 48, 0.22);
-  --knob-shadow: rgba(31, 37, 48, 0.16);
-  --btn-cap: #e9ecf0;
-  --btn-skirt: #9aa1ab;
-  --btn-rim: #8a909a;
-  --btn-rim-on: #137a50;
-  --btn-shine: rgba(255, 255, 255, 0.9);
-  --sig-high-bg: #e3f5ec;
-  --sig-high-text: #137a50;
-  --sig-x-text: #a86a00;
-  --bulb-x: #fdf3dd;
-  --bulb-rim-on: rgba(31, 37, 48, 0.28);
-  --bulb-socket: #d3d8df;
-  --bulb-shade: rgba(31, 37, 48, 0.08);
-  --bulb-rim-off: #b4bac4;
-  --lcd-bg: #1d2430;
-  --lcd-rim: #0f141c;
-  --lcd-ink: #7dffc4;
-  --lcd-bus: #8cc4ff;
-  --lcd-dim: #8b95a5;
-  --seg-off: #2b3340;
-}
+/* Board-only tokens (parts, displays, pins, notes, heat) live in src/theme.css with every other colour. */
 
 /* ---------- Type on the board: one family, a few sizes, nothing under 10 px on screen ---------- */
 .cs-clear-board .gate-name,
 .cv-factory .gate-name {
-  font: 700 8px Inter, sans-serif;
-  letter-spacing: 0.05em;
+  font: 600 7.5px var(--mono);
+  letter-spacing: 0.02em;
 }
 .cs-clear-board .part-title,
 .cv-factory .part-title {
-  font: 700 8.5px Inter, sans-serif;
-  letter-spacing: 0.05em;
+  font: 600 8px var(--mono);
+  letter-spacing: 0.02em;
   fill: var(--text);
 }
 .cs-clear-board .part-symbol {
-  font: 600 15px Inter, sans-serif;
+  font: 500 14px var(--mono);
   fill: var(--text);
 }
 .cs-clear-board .pin-label,
 .cv-factory .pin-label {
-  font: 500 7px Inter, sans-serif;
+  font: 500 6.5px var(--mono);
   fill: var(--text-2);
-  letter-spacing: 0.01em;
   pointer-events: none;
 }
 .cs-clear-board .pin-label.tiny,
@@ -120,16 +49,23 @@ svg.cs-clear-board {
   fill: var(--text-3);
 }
 .cs-clear-board .switch-text {
-  font: 700 8px var(--mono);
+  font: 600 7.5px var(--mono);
 }
 .cs-clear-board .tag-name {
-  font: 700 8px var(--mono);
+  font: 600 7.5px var(--mono);
+}
+.cs-clear-board .mono-value {
+  font: 600 8.5px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.cs-clear-board .mono-small {
+  font: 600 7px var(--mono);
+  font-variant-numeric: tabular-nums;
 }
 /* Names of inputs and outputs: never smaller than 10 px on screen, even zoomed out. */
 .canvas-wrap .part-label {
-  font: 500 max(9.5px, calc(10.5px / var(--canvas-zoom, 1))) Inter, sans-serif;
-  fill: var(--text-2);
-  letter-spacing: 0.01em;
+  font: 500 max(7.5px, calc(10.5px / var(--canvas-zoom, 1))) var(--mono);
+  fill: var(--text);
 }
 .cs-port-count {
   font: 700 7px var(--mono);
@@ -169,13 +105,25 @@ svg.cs-clear-board {
   font-size: min(var(--forge-layout-title-room, 8.5px), calc(10px / var(--canvas-zoom, 1)));
 }
 
+/* Outlines stay hairline-thin on screen however close the board is framed (at most 1.75 px, 2.25 selected). */
+.canvas .cs-outline {
+  stroke-width: min(1.25px, calc(1.75px / var(--canvas-zoom, 1)));
+}
+/* A 1-bit wire stub inside a part matches the canvas wires, which stop growing past the working scale. */
+.canvas .cs-wire-stub {
+  stroke-width: min(2px, calc(3.2px / var(--canvas-zoom, 1)));
+}
+.canvas .part.selected .cs-outline {
+  stroke-width: min(1.5px, calc(2.25px / var(--canvas-zoom, 1)));
+}
+
 /* ---------- Parts: flat, no glow, no lift; hover is a faint shadow, selection a frame ---------- */
 .cs-clear-board .cv-lift {
   transition: filter 140ms var(--ease);
 }
 .cs-clear-board .part:hover .cv-lift {
   transform: none;
-  filter: drop-shadow(0 1px 2px rgba(31, 37, 48, 0.16));
+  filter: drop-shadow(0 1px 1.5px var(--board-hover));
 }
 .cs-clear-board .part.selected .cv-lift,
 .cs-clear-board .part.selected:hover .cv-lift {
@@ -209,7 +157,7 @@ svg.cs-clear-board {
 }
 .cs-clear-board .crit-ring {
   fill: none;
-  stroke: #e08a2e;
+  stroke: var(--board-heat);
   stroke-width: 1.2;
   stroke-dasharray: 3 3;
   vector-effect: non-scaling-stroke;
@@ -234,15 +182,15 @@ svg.cs-clear-board {
 }
 .cs-clear-board .pin-halo.target {
   stroke-width: 1.8;
-  fill: rgba(31, 169, 113, 0.14);
+  fill: var(--sig-high-bg);
 }
 .canvas-wrap .pin-halo.cs-pin-misfit {
   stroke: var(--sig-x);
   stroke-dasharray: 2.5 2;
-  fill: rgba(217, 138, 0, 0.12);
+  fill: var(--sig-x-bg);
 }
 .cs-width-misfit rect {
-  fill: #fff8eb;
+  fill: var(--panel);
   stroke: var(--sig-x);
 }
 .cs-width-misfit text {
@@ -319,11 +267,11 @@ svg.cs-clear-board {
   color: var(--sig-high-text);
 }
 .cs-board-tip-value[data-tone="bus"] {
-  background: rgba(47, 127, 216, 0.1);
+  background: var(--sig-bus-bg);
   color: var(--sig-bus);
 }
 .cs-board-tip-value[data-tone="unknown"] {
-  background: #fdf3dd;
+  background: var(--sig-x-bg);
   color: var(--sig-x-text);
 }
 .canvas-wrap .cs-board-tip .cs-board-tip-word {
@@ -356,22 +304,23 @@ svg.cs-clear-board {
   box-shadow: var(--focus);
 }
 
-/* ---------- Notes: a sticky note on the board ---------- */
+/* ---------- Notes: a quiet annotation card on the board (paper, hairline, a thin rule at the left) ---------- */
 .cs-clear-board .note {
-  background: #fff6c9;
-  border: 1px solid #efdf9a;
-  border-radius: 6px;
+  background: var(--note-bg);
+  border: 1px solid var(--note-line);
+  border-left: 2px solid var(--note-line);
+  border-radius: 4px;
   padding: 6px 9px;
-  color: #4a4330;
+  color: var(--note-ink);
   font-size: 9px;
   line-height: 1.45;
   min-height: 0;
-  box-shadow: 0 1px 2px rgba(31, 37, 48, 0.08);
+  box-shadow: none;
 }
 .cs-clear-board .note.selected {
   border-color: var(--accent);
-  box-shadow: 0 0 0 1.5px var(--accent);
-  background: #fff6c9;
+  box-shadow: 0 0 0 1px var(--accent);
+  background: var(--note-bg);
 }
 .cs-bit-index {
   paint-order: stroke;
@@ -546,9 +495,6 @@ svg.cs-clear-board {
 }
 .cs-timing-layer rect {
   opacity: 0.32;
-}
-:root {
-  --bulb-shine: rgba(255, 255, 255, 0.92);
 }
 .cs-gate,
 .cs-port-bar {

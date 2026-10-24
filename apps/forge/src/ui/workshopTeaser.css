@@ -11,12 +11,12 @@
 }
 .cs-ws-teaser-card {
   width: min(440px, 100%);
-  padding: 24px 28px 28px;
+  padding: 20px 24px 24px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--panel);
-  box-shadow: var(--shadow-3);
-  text-align: center;
+  box-shadow: var(--shadow-2);
+  text-align: start;
 }
 .cs-ws-teaser-art {
   display: block;
@@ -25,52 +25,53 @@
   height: auto;
   margin: 0 auto 20px;
   padding: 12px 8px 8px;
-  border-radius: var(--radius);
-  background: var(--canvas);
+  border-radius: var(--radius-sm);
+  background-color: var(--canvas);
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1.3px);
+  background-size: 16px 16px;
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .cs-ws-teaser-eyebrow {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
   margin: 0 0 8px;
   color: var(--text-3);
-  font-size: var(--text-sm);
-  font-weight: 500;
+  font: 500 11px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .cs-ws-teaser-badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: var(--panel-2);
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
   color: var(--text-2);
-  font-size: var(--text-xs);
 }
 .cs-ws-teaser-title {
   margin: 0 0 8px;
   color: var(--text);
-  font-size: var(--text-xl);
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.25;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 .cs-ws-teaser-body {
-  margin: 0 auto 16px;
-  max-width: 36ch;
+  margin: 0 0 16px;
   color: var(--text-2);
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   line-height: 1.5;
 }
 .cs-ws-teaser-unlock {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  margin: 0 0 20px;
+  margin: 0 0 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
   color: var(--text);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -85,9 +86,9 @@
   justify-content: center;
   gap: 8px;
   width: 100%;
-  min-height: 44px;
-  padding: 0 16px;
-  font-size: var(--text-md);
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: var(--text-sm);
 }
 
 /* Illustration: board tokens, so the factory looks like the rest of the board. */
@@ -103,7 +104,7 @@
   font: 600 11px var(--mono);
 }
 .cs-ws-art-belt {
-  fill: var(--panel-3);
+  fill: var(--panel-2);
   stroke: var(--line-2);
   stroke-width: 1.5;
 }
@@ -150,5 +151,5 @@
 @media (max-width: 600px) {
   .cs-ws-teaser { place-items: start center; padding-top: 72px; }
   .cs-ws-teaser-card { padding: 20px 20px 24px; }
-  .cs-ws-teaser-title { font-size: 21px; }
+  .cs-ws-teaser-title { font-size: 18px; }
 }

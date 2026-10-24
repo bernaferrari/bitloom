@@ -37,6 +37,14 @@ interface Palette {
   tags: Record<WireTag, string>;
   ink: string;
   markerRim: string;
+  /** Paper of a name marker or value pill on the wire. */
+  paper: string;
+  /** Text on a value pill. */
+  text: string;
+  /** Critical path halo: warm, never a signal colour. */
+  heat: string;
+  /** A travelling 0 (workshop only) and quiet effect dust. */
+  quiet: string;
 }
 
 const FALLBACK: Palette = {
@@ -52,6 +60,10 @@ const FALLBACK: Palette = {
   tags: WIRE_TAG_HEX,
   ink: "#2c3442",
   markerRim: "#8a909a",
+  paper: "#ffffff",
+  text: "#1f2530",
+  heat: "#f08a3c",
+  quiet: "#9aa1ab",
 };
 
 interface Pop {
@@ -96,11 +108,13 @@ const CHEVRON_CAP = 420;
 /** Static belt slats (a dashed stroke) only when at most this many belts are visible. */
 
 /** Workshop floor colours: belts are light rubber on a paper floor, edged by a quiet rail. */
-const FLOOR = "#efece3";
 /** The pale blue inside a ribbon cable, so it still reads as a blue bus when every strand is 0. */
 const RIBBON_CORE = "#dce8f7";
 const BELT_BED = "#e2ded2";
 const BELT_RAIL = "#c9c3b4";
+
+/** Above this zoom a wire stops growing on screen, like the part outlines (clearBoard.css .cs-outline). */
+const WIRE_SCREEN_ZOOM = 1.6;
 
 /** Clock-line ticks stick out a little on both sides of the wire. */
 const CLOCK_TICK_WIDTH = 6.2;
@@ -225,6 +239,10 @@ export class FlowLayer {
       tags: Object.fromEntries(WIRE_TAGS.map((tag) => [tag, get(`--tag-${tag}`, WIRE_TAG_HEX[tag])])) as Record<WireTag, string>,
       ink: get("--part-stroke", FALLBACK.ink),
       markerRim: get("--pin-idle", FALLBACK.markerRim),
+      paper: get("--marker-bg", FALLBACK.paper),
+      text: get("--text", FALLBACK.text),
+      heat: get("--board-heat", FALLBACK.heat),
+      quiet: get("--text-3", FALLBACK.quiet),
     };
     this.sprites.clear();
     this.wiresDirty = true;
@@ -297,7 +315,7 @@ export class FlowLayer {
     // On the plain board, BuildMotion2D owns build feedback (a seat, a snap ring, a shrink-fade);
     // sparks and smoke puffs are Workshop-floor juice.
     if (!this.factory) return;
-    const color = opts.color ?? (kind === "spark" ? this.pal.accent2 : kind === "poof" ? "#a3adc2" : "#aab4c8");
+    const color = opts.color ?? (kind === "spark" ? this.pal.accent2 : kind === "poof" ? this.pal.quiet : this.pal.quiet);
     this.bursts.push({ kind, x, y, w, h, t0: performance.now() + (opts.delay ?? 0), color, k: opts.k ?? 1 });
     this.schedule();
   }
@@ -393,7 +411,8 @@ export class FlowLayer {
   private wireWidth(w: WireInfo, high: boolean) {
     const bus = w.width > 1;
     if (this.factory) return bus ? busAppearance(w.width).stroke * .85 : high ? 2.4 : 1.3;
-    return busAppearance(w.width).stroke;
+    // Framed closer than the working scale (a small puzzle), wires keep their working-scale screen width.
+    return busAppearance(w.width).stroke * Math.min(1, WIRE_SCREEN_ZOOM / this.cam.zoom);
   }
 
   /** Offset copies of a small cable's centreline, one per bit (index 0 = least significant). */
@@ -403,7 +422,7 @@ export class FlowLayer {
     const n = w.width;
     const pitch = ribbonPitch(n);
     // Follow the same soft corners as the painted cable, so strands stay inside its sheath.
-    const rounded = roundCorners(w.px, 6);
+    const rounded = roundCorners(w.px, 6, 6, w.square);
     list = [];
     for (let i = 0; i < n; i++) {
       // The most significant bit runs on the left of travel: on top of a cable that leaves its driver to the right.
@@ -464,7 +483,7 @@ export class FlowLayer {
       }
       ctx.globalAlpha = 1;
     };
-    if (this.critical) halo((w) => this.critical!.has(w.wire.from.part) && this.critical!.has(w.wire.to.part), "#ff9f43", 0.35, this.factory ? 11 : 5);
+    if (this.critical) halo((w) => this.critical!.has(w.wire.from.part) && this.critical!.has(w.wire.to.part), this.pal.heat, 0.3, this.factory ? 11 : 4);
     if (hoverNet !== null && hoverNet >= 0 && !lod) halo((w) => nets.wire[w.idx] === hoverNet && !this.selection.has(w.wire.id), this.pal.accent, 0.16, 6);
     if (this.selection.size) halo((w) => this.selection.has(w.wire.id), this.pal.accent, this.factory ? 0.6 : 0.3, this.factory ? 10 : 6);
 
@@ -612,12 +631,12 @@ export class FlowLayer {
         const cx = m.x * G;
         const cy = m.y * G;
         roundRect(ctx, cx - tw / 2, cy - th / 2, tw, th, th / 2);
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = this.pal.paper;
         ctx.fill();
         ctx.lineWidth = Math.max(1, 1.2 / z);
         ctx.strokeStyle = color;
         ctx.stroke();
-        ctx.fillStyle = w.mismatch ? this.pal.err : color === this.pal.bus ? this.pal.bus : "#2c3442";
+        ctx.fillStyle = w.mismatch ? this.pal.err : color === this.pal.bus ? this.pal.bus : this.pal.text;
         ctx.fillText(text, cx, cy + 0.5);
       }
     }
@@ -656,12 +675,12 @@ export class FlowLayer {
       const rim = w.wire.tag ? this.pal.tags[w.wire.tag] : this.pal.markerRim;
       for (const spot of m.spots) {
         roundRect(ctx, spot.x - m.w / 2, spot.y - m.h / 2, m.w, m.h, 3);
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = this.pal.paper;
         ctx.fill();
-        ctx.lineWidth = Math.max(1.1, 1.1 / z);
+        ctx.lineWidth = Math.max(1, 1 / z);
         ctx.strokeStyle = rim;
         ctx.stroke();
-        ctx.fillStyle = this.pal.ink;
+        ctx.fillStyle = this.pal.text;
         ctx.fillText(m.text, spot.x, spot.y + 0.4);
       }
     }
@@ -679,40 +698,13 @@ export class FlowLayer {
       const high = !bus && !u && v === 1;
       return { color: this.color(w, v, u), width: this.wireWidth(w, high), bus };
     };
-    const gap = this.factory ? FLOOR : this.pal.canvas;
     ctx.save();
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    for (const w of scene.wires) {
-      if (!w.bridges.length || w.x1 < r.x0 || w.x0 > r.x1 || w.y1 < r.y0 || w.y0 > r.y1) continue;
-      const over = look(w.wire.id);
-      if (!over) continue;
-      // Separate only the actual crossing underneath. Outlining the whole raised span
-      // adds dark shoulders and round end caps that look like an attached fitting.
-      for (const bridge of w.bridges) {
-        const xs = bridge.map(point => point.x), ys = bridge.map(point => point.y);
-        for (const hop of scene.hops) {
-          if (hop.over !== w.wire.id || Math.abs(hop.y * G - bridge[0]!.y) > .001 || hop.x * G < Math.min(...xs) || hop.x * G > Math.max(...xs)) continue;
-          const under = look(hop.under);
-          const half = (under?.width ?? 2.6) / 2 + .25;
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(hop.x * G - half, Math.min(...ys) - over.width - 2, half * 2, Math.max(...ys) - Math.min(...ys) + over.width * 2 + 4);
-          ctx.clip();
-          ctx.beginPath();
-          bridge.forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
-          ctx.strokeStyle = gap;
-          ctx.lineWidth = over.width + 1.2;
-          ctx.stroke();
-          ctx.restore();
-        }
-        ctx.beginPath();
-        bridge.forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
-        ctx.strokeStyle = over.color;
-        ctx.lineWidth = over.width;
-        ctx.stroke();
-      }
-    }
+    // A crossing reads as an underpass (modern schematics, a road overpass seen from above): the
+    // horizontal wire stays whole and the vertical one breaks for a clean gap of board on each side.
+    // The same rule lifts the horizontal cable over the vertical one in 3D. Only a dot connects.
+    if (!this.factory) this.drawUnderpasses(ctx, scene, look, inside);
     for (const j of scene.junctions) {
       if (!inside(j.x, j.y)) continue;
       const l = look(j.wire);
@@ -720,8 +712,61 @@ export class FlowLayer {
       ctx.fillStyle = l.color;
       ctx.beginPath();
       // A dot clearly wider than the wire: about twice its thickness, never smaller than a pin.
-      ctx.arc(j.x * G, j.y * G, Math.max(3.2, l.width * 0.95), 0, Math.PI * 2);
+      ctx.arc(j.x * G, j.y * G, junctionDotRadius(l.width, this.cam.zoom), 0, Math.PI * 2);
       ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /** Cut a gap in each under-wire at its crossings, then repaint the over-wire through the gap. */
+  private drawUnderpasses(
+    ctx: CanvasRenderingContext2D,
+    scene: Scene,
+    look: (id: string) => { color: string; width: number; bus: boolean } | null,
+    inside: (x: number, y: number) => boolean,
+  ) {
+    const z = this.cam.zoom;
+    const cuts: { x: number; y: number; w: number; h: number }[] = [];
+    const over = new Set<WireInfo>();
+    for (const hop of scene.hops) {
+      if (!inside(hop.x, hop.y)) continue;
+      const top = scene.wireById.get(hop.over), under = look(hop.under), l = top && look(hop.over);
+      if (!top || !under || !l) continue;
+      const g = underpassGap(l.width, z);
+      const half = under.width / 2 + 0.6;
+      cuts.push({ x: hop.x * G - half, y: hop.y * G - l.width / 2 - g, w: half * 2, h: l.width + g * 2 });
+      over.add(top);
+      // A busy screen of crossings reads as texture: keep the cost bounded.
+      if (cuts.length > 4000) break;
+    }
+    if (!cuts.length) return;
+    const holes = new Path2D();
+    for (const c of cuts) holes.rect(c.x, c.y, c.w, c.h);
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.fillStyle = "#000";
+    ctx.fill(holes);
+    ctx.restore();
+    ctx.save();
+    ctx.clip(holes);
+    const ribbons = ribbonVisible(2, z);
+    for (const w of over) {
+      const l = look(w.wire.id)!;
+      const path = this.path(w);
+      ctx.strokeStyle = l.color;
+      ctx.lineWidth = l.width;
+      ctx.stroke(path);
+      if (!l.bus || !ribbons || !ribbonVisible(w.width, z) || l.color !== this.pal.bus) continue;
+      ctx.strokeStyle = RIBBON_CORE;
+      ctx.lineWidth = l.width - RIBBON_SHEATH * 2;
+      ctx.stroke(path);
+      const nets = this.nets, net = nets ? nets.wire[w.idx]! : -1;
+      const v = net >= 0 && net < this.engine.v.length ? this.engine.v[net]! : 0, u = net >= 0 && net < this.engine.u.length ? this.engine.u[net]! : 0;
+      ctx.lineWidth = ribbonPitch(w.width) * 0.64;
+      this.strands(w).forEach((strand, i) => {
+        ctx.strokeStyle = (u >>> i) & 1 ? this.pal.x : (v >>> i) & 1 ? this.pal.high : this.pal.low;
+        ctx.stroke(strand);
+      });
     }
     ctx.restore();
   }
@@ -821,7 +866,7 @@ export class FlowLayer {
     const half = busAppearance(w.width).stroke / 2 + 2.5;
     ctx.save();
     ctx.strokeStyle = color;
-    ctx.lineWidth = 1.4;
+    ctx.lineWidth = 1.25;
     ctx.lineCap = "round";
     ctx.beginPath();
     if (horizontal) {
@@ -886,7 +931,7 @@ export class FlowLayer {
       ctx.save();
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      ctx.strokeStyle = "#ffffff";
+      ctx.strokeStyle = this.pal.accent;
       for (const [id, t0] of this.pulses) {
         const k = (now - t0) / PULSE_MS;
         const w = this.scene.wireById.get(id);
@@ -894,8 +939,8 @@ export class FlowLayer {
           this.pulses.delete(id);
           continue;
         }
-        ctx.globalAlpha = 0.95 * (1 - k);
-        ctx.lineWidth = 6 - 4 * k;
+        ctx.globalAlpha = 0.45 * (1 - k);
+        ctx.lineWidth = 5 - 3 * k;
         ctx.stroke(this.path(w));
       }
       ctx.restore();
@@ -934,7 +979,7 @@ export class FlowLayer {
           }
         } else {
           const one = p.v === 1;
-          const color = one ? this.pal.high : "#9aa8c7";
+          const color = one ? this.pal.high : this.pal.quiet;
           // soft trail
           for (let i = 3; i >= 1; i--) {
             const back = packetPos({ ...p, t0: p.t0 + i * 22 }, now);
@@ -1155,7 +1200,7 @@ export class FlowLayer {
     if (this.reduced) return;
     for (const a of arrivals) {
       const end = a.wire.px[a.wire.px.length - 1]!;
-      const color = a.width > 1 ? this.pal.bus : a.v ? this.pal.high : "#9aa8c7";
+      const color = a.width > 1 ? this.pal.bus : a.v ? this.pal.high : this.pal.quiet;
       if (a.wire.toHub) {
         if (this.pops.length < 200) this.pops.push({ x: end.x, y: end.y, t0: now, color, hub: true });
         const to = a.wire.wire.to;
@@ -1203,14 +1248,27 @@ export function offsetPolyline(pts: readonly Vec[], o: number): Vec[] {
   });
 }
 
+/** A junction node: clearly wider than the wires that meet in it (bus included), the only dot on the board. */
+export function junctionDotRadius(wireWidth: number, zoom: number) {
+  return Math.max(3 * Math.min(1, WIRE_SCREEN_ZOOM / zoom), wireWidth * 0.8);
+}
+
+/**
+ * Board left clear on each side of the over-wire where another wire passes under it: about 1.25 wire
+ * widths, never under 2 screen px (readable zoomed out) and never more than a grid cell's third.
+ */
+export function underpassGap(overWidth: number, zoom: number) {
+  return Math.min(G / 3, Math.max(overWidth * 1.25, 2 / zoom));
+}
+
 /** Sample every sharp corner of a polyline as a quarter arc of radius `r` (like roundedPath). */
-export function roundCorners(points: readonly Vec[], r: number, steps = 6): Vec[] {
+export function roundCorners(points: readonly Vec[], r: number, steps = 6, square: readonly Vec[] = []): Vec[] {
   if (points.length < 3) return points.map((p) => ({ x: p.x, y: p.y }));
   const out: Vec[] = [{ x: points[0]!.x, y: points[0]!.y }];
   for (let i = 1; i < points.length - 1; i++) {
     const p0 = points[i - 1]!, p1 = points[i]!, p2 = points[i + 1]!;
     const l1 = Math.hypot(p1.x - p0.x, p1.y - p0.y), l2 = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-    const k = Math.min(r, l1 / 2, l2 / 2);
+    const k = square.some((q) => Math.abs(q.x - p1.x) < 1e-6 && Math.abs(q.y - p1.y) < 1e-6) ? 0 : Math.min(r, l1 / 2, l2 / 2);
     if (k < 0.2 || !l1 || !l2) {
       out.push({ x: p1.x, y: p1.y });
       continue;

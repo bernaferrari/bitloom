@@ -13,10 +13,11 @@
   position: absolute;
   inset: 0 0 auto;
   z-index: -1;
-  height: 420px;
+  height: 360px;
   background-image: radial-gradient(var(--grid-dot) 1px, transparent 1.4px);
   background-size: 16px 16px;
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent);
+  mask-image: linear-gradient(to bottom, black, transparent);
+  opacity: 0.7;
   pointer-events: none;
 }
 
@@ -33,20 +34,22 @@
   min-width: 0;
   flex: 1 1 360px;
 }
+/* Eyebrows are instrument labels: small mono capitals, never a colour of their own. */
 .cs-kit-eyebrow {
   display: block;
   margin: 0 0 8px;
-  color: var(--accent-2);
-  font-size: var(--text-sm);
-  font-weight: 600;
+  color: var(--text-3);
+  font: 500 11px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .cs-kit-title {
   margin: 0;
   color: var(--text);
-  font-size: clamp(28px, 2.6vw, var(--text-2xl));
+  font-size: clamp(26px, 2.2vw, 30px);
   font-weight: 600;
   line-height: 1.15;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.022em;
   text-wrap: balance;
 }
 .cs-kit-lede {
@@ -95,9 +98,10 @@
   flex-shrink: 0;
 }
 .cs-kit-count {
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--panel-3);
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel-2);
   color: var(--text-2);
   font: 500 var(--text-xs) var(--mono);
   letter-spacing: 0;
@@ -116,23 +120,16 @@
   color: var(--text);
   font: inherit;
   text-align: start;
-  box-shadow: var(--shadow-1);
   transition:
-    border-color 140ms,
-    box-shadow 160ms,
-    transform 160ms var(--ease);
+    border-color 120ms,
+    background 120ms;
 }
 button.cs-kit-card {
   cursor: pointer;
 }
 button.cs-kit-card:hover,
 .cs-kit-card[data-interactive]:hover {
-  border-color: var(--line-2);
-  box-shadow: var(--shadow-2);
-  transform: translateY(-1px);
-}
-button.cs-kit-card:active {
-  transform: translateY(0);
+  border-color: var(--text-3);
 }
 .cs-kit-card:focus-visible {
   outline: none;
@@ -142,12 +139,12 @@ button.cs-kit-card:active {
   position: relative;
   display: grid;
   place-items: center;
-  height: 112px;
+  height: 104px;
   border-bottom: 1px solid var(--line);
   border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
   background-color: var(--canvas);
-  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1.4px);
-  background-size: 12px 12px;
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1.3px);
+  background-size: 16px 16px;
   overflow: hidden;
 }
 .cs-kit-card-body {
@@ -163,7 +160,7 @@ button.cs-kit-card:active {
   color: var(--text);
   font-size: var(--text-md);
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.012em;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -187,9 +184,9 @@ button.cs-kit-card:active {
 .cs-kit-meter {
   display: block;
   width: 100%;
-  height: 6px;
+  height: 4px;
   border: 0;
-  border-radius: 3px;
+  border-radius: 2px;
   background: var(--panel-3);
   overflow: hidden;
   appearance: none;
@@ -198,11 +195,11 @@ button.cs-kit-card:active {
   background: var(--panel-3);
 }
 .cs-kit-meter::-webkit-progress-value {
-  border-radius: 3px;
+  border-radius: 2px;
   background: var(--sig-high);
 }
 .cs-kit-meter::-moz-progress-bar {
-  border-radius: 3px;
+  border-radius: 2px;
   background: var(--sig-high);
 }
 
@@ -245,14 +242,12 @@ button.cs-kit-card:active {
 .cs-kit-glyph {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background-color: var(--canvas);
-  background-image: radial-gradient(var(--grid-dot) 0.8px, transparent 1.2px);
-  background-size: 7px 7px;
+  background: var(--panel);
 }
 
 /* ---------- Illustration parts: the board's own rules, drawn small ---------- */
@@ -272,7 +267,7 @@ button.cs-kit-card:active {
   transition: stroke 160ms var(--ease);
 }
 .cs-kit-art .cs-kit-w {
-  stroke-width: 2.5;
+  stroke-width: 2;
 }
 .cs-kit-part {
   fill: var(--part-bg);
@@ -303,7 +298,7 @@ button.cs-kit-card:active {
 .cs-kit-bus {
   fill: none;
   stroke: var(--sig-bus);
-  stroke-width: 4;
+  stroke-width: 3.5;
   stroke-linecap: round;
 }
 .cs-kit-glyph .cs-kit-bus {
@@ -336,18 +331,13 @@ button.cs-kit-card:active {
   fill: var(--text);
   opacity: 0;
 }
-.cs-kit-glow {
-  fill: var(--bulb-on);
-  opacity: 0;
-  transition: opacity 200ms var(--ease);
-}
 .cs-kit-switch {
   fill: var(--switch-off-bg);
   transition: fill 160ms var(--ease);
 }
 .cs-kit-knob {
   fill: var(--knob);
-  stroke: rgba(31, 37, 48, 0.12);
+  stroke: color-mix(in srgb, var(--part-stroke) 25%, transparent);
   stroke-width: 1;
   transition: transform 180ms var(--ease);
 }
@@ -366,7 +356,9 @@ button.cs-kit-card:active {
   stroke-width: 2;
 }
 .cs-kit-node-done {
-  fill: var(--sig-high);
+  fill: color-mix(in srgb, var(--sig-high) 12%, var(--panel));
+  stroke: var(--sig-high);
+  stroke-width: 1.5;
 }
 .cs-kit-node-next {
   fill: var(--panel);
@@ -374,20 +366,34 @@ button.cs-kit-card:active {
   stroke-width: 2;
 }
 .cs-kit-node-locked {
-  fill: var(--panel-2);
+  fill: var(--bg);
+  stroke: var(--line-2);
+  stroke-width: 1;
+}
+.cs-kit-track-locked {
+  fill: none;
   stroke: var(--line-2);
   stroke-width: 1.5;
-  stroke-dasharray: 3 3;
+  stroke-dasharray: 3 4;
 }
-.cs-kit-art-check {
+.cs-kit-rule {
   fill: none;
-  stroke: var(--sig-high-ink);
-  stroke-width: 2.5;
+  stroke: var(--line-2);
+  stroke-width: 2;
   stroke-linecap: round;
-  stroke-linejoin: round;
 }
-.cs-kit-art-play {
+.cs-kit-art-id {
+  fill: var(--text);
+  font: 600 10px var(--mono);
+}
+.cs-kit-art-id[data-tone="done"] {
+  fill: var(--sig-high);
+}
+.cs-kit-art-id[data-tone="next"] {
   fill: var(--accent);
+}
+.cs-kit-dotmark {
+  fill: var(--text-3);
 }
 .cs-kit-pc {
   fill: var(--accent-bg);
@@ -434,11 +440,6 @@ button.cs-kit-card:active {
 .cs-kit-card:focus-visible .cs-kit-v0 {
   opacity: 0;
 }
-[data-lit] .cs-kit-glow,
-.cs-kit-card:hover .cs-kit-glow,
-.cs-kit-card:focus-visible .cs-kit-glow {
-  opacity: 0.22;
-}
 [data-lit] .cs-kit-switch,
 .cs-kit-card:hover .cs-kit-switch,
 .cs-kit-card:focus-visible .cs-kit-switch {
@@ -447,7 +448,7 @@ button.cs-kit-card:active {
 [data-lit] .cs-kit-knob,
 .cs-kit-card:hover .cs-kit-knob,
 .cs-kit-card:focus-visible .cs-kit-knob {
-  transform: translateX(24px);
+  transform: translateX(20px);
 }
 .cs-kit-art .cs-kit-knob {
   transform-box: view-box;
@@ -459,54 +460,44 @@ button.cs-kit-card:active {
   stroke: var(--bulb-on);
 }
 
-/* ---------- Chapter badge: a chip package whose pins light as you finish ---------- */
+/* ---------- Chapter badge: a mono id plate with eight ticks that fill as you finish ---------- */
 .cs-kit-chipbadge {
   display: block;
   flex-shrink: 0;
   overflow: visible;
 }
 .cs-kit-badge-pin {
-  fill: var(--sig-low);
+  fill: var(--line-2);
   transition: fill 160ms var(--ease);
 }
 .cs-kit-badge-pin[data-lit] {
   fill: var(--sig-high);
 }
 .cs-kit-badge-body {
-  fill: var(--part-bg);
-  stroke: var(--part-stroke);
+  fill: var(--panel);
+  stroke: var(--text-2);
   stroke-width: 1.5;
-}
-.cs-kit-badge-notch {
-  fill: none;
-  stroke: var(--part-stroke);
-  stroke-width: 1.5;
-}
-.cs-kit-badge-dot {
-  fill: var(--text-3);
 }
 .cs-kit-badge-label {
   fill: var(--text);
-  font: 600 16px var(--mono);
+  font: 600 15px var(--mono);
 }
 .cs-kit-badge-check {
   fill: none;
   stroke: var(--sig-high);
-  stroke-width: 3;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.cs-kit-chipbadge[data-locked] .cs-kit-badge-body,
-.cs-kit-chipbadge[data-locked] .cs-kit-badge-notch {
-  fill: var(--panel-2);
+.cs-kit-chipbadge[data-done] .cs-kit-badge-body {
+  fill: color-mix(in srgb, var(--sig-high) 10%, var(--panel));
+  stroke: var(--sig-high);
+}
+.cs-kit-chipbadge[data-locked] .cs-kit-badge-body {
+  fill: var(--bg);
   stroke: var(--line-2);
+  stroke-width: 1;
   stroke-dasharray: 3 3;
-}
-.cs-kit-chipbadge[data-locked] .cs-kit-badge-notch {
-  fill: none;
-}
-.cs-kit-chipbadge[data-locked] .cs-kit-badge-pin {
-  fill: var(--line-2);
 }
 .cs-kit-chipbadge[data-locked] .cs-kit-badge-label {
   fill: var(--text-3);
@@ -521,8 +512,8 @@ button.cs-kit-card:active {
     margin-bottom: 24px;
   }
   .cs-kit-glyph {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
   }
 }
 
@@ -533,16 +524,11 @@ button.cs-kit-card:active {
   .cs-kit-dot,
   .cs-kit-bulb,
   .cs-kit-bulb-v,
-  .cs-kit-glow,
   .cs-kit-switch,
   .cs-kit-knob,
   .cs-kit-seg,
   .cs-kit-seg-on,
   .cs-kit-badge-pin {
     transition: none;
-  }
-  button.cs-kit-card:hover,
-  .cs-kit-card[data-interactive]:hover {
-    transform: none;
   }
 }

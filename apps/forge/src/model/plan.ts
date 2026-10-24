@@ -41,6 +41,8 @@ export interface Hop {
 
 export interface RoutePlan {
   routes: Map<string, Vec[]>;
+  /** Detours the time budget left undone (lanes may still be shared): re-plan with `settle` when idle. */
+  readonly pending?: number;
   /** Branch points, with one wire of the branching signal (for its colour). */
   junctions: { x: number; y: number; wire: string }[];
   hops: Hop[];
@@ -54,6 +56,21 @@ export const planTuning = { detourBudgetMs: 24, dragDetourBudgetMs: 6, detourMax
 
 const EPS = 1e-6;
 const same = (a: number, b: number) => Math.abs(a - b) < EPS;
+
+/** Rows on a trunk's column where three or more arms meet: its junction nodes. */
+function nodeRows(t: { a: Vec; reqs: RouteReq[]; y0: number; y1: number }): number[] {
+  if (t.reqs.length < 2) return [];
+  const out: number[] = [];
+  for (const y of new Set([t.a.y, ...t.reqs.map((r) => r.b.y)])) {
+    // A point on the trunk is a junction when three or more arms meet there.
+    const arms = (y > t.y0 ? 1 : 0) + (y < t.y1 ? 1 : 0) + (same(y, t.a.y) ? 1 : 0) + (t.reqs.some((r) => same(r.b.y, y)) ? 1 : 0);
+    if (arms >= 3) out.push(y);
+  }
+  return out;
+}
+
+/** One crossing a grid step from a junction costs a few columns of distance: worth a nudge, never a shared lane. */
+const NEAR_NODE = 0.003;
 
 function tidy(points: Vec[]): Vec[] {
   const out: Vec[] = [];
@@ -241,7 +258,7 @@ interface Trunk {
   memo?: TrunkMemo;
 }
 
-export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = [], prev?: RoutePlan | null): RoutePlan {
+export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = [], prev?: RoutePlan | null, opts: { settle?: boolean } = {}): RoutePlan {
   const old = prev ? STATE.get(prev) : undefined;
   const routes = new Map<string, Vec[]>();
   const junctions: RoutePlan["junctions"] = [];
@@ -398,6 +415,39 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
     }
     return { x0, y0: t.y0, x1, y1: t.y1 };
   };
+  /** Junctions of the trunks placed so far, by column, with the reach of their runs along the row. */
+  const nodes = new Map<number, { y: number; x0: number; x1: number }[]>();
+  /** The same junctions by row (their columns). */
+  const nodeRowsAt = new Map<number, number[]>();
+  const spans = (list: { y0: number; y1: number }[] | undefined, y: number) => !!list && list.some((c) => y > c.y0 + EPS && y < c.y1 - EPS);
+  const covers = (list: { x0: number; x1: number }[] | undefined, x: number) => !!list && list.some((r) => x > r.x0 + EPS && x < r.x1 - EPS);
+  /**
+   * Crossings a grid step from a junction node, where the two would read alike: this trunk's nodes next
+   * to another signal's run, or this trunk's runs next to a node placed earlier. Small: it only nudges.
+   */
+  const nearNodes = (t: Trunk, x: number) => {
+    if (t.reqs.length > 32) return 0;
+    let n = 0;
+    const own = runs(t, x), mine = nodeRows(t);
+    // Another signal's column one step beside this trunk, crossing one of its runs right at the bend
+    // or node: no room for the crossing to read (or, in 3D, for its ramps).
+    for (const h of own)
+      for (const dx of [-1, 1])
+        if (x + dx > h.x0 + EPS && x + dx < h.x1 - EPS && spans(cols.get(x + dx), h.y) && !mine.includes(h.y)) n++;
+    for (const y of mine) {
+      // Another signal's column one step to the side, crossing this node's own run on that side.
+      for (const dx of [-1, 1]) if (own.some((h) => same(h.y, y) && x + dx > h.x0 + EPS && x + dx < h.x1 - EPS) && spans(cols.get(x + dx), y)) n++;
+      // Another signal's row one step above or below, crossing this trunk's column there.
+      for (const dy of [-1, 1]) if (y + dy > t.y0 + EPS && y + dy < t.y1 - EPS && covers(rows.get(y + dy), x)) n++;
+    }
+    // This trunk crossing a node placed earlier, one step from it.
+    for (const dx of [-1, 1]) for (const j of nodes.get(x + dx) ?? []) if (j.y > t.y0 + EPS && j.y < t.y1 - EPS && x > j.x0 + EPS && x < j.x1 - EPS) n++;
+    if (nodeRowsAt.size)
+      for (const h of own)
+        for (const dy of [-1, 1])
+          for (const nx of nodeRowsAt.get(h.y + dy) ?? []) if (nx > h.x0 + EPS && nx < h.x1 - EPS && spans(cols.get(nx), h.y)) n++;
+    return n;
+  };
   const queries = new Map<Trunk, Box>();
   for (const t of trunks) {
     const m = t.memo;
@@ -416,7 +466,7 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
         if (column > cmax) cmax = column;
         // Scanning far for a free lane: count with sorted intervals instead of walking every run.
         if (!fast && (++n > 3 || t.reqs.length > 8)) fast = columnCost(t, cols, rows, bodies);
-        return fast ? fast(column) : overlaps(t, column) + bodyCost(t, column) * 0.4;
+        return (fast ? fast(column) : overlaps(t, column) + bodyCost(t, column) * 0.4) + nearNodes(t, column) * NEAR_NODE;
       });
       const f = footOf(t, Number.isFinite(cmin) ? cmin : pick);
       const g = footOf(t, Number.isFinite(cmax) ? cmax : pick);
@@ -429,6 +479,11 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
       }
     }
     t.x = pick;
+    for (const y of nodeRows(t)) {
+      const row = runs(t, pick).filter((h) => same(h.y, y));
+      add(nodes, pick, { y, x0: Math.min(...row.map((h) => h.x0)), x1: Math.max(...row.map((h) => h.x1)) });
+      add(nodeRowsAt, y, pick);
+    }
     add(cols, pick, { y0: t.y0, y1: t.y1 });
     add(rows, t.a.y, { x0: Math.min(t.a.x, pick), x1: Math.max(t.a.x, pick) });
     for (const r of t.reqs) add(rows, r.b.y, { x0: Math.min(pick, r.b.x), x1: Math.max(pick, r.b.x) });
@@ -453,15 +508,7 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
       continue;
     }
     if (t.reqs.length < 2) continue;
-    if (!m || m.blocked) {
-      memo.junctions = [];
-      // A point on the trunk is a junction when three or more arms meet there.
-      const branchRows = new Set([t.a.y, ...t.reqs.map((r) => r.b.y)]);
-      for (const y of branchRows) {
-        const arms = (y > t.y0 ? 1 : 0) + (y < t.y1 ? 1 : 0) + (same(y, t.a.y) ? 1 : 0) + (t.reqs.some((r) => same(r.b.y, y)) ? 1 : 0);
-        if (arms >= 3) memo.junctions.push({ x: pick, y, wire: t.reqs[0]!.id });
-      }
-    }
+    if (!m || m.blocked) memo.junctions = nodeRows(t).map((y) => ({ x: pick, y, wire: t.reqs[0]!.id }));
     junctions.push(...memo.junctions);
   }
 
@@ -498,7 +545,7 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
     const detourDirty = new Dirty(!old);
     detourDirty.addAll(bodyDirty);
     detourDirty.addAll(routeDirty);
-    detour(blocked, routes, junctions, bodies, srcOf, order, redo, index, old?.detours, detourDirty, detours, !!old);
+    detour(blocked, routes, junctions, bodies, srcOf, order, redo, index, old?.detours, detourDirty, detours, !!old, !!opts.settle);
   }
 
   // Final routes into the index. Crossings are only needed by some views: they are found on first use.
@@ -509,6 +556,9 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
   index.owner = state;
   const plan = { routes, junctions } as RoutePlan;
   Object.defineProperty(plan, "hops", { enumerable: false, configurable: true, get: () => crossingsOf(state) });
+  let pending = 0;
+  for (const d of detours.values()) if (!d.attempted) pending++;
+  Object.defineProperty(plan, "pending", { enumerable: false, value: pending });
   STATE.set(plan, state);
   return plan;
 }
@@ -911,7 +961,10 @@ export class BodyIndex {
 
 const DETOUR_NODES = 24000;
 const BEND = 2.5;
-const SHARED_LANE = 4;
+/** Two signals on one line look like one wire: far worse than any detour. */
+const SHARED_LANE = 14;
+/** Turning on another signal's wire reads as a T into it (a connection that is not there). */
+const TOUCH = 6;
 const CROSSING = 0.6;
 const REUSE = 0.15;
 
@@ -989,6 +1042,15 @@ function laneUse(lanes: Lanes, src: string, x0: number, y0: number, x1: number, 
   return { other, mine };
 }
 
+/** Whether another signal's wire passes through a grid point (in either direction). */
+function touches(lanes: Lanes, src: string, x: number, y: number) {
+  for (const [ex, ey, h] of [[x, y, true], [x - STEP, y, true], [x, y, false], [x, y - STEP, false]] as const) {
+    const owner = lanes.get(ex, ey, h);
+    if (owner && owner !== src) return true;
+  }
+  return false;
+}
+
 function detour(
   blocked: RouteReq[],
   routes: Map<string, Vec[]>,
@@ -1002,11 +1064,12 @@ function detour(
   dirty: Dirty,
   out: Map<string, DetourMemo>,
   incremental: boolean,
+  settle = false,
 ) {
   let spent = 0;
   let searches = 0;
   // A re-plan during a drag gets a frame's share; a plan from scratch gets the whole budget.
-  const budget = incremental ? Math.min(planTuning.detourBudgetMs, planTuning.dragDetourBudgetMs) : planTuning.detourBudgetMs;
+  const budget = incremental && !settle ? Math.min(planTuning.detourBudgetMs, planTuning.dragDetourBudgetMs) : planTuning.detourBudgetMs;
   // Earlier detours in this plan occupy lanes too, in the order they were found.
   const found: { id: string; pts: Vec[]; box: Box }[] = [];
   /** Occupancy near one search: routes not being detoured (in route order), then earlier detours. */
@@ -1035,9 +1098,10 @@ function detour(
     const m = before?.get(r.id);
     const known = m && sameReq(m.req, r) ? m : undefined;
     let memo: DetourMemo;
-    // A search left undone by an earlier plan's budget stays undone until its own wire changes, so an
-    // unrelated edit never starts a long search far away.
-    if (incremental && known && (!known.attempted || !dirty.hits(known.window!))) memo = known;
+    // A search left undone by an earlier plan's budget is retried whenever there is budget left:
+    // an undone detour leaves two signals on one line, which reads as a connection.
+    if (incremental && known && known.attempted && !dirty.hits(known.window!)) memo = known;
+    else if (incremental && known && !known.attempted && (stopped || spent > budget || searches >= planTuning.detourMaxSearches)) memo = known;
     else if (stopped || spent > budget || searches >= planTuning.detourMaxSearches) {
       stopped = true;
       memo = { req: r, attempted: false, found: null, window: null, junction: null, siblings: [] };
@@ -1259,7 +1323,10 @@ function search(r: RouteReq, bodies: BodyIndex, lanes: Lanes, margin: number, se
       const lane = laneUse(lanes, r.src, x0, y0, x1, y1);
       const across = lanes.get(x1, y1, !horizontal) ?? lanes.get(x1 - (horizontal ? 0 : STEP), y1 - (horizontal ? STEP : 0), !horizontal);
       let g = cur.g + (lane.mine ? length * REUSE : length) + (lane.other ? SHARED_LANE * length : 0) + (across && across !== r.src ? CROSSING : 0);
-      if (cur.d >= 0 && d !== cur.d) g += BEND;
+      if (cur.d >= 0 && d !== cur.d) {
+        g += BEND;
+        if (touches(lanes, r.src, x0, y0)) g += TOUCH;
+      }
       if (i === ei && j === ej && d !== endDir) g += BEND * 2;
       const id = key(i, j, d);
       if ((best.get(id) ?? Infinity) <= g) continue;

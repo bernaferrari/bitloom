@@ -30,7 +30,7 @@ const copy = {
   lockedTitle: en6("{name} is still locked", "{name} ainda está bloqueado"),
   lockedBody: en6("Finish what comes before it on the map, then the link opens it.", "Termine o que vem antes no mapa e o link abre o desafio."),
   achievements: en6("Achievements", "Conquistas"),
-  achievementsSub: en6("Small things worth doing. Each one is something you really built.", "Pequenas metas que valem a pena. Cada uma é algo que você realmente construiu."),
+  achievementsSub: en6("Milestones. Each one records something you built.", "Marcos. Cada um registra algo que você construiu."),
   unlocked: en6("Achievement · {title}", "Conquista · {title}"),
   unlockedOn: en6("Unlocked {date}", "Desbloqueada em {date}"),
   notYet: en6("Not yet", "Ainda não"),

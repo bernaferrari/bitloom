@@ -270,3 +270,25 @@ export function binIndex(hist: Histogram, value: number): number {
 
 /** The metric a puzzle is scored on, in histogram terms. */
 export const scoredMetric = (level: Level): Metric => (level.score === "delay" ? "delay" : level.score === "area×delay" ? "product" : "gates");
+
+const refCache = new Map<string, Measure | null>();
+/**
+ * Gates and picoseconds of our reference design: the "par" a puzzle shows next to its score target.
+ * Null when there is no comparable reference (CPU, GPU, the first wire) or it does not score par.
+ */
+export function referenceMeasure(level: Level): Measure | null {
+  if (refCache.has(level.id)) return refCache.get(level.id)!;
+  let out: Measure | null = null;
+  try {
+    if (!level.cpu && !level.frame && level.id !== "wire" && REFERENCES[level.id]) {
+      const project = referenceProject(level);
+      const engine = new Engine();
+      engine.compile(project, project.main);
+      if (scoreOf(level, engine.stats()) === level.par) out = measureCircuit(project);
+    }
+  } catch {
+    out = null;
+  }
+  refCache.set(level.id, out);
+  return out;
+}

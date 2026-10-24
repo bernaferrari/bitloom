@@ -21,6 +21,7 @@ import { Engine } from "../sim/engine";
 import { I, Logo } from "./icons";
 import { useT } from "./useT";
 import { LocalePicker } from "./LocalePicker";
+import { ThemeMenu } from "./ThemePicker";
 import { SavesMenu } from "./Saves";
 import { playSeconds } from "./playClock";
 import { CloudSave } from "./social";
@@ -28,7 +29,8 @@ import { isConfigured } from "../net/api";
 import { WORKSHOP_ID, goToNode, openWorkshop, useResearch } from "./Objectives";
 import { LEVELS } from "../game/levels";
 import { researchProgress, type ResearchNode } from "../game/research";
-import { nextStep, puzzleNumber } from "./mapLayout";
+import { nextStep } from "./mapLayout";
+import { puzzleCodeOf } from "../game/puzzleOrder";
 import { mapText } from "./mapCopy";
 import { readHub } from "../game/hub";
 import { TOPICS } from "../course/syllabus";
@@ -118,7 +120,7 @@ export function Home() {
     : next
       ? {
           label: copy("continue"),
-          sub: `${puzzleNumber(next) ? mapText(locale, "puzzleN", { n: puzzleNumber(next) }) : kindLabel(locale, next.kind)} · ${tx(next.title, locale)}`,
+          sub: `${next.kind === "level" && puzzleCodeOf(next.ref) ? mapText(locale, "puzzleN", { n: puzzleCodeOf(next.ref) }) : kindLabel(locale, next.kind)} · ${tx(next.title, locale)}`,
           run: () => goToNode(next),
         }
       : { label: copy("openMap"), sub: copy("allSolved"), run: () => editor.set({ screen: "research" }) };
@@ -140,6 +142,7 @@ export function Home() {
           <SavesMenu />
           {isConfigured() && <CloudSave />}
           <LocalePicker compact />
+          <ThemeMenu />
         </nav>
 
         <section className="cs-home-hero" aria-labelledby="home-hero-title">
@@ -155,13 +158,11 @@ export function Home() {
                 onClick={primary.run}
                 aria-label={`${primary.label}: ${primary.sub}`}
               >
-                <span className="cs-home-primary-icon" aria-hidden="true">
-                  <I.play size={18} />
-                </span>
                 <span className="cs-home-primary-text">
                   <b>{primary.label}</b>
                   <small>{primary.sub}</small>
                 </span>
+                <I.arrowRight size={16} aria-hidden="true" />
               </button>
               <button className="cs-home-secondary" onClick={() => loadProject(emptyProject())}>
                 <I.plus size={17} aria-hidden="true" /> {copy("new")}
@@ -187,7 +188,6 @@ export function Home() {
         <section className="cs-home-paths" aria-labelledby="home-paths-title">
           <SectionHead
             id="home-paths-title"
-            glyph={<Glyph kind="nodes" lit={puzzlesDone > 0} />}
             title={copy("pathsTitle")}
             sub={copy("pathsSub")}
           />
@@ -235,7 +235,7 @@ export function Home() {
           </div>
           {pixelDone && (
             <button className="cs-home-textlink" onClick={openFirstPixel}>
-              <I.sparkle size={14} aria-hidden="true" /> {copy("revisit")}
+              <I.arrowRight size={14} aria-hidden="true" /> {copy("revisit")}
             </button>
           )}
         </section>
@@ -244,7 +244,6 @@ export function Home() {
           <section className="cs-home-recents" aria-labelledby="home-recent-title">
             <SectionHead
               id="home-recent-title"
-              glyph={<Glyph kind="gate" lit />}
               title={t("home.recent")}
               sub={copy("recentSub")}
               count={projects.length}
@@ -267,7 +266,6 @@ export function Home() {
           <div id="home-examples">
             <SectionHead
               id="home-examples-title"
-              glyph={<Glyph kind="digit" lit />}
               title={t("home.examples")}
               sub={copy("examplesSub")}
             />
@@ -316,15 +314,7 @@ function heroProject(locale: Locale): Project {
           { id: "x", kind: "xor", x: 12, y: 0, rot: 0, props: {} },
           { id: "n", kind: "and", x: 12, y: 6, rot: 0, props: {} },
           { id: "s", kind: "led", x: 24, y: 1, rot: 0, props: {}, label: HERO_LABELS.sum[locale] },
-          {
-            id: "c",
-            kind: "led",
-            x: 24,
-            y: 7,
-            rot: 0,
-            props: { color: "#ffb547" },
-            label: HERO_LABELS.carry[locale],
-          },
+          { id: "c", kind: "led", x: 24, y: 7, rot: 0, props: {}, label: HERO_LABELS.carry[locale] },
         ],
         wires: [
           { id: "w1", from: { part: "a", pin: "o" }, to: { part: "x", pin: "i0" } },
@@ -564,7 +554,7 @@ function ExampleCard({
       <div className="cs-kit-card-art cs-home-thumb">
         <CircuitThumb project={project} />
         <span className="cs-home-run" aria-hidden="true">
-          <I.play size={12} />
+          <I.play size={10} />
         </span>
       </div>
       <div className="cs-kit-card-body">

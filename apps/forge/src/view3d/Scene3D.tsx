@@ -139,7 +139,7 @@ import {
 import "./signalExplanation3d.css";
 import { GateJunctionFaces3D } from "./gateJunction3d";
 import "./gateJunction3d.css";
-import { CONDUCTOR_THICKNESS, conductorJointFrame, conductorJointGeometry, conductorSegmentFrame, conductorSegmentGeometry, conductorStrokeRadius, conductorWidth } from "./conductor3d";
+import { CONDUCTOR_THICKNESS, conductorMaterial, conductorJointFrame, conductorJointGeometry, junctionKnobFrame, conductorSegmentFrame, conductorSegmentGeometry, conductorStrokeRadius, conductorWidth } from "./conductor3d";
 import { busAppearance, RIBBON_MAX_BITS, RIBBON_SHEATH, ribbonPitch } from "../render/busAppearance";
 import { FloorNoteLayout3D, includeFloorNoteBounds, type FloorNotePlane } from "./floorNoteLayout3d";
 import { isFirstPixelProject } from "../game/firstPixel";
@@ -158,6 +158,7 @@ import { applySelectionMove, captureSelectionMove, draggedSegmentVia } from "../
 import { acquirePort, PORT_ACQUISITION_PX } from "../render/portAcquisition";
 import { TouchChipActivation } from "./touchChipActivation";
 import { createIOHardware3D } from "./ioHardware3d";
+import { STAGE, readTheme3D, watchTheme3D } from "./theme3d";
 import { bridgedHops } from "./perf/bigCircuit3d";
 import { chooseCaptionSlot, RectIndex, SegmentIndex, type CaptionRect } from "./captionPlacement3d";
 
@@ -398,10 +399,35 @@ const CAPTION_CLEARANCE = 2.5;
 const CAPTION_ABOVE = 13;
 const CAPTION_TAG_Y = 0.009 + CONDUCTOR_THICKNESS / 2 + 0.0014;
 const I4 = new THREE.Matrix4();
-// A cable crossing another simply lies over it: it rises by about one cable thickness plus a
-// hair of clearance, over a gentle run, like a real cable on a desk (never a sharp hop).
-const BRIDGE_RADIUS = 14;
-const BRIDGE_RISE = 0.016;
+// An overpass, the Factorio / Shapez belt-bridge way: the horizontal cable climbs a short straight
+// ramp, runs flat over the vertical one with a clear gap (and a soft contact shadow on it), then comes
+// down. Never a wave. The vertical cable always stays on the board, so the rule reads at a glance.
+const BRIDGE_RADIUS = 7;
+/** Flat deck kept on each side of the crossing (2D px): clears a bus with room to spare. */
+const BRIDGE_DECK = 5;
+/** A cable thickness of clear air under the deck. */
+const BRIDGE_RISE = CONDUCTOR_THICKNESS * 2;
+let shadowTexture: THREE.Texture | null = null;
+/** A soft dark ellipse, printed on a cable's top under a bridge. */
+function contactShadow() {
+  if (!shadowTexture) {
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const g = c.getContext("2d")!;
+    const grad = g.createRadialGradient(32, 32, 2, 32, 32, 32);
+    grad.addColorStop(0, "rgba(0,0,0,0.55)");
+    grad.addColorStop(0.55, "rgba(0,0,0,0.3)");
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 64, 64);
+    shadowTexture = new THREE.CanvasTexture(c);
+  }
+  return {
+    geo: new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+    mat: new THREE.MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+    rise: false, cast: false, receive: false, order: 5, key: "bridge-shadow",
+  };
+}
 const _q = new THREE.Quaternion();
 const _v = new THREE.Vector3();
 const _sc = new THREE.Vector3();
@@ -619,6 +645,8 @@ export function Scene3D({
     const conveyorSamples: { id: string; wire?: string; part?: string; pin?: string; sequence: number;
       text: string; binary: string; x: number; y: number; h: number; baseline: boolean }[] = [];
 
+    // Colours come from the theme tokens (light bench or night bench); read once now, then on change.
+    readTheme3D();
     const scene = new THREE.Scene();
     scene.add(junctionFaces.group);
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -633,7 +661,8 @@ export function Scene3D({
     const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, -100, 200);
     let camera: THREE.Camera = persp;
 
-    // Soft daylight: a bright sky, warm bounce from the paper, one gentle sun for contact shadows.
+    // Soft daylight (or the calm night bench): a sky, a bounce from the board, one gentle key light
+    // for contact shadows. Intensities and colours come from STAGE (theme3d.ts).
     const hemi = new THREE.HemisphereLight(0xffffff, 0xd9d2c4, 0.68);
     scene.add(hemi);
     const sun = new THREE.DirectionalLight(0xfff6ea, 1.3);
@@ -822,7 +851,7 @@ export function Scene3D({
 
     // Hover highlight: a glowing frame around the part under the cursor.
     const hoverMat = new THREE.LineBasicMaterial({
-      color: 0x4352d6,
+      color: PAL.accent,
       transparent: true,
       opacity: 0.55,
     });
@@ -834,7 +863,7 @@ export function Scene3D({
     const hoverGlow = new THREE.Mesh(
       new THREE.PlaneGeometry(1, 1),
       new THREE.MeshBasicMaterial({
-        color: 0x4352d6,
+        color: PAL.accent,
         transparent: true,
         opacity: 0.08,
         depthWrite: false,
@@ -1319,7 +1348,7 @@ export function Scene3D({
       if (!lite) {
         const shade = new THREE.Mesh(
           new THREE.PlaneGeometry(SIZE, SIZE),
-          new THREE.ShadowMaterial({ opacity: workshop ? 0.2 : 0.16, depthWrite: false, color: 0x4a4234 }),
+          new THREE.ShadowMaterial({ opacity: workshop ? STAGE.shadow * 1.25 : STAGE.shadow, depthWrite: false, color: STAGE.shadowColor }),
         );
         shade.rotation.x = -Math.PI / 2;
         shade.position.y = workshop ? 0.0004 : LOGIC_DECK_BOTTOM + 0.0004;
@@ -1458,8 +1487,16 @@ export function Scene3D({
       const junctionsOf = new Map<string, { x: number; y: number }[]>();
       for (const h of bridgedHops(plan, circuit.wires.length))
         (hopsOver.get(h.over) ?? hopsOver.set(h.over, []).get(h.over)!).push(h);
-      for (const j of plan?.junctions ?? [])
+      const nodeKeys = new Set<string>();
+      for (const j of plan?.junctions ?? []) {
         (junctionsOf.get(j.wire) ?? junctionsOf.set(j.wire, []).get(j.wire)!).push(j);
+        nodeKeys.add(`${j.x},${j.y}`);
+      }
+      // Branches meet a junction square, in a clean T under its solder knob.
+      const squareAt = nodeKeys.size ? (q: Vec) => nodeKeys.has(`${Math.round(q.x / G * 1e4) / 1e4},${Math.round(q.y / G * 1e4) / 1e4}`) : undefined;
+      const under = new Map<string, { x: number; y: number }[]>();
+      for (const h of bridgedHops(plan, circuit.wires.length))
+        (under.get(h.under) ?? under.set(h.under, []).get(h.under)!).push(h);
       // the board always rebuilds; the schematic world only re-lays the traces, pins and stubs that changed
       const fresh = pcb || !wireLive;
       if (fresh) {
@@ -1546,7 +1583,7 @@ export function Scene3D({
               segKey + "j",
               () => ({
                 geo: conductorJointGeometry(),
-                mat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0 }),
+                mat: conductorMaterial(),
                 rise: false, cast: false, receive: false,
               }),
               I4,
@@ -1610,7 +1647,7 @@ export function Scene3D({
               segKey + ((a.lift ?? 0) || (q.lift ?? 0) ? "bridge" : ""),
               () => ({
                 geo: conductorSegmentGeometry(),
-                mat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0 }),
+                mat: conductorMaterial(),
                 rise: false, cast: !workshop || !!((a.lift ?? 0) || (q.lift ?? 0)), receive: false,
               }),
               I4,
@@ -1684,8 +1721,10 @@ export function Scene3D({
           // Preserve the schematic footprint, raising only the conductor at independent crossings.
           const myHops = hopsOver.get(wire.id) ?? [];
           const myJ = junctionsOf.get(wire.id) ?? [];
+          const myUnder = under.get(wire.id) ?? [];
+          const square = squareAt ? pts.filter((q, i) => i > 0 && i < pts.length - 1 && squareAt({ x: q.x * G, y: q.y * G })) : [];
           const clock = clockSources.has(`${wire.from.part}:${wire.from.pin}`) && width === 1;
-          if (keep(wire.id, JSON.stringify([pts, myHops, myJ, width, workshop, clock, wire.tag ?? "", wire.label ?? ""]))) {
+          if (keep(wire.id, JSON.stringify([pts, myHops, myJ, myUnder, square, width, workshop, clock, wire.tag ?? "", wire.label ?? ""]))) {
             const e = wireEntries.get(wire.id);
             if (e) e.net = net;
             const existing = previousRendered.get(wire.id);
@@ -1693,8 +1732,8 @@ export function Scene3D({
           } else {
             const shapes: BeltShape[] = [];
             const crossings = myHops.map((h) => ({ x: h.x * G, y: h.y * G }));
-            const px = roundWirePolyline(pts.map((q) => ({ x: q.x * G, y: q.y * G })), crossings, 6);
-            const centerline: LiftedPoint[] = bridgePolyline(px, crossingSpans(px, crossings, BRIDGE_RADIUS), BRIDGE_RISE / PXW);
+            const px = roundWirePolyline(pts.map((q) => ({ x: q.x * G, y: q.y * G })), crossings, 6, 4, squareAt);
+            const centerline: LiftedPoint[] = bridgePolyline(px, crossingSpans(px, crossings, BRIDGE_RADIUS, BRIDGE_DECK), BRIDGE_RISE / PXW);
             renderedRoutes.set(wire.id, ribbon(centerline, shapes, workshop ? width > 1 ? 7 : 4.6 : 0, 2, wire.id));
             for (const j of myJ) {
               const point = { x: j.x * G, y: j.y * G };
@@ -1702,11 +1741,20 @@ export function Scene3D({
               shapes.push({
                 ref: batches.add("wjunction", () => ({
                   geo: conductorJointGeometry(),
-                  mat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .5, metalness: 0 }),
-                  rise: false, cast: false, receive: false,
-                }), I4, conductorJointFrame(point, height, 2, PXW), 0xffffff, 0, 0, wire.id),
-                make: (width) => conductorJointFrame(point, height, width, PXW),
+                  mat: conductorMaterial(),
+                  rise: false, cast: true, receive: false,
+                }), I4, junctionKnobFrame(point, height, 2, PXW), 0xffffff, 0, 0, wire.id),
+                make: (width) => junctionKnobFrame(point, height, width, PXW),
               });
+            }
+            // Where another cable bridges over this one: a soft contact shadow on its top, so the gap reads.
+            for (const h of myUnder) {
+              const mark = new THREE.Matrix4().compose(
+                _v.set(h.x * G * PXW, cableTop(0) + 0.0003, h.y * G * PXW),
+                _q.identity(),
+                _sc.set(busAppearance(width).stroke * 1.6 * PXW, 1, (BRIDGE_DECK * 2 + 2) * PXW),
+              );
+              batches.add("bridge-shadow", contactShadow, I4, mark, 0xffffff, 0, 0, wire.id);
             }
             let strands: [Batch, number][][] | undefined;
             const look = busAppearance(width);
@@ -2016,7 +2064,7 @@ export function Scene3D({
         // the part's name on the floor beside it, placed and styled like the 2D label
         // (a tag carries its name on its own face, like the 2D flag)
         if (part.label && part.kind !== "tag-send" && part.kind !== "tag-recv") {
-          const d = floorLabel(part.label, PAL.text2, workshop ? 600 : 500);
+          const d = floorLabel(part.label, PAL.text, workshop ? 600 : 500);
           const def = LIBRARY[part.kind];
           const left = (def?.boundary === "input" || part.kind === "clock") && part.rot === 0;
           const right = def?.boundary === "output" && part.rot === 0;
@@ -2339,10 +2387,10 @@ export function Scene3D({
       }
       if (k === "led" || k === "switch" || k === "button") {
         const driven = k !== "led" && engine.inputIsDriven(part.id);
-        const view = createIOHardware3D({ kind: k, w: W, h: H, color: String(propsOf(part).color ?? PAL.bulbOn), driven }, {
+        const view = createIOHardware3D({ kind: k, w: W, h: H, color: String(propsOf(part).color ?? PAL.bulbOn), driven, rot: part.rot }, {
           cachedGeo,
           shared,
-          label: (text, color) => labelTexture(text, { color, font: "700 80px JetBrains Mono, monospace", w: 128, h: 128 }),
+          label: (text, color) => labelTexture(text, { color, font: "600 72px JetBrains Mono, monospace", w: 128, h: 128 }),
         });
         view.group.userData.partId = part.id;
         body.add(view.group);
@@ -2362,7 +2410,7 @@ export function Scene3D({
         body.add(view.group);
         dyn.pickables.push(...view.pickables);
         const bits = Number(propsOf(part).bits ?? 4);
-        dyn.screens.push({ mat: view.display, net: engine.netAt(part.id, "o", "out"), nk: [part.id, "o", "out"], width: bits, fmt: bits > 4 ? "hex" : "dec", kind: "number", color: "#7dd3fc" });
+        dyn.screens.push({ mat: view.display, net: engine.netAt(part.id, "o", "out"), nk: [part.id, "o", "out"], width: bits, fmt: bits > 4 ? "hex" : "dec", kind: "number", color: bits > 1 ? PAL.bus : PAL.text });
         numberDevices.set(part.id, view);
         return view.topHeight;
       }
@@ -2768,7 +2816,7 @@ export function Scene3D({
       x: new THREE.Color(MACHINE_SIGNAL.x),
       none: new THREE.Color(PAL.none),
     };
-    const PIN_IDLE = new THREE.Color("#59627a");
+    const PIN_IDLE = new THREE.Color(PAL.pinIn);
     let decalCursor = 0;
     const refreshInstanced = () => {
       for (const gt of dyn.gates) {
@@ -3088,9 +3136,9 @@ export function Scene3D({
           key = text;
           if (screenKeys.get(s.mat) === key) continue;
           tex = labelTexture(text, {
-            color: u ? "#f5a524" : s.color,
-            bg: s.kind === "inline" ? undefined : "#050807",
-            font: "700 76px JetBrains Mono, monospace",
+            color: u ? PAL.x : s.color,
+            bg: s.kind === "inline" || s.kind === "number" ? undefined : PAL.lcdBg,
+            font: "600 72px JetBrains Mono, monospace",
           });
         }
         screenKeys.set(s.mat, key);
@@ -3116,10 +3164,13 @@ export function Scene3D({
         };
       if (m === "pcb")
         return { dir: new THREE.Vector3(0.18, 1.6, 1.0).normalize(), dist: r * 3.1, fov: 32 };
+      // A portrait phone looks down more steeply: a wide board then fills more of the tall screen and
+      // its mono print stays legible, instead of a thin strip in a sea of desk.
+      const portrait = el.clientWidth < el.clientHeight * 0.8;
       return {
         dir: (workshop
           ? new THREE.Vector3(-0.4, 1.25, 1.1)
-          : new THREE.Vector3(-0.16, 1.85, 1)
+          : new THREE.Vector3(portrait ? -0.1 : -0.16, portrait ? 2.7 : 1.85, 1)
         ).normalize(),
         dist: r * 2.6,
         fov: workshop ? 38 : 32,
@@ -3187,6 +3238,21 @@ export function Scene3D({
      * - "from2d": start exactly where the 2D canvas was looking, top-down, then tilt up.
      */
     type How = "frame" | "keep" | "from2d" | "none" | "dive-in" | "dive-out";
+    /** Background, fog and lights for a mode in the current theme (cheap: no rebuild). */
+    const applyStage = (m: Mode3D) => {
+      const daylight = m !== "pcb";
+      const bg = m === "pcb" ? 0x0b0d12 : new THREE.Color(workshop ? PAL.floorGap : PAL.desk).getHex();
+      scene.background = new THREE.Color(bg);
+      scene.fog = m === "pcb" ? null : new THREE.Fog(bg, radius * 7, radius * 18);
+      hemi.intensity = daylight ? STAGE.hemi : 0.65;
+      hemi.color.set(daylight ? STAGE.hemiSky : 0xc6dce9);
+      hemi.groundColor.set(daylight ? STAGE.hemiGround : 0x263039);
+      sun.color.set(daylight ? STAGE.sunColor : 0xfff6ea);
+      sun.intensity = daylight ? STAGE.sun : 2.4;
+      rim.color.set(daylight ? STAGE.rimColor : 0xeef3ff);
+      rim.intensity = daylight ? STAGE.rim : 1.1;
+      scene.environmentIntensity = daylight ? STAGE.environment : 0.65;
+    };
     const setMode = (m: Mode3D, animate: boolean, how: How = animate ? "frame" : "none", focus?: string) => {
       chipTaps.cancel();
       const before = how === "keep" ? currentPose() : null;
@@ -3224,16 +3290,8 @@ export function Scene3D({
       grade.uniforms.uAmount!.value = m === "pcb" ? 1 : 0;
       grade.uniforms.uVig!.value = m === "pcb" ? 0.45 : 0;
       setVignette(false);
-      const bg = m === "pcb" ? 0x0b0d12 : new THREE.Color(workshop ? PAL.floorGap : PAL.desk).getHex();
-      scene.background = new THREE.Color(bg);
-      scene.fog = m === "pcb" ? null : new THREE.Fog(bg, radius * 7, radius * 18);
       bloom.strength = m === "pcb" ? 0.3 : 0;
-      hemi.intensity = daylight ? 0.68 : 0.65;
-      hemi.color.set(daylight ? 0xffffff : 0xc6dce9);
-      hemi.groundColor.set(daylight ? 0xd9d2c4 : 0x263039);
-      sun.intensity = daylight ? 1.3 : 2.4;
-      rim.intensity = daylight ? 0.25 : 1.1;
-      scene.environmentIntensity = daylight ? 0.3 : 0.65;
+      applyStage(m);
       anim = animate
         ? {
             t0: performance.now(),
@@ -3581,7 +3639,9 @@ export function Scene3D({
     const cameraRegion = () => {
       const box = el.getBoundingClientRect();
       const width = el.clientWidth, height = el.clientHeight;
-      let x = 40, y = 40, right = width - 40, bottom = height - 78;
+      // Phones keep a slimmer side margin: the board is the thing to see.
+      const side = width < 600 ? 14 : 40;
+      let x = side, y = 40, right = width - side, bottom = height - 78;
       const stage = el.closest(".editor");
       const card = stage?.querySelector(".cs-first-pixel, .lv-card, .gm-order")?.getBoundingClientRect();
       if (card) {
@@ -5006,6 +5066,28 @@ export function Scene3D({
     const from2d = interactive && mode !== "pcb" && editor.get().viewFrom === "2d";
     rebuild(project, circuitId, mode, !from2d);
     setMode(mode, true, from2d ? "from2d" : "frame");
+    // Light bench <-> night bench: new colours everywhere, one rebuild, the camera stays put.
+    const retheme = () => {
+      for (const material of matCache.values()) material.dispose();
+      matCache.clear();
+      WIRE.low.set(MACHINE_SIGNAL.low);
+      WIRE.high.set(MACHINE_SIGNAL.high);
+      WIRE.bus.set(MACHINE_SIGNAL.bus);
+      WIRE.x.set(MACHINE_SIGNAL.x);
+      WIRE.none.set(PAL.none);
+      BELT_SEL.set(PAL.accent2);
+      PIN_IDLE.set(PAL.pinIn);
+      hoverMat.color.set(PAL.accent);
+      (hoverGlow.material as THREE.MeshBasicMaterial).color.set(PAL.accent);
+      physics.retheme();
+      fx.retheme();
+      const { project: p, circuitId: id } = live.current;
+      rebuild(p, id, currentMode, false);
+      applyStage(currentMode);
+      syncPhysics();
+      markDirty();
+    };
+    const unwatchTheme = watchTheme3D(retheme);
     renderer
       .compileAsync(scene, camera)
       .catch(() => undefined)
@@ -5175,6 +5257,7 @@ export function Scene3D({
       window.removeEventListener("blur", onBlur);
       fx.dispose();
       beltBatches.dispose();
+      unwatchTheme();
       unsubDies();
       unsubHubLive();
       unsubGhost();

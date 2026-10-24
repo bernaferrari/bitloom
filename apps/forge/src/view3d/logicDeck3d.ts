@@ -33,8 +33,13 @@ function paddedBounds(bounds: LogicDeckBounds): LogicDeckBounds {
 
 /** Faint dots every two grid units, like the 2D board (--grid-dot on --canvas). */
 let dots: THREE.DataTexture | null = null;
+let dotsKey = "";
 function dotTexture() {
-  if (dots) return dots;
+  // Rebuilt only when the theme moves the paper or dot colour.
+  const key = PAL.slab + PAL.gridDot;
+  if (dots && dotsKey === key) return dots;
+  dots?.dispose();
+  dotsKey = key;
   // Built from data (no canvas): a dot at each tile corner, so the tiles meet in one round dot.
   const n = 64;
   const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));

@@ -4,7 +4,7 @@ import { ACHIEVEMENTS, achievementBus, progressAchievements, readAchievements, u
 import { isAssisted } from "../../game/help";
 import { getProgress } from "../../state/storage";
 import { useStore } from "../../state/store";
-import { Glyph, SectionHead } from "../screenKit";
+import { SectionHead } from "../screenKit";
 import { scoreText } from "./scoreCopy";
 import "./achievements.css";
 
@@ -23,7 +23,7 @@ export function AchievementsSection({ locale }: { locale: Locale }) {
   const date = (at: number) => new Date(at).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
   return (
     <section className="cs-kit-section" aria-labelledby="pr-achievements" data-ready={checked || undefined}>
-      <SectionHead id="pr-achievements" glyph={<Glyph kind="chip" lit={count > 0} />} title={s("achievements")} sub={s("achievementsSub")}>
+      <SectionHead id="pr-achievements" title={s("achievements")} sub={s("achievementsSub")}>
         <span className="cs-ach-tally">
           {count}/{ACHIEVEMENTS.length}
         </span>
@@ -47,20 +47,13 @@ export function AchievementsSection({ locale }: { locale: Locale }) {
   );
 }
 
-/** The same chip package as the chapter badges, with the achievement's mark printed on it. */
+/** The same id plate as the chapter badges, with the achievement's mark printed on it in mono. */
 export function AchievementBadge({ a, got }: { a: Achievement; got: boolean }) {
-  const ys = [16, 24, 32, 40];
-  const pins = [...ys.map((y) => ({ x: 4, y })), ...ys.map((y) => ({ x: 44, y }))];
   const len = [...a.mark].length;
   return (
-    <svg className="cs-kit-chipbadge cs-ach-badge" data-locked={got ? undefined : true} viewBox="0 0 56 56" width={48} height={48} aria-hidden="true" focusable="false">
-      {pins.map((p, i) => (
-        <rect key={i} className="cs-kit-badge-pin" data-lit={got || undefined} x={p.x} y={p.y - 1.5} width={8} height={3} rx={1} />
-      ))}
-      <rect className="cs-kit-badge-body" x={12} y={7} width={32} height={42} rx={4} />
-      <path className="cs-kit-badge-notch" d="M23.5 7a4.5 4.5 0 0 0 9 0" />
-      <circle className="cs-kit-badge-dot" cx={17} cy={13} r={1.6} />
-      <text className="cs-kit-badge-label cs-ach-mark" data-len={len >= 4 ? "long" : len === 3 ? "mid" : undefined} x={28} y={30} textAnchor="middle" dominantBaseline="central">
+    <svg className="cs-kit-chipbadge cs-ach-badge" data-locked={got ? undefined : true} data-done={got || undefined} viewBox="0 0 56 56" width={40} height={40} aria-hidden="true" focusable="false">
+      <rect className="cs-kit-badge-body" x={4.75} y={4.75} width={46.5} height={46.5} rx={6} />
+      <text className="cs-kit-badge-label cs-ach-mark" data-len={len >= 4 ? "long" : len === 3 ? "mid" : undefined} x={28} y={28} textAnchor="middle" dominantBaseline="central">
         {a.mark}
       </text>
     </svg>

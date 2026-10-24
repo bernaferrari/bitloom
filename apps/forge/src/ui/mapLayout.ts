@@ -164,10 +164,10 @@ export interface MapLayout {
 /** Below this width the road is a single column at the left edge; above it, a band with chips on both sides. */
 export const BAND_MIN_WIDTH = 720;
 /** Half the width of the slot a node sits in; titles start right after it. */
-export const NODE_SLOT: Record<PathMode, number> = { band: 44, column: 32 };
+export const NODE_SLOT: Record<PathMode, number> = { band: 36, column: 28 };
 export const ROW = {
-  band: { sign: 128, signCompact: 64, stop: 100, quiet: 68, stuck: 64, more: 60 },
-  column: { sign: 132, signCompact: 64, stop: 92, quiet: 62, stuck: 96, more: 56 },
+  band: { sign: 120, signCompact: 52, stop: 76, quiet: 40, stuck: 64, more: 40 },
+  column: { sign: 128, signCompact: 52, stop: 88, quiet: 40, stuck: 92, more: 40 },
 } as const;
 /**
  * A fork, drawn like a metro map: each extra lane leaves the road on a 45° diagonal with rounded
@@ -175,11 +175,11 @@ export const ROW = {
  * sideways step and (at 45°) the height of each diagonal.
  */
 export const MAX_LANES: Record<PathMode, number> = { band: 3, column: 2 };
-export const LANE_GAP: Record<PathMode, number> = { band: 200, column: 164 };
+export const LANE_GAP: Record<PathMode, number> = { band: 184, column: 156 };
 /** Straight road above and below a lane's puzzle, between the diagonals. */
-const LANE_RUN = { above: 48, below: 44 };
+const LANE_RUN = { above: 28, below: 32 };
 /** How far each rounded corner reaches along the road. */
-const CORNER = 18;
+const CORNER = 12;
 const TEXT_MAX = 420;
 /** A run of locked puzzles longer than this folds into one "+N more" row. */
 export const LOCKED_SHOWN = 3;
@@ -289,9 +289,9 @@ export function layoutMap(
         const from = tails;
         const lanes: Tail[] = fork.map((f, j) => {
           const x = xs[j]!;
-          // A title stops short of the next puzzle on its right: the "or try" circle (28 px radius)
-          // after Up next, or Up next's play button (36 px radius) after the left lane.
-          const rightEdge = j === 0 ? roadX + gap - 40 : j === 2 ? roadX - 48 : width;
+          // A title stops short of the next puzzle on its right: the "or try" node (20 px half-width)
+          // after Up next, or Up next's node (22 px half-width) after the left lane.
+          const rightEdge = j === 0 ? roadX + gap - 32 : j === 2 ? roadX - 34 : width;
           const leftLane = xs.length > 2;
           items.push({
             kind: "stop",

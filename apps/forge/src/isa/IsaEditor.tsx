@@ -271,7 +271,7 @@ export function IsaEditor() {
     <div className="cs-isa">
       <header className="cs-isa-head">
         <div className="cs-isa-head-text">
-          <small className="cs-kit-eyebrow">{u("eyebrow")}</small>
+          <small className="cs-programs-eyebrow">{u("eyebrow")}</small>
           <Draft className="cs-isa-name" value={spec.name} aria-label={u("nameLabel")} maxLength={60} onCommit={(v) => edit((s) => void (s.name = v))} />
           <p>{u("lead")}</p>
         </div>

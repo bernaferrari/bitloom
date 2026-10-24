@@ -553,7 +553,7 @@
 .editor:not(.gm) .field:focus,
 .editor:not(.gm) .field:focus-visible { border-color: var(--accent); box-shadow: var(--focus); }
 .editor:not(.gm) .stepper { border-color: var(--line-2); background: var(--panel); }
-.editor:not(.gm) .swatch { box-shadow: inset 0 0 0 1px rgba(31, 37, 48, 0.14); }
+.editor:not(.gm) .swatch { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--part-stroke) 20%, transparent); }
 .editor:not(.gm) .mini-truth tr.live td { background: var(--accent-bg); }
 .editor:not(.gm) :is(button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .cs-more-panel .cs-info-view .cs-signal-detail-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }

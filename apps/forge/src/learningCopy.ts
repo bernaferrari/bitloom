@@ -3,12 +3,12 @@ import type { Locale } from "./i18n";
 type Translations = readonly [string, string, string, string, string, string];
 const copy: Record<string, Translations> = {
   "level.correct": [
-    "Your circuit works.",
-    "Seu circuito funciona.",
-    "Ton circuit fonctionne.",
-    "आपका सर्किट काम करता है।",
-    "你的電路成功運作了。",
-    "你的电路成功运作了。",
+    "Solved.",
+    "Resolvido.",
+    "Réussi.",
+    "हल हो गया।",
+    "完成了。",
+    "完成了。",
   ],
   "level.correctChecks": [
     "{n} checks passed.",
@@ -564,8 +564,8 @@ Object.assign(copy, {
     "Click A to send a 1", "Clique em A para enviar 1", "Clique sur A pour envoyer un 1", "1 भेजने के लिए A पर क्लिक करें", "點選 A，送出 1", "点击 A，送出 1",
   ],
   "tutorial.learned": [
-    "Your wire carries A’s signal to Y. Try 0 and 1 again, or build your first gate.",
-    "Seu fio leva o sinal de A até Y. Experimente 0 e 1 de novo ou monte sua primeira porta lógica.",
+    "The wire carries A’s value to Y. Try 0 and 1 again, or build your first gate.",
+    "O fio leva o valor de A até Y. Experimente 0 e 1 de novo ou monte sua primeira porta lógica.",
     "Ton fil transmet le signal de A à Y. Essaie encore 0 et 1, ou construis ta première porte logique.",
     "आपका तार A का संकेत Y तक ले जाता है। फिर से 0 और 1 आज़माएँ, या अपना पहला गेट बनाएँ।",
     "導線將 A 的訊號傳送到 Y。可以再試試 0 和 1，或建立第一個邏輯閘。",
@@ -603,7 +603,7 @@ Object.assign(copy, {
   "placement.cancelAction": ["Cancel placement", "Cancelar colocação", "Annuler le placement", "रखना रद्द करें", "取消放置", "取消放置"],
   "placement.cancelHint": ["Esc cancels", "Esc cancela", "Échap annule", "Esc रद्द करता है", "Esc 可取消", "Esc 可取消"],
   "game.puzzleMap": ["Puzzle map", "Mapa de desafios", "Carte des défis", "पहेली नक्शा", "謎題地圖", "谜题地图"],
-  "game.levelTitle": ["Puzzle {n} · {title}", "Desafio {n} · {title}", "Défi {n} · {title}", "पहेली {n} · {title}", "第 {n} 關 · {title}", "第 {n} 关 · {title}"],
+  "game.levelTitle": ["Puzzle {n} · {title}", "Desafio {n} · {title}", "Défi {n} · {title}", "पहेली {n} · {title}", "謎題 {n} · {title}", "谜题 {n} · {title}"],
   "game.level": ["Puzzle {n}", "Desafio {n}", "Défi {n}", "पहेली {n}", "第 {n} 關", "第 {n} 关"],
   "game.more": ["More", "Mais", "Plus", "और", "更多", "更多"],
   "game.undo": ["Undo", "Desfazer", "Annuler", "पूर्ववत करें", "復原", "撤销"],
@@ -615,7 +615,7 @@ Object.assign(copy, {
   "game.circuit": ["Circuit", "Circuito", "Circuit", "सर्किट", "電路", "电路"],
   "game.help": ["Help", "Ajuda", "Aide", "मदद", "說明", "帮助"],
   "game.truthTable": ["Truth table", "Tabela-verdade", "Table de vérité", "ट्रुथ टेबल", "真值表", "真值表"],
-  "game.solved": ["Solved!", "Resolvido!", "Réussi !", "हल हो गया!", "完成了！", "完成了！"],
+  "game.solved": ["Solved.", "Resolvido.", "Réussi.", "हल हो गया।", "完成了。", "完成了。"],
   "game.nextLevel": ["Next puzzle", "Próximo desafio", "Défi suivant", "अगली पहेली", "下一關", "下一关"],
   "game.moreAboutWin": ["More", "Mais", "Plus", "और", "更多", "更多"],
   "game.wrongRow": ["Wrong row", "Linha errada", "Ligne fausse", "गलत पंक्ति", "錯誤的列", "错误的行"],
@@ -638,7 +638,7 @@ Object.assign(copy, {
     "逻辑门：有几个元件在运算（面积）。步数：信号在最慢路径上经过的逻辑门数（关键路径，以门延迟计）。",
   ],
   "game.matchedBest": ["You matched our best design.", "Você igualou nosso melhor projeto.", "Tu égales notre meilleur montage.", "तुमने हमारे सबसे अच्छे डिज़ाइन की बराबरी की।", "你追平了我們的最佳設計。", "你追平了我们的最佳设计。"],
-  "game.beatBest": ["Better than our best design!", "Melhor que nosso melhor projeto!", "Mieux que notre meilleur montage !", "हमारे सबसे अच्छे डिज़ाइन से भी बेहतर!", "比我們的最佳設計更好！", "比我们的最佳设计更好！"],
+  "game.beatBest": ["Better than our best design.", "Melhor que nosso melhor projeto.", "Mieux que notre meilleur montage.", "हमारे सबसे अच्छे डिज़ाइन से भी बेहतर।", "比我們的最佳設計更好。", "比我们的最佳设计更好。"],
   "game.tryBest": ["Optional: can you match it?", "Opcional: consegue igualar?", "Facultatif : tu peux l’égaler ?", "वैकल्पिक: क्या तुम बराबरी कर सकते हो?", "選擇挑戰：你能追平嗎？", "选择挑战：你能追平吗？"],
   "game.slowest": ["Slowest lane {l}: {steps}", "Pista mais lenta {l}: {steps}", "Voie la plus lente {l} : {steps}", "सबसे धीमी लेन {l}: {steps}", "最慢的通道 {l}：{steps}", "最慢的通道 {l}：{steps}"],
   "game.slowestTip": [
@@ -685,8 +685,8 @@ Object.assign(copy, {
     "将 A 连到 NAND 的两个输入。",
   ],
   "tutorial.nandOutput": [
-    "Connect NAND’s output to Y. Now 0 becomes 1, and 1 becomes 0.",
-    "Conecte a saída NAND a Y. Agora 0 vira 1 e 1 vira 0.",
+    "Connect NAND’s output to Y. Now Y inverts A: 0 becomes 1, 1 becomes 0.",
+    "Conecte a saída da NAND a Y. Agora Y inverte A: 0 vira 1 e 1 vira 0.",
     "Relie la sortie de NAND à Y. Maintenant, 0 devient 1 et 1 devient 0.",
     "NAND का आउटपुट Y से जोड़ें। अब 0 से 1 और 1 से 0 बनता है।",
     "將 NAND 的輸出連到 Y。現在 0 變成 1，1 變成 0。",
@@ -694,14 +694,14 @@ Object.assign(copy, {
   ],
   "game.rowsRight": ["{n} of {total} right", "{n} de {total} certos", "{n} sur {total} justes", "{total} में से {n} सही", "{total} 個中對了 {n} 個", "{total} 个中对了 {n} 个"],
   "game.chipEarned": [
-    "From now on, {name} waits in your parts bar as a chip.",
-    "De agora em diante, {name} fica na sua barra de peças como um chip.",
+    "{name} is now a chip in your parts bar.",
+    "{name} agora é um chip na sua barra de peças.",
     "Désormais, {name} t’attend dans ta barre des pièces, sous forme de puce.",
     "अब से {name} एक चिप बनकर आपकी पुर्ज़ों की पट्टी में मिलेगा।",
     "從現在起，{name} 會以晶片的形式出現在零件列。",
     "从现在起，{name} 会以芯片的形式出现在零件栏。",
   ],
-  "tutorial.lightOn": ["You turned the light on!", "Você acendeu a luz!", "Tu as allumé la lumière !", "आपने बत्ती जला दी!", "你把燈點亮了！", "你把灯点亮了！"],
+  "tutorial.lightOn": ["Y is lit: the wire carries A’s 1.", "Y acendeu: o fio leva o 1 de A.", "Y is lit: the wire carries A’s 1.", "Y is lit: the wire carries A’s 1.", "Y is lit: the wire carries A’s 1.", "Y is lit: the wire carries A’s 1."],
   "tutorial.pressWrite": ["Press WRITE", "Aperte WRITE", "Appuie sur WRITE", "WRITE दबाएँ", "按下 WRITE", "按下 WRITE"],
 } satisfies Record<string, Translations>);
 

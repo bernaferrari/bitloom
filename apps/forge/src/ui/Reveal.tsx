@@ -11,7 +11,8 @@ import { mapText } from "./mapCopy";
 import "./game/gameClear.css";
 
 /**
- * Brief, non-blocking notice of newly available parts. The lesson owns its Continue action.
+ * Brief, non-blocking notice of newly available parts: one quiet line and the parts, never a fanfare.
+ * The lesson owns its Continue action.
  */
 export const revealStore = createStore<{ queue: string[] }>({ queue: [] });
 
@@ -43,33 +44,27 @@ export function RevealCard() {
   const n = nodeById(id);
   if (!n) return null;
   const parts = (n.unlocks ?? []).filter((k) => LIBRARY[k]);
+  const names = parts.map((k) => partLabel(locale, k, LIBRARY[k]!.name));
   return (
     <div className="reveal cs-unlock" key={id}>
       <div className="reveal-card cs-unlock-card" role="status">
-        <button className="icon-btn" type="button" aria-label={translate(locale, "gm.close")} onClick={next}><I.x size={16} aria-hidden /></button>
-        {/* What you finished is the small line; what you earned is the headline. */}
-        {parts.length > 0 ? (
-          <>
-            <small><I.check size={14} aria-hidden /> {tx(n.title, locale)}</small>
-            <h3>{mapText(locale, "newWorkshopParts")}</h3>
-          </>
-        ) : (
-          <>
-            <small><I.check size={14} aria-hidden /> {translate(locale, "game.unlocked")}</small>
-            <h3>{tx(n.title, locale)}</h3>
-          </>
-        )}
+        {/* One quiet line: what you finished, and what it gave you. */}
+        <p className="cs-unlock-line">
+          <I.check size={14} aria-hidden className="cs-unlock-check" />
+          <span>
+            {parts.length > 0 ? `${tx(n.title, locale)} · ${mapText(locale, "newWorkshopParts")}` : `${translate(locale, "game.unlocked")} · ${tx(n.title, locale)}`}
+          </span>
+        </p>
+        <button className="icon-btn cs-unlock-close" type="button" aria-label={translate(locale, "gm.close")} onClick={next}><I.x size={14} aria-hidden /></button>
         {parts.length > 0 && (
-          <>
-            <div className="reveal-parts">
-              {parts.map((k) => (
-                <div key={k} className="reveal-part">
-                  <PartPreview kind={k} className="reveal-svg" />
-                  <span>{partLabel(locale, k, LIBRARY[k]!.name)}</span>
-                </div>
-              ))}
-            </div>
-          </>
+          <ul className="cs-unlock-parts">
+            {parts.map((k, i) => (
+              <li key={k} className="cs-unlock-part">
+                <PartPreview kind={k} className="cs-unlock-svg" />
+                <span>{names[i]}</span>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </div>

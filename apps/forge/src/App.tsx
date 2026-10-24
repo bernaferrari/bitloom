@@ -14,7 +14,7 @@ import { receiveDemo } from "./state/circuitDemo";
 import { installRouting } from "./state/route";
 import { installChipVersions } from "./state/chipLoop";
 import { Home } from "./ui/Home";
-import { Confetti, Toasts } from "./ui/Overlays";
+import { Toasts } from "./ui/Overlays";
 import { notifyProgress } from "./ui/Objectives";
 import { usePlayClock } from "./ui/playClock";
 import { ShareNotice } from "./ui/share/ShareNotice";
@@ -47,7 +47,6 @@ export function App() {
         <Suspense fallback={<div className="crash">Loading…</div>}>{screen === "home" ? <Home /> : screen === "course" ? <Course /> : screen === "research" ? <Research /> : screen === "journey" ? <Journey /> : screen === "programs" ? <Programs /> : <Editor />}</Suspense>
       </Boundary>
       <Toasts />
-      <Confetti />
       <RevealCard />
       <OrderComplete />
       <ShareNotice />

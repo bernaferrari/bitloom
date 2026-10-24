@@ -21,3 +21,18 @@ describe("Inspector-aware body hover", () => {
     expect(tip("part", "gate", [])).not.toBeNull();
   });
 });
+
+describe("pin hover card", () => {
+  it("reads like a datasheet line: name · direction · width, with the part as the quiet second line", () => {
+    const project: Project = { id: "pins", name: "Pins", main: "main", updatedAt: 0, circuits: { main: { id: "main", name: "Main", notes: [], parts: [
+      { id: "add", kind: "add", x: 0, y: 0, rot: 0, props: { bits: 4 } },
+    ], wires: [] } } };
+    const engine = new Engine(); engine.compile(project, "main");
+    const scene = buildScene(project.circuits.main!, project), nets = computeNets(scene, engine);
+    const tip = (id: string) => hoverTip({ sx: 0, sy: 0, kind: "pin", id }, scene, nets, project, "en", (net, width) => engine.value(net, width));
+    expect(tip("add:s")?.text).toBe("S · out · 4 bit");
+    expect(tip("add:a")?.text).toBe("A · in · 4 bit");
+    expect(tip("add:co")?.text).toMatch(/ · out · 1 bit$/);
+    expect(tip("add:s")?.sub).toBeTruthy();
+  });
+});

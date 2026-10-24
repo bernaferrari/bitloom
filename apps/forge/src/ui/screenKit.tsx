@@ -120,8 +120,8 @@ export function SectionHead({
 }
 
 /**
- * A chapter badge drawn as a chip package. Its eight pins are numbered like a real DIP (down the
- * left, back up the right) and light green one by one as the chapter is finished.
+ * A chapter badge: a square id plate in mono with eight ticks along its foot that turn green as the
+ * chapter is finished (a meter you can read at a glance). Complete shows a check; locked is dashed.
  */
 export function ChipBadge({
   label,
@@ -135,8 +135,7 @@ export function ChipBadge({
   size?: number;
 }) {
   const lit = ratio >= 1 ? 8 : Math.min(7, Math.round(Math.max(0, ratio) * 8));
-  const ys = [16, 24, 32, 40];
-  const pins = [...ys.map((y) => ({ x: 4, y })), ...[...ys].reverse().map((y) => ({ x: 44, y }))];
+  const text = typeof label === "number" ? String(label).padStart(2, "0") : label;
   return (
     <svg
       className="cs-kit-chipbadge"
@@ -148,19 +147,17 @@ export function ChipBadge({
       aria-hidden="true"
       focusable="false"
     >
-      {pins.map((p, i) => (
-        <rect key={i} className="cs-kit-badge-pin" data-lit={i < lit || undefined} x={p.x} y={p.y - 1.5} width={8} height={3} rx={1} />
-      ))}
-      <rect className="cs-kit-badge-body" x={12} y={7} width={32} height={42} rx={4} />
-      <path className="cs-kit-badge-notch" d="M23.5 7a4.5 4.5 0 0 0 9 0" />
-      <circle className="cs-kit-badge-dot" cx={17} cy={13} r={1.6} />
+      <rect className="cs-kit-badge-body" x={4.75} y={4.75} width={46.5} height={46.5} rx={6} />
       {ratio >= 1 ? (
-        <path className="cs-kit-badge-check" d="M21 29l5 5 9-10" />
+        <path className="cs-kit-badge-check" d="M20 26.5l5.5 5.5 10.5-11" />
       ) : (
-        <text className="cs-kit-badge-label" x={28} y={30} textAnchor="middle" dominantBaseline="central">
-          {label}
+        <text className="cs-kit-badge-label" x={28} y={26} textAnchor="middle" dominantBaseline="central">
+          {text}
         </text>
       )}
+      {Array.from({ length: 8 }, (_, i) => (
+        <rect key={i} className="cs-kit-badge-pin" data-lit={i < lit || undefined} x={11 + i * 4.5} y={41} width={3} height={4} rx={0.5} />
+      ))}
     </svg>
   );
 }
@@ -170,11 +167,12 @@ export function EmptyState({ title, body, children }: { title: ReactNode; body?:
   return (
     <div className="cs-kit-empty">
       <svg className="cs-kit-empty-art" viewBox="0 0 120 48" width={168} height={67} aria-hidden="true" focusable="false">
-        <path className="cs-kit-w" d="M4 24h30" />
-        <rect className="cs-kit-part" x={34} y={19} width={10} height={10} rx={2} />
-        <path className="cs-kit-loose" d="M60 24h24" />
-        <circle className="cs-kit-bulb" cx={98} cy={24} r={11} />
-        <text className="cs-kit-bulb-v" x={98} y={24} textAnchor="middle" dominantBaseline="central">
+        <path className="cs-kit-w" d="M4 24h34" />
+        <circle className="cs-kit-pinhead" cx={40} cy={24} r={2.5} />
+        <path className="cs-kit-loose" d="M58 24h26" />
+        <circle className="cs-kit-pinhead" cx={86.5} cy={24} r={2.5} />
+        <circle className="cs-kit-bulb" cx={102} cy={24} r={9} />
+        <text className="cs-kit-bulb-v" x={102} y={24} textAnchor="middle" dominantBaseline="central">
           0
         </text>
       </svg>
@@ -211,17 +209,20 @@ export function PathArt({ kind, ratio = 0 }: { kind: ArtKind; ratio?: number }) 
   );
 }
 
+/* Precise line drawings: hairline parts, mono labels, the board's colours, nothing cute. */
 function MapArt() {
   return (
     <>
-      <path className="cs-kit-w cs-kit-live" d="M70 48h28" />
-      <path className="cs-kit-w" d="M146 48h26M122 62v10c0 6 4 8 10 8h40" />
-      <rect className="cs-kit-node-done" x={24} y={34} width={46} height={28} rx={7} />
-      <path className="cs-kit-art-check" d="M40 48l5 5 9-10" />
-      <rect className="cs-kit-node-next" x={98} y={34} width={48} height={28} rx={7} />
-      <path className="cs-kit-art-play" d="M117 41.5v13l11-6.5z" />
-      <rect className="cs-kit-node-locked" x={172} y={34} width={46} height={28} rx={7} />
-      <rect className="cs-kit-node-locked" x={172} y={70} width={46} height={20} rx={6} />
+      <path className="cs-kit-w cs-kit-live" d="M74 48h24" />
+      <path className="cs-kit-w" d="M150 48h22" />
+      <path className="cs-kit-track-locked" d="M122 60v12h50" />
+      <rect className="cs-kit-node-done" x={22} y={36} width={52} height={24} rx={4} />
+      <text className="cs-kit-art-id" data-tone="done" x={48} y={48} textAnchor="middle" dominantBaseline="central">01.01</text>
+      <rect className="cs-kit-node-next" x={98} y={36} width={52} height={24} rx={4} />
+      <text className="cs-kit-art-id" data-tone="next" x={124} y={48} textAnchor="middle" dominantBaseline="central">01.02</text>
+      <rect className="cs-kit-node-locked" x={172} y={42} width={12} height={12} rx={2} />
+      <rect className="cs-kit-node-locked" x={172} y={66} width={12} height={12} rx={2} />
+      <path className="cs-kit-rule" d="M192 48h26M192 72h18" />
     </>
   );
 }
@@ -229,18 +230,17 @@ function MapArt() {
 function CourseArt() {
   return (
     <>
-      <path className="cs-kit-w cs-kit-live" d="M62 30h26c8 0 8 8 16 8h14" />
-      <path className="cs-kit-w cs-kit-live" d="M62 66h26c8 0 8-8 16-8h14" />
-      <path className="cs-kit-w cs-kit-live" d="M156 48h22" />
-      <rect className="cs-kit-switch" x={16} y={20} width={44} height={20} rx={10} />
-      <circle className="cs-kit-knob" cx={26} cy={30} r={7.5} />
-      <rect className="cs-kit-switch" x={16} y={56} width={44} height={20} rx={10} />
-      <circle className="cs-kit-knob" cx={26} cy={66} r={7.5} />
+      <path className="cs-kit-w cs-kit-live" d="M60 32h28c8 0 8 8 16 8h14" />
+      <path className="cs-kit-w cs-kit-live" d="M60 64h28c8 0 8-8 16-8h14" />
+      <path className="cs-kit-w cs-kit-live" d="M154 48h30" />
+      <rect className="cs-kit-switch" x={20} y={24} width={40} height={16} rx={3} />
+      <rect className="cs-kit-knob" x={22} y={26} width={16} height={12} rx={2} />
+      <rect className="cs-kit-switch" x={20} y={56} width={40} height={16} rx={3} />
+      <rect className="cs-kit-knob" x={22} y={58} width={16} height={12} rx={2} />
       <path className="cs-kit-part" d="M118 30h18a18 18 0 0 1 0 36h-18z" />
       <text className="cs-kit-art-label" x={134} y={48} textAnchor="middle" dominantBaseline="central">AND</text>
-      <circle className="cs-kit-glow" cx={200} cy={48} r={26} />
-      <circle className="cs-kit-bulb" cx={200} cy={48} r={17} />
-      <BulbValue x={200} y={48} />
+      <circle className="cs-kit-bulb" cx={196} cy={48} r={11} />
+      <BulbValue x={196} y={48} size="sm" />
     </>
   );
 }
@@ -248,36 +248,36 @@ function CourseArt() {
 function WorkshopArt() {
   return (
     <>
-      <path className="cs-kit-w cs-kit-live" d="M8 46h6V32h10v14h10V32h10v14h14" />
-      <rect className="cs-kit-part" x={58} y={28} width={46} height={40} rx={5} />
-      <path className="cs-kit-notch" d="M58 50l6-4-6-4" />
+      <path className="cs-kit-w cs-kit-live" d="M10 54h8V40h10v14h10V40h10v14h10" />
+      <rect className="cs-kit-part" x={58} y={30} width={46} height={36} rx={3} />
+      <path className="cs-kit-notch" d="M58 52l6-4-6-4" />
       <text className="cs-kit-art-label" x={84} y={48} textAnchor="middle" dominantBaseline="central">CNT</text>
-      <path className="cs-kit-bus" d="M104 48h50" />
-      <path className="cs-kit-w" d="M126 56l6-16" />
-      <text className="cs-kit-art-small" x={136} y={38}>4</text>
-      <rect className="cs-kit-lcd" x={154} y={20} width={44} height={56} rx={6} />
-      <path className="cs-kit-seg" d="M168 31h16M187 34v11M187 51v11M168 65h16M165 51v11M165 34v11M168 48h16" />
-      <path className="cs-kit-seg-on" d="M187 34v11M187 51v11" />
+      <path className="cs-kit-bus" d="M104 48h48" />
+      <path className="cs-kit-w" d="M125 54l6-12" />
+      <text className="cs-kit-art-small" x={134} y={38}>4</text>
+      <rect className="cs-kit-lcd" x={154} y={24} width={40} height={48} rx={3} />
+      <path className="cs-kit-seg" d="M167 33h14M184 36v9M184 51v9M167 63h14M164 51v9M164 36v9M167 48h14" />
+      <path className="cs-kit-seg-on" d="M184 36v9M184 51v9" />
     </>
   );
 }
 
 function CpuArt({ ratio }: { ratio: number }) {
-  const ys = [26, 38, 50, 62, 74];
+  const ys = [28, 38, 48, 58, 68];
   const lit = ratio >= 1 ? 10 : Math.round(ratio * 10);
-  const pins = [...ys.map((y) => ({ x: 26, y })), ...[...ys].reverse().map((y) => ({ x: 98, y }))];
+  const pins = [...ys.map((y) => ({ x: 30, y })), ...[...ys].reverse().map((y) => ({ x: 96, y }))];
   return (
     <>
       {pins.map((p, i) => (
-        <rect key={i} className="cs-kit-badge-pin" data-lit={i < lit || undefined} x={p.x} y={p.y - 2} width={14} height={4} rx={1.5} />
+        <rect key={i} className="cs-kit-badge-pin" data-lit={i < lit || undefined} x={p.x} y={p.y - 1} width={10} height={2} rx={0.5} />
       ))}
-      <rect className="cs-kit-part" x={40} y={16} width={58} height={68} rx={6} />
-      <path className="cs-kit-notch" d="M62 16a7 7 0 0 0 14 0" />
-      <text className="cs-kit-art-label" x={69} y={52} textAnchor="middle" dominantBaseline="central">8-bit</text>
-      <rect className="cs-kit-pc" x={130} y={41} width={96} height={16} rx={4} />
-      <text className="cs-kit-art-code" x={138} y={33} dominantBaseline="central">IN   R0</text>
-      <text className="cs-kit-art-code" x={138} y={49} dominantBaseline="central">ADD  R0</text>
-      <text className="cs-kit-art-code" x={138} y={65} dominantBaseline="central">OUT  R0</text>
+      <rect className="cs-kit-part" x={40} y={20} width={56} height={56} rx={3} />
+      <circle className="cs-kit-dotmark" cx={47} cy={27} r={1.6} />
+      <text className="cs-kit-art-label" x={68} y={48} textAnchor="middle" dominantBaseline="central">8-bit</text>
+      <rect className="cs-kit-pc" x={128} y={42} width={96} height={14} rx={2} />
+      <text className="cs-kit-art-code" x={136} y={35} dominantBaseline="central">IN   R0</text>
+      <text className="cs-kit-art-code" x={136} y={49} dominantBaseline="central">ADD  R0</text>
+      <text className="cs-kit-art-code" x={136} y={63} dominantBaseline="central">OUT  R0</text>
     </>
   );
 }

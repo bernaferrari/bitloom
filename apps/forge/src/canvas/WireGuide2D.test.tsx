@@ -55,17 +55,20 @@ describe("first-wire contextual guidance", () => {
     // Copy may say "pin" (DESIGN-SYSTEM.md vocabulary) or the older "port".
     expect(guide()?.getAttribute("aria-label")).toMatch(/^Drag from A’s (round )?(pin|port) to Y’s (round )?(pin|port)\.$/);
     expect(guide()?.getAttribute("pointer-events")).toBe("none");
-    // The tour's pulse: a ring and dot on A's pin, a dashed ring on Y's pin, one label.
-    expect(guide()?.querySelectorAll("circle:not(.cs-guide-hit)")).toHaveLength(3);
-    // Pressing the pill or a finger-sized circle around A's pin starts the wire from that pin.
+    // Quiet guidance: a pulse ring on A's pin and a still dashed ring on Y's pin, and no words on the board.
+    expect(guide()?.querySelectorAll("circle:not(.cs-guide-hit)")).toHaveLength(2);
+    expect(guide()?.querySelector(".cs-pin-cue-ring")).not.toBeNull();
+    // Pressing a finger-sized circle around A's pin starts the wire from that pin.
     expect(guide()?.querySelector(".cs-guide-hit")?.getAttribute("data-pin")).toBe("o");
-    expect(guide()?.querySelector("[data-wire-guide-copy]")?.getAttribute("data-part-of")).toBe("io_A");
-    expect(guide()?.textContent).toBe("Drag from here");
+    expect(guide()?.querySelector(".cs-guide-hit")?.getAttribute("data-part-of")).toBe("io_A");
+    expect(guide()?.textContent).toBe("");
+    expect(guide()?.querySelector("text, .cs-guide-pill")).toBeNull();
     expect(host.querySelector("animate,animateMotion,.ghost-hint,.coach")).toBeNull();
     act(() => commit((c) => ({ ...c, wires: [{ id: "first", from: { part: "io_A", pin: "o" }, to: { part: "io_Y", pin: "i" } }] })));
     render();
     expect(guide()?.getAttribute("data-wire-guide")).toBe("flip");
-    expect(guide()?.textContent).toContain("Click A to send a 1");
+    expect(guide()?.getAttribute("aria-label")).toMatch(/A to send a 1/);
+    expect(guide()?.querySelector(".cs-pin-cue-press")).not.toBeNull();
     const documentBefore = editor.get().project;
     act(() => engine.setInput("io_A", 1));
     expect(guide()).not.toBeNull();
@@ -102,19 +105,5 @@ describe("first-wire contextual guidance", () => {
     render();
     expect(inputPractice.get().wireLitProject).toBe(project.id);
     expect(guide()).toBeNull();
-  });
-
-  it("moves its screen-size instruction out of an unlock card mounted outside the editor", async () => {
-    mount();
-    const card = document.createElement("div");
-    card.className = "reveal-card";
-    vi.spyOn(card, "getBoundingClientRect").mockReturnValue({ x: 0, y: 120, left: 0, top: 120, right: 800, bottom: 210, width: 800, height: 90, toJSON() {} });
-    await act(async () => { document.body.append(card); });
-    const label = host.querySelector<SVGGElement>("[data-wire-guide-copy]")!;
-    expect(label.getAttribute("display")).toBe("inline");
-    const position = label.getAttribute("transform")!.match(/translate\(([^ ]+) ([^)]+)\)/)!;
-    const y = Number(position[2]) + 200;
-    expect(y < 102 || y > 228).toBe(true);
-    expect(label.getAttribute("transform")).toContain("scale(1)");
   });
 });

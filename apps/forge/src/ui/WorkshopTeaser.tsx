@@ -5,13 +5,14 @@ import { useStore } from "../state/store";
 import { workshopUnlock } from "./Hub";
 import { I } from "./icons";
 import { mapText } from "./mapCopy";
-import { nextStep, puzzleNumber } from "./mapLayout";
+import { nextStep } from "./mapLayout";
+import { puzzleCodeOf } from "../game/puzzleOrder";
 import { goToNode, useResearch } from "./Objectives";
 import "./workshopTeaser.css";
 
 const COPY = {
   eyebrow: { en: "Workshop", pt: "Oficina", fr: "Workshop", hi: "Workshop", "zh-TW": "Workshop", "zh-CN": "Workshop" },
-  soon: { en: "Opens soon", pt: "Abre em breve", fr: "Opens soon", hi: "Opens soon", "zh-TW": "Opens soon", "zh-CN": "Opens soon" },
+  soon: { en: "Locked", pt: "Bloqueada", fr: "Verrouillé", hi: "बंद", "zh-TW": "未解鎖", "zh-CN": "未解锁" },
   title: {
     en: "A factory for your circuits",
     pt: "Uma fábrica para os seus circuitos",
@@ -21,8 +22,8 @@ const COPY = {
     "zh-CN": "A factory for your circuits",
   },
   body: {
-    en: "Orders come in, and the circuits you solved in puzzles go to work filling them, item after item. Make a circuit faster and the line delivers more.",
-    pt: "Chegam pedidos, e os circuitos que você resolveu nos desafios vão trabalhar para atendê-los, item por item. Deixe um circuito mais rápido e a linha entrega mais.",
+    en: "Orders come in, and the circuits you solved in puzzles fill them, item by item. A faster circuit makes a faster line.",
+    pt: "Chegam pedidos, e os circuitos que você resolveu nos desafios os atendem, item por item. Um circuito mais rápido faz uma linha mais rápida.",
     fr: "Orders come in, and the circuits you solved in puzzles go to work filling them, item after item. Make a circuit faster and the line delivers more.",
     hi: "Orders come in, and the circuits you solved in puzzles go to work filling them, item after item. Make a circuit faster and the line delivers more.",
     "zh-TW": "Orders come in, and the circuits you solved in puzzles go to work filling them, item after item. Make a circuit faster and the line delivers more.",
@@ -68,10 +69,10 @@ export function workshopTeaserText(locale: Locale, key: WorkshopTeaserKey, vars:
   return tx(COPY[key], locale).replace(/\{(\w+)\}/g, (_, name: string) => vars[name] ?? "");
 }
 
-/** "Puzzle 2 · NOT from NAND" for a puzzle, the plain title for any other step. */
+/** "Puzzle 02.01 · NOT from NAND" for a puzzle, the plain title for any other step. */
 function stepName(locale: Locale, node: ResearchNode) {
-  const n = puzzleNumber(node);
-  return n ? `${mapText(locale, "puzzleN", { n })} · ${tx(node.title, locale)}` : tx(node.title, locale);
+  const code = node.kind === "level" ? puzzleCodeOf(node.ref) : "";
+  return code ? `${mapText(locale, "puzzleN", { n: code })} · ${tx(node.title, locale)}` : tx(node.title, locale);
 }
 
 /**
@@ -102,8 +103,8 @@ export function WorkshopTeaser() {
         </p>
         {next && (
           <button type="button" className="btn primary cs-ws-teaser-go" onClick={() => goToNode(next)}>
-            <I.play size={14} aria-hidden />
             <span>{stepName(locale, next)}</span>
+            <I.arrowRight size={14} aria-hidden />
           </button>
         )}
       </div>
@@ -119,23 +120,23 @@ function WorkshopArt({ label }: { label: string }) {
     <svg className="cs-ws-teaser-art" viewBox="0 0 320 136" role="img" aria-label={label}>
       {/* the order ticket */}
       <g className="cs-ws-art-ticket">
-        <rect x={20} y={12} width={78} height={50} rx={7} />
-        <rect className="cs-ws-art-ink" x={30} y={23} width={34} height={5} rx={2.5} />
-        <rect className="cs-ws-art-ink-soft" x={30} y={34} width={52} height={4} rx={2} />
+        <rect x={20} y={12} width={78} height={50} rx={3} />
+        <rect className="cs-ws-art-ink" x={30} y={23} width={34} height={4} rx={1} />
+        <rect className="cs-ws-art-ink-soft" x={30} y={34} width={52} height={3} rx={1} />
         <text className="cs-ws-art-count" x={30} y={53}>×12</text>
       </g>
       {/* the belt and its rollers */}
-      <rect className="cs-ws-art-belt" x={14} y={100} width={292} height={14} rx={7} />
+      <rect className="cs-ws-art-belt" x={14} y={100} width={292} height={12} rx={2} />
       {[30, 70, 110, 150, 190, 230, 270].map((x) => (
         <circle key={x} className="cs-ws-art-roller" cx={x + 8} cy={107} r={3} />
       ))}
       {/* raw items on their way in */}
       {raw.map((x) => (
-        <rect key={x} className="cs-ws-art-item" x={x - 10} y={80} width={20} height={20} rx={4} />
+        <rect key={x} className="cs-ws-art-item" x={x - 10} y={80} width={20} height={20} rx={2} />
       ))}
       {/* the circuit at work: a gate in a white chip, its output wire lit */}
       <g className="cs-ws-art-chip">
-        <rect x={116} y={30} width={88} height={64} rx={9} />
+        <rect x={116} y={30} width={88} height={64} rx={3} />
         <path className="cs-ws-art-wire" d="M126 52h18M126 72h18" />
         <path className="cs-ws-art-gate" d="M144 44h14a18 18 0 010 36h-14z" />
         <path className="cs-ws-art-wire cs-ws-art-lit" d="M176 62h18" />
@@ -145,7 +146,7 @@ function WorkshopArt({ label }: { label: string }) {
       {/* finished items: lit, rolling off the line */}
       {done.map((x) => (
         <g key={x}>
-          <rect className="cs-ws-art-item cs-ws-art-item-done" x={x - 10} y={80} width={20} height={20} rx={4} />
+          <rect className="cs-ws-art-item cs-ws-art-item-done" x={x - 10} y={80} width={20} height={20} rx={2} />
           <circle className="cs-ws-art-item-light" cx={x} cy={90} r={5} />
         </g>
       ))}

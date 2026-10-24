@@ -31,11 +31,10 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
-  box-shadow: var(--shadow-1);
 }
 .cs-ach:not([data-got]) {
+  border-style: dashed;
   background: transparent;
-  box-shadow: none;
 }
 .cs-ach-text {
   display: grid;
@@ -66,12 +65,15 @@
   color: var(--text-2);
 }
 .cs-ach-badge .cs-ach-mark {
-  font-size: 15px;
+  font-size: 17px;
 }
 .cs-ach-badge .cs-ach-mark[data-len="mid"] {
-  font-size: 11px;
+  font-size: 13px;
 }
 .cs-ach-badge .cs-ach-mark[data-len="long"] {
-  font-size: 8.5px;
+  font-size: 10px;
   letter-spacing: -0.02em;
+}
+.cs-ach-badge[data-done] .cs-ach-mark {
+  fill: var(--sig-high);
 }

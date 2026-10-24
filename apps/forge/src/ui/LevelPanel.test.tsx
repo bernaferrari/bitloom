@@ -79,11 +79,18 @@ describe("learning completion workflows", () => {
   it("keeps the goal about correctness and offers hints without a penalty", () => {
     mount(buildLevelProject(levelById("not")!));
     // The goal stays visible while the first step teaches placing; there is nothing to check yet.
-    expect(host.textContent).toContain("Make Y the opposite of A.");
-    expect(host.textContent).toContain("Drag NAND from the parts bar onto the board.");
+    // The spec states the formula derived from the truth table, its plain words, and par.
+    expect(host.querySelector(".cs-spec-formula")?.textContent).toBe("Y = ¬A");
+    expect(host.textContent).toContain("Y is the inverse of A.");
+    expect(host.querySelector(".cs-spec-id")?.textContent).toBe("02.01");
+    expect(host.querySelector(".cs-spec-par")?.textContent).toBe("par 1 gate · 10 ps");
+    expect(host.querySelector(".cs-spec-step")?.textContent).toContain("Drag NAND from the parts bar onto the board.");
+    // a two-row table sits in the spec itself, every row still open
+    expect(host.querySelectorAll(".cs-spec-table tbody tr")).toHaveLength(2);
+    expect(host.querySelectorAll('.cs-spec-table tr[data-mark="pass"]')).toHaveLength(0);
     expect(host.querySelector('[role="progressbar"]')).toBeNull();
     expect(host.querySelector(".lv-gates, .lv-stars, .lv-assisted")).toBeNull();
-    expect(host.textContent).not.toMatch(/\bpar\b|best score|stars|with help/i);
+    expect(host.textContent).not.toMatch(/best score|stars|with help|!/i);
     click("Hint");
     expect(host.textContent).toContain("Hints help you learn. Your progress counts the same.");
     expect(host.textContent).not.toMatch(/free hint|cost|clears.*help/i);
@@ -117,14 +124,15 @@ describe("learning completion workflows", () => {
     click("More help");
     click("More help");
     await finishCheck();
-    expect(host.querySelector('[role="status"]')?.textContent).toMatch(/^Your circuit works\./);
-    // the cost of what you built sits calmly next to our best; improving it is optional
-    expect(host.querySelector(".cs-spread")?.textContent).toContain("Our best");
-    expect(host.querySelector(".cs-spread")?.textContent).toContain("Optional");
+    // one concise result strip: what you built, next to par
+    expect(host.querySelector(".cs-result-line")?.textContent).toBe("Solved3 gates · 38 ps");
+    expect(host.querySelector(".cs-result-sub")?.textContent).toBe("par 1 gate · 10 ps · over par");
+    expect(host.querySelector(".cs-spread")).not.toBeNull();
     expect(button("Next puzzle")).toBeDefined();
+    expect(button("Improve")).toBeDefined();
     expect(host.querySelectorAll(".lv-next")).toHaveLength(1);
-    expect(host.querySelector(".lv-stars, .lv-gates, .lv-assisted")).toBeNull();
-    expect(host.textContent).not.toMatch(/\bpar\b|with help|can you get there|improve.*gates/i);
+    expect(host.querySelector(".lv-stars, .lv-gates, .lv-assisted, .cs-goal-stars")).toBeNull();
+    expect(host.textContent).not.toMatch(/with help|can you get there|!/i);
     expect(getProgress().not?.circuits).toEqual(project.circuits);
     expect(getProgress().historical).toEqual(oldHistory);
     expect(JSON.parse(localStorage.getItem("forge:assisted")!).historical).toBe(true);
@@ -149,12 +157,12 @@ describe("learning completion workflows", () => {
   it("cancels an in-flight check if a circuit stops being correct", async () => {
     mount(threeInverters());
     await act(async () => { await vi.advanceTimersByTimeAsync(500); });
-    expect(host.querySelectorAll(".lv-dots i")).toHaveLength(2);
+    expect(host.querySelectorAll(".cs-spec-table tbody tr")).toHaveLength(2);
     act(() => commit((c) => ({ ...c, wires: [] })));
     await finishCheck();
     expect(getProgress().not).toBeUndefined();
-    expect(host.querySelector(".lv-win")).toBeNull();
-    expect(host.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow")).toBe("0");
+    expect(host.querySelector(".cs-result")).toBeNull();
+    expect(host.querySelectorAll('.cs-spec-table tr[data-mark="pass"]')).toHaveLength(0);
   });
 
   it("continues from the first wire into the next available circuit lesson", async () => {
@@ -173,7 +181,7 @@ describe("learning completion workflows", () => {
 
   it("turns the NAND introduction into a real placement and teaches each next connection", () => {
     mount(buildLevelProject(levelById("not")!));
-    expect(host.textContent).toContain("Step 1 of 3");
+    expect(host.querySelector(".cs-spec-step-num")?.textContent).toBe("1/3");
     click("Place NAND");
     expect(host.querySelector(".lv-try")).toBeNull();
     expect(editor.get().placing?.kind).toBe("nand");
@@ -181,20 +189,20 @@ describe("learning completion workflows", () => {
     let id: string | undefined;
     act(() => { id = placeHeld(12, 8) ?? undefined; editor.set({ placing: null }); });
     expect(id).toBeTruthy();
-    expect(host.textContent).toContain("Step 2 of 3");
+    expect(host.querySelector(".cs-spec-step-num")?.textContent).toBe("2/3");
     expect(host.textContent).toContain("Connect A to both NAND inputs.");
     act(() => commit((c) => ({ ...c, wires: [
       { id: "a", from: { part: "io_A", pin: "o" }, to: { part: id!, pin: "i0" } },
       { id: "b", from: { part: "io_A", pin: "o" }, to: { part: id!, pin: "i1" } },
     ] })));
-    expect(host.textContent).toContain("Step 3 of 3");
+    expect(host.querySelector(".cs-spec-step-num")?.textContent).toBe("3/3");
     expect(host.textContent).toContain("Connect NAND’s output to Y.");
     expect(getProgress().not).toBeUndefined();
   });
 
   it("teaches connection then activation, and celebrates the light the learner actually turned on", async () => {
     mount(buildLevelProject(levelById("wire")!));
-    expect(host.textContent).toContain("Step 1 of 2");
+    expect(host.querySelector(".cs-spec-step-num")?.textContent).toBe("1/2");
     expect(host.textContent).toContain("Drag a wire from A to Y.");
     act(() => setUserInput("io_A", 1));
     expect(inputPractice.get().wireLitProject).toBeNull();
@@ -202,17 +210,17 @@ describe("learning completion workflows", () => {
       setUserInput("io_A", 0);
       commit((c) => ({ ...c, wires: [{ id: "first", from: { part: "io_A", pin: "o" }, to: { part: "io_Y", pin: "i" } }] }));
     });
-    expect(host.textContent).toContain("Step 2 of 2");
+    expect(host.querySelector(".cs-spec-step-num")?.textContent).toBe("2/2");
     expect(host.querySelector('[role="progressbar"]')).toBeNull();
     // Test playback cannot substitute for a learner interacting with the source.
     act(() => engine.setInput("io_A", 1));
     await finishCheck();
-    expect(host.querySelector(".lv-win")).toBeNull();
+    expect(host.querySelector(".cs-result")).toBeNull();
     expect(getProgress().wire).toBeUndefined();
     act(() => { setUserInput("io_A", 0); setUserInput("io_A", 1); });
     await finishCheck();
-    expect(host.textContent).toContain("You turned the light on!");
-    expect(host.textContent).toContain("Your wire carries A’s signal to Y.");
+    expect(host.querySelector(".cs-result-line")?.textContent).toBe("Solved");
+    expect(host.textContent).toContain("The wire carries A’s value to Y.");
     expect(engine.value(engine.netAt("io_Y", "i", "in"), 1)).toMatchObject({ v: 1, u: 0 });
     expect(getProgress().wire).toBeDefined();
   });
@@ -232,11 +240,11 @@ describe("learning completion workflows", () => {
     mount(threeInverters());
     act(() => beginCanvasPointer(8));
     await finishCheck();
-    expect(host.querySelector(".lv-win")).toBeNull();
+    expect(host.querySelector(".cs-result")).toBeNull();
     expect(getProgress().not).toBeUndefined();
     act(() => endCanvasPointer(8));
     await finishCheck();
-    expect(host.querySelector(".lv-win")).not.toBeNull();
+    expect(host.querySelector(".cs-result")).not.toBeNull();
     expect(getProgress().not).toBeDefined();
   });
 
@@ -259,7 +267,7 @@ describe("learning completion workflows", () => {
     expect(editor.get().project.id).not.toBe(project.id);
     expect(editor.get().project.sandbox).toBe(true);
     expect(host.querySelectorAll("[data-experiment-panel]")).toHaveLength(1);
-    expect(host.querySelector(".lv-win, .lv-progress")).toBeNull();
+    expect(host.querySelector(".cs-result, .cs-spec-body")).toBeNull();
     expect(host.textContent).toContain("The longest chain crosses 3 gate delays.");
     expect(button("Highlight critical path").getAttribute("aria-pressed")).toBe("true");
     const disclosure = host.querySelector<HTMLDetailsElement>(".cs-experiment-comparison")!;
@@ -309,8 +317,8 @@ describe("learning completion workflows", () => {
 
   it("lets keyboard users put a truth-table case on the live circuit", () => {
     mount(buildLevelProject(levelById("not")!));
-    click("Truth table");
-    const cases = host.querySelectorAll<HTMLButtonElement>("td.res button");
+    // small tables sit in the spec: no extra click, every row is a button that sets the switches
+    const cases = host.querySelectorAll<HTMLButtonElement>("td.cs-spec-mark button");
     expect(cases).toHaveLength(2);
     expect(cases[1]!.tagName).toBe("BUTTON");
     cases[1]!.focus();
@@ -327,26 +335,21 @@ function oneNand() {
   return project;
 }
 
-describe("the solved puzzle's score card", () => {
-  const filled = () => host.querySelectorAll(".cs-goal-stars svg[data-on]").length;
-  const note = () => host.querySelector(".cs-spread-note")?.textContent ?? "";
+describe("the solved puzzle's result strip", () => {
+  const sub = () => host.querySelector(".cs-result-sub")?.textContent ?? "";
 
-  it("the words always agree with the stars, and wait for them to land", async () => {
+  it("states the result next to par, without stars", async () => {
     mount(oneNand());
     await finishCheck();
-    expect(filled()).toBe(3);
-    expect(note()).toContain("You matched our best design.");
-    // the note's entrance is timed by the number of stars (CSS waits for the last one)
-    expect(host.querySelector(".cs-spread")?.getAttribute("data-stars")).toBe("3");
+    expect(host.querySelector(".cs-result-line")?.textContent).toBe("Solved1 gate · 10 ps");
+    expect(sub()).toBe("par 1 gate · 10 ps · at par");
+    expect(host.querySelector(".cs-goal-stars, [data-stars]")).toBeNull();
     act(() => root.unmount());
     root = createRoot(host);
     localStorage.clear();
     mount(threeInverters());
     await finishCheck();
-    expect(filled()).toBe(2);
-    expect(note()).not.toMatch(/matched|Better than our best/);
-    expect(note()).toContain("Our best: 1 gate.");
-    expect(host.querySelector(".cs-spread")?.getAttribute("data-stars")).toBe("2");
+    expect(sub()).toContain("over par");
   });
 
   it("shows gates, delay and gates × delay among typical solutions, with your bar marked", async () => {
@@ -365,16 +368,16 @@ describe("the solved puzzle's score card", () => {
     expect(host.querySelector(".cs-spread-why")?.textContent).toContain("Not real players.");
   });
 
-  it("Try again keeps the board, waits for a change, and says New best when you improve", async () => {
+  it("Improve keeps the board, waits for a change, and says New best when you improve", async () => {
     const project = threeInverters();
     mount(project);
     await finishCheck();
     const board = editor.get().project.circuits[project.main];
-    click("Try again");
+    click("Improve");
     await finishCheck();
     expect(host.querySelector(".cs-spread")).toBeNull();
     expect(editor.get().project.circuits[project.main]).toBe(board);
-    expect(host.querySelector(".cs-goal-improve")?.textContent).toContain("Your board is kept. Best so far: 3 gates.");
+    expect(host.querySelector(".cs-spec-improve")?.textContent).toContain("Your board is kept. Best so far: 3 gates.");
     // remove two inverters: one NAND is the best design
     act(() =>
       commit((c) => ({
@@ -385,9 +388,8 @@ describe("the solved puzzle's score card", () => {
     );
     await finishCheck();
     await finishCheck();
-    expect(filled()).toBe(3);
-    expect(note()).toContain("New best. You were at 3 gates.");
-    expect(note()).toContain("You matched our best design.");
+    expect(sub()).toContain("at par");
+    expect(sub()).toContain("New best. You were at 3 gates.");
     expect(getProgress().not?.best).toBe(1);
   });
 });

@@ -157,7 +157,7 @@ describe("Home starts with actual work", () => {
     render();
     expect(button("Resume saved circuit")).toBeDefined();
     const primary = host.querySelector<HTMLButtonElement>(".cs-home-primary")!;
-    expect(primary.getAttribute("aria-label")).toMatch(/^Continue: Puzzle 1 · /);
+    expect(primary.getAttribute("aria-label")).toMatch(/^Continue: Puzzle 01\.01 · /);
     act(() => primary.click());
     expect(editor.get().project.levelId).toBeTruthy();
     expect(editor.get().project.id).not.toBe("saved");

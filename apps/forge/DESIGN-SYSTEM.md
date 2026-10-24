@@ -6,6 +6,38 @@ reading instructions. References: Shapez 2 (one goal, obvious controls, progress
 Brilliant.org (calm light learning UI), Figma (precise editing), Turing Complete (puzzle loop).
 This document wins over DESIGN.md wherever they disagree.
 
+## Direction: Precision (wins over anything below that disagrees)
+
+Forge is an instrument, not a toy. It must feel the way Shapez 2 feels: calm, exact, beautiful,
+obvious at a glance. It is easy because it is clear, never because it is cute. An MIT student should
+respect it on sight, and a 10-year-old should still know what to do. If a choice makes the screen
+louder, rounder, bigger or more decorated, it is probably wrong.
+
+- **Working scale.** Parts are drawn at a working scale, not a showcase scale. Puzzles open at a
+  zoom where the whole board and the room for the solution fit comfortably, capped at about 1.6×;
+  never giant parts in a sea of paper and never tiny parts either.
+- **Parts are precise.** Strokes are 1.25–1.5 px, gates use IEEE shapes, and names, pins, values,
+  ids and formulas are set in mono. A switch is a compact rectangular toggle with a sliding block and
+  its value in mono. A light is an LED: a round lens about the switch's height, clearly lit or dark,
+  with no cartoon dome or socket. Captions are small and quiet.
+- **Guidance is quiet.** No speech-bubble pills or "Drag from here" tooltips on the board. A pin that
+  needs attention gets a subtle pulse ring; the instruction lives in one line of the spec panel.
+- **Puzzles are specs.** The goal panel shows the id in mono (`02.03`), the title, the formula
+  (`Y = A · B`), the truth table with each row ticking live, and par (gates, ps). Solving is a
+  concise result strip ("Solved · 2 gates · 48 ps · par 2 · 48 ps") with the score spread. No stars,
+  confetti, sparkles or celebratory toasts. Achievements live on Progress; unlocking one is a single
+  quiet line, never a pop.
+- **Shape and depth.** Radius 6 px for controls, 8 px for panels. Hairline borders, almost no shadow.
+  Indigo is used sparingly for the one action that matters.
+- **Type.** Inter for UI text; a mono face (JetBrains Mono / ui-monospace) for numbers, ids, pins,
+  formulas, costs and timings.
+- **Copy.** Adult, exact and short. Keep a plain word next to every real term, but no exclamation
+  marks, no "You did it!", no emoji, no baby talk.
+- **Two themes, one style.** *Precision* (light paper, default) and *Night bench* (dark navy, like
+  Shapez 2), switched with a toggle and stored per user. `html[data-theme="dark"]` swaps tokens only:
+  every colour on every screen, the 2D board and 3D comes from `src/theme.css` tokens. Signal meaning
+  is identical in both: 1 = green, 0 = grey, bus = blue, unknown = amber, error = red.
+
 ## Vision
 
 The next-generation Logisim nobody built yet: fun like a game, learn by doing, and powerful enough
@@ -101,8 +133,29 @@ static heat and plugs and drops the pulse and spark animation.
 - Paper board with a faint dot grid. Parts are white with a 1.5 px `--part-stroke` outline.
 - Gates use the standard IEEE distinctive shapes; name inside (AND), one plain word under it (both).
 - Wires: one thickness; green = 1, grey = 0, blue = bus with a slash and the bit count, amber dashed =
-  unconnected/unknown. A dot means connected; a plain crossing (straight through, no jump, as in
-  IEEE 315 / KiCad schematics) means not connected. In 3D the crossing cable lies gently over the other.
+  unconnected/unknown.
+- **Junctions and crossings never look alike (one grammar, 2D and 3D).**
+  - *Junction* (one signal splits, three or more arms meet): branches meet at right angles in a clean
+    T on a solid node coloured like the wire — a dot in 2D, a solder-joint knob in 3D. Corners on a
+    node stay square: no curved forks, no braces. A dot means a junction and nothing else.
+  - *Crossing* (two different signals): an overpass, like a Factorio underground belt or a road
+    bridge. One rule everywhere, buses included: **horizontal over vertical.** In 2D the vertical wire
+    breaks for a clean gap of board (about 1.25 wire widths, never under 2 screen px) on each side of
+    the horizontal one. In 3D the horizontal cable climbs a short straight ramp, runs flat over the
+    other with a cable's thickness of clear air and a soft contact shadow on the lower cable, then
+    comes down. Never a wave or a sinusoidal hop. Above 2,500 wires 3D draws crossings flat but still
+    draws every junction knob.
+  - *The router prevents look-alikes at the source:* two signals never share a row or column (an
+    edit that runs out of time re-plans when the board is idle); a detour never bends on another
+    signal's wire (no false T); a crossing is nudged at least a grid step away from a junction or a
+    trunk's bend.
+- **Pins are leads, not dots.** A pin is a short lead (half a cell) drawn by the part in its stroke
+  colour, as thick as the wire it takes (a bus lead as thick as the bus). A wire meets the lead's end
+  flush, with no blob. An output carries a small filled arrow notch (▸) pointing out of the part;
+  inputs are plain. An unwired pin shows a small hollow ring at its tip ("plug here"); it disappears
+  once wired. Hover lights the lead and shows `S · out · 4 bit`; while dragging a wire, pins that fit
+  get a crisp ring and the rest step back. In 3D the cable enters the part's socket flush and an
+  output socket carries the same notch.
 - Inputs on the left, outputs on the right, signals flow left → right.
 
 ### Wire tags (colour and name)
@@ -141,6 +194,8 @@ It opens with the keyboard on its first item (the current colour for a wire); ar
 
 The same board lifted into space, never a different design: paper slab, white gate blocks with the
 same silhouettes on top, green/grey cables, real bulbs that light, toggles that flip. Soft daylight.
+Crossings and junctions follow the board's grammar exactly: horizontal cables bridge over vertical
+ones on flat decks with straight ramps, and a split is a T under a solder knob.
 
 ## Chrome layout (every editor screen)
 

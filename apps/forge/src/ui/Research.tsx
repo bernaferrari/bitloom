@@ -1,4 +1,3 @@
-import { ChipBadge } from "./screenKit";
 import { layoutLength } from "../layoutStyle";
 import type { CSSProperties, ReactNode, Ref } from "react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -36,8 +35,7 @@ import {
   type MapItem,
   type MapLayout,
 } from "./mapLayout";
-import { puzzleSequence } from "../game/puzzleOrder";
-import { Stars, starCount } from "./game/Stars";
+import { puzzleCodeOf, puzzleSequence } from "../game/puzzleOrder";
 import { programText } from "../cpu8/programCopy";
 import "./researchMap.css";
 
@@ -54,14 +52,14 @@ const GOALS: MapKey[] = ["goal0", "goal1", "goal2", "goal3", "goal4", "goal5", "
 /** Puzzles solved the last time the map was open, so a newly solved one can fill its road once. */
 const SEEN_KEY = "forge:map-seen";
 
-/** Stars for a solved puzzle, from its saved score (lower is better). */
-function levelStars(n: ResearchNode): number {
-  if (n.kind !== "level") return 0;
+/** A solved puzzle's best saved score (lower is better), or undefined. */
+function levelBest(n: ResearchNode): number | undefined {
+  if (n.kind !== "level") return undefined;
   const best = getProgress()[n.ref]?.best;
-  const level = levelById(n.ref);
-  if (best === undefined || !level) return 0;
-  return starCount(level, best);
+  return typeof best === "number" && best > 0 ? best : undefined;
 }
+
+const two = (n: number) => String(n).padStart(2, "0");
 
 function scoreValue(locale: Locale, n: ResearchNode, value: number) {
   const level = levelById(n.ref);
@@ -69,10 +67,10 @@ function scoreValue(locale: Locale, n: ResearchNode, value: number) {
   return mapText(locale, kind === "delay" ? "delay" : kind === "gates" ? "gates" : "score", { n: value });
 }
 
-/** "Puzzle 4": the same number the puzzle shows in its own top bar. Other steps keep their kind. */
+/** "Puzzle 02.06": the puzzle's id (chapter.place). Other steps keep their kind. */
 function nodeKind(n: ResearchNode, locale: Locale) {
-  const number = puzzleNumber(n);
-  return number ? mapText(locale, "puzzleN", { n: number }) : kindLabel(locale, n.kind);
+  const code = n.kind === "level" ? puzzleCodeOf(n.ref) : "";
+  return code ? mapText(locale, "puzzleN", { n: code }) : kindLabel(locale, n.kind);
 }
 
 function nodeTitle(n: ResearchNode, locale: Locale) {
@@ -213,15 +211,13 @@ export function Research() {
             </div>
             {next ? (
               <button className="cs-map-play" onClick={() => goToNode(next)}>
-                <span className="cs-map-play-icon" aria-hidden="true">
-                  <I.play size={16} />
-                </span>
                 <span className="cs-map-play-text">
                   <small>
                     {mapText(locale, "upNext")} · {nodeKind(next, locale)}
                   </small>
                   <b>{nodeTitle(next, locale)}</b>
                 </span>
+                <I.arrowRight size={16} aria-hidden="true" />
               </button>
             ) : (
               <p className="cs-map-alldone">{homeText(locale, "allSolved")}</p>
@@ -309,7 +305,7 @@ function stuckChoices(state: Map<string, NodeState>, next: ResearchNode | undefi
   return [lesson, elsewhere].filter((n): n is ResearchNode => !!n);
 }
 
-/** The road itself: a soft edge, a white surface, green where it is solved. */
+/** The track: a hairline, dashed where it is still locked, green where it is solved, indigo to Up next. */
 function Road({
   map,
   state,
@@ -333,9 +329,6 @@ function Road({
   const locked = (s: { from: string; to: string }) => lockedPoint(s.from) && lockedPoint(s.to);
   return (
     <svg className="cs-map-road-svg" width={map.width} height={map.height} aria-hidden="true">
-      {map.segments.map((s) => (
-        <path key={`e${s.from}-${s.to}`} d={s.d} className="cs-map-road-edge" data-locked={locked(s) || undefined} />
-      ))}
       {map.segments.map((s) => (
         <path
           key={`b${s.from}-${s.to}`}
@@ -368,7 +361,6 @@ function MoreRow({ item, locale, onOpen }: { item: MoreItem; locale: Locale; onO
         style={{ "--forge-layout-left": layoutLength(item.x), "--forge-layout-top": layoutLength(item.y) } as CSSProperties}
         aria-hidden="true"
       >
-        <I.more size={14} />
       </span>
       <button
         className="cs-map-box cs-map-more-text forge-layout-left forge-layout-top forge-layout-width forge-layout-height"
@@ -382,7 +374,7 @@ function MoreRow({ item, locale, onOpen }: { item: MoreItem; locale: Locale; onO
         }
         onClick={onOpen}
       >
-        {mapText(locale, item.toEnd ? "morePuzzlesChapter" : "moreLocked", { n: item.count })}
+        {mapText(locale, item.count === 1 ? (item.toEnd ? "morePuzzleChapter" : "moreLockedOne") : item.toEnd ? "morePuzzlesChapter" : "moreLocked", { n: item.count })}
         <I.chevronDown size={14} aria-hidden="true" />
       </button>
     </li>
@@ -402,12 +394,11 @@ function Signpost({
   onToggle: () => void;
 }) {
   const names = CHAPTERS[locale] ?? CHAPTERS.en;
-  const ratio = c.puzzles.total ? c.puzzles.done / c.puzzles.total : 0;
   const countText = mapText(locale, c.puzzles.total === 1 ? "chapterOfOne" : "chapterOf", c.puzzles);
   return (
     <li className="cs-map-sign" data-state={c.status} data-expanded={item.expanded || undefined}>
-      <span className="cs-map-at cs-map-sign-badge forge-layout-left forge-layout-top" style={{ "--forge-layout-left": layoutLength(item.x), "--forge-layout-top": layoutLength(item.y) } as CSSProperties} aria-hidden="true">
-        <ChipBadge label={c.i + 1} ratio={ratio} locked={c.status === "locked"} size={item.expanded ? 56 : 44} />
+      <span className="cs-map-at cs-map-sign-node forge-layout-left forge-layout-top" style={{ "--forge-layout-left": layoutLength(item.x), "--forge-layout-top": layoutLength(item.y) } as CSSProperties} aria-hidden="true">
+        {c.status === "done" ? <I.check size={14} /> : two(c.i + 1)}
       </span>
       <button
         className="cs-map-box cs-map-sign-text forge-layout-left forge-layout-top forge-layout-width forge-layout-height"
@@ -423,17 +414,25 @@ function Signpost({
         onClick={onToggle}
       >
         <span className="cs-map-sign-copy">
-          <small>{mapText(locale, "chapter", { n: c.i + 1 })}</small>
+          <small>
+            {mapText(locale, "chapterShort")} {two(c.i + 1)}
+          </small>
           <b>{names[c.i] ?? CHAPTERS.en[c.i]}</b>
           {item.expanded && <span className="cs-map-sign-goal">{mapText(locale, GOALS[c.i] ?? "goal0")}</span>}
           {item.expanded && (
             <span className="cs-map-sign-progress">
               <progress max={c.puzzles.total} value={c.puzzles.done} aria-hidden="true" />
-              <span>{countText}</span>
+              <span className="mono">
+                {c.puzzles.done}/{c.puzzles.total}
+              </span>
             </span>
           )}
         </span>
-        {!item.expanded && <span className="cs-map-sign-count">{countText}</span>}
+        {!item.expanded && (
+          <span className="cs-map-sign-count mono" title={countText}>
+            {c.puzzles.done}/{c.puzzles.total}
+          </span>
+        )}
         <span className="cs-map-sign-toggle" aria-hidden="true">
           <I.chevronDown size={16} />
         </span>
@@ -466,9 +465,12 @@ function Stop({
   const n = item.stop.node;
   const s = state.get(n.id)!;
   const isNext = n.id === next?.id;
-  const stars = s === "done" ? levelStars(n) : 0;
+  const best = s === "done" ? levelBest(n) : undefined;
+  const code = puzzleCodeOf(n.ref);
   const title = nodeTitle(n, locale);
   const tag = isNext ? mapText(locale, "upNext") : item.lane ? mapText(locale, "orTry") : null;
+  const status =
+    s === "done" ? (best !== undefined ? mapText(locale, "solvedIn", { value: scoreValue(locale, n, best) }) : mapText(locale, "done")) : s === "available" && !tag ? mapText(locale, "open") : null;
   const label = `${title}, ${nodeKind(n, locale)}, ${tag ?? mapText(locale, stateWord(s))}`;
   const { blockers, satellites } = item.lane ? { blockers: [], satellites: [] } : besideStop(item.stop, state, next);
   const max = mode === "band" ? 2 : 1;
@@ -509,15 +511,7 @@ function Stop({
         aria-label={label}
         onClick={activate}
       >
-        {isNext ? (
-          <I.play size={24} />
-        ) : s === "done" ? (
-          <I.check size={22} />
-        ) : s === "locked" ? (
-          <I.lock size={13} />
-        ) : (
-          <span className="cs-map-dot-number">{item.stop.number}</span>
-        )}
+        {s !== "locked" && <span className="cs-map-code">{code}</span>}
       </button>
       <span
         className="cs-map-box cs-map-label forge-layout-left forge-layout-top forge-layout-width forge-layout-height"
@@ -531,13 +525,23 @@ function Stop({
         }
       >
         <button className="cs-map-title" onClick={activate} tabIndex={-1} aria-hidden="true">
-          <small>
-            {tag && <span className="cs-map-up">{tag}</span>}
-            <span>{nodeKind(n, locale)}</span>
-            {stars > 0 && <Stars n={stars} size={12} />}
-          </small>
-          <b>{title}</b>
+          {(tag || status) && (
+            <small>
+              {tag && <span className="cs-map-up">{tag}</span>}
+              {status && <span>{status}</span>}
+            </small>
+          )}
+          <b>
+            {s === "locked" && <span className="cs-map-code">{code}</span>}
+            {title}
+          </b>
         </button>
+        {isNext && (
+          <button className="cs-map-go" onClick={activate} tabIndex={-1} aria-hidden="true">
+            <I.play size={10} />
+            {mapText(locale, "play")}
+          </button>
+        )}
         {!item.side && chips}
       </span>
       {item.side && chips && (
@@ -590,7 +594,7 @@ function StuckRow({
         {choices.map((x) => (
           <button key={x.id} className="cs-map-sat" data-state={state.get(x.id)} onClick={() => goToNode(x)}>
             <span className="cs-map-sat-icon" aria-hidden="true">
-              {x.kind === "level" ? <span className="cs-map-sat-num">{puzzleNumber(x)}</span> : KIND_ICON[x.kind]({ size: 13 })}
+              {x.kind === "level" ? <span className="cs-map-sat-num">{puzzleCodeOf(x.ref)}</span> : KIND_ICON[x.kind]({ size: 12 })}
             </span>
             <span className="cs-map-sat-text">{nodeTitle(x, locale)}</span>
           </button>
@@ -661,7 +665,7 @@ function Satellite({
       onClick={() => (isNext ? goToNode(x) : onSelect(x.id))}
     >
       <span className="cs-map-sat-icon" aria-hidden="true">
-        {s === "done" ? <I.check size={12} /> : KIND_ICON[x.kind]({ size: 13 })}
+        {s === "done" ? <I.check size={12} /> : KIND_ICON[x.kind]({ size: 12 })}
       </span>
       <span className="cs-map-sat-text">{title}</span>
     </button>
@@ -720,8 +724,8 @@ function NodeDetail({
   const frontier = s === "locked" ? unlockFrontier(n.id, state) : [];
   const way = frontier[0];
   const parts = (n.unlocks ?? []).map((k) => partLabel(locale, k, LIBRARY[k]?.name ?? k));
-  const stars = s === "done" ? levelStars(n) : 0;
-  const best = n.kind === "level" ? getProgress()[n.ref]?.best : undefined;
+  const best = s === "done" ? levelBest(n) : undefined;
+  const code = n.kind === "level" ? puzzleCodeOf(n.ref) : "";
   const level = n.kind === "level" ? levelById(n.ref) : undefined;
   const opens = n.kind === "level" ? NODES.filter((x) => anchorOf(x.id) === n.id) : [];
   const copyLink = async () => {
@@ -739,8 +743,8 @@ function NodeDetail({
       <div className="cs-map-scrim" onClick={onClose} aria-hidden="true" />
       <aside className="cs-map-detail" role="dialog" aria-labelledby="map-detail-title" data-state={s}>
         <div className="cs-map-detail-head">
-          <span className="cs-map-node-icon" aria-hidden="true">
-            {KIND_ICON[n.kind]({ size: 18 })}
+          <span className="cs-map-node-icon" data-code={code ? true : undefined} aria-hidden="true">
+            {code || KIND_ICON[n.kind]({ size: 16 })}
           </span>
           <span className="cs-map-detail-kind">
             {nodeKind(n, locale)} · {mapText(locale, stateWord(s))}
@@ -760,13 +764,10 @@ function NodeDetail({
           </div>
         )}
         {blurb && <p className="cs-map-detail-blurb">{blurb}</p>}
-        {stars > 0 && (
+        {best !== undefined && (
           <div className="cs-map-detail-score">
-            <Stars n={stars} />
-            <span>
-              {best !== undefined && mapText(locale, "best", { value: scoreValue(locale, n, best) })}
-              {level && stars < 3 && ` · ${mapText(locale, "target", { value: scoreValue(locale, n, level.par) })}`}
-            </span>
+            <span>{mapText(locale, "best", { value: scoreValue(locale, n, best) })}</span>
+            {level && <span>{mapText(locale, "target", { value: scoreValue(locale, n, level.par) })}</span>}
           </div>
         )}
         {parts.length > 0 && (
@@ -816,13 +817,11 @@ function NodeDetail({
         <div className="cs-map-detail-actions">
           {s !== "locked" && (
             <button className="cs-map-primary" onClick={() => goToNode(n)}>
-              <I.play size={15} />
               {mapText(locale, s === "done" && n.kind === "level" ? "playAgain" : ACTION[n.kind])}
             </button>
           )}
           {s === "locked" && way && (
             <button className="cs-map-primary" onClick={() => goToNode(way)}>
-              <I.play size={15} />
               <span className="cs-map-primary-text">
                 {nodeKind(way, locale)} · {nodeTitle(way, locale)}
               </span>

@@ -10,8 +10,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 40px;
-  padding: 0 12px;
+  height: 32px;
+  padding: 0 10px;
   border: 1px solid var(--line-2);
   border-radius: var(--radius-sm);
   background: var(--panel);
@@ -20,8 +20,11 @@
   font-weight: 500;
   cursor: pointer;
 }
+.cs-programs-sheet-btn:hover {
+  background: var(--panel-2);
+}
 .cs-programs-sheet-btn[aria-pressed="true"] {
-  border-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line-2));
   background: var(--accent-bg);
   color: var(--accent-2);
 }
@@ -38,42 +41,51 @@
 .cs-programs-list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 16px 12px;
+  gap: 1px;
+  padding: 16px 10px;
   border-right: 1px solid var(--line);
   background: var(--panel);
   overflow: auto;
 }
 .cs-programs-list-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin: 4px 0 12px;
-  padding: 0 8px 16px;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 10px;
+  padding: 0 8px 14px;
   border-bottom: 1px solid var(--line);
 }
 .cs-programs-list-title {
   display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
   min-width: 0;
 }
 .cs-programs-list-head b {
-  font-size: var(--text-lg);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  color: var(--text-3);
+  font: 500 11px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .cs-programs-list-head small {
-  color: var(--text-3);
-  font-size: var(--text-xs);
+  color: var(--text-2);
+  font: 500 var(--text-xs) var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+/* One meter everywhere on this screen: 4 px, fills green as programs pass. */
+.cs-programs .cs-kit-meter {
+  height: 4px;
+  border-radius: 2px;
+}
+.cs-programs .cs-kit-meter::-webkit-progress-value {
+  border-radius: 2px;
 }
 .cs-programs-item {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 40px;
+  min-height: 34px;
   padding: 0 8px;
   border: 0;
   border-radius: var(--radius-sm);
@@ -88,8 +100,9 @@
 }
 .cs-programs-item[aria-current="true"] {
   background: var(--accent-bg);
-  color: var(--accent-2);
-  font-weight: 600;
+  color: var(--text);
+  font-weight: 500;
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 .cs-programs-item:focus-visible {
   outline: none;
@@ -98,27 +111,30 @@
 .cs-programs-item[data-state="locked"] {
   color: var(--text-3);
 }
+/* The program's id: a small square with a mono number, a check when solved, a lock when closed. */
 .cs-programs-n {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 20px;
   flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--panel-3);
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
   color: var(--text-2);
-  font: 600 11px var(--mono);
+  font: 500 10.5px var(--mono);
+  font-variant-numeric: tabular-nums;
 }
 .cs-programs-item[data-state="done"] .cs-programs-n {
-  background: var(--sig-high);
-  color: var(--sig-high-ink);
+  border-color: color-mix(in srgb, var(--sig-high) 45%, var(--line));
+  background: color-mix(in srgb, var(--sig-high) 10%, transparent);
+  color: var(--sig-high);
 }
 .cs-programs-item[aria-current="true"] .cs-programs-n {
-  background: var(--accent);
-  color: var(--on-accent);
+  border-color: var(--accent);
+  color: var(--accent-2);
 }
 .cs-programs-item[data-state="locked"] .cs-programs-n {
-  background: var(--panel-2);
+  border-color: var(--line);
   color: var(--text-3);
 }
 .cs-programs-name {
@@ -127,7 +143,7 @@
 }
 .cs-programs-main {
   min-width: 0;
-  padding: 24px 32px 48px;
+  padding: 28px 32px 48px;
   overflow: auto;
 }
 .cs-programs-head {
@@ -141,16 +157,24 @@
 .cs-programs-head-text {
   max-width: 640px;
 }
-.cs-programs-head small {
+/* Eyebrow: a quiet mono line above every title on this screen ("PROGRAMS 03/10"). */
+.cs-programs-eyebrow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  margin: 0 0 8px;
+  color: var(--text-3);
+  font: 500 11px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .cs-programs-head h1 {
-  margin: 4px 0 6px;
+  margin: 0 0 6px;
   font-size: var(--text-xl);
   font-weight: 600;
   letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 .cs-programs-head p {
   margin: 0;
@@ -159,45 +183,41 @@
   line-height: 1.5;
 }
 .cs-programs-badge {
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--accent-bg);
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  border-radius: 4px;
   color: var(--accent-2);
-  font-weight: 600;
+  letter-spacing: 0.02em;
 }
+/* The idea: one quiet line set off by a hairline, not a card. */
 .cs-programs-idea {
   display: flex;
-  gap: 10px;
-  max-width: 420px;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 380px;
   margin: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid var(--line-2);
   color: var(--text-2);
   font-size: var(--text-sm);
   line-height: 1.45;
 }
-.cs-programs-idea svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-  color: var(--accent-2);
-}
 .cs-programs-idea b {
-  color: var(--text);
-  font-weight: 600;
+  color: var(--text-3);
+  font: 500 11px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .cs-programs-sheet {
-  margin: 0 0 20px;
+  margin: 0 0 24px;
   padding: 16px 18px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
-  box-shadow: var(--shadow-1);
 }
 .cs-programs-sheet h2 {
   margin: 0 0 10px;
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 .cs-programs-sheet-grid {
@@ -209,7 +229,7 @@
 .cs-programs-sheet-grid code {
   display: inline-block;
   min-width: 64px;
-  color: var(--accent-2);
+  color: var(--text);
   font: 600 var(--text-xs) var(--mono);
 }
 .cs-programs-sheet-grid span {
@@ -225,7 +245,8 @@
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr);
   column-gap: 8px;
-  padding: 4px 0;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
 }
 .cs-programs-sheet-grid small {
   grid-column: 2;
@@ -239,8 +260,8 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 40px;
-  padding: 0 14px;
+  height: 34px;
+  padding: 0 12px;
   border: 1px solid var(--line-2);
   border-radius: var(--radius-sm);
   background: var(--panel);
@@ -252,7 +273,6 @@
   transition: background 120ms var(--ease), border-color 120ms var(--ease);
 }
 .cs-cpu-btn:hover:not(:disabled) {
-  border-color: var(--text-3);
   background: var(--panel-2);
 }
 .cs-cpu-btn:disabled {
@@ -281,8 +301,12 @@
   background: transparent;
   color: var(--text-2);
 }
-.cs-cpu-btn[aria-pressed="true"] {
-  border-color: var(--accent);
+.cs-cpu-btn[data-variant="ghost"]:hover:not(:disabled) {
+  background: var(--panel-2);
+  color: var(--text);
+}
+.cs-cpu-btn[aria-pressed="true"]:not([data-variant="primary"]) {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line-2));
   background: var(--accent-bg);
   color: var(--accent-2);
 }
@@ -290,7 +314,7 @@
   margin-inline-start: auto;
   padding: 4px 6px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--accent-2);
   font-size: var(--text-xs);
@@ -333,6 +357,7 @@
 .cs-cpu-code-head span {
   color: var(--text-3);
   font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
 }
 .cs-cpu-editor.bl {
   display: block;
@@ -358,8 +383,8 @@
   font-size: var(--text-sm);
 }
 .cs-cpu-errors b {
-  color: color-mix(in srgb, var(--sig-err) 82%, #3a0a0c);
-  font-weight: 600;
+  color: color-mix(in srgb, var(--sig-err) 80%, var(--text));
+  font: 600 var(--text-xs) var(--mono);
 }
 
 /* Instruction palette: the mnemonic and its plain words, one click to add */
@@ -368,7 +393,6 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
-  box-shadow: var(--shadow-1);
 }
 .cs-cpu-palette-head {
   display: flex;
@@ -395,21 +419,21 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  min-height: 48px;
-  padding: 7px 10px;
+  min-height: 46px;
+  padding: 6px 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--panel-2);
+  background: var(--panel);
   text-align: start;
   cursor: pointer;
   transition: background 120ms var(--ease), border-color 120ms var(--ease);
 }
 .cs-cpu-op:hover {
-  border-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line-2));
   background: var(--accent-bg);
 }
 .cs-cpu-op code {
-  color: var(--accent-2);
+  color: var(--text);
   font: 600 var(--text-sm) var(--mono);
 }
 .cs-cpu-op span {
@@ -433,9 +457,8 @@
 /* ---------- The machine: a front panel, not a form ---------- */
 .cs-cpu-machine {
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   background: var(--panel);
-  box-shadow: var(--shadow-1);
   overflow: hidden;
 }
 .cs-cpu-machine-head {
@@ -457,10 +480,10 @@
 /* A tiny chip package: body and pins. */
 .cs-cpu-chip {
   position: relative;
-  width: 20px;
-  height: 14px;
-  border-radius: 3px;
-  background: var(--part-stroke);
+  width: 18px;
+  height: 12px;
+  border: 1.5px solid var(--part-stroke);
+  border-radius: 2px;
 }
 .cs-cpu-chip::before,
 .cs-cpu-chip::after {
@@ -487,14 +510,16 @@
   background: var(--text-3);
 }
 .cs-cpu-state {
-  padding: 2px 8px;
-  border-radius: 999px;
+  padding: 1px 6px;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
   background: var(--panel);
   color: var(--text-2);
-  font: 500 var(--text-xs) var(--mono);
+  font: 500 11px var(--mono);
+  letter-spacing: 0.02em;
 }
 .cs-cpu-state[data-state="running"] {
-  background: var(--accent-bg);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line-2));
   color: var(--accent-2);
 }
 .cs-cpu-last {
@@ -529,8 +554,9 @@
 .cs-cpu-section-label {
   padding: 12px 14px 6px;
   color: var(--text-3);
-  font-size: var(--text-xs);
-  font-weight: 600;
+  font: 500 11px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .cs-cpu-regs {
   display: grid;
@@ -554,7 +580,7 @@
 }
 .cs-cpu-reg-value {
   color: var(--text);
-  font: 600 22px/1.1 var(--mono);
+  font: 500 20px/1.1 var(--mono);
   font-variant-numeric: tabular-nums;
 }
 .cs-cpu-reg small {
@@ -567,14 +593,9 @@
 }
 .cs-cpu-reg[data-changed],
 .cs-cpu-cell[data-changed] {
-  border-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
   background: var(--accent-bg);
-  animation: cs-cpu-flash 200ms var(--ease);
-}
-@keyframes cs-cpu-flash {
-  from {
-    transform: scale(0.96);
-  }
+  transition: background 160ms var(--ease);
 }
 .cs-cpu-bits {
   display: flex;
@@ -583,7 +604,7 @@
 .cs-cpu-bits i {
   width: 6px;
   height: 6px;
-  border-radius: 2px;
+  border-radius: 1px;
   background: var(--sig-low);
   opacity: 0.6;
 }
@@ -603,7 +624,7 @@
   align-items: center;
   padding: 4px 0;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 4px;
 }
 .cs-cpu-cell small {
   color: var(--text-3);
@@ -640,14 +661,17 @@
   gap: 6px;
   color: var(--text);
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: 500;
 }
 .cs-cpu-test span {
   color: var(--text-3);
   font-size: 11px;
 }
+.cs-cpu-test:hover {
+  background: var(--panel-2);
+}
 .cs-cpu-test[aria-selected="true"] {
-  border-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
   background: var(--accent-bg);
 }
 .cs-cpu-test[data-result] b::before {
@@ -690,11 +714,11 @@
 .cs-cpu-tape-cells i {
   display: grid;
   place-items: center;
-  min-width: 32px;
-  height: 28px;
+  min-width: 30px;
+  height: 26px;
   padding: 0 6px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--panel-2);
   color: var(--text);
   font: 600 var(--text-sm) var(--mono);
@@ -704,7 +728,7 @@
   opacity: 0.4;
 }
 .cs-cpu-tape-cells i[data-next] {
-  border-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
   background: var(--accent-bg);
   color: var(--accent-2);
 }
@@ -716,28 +740,29 @@
 .cs-cpu-tape-cells i[data-ok="true"] {
   border-color: var(--sig-high);
   background: color-mix(in srgb, var(--sig-high) 12%, var(--panel));
-  color: color-mix(in srgb, var(--sig-high) 70%, #0b2a1d);
+  color: color-mix(in srgb, var(--sig-high) 75%, var(--text));
 }
 .cs-cpu-tape-cells i[data-ok="false"] {
   border-color: var(--sig-err);
   background: color-mix(in srgb, var(--sig-err) 10%, var(--panel));
-  color: color-mix(in srgb, var(--sig-err) 82%, #3a0a0c);
+  color: color-mix(in srgb, var(--sig-err) 80%, var(--text));
 }
 
 /* ---------- Result: verdict, stars and cost ---------- */
+/* Result: a spec strip. A 2 px bar says pass (green) or fail (red); the numbers do the rest. */
 .cs-cpu-result {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
-  padding: 14px 16px;
-  border: 1px solid color-mix(in srgb, var(--sig-err) 40%, transparent);
+  padding: 12px 16px 14px;
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
-  box-shadow: var(--shadow-1);
+  box-shadow: inset 2px 0 0 var(--sig-err);
 }
 .cs-cpu-result[data-pass] {
-  border-color: color-mix(in srgb, var(--sig-high) 45%, transparent);
+  box-shadow: inset 2px 0 0 var(--sig-high);
 }
 .cs-cpu-result-head {
   display: flex;
@@ -747,12 +772,12 @@
   align-self: stretch;
 }
 .cs-cpu-result-head b {
-  color: color-mix(in srgb, var(--sig-err) 82%, #3a0a0c);
-  font-size: var(--text-md);
+  color: color-mix(in srgb, var(--sig-err) 80%, var(--text));
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 .cs-cpu-result[data-pass] .cs-cpu-result-head b {
-  color: color-mix(in srgb, var(--sig-high) 70%, #0b2a1d);
+  color: color-mix(in srgb, var(--sig-high) 75%, var(--text));
 }
 .cs-cpu-result-note {
   margin: 0;
@@ -768,53 +793,28 @@
 .cs-cpu-costs > div {
   display: flex;
   flex-direction: column;
-  padding: 10px 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--panel-2);
 }
 .cs-cpu-costs small {
   color: var(--text-3);
-  font-size: var(--text-xs);
-  font-weight: 500;
+  font: 500 11px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .cs-cpu-costs b {
   color: var(--text);
-  font: 600 var(--text-xl) / 1.2 var(--mono);
+  font: 500 20px / 1.3 var(--mono);
 }
 .cs-cpu-costs [data-par] b {
-  color: color-mix(in srgb, var(--sig-high) 70%, #0b2a1d);
+  color: color-mix(in srgb, var(--sig-high) 75%, var(--text));
 }
 .cs-cpu-costs span {
   color: var(--text-3);
-  font-size: var(--text-xs);
+  font: 400 var(--text-xs) var(--mono);
 }
-.cs-cpu-stars {
-  display: inline-flex;
-  flex: none;
-  gap: 2px;
-}
-.cs-cpu-stars svg {
-  fill: var(--panel-3);
-}
-.cs-cpu-stars svg[data-on] {
-  fill: #e8a317;
-}
-.cs-cpu-result .cs-cpu-stars svg {
-  animation: cs-cpu-star 200ms var(--ease) both;
-}
-.cs-cpu-result .cs-cpu-stars svg:nth-child(2) {
-  animation-delay: 140ms;
-}
-.cs-cpu-result .cs-cpu-stars svg:nth-child(3) {
-  animation-delay: 280ms;
-}
-@keyframes cs-cpu-star {
-  from {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-}
-
 /* ---------- Closed: what this is, a machine to try, the one next step ---------- */
 .cs-cpu-intro {
   display: grid;
@@ -848,7 +848,7 @@
 .cs-cpu-intro-later svg {
   flex-shrink: 0;
   margin-top: 1px;
-  color: var(--accent-2);
+  color: var(--text-3);
 }
 .cs-cpu-gate {
   display: flex;
@@ -859,7 +859,6 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
-  box-shadow: var(--shadow-1);
 }
 .cs-cpu-gate-head {
   display: flex;
@@ -867,22 +866,24 @@
   gap: 10px;
 }
 .cs-cpu-gate-head b {
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   font-weight: 600;
 }
-.cs-cpu-gate-icon {
+.cs-cpu-gate-icon,
+.cs-programs-locked-icon {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--panel-2);
-  color: var(--text-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  color: var(--text-3);
 }
 .cs-cpu-gate > small {
   color: var(--text-3);
   font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
 }
 .cs-cpu-gate-actions {
   display: flex;
@@ -892,9 +893,8 @@
 }
 .cs-cpu-intro-demo {
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   background: var(--panel);
-  box-shadow: var(--shadow-2);
   overflow: hidden;
 }
 .cs-cpu-demo-head {
@@ -930,7 +930,7 @@
   display: flex;
   gap: 10px;
   padding: 4px 12px;
-  border-inline-start: 3px solid transparent;
+  border-inline-start: 2px solid transparent;
 }
 .cs-cpu-listing li[data-pc] {
   border-inline-start-color: var(--accent);
@@ -957,25 +957,14 @@
   display: flex;
   gap: 14px;
   max-width: 560px;
-  padding: 20px;
+  padding: 18px 20px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
-  box-shadow: var(--shadow-1);
-}
-.cs-programs-locked-icon {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--panel-2);
-  color: var(--text-2);
 }
 .cs-programs-locked h2 {
-  margin: 4px 0 4px;
-  font-size: var(--text-md);
+  margin: 4px 0 2px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 .cs-programs-locked p {
@@ -987,9 +976,6 @@
   margin-top: 20px;
   color: var(--text-2);
   font-size: var(--text-sm);
-}
-.cs-programs-item .cs-cpu-stars {
-  margin-inline-start: auto;
 }
 
 @media (max-width: 860px) {
@@ -1011,10 +997,15 @@
   }
   .cs-programs-item {
     flex-shrink: 0;
-    padding: 0 12px 0 6px;
+    min-height: 32px;
+    padding: 0 10px 0 6px;
     border: 1px solid var(--line);
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     white-space: nowrap;
+  }
+  .cs-programs-item[aria-current="true"] {
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+    box-shadow: none;
   }
   .cs-programs-main {
     padding: 16px 16px 40px;
@@ -1072,14 +1063,15 @@
   margin-inline-start: auto;
   margin-inline-end: 12px;
   padding: 2px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--panel-2);
 }
 .cs-cpu-lang button {
-  height: 28px;
+  height: 26px;
   padding: 0 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-2);
   font: 500 var(--text-xs) var(--font);
@@ -1101,9 +1093,10 @@
   align-items: center;
   gap: 4px 8px;
   padding: 8px 10px 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
   border-radius: var(--radius-sm);
   background: var(--accent-bg);
-  color: var(--accent-2);
+  color: var(--text);
   font-size: var(--text-sm);
 }
 .cs-cpu-own .cs-cpu-link {
@@ -1127,7 +1120,6 @@
   font-weight: 400;
 }
 .cs-programs-tool .cs-programs-n {
-  background: var(--accent-bg);
   color: var(--accent-2);
 }
 @media (max-width: 860px) {

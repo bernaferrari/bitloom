@@ -5,10 +5,10 @@
 
 /* Readable ink versions of the signal colours, for text on white. */
 .course {
-  --cs-ok-ink: color-mix(in srgb, var(--sig-high) 70%, #0b2a1d);
-  --cs-err-ink: color-mix(in srgb, var(--sig-err) 82%, #3a0a0c);
-  --cs-x-ink: color-mix(in srgb, var(--sig-x) 72%, #3a2500);
-  --cs-bus-ink: color-mix(in srgb, var(--sig-bus) 82%, #0a2140);
+  --cs-ok-ink: color-mix(in srgb, var(--sig-high) 72%, var(--text));
+  --cs-err-ink: color-mix(in srgb, var(--sig-err) 80%, var(--text));
+  --cs-x-ink: color-mix(in srgb, var(--sig-x) 70%, var(--text));
+  --cs-bus-ink: color-mix(in srgb, var(--sig-bus) 80%, var(--text));
   /* Muted categorical hues for telling things apart (processes, stages, owners). Never 0/1. */
   --cs-cat-1: #4352d6;
   --cs-cat-2: #0f8b8d;
@@ -16,6 +16,14 @@
   --cs-cat-4: #b4487a;
   --cs-cat-5: #b5562b;
   --cs-cat-6: #5b6472;
+}
+html[data-theme="dark"] .course {
+  --cs-cat-1: #8d99ff;
+  --cs-cat-2: #4cc3c9;
+  --cs-cat-3: #b48cf2;
+  --cs-cat-4: #f08cbf;
+  --cs-cat-5: #f0956e;
+  --cs-cat-6: #a3acbd;
 }
 
 /* Widget buttons follow the same language: white secondary, indigo primary, never green. */
@@ -26,7 +34,7 @@
 }
 .course .btn:hover {
   background: var(--panel-2);
-  border-color: var(--text-3);
+  border-color: var(--line-2);
 }
 .course .btn:focus-visible {
   outline: none;
@@ -60,7 +68,7 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-columns: 288px minmax(0, 1fr);
   background: var(--bg);
 }
 
@@ -74,18 +82,18 @@
   border-right: 1px solid var(--line);
 }
 .cs-side-head {
-  padding: 20px 20px 16px;
+  padding: 18px 18px 14px;
   border-bottom: 1px solid var(--line);
 }
 .cs-side-title {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: var(--text-lg);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--text);
-  margin-bottom: 16px;
+  margin-bottom: 12px;
+  color: var(--text-3);
+  font: 500 11px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .cs-side-name {
   flex: 1;
@@ -94,15 +102,15 @@
   display: none;
 }
 .cs-meter {
-  height: 6px;
-  border-radius: 99px;
+  height: 4px;
+  border-radius: 2px;
   background: var(--panel-3);
   overflow: hidden;
 }
 .cs-meter i {
   display: block;
   height: 100%;
-  border-radius: 99px;
+  border-radius: 2px;
   background: var(--sig-high);
   transition: width 200ms var(--ease);
 }
@@ -117,14 +125,14 @@
 }
 .cs-side-stats b {
   color: var(--text);
-  font-weight: 600;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 .cs-rank {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--text-2);
-  font-weight: 500;
+  color: var(--text-3);
 }
 .cs-rank em {
   font-style: normal;
@@ -135,19 +143,37 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 12px 12px 40px;
+  padding: 14px 10px 40px;
 }
 .cs-chapter + .cs-chapter {
-  margin-top: 24px;
+  margin-top: 20px;
 }
 .cs-chapter h3 {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0 4px 8px 2px;
+  margin: 0 4px 6px 8px;
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text);
+}
+/* A chapter's number: a small mono tag, green once every step in it is done. */
+.cs-chapter-n {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 26px;
+  height: 22px;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  color: var(--text-2);
+  font: 500 11px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.cs-chapter-n[data-done] {
+  border-color: color-mix(in srgb, var(--sig-high) 45%, var(--line));
+  background: color-mix(in srgb, var(--sig-high) 10%, transparent);
+  color: var(--sig-high);
 }
 .cs-chapter-names {
   display: flex;
@@ -156,17 +182,18 @@
   min-width: 0;
 }
 .cs-chapter-names small {
-  font-size: var(--text-xs);
-  font-weight: 500;
   color: var(--text-3);
+  font: 500 10.5px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .cs-topic-btn {
   width: 100%;
-  min-height: 40px;
+  min-height: 34px;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px;
+  padding: 6px 8px;
   border-radius: var(--radius-sm);
   color: var(--text-2);
   font-size: var(--text-sm);
@@ -189,7 +216,8 @@
 .cs-topic-btn[aria-current="page"] {
   background: var(--accent-bg);
   color: var(--text);
-  font-weight: 600;
+  font-weight: 500;
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 .cs-topic-name {
   flex: 1;
@@ -201,39 +229,38 @@
   color: var(--text-3);
 }
 .cs-ring {
+  position: relative;
   flex-shrink: 0;
-  width: 20px;
-  height: 20px;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 3px;
+  overflow: hidden;
 }
-.cs-ring-bg {
-  fill: none;
-  stroke: var(--line-2);
-  stroke-width: 2;
-}
-.cs-ring-fg {
-  fill: none;
-  stroke: var(--sig-high);
-  stroke-width: 2.5;
-  stroke-linecap: round;
+.cs-ring i {
+  position: absolute;
+  inset: auto 0 0;
+  background: color-mix(in srgb, var(--sig-high) 55%, transparent);
 }
 .cs-ring-full {
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  background: var(--sig-high);
-  color: var(--sig-high-ink);
+  border: 1px solid color-mix(in srgb, var(--sig-high) 45%, var(--line));
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--sig-high) 10%, transparent);
+  color: var(--sig-high);
 }
 .cs-sec-list {
   list-style: none;
   margin: 2px 0 6px;
-  padding: 0 0 0 17px;
+  padding: 0 0 0 15px;
 }
 .cs-sec-list li {
   border-left: 1.5px solid var(--line);
 }
 .cs-sec {
   width: 100%;
-  min-height: 34px;
+  min-height: 30px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -255,21 +282,21 @@
 }
 .cs-sec-dot {
   flex-shrink: 0;
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  border: 1.5px solid var(--line-2);
+  border-radius: 3px;
+  border: 1px solid var(--line-2);
   background: var(--panel);
 }
 .cs-sec.cs-on .cs-sec-dot {
   border-color: var(--accent);
 }
 .cs-sec.cs-ok .cs-sec-dot {
-  border-color: var(--sig-high);
-  background: var(--sig-high);
-  color: var(--sig-high-ink);
+  border-color: color-mix(in srgb, var(--sig-high) 50%, var(--line));
+  background: color-mix(in srgb, var(--sig-high) 12%, var(--panel));
+  color: var(--sig-high);
 }
 
 /* ---------- Reading column ---------- */
@@ -280,7 +307,7 @@
   scroll-behavior: smooth;
 }
 .cs-column {
-  max-width: 820px;
+  max-width: 800px;
   margin: 0 auto;
   padding: 40px 40px 96px;
 }
@@ -291,14 +318,18 @@
   margin-bottom: 24px;
 }
 .cs-kicker {
-  margin: 0;
+  margin: 0 0 10px;
+  color: var(--text-3);
+  font: 500 11px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .cs-code {
   font-family: var(--mono);
 }
 .cs-topic-head h1 {
   margin: 0 0 8px;
-  font-size: var(--text-2xl);
+  font-size: 28px;
   line-height: 1.15;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -317,41 +348,42 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
-  font-size: var(--text-xs);
   color: var(--text-3);
+  font: 400 var(--text-xs) var(--mono);
+  font-variant-numeric: tabular-nums;
 }
 .cs-meta-done {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   margin-left: 4px;
-  padding: 2px 8px;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--sig-high) 12%, transparent);
-  color: color-mix(in srgb, var(--sig-high) 70%, var(--text));
-  font-weight: 600;
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, var(--sig-high) 40%, var(--line));
+  border-radius: 4px;
+  color: var(--cs-ok-ink);
+  font-weight: 500;
 }
 
 /* Section progress: equal segments that never overflow. */
 .cs-steps {
   display: flex;
-  gap: 4px;
+  gap: 3px;
   margin-bottom: 12px;
 }
 .cs-seg {
   flex: 1;
-  height: 20px;
+  height: 16px;
   display: flex;
   align-items: center;
-  border-radius: 4px;
+  border-radius: 2px;
 }
 .cs-seg i {
   display: block;
   width: 100%;
-  height: 6px;
-  border-radius: 99px;
+  height: 3px;
+  border-radius: 1px;
   background: var(--line-2);
-  transition: background 160ms, height 160ms;
+  transition: background 160ms;
 }
 .cs-seg:hover i {
   background: var(--text-3);
@@ -360,7 +392,6 @@
   background: var(--sig-high);
 }
 .cs-seg.cs-on i {
-  height: 8px;
   background: var(--accent);
 }
 
@@ -370,11 +401,10 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  padding: 28px;
-  border-radius: var(--radius-lg);
+  padding: 24px 28px 28px;
+  border-radius: var(--radius);
   background: var(--panel);
   border: 1px solid var(--line);
-  box-shadow: var(--shadow-1);
   animation: cs-in 180ms var(--ease);
 }
 @keyframes cs-in {
@@ -394,13 +424,14 @@
   gap: 4px;
 }
 .cs-eyebrow {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--accent-2);
+  color: var(--text-3);
+  font: 500 11px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .cs-card h2 {
   margin: 0;
-  font-size: var(--text-xl);
+  font-size: 22px;
   line-height: 1.25;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -421,20 +452,20 @@
   border: 1px solid var(--line);
 }
 .cs-lab-main {
-  padding: 20px;
-  background: var(--accent-bg);
-  border-color: color-mix(in srgb, var(--accent) 25%, transparent);
+  padding: 18px 20px;
+  background: var(--panel);
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 .cs-lab-icon {
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   display: grid;
   place-items: center;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--panel);
-  border: 1px solid var(--line);
-  color: var(--accent-2);
+  border: 1px solid var(--line-2);
+  color: var(--text-2);
 }
 .cs-lab-text {
   flex: 1;
@@ -442,6 +473,12 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+.cs-lab-text small {
+  color: var(--text-3);
+  font: 500 10.5px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .cs-lab-text b {
   font-size: var(--text-md);
@@ -455,20 +492,16 @@
 
 /* "Show me the idea" reveal and "Go deeper". */
 .cs-idea.cs-open {
-  padding: 18px 20px;
-  border-radius: var(--radius);
-  background: var(--panel-2);
-  border: 1px solid var(--line);
+  padding: 2px 0 2px 16px;
+  border-left: 2px solid var(--line-2);
   animation: cs-in 180ms var(--ease);
 }
 .cs-idea-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--accent-2);
+  margin-bottom: 6px;
+  color: var(--text-3);
+  font: 500 11px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .cs-idea p {
   margin: 0;
@@ -480,18 +513,19 @@
 .cs-reveal {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 0 14px;
-  border-radius: 99px;
-  border: 1px dashed var(--line-2);
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px 0 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-2);
+  background: var(--panel);
   color: var(--text-2);
   font-size: var(--text-sm);
   font-weight: 500;
 }
 .cs-reveal:hover {
-  border-color: var(--accent);
-  color: var(--accent-2);
+  background: var(--panel-2);
+  color: var(--text);
 }
 .cs-deeper {
   display: inline-flex;
@@ -516,7 +550,7 @@
   color: var(--text-3);
 }
 .cs-deeper:hover {
-  color: var(--accent-2);
+  color: var(--text);
 }
 .cs-idea p.cs-deep {
   margin-top: 6px;
@@ -531,9 +565,9 @@
 
 .cs-topic-done {
   margin: 16px 0 0;
-  text-align: center;
-  font-weight: 600;
-  color: var(--text-2);
+  color: var(--cs-ok-ink);
+  font-size: var(--text-sm);
+  font-weight: 500;
 }
 .cs-pager {
   display: flex;
@@ -549,8 +583,8 @@
 
 /* One button language inside the course: white secondary, indigo primary. */
 .course .btn.cs-btn {
-  height: 40px;
-  padding: 0 16px;
+  height: 36px;
+  padding: 0 14px;
   border-radius: var(--radius-sm);
   background: var(--panel);
   border: 1px solid var(--line-2);
@@ -561,7 +595,7 @@
 }
 .course .btn.cs-btn:hover {
   background: var(--panel-2);
-  border-color: var(--text-3);
+  border-color: var(--line-2);
 }
 .course .btn.cs-btn.cs-primary {
   background: var(--accent);
@@ -587,8 +621,8 @@
 
 .cs-soon-badge {
   width: fit-content;
-  padding: 3px 10px;
-  border-radius: 99px;
+  padding: 2px 6px;
+  border-radius: 4px;
   background: var(--panel-2);
   border: 1px solid var(--line);
   color: var(--text-2);
@@ -626,7 +660,7 @@
     position: absolute;
     inset: 0;
     z-index: 19;
-    background: rgba(31, 37, 48, 0.32);
+    background: color-mix(in srgb, var(--text) 24%, transparent);
     opacity: 0;
     pointer-events: none;
     transition: opacity 200ms;
@@ -673,12 +707,31 @@
   }
 }
 
-/* The goal line's target: a ring with a dot, a green check once solved. */
+/* The goal line's target: a small square with a dot, a green check once solved. */
+.course .goal {
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.course .goal-icon {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  border: 1.5px solid var(--accent);
+  border-radius: 4px;
+}
+.course .goal.done {
+  background: color-mix(in srgb, var(--sig-high) 6%, var(--panel));
+}
+.course .goal.done .goal-icon {
+  border-color: color-mix(in srgb, var(--sig-high) 50%, var(--line));
+  background: color-mix(in srgb, var(--sig-high) 12%, var(--panel));
+  color: var(--sig-high);
+}
 .course .goal-icon i {
   display: block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
   background: var(--accent);
 }
 
@@ -827,15 +880,14 @@
 }
 .course .cs-goal-how svg {
   flex-shrink: 0;
-  color: var(--accent-2);
+  color: var(--text-3);
 }
 .course .cs-rounds {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   color: var(--text-3);
-  font-size: var(--text-xs);
-  font-weight: 500;
+  font: 500 var(--text-xs) var(--mono);
 }
 .course .cs-rounds-pips {
   display: inline-flex;
@@ -843,8 +895,8 @@
 }
 .course .cs-rounds-pips i {
   width: 16px;
-  height: 4px;
-  border-radius: 99px;
+  height: 3px;
+  border-radius: 1px;
   background: var(--line-2);
   transition: background 160ms var(--ease);
 }
@@ -934,7 +986,7 @@
 .cs-practice h3 {
   margin: 0 0 4px;
   color: var(--text);
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 .cs-practice p {
@@ -952,7 +1004,7 @@
 }
 .cs-practice-item {
   width: 100%;
-  min-height: 52px;
+  min-height: 48px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -962,38 +1014,38 @@
   background: var(--panel);
   color: var(--text);
   text-align: start;
-  box-shadow: var(--shadow-1);
-  transition: border-color 120ms, box-shadow 120ms;
+  transition: border-color 120ms, background 120ms;
 }
 .cs-practice-item:hover:not(:disabled) {
-  border-color: var(--accent);
-  box-shadow: var(--shadow-2);
+  border-color: var(--line-2);
+  background: var(--panel-2);
 }
 .cs-practice-item:focus-visible {
   outline: none;
   box-shadow: var(--focus);
 }
 .cs-practice-item:disabled {
-  background: var(--panel-2);
-  box-shadow: none;
+  background: transparent;
+  border-style: dashed;
   cursor: default;
 }
 .cs-practice-icon {
   flex-shrink: 0;
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  background: var(--accent-bg);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius: 4px;
   color: var(--accent-2);
 }
 .cs-practice-item[data-state="done"] .cs-practice-icon {
-  background: var(--sig-high);
-  color: var(--sig-high-ink);
+  border-color: color-mix(in srgb, var(--sig-high) 45%, var(--line));
+  background: color-mix(in srgb, var(--sig-high) 10%, transparent);
+  color: var(--sig-high);
 }
 .cs-practice-item[data-state="locked"] .cs-practice-icon {
-  background: var(--panel-3);
+  border-color: var(--line);
   color: var(--text-3);
 }
 .cs-practice-text {
@@ -1012,6 +1064,9 @@
 .cs-practice-text small {
   color: var(--text-3);
   font-size: var(--text-xs);
+}
+.cs-practice-item[data-state="done"] .cs-practice-text small {
+  color: var(--cs-ok-ink);
 }
 .cs-practice-item:disabled .cs-practice-text b {
   color: var(--text-2);

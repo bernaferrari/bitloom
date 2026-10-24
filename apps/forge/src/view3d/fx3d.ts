@@ -5,6 +5,8 @@ import { roundPolyline } from "../model/wireCrossings";
 import { conductorJointFrame, conductorJointGeometry, conductorSegmentFrame, conductorSegmentGeometry } from "./conductor3d";
 import { makeTrack, type Track, type TrackPoint } from "./packets";
 import { S, extrude, gateShape, roundedRectShape } from "./three-util";
+import { PAL } from "./tokens3d";
+import { themeName } from "./theme3d";
 
 /*
  * Build-mode visuals for the 3D world: the placement hologram, pin rings, the belt preview that
@@ -24,11 +26,21 @@ export const FAMILY_HUE: Record<string, string> = {
   chips: "#ffd23f",
 };
 /** Pins are wiring affordances: the one action colour (--accent), outputs a shade deeper. */
-export const PIN_IN = new THREE.Color("#4352d6");
-export const PIN_OUT = new THREE.Color("#2a36a8");
-const OK = new THREE.Color("#1fa971");
-const BAD = new THREE.Color("#e5484d");
-const SEL = new THREE.Color("#4352d6");
+export const PIN_IN = new THREE.Color(PAL.accent);
+export const PIN_OUT = new THREE.Color(PAL.accent).multiplyScalar(0.7);
+const OK = new THREE.Color(PAL.high);
+const BAD = new THREE.Color(PAL.err);
+const SEL = new THREE.Color(PAL.accent);
+/** Re-read the accent / signal colours after a theme change (the materials below keep their objects). */
+function themeColors() {
+  PIN_IN.set(PAL.accent);
+  // outputs a shade further from the board than inputs: deeper on paper, brighter at night
+  if (themeName() === "dark") PIN_OUT.set(PAL.accent).lerp(WHITE, 0.25);
+  else PIN_OUT.set(PAL.accent).multiplyScalar(0.7);
+  OK.set(PAL.high);
+  BAD.set(PAL.err);
+  SEL.set(PAL.accent);
+}
 const WHITE = new THREE.Color(1, 1, 1);
 export type WireTone = "neutral" | "ready" | "replace" | "invalid";
 
@@ -135,8 +147,8 @@ export class BuildFx {
   /* placement hologram */
   private ghost = new THREE.Group();
   private ghostBody = new THREE.Group();
-  private ghostMat = new THREE.MeshStandardMaterial({ color: 0x4352d6, emissive: 0x4352d6, emissiveIntensity: 0.12, transparent: true, opacity: 0.3, depthWrite: false, roughness: 0.5, metalness: 0 });
-  private ghostEdge = new THREE.LineBasicMaterial({ color: 0x4352d6, transparent: true, opacity: 0.9 });
+  private ghostMat = new THREE.MeshStandardMaterial({ color: PAL.accent, emissive: PAL.accent, emissiveIntensity: 0.12, transparent: true, opacity: 0.3, depthWrite: false, roughness: 0.5, metalness: 0 });
+  private ghostEdge = new THREE.LineBasicMaterial({ color: PAL.accent, transparent: true, opacity: 0.9 });
   private ghostFoot: THREE.Mesh;
   private ghostKey = "";
   private ghostAt = new THREE.Vector3();
@@ -168,13 +180,28 @@ export class BuildFx {
   private dust: { x: number; z: number; r: number; t0: number }[] = [];
 
   private dummy = new THREE.Object3D();
+  private cableMaterial: THREE.MeshStandardMaterial;
+  /** Materials drawn in the accent (selection, ghost, box select). */
+  private selMaterials: (THREE.MeshBasicMaterial | THREE.MeshStandardMaterial | THREE.LineBasicMaterial)[] = [];
+
+  /** The theme changed: recolour the accent pieces in place. */
+  retheme() {
+    themeColors();
+    for (const m of this.selMaterials) {
+      m.color.copy(SEL);
+      if (m instanceof THREE.MeshStandardMaterial) m.emissive.copy(SEL);
+    }
+    this.cableMaterial.color.copy(SEL);
+    this.cableMaterial.emissive.copy(SEL);
+    this.ghostHue.copy(SEL);
+  }
   private tmp = new THREE.Color();
 
   constructor(private lite: boolean) {
     this.group.add(this.ghost);
     this.ghost.add(this.ghostBody);
     this.ghost.visible = false;
-    this.ghostFoot = new THREE.Mesh(flat(new THREE.PlaneGeometry(1, 1)), new THREE.MeshBasicMaterial({ map: frameTexture(), transparent: true, depthWrite: false, opacity: 0.6, color: 0x4352d6 }));
+    this.ghostFoot = new THREE.Mesh(flat(new THREE.PlaneGeometry(1, 1)), new THREE.MeshBasicMaterial({ map: frameTexture(), transparent: true, depthWrite: false, opacity: 0.6, color: PAL.accent }));
     this.ghostFoot.renderOrder = 2;
     this.ghost.add(this.ghostFoot);
 
@@ -185,7 +212,7 @@ export class BuildFx {
     this.rings.renderOrder = 8;
     this.rings.setColorAt(0, new THREE.Color());
 
-    const cableMaterial = new THREE.MeshStandardMaterial({ color: SEL, emissive: SEL, emissiveIntensity: 0.15, roughness: 0.55, metalness: 0 });
+    const cableMaterial = this.cableMaterial = new THREE.MeshStandardMaterial({ color: SEL, emissive: SEL, emissiveIntensity: 0.15, roughness: 0.55, metalness: 0 });
     this.belt = new THREE.InstancedMesh(conductorSegmentGeometry(), cableMaterial, 64);
     this.belt.name = "wire-preview-conductor";
     this.belt.count = 0;
@@ -200,14 +227,16 @@ export class BuildFx {
     this.beltDots.frustumCulled = false;
 
     // selection = four focus corners in the accent colour (the 2D canvas's .sel-corners), 8 bars per part
-    this.frames = new THREE.InstancedMesh(flat(new THREE.PlaneGeometry(1, 1)), new THREE.MeshBasicMaterial({ color: "#4352d6", transparent: true, depthWrite: false, toneMapped: false }), 8 * 1024);
+    this.frames = new THREE.InstancedMesh(flat(new THREE.PlaneGeometry(1, 1)), new THREE.MeshBasicMaterial({ color: PAL.accent, transparent: true, depthWrite: false, toneMapped: false }), 8 * 1024);
     this.frames.count = 0;
     this.frames.frustumCulled = false;
     this.frames.renderOrder = 9;
 
+    this.selMaterials.push(this.ghostMat, this.ghostEdge, this.ghostFoot.material as THREE.MeshBasicMaterial, this.frames.material as THREE.MeshBasicMaterial);
     const boxFill = new THREE.Mesh(flat(new THREE.PlaneGeometry(1, 1)), new THREE.MeshBasicMaterial({ color: SEL, transparent: true, opacity: 0.08, depthWrite: false, depthTest: false }));
     const boxEdge = new THREE.LineSegments(new THREE.EdgesGeometry(flat(new THREE.PlaneGeometry(1, 1))), new THREE.LineBasicMaterial({ color: SEL, transparent: true, opacity: 0.95, depthTest: false }));
     boxFill.renderOrder = boxEdge.renderOrder = 9;
+    this.selMaterials.push(boxFill.material, boxEdge.material);
     this.box.add(boxFill, boxEdge);
     this.box.visible = false;
 

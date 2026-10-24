@@ -9,7 +9,7 @@
   border: 1px solid var(--workspace-border);
   border-radius: 14px;
   background: var(--workspace-panel);
-  box-shadow: 0 8px 24px #0002;
+  box-shadow: var(--shadow-2);
   color: var(--text);
   font-size: 13px;
   line-height: 1.5;

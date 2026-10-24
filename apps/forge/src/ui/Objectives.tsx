@@ -10,11 +10,11 @@ import { useStore } from "../state/store";
 import { loadStored } from "../state/storage";
 import { partLabel, translate } from "../i18n";
 import { startLevel } from "./LevelPanel";
-import { celebrate } from "./Overlays";
 import { sfx } from "./sound";
 import { I } from "./icons";
 import { useT } from "./useT";
 import { showReveal } from "./Reveal";
+import { mapText } from "./mapCopy";
 import type { Project } from "../model/types";
 
 /* ---------- Progress bus: re-render objectives anywhere when research changes ---------- */
@@ -42,7 +42,7 @@ export function notifyProgress() {
       if (!big && onScreen(n)) continue;
       setTimeout(() => {
         if (big) showReveal(id);
-        else toast(`${tx(n.title, locale)} ✓`, "ok");
+        else toast(`${tx(n.title, locale)} · ${mapText(locale, "done")}`, "ok");
         sfx("unlock");
       }, 900);
     }
@@ -211,7 +211,6 @@ function useMilestoneWatcher(project: Project, enabled = true) {
       if (r.detail) details[n.ref] = r.detail;
       if (r.done) {
         markMilestone(n.ref);
-        celebrate();
         sfx("success");
         notifyProgress();
       }

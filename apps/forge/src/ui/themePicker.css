@@ -1,0 +1,195 @@
+/* The theme switch: Precision (light), Night bench (dark) or the system's choice. */
+.cs-theme-menu {
+  position: relative;
+  flex-shrink: 0;
+}
+.cs-theme-trigger {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.cs-theme-trigger:hover,
+.cs-theme-trigger[aria-expanded="true"] {
+  border-color: var(--line);
+  background: var(--panel-2);
+  color: var(--text);
+}
+.cs-theme-trigger:focus-visible,
+.cs-theme-item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+.cs-theme-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 248px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-2);
+}
+.cs-theme-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.cs-theme-item > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--text-3);
+}
+.cs-theme-item:hover {
+  background: var(--panel-2);
+}
+.cs-theme-item[aria-checked="true"] > svg:first-child {
+  color: var(--accent);
+}
+.cs-theme-item-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.cs-theme-item-text small {
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  line-height: 1.35;
+}
+.cs-theme-item-check {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+/* Three radio buttons in a row (More menu, Home settings). */
+.cs-theme-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.cs-theme-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+/* Menu row: icon and "Theme" on the left, three icon buttons on the right. */
+.cs-theme-choices[data-row] {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cs-theme-choices[data-row] .cs-theme-legend {
+  float: left;
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+.cs-theme-choices[data-row] .cs-theme-legend svg {
+  flex: none;
+  color: var(--text-2);
+}
+.cs-theme-choices[data-row] .cs-theme-options {
+  grid-template-columns: repeat(3, 30px);
+}
+.cs-theme-choices[data-row] .cs-theme-option {
+  height: 26px;
+  padding: 0;
+}
+.cs-theme-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+}
+.cs-theme-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 4px;
+  color: var(--text-2);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cs-theme-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.cs-theme-option span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-theme-option:hover {
+  color: var(--text);
+}
+.cs-theme-option:has(input:checked) {
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 0 0 1px var(--line-2);
+}
+.cs-theme-option:has(input:checked) svg {
+  color: var(--accent);
+}
+.cs-theme-option:has(input:focus-visible) {
+  box-shadow: var(--focus);
+}
+.cs-theme-choices[data-compact] .cs-theme-option {
+  height: 28px;
+}
+
+/* Inside the editor and puzzle More menus: the same height and inset as the Language row. */
+.cs-game-menu-theme,
+.cs-chrome-option.cs-more-theme {
+  display: block;
+  height: auto;
+  min-height: 40px;
+  padding: 4px 4px 4px 10px;
+}
+.cs-chrome-option.cs-more-theme:hover {
+  background: transparent;
+}

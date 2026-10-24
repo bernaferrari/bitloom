@@ -75,7 +75,6 @@ const DISPLAY_COLORS = [
   "var(--forge-pixel-yellow)",
   "var(--forge-pixel-white)",
 ];
-import { celebrate } from "./Overlays";
 import { ObjectivesList, notifyProgress } from "./Objectives";
 import { ambient, pluck, sfx } from "./sound";
 import { useT } from "./useT";
@@ -475,7 +474,6 @@ function finishWorkshopOrder(
   else reveal(`order:${order.id}`);
   reveal("mech:lines");
   sfx("success");
-  celebrate();
   notifyProgress();
 }
 
@@ -773,7 +771,6 @@ function useHubController(order: Order | null, lanes: number, withClock: boolean
             "ok",
           );
           sfx("success");
-          if (better) celebrate();
           notifyProgress();
         } else if (h.delivered[order.id]! >= order.amount && !h.completed.includes(order.id)) {
           writeHub(h);

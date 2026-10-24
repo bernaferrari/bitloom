@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { puzzleNumberOf } from "../../game/puzzleOrder";
+import { puzzleCodeOf, puzzleNumberOf } from "../../game/puzzleOrder";
 import { tx } from "../../i18n";
 import { levelById } from "../../game/levels";
 import { editor, engine, setView } from "../../state/editor";
@@ -48,7 +48,7 @@ export function SharedBanner({ view }: { view: SharedView }) {
     if (stats.ps > 0) facts.push(formatPs(stats.ps));
     if (stats.area > 0) facts.push(formatArea(stats.area));
   }
-  const title = level ? t("game.levelTitle", { n: puzzleNumberOf(level.id), title: tx(level.title, locale) }) : project.name;
+  const title = level ? t("game.levelTitle", { n: puzzleCodeOf(level.id) || puzzleNumberOf(level.id), title: tx(level.title, locale) }) : project.name;
   const primary =
     view.kind === "solution" && level
       ? { label: text("tryPuzzle"), run: () => startLevel(level) }

@@ -2,7 +2,7 @@
 .editor:not(.gm) > .forge-bottom {
   border-top: 1px solid var(--line);
   background: var(--panel);
-  box-shadow: 0 -4px 16px rgba(31, 37, 48, 0.05);
+  box-shadow: var(--shadow-1);
 }
 .cs-analysis-heading .cs-analysis-title {
   position: absolute;
@@ -68,6 +68,6 @@
 }
 .forge-bottom .code .kw { color: var(--accent-2); font-weight: 600; }
 .forge-bottom .code .cm { color: var(--text-3); }
-.forge-bottom .code .num { color: #b45f06; }
+.forge-bottom .code .num { color: var(--sig-x-text); }
 .forge-bottom .insp-section { padding: 12px 16px; }
 .forge-bottom .insp-section .btn { align-self: flex-start; }

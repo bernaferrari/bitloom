@@ -4,6 +4,7 @@ import { useStore } from "../state/store";
 import { homeText } from "./homeCopy";
 import { I, Logo } from "./icons";
 import { openWorkshop } from "./Objectives";
+import { ThemeMenu } from "./ThemePicker";
 import { useT } from "./useT";
 import "./appNav.css";
 
@@ -51,7 +52,10 @@ export function AppHeader({ current, children }: { current: Destination; childre
   return (
     <header className="cs-app-nav-header">
       <AppNav current={current} />
-      <div className="cs-app-nav-end">{children}</div>
+      <div className="cs-app-nav-end">
+        {children}
+        <ThemeMenu />
+      </div>
     </header>
   );
 }

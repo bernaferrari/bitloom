@@ -1,6 +1,8 @@
 import * as THREE from "three";
 // One clock-ring rule for 2D and 3D lives in sim/physics.ts.
 import { pulseShape, type PinSpot } from "../sim/physics";
+import { PAL } from "./tokens3d";
+import { STAGE } from "./theme3d";
 
 export interface PhysicsRect {
   id: string;
@@ -10,9 +12,10 @@ export interface PhysicsRect {
   y1: number;
 }
 
-const HEAT = new THREE.Color("#ff8a3d");
-const PULSE = new THREE.Color("#4352d6");
-const PLUG = new THREE.Color("#d98a00");
+const HEAT = new THREE.Color(PAL.heat);
+/** The clock ring is the accent (one shared edge); the loose plug is "unknown" amber. Both follow the theme. */
+const PULSE = new THREE.Color(PAL.accent);
+const PLUG = new THREE.Color(PAL.x);
 
 let softTexture: THREE.DataTexture | null = null;
 /** A soft round blob, built from data so it also exists in tests. */
@@ -71,7 +74,7 @@ export class PhysicsOverlay3D {
   private readonly ring = new THREE.RingGeometry(0.47, 0.5, 48).rotateX(-Math.PI / 2);
   private readonly stub = new THREE.BoxGeometry(1, 1, 1);
   private readonly plugMaterial = new THREE.MeshStandardMaterial({ color: PLUG, roughness: 0.5 });
-  private readonly stubMaterial = new THREE.MeshStandardMaterial({ color: "#c3c8d0", roughness: 0.6 });
+  private readonly stubMaterial = new THREE.MeshStandardMaterial({ color: PAL.low, roughness: 0.6 });
   private heatMeshes = new Map<string, THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>>();
   private pulses: { mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>; t0: number; size: number; life: number; peak: number }[] = [];
   private lastEdge = -Infinity;
@@ -79,6 +82,22 @@ export class PhysicsOverlay3D {
   constructor(private readonly scale: number, private readonly floorY: () => number) {
     this.group.add(this.heatGroup, this.pulseGroup, this.sparkGroup, this.plugGroup);
     this.group.renderOrder = 2;
+  }
+
+  /** Pick up the current theme's colours (call after readTheme3D changed them). */
+  retheme() {
+    HEAT.set(PAL.heat);
+    PULSE.set(PAL.accent);
+    PLUG.set(PAL.x);
+    this.plugMaterial.color.set(PLUG);
+    this.stubMaterial.color.set(PAL.low);
+    // On the night bench heat is light on a dark board, so it adds instead of painting over.
+    const blending = STAGE.name === "dark" ? THREE.AdditiveBlending : THREE.NormalBlending;
+    for (const mesh of this.heatMeshes.values()) {
+      mesh.material.blending = blending;
+      mesh.material.color.copy(HEAT);
+      mesh.material.needsUpdate = true;
+    }
   }
 
   /** Warm glow under each busy part; heat is 0…1. */
@@ -94,7 +113,10 @@ export class PhysicsOverlay3D {
       if (!r) continue;
       let mesh = this.heatMeshes.get(id);
       if (!mesh) {
-        mesh = new THREE.Mesh(this.plane, new THREE.MeshBasicMaterial({ map: soft(), color: HEAT, transparent: true, depthWrite: false, toneMapped: false }));
+        mesh = new THREE.Mesh(this.plane, new THREE.MeshBasicMaterial({
+          map: soft(), color: HEAT, transparent: true, depthWrite: false, toneMapped: false,
+          blending: STAGE.name === "dark" ? THREE.AdditiveBlending : THREE.NormalBlending,
+        }));
         mesh.userData.noShadow = true;
         this.heatGroup.add(mesh);
         this.heatMeshes.set(id, mesh);
@@ -102,7 +124,8 @@ export class PhysicsOverlay3D {
       const w = (r.x1 - r.x0) * this.scale, d = (r.y1 - r.y0) * this.scale;
       mesh.scale.set(w * 1.8, 1, d * 1.8);
       mesh.position.set(((r.x0 + r.x1) / 2) * this.scale, this.floorY() + 0.004, ((r.y0 + r.y1) / 2) * this.scale);
-      mesh.material.opacity = Math.min(0.7, h * 0.8);
+      // Additive on the night bench, so it needs less to read as the same warmth.
+      mesh.material.opacity = Math.min(0.7, h * 0.8) * (STAGE.name === "dark" ? 0.6 : 1);
     }
   }
 

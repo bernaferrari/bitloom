@@ -3,11 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b0d12" />
+    <meta name="theme-color" content="#f4f2ec" />
+    <script>
+      /* Theme before first paint, so Night bench never flashes paper (src/state/theme.ts keeps it in step). */
+      (function () {
+        var choice = "light";
+        try { choice = localStorage.getItem("forge:theme") || "light"; } catch (e) {}
+        var dark = choice === "dark" || (choice === "system" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.setAttribute("data-theme", "dark");
+        document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#12151c" : "#f4f2ec");
+      })();
+    </script>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./icon.svg" />
-    <title>Forge — circuits you can touch</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b0d12'/><path d='M8 10h7a6 6 0 0 1 0 12H8z' fill='none' stroke='%2334f5a0' stroke-width='2.5'/><path d='M21 16h4' stroke='%2334f5a0' stroke-width='2.5' stroke-linecap='round'/></svg>" />
+    <title>Forge — build a computer from logic gates</title>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
