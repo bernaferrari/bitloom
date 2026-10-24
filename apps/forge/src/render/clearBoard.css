@@ -147,7 +147,6 @@ svg.cs-clear-board {
 .canvas.cs-zoom-far .gate-bits,
 .canvas.cs-zoom-far .switch-text,
 .canvas.cs-zoom-far .tag-name,
-.canvas.cs-zoom-far .part-title,
 .canvas.cs-zoom-far .mono-small,
 .canvas.cs-zoom-overview .pin-label,
 .canvas.cs-zoom-overview .cs-gate-caption,
@@ -156,10 +155,15 @@ svg.cs-clear-board {
 .canvas.cs-zoom-overview .gate-bits,
 .canvas.cs-zoom-overview .switch-text,
 .canvas.cs-zoom-overview .tag-name,
-.canvas.cs-zoom-overview .part-title,
 .canvas.cs-zoom-overview .mono-small,
 .canvas.cs-zoom-overview .mono-value {
   display: none;
+}
+
+/* Zoomed out, a block or chip keeps its name: as large as the screen needs (10 px), never past its body. */
+.canvas.cs-zoom-far .part-title,
+.canvas.cs-zoom-overview .part-title {
+  font-size: min(var(--forge-layout-title-room, 8.5px), calc(10px / var(--canvas-zoom, 1)));
 }
 
 /* ---------- Parts: flat, no glow, no lift; hover is a faint shadow, selection a frame ---------- */

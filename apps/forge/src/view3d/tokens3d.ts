@@ -145,6 +145,9 @@ function makeDecal(key: string, W: number, H: number, pad: number, draw: (ctx: C
 
 const P = (d: string) => new Path2D(d);
 
+/** Splitter / merger bit numbers: decal px. A pin is 10 px apart, so a tab is at most ~8 px tall. */
+export const BIT_TAB = { inset: 5.2, h: 7.6, font1: 6.2, font2: 4.8 } as const;
+
 function setFont(ctx: CanvasRenderingContext2D, font: string, spacing = 0) {
   ctx.font = font;
   (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${spacing}px`;
@@ -505,15 +508,22 @@ export function partDecal(t: TopInput): Decal {
       }
       case "split":
       case "merge": {
-        // The physical housing is geometry; this decal only prints the bit numbers.
+        // The physical housing is geometry; this decal only prints the bit numbers. Each number sits on
+        // a small white tab as big as the 1-cell pin pitch allows, so "0 1 2" reads at normal zoom.
         for (const x of pins) {
           if (!/^b\d+$/.test(x.id)) continue;
-          upright(ctx, rot, (part.kind === "split" ? W - 4.2 : 4.2), x.at * G, () => {
-            setFont(ctx, `600 ${(x.label?.length ?? 1) > 1 ? 2.2 : 3.5}px Inter, sans-serif`, 0);
+          const cx = part.kind === "split" ? W - BIT_TAB.inset : BIT_TAB.inset;
+          const cy = x.at * G;
+          upright(ctx, rot, cx, cy, () => {
+            const text = x.label ?? "";
+            setFont(ctx, `600 ${text.length > 1 ? BIT_TAB.font2 : BIT_TAB.font1}px Inter, sans-serif`, 0);
+            const w = Math.max(BIT_TAB.h, ctx.measureText(text).width + 2.4);
+            ctx.fillStyle = MACHINE_FINISH.ceramic;
+            ctx.fill(P(rr(cx - w / 2, cy - BIT_TAB.h / 2, w, BIT_TAB.h, BIT_TAB.h / 2)));
             ctx.fillStyle = MACHINE_FINISH.ink;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillText(x.label ?? "", (part.kind === "split" ? W - 4.2 : 4.2), x.at * G);
+            ctx.fillText(text, cx, cy + 0.2);
           });
         }
         return;

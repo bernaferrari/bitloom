@@ -707,10 +707,12 @@ function PartBodyImpl(p: BodyProps) {
       const titleY = stored === null ? cy + 0.5 : part.kind === "counter" ? cy - 8 : cy - 6;
       const storedY = part.kind === "counter" ? cy + 2 : cy + 7;
       const fitted = stored === null ? undefined : Math.min(8.5, (W - 24) / Math.max(1, (title?.length ?? 1) * 0.62));
+      // Zoomed out (a phone's Fit), the name grows to stay readable, but never past the body.
+      const titleRoom = Math.max(4, Math.min((W - 10) / Math.max(1, (title?.length ?? 1) * 0.66), stored === null ? H * 0.5 : H * 0.28));
       const body = (
         <>
           <Upright rot={rot} cx={cx} cy={cy}>
-            {title && <text x={cx} y={titleY} textAnchor="middle" dominantBaseline="central" className={`${symbol ? "part-symbol" : "part-title"}${fitted !== undefined ? " forge-layout-font-size" : ""}`} style={fitted !== undefined ? ({ "--forge-layout-font-size": layoutLength(fitted) } as CSSProperties) : undefined} fill="var(--text)" data-chip-caption={isChip ? p.chip?.name : undefined} aria-label={isChip ? p.chip?.name : undefined}>
+            {title && <text x={cx} y={titleY} textAnchor="middle" dominantBaseline="central" className={`${symbol ? "part-symbol" : "part-title"}${fitted !== undefined ? " forge-layout-font-size" : ""}`} style={{ "--forge-layout-font-size": fitted !== undefined ? layoutLength(fitted) : undefined, "--forge-layout-title-room": layoutLength(titleRoom) } as CSSProperties} fill="var(--text)" data-chip-caption={isChip ? p.chip?.name : undefined} aria-label={isChip ? p.chip?.name : undefined}>
               {title}
             </text>}
             {stored !== null && (

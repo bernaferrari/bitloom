@@ -83,3 +83,11 @@ describe("contextual panel placement", () => {
     expect(overlap(contextPanelPlacement({ width: 320, height: 600, contentHeight: 580, reserved }), reserved[0]!)).toBe(false);
   });
 });
+
+describe("phone inspector", () => {
+  it("keeps the card under half a phone screen so the selected part stays in view", () => {
+    const card = contextPanelPlacement({ width: 390, height: 700, contentHeight: 640, bottomInset: 140, selection: { x: 160, y: 380, w: 80, h: 40 } });
+    expect(card.h).toBeLessThanOrEqual(Math.round(700 * 0.42));
+    expect(card.y + card.h).toBeLessThanOrEqual(380 - 8);
+  });
+});

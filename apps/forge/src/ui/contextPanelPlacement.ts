@@ -29,7 +29,10 @@ export function contextPanelPlacement({ width, height, contentHeight, selection,
   const w = Math.max(0, Math.min(320, width - EDGE * 2));
   const bottom = Math.max(EDGE, height - bottomInset);
   const maxHeight = Math.max(0, bottom - EDGE);
-  const h = Math.min(Math.max(0, contentHeight), maxHeight);
+  // A phone's card spans the full width: keep it to under half the screen (it scrolls) so the board
+  // and the selected part stay in view above or below it.
+  const phoneCap = width < 600 && selection?.w && selection.h ? Math.max(MIN_HEIGHT, Math.round(height * 0.42)) : Infinity;
+  const h = Math.min(Math.max(0, contentHeight), maxHeight, phoneCap);
   const candidate = (corner: PanelCorner, cardHeight = h): ContextPanelPlacement => ({
     corner, w, h: cardHeight,
     x: corner.endsWith("right") ? Math.max(EDGE, width - EDGE - w) : EDGE,

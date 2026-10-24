@@ -274,7 +274,17 @@ export const LOD_ZOOM = 0.45;
 /** At or above this zoom chips and boxes show their live pin legend. */
 export const DETAIL_ZOOM = 1.6;
 
-export const isLod = (zoom: number) => zoom < LOD_ZOOM;
+/**
+ * The zoom the board was last framed at by Fit, when the circuit is small enough to draw in full.
+ * A phone frames a modest example below LOD_ZOOM; it should still open with real parts, not blobs.
+ */
+let fittedZoom = Infinity;
+export function setFittedZoom(zoom: number) {
+  fittedZoom = zoom > 0 ? zoom : Infinity;
+}
+
+/** Simplified drawing: far zoomed out, and clearly further out than where Fit framed the board. */
+export const isLod = (zoom: number) => zoom < Math.min(LOD_ZOOM, fittedZoom * 0.75);
 
 /** Visible world rectangle in grid units, grown by `marginPx` screen pixels on every side. */
 export function viewRect(cam: { x: number; y: number; zoom: number }, w: number, h: number, marginPx = 80): Rect {

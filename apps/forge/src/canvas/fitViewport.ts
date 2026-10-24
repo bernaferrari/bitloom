@@ -41,3 +41,21 @@ export function createFitRequestTracker(initialRequest = 0) {
     return true;
   };
 }
+
+/**
+ * The board size each circuit was last framed for. A camera kept from another window size (the
+ * Workshop opened on a phone, then on a laptop) would leave the board tiny or cut off, so the first
+ * open after the layout changed frames it again. Small jitters (a scrollbar, a resized panel) don't count.
+ */
+export function createLayoutMemory(tolerance = 48) {
+  const sizes = new Map<string, { w: number; h: number }>();
+  return {
+    remember(key: string, w: number, h: number) {
+      sizes.set(key, { w, h });
+    },
+    changed(key: string, w: number, h: number) {
+      const last = sizes.get(key);
+      return !!last && (Math.abs(last.w - w) > tolerance || Math.abs(last.h - h) > tolerance);
+    },
+  };
+}

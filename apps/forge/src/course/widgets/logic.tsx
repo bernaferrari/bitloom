@@ -6,6 +6,7 @@ import { kmapLayout, minimize, toExpression } from "../../logic/boolean";
 import { synthesize } from "../synth";
 import { editor, loadProject } from "../../state/editor";
 import { sfx } from "../../ui/sound";
+import { I } from "../../ui/icons";
 
 /* ---------- Truth table → minimal formula → real circuit ---------- */
 
@@ -56,7 +57,8 @@ export function TruthTable({ onSolve, solved }: WidgetProps) {
   const { rowVars, colVars, rows, cols } = kmapLayout(3);
   const build = () => {
     loadProject(synthesize(`Y = ${expr}`, VARS, [{ label: "Y", imps }]));
-    editor.set({ screen: "editor" });
+    // fromCourse puts a "Course" back button in the editor's top bar, so this is never a dead end
+    editor.set({ screen: "editor", fromCourse: true });
   };
   return (
     <div className="forge-w">
@@ -73,6 +75,14 @@ export function TruthTable({ onSolve, solved }: WidgetProps) {
                 "点击你想要的输出，做出你自己的电路。",
               )
         }
+        how={T(
+          "Tap a Y box to switch it between 0 and 1. The formula and the map update as you go.",
+          "Toque numa caixa Y para trocar entre 0 e 1. A fórmula e o mapa mudam junto.",
+          "Touche une case Y pour la basculer entre 0 et 1. La formule et la carte suivent.",
+          "Y वाले खाने पर टैप करके उसे 0 और 1 के बीच बदलो। फ़ॉर्मूला और मैप साथ-साथ बदलते हैं।",
+          "點 Y 格子，讓它在 0 和 1 之間切換。公式和地圖會跟著更新。",
+          "点 Y 格子，让它在 0 和 1 之间切换。公式和地图会跟着更新。",
+        )}
         done={solved}
         sub={`${Math.min(round, TARGETS.length)}/${TARGETS.length}`}
       />
@@ -110,7 +120,19 @@ export function TruthTable({ onSolve, solved }: WidgetProps) {
           <div className="formula">
             Y = <b>{expr}</b>
           </div>
-          <table className="kmap">
+          <div className="cs-kmap-cap">
+            {t(
+              T(
+                "Map of the 1s (Karnaugh map)",
+                "Mapa dos 1s (mapa de Karnaugh)",
+                "Carte des 1 (tableau de Karnaugh)",
+                "1 का नक्शा (कार्नॉ मैप)",
+                "1 的地圖（卡諾圖）",
+                "1 的地图（卡诺图）",
+              ),
+            )}
+          </div>
+          <table className="kmap cs-kmap">
             <thead>
               <tr>
                 <th className="corner">
@@ -149,8 +171,8 @@ export function TruthTable({ onSolve, solved }: WidgetProps) {
               ),
             )}
           </p>
-          <button className="btn primary" onClick={build}>
-            ⚡{" "}
+          <button className="btn cs-kmap-build" onClick={build}>
+            <I.flask size={15} />
             {t(
               T(
                 "Build this circuit in the lab",
@@ -161,6 +183,7 @@ export function TruthTable({ onSolve, solved }: WidgetProps) {
                 "在实验室里搭出这个电路",
               ),
             )}
+            <I.arrowRight size={14} />
           </button>
         </div>
       </div>

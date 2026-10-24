@@ -50,6 +50,14 @@ export function InfoBits({ onSolve, solved }: WidgetProps) {
           "我從 1 到 64 之間選了一個數字。在 6 次以內猜中它。",
           "我在 1 到 64 之间选了一个数。在 6 次以内猜中它。",
         )}
+        how={T(
+          "Tap a number to guess. I'll say if mine is higher or lower.",
+          "Toque num número para chutar. Eu digo se o meu é maior ou menor.",
+          "Touche un nombre pour deviner. Je te dis si le mien est plus grand ou plus petit.",
+          "अंदाज़ा लगाने के लिए किसी नंबर पर टैप करो। मैं बताऊँगा कि मेरा नंबर बड़ा है या छोटा।",
+          "點一個數字來猜。我會告訴你我的數字比較大還是比較小。",
+          "点一个数来猜。我会告诉你我的数更大还是更小。",
+        )}
         done={solved}
       />
       <div className="numgrid">
@@ -88,17 +96,17 @@ export function InfoBits({ onSolve, solved }: WidgetProps) {
             )}
           </span>
         </div>
-        <div className="readout forge-accent">
+        <div className="readout">
           <b>{bitsLeft.toFixed(2)}</b>
           <span>
             {t(
               T(
-                "bits still unknown",
-                "bits ainda desconhecidos",
-                "bits encore inconnus",
-                "बिट अभी अनजान",
-                "未知位元",
-                "未知的比特",
+                "bits left: yes/no questions still needed",
+                "bits restantes: perguntas de sim/não que faltam",
+                "bits restants : questions oui/non encore nécessaires",
+                "बचे बिट: अभी कितने हाँ/ना सवाल चाहिए",
+                "剩下的位元：還需要幾個是非題",
+                "剩下的比特：还需要几个是非题",
               ),
             )}
           </span>
@@ -285,6 +293,14 @@ export function Numbers({ onSolve, solved }: WidgetProps) {
                 "二进制大师！",
               )
         }
+        how={T(
+          "Tap a bit to flip it between 0 and 1. Each one adds the number under it.",
+          "Toque num bit para trocar entre 0 e 1. Cada um soma o número embaixo dele.",
+          "Touche un bit pour le basculer entre 0 et 1. Chacun ajoute le nombre sous lui.",
+          "किसी बिट पर टैप करके उसे 0 और 1 के बीच बदलो। हर बिट अपने नीचे लिखा नंबर जोड़ता है।",
+          "點一個位元，讓它在 0 和 1 之間切換。每個 1 都會加上它下面的數字。",
+          "点一个比特，让它在 0 和 1 之间切换。每个 1 都会加上它下面的数。",
+        )}
         done={solved}
         sub={`${Math.min(round, targets.length)}/${targets.length}`}
       />
@@ -303,7 +319,7 @@ export function Numbers({ onSolve, solved }: WidgetProps) {
         <div className={`bignum${bits === target ? " hit" : ""}`}>{bits}</div>
         <div className="readout">
           <b>0x{hex}</b>
-          <span>hex</span>
+          <span>{t(T("hex · base 16", "hex · base 16", "hex · base 16", "हेक्स · बेस 16", "十六進位", "十六进制"))}</span>
         </div>
         <div className="readout">
           <b className="mono">
@@ -312,12 +328,12 @@ export function Numbers({ onSolve, solved }: WidgetProps) {
           <span>
             {t(
               T(
-                "two nibbles → two hex digits",
-                "dois nibbles → dois dígitos hex",
-                "deux quartets → deux chiffres hex",
-                "दो निबल → दो हेक्स अंक",
-                "兩個半位元組 → 兩個十六進位數字",
-                "两个半字节 → 两位十六进制数",
+                "each group of 4 bits (a nibble) → one hex digit",
+                "cada grupo de 4 bits (um nibble) → um dígito hex",
+                "chaque groupe de 4 bits (un quartet) → un chiffre hex",
+                "4 बिट का हर समूह (निबल) → एक हेक्स अंक",
+                "每 4 個位元（半位元組）→ 一個十六進位數字",
+                "每 4 个比特（半字节）→ 一位十六进制数",
               ),
             )}
           </span>
@@ -368,6 +384,14 @@ export function Twos({ onSolve, solved }: WidgetProps) {
                 "你会用二进制数到零以下了！",
               )
         }
+        how={T(
+          "Tap bits to flip them. The left one is worth −128.",
+          "Toque nos bits para trocá-los. O da esquerda vale −128.",
+          "Touche les bits pour les basculer. Celui de gauche vaut −128.",
+          "बिट पलटने के लिए उन पर टैप करो। सबसे बाएँ वाला −128 का है।",
+          "點位元來翻轉它們。最左邊那個值 −128。",
+          "点比特来翻转它们。最左边那个值 −128。",
+        )}
         done={solved}
         sub={`${Math.min(round, goals.length)}/${goals.length}`}
       />
@@ -534,7 +558,7 @@ export function Huffman({ onSolve, solved }: WidgetProps) {
               </span>
             ))}
           </div>
-          <div className="readout forge-accent">
+          <div className="readout">
             <b>{avg.toFixed(2)}</b>
             <span>
               {t(
@@ -777,7 +801,7 @@ export function Hamming({ onSolve, solved }: WidgetProps) {
               : t(T("even ✓", "par ✓", "pair ✓", "सम ✓", "偶數 ✓", "偶数 ✓"))}
           </div>
         ))}
-        <div className="readout forge-accent">
+        <div className="readout">
           <b>{fixed ? "—" : syndrome}</b>
           <span>
             {t(

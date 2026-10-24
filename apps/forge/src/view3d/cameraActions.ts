@@ -34,6 +34,21 @@ export function componentCameraPoints(
   return points;
 }
 
+/**
+ * Names printed beside inputs (left) and outputs (right) are part of what must fit on screen: a phone
+ * framed only the bodies and cut "Opposite" off at the edge. Same generous room as the 2D Fit.
+ */
+export function sideLabelCameraPoints(
+  bounds: { x0: number; y0: number; x1: number; y1: number; top: number },
+  label: string | undefined,
+  side: "left" | "right" | null,
+) {
+  if (!label || !side) return [];
+  const room = Math.min(14, label.length * 0.8 + 2);
+  const x = side === "left" ? bounds.x0 - room : bounds.x1 + room;
+  return [bounds.y0, bounds.y1].map((z) => new THREE.Vector3(x * S, bounds.top, z * S));
+}
+
 /** Frame real geometry at the current viewing angle, independently of the previous pan or zoom. */
 export function frameCameraPose(
   pose: LearningPose,

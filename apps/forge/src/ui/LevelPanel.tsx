@@ -6,7 +6,7 @@ import { tx } from "../i18n";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { LESSONS } from "../game/lessons";
 import { LEVELS, levelById, type Level } from "../game/levels";
-import { buildLevelProject, carryOver, runLevel, screenPixels, type CaseResult, type RunResult } from "../game/runner";
+import { buildLevelProject, carryOver, runLevel, screenPixels, type CaseResult, type LevelLayout, type RunResult } from "../game/runner";
 import { scoreKind, scoreOf } from "../game/score";
 import { markMilestone } from "../game/research";
 import { CpuTicker, CpuTrace } from "../cpu8/CpuView";
@@ -14,7 +14,7 @@ import { failureText } from "../cpu8/harness";
 import { diagnose, type Diagnosis } from "../game/diagnose";
 import { HINTS } from "../game/hints";
 import { hintReached, markTried, recordSolve, revealHint, usedHelp } from "../game/help";
-import { ghostModeFor, placeReference } from "../game/solutions";
+import { ghostModeFor, placeReference, referenceWidth } from "../game/solutions";
 import { newParts } from "../game/toys";
 import { clearGhost, ghost } from "../game/ghost";
 import { editor, engine, loadProject, setView } from "../state/editor";
@@ -36,11 +36,27 @@ import { GOALS } from "../game/goals";
 import { Stars, starCount } from "./game/Stars";
 import { mapText } from "./mapCopy";
 
+/**
+ * On a phone or a portrait tablet, a small puzzle starts with its switches and lights closer together (just room for the
+ * reference circuit), so Fit zooms in and every switch is finger-sized. Chosen once, when the puzzle
+ * is first built; a saved puzzle keeps its own layout.
+ */
+function phoneLevelLayout(level: Level): LevelLayout {
+  if (typeof window === "undefined" || window.innerWidth >= 900) return {};
+  if (level.frame || level.cpu || level.carry) return {};
+  if ([...level.inputs, ...level.outputs].some((io) => (io.bits ?? 1) > 1)) return {};
+  const width = referenceWidth(level.id);
+  if (width === null) return {};
+  const gap = Math.max(10, width + 6);
+  // The default board leaves 22 cells between the pins; only ever make it narrower.
+  return gap < 22 ? { gap } : {};
+}
+
 export function startLevel(level: Level) {
   const current = editor.get();
   const preferredView = current.screen === "editor" && current.project.levelId ? current.view : "2d";
   const stored = loadStored(`p_level_${level.id}`);
-  const fresh = buildLevelProject(level);
+  const fresh = buildLevelProject(level, phoneLevelLayout(level));
   if (stored) {
     // keep the player's work but refresh unlocked chips
     const circuits = { ...fresh.circuits, ...Object.fromEntries(Object.entries(stored.circuits).filter(([id]) => id === stored.main || !fresh.circuits[id])) };

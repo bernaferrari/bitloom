@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { pulseShape } from "./physics3d";
+import { PULSE_MS, pulseShape } from "../sim/physics";
 
 describe("clock rings in 3D", () => {
   it("keeps a slow clock's ring long and clear", () => {
-    expect(pulseShape(Infinity)).toEqual({ life: 480, peak: 0.7 });
-    expect(pulseShape(1000).life).toBe(480);
+    expect(pulseShape(Infinity)).toEqual({ life: PULSE_MS, peak: 0.7 });
+    expect(pulseShape(1000).life).toBe(PULSE_MS);
   });
 
   it("never lets a fast clock stack rings into a thick band", () => {

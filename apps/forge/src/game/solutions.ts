@@ -505,6 +505,14 @@ const COL = 7;
  * Concrete parts and wires for a reference inside a level circuit: columns are centred between
  * the level's input and output pins. `prefix` keeps ids apart from the player's own parts.
  */
+/** Grid cells the reference circuit (the hint ghost) needs between a level's pins, or null without one. */
+export function referenceWidth(levelId: string): number | null {
+  const ref = REFERENCES[levelId];
+  if (!ref) return null;
+  if (!ref.parts.length) return 0;
+  return (Math.max(...ref.parts.map((p) => p.c + 1)) - 1) * COL + 5;
+}
+
 export function placeReference(level: Level, circuit: Circuit, project: Project, mode: "partial" | "full", prefix = "ghost_ref_"): { parts: Part[]; wires: Wire[] } {
   const ref = REFERENCES[level.id];
   if (!ref) return { parts: [], wires: [] };

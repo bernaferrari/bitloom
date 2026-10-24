@@ -63,6 +63,27 @@ const ui = {
   ready: ["ready", "pronta", "prêt", "तैयार", "就緒", "就绪"],
   halted: ["stopped", "parou", "arrêté", "रुका", "已停止", "已停止"],
   steps: ["{n} steps", "{n} passos", "{n} pas", "{n} कदम", "{n} 步", "{n} 步"],
+  traceMatch: [
+    "Wrote {list}, exactly like the reference, in {n} cycles.",
+    "Escreveu {list}, igual à referência, em {n} ciclos.",
+    "A écrit {list}, exactement comme la référence, en {n} cycles.",
+    "{list} लिखा, बिलकुल संदर्भ जैसा, {n} चक्रों में।",
+    "寫出 {list}，和參考答案完全一樣，用了 {n} 個週期。",
+    "写出 {list}，和参考答案完全一样，用了 {n} 个周期。",
+  ],
+  traceEmpty: [
+    "It stopped before the first instruction.",
+    "Parou antes da primeira instrução.",
+    "Il s’est arrêté avant la première instruction.",
+    "यह पहले निर्देश से पहले ही रुक गया।",
+    "它在第一個指令之前就停了。",
+    "它在第一条指令之前就停了。",
+  ],
+  traceInstr: ["instruction", "instrução", "instruction", "निर्देश", "指令", "指令"],
+  traceNextPc: ["next PC", "próximo PC", "PC suivant", "अगला PC", "下一個 PC", "下一个 PC"],
+  traceWant: ["want {v}", "esperado {v}", "attendu {v}", "चाहिए {v}", "預期 {v}", "预期 {v}"],
+  traceNone: ["none", "nada", "rien", "कुछ नहीं", "無", "无"],
+  oneStep: ["1 step", "1 passo", "1 pas", "1 कदम", "1 步", "1 步"],
   nextInstr: ["Next instruction", "Próxima instrução", "Instruction suivante", "अगला निर्देश", "下一個指令", "下一条指令"],
   always0: ["always 0", "sempre 0", "toujours 0", "हमेशा 0", "永遠是 0", "总是 0"],
   test: ["Test {n}", "Teste {n}", "Test {n}", "टेस्ट {n}", "測試 {n}", "测试 {n}"],
@@ -96,7 +117,147 @@ const ui = {
   whyShort: ["It stopped before writing every output.", "Parou antes de escrever todas as saídas.", "Il s’est arrêté avant d’écrire toutes les sorties.", "सारे आउटपुट लिखने से पहले ही रुक गया।", "還沒寫完所有輸出就停了。", "还没写完所有输出就停了。"],
   whyLong: ["It wrote more outputs than expected.", "Escreveu mais saídas do que o esperado.", "Il a écrit plus de sorties que prévu.", "उम्मीद से ज़्यादा आउटपुट लिखे।", "寫出的輸出比預期的多。", "写出的输出比预期的多。"],
   whyWrong: ["Some outputs have the wrong value.", "Algumas saídas têm o valor errado.", "Certaines sorties ont une mauvaise valeur.", "कुछ आउटपुट का मान गलत है।", "有些輸出的值不對。", "有些输出的值不对。"],
+
+  // The locked screen: what this is, why it's closed, the one next step.
+  heroTitle: [
+    "Write programs for the computer you build",
+    "Escreva programas para o computador que você constrói",
+    "Écris des programmes pour l’ordinateur que tu construis",
+    "उस कंप्यूटर के लिए प्रोग्राम लिखो जो तुम बनाते हो",
+    "為你親手打造的電腦寫程式",
+    "为你亲手打造的电脑写程序",
+  ],
+  heroLead: [
+    "Nine short puzzles for the Mini-Beta, a real 8-bit CPU. Type instructions like IN, ADD and OUT, then step through them and watch every register change.",
+    "Nove desafios curtos para o Mini-Beta, uma CPU de 8 bits de verdade. Digite instruções como IN, ADD e OUT, avance passo a passo e veja cada registrador mudar.",
+    "Neuf petits défis pour le Mini-Beta, un vrai CPU 8 bits. Tape des instructions comme IN, ADD et OUT, avance pas à pas et regarde chaque registre changer.",
+    "Mini-Beta के लिए नौ छोटी पहेलियाँ, एक असली 8-बिट CPU। IN, ADD और OUT जैसे निर्देश लिखो, फिर कदम-दर-कदम चलाओ और हर रजिस्टर को बदलते देखो।",
+    "九個給 Mini-Beta 的小關卡，它是真正的 8 位元 CPU。輸入 IN、ADD、OUT 這類指令，一步步執行，看每個暫存器怎麼變。",
+    "九个给 Mini-Beta 的小关卡，它是真正的 8 位 CPU。输入 IN、ADD、OUT 这类指令，一步步执行，看每个寄存器怎么变。",
+  ],
+  heroLater: [
+    "Later, the same programs run on the CPU you wire up from NAND gates.",
+    "Depois, os mesmos programas rodam na CPU que você monta com portas NAND.",
+    "Plus tard, les mêmes programmes tournent sur le CPU que tu câbles avec des portes NAND.",
+    "बाद में, यही प्रोग्राम उस CPU पर चलते हैं जिसे तुम NAND गेट से जोड़ते हो।",
+    "之後，同樣的程式會跑在你用 NAND 閘接出來的 CPU 上。",
+    "之后，同样的程序会跑在你用 NAND 门接出来的 CPU 上。",
+  ],
+  heroLocked: ["Opens after {title}", "Abre depois de {title}", "S’ouvre après {title}", "{title} के बाद खुलेगा", "完成「{title}」後開放", "完成“{title}”后开放"],
+  heroPath: [
+    "{done} of {total} steps on the way are done.",
+    "{done} de {total} passos do caminho já feitos.",
+    "{done} étapes sur {total} du chemin sont faites.",
+    "रास्ते के {total} में से {done} कदम पूरे।",
+    "路上 {total} 步已完成 {done} 步。",
+    "路上 {total} 步已完成 {done} 步。",
+  ],
+  heroNext: ["Next step: {title}", "Próximo passo: {title}", "Étape suivante : {title}", "अगला कदम: {title}", "下一步：{title}", "下一步：{title}"],
+  heroMap: ["Open the Puzzle map", "Abrir o mapa de desafios", "Ouvrir la carte des défis", "पहेली मानचित्र खोलो", "打開關卡地圖", "打开关卡地图"],
+  previewTitle: ["Try it: a countdown", "Experimente: uma contagem", "Essaie : un compte à rebours", "आज़माओ: उलटी गिनती", "試試看：倒數", "试试看：倒数"],
+  previewHint: [
+    "Press Step to run one line. Watch R0 and the output.",
+    "Aperte Passo para rodar uma linha. Veja R0 e a saída.",
+    "Appuie sur Pas pour exécuter une ligne. Regarde R0 et la sortie.",
+    "एक पंक्ति चलाने के लिए 'एक कदम' दबाओ। R0 और आउटपुट देखो।",
+    "按「單步」執行一行，看 R0 和輸出。",
+    "按“单步”执行一行，看 R0 和输出。",
+  ],
+  startOver: ["Start over", "Recomeçar", "Recommencer", "फिर से शुरू", "重新開始", "重新开始"],
+
+  // The machine panel.
+  registers: ["Registers", "Registradores", "Registres", "रजिस्टर", "暫存器", "寄存器"],
+  memory: ["Memory", "Memória", "Mémoire", "मेमोरी", "記憶體", "内存"],
+  nextLine: ["Next: line {n}", "Próxima: linha {n}", "Suivante : ligne {n}", "अगली: पंक्ति {n}", "下一行：第 {n} 行", "下一行：第 {n} 行"],
+  justRan: ["Line {n}", "Linha {n}", "Ligne {n}", "पंक्ति {n}", "第 {n} 行", "第 {n} 行"],
+  effRead: ["read {v} into {r}", "leu {v} para {r}", "a lu {v} dans {r}", "{v} पढ़कर {r} में रखा", "讀入 {v} 到 {r}", "读入 {v} 到 {r}"],
+  effOut: ["wrote {v} to the output", "escreveu {v} na saída", "a écrit {v} en sortie", "आउटपुट में {v} लिखा", "把 {v} 寫到輸出", "把 {v} 写到输出"],
+  effSet: ["{r} is now {v}", "{r} agora vale {v}", "{r} vaut maintenant {v}", "{r} अब {v} है", "{r} 現在是 {v}", "{r} 现在是 {v}"],
+  effLoad: ["loaded {v} from address {a}", "leu {v} do endereço {a}", "a chargé {v} depuis l’adresse {a}", "पता {a} से {v} लिया", "從位址 {a} 讀到 {v}", "从地址 {a} 读到 {v}"],
+  effStore: ["stored {v} at address {a}", "guardou {v} no endereço {a}", "a rangé {v} à l’adresse {a}", "पता {a} पर {v} रखा", "把 {v} 存到位址 {a}", "把 {v} 存到地址 {a}"],
+  effJump: ["jumped to line {n}", "pulou para a linha {n}", "a sauté à la ligne {n}", "पंक्ति {n} पर कूदा", "跳到第 {n} 行", "跳到第 {n} 行"],
+  effStay: ["did not jump", "não pulou", "n’a pas sauté", "नहीं कूदा", "沒有跳", "没有跳"],
+  effHalt: ["stopped", "parou", "s’est arrêté", "रुक गया", "停下來了", "停下来了"],
+  effSame: ["nothing changed", "nada mudou", "rien n’a changé", "कुछ नहीं बदला", "沒有變化", "没有变化"],
+  idle: [
+    "Press Step to run one line, or Run to play the whole program.",
+    "Aperte Passo para rodar uma linha, ou Rodar para tocar o programa todo.",
+    "Appuie sur Pas pour exécuter une ligne, ou Lancer pour tout le programme.",
+    "एक पंक्ति के लिए 'एक कदम' दबाओ, या पूरा प्रोग्राम चलाने के लिए 'चलाओ'।",
+    "按「單步」執行一行，或按「執行」跑完整個程式。",
+    "按“单步”执行一行，或按“运行”跑完整个程序。",
+  ],
+  pause: ["Pause", "Pausar", "Pause", "रोको", "暫停", "暂停"],
+  out: ["Out", "Saída", "Sortie", "आउटपुट", "輸出", "输出"],
+  palette: ["Instructions for this program", "Instruções para este programa", "Instructions pour ce programme", "इस प्रोग्राम के निर्देश", "這個程式用得到的指令", "这个程序用得到的指令"],
+  paletteHint: ["Click one to add it at the cursor.", "Clique para inserir no cursor.", "Clique pour l’ajouter au curseur.", "कर्सर पर जोड़ने के लिए क्लिक करो।", "點一下就插入到游標處。", "点一下就插入到光标处。"],
+  paletteAll: ["All instructions", "Todas as instruções", "Toutes les instructions", "सारे निर्देश", "全部指令", "全部指令"],
+  paletteFewer: ["Fewer", "Menos", "Moins", "कम", "收起", "收起"],
+  sheetLead: [
+    "Ra and Rb are read, Rc is written. R3 always reads 0. A label is a name you put before a line, like loop:",
+    "Ra e Rb são lidos, Rc é escrito. R3 sempre vale 0. Um rótulo é um nome antes de uma linha, como loop:",
+    "Ra et Rb sont lus, Rc est écrit. R3 vaut toujours 0. Une étiquette est un nom placé avant une ligne, comme loop:",
+    "Ra और Rb पढ़े जाते हैं, Rc में लिखा जाता है। R3 हमेशा 0 है। लेबल एक नाम है जो पंक्ति से पहले लगता है, जैसे loop:",
+    "Ra 和 Rb 被讀取，Rc 被寫入。R3 永遠是 0。標籤是放在一行前面的名字，例如 loop:",
+    "Ra 和 Rb 被读取，Rc 被写入。R3 永远是 0。标签是放在一行前面的名字，例如 loop:",
+  ],
+  starter: [
+    "| IN(R0) reads an input.\n| OUT(R0) writes an answer.\n| HALT() stops. R3 is always 0.\n\n",
+    "| IN(R0) lê uma entrada.\n| OUT(R0) escreve uma resposta.\n| HALT() para. R3 sempre vale 0.\n\n",
+    "| IN(R0) lit une entrée.\n| OUT(R0) écrit une réponse.\n| HALT() arrête. R3 vaut toujours 0.\n\n",
+    "| IN(R0) इनपुट पढ़ता है।\n| OUT(R0) जवाब लिखता है।\n| HALT() रोकता है। R3 हमेशा 0 है।\n\n",
+    "| IN(R0) 讀入一個輸入。\n| OUT(R0) 寫出一個答案。\n| HALT() 停止。R3 永遠是 0。\n\n",
+    "| IN(R0) 读入一个输入。\n| OUT(R0) 写出一个答案。\n| HALT() 停止。R3 永远是 0。\n\n",
+  ],
+
+
+  // The result: stars and cost, the way puzzle games score a program.
+  works: ["Your program works", "Seu programa funciona", "Ton programme marche", "तुम्हारा प्रोग्राम चलता है", "你的程式成功了", "你的程序成功了"],
+  failsTests: ["{n} of {total} tests fail", "{n} de {total} testes falham", "{n} tests sur {total} échouent", "{total} में से {n} टेस्ट फ़ेल", "{total} 個測試有 {n} 個失敗", "{total} 个测试有 {n} 个失败"],
+  costSize: ["Instructions", "Instruções", "Instructions", "निर्देश", "指令數", "指令数"],
+  costSteps: ["Cycles", "Ciclos", "Cycles", "चक्र", "週期", "周期"],
+  costPar: ["best known {n}", "melhor conhecido {n}", "meilleur connu {n}", "सबसे अच्छा {n}", "已知最佳 {n}", "已知最佳 {n}"],
+  starsRule: [
+    "Three stars at {n} instructions or fewer.",
+    "Três estrelas com {n} instruções ou menos.",
+    "Trois étoiles à {n} instructions ou moins.",
+    "{n} या कम निर्देशों पर तीन सितारे।",
+    "{n} 個指令以內拿三顆星。",
+    "{n} 条指令以内拿三颗星。",
+  ],
+  starsBest: ["Best: {n} of 3 stars", "Melhor: {n} de 3 estrelas", "Meilleur : {n} étoiles sur 3", "सबसे अच्छा: 3 में से {n} सितारे", "最佳：3 顆星中的 {n} 顆", "最佳：3 颗星中的 {n} 颗"],
+  showTest: ["Show test {n}", "Mostrar teste {n}", "Voir le test {n}", "टेस्ट {n} दिखाओ", "查看測試 {n}", "查看测试 {n}"],
 } satisfies Record<string, Translations>;
+
+/** Plain words beside each mnemonic (principle 4: plain words first, the formal term right next to it). */
+const PLAIN: Record<string, Translations> = {
+  IN: ["read the next input", "lê a próxima entrada", "lis l’entrée suivante", "अगला इनपुट पढ़ो", "讀下一個輸入", "读下一个输入"],
+  OUT: ["write an output", "escreve uma saída", "écris une sortie", "आउटपुट लिखो", "寫出一個輸出", "写出一个输出"],
+  HALT: ["stop", "para", "arrête", "रुको", "停止", "停止"],
+  LDI: ["put a number in a register", "põe um número num registrador", "mets un nombre dans un registre", "रजिस्टर में संख्या रखो", "把數字放進暫存器", "把数字放进寄存器"],
+  MOVE: ["copy a register", "copia um registrador", "copie un registre", "रजिस्टर कॉपी करो", "複製暫存器", "复制寄存器"],
+  ADD: ["add", "soma", "additionne", "जोड़ो", "相加", "相加"],
+  SUB: ["subtract", "subtrai", "soustrais", "घटाओ", "相減", "相减"],
+  ADDC: ["add a number", "soma um número", "ajoute un nombre", "संख्या जोड़ो", "加上一個數", "加上一个数"],
+  CMPEQ: ["equal?", "igual?", "égal ?", "बराबर?", "相等嗎？", "相等吗？"],
+  CMPLT: ["less than?", "menor que?", "plus petit ?", "छोटा है?", "比較小嗎？", "比较小吗？"],
+  BR: ["always jump", "sempre pula", "saute toujours", "हमेशा कूदो", "一定跳", "一定跳"],
+  BEQ: ["jump if zero", "pula se for zero", "saute si zéro", "शून्य हो तो कूदो", "是零就跳", "是零就跳"],
+  BNE: ["jump if not zero", "pula se não for zero", "saute si non nul", "शून्य न हो तो कूदो", "不是零就跳", "不是零就跳"],
+  JMP: ["jump to an address", "pula para um endereço", "saute à une adresse", "किसी पते पर कूदो", "跳到某個位址", "跳到某个地址"],
+  LD: ["load from memory", "lê da memória", "lis la mémoire", "मेमोरी से पढ़ो", "從記憶體讀", "从内存读"],
+  ST: ["store in memory", "guarda na memória", "range en mémoire", "मेमोरी में रखो", "存進記憶體", "存进内存"],
+  AND: ["bits in both", "bits nos dois", "bits communs", "दोनों में जो बिट", "兩邊都有的位元", "两边都有的位"],
+  OR: ["bits in either", "bits em um ou outro", "bits de l’un ou l’autre", "किसी में भी जो बिट", "任一邊有的位元", "任一边有的位"],
+  XOR: ["bits that differ", "bits diferentes", "bits différents", "जो बिट अलग हैं", "不同的位元", "不同的位"],
+  ANDC: ["keep some bits", "mantém alguns bits", "garde certains bits", "कुछ बिट रखो", "保留部分位元", "保留部分位"],
+  SHL: ["shift left", "desloca à esquerda", "décale à gauche", "बाएँ खिसकाओ", "左移", "左移"],
+  SHR: ["shift right", "desloca à direita", "décale à droite", "दाएँ खिसकाओ", "右移", "右移"],
+};
+export function opPlain(locale: Locale, name: string) {
+  const t = PLAIN[name];
+  return t ? at(t, locale) : "";
+}
 
 export type ProgramUiKey = keyof typeof ui;
 export function programUi(locale: Locale, key: ProgramUiKey, vars?: Record<string, string | number>) {
@@ -296,26 +457,4 @@ const puzzles: Record<string, PuzzleCopy> = {
 export function programText(locale: Locale, id: string, field: keyof PuzzleCopy) {
   const p = puzzles[id];
   return p ? at(p[field], locale) : "";
-}
-
-const OPS: Record<string, Translations> = {
-  "Rc = Ra AND Rb (bit by bit)": ["Rc = Ra AND Rb (bit by bit)", "Rc = Ra AND Rb (bit a bit)", "Rc = Ra AND Rb (bit à bit)", "Rc = Ra AND Rb (बिट-दर-बिट)", "Rc = Ra AND Rb（逐位元）", "Rc = Ra AND Rb（逐位）"],
-  "Rc = Ra OR Rb (bit by bit)": ["Rc = Ra OR Rb (bit by bit)", "Rc = Ra OR Rb (bit a bit)", "Rc = Ra OR Rb (bit à bit)", "Rc = Ra OR Rb (बिट-दर-बिट)", "Rc = Ra OR Rb（逐位元）", "Rc = Ra OR Rb（逐位）"],
-  "Rc = Ra XOR Rb (bit by bit)": ["Rc = Ra XOR Rb (bit by bit)", "Rc = Ra XOR Rb (bit a bit)", "Rc = Ra XOR Rb (bit à bit)", "Rc = Ra XOR Rb (बिट-दर-बिट)", "Rc = Ra XOR Rb（逐位元）", "Rc = Ra XOR Rb（逐位）"],
-  "Rc = 1 if Ra = Rb, else 0": ["Rc = 1 if Ra = Rb, else 0", "Rc = 1 se Ra = Rb, senão 0", "Rc = 1 si Ra = Rb, sinon 0", "Ra = Rb हो तो Rc = 1, नहीं तो 0", "若 Ra = Rb 則 Rc = 1，否則 0", "若 Ra = Rb 则 Rc = 1，否则 0"],
-  "Rc = 1 if Ra < Rb, else 0": ["Rc = 1 if Ra < Rb, else 0", "Rc = 1 se Ra < Rb, senão 0", "Rc = 1 si Ra < Rb, sinon 0", "Ra < Rb हो तो Rc = 1, नहीं तो 0", "若 Ra < Rb 則 Rc = 1，否則 0", "若 Ra < Rb 则 Rc = 1，否则 0"],
-  "Rc = Ra shifted left by Rb": ["Rc = Ra shifted left by Rb", "Rc = Ra deslocado Rb à esquerda", "Rc = Ra décalé de Rb à gauche", "Rc = Ra को Rb बार बाएँ खिसकाओ", "Rc = Ra 左移 Rb 位", "Rc = Ra 左移 Rb 位"],
-  "Rc = Ra shifted right by Rb": ["Rc = Ra shifted right by Rb", "Rc = Ra deslocado Rb à direita", "Rc = Ra décalé de Rb à droite", "Rc = Ra को Rb बार दाएँ खिसकाओ", "Rc = Ra 右移 Rb 位", "Rc = Ra 右移 Rb 位"],
-  "Rc = Ra + literal": ["Rc = Ra + literal", "Rc = Ra + constante", "Rc = Ra + constante", "Rc = Ra + स्थिरांक", "Rc = Ra + 常數", "Rc = Ra + 常数"],
-  "Rc = Ra AND literal": ["Rc = Ra AND literal", "Rc = Ra AND constante", "Rc = Ra AND constante", "Rc = Ra AND स्थिरांक", "Rc = Ra AND 常數", "Rc = Ra AND 常数"],
-  "Rc = memory[Ra + literal]": ["Rc = memory[Ra + literal]", "Rc = memória[Ra + constante]", "Rc = mémoire[Ra + constante]", "Rc = मेमोरी[Ra + स्थिरांक]", "Rc = 記憶體[Ra + 常數]", "Rc = 内存[Ra + 常数]"],
-  "memory[Ra + literal] = Rc": ["memory[Ra + literal] = Rc", "memória[Ra + constante] = Rc", "mémoire[Ra + constante] = Rc", "मेमोरी[Ra + स्थिरांक] = Rc", "記憶體[Ra + 常數] = Rc", "内存[Ra + 常数] = Rc"],
-  "Rc = PC + 1; if Ra = 0, jump to literal": ["Rc = PC + 1; if Ra = 0, jump to literal", "Rc = PC + 1; se Ra = 0, pula para a constante", "Rc = PC + 1 ; si Ra = 0, saute à la constante", "Rc = PC + 1; Ra = 0 हो तो स्थिरांक पर कूदो", "Rc = PC + 1；若 Ra = 0 就跳到常數位置", "Rc = PC + 1；若 Ra = 0 就跳到常数位置"],
-  "Rc = PC + 1; if Ra ≠ 0, jump to literal": ["Rc = PC + 1; if Ra ≠ 0, jump to literal", "Rc = PC + 1; se Ra ≠ 0, pula para a constante", "Rc = PC + 1 ; si Ra ≠ 0, saute à la constante", "Rc = PC + 1; Ra ≠ 0 हो तो स्थिरांक पर कूदो", "Rc = PC + 1；若 Ra ≠ 0 就跳到常數位置", "Rc = PC + 1；若 Ra ≠ 0 就跳到常数位置"],
-  "Rc = PC + 1; jump to the address in Ra": ["Rc = PC + 1; jump to the address in Ra", "Rc = PC + 1; pula para o endereço em Ra", "Rc = PC + 1 ; saute à l’adresse dans Ra", "Rc = PC + 1; Ra में लिखे पते पर कूदो", "Rc = PC + 1；跳到 Ra 裡的位址", "Rc = PC + 1；跳到 Ra 里的地址"],
-};
-/** One line per instruction for the sheet; plain formulas stay as they are. */
-export function opText(locale: Locale, does: string) {
-  const t = OPS[does];
-  return t ? at(t, locale) : does;
 }

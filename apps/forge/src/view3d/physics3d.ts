@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import type { PinSpot } from "../sim/physics";
+// One clock-ring rule for 2D and 3D lives in sim/physics.ts.
+import { pulseShape, type PinSpot } from "../sim/physics";
 
 export interface PhysicsRect {
   id: string;
@@ -12,7 +13,6 @@ export interface PhysicsRect {
 const HEAT = new THREE.Color("#ff8a3d");
 const PULSE = new THREE.Color("#4352d6");
 const PLUG = new THREE.Color("#d98a00");
-const PULSE_MS = 480;
 
 let softTexture: THREE.DataTexture | null = null;
 /** A soft round blob, built from data so it also exists in tests. */
@@ -54,13 +54,6 @@ function star() {
   starTexture.magFilter = THREE.LinearFilter;
   starTexture.needsUpdate = true;
   return starTexture;
-}
-
-/** How long one clock ring lasts and how strong it starts, given the time since the previous edge. */
-export function pulseShape(sinceLastEdge: number) {
-  const gap = Number.isFinite(sinceLastEdge) && sinceLastEdge > 0 ? sinceLastEdge : Infinity;
-  const life = Math.min(PULSE_MS, Math.max(90, gap * 0.8));
-  return { life, peak: 0.7 * Math.sqrt(life / PULSE_MS) };
 }
 
 /**

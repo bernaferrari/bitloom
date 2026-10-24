@@ -67,6 +67,8 @@ export function CpuTicker({ run, ms = 1200, onDone, label }: { run: CpuRun; ms?:
 
 /** Every run as a chip, and the chosen run's cycles, with the first wrong one highlighted. */
 export function CpuTrace({ runs }: { runs: CpuRun[] }) {
+  const locale = useStore(editor, (st) => st.locale);
+  const u = (key: Parameters<typeof programUi>[1], vars?: Record<string, string | number>) => programUi(locale, key, vars);
   const firstBad = Math.max(0, runs.findIndex((r) => !r.pass));
   const [pick, setPick] = useState(firstBad);
   useEffect(() => {
@@ -84,7 +86,7 @@ export function CpuTrace({ runs }: { runs: CpuRun[] }) {
     <div className="cpu-trace">
       <div className="cpu-runs">
         {runs.map((r, k) => (
-          <button key={k} className={`cpu-run${k === pick ? " on" : ""}${r.pass ? " ok" : " bad"}`} onClick={() => setPick(k)} title={r.inputs.length ? `inputs ${r.inputs.join(", ")}` : undefined}>
+          <button key={k} className={`cpu-run${k === pick ? " on" : ""}${r.pass ? " ok" : " bad"}`} onClick={() => setPick(k)} title={r.inputs.length ? `${u("input")} ${r.inputs.join(", ")}` : undefined}>
             {r.pass ? "✓" : "✗"} {r.name}
             {runs.filter((x) => x.name === r.name).length > 1 && r.inputs.length ? <small> ({r.inputs.join(",")})</small> : null}
           </button>
@@ -97,7 +99,7 @@ export function CpuTrace({ runs }: { runs: CpuRun[] }) {
         </p>
       ) : (
         <p className="cpu-pass">
-          Wrote {run.got.join(", ") || "nothing"}, exactly like the reference, in {run.cycles.length} cycles.
+          {u("traceMatch", { list: run.got.join(", ") || u("nothing"), n: run.cycles.length })}
         </p>
       )}
       <div className="cpu-table scroll">
@@ -106,10 +108,10 @@ export function CpuTrace({ runs }: { runs: CpuRun[] }) {
             <tr>
               <th>#</th>
               <th>PC</th>
-              <th>instruction</th>
+              <th>{u("traceInstr")}</th>
               <th>IN</th>
               <th>OUT</th>
-              <th>next PC</th>
+              <th>{u("traceNextPc")}</th>
             </tr>
           </thead>
           <tbody>
@@ -125,18 +127,18 @@ export function CpuTrace({ runs }: { runs: CpuRun[] }) {
                   <td>{c.inrd === 1 ? c.input ?? "·" : "·"}</td>
                   <td>
                     {c.outen === 1 ? c.out : "·"}
-                    {outWrong && <span className="cpu-want"> want {c.want.out ?? "none"}</span>}
+                    {outWrong && <span className="cpu-want"> {u("traceWant", { v: c.want.out ?? u("traceNone") })}</span>}
                   </td>
                   <td>
                     {c.nextPc}
-                    {pcWrong && <span className="cpu-want"> want {c.want.nextPc}</span>}
+                    {pcWrong && <span className="cpu-want"> {u("traceWant", { v: c.want.nextPc })}</span>}
                   </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        {run.cycles.length === 0 && run.failure && <p className="cpu-empty">It stopped before the first instruction.</p>}
+        {run.cycles.length === 0 && run.failure && <p className="cpu-empty">{u("traceEmpty")}</p>}
       </div>
     </div>
   );

@@ -119,7 +119,7 @@ import {
 } from "./packets";
 import { bridgePolyline, crossingSpans, roundWirePolyline, type LiftedPoint } from "../model/wireCrossings";
 import { isHubOut, laneOf, unionRect, type TerminalBox } from "./workshopLayout";
-import { buildFlatHub, flatHubLayout, roofHeight, type FlatHubLayout } from "./hubFlat3d";
+import { ROOF_H, buildFlatHub, flatHubLayout, roofHeight, type FlatHubLayout } from "./hubFlat3d";
 import { buildDies3D, buildGhost3D, type Hub3D } from "./workshop3d";
 import { signalView } from "../state/signalView";
 import { setUserInput } from "../state/inputInteraction";
@@ -147,7 +147,7 @@ import { buildLogicDeck, LOGIC_DECK_BOTTOM } from "./logicDeck3d";
 import { framebufferTexelOffset } from "./framebufferSurface";
 import { usesSoftwareGraphics } from "./renderQuality";
 import { CameraDock3D, useTouchCamera } from "./CameraDock3D";
-import { EMPTY_CAMERA_AVAILABILITY, componentCameraPoints, frameCameraPose, scaledCameraPose, setCameraGestureEnabled, type CameraAction } from "./cameraActions";
+import { EMPTY_CAMERA_AVAILABILITY, componentCameraPoints, sideLabelCameraPoints, frameCameraPose, scaledCameraPose, setCameraGestureEnabled, type CameraAction } from "./cameraActions";
 import { assessConnection, resolveConnectionPort, type ConnectionPort } from "../model/connection";
 import { WirePreview, type WirePreviewState } from "../ui/WirePreview";
 import type { WireTone } from "./fx3d";
@@ -3115,7 +3115,9 @@ export function Scene3D({
         // When the 2D board showed the whole circuit, land on the same framing as Fit: tilting keeps
         // the scale, which pushed tall boards under the dock and wide ones off the side.
         const fit = isFirstPixelProject(live.current.project) ? null : fittedPose(m);
-        startPose(top, fit && top.vh >= fit.vh * 0.85 ? fit : modePose(m, top), 750);
+        // The perspective tilt and the camera dock leave less room than the flat board, so "showed the
+        // whole circuit" is measured on the 2D view itself, not only by comparing scales.
+        startPose(top, fit && (top.vh >= fit.vh * 0.85 || showed2DWhole()) ? fit : modePose(m, top), 750);
       } else if (how === "frame" && animate && interactive) {
         // First open: fly in from above onto exactly what Fit shows, clear of the order card and dock.
         const fit = fittedPose(m);
@@ -3278,6 +3280,14 @@ export function Scene3D({
       return fitLearningPose(pose, points, width, height, { x, y, w: width - x - 64, h: height - y - 96 });
     };
     /** Exactly the region the 2D canvas shows (editor.camera is in world px, G px per grid unit). */
+    /** Did the 2D board show every part when the view switched? Then 3D lands on Fit, never cut off. */
+    const showed2DWhole = () => {
+      const c = editor.get().camera;
+      const k = S / G;
+      const x0 = c.x * k, z0 = c.y * k, x1 = (c.x + el.clientWidth / c.zoom) * k, z1 = (c.y + el.clientHeight / c.zoom) * k;
+      const points = cameraPoints();
+      return points.length > 0 && points.every((p) => p.x >= x0 && p.x <= x1 && p.z >= z0 && p.z <= z1);
+    };
     const topPoseFrom2D = (): Pose => {
       const c = editor.get().camera;
       const w = Math.max(1, el.clientWidth);
@@ -3370,8 +3380,17 @@ export function Scene3D({
       const parts = new Map(project.circuits[live.current.circuitId]?.parts.map((part) => [part.id, part]));
       const points = dyn.rects.filter((r) => !ids || ids.has(r.id)).flatMap((r) => {
         const part = parts.get(r.id);
-        return componentCameraPoints(r, part ? placedPins(part, project) : []);
+        const def = part ? LIBRARY[part.kind] : undefined;
+        const side = !part || part.rot !== 0 || part.id.startsWith("hub_") ? null
+          : def?.boundary === "input" || part.kind === "clock" || part.kind === "const" ? "left" : def?.boundary === "output" ? "right" : null;
+        return [...componentCameraPoints(r, part ? placedPins(part, project) : []), ...sideLabelCameraPoints(r, part?.label, side)];
       });
+      // Workshop: the supply and delivery buildings (and the order sign) are part of the picture, not
+      // just the terminals on them, so Fit never cuts a building off at the screen edge.
+      const hall = !selected ? hubLay?.bounds : null;
+      if (hall) for (const x of [hall.x, hall.x + hall.w]) for (const z of [hall.y, hall.y + hall.h])
+        for (const height of [0, ROOF_H])
+          points.push(new THREE.Vector3(x * S, height, z * S));
       for (const [id, route] of routes) {
         if (ids && !ids.has(id)) continue;
         const rendered = renderedRoutes.get(id) ?? route;

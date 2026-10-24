@@ -522,13 +522,14 @@ function ExampleCard({
 }: {
   name: string;
   blurb: string;
-  build: () => Project;
-  speed?: number;
+  build: (locale?: Locale) => Project;
+  speed: number;
   initialView?: ViewMode;
 }) {
   const t = useT();
+  const locale = useStore(editor, (s) => s.locale);
   const descriptionId = useId();
-  const project = useMemo(build, [build]);
+  const project = useMemo(() => build(locale), [build, locale]);
   return (
     <button
       className="cs-home-card"
@@ -536,8 +537,8 @@ function ExampleCard({
       aria-describedby={descriptionId}
       onClick={() => {
         // Looking at an example is not making a circuit: it joins "Your circuits" only once you change it.
-        loadProject(openWithoutSaving(build()), { view: initialView });
-        editor.set({ running: true, ...(speed ? { speed } : {}) });
+        loadProject(openWithoutSaving(build(locale)), { view: initialView });
+        editor.set({ running: true, speed });
       }}
     >
       <div className="cs-home-thumb">

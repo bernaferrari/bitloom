@@ -1,3 +1,6 @@
+import { getProgress } from "../state/storage";
+import type { Section, Topic } from "./syllabus";
+
 /** Lightweight course progress storage (no widget code), shared by the home page and the course. */
 const KEY = "forge:course";
 
@@ -20,3 +23,9 @@ export function markDone(id: string) {
 }
 
 export const doneCount = () => Object.keys(readDone()).length;
+
+/** A lesson step is done when you finished it here, or solved the puzzle it sends you to. */
+export function sectionDone(topic: Topic, s: Section, done: Record<string, boolean> = readDone(), solved = getProgress()) {
+  if (done[`${topic.id}/${s.id}`]) return true;
+  return !!(s.lab?.level && solved[s.lab.level]);
+}

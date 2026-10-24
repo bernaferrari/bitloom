@@ -185,16 +185,28 @@ export function chipIdFor(levelId: string) {
   return `lvl_${levelId}`;
 }
 
-export function buildLevelProject(level: Level): Project {
+export interface LevelLayout {
+  /**
+   * Grid cells between the inputs' pins and the outputs' pins. A phone gets a narrower board (just room
+   * for the reference circuit), so Fit can zoom in and switches stay finger-sized. Checking only reads
+   * pins by label, so a layout never changes the puzzle.
+   */
+  gap?: number;
+}
+
+export function buildLevelProject(level: Level, layout: LevelLayout = {}): Project {
   const mainId = "c_main";
   const parts: Part[] = [];
   const rows = Math.max(level.inputs.length, level.outputs.length);
   const span = Math.max(6, rows * 5);
+  const gap = layout.gap === undefined ? null : Math.max(6, Math.round(layout.gap));
+  const inputX = gap === null ? -14 : -Math.ceil(gap / 2) - 4;
+  const outputX = gap === null ? 12 : Math.floor(gap / 2);
   level.inputs.forEach((io, i) => {
     parts.push({
       id: ioId(io.label),
       kind: (io.bits ?? 1) > 1 ? "number" : "switch",
-      x: -14,
+      x: inputX,
       y: Math.round(-span / 2 + (span / (level.inputs.length + 1)) * (i + 1)) - 1,
       rot: 0,
       props: (io.bits ?? 1) > 1 ? { bits: io.bits! } : {},
@@ -206,7 +218,7 @@ export function buildLevelProject(level: Level): Project {
     parts.push({
       id: ioId(io.label),
       kind: (io.bits ?? 1) > 1 ? "probe" : "led",
-      x: 12,
+      x: outputX,
       y: Math.round(-span / 2 + (span / (level.outputs.length + 1)) * (i + 1)) - 1,
       rot: 0,
       props: (io.bits ?? 1) > 1 ? { bits: io.bits! } : {},
@@ -216,7 +228,7 @@ export function buildLevelProject(level: Level): Project {
   });
   if (level.frame) {
     const res = Math.round(Math.log2(level.frame.size));
-    parts.push({ id: SCREEN_ID, kind: "screen", x: 12, y: -Math.round(span / 2) - 2, rot: 0, props: { res, color: level.frame.bits > 1 ? "rgb" : "mono" }, label: "SCREEN", locked: true });
+    parts.push({ id: SCREEN_ID, kind: "screen", x: outputX, y: -Math.round(span / 2) - 2, rot: 0, props: { res, color: level.frame.bits > 1 ? "rgb" : "mono" }, label: "SCREEN", locked: true });
   }
   const main: Circuit = { id: mainId, name: level.title.en, parts, wires: [], notes: [] };
   const circuits: Record<string, Circuit> = { [mainId]: main };

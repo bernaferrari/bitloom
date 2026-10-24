@@ -1,8 +1,9 @@
-import { useMemo } from "react";
+import { use, useMemo } from "react";
 import { playSeconds } from "./playClock";
 import { tx, type Text } from "../i18n";
 import { TOPICS } from "../course/syllabus";
-import { readDone } from "../course/progress";
+import { readDone, sectionDone } from "../course/progress";
+import { LEVEL_TOPIC, PROGRAM_TOPIC } from "../course/practice";
 import { INSIGHTS } from "../game/insights";
 import { ORDERS, readHub } from "../game/hub";
 import { LEVELS } from "../game/levels";
@@ -26,47 +27,12 @@ import "./progress.css";
 
 /* ---------- What each activity teaches ---------- */
 
-/** The course topic each campaign level exercises. */
-const LEVEL_TOPIC: Record<string, string> = {
-  wire: "digital",
-  not: "cmos",
-  and: "cmos",
-  or: "comb",
-  xor: "comb",
-  mux: "comb",
-  half: "comb",
-  full: "comb",
-  adder4: "perf",
-  latch: "seq",
-  dlatch: "seq",
-  flipflop: "seq",
-  counter: "fsm",
-  checker: "parallel",
-  blend: "info",
-  alu: "isa",
-  // Your own CPU
-  decode: "isa",
-  alu8: "isa",
-  regfile8: "beta",
-  pc8: "beta",
-  breath: "beta",
-  loops: "beta",
-  memio: "beta",
-  minibeta: "beta",
-};
+// Which puzzles practise which lesson lives with the course, so lessons can link to them too.
+export { PROGRAM_TOPIC } from "../course/practice";
 
-/** The course topic each programming puzzle exercises. */
-export const PROGRAM_TOPIC: Record<string, string> = {
-  echo: "asm",
-  add2: "asm",
-  countdown: "asm",
-  sum: "asm",
-  mul: "asm",
-  max: "asm",
-  fib: "asm",
-  reverse: "beta",
-  "double-call": "stacks",
-};
+/** Lesson steps live in topic modules that load with the course; Progress waits for them once. */
+let courseLoad: Promise<unknown> | null = null;
+const loadCourse = () => (courseLoad ??= import("../course/install"));
 
 export interface TopicMastery {
   id: string;
@@ -77,19 +43,29 @@ export interface TopicMastery {
   mastery: number;
   did: number;
   of: number;
+  /** Lesson steps finished and in total (0 of 0 for topics still being written). */
+  stepsDone: number;
+  steps: number;
 }
 
-/** Mastery per topic, from what you DID: the course topic (counts double), levels and factory orders. */
+/**
+ * Mastery per topic, from what you DID: every lesson step, plus the map puzzles, CPU programs and
+ * Workshop orders that practise it. A puzzle a lesson step opens counts once, as that step.
+ */
 export function topicMastery(): TopicMastery[] {
   const done = readDone();
   const solved = getProgress();
   const hub = readHub();
   const programs = readProgramStars();
   return TOPICS.map((t) => {
-    let did = done[`topic:${t.id}`] ? 2 : 0;
-    let of = 2;
+    const steps = t.sections.length;
+    const stepsDone = t.sections.filter((s) => sectionDone(t, s, done, solved)).length;
+    // a topic still being written has no steps yet; finishing it on the map still counts
+    let did = steps ? stepsDone : done[`topic:${t.id}`] ? 2 : 0;
+    let of = steps || 2;
+    const inLessons = new Set(t.sections.map((s) => s.lab?.level).filter(Boolean));
     for (const l of LEVELS)
-      if (LEVEL_TOPIC[l.id] === t.id) {
+      if (LEVEL_TOPIC[l.id] === t.id && !inLessons.has(l.id)) {
         of++;
         if (solved[l.id]) did++;
       }
@@ -103,8 +79,14 @@ export function topicMastery(): TopicMastery[] {
         of++;
         if (hub.completed.includes(o.id)) did++;
       }
-    return { id: t.id, code: t.code, title: t.title, part: t.part, mastery: did / of, did, of };
+    return { id: t.id, code: t.code, title: t.title, part: t.part, mastery: did / of, did, of, stepsDone, steps };
   });
+}
+
+/** The lesson to pick up: the first one you started and didn't finish, else the first one not started. */
+export function lessonToResume(topics: TopicMastery[]) {
+  const open = topics.filter((x) => x.steps > 0 && x.stepsDone < x.steps);
+  return open.find((x) => x.stepsDone > 0) ?? open[0];
 }
 
 /** One sentence per idea you've earned — the "I can explain this now" list. */
@@ -128,6 +110,7 @@ const firstSentence = (s: string) => {
 };
 
 export function Journey() {
+  use(loadCourse());
   const locale = useStore(editor, (s) => s.locale);
   const p = (key: Parameters<typeof progressText>[1], vars?: Record<string, string | number>) =>
     progressText(locale, key, vars);
@@ -140,7 +123,9 @@ export function Journey() {
   const secs = playSeconds();
   const hours = Math.floor(secs / 3600);
   const mins = Math.floor((secs % 3600) / 60);
-  const started = topics.filter((x) => x.mastery > 0).length;
+  const steps = topics.reduce((n, x) => n + x.steps, 0);
+  const stepsDone = topics.reduce((n, x) => n + x.stepsDone, 0);
+  const resume = lessonToResume(topics);
   const { state, objectives } = useResearch();
   const next = nextStep(state, objectives);
   const chapters = useMemo(() => {
@@ -165,6 +150,21 @@ export function Journey() {
             <h1>{p("title")}</h1>
             <p>{p("sub")}</p>
           </div>
+          <div className="cs-progress-actions">
+          {resume && (
+            <button className="cs-progress-resume" onClick={() => editor.set({ screen: "course", courseTopic: resume.id })}>
+              <span className="cs-progress-resume-icon" aria-hidden="true">
+                <I.book size={16} />
+              </span>
+              <span>
+                <small>
+                  {resume.stepsDone ? p("resume") : p("startLesson")} ·{" "}
+                  {p("stepOf", { n: Math.min(resume.stepsDone + 1, resume.steps), m: resume.steps })}
+                </small>
+                <b>{tx(resume.title, locale)}</b>
+              </span>
+            </button>
+          )}
           {next && (
             <button className="cs-progress-next" onClick={() => goToNode(next)}>
               <span className="cs-progress-next-icon" aria-hidden="true">
@@ -178,12 +178,13 @@ export function Journey() {
               </span>
             </button>
           )}
+          </div>
         </div>
 
         <section className="cs-progress-stats" aria-label={p("title")}>
           <Stat value={hours ? `${hours}h ${mins}m` : `${mins}m`} label={p("time")} />
           <Stat value={solved} of={p("ofTotal", { total: LEVELS.length })} label={p("puzzles")} ratio={solved / LEVELS.length} />
-          <Stat value={started} of={p("ofTotal", { total: topics.length })} label={p("lessons")} ratio={started / topics.length} />
+          <Stat value={stepsDone} of={p("ofTotal", { total: steps })} label={p("lessons")} ratio={stepsDone / Math.max(1, steps)} />
           <Stat value={programs} of={p("ofTotal", { total: PUZZLES.length })} label={p("programs")} ratio={programs / PUZZLES.length} />
           {hub.total > 0 && <Stat value={hub.total.toLocaleString(locale)} label={p("items")} />}
         </section>
@@ -213,26 +214,40 @@ export function Journey() {
           <h2 id="pr-skills">{p("skills")}</h2>
           <p className="cs-progress-sub">{p("skillsSub")}</p>
           <div className="cs-progress-parts">
-            {[0, 1, 2].map((part) => (
-              <div key={part} className="cs-progress-part">
-                <h3>{PARTS[part] ? tx(PARTS[part], locale) : p("partOf", { n: part + 1 })}</h3>
-                {topics
-                  .filter((x) => x.part === part)
-                  .map((x) => (
+            {[0, 1, 2].map((part) => {
+              const list = topics.filter((x) => x.part === part);
+              const did = list.reduce((n, x) => n + x.did, 0);
+              const of = list.reduce((n, x) => n + x.of, 0);
+              return (
+                <div key={part} className="cs-progress-part">
+                  <h3>
+                    <span>{PARTS[part] ? tx(PARTS[part], locale) : p("partOf", { n: part + 1 })}</span>
+                    <span className="cs-progress-tally">
+                      {did}/{of}
+                    </span>
+                  </h3>
+                  {list.map((x) => (
                     <button
                       key={x.id}
                       className="cs-progress-topic"
                       data-level={x.mastery >= 1 ? "full" : x.mastery > 0 ? "some" : undefined}
                       onClick={() => editor.set({ screen: "course", courseTopic: x.id })}
-                      title={`${x.did}/${x.of}`}
+                      aria-label={`${tx(x.title, locale)}: ${p("skillDid", { did: x.did, of: x.of })}`}
                     >
                       <span className="cs-progress-topic-name">{tx(x.title, locale)}</span>
-                      {x.mastery >= 1 && <I.check size={14} />}
+                      {x.mastery >= 1 ? (
+                        <I.check size={14} />
+                      ) : (
+                        <span className="cs-progress-tally" aria-hidden="true">
+                          {x.did}/{x.of}
+                        </span>
+                      )}
                       <progress max={1} value={x.mastery} aria-hidden="true" />
                     </button>
                   ))}
-              </div>
-            ))}
+                </div>
+              );
+            })}
           </div>
         </section>
 

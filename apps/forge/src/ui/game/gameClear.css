@@ -2139,3 +2139,10 @@
   font: 500 var(--text-xs) var(--mono);
   font-variant-numeric: tabular-nums;
 }
+/* Tablet portrait: the goal card keeps a readable measure instead of a 700 px line, top-left as on desktop. */
+@media (min-width: 600px) and (max-width: 860px) {
+  .lv-card.cs-goal {
+    right: auto;
+    width: min(460px, calc(100% - 2 * var(--game-gap)));
+  }
+}

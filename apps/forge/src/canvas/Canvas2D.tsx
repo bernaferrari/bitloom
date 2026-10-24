@@ -36,7 +36,7 @@ import { openChipDialog } from "../ui/Overlays";
 import { addNote, deleteSelection, duplicateSelection, requestFit, rotateSelection, selectAll } from "../state/editor";
 import { sfx } from "../ui/sound";
 import { useT } from "../ui/useT";
-import { DETAIL_ZOOM, buildScene, computeNets, isLod, pickSegment, pickWire, viewRect, visibleParts, type PartInfo, type PinInfo, type Scene, type WireInfo } from "./scene";
+import { DETAIL_ZOOM, buildScene, computeNets, isLod, setFittedZoom, pickSegment, pickWire, viewRect, visibleParts, type PartInfo, type PinInfo, type Scene, type WireInfo } from "./scene";
 import { FlowLayer } from "./flowLayer";
 import { DiePlatforms, FloorDefs, HubBuildings, LaneStrips, floorStyle, hubKey, hubLayout } from "./FactoryFloor";
 import { currentOrder } from "../ui/Hub";
@@ -47,7 +47,8 @@ import { SignalFlow2D } from "./SignalFlow2D";
 import { WireGuide2D } from "./WireGuide2D";
 import { setUserInput } from "../state/inputInteraction";
 import { canvasControlBox } from "./canvasOcclusion";
-import { createFitRequestTracker, fitViewport, lessonFitInsets } from "./fitViewport";
+import { createFitRequestTracker, createLayoutMemory, fitViewport, lessonFitInsets } from "./fitViewport";
+import { LONG_PRESS_MS, TOUCH_SLOP_PX, touchPartAt } from "./touchTarget";
 import "./canvasInteraction.css";
 import { isFirstPixelProject } from "../game/firstPixel";
 import { inputActionAt, inputSelectionModifier, type InputAction } from "../render/inputControls";
@@ -165,6 +166,9 @@ export function zoomAt(cam: Camera, sx: number, sy: number, factor: number): Cam
 const netVal = (net: number, width: number) => engine.value(net, width);
 // Requests start at zero; this module may load after the first project already requested its Fit.
 const requestedFit = createFitRequestTracker();
+const framedLayouts = createLayoutMemory();
+/** Up to this many parts, the board draws full detail at whatever zoom Fit chose. */
+const FULL_DETAIL_PARTS = 400;
 
 export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explainedParts?: readonly string[]; onSelectionBoundsChange?: (bounds: SelectionBounds | null) => void } = {}) {
   const t = useT();
@@ -474,12 +478,31 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
         const dock = canvasControlBox(el, ".cs-editor-dock");
         if (dock) padB = Math.max(padB, H - dock.y + 24);
         padT = 56;
+        // A phone has no width to spare: an 80 px margin each side left examples at 60% of the screen.
+        if (W < 600) padL = padR = 16;
         if (H - padT - padB < 160) padT = padB = 24;
       }
-      editor.set({ camera: fitViewport({ x0: x0 * G, y0: y0 * G, x1: x1 * G, y1: y1 * G }, W, H, { left: padL, right: padR, top: padT, bottom: padB }) });
+      framedLayouts.remember(`${s.project.id}:${s.active}`, W, H);
+      const camera = fitViewport({ x0: x0 * G, y0: y0 * G, x1: x1 * G, y1: y1 * G }, W, H, { left: padL, right: padR, top: padT, bottom: padB });
+      // Small circuits keep full detail at the zoom Fit chose; big ones (a CPU) still simplify for speed.
+      setFittedZoom(c.parts.length <= FULL_DETAIL_PARTS ? camera.zoom : Infinity);
+      editor.set({ camera });
     });
     return () => cancelAnimationFrame(frame);
   }, [fit, active]);
+
+  // Opening a board in a different layout than it was framed for (a phone, then a laptop; a window
+  // resized while on Home) frames it again instead of keeping a camera that leaves it tiny or cut off.
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el) return;
+    const frame = requestAnimationFrame(() => {
+      const s = editor.get();
+      if (!el.isConnected || (!s.project.workshop && !s.project.levelId)) return;
+      if (framedLayouts.changed(`${s.project.id}:${s.active}`, el.clientWidth, el.clientHeight)) requestFit();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   /* ---------- Wheel: Figma-style. Scroll pans (Shift = horizontal); ⌘/Ctrl + wheel or pinch zooms at the cursor ---------- */
   useEffect(() => {
@@ -569,11 +592,44 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
     return { mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, dist: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)) };
   };
 
+  /* ---------- Touch: press and hold opens the same menu as a right-click (delete, rotate, duplicate…) ---------- */
+  const longPress = useRef<{ id: number; sx: number; sy: number; timer: number } | null>(null);
+  const clearLongPress = () => {
+    if (!longPress.current) return;
+    window.clearTimeout(longPress.current.timer);
+    longPress.current = null;
+  };
+  useEffect(() => clearLongPress, []);
+  const openMenuAt = (target: Element, sx: number, sy: number, fingerPart: string | null = null) => {
+    const w = screenToWorld(editor.get().camera, sx, sy);
+    const id = target.closest("[data-part]")?.getAttribute("data-part") ?? target.closest("[data-note]")?.getAttribute("data-note") ?? fingerPart ?? undefined;
+    if (id && !editor.get().selection.includes(id)) editor.set({ selection: [id] });
+    if (!id && !wireAt(target, w)) editor.set({ selection: [] });
+    setMenu({ sx, sy, wx: w.x / G, wy: w.y / G, part: id });
+  };
+  const startLongPress = (e: React.PointerEvent, target: Element, sx: number, sy: number) => {
+    clearLongPress();
+    const fingerPart = touchPartAt(scene.parts, { x: toWorld(e).x / G, y: toWorld(e).y / G }, editor.get().camera.zoom * G);
+    const id = e.pointerId;
+    const timer = window.setTimeout(() => {
+      longPress.current = null;
+      const d = drag.current;
+      // Only a finger that stayed put on a part, a wire or the board; never mid-wire or mid-move.
+      if (activePointer.current !== id || touches.current.size > 1) return;
+      if (d && !(d.type === "pan" || ((d.type === "move" || d.type === "seg") && !d.moved))) return;
+      cancelPointerGesture(true);
+      if (navigator.vibrate) navigator.vibrate(8);
+      openMenuAt(target, sx, sy, fingerPart);
+    }, LONG_PRESS_MS);
+    longPress.current = { id, sx, sy, timer };
+  };
+
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.pointerType === "touch") {
       const { sx, sy } = local(e);
       touches.current.set(e.pointerId, { x: sx, y: sy });
       if (touches.current.size === 2) {
+        clearLongPress();
         // a second finger turns whatever the first one started into a pinch
         cancelPointerGesture(true);
         const { mid, dist } = pinchState();
@@ -595,6 +651,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
     const w = toWorld(e);
     const s = editor.get();
     editor.set({ quickAdd: null });
+    if (e.pointerType === "touch" && tool !== "hand") startLongPress(e, target, sx, sy);
 
     if (e.button === 1 || e.button === 2 || tool === "hand" || keyState.space) {
       if (e.button === 2) return;
@@ -620,9 +677,13 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
     }
 
     const pinEl = target.closest("[data-pin]");
+    // A fingertip that lands just outside a small part (a switch drawn 20 px tall) still means that part:
+    // every part is at least 44 × 44 screen pixels to a finger.
+    const fingerPart = e.pointerType === "touch" && !lod && !pinEl && !target.closest("[data-part],[data-note],[data-wire-end]")
+      ? touchPartAt(scene.parts, { x: w.x / G, y: w.y / G }, s.camera.zoom * G) : null;
     // Keep interior controls easy to click; the surrounding canvas acquires ports within 22 screen pixels.
     const pp = pinEl ? pinOf(pinEl.getAttribute("data-part-of")!, pinEl.getAttribute("data-pin")!)
-      : lod || target.closest("[data-note]") ? null : nearestPin(w, undefined, target.closest("[data-part]") ? 8 : PORT_ACQUISITION_PX);
+      : lod || target.closest("[data-note]") ? null : nearestPin(w, undefined, target.closest("[data-part]") || fingerPart ? 8 : PORT_ACQUISITION_PX);
     if (pp) {
         drag.current = { type: "wire", from: { part: pp.part, pin: pp.spec.id, dir: pp.spec.dir }, pin: pp, cur: w, target: null };
         setDragView({ ...drag.current });
@@ -632,7 +693,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
 
     const partEl = target.closest("[data-part]");
     const noteEl = target.closest("[data-note]");
-    const id = partEl?.getAttribute("data-part") ?? noteEl?.getAttribute("data-note");
+    const id = partEl?.getAttribute("data-part") ?? noteEl?.getAttribute("data-note") ?? fingerPart;
     if (id) {
       const part = partOf(id);
       const inputAction = part ? inputActionAt(part, s.project, { x: w.x / G, y: w.y / G }, e) : null;
@@ -697,6 +758,11 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
+    const held = longPress.current;
+    if (held && held.id === e.pointerId) {
+      const p = local(e);
+      if (Math.hypot(p.sx - held.sx, p.sy - held.sy) > TOUCH_SLOP_PX) clearLongPress();
+    }
     if (e.pointerType === "touch" && touches.current.has(e.pointerId)) {
       const p = local(e);
       touches.current.set(e.pointerId, { x: p.sx, y: p.sy });
@@ -732,7 +798,8 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
       editor.set({ selection: [...new Set([...d.base, ...hit, ...notes])] });
       setDragView({ ...d });
     } else if (d.type === "move") {
-      if (!d.moved && Math.hypot(sx - d.sx, sy - d.sy) < 4) return;
+      // A fingertip wobbles while tapping: a tap on a switch must flip it, not nudge the part.
+      if (!d.moved && Math.hypot(sx - d.sx, sy - d.sy) < (e.pointerType === "touch" ? TOUCH_SLOP_PX : 4)) return;
       const dx = Math.round(w.x / G - d.gx);
       // A pin one cell off its partner's row takes that row, so the wire runs straight (⌘/Ctrl: no snapping).
       const snap = e.metaKey || e.ctrlKey ? { dy: Math.round(w.y / G - d.gy), guide: null } : snapStraight(d.anchors, dx, Math.round(w.y / G - d.gy));
@@ -742,7 +809,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
       live((c) => applySelectionMove(c, d, dx, dy));
     } else if (d.type === "seg") {
       d.cur = { x: w.x / G, y: w.y / G };
-      if (!d.moved && Math.hypot(sx - d.sx, sy - d.sy) < 4) return;
+      if (!d.moved && Math.hypot(sx - d.sx, sy - d.sy) < (e.pointerType === "touch" ? TOUCH_SLOP_PX : 4)) return;
       if (!d.moved) {
         d.moved = true;
         beginGesture();
@@ -764,6 +831,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
   };
 
   const onPointerUp = (e: React.PointerEvent) => {
+    if (longPress.current?.id === e.pointerId) clearLongPress();
     if (e.pointerType === "touch") {
       touches.current.delete(e.pointerId);
       if (pinch.current) {
@@ -1012,6 +1080,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
         onPointerUp={onPointerUp}
         onPointerCancel={(e) => {
           // the system took the gesture (a phone's back swipe, a call): forget that finger
+          if (longPress.current?.id === e.pointerId) clearLongPress();
           touches.current.delete(e.pointerId);
           if (touches.current.size < 2) pinch.current = null;
           if (activePointer.current === e.pointerId) cancelPointerGesture();
@@ -1030,13 +1099,11 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
         onDoubleClick={onDoubleClick}
         onContextMenu={(e) => {
           e.preventDefault();
+          // A touch long-press is handled by our own timer (iOS never sends contextmenu); ignore the
+          // browser's copy of it so the menu doesn't open twice.
+          if (longPress.current || (activePointer.current === null && touches.current.size > 0)) return;
           const { sx, sy } = local(e);
-          const w = toWorld(e);
-          const target = e.target as Element;
-          const id = target.closest("[data-part]")?.getAttribute("data-part") ?? target.closest("[data-note]")?.getAttribute("data-note") ?? undefined;
-          if (id && !editor.get().selection.includes(id)) editor.set({ selection: [id] });
-          if (!id && !wireAt(target, w)) editor.set({ selection: [] });
-          setMenu({ sx, sy, wx: w.x / G, wy: w.y / G, part: id });
+          openMenuAt(e.target as Element, sx, sy);
         }}
       >
         <SvgDefs />

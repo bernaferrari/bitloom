@@ -997,8 +997,8 @@ kbd {
   transform: translateX(-50%);
   padding: 4px 8px;
   border-radius: 6px;
-  background: #000;
-  color: var(--text);
+  background: #1f2430;
+  color: #ffffff;
   font-size: 11px;
   white-space: nowrap;
   pointer-events: none;
@@ -1866,41 +1866,54 @@ kbd {
   filter: drop-shadow(0 0 6px var(--accent));
 }
 
-/* ---------- Context menu ---------- */
+/* ---------- Context menu (right-click, or press and hold on touch) ---------- */
 .ctx {
   position: absolute;
   min-width: 200px;
-  padding: 5px;
-  border-radius: 12px;
-  background: rgba(18, 21, 29, 0.97);
-  border: 1px solid var(--line-2);
-  box-shadow: var(--shadow);
+  padding: 4px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
+  color: var(--text);
   z-index: 40;
   animation: pop 120ms var(--ease);
-  backdrop-filter: blur(12px);
 }
 .ctx button {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 9px;
-  height: 30px;
-  padding: 0 9px;
-  border-radius: 7px;
-  color: var(--text-2);
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: var(--text-sm);
   text-align: left;
 }
-.ctx button:hover {
+.ctx button:hover,
+.ctx button:focus-visible {
   background: var(--accent-bg);
-  color: var(--text);
 }
 .ctx button kbd {
   margin-left: auto;
+  color: var(--text-3);
 }
 .ctx hr {
   border: 0;
   border-top: 1px solid var(--line);
   margin: 4px 2px;
+}
+@media (pointer: coarse) {
+  /* a fingertip needs a 44 px row; keyboard keys are noise on a phone */
+  .ctx button {
+    height: 44px;
+    padding: 0 12px;
+    font-size: var(--text-md);
+  }
+  .ctx button kbd {
+    display: none;
+  }
 }
 .crash {
   height: 100%;

@@ -424,6 +424,14 @@ export function CMOS({ onSolve, solved }: WidgetProps) {
       <Goal
         text={goalText}
         done={solved}
+        how={T(
+          "Tap the input buttons to flip them, and watch which switches close.",
+          "Toque nos botões de entrada para trocá-los e veja quais chaves fecham.",
+          "Touche les boutons d’entrée pour les basculer et regarde quels interrupteurs se ferment.",
+          "इनपुट बटन पर टैप करके उन्हें पलटो, और देखो कौन-से स्विच बंद होते हैं।",
+          "點輸入按鈕來切換，看看哪些開關會接通。",
+          "点输入按钮来切换，看看哪些开关会接通。",
+        )}
         sub={!free && round < ROUNDS.length ? `${round}/${ROUNDS.length}` : undefined}
       />
       <div className="w-split">
@@ -441,6 +449,34 @@ export function CMOS({ onSolve, solved }: WidgetProps) {
             ))}
           </div>
           <div className={`bignum${out ? " hit" : ""}`}>out = {out}</div>
+          <ul className="cs-cmos-key">
+            <li>
+              <b>P</b>
+              {t(
+                T(
+                  "top switches: closed when their input is 0",
+                  "chaves de cima: fechadas quando a entrada é 0",
+                  "interrupteurs du haut : fermés quand leur entrée vaut 0",
+                  "ऊपर के स्विच: इनपुट 0 हो तो बंद",
+                  "上方開關：輸入為 0 時接通",
+                  "上方开关：输入为 0 时接通",
+                ),
+              )}
+            </li>
+            <li>
+              <b>N</b>
+              {t(
+                T(
+                  "bottom switches: closed when their input is 1",
+                  "chaves de baixo: fechadas quando a entrada é 1",
+                  "interrupteurs du bas : fermés quand leur entrée vaut 1",
+                  "नीचे के स्विच: इनपुट 1 हो तो बंद",
+                  "下方開關：輸入為 1 時接通",
+                  "下方开关：输入为 1 时接通",
+                ),
+              )}
+            </li>
+          </ul>
           <p className="w-note">
             {upOn
               ? t(
@@ -492,6 +528,7 @@ function CmosDiagram({
   up: boolean;
   down: boolean;
 }) {
+  const t = useTx();
   const W = 220;
   const H = 260;
   const cx = W / 2;
@@ -530,8 +567,10 @@ function CmosDiagram({
             />
           )}
           <text x={x - 20} y={ym + 4} textAnchor="end" className="fet-label">
-            {pmos ? "P" : "N"}
-            <tspan className={v[n.input] ? "hi" : "lo"}>{n.input}</tspan>
+            <tspan className="cs-fet-kind">{pmos ? "P" : "N"}</tspan>
+            <tspan dx={2} className={v[n.input] ? "hi" : "lo"}>
+              {n.input}
+            </tspan>
           </text>
         </g>,
       );
@@ -572,14 +611,14 @@ function CmosDiagram({
   draw(g.pull, cx, 30, 120, true, up);
   draw(g.down, cx, 140, 230, false, down);
   return (
-    <svg width={W + 40} height={H} className="cmos">
+    <svg width={W + 40} height={H} viewBox={`0 0 ${W + 40} ${H}`} className="cmos cs-cmos-svg">
       <line x1={20} y1={30} x2={W + 20} y2={30} className="rail vdd" />
-      <text x={W + 22} y={34} className="rail-label">
-        VDD (1)
+      <text x={20} y={20} className="rail-label">
+        {t(T("Power · VDD = 1", "Energia · VDD = 1", "Alimentation · VDD = 1", "पावर · VDD = 1", "電源 · VDD = 1", "电源 · VDD = 1"))}
       </text>
       <line x1={20} y1={230} x2={W + 20} y2={230} className="rail gnd" />
-      <text x={W + 22} y={234} className="rail-label">
-        GND (0)
+      <text x={20} y={248} className="rail-label">
+        {t(T("Ground · GND = 0", "Terra · GND = 0", "Masse · GND = 0", "ग्राउंड · GND = 0", "接地 · GND = 0", "接地 · GND = 0"))}
       </text>
       {els}
       <line

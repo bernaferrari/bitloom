@@ -5,7 +5,6 @@ import { tx, type Text } from "../i18n";
 import { editor, loadProject, toast } from "../state/editor";
 import { sfx } from "../ui/sound";
 import { useStore } from "../state/store";
-import { getProgress } from "../state/storage";
 import { levelById } from "../game/levels";
 import { EXAMPLES } from "../game/examples";
 import { startLevel } from "../ui/LevelPanel";
@@ -18,9 +17,11 @@ import { T, useTx } from "./kit";
 import "./install";
 import "./course.css";
 import { WIDGETS } from "./registry";
-import { markDone, readDone } from "./progress";
+import { markDone, readDone, sectionDone } from "./progress";
 import { markTopicComplete } from "../game/research";
-import { notifyProgress } from "../ui/Objectives";
+import { goToNode, notifyProgress } from "../ui/Objectives";
+import { programText } from "../cpu8/programCopy";
+import { practiceFor } from "./practice";
 
 /* ---------- Copy ---------- */
 
@@ -42,16 +43,40 @@ const C = {
   idea: T("The idea", "A ideia", "L’idée", "आइडिया", "核心概念", "核心概念"),
   deeper: T("Go deeper", "Ir mais fundo", "Approfondir", "और गहराई में", "深入一點", "再深入一点"),
   deeperSub: T("University level", "Nível universitário", "Niveau universitaire", "यूनिवर्सिटी लेवल", "大學程度", "大学水平"),
-  tryEditor: T("Try it in the editor", "Experimente no editor", "Essaie dans l’éditeur", "एडिटर में आज़माओ", "在編輯器裡試試", "在编辑器里试试"),
   openAgain: T("Open again", "Abrir de novo", "Rouvrir", "फिर से खोलो", "再次開啟", "再次打开"),
-  labSub: T(
-    "Opens in the circuit editor. Come back here when you're done.",
-    "Abre no editor de circuitos. Volte aqui quando terminar.",
-    "S’ouvre dans l’éditeur de circuits. Reviens ici quand tu as fini.",
-    "सर्किट एडिटर में खुलेगा। पूरा होने पर यहीं वापस आओ।",
-    "會在電路編輯器中開啟。完成後回到這裡。",
-    "会在电路编辑器中打开。完成后回到这里。",
+  labPuzzle: T("Puzzle", "Desafio", "Défi", "पहेली", "關卡", "关卡"),
+  labCircuit: T("Ready-made circuit", "Circuito pronto", "Circuit tout prêt", "तैयार सर्किट", "現成電路", "现成电路"),
+  labPuzzleSub: T(
+    "Solve it on the board and this step is ticked. The Course button brings you back.",
+    "Resolva na placa e este passo fica marcado. O botão Curso traz você de volta.",
+    "Résous-le sur la planche et cette étape est cochée. Le bouton Cours te ramène ici.",
+    "इसे बोर्ड पर हल करो, यह स्टेप पूरा हो जाएगा। कोर्स बटन तुम्हें वापस ले आएगा।",
+    "在電路板上解開它，這一步就會打勾。按「課程」按鈕就能回來。",
+    "在电路板上解开它，这一步就会打勾。按“课程”按钮就能回来。",
   ),
+  labCircuitSub: T(
+    "Opens running in the editor, so you can poke at it. The Course button brings you back.",
+    "Abre rodando no editor, para você mexer. O botão Curso traz você de volta.",
+    "S’ouvre en marche dans l’éditeur, pour que tu le manipules. Le bouton Cours te ramène ici.",
+    "एडिटर में चलता हुआ खुलेगा, ताकि तुम छेड़छाड़ कर सको। कोर्स बटन तुम्हें वापस ले आएगा।",
+    "會在編輯器中直接執行，讓你動手玩。按「課程」按鈕就能回來。",
+    "会在编辑器中直接运行，让你动手玩。按“课程”按钮就能回来。",
+  ),
+  openPuzzle: T("Open puzzle", "Abrir desafio", "Ouvrir le défi", "पहेली खोलो", "開啟關卡", "打开关卡"),
+  openCircuit: T("Open circuit", "Abrir circuito", "Ouvrir le circuit", "सर्किट खोलो", "開啟電路", "打开电路"),
+  playAgain: T("Play again", "Jogar de novo", "Rejouer", "फिर खेलो", "再玩一次", "再玩一次"),
+  practise: T("Practise it on the Puzzle map", "Pratique no Mapa de desafios", "Entraîne-toi sur la carte des défis", "पहेली मैप पर अभ्यास करो", "到關卡地圖練習", "到关卡地图练习"),
+  practiseSub: T(
+    "Puzzles that use this lesson. Each one you solve counts towards this skill on your Progress page.",
+    "Desafios que usam esta lição. Cada um resolvido conta para esta habilidade na página Progresso.",
+    "Des défis qui utilisent cette leçon. Chacun résolu compte pour cette compétence dans ta Progression.",
+    "इस पाठ वाली पहेलियाँ। हर हल की गई पहेली तुम्हारी प्रगति में इस कौशल को बढ़ाती है।",
+    "會用到這一課的關卡。每解開一關，都會算進「進度」頁上的這項技能。",
+    "会用到这一课的关卡。每解开一关，都会算进“进度”页上的这项技能。",
+  ),
+  locked: T("Unlocks on the map", "Libera no mapa", "Se débloque sur la carte", "मैप पर खुलेगा", "在地圖上解鎖", "在地图上解锁"),
+  solved: T("Solved", "Resolvido", "Résolu", "हल हो गया", "已解開", "已解开"),
+  cpuProgram: T("CPU program", "Programa da CPU", "Programme CPU", "CPU प्रोग्राम", "CPU 程式", "CPU 程序"),
   done: T("Done", "Feito", "Fait", "पूरा", "已完成", "已完成"),
   rank: T("Your rank", "Seu nível", "Ton rang", "तुम्हारी रैंक", "你的等級", "你的等级"),
   newRank: T("New rank:", "Novo nível:", "Nouveau rang :", "नई रैंक:", "新等級：", "新等级："),
@@ -69,11 +94,7 @@ const fill = (s: string, n: number, m: number) => s.replace("{n}", String(n)).re
 
 /* ---------- Progress ---------- */
 
-export function sectionDone(topic: Topic, s: Section, done: Record<string, boolean>) {
-  if (done[`${topic.id}/${s.id}`]) return true;
-  if (s.lab?.level && getProgress()[s.lab.level]) return true;
-  return false;
-}
+export { sectionDone };
 
 export const RANKS = [
   { at: 0, title: T("Bit Apprentice", "Aprendiz de Bits", "Apprenti des bits", "बिट अप्रेंटिस", "位元學徒", "比特学徒") },
@@ -363,6 +384,7 @@ export function Course() {
                     <I.arrowRight size={14} />
                   </button>
                 </nav>
+                <Practice topic={topic} />
               </>
             )}
           </div>
@@ -427,7 +449,7 @@ function SectionCard({
     } else if (lab.example) {
       const ex = EXAMPLES.find((e) => e.id === lab.example);
       if (ex) {
-        loadProject(ex.build());
+        loadProject(ex.build(editor.get().locale));
         editor.set({ running: true, ...(ex.speed ? { speed: ex.speed } : {}) });
         markDone(`${topic.id}/${section.id}`);
       }
@@ -451,12 +473,13 @@ function SectionCard({
             <I.flask size={20} />
           </span>
           <div className="cs-lab-text">
+            <small>{t(section.lab.level ? C.labPuzzle : C.labCircuit)}</small>
             <b>{t(section.lab.label)}</b>
-            <span>{t(C.labSub)}</span>
+            <span>{t(section.lab.level ? C.labPuzzleSub : C.labCircuitSub)}</span>
           </div>
           <button className={`btn cs-btn${!W && !done ? " cs-primary" : ""}`} onClick={openLab}>
             {done && <I.check size={14} />}
-            {done ? t(C.openAgain) : t(C.tryEditor)}
+            {done ? t(section.lab.level ? C.playAgain : C.openAgain) : t(section.lab.level ? C.openPuzzle : C.openCircuit)}
             <I.arrowRight size={14} />
           </button>
         </div>
@@ -484,6 +507,48 @@ function SectionCard({
         )}
       </div>
     </article>
+  );
+}
+
+/** The map puzzles that practise this lesson, with their honest state: solved, open or still locked. */
+function Practice({ topic }: { topic: Topic }) {
+  const t = useTx();
+  const locale = useStore(editor, (s) => s.locale);
+  const items = useMemo(() => practiceFor(topic), [topic]);
+  if (!items.length) return null;
+  return (
+    <section className="cs-practice" aria-labelledby="cs-practice-title">
+      <h3 id="cs-practice-title">{t(C.practise)}</h3>
+      <p>{t(C.practiseSub)}</p>
+      <ul>
+        {items.map(({ node, state }) => {
+          const title = node.kind === "program" ? programText(locale, node.ref, "title") || t(node.title) : t(node.title);
+          return (
+            <li key={node.id}>
+              <button
+                className="cs-practice-item"
+                data-state={state}
+                disabled={state === "locked"}
+                onClick={() => {
+                  goToNode(node);
+                  if (node.kind === "level") editor.set({ fromCourse: true, screen: "editor" });
+                }}
+              >
+                <span className="cs-practice-icon" aria-hidden>
+                  {state === "done" ? <I.check size={13} /> : state === "locked" ? <I.lock size={13} /> : <I.play size={12} />}
+                </span>
+                <span className="cs-practice-text">
+                  <b>{title}</b>
+                  <small>
+                    {state === "done" ? t(C.solved) : state === "locked" ? t(C.locked) : node.kind === "program" ? t(C.cpuProgram) : t(C.labPuzzle)}
+                  </small>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

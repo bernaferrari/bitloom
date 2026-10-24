@@ -120,3 +120,23 @@ describe("campaign levels are solvable", () => {
     expect(r.gates).toBe(3);
   });
 });
+
+describe("phone layout for small puzzles", () => {
+  it("brings switches and lights closer, and the reference still passes", async () => {
+    const { placeReference, referenceWidth } = await import("./solutions");
+    for (const id of ["wire", "not", "and", "or", "anotb", "gate", "dec1", "xor"]) {
+      const level = levelById(id)!;
+      const wide = buildLevelProject(level);
+      // Same rule as the phone layout in LevelPanel: room for the reference, never wider than the default.
+      const gap = Math.max(10, (referenceWidth(id) ?? 0) + 6);
+      const p = buildLevelProject(level, gap < 22 ? { gap } : {});
+      const main = p.circuits[p.main]!;
+      const span = (c: typeof main) => Math.max(...c.parts.map((x) => x.x)) - Math.min(...c.parts.map((x) => x.x));
+      expect(span(main)).toBeLessThanOrEqual(span(wide.circuits[wide.main]!));
+      const ref = placeReference(level, main, p, "full", "r_");
+      main.parts.push(...ref.parts);
+      main.wires.push(...ref.wires);
+      expect(runLevel(level, p).pass, id).toBe(true);
+    }
+  });
+});

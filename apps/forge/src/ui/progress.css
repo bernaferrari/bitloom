@@ -311,6 +311,68 @@
   color: var(--sig-high-ink);
 }
 
+/* Two ways forward: pick up the lesson (secondary) or play what's next on the map (primary). */
+.cs-progress-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.cs-progress-resume {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 20px 8px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+  box-shadow: var(--shadow-1);
+}
+.cs-progress-resume:hover {
+  background: var(--panel-2);
+}
+.cs-progress-resume:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+.cs-progress-resume-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent-bg);
+  color: var(--accent-2);
+}
+.cs-progress-resume span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+.cs-progress-resume small {
+  color: var(--text-2);
+  font-size: var(--text-xs);
+}
+.cs-progress-resume b {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+/* Quiet factory-style tallies: exact counts in mono, never louder than the names. */
+.cs-progress-part h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cs-progress-tally {
+  color: var(--text-3);
+  font: 500 var(--text-xs) var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 860px) {
   .cs-progress-parts,
   .cs-progress-ideas {
@@ -321,7 +383,12 @@
   .cs-progress-body {
     padding: 20px 16px 64px;
   }
-  .cs-progress-next {
+  .cs-progress-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+  .cs-progress-next,
+  .cs-progress-resume {
     width: 100%;
   }
   .cs-progress-stats {
@@ -330,7 +397,20 @@
   .cs-progress-stat b {
     font-size: 24px;
   }
+  /* Eight badges in two calm rows instead of a long scroll of cards. */
   .cs-progress-badges {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .cs-progress-badge {
+    gap: 4px;
+    padding: 10px 4px;
+  }
+  .cs-progress-badge b {
+    font-size: var(--text-xs);
+  }
+  .cs-progress-ring {
+    width: 40px;
+    height: 40px;
   }
 }

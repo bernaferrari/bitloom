@@ -801,3 +801,215 @@
   border-color: var(--accent);
   color: var(--accent-2);
 }
+
+/* ---------- Goal line: what to touch, and which round you're on ---------- */
+.course .cs-goal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.course .cs-goal-how {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+.course .cs-goal-how svg {
+  flex-shrink: 0;
+  color: var(--accent-2);
+}
+.course .cs-rounds {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+.course .cs-rounds-pips {
+  display: inline-flex;
+  gap: 4px;
+}
+.course .cs-rounds-pips i {
+  width: 16px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--line-2);
+  transition: background 160ms var(--ease);
+}
+.course .cs-rounds-pips i.cs-pip-now {
+  background: var(--accent);
+}
+.course .cs-rounds-pips i.cs-pip-done {
+  background: var(--sig-high);
+}
+
+/* ---------- CMOS: plain names for the rails and the two kinds of switch ---------- */
+.course .cs-cmos-svg {
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.course .cs-cmos-svg .cs-fet-kind {
+  fill: var(--text-3);
+  font-weight: 600;
+}
+.course .cs-cmos-key {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.course .cs-cmos-key li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.course .cs-cmos-key b {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--line-2);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font: 600 var(--text-xs) var(--mono);
+}
+
+/* ---------- Truth table: the map of 1s sits at its natural size ---------- */
+.course .cs-kmap-cap {
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.course table.cs-kmap {
+  width: auto;
+  align-self: flex-start;
+}
+.course .cs-kmap td.one {
+  background: color-mix(in srgb, var(--sig-high) 14%, var(--panel));
+  color: var(--cs-ok-ink);
+}
+.course .btn.cs-kmap-build {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  align-self: flex-start;
+  height: 40px;
+  padding: 0 16px;
+  font-weight: 600;
+}
+
+/* ---------- Lab card: say what kind of trip it is ---------- */
+.cs-lab-text small {
+  color: var(--accent-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+/* ---------- Practise it: the map puzzles behind this lesson ---------- */
+.cs-practice {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.cs-practice h3 {
+  margin: 0 0 4px;
+  color: var(--text);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.cs-practice p {
+  margin: 0 0 12px;
+  color: var(--text-3);
+  font-size: var(--text-sm);
+}
+.cs-practice ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cs-practice-item {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  text-align: start;
+  box-shadow: var(--shadow-1);
+  transition: border-color 120ms, box-shadow 120ms;
+}
+.cs-practice-item:hover:not(:disabled) {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-2);
+}
+.cs-practice-item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+.cs-practice-item:disabled {
+  background: var(--panel-2);
+  box-shadow: none;
+  cursor: default;
+}
+.cs-practice-icon {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-bg);
+  color: var(--accent-2);
+}
+.cs-practice-item[data-state="done"] .cs-practice-icon {
+  background: var(--sig-high);
+  color: var(--sig-high-ink);
+}
+.cs-practice-item[data-state="locked"] .cs-practice-icon {
+  background: var(--panel-3);
+  color: var(--text-3);
+}
+.cs-practice-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.cs-practice-text b {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-practice-text small {
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+.cs-practice-item:disabled .cs-practice-text b {
+  color: var(--text-2);
+}
+
+/* A formula is words, not a value: ink, not the green that means 1. */
+.course .formula b {
+  color: var(--text);
+}

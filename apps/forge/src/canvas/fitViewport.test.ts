@@ -101,3 +101,15 @@ describe("goal card docked at the left", () => {
     expect(lessonFitInsets(390, 788).left).toBe(12);
   });
 });
+
+describe("layout memory", () => {
+  it("asks for a new frame only after the board size really changed", async () => {
+    const { createLayoutMemory } = await import("./fitViewport");
+    const memory = createLayoutMemory();
+    expect(memory.changed("ws", 1440, 900)).toBe(false);
+    memory.remember("ws", 390, 844);
+    expect(memory.changed("ws", 400, 850)).toBe(false);
+    expect(memory.changed("ws", 1440, 900)).toBe(true);
+    expect(memory.changed("other", 1440, 900)).toBe(false);
+  });
+});
