@@ -1,0 +1,17 @@
+/* A fresh puzzle's building room (BuildZone2D.tsx): barely there, gone once you start. */
+.cs-build-zone {
+  fill: var(--accent);
+  fill-opacity: 0.018;
+  stroke: var(--accent);
+  stroke-opacity: 0.16;
+  stroke-width: 1.25;
+  stroke-dasharray: 5 6;
+  vector-effect: non-scaling-stroke;
+  transition: opacity 200ms var(--ease);
+}
+.cs-build-zone[data-build-zone="used"] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-build-zone { transition: none; }
+}

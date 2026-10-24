@@ -25,7 +25,7 @@ import {
   setWireViaLive,
   type Camera,
 } from "../state/editor";
-import { useStore } from "../state/store";
+import { createStore, useStore } from "../state/store";
 import { MachineBase, PartBody, PartLod, SvgDefs, machineRound, partHue, rotTransform, sigColor, type Sig } from "../render/PartBody";
 import { keyState } from "../ui/keys";
 import { viewport } from "./place";
@@ -44,6 +44,7 @@ import { orderById } from "../game/hub";
 import { signalView } from "../state/signalView";
 import { SignalFlow2D } from "./SignalFlow2D";
 import { WireGuide2D } from "./WireGuide2D";
+import { BuildZone2D } from "./BuildZone2D";
 import { setUserInput } from "../state/inputInteraction";
 import { canvasControlBox } from "./canvasOcclusion";
 import { STAGED_FILL, STAGED_FILL_PHONE, STAGED_MAX_ZOOM, createFitRequestTracker, createLayoutMemory, fitViewport, lessonFitInsets } from "./fitViewport";
@@ -51,7 +52,6 @@ import { LONG_PRESS_MS, TOUCH_SLOP_PX, touchPartAt } from "./touchTarget";
 import "./canvasInteraction.css";
 import { isFirstPixelProject } from "../game/firstPixel";
 import { levelById } from "../game/levels";
-import { placeReference } from "../game/solutions";
 import { inputActionAt, inputSelectionModifier, type InputAction } from "../render/inputControls";
 import { assessConnection, connectionCompatibility, resolveConnectionPort, type ConnectionPort } from "../model/connection";
 import { WirePreview } from "../ui/WirePreview";
@@ -180,6 +180,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
   const t = useT();
   const project = useStore(editor, (s) => s.project);
   const active = useStore(editor, (s) => s.active);
+  const levelPanel = useStore(editor, (s) => s.levelPanel);
   const selection = useStore(editor, (s) => s.selection);
   const cam = useStore(editor, (s) => s.camera);
   const tool = useStore(editor, (s) => s.tool);
@@ -423,6 +424,11 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
       const s = editor.get();
       const W = el.clientWidth || 800;
       const H = el.clientHeight || 600;
+      // A puzzle is staged: its gap was sized for the solution, so framing the pins frames the build room.
+      const staged = !!s.project.levelId && s.levelPanel && s.active === s.project.main;
+      // On a phone a puzzle's names sit above its switches and lights, so the width goes to the parts.
+      const above = staged && W < 600;
+      if (boardLabels.get().above !== above) boardLabels.set({ above });
       if (!c.parts.length && !c.notes.length) {
         editor.set({ camera: { zoom: 1.6, x: -W / 2 / 1.6, y: -H / 2 / 1.6 } });
         return;
@@ -439,26 +445,12 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
         const hub = s.project.workshop && p.id.startsWith("hub_");
         // Names sit outside the body: inputs on the left, outputs on the right, others above.
         const def = LIBRARY[p.kind];
-        const leftLabel = !hub && p.rot === 0 && (def?.boundary === "input" || p.kind === "clock" || p.kind === "const");
-        const rightLabel = !hub && p.rot === 0 && def?.boundary === "output";
-        x0 = Math.min(x0, p.x - (hub ? 6 : leftLabel ? labelRoom(p.label) : 0));
-        y0 = Math.min(y0, p.y - (hub ? 8 : 2));
-        x1 = Math.max(x1, p.x + bw + (hub ? 7 : rightLabel ? labelRoom(p.label) : 0));
+        const side = hub ? null : labelSideOf(p, above);
+        x0 = Math.min(x0, p.x - (hub ? 6 : side === "left" ? labelRoom(p.label) : 0));
+        y0 = Math.min(y0, p.y - (hub ? 8 : side === "top" && p.label ? 3 : 2));
+        x1 = Math.max(x1, p.x + bw + (hub ? 7 : side === "right" ? labelRoom(p.label) : 0));
         // Gates and chips carry a caption under the body ("both", "5 gates · 69 ps"): keep it in frame.
-        y1 = Math.max(y1, p.y + bh + (hub ? 4 : 1.2));
-      }
-      // A fresh puzzle frames the room its solution needs too, so the switches and the light sit as
-      // far apart as the circuit you will build, and the camera stages exactly that.
-      const staged = !!s.project.levelId && s.levelPanel && s.active === s.project.main;
-      const level = staged ? levelById(s.project.levelId) : undefined;
-      if (level && !c.parts.some((p) => !LIBRARY[p.kind]?.boundary)) {
-        for (const p of placeReference(level, c, s.project, "full", "fit_").parts) {
-          const b = partBounds(p, s.project);
-          x0 = Math.min(x0, b.x);
-          y0 = Math.min(y0, b.y);
-          x1 = Math.max(x1, b.x + b.w);
-          y1 = Math.max(y1, b.y + b.h + 1.2);
-        }
+        y1 = Math.max(y1, p.y + bh + (hub ? 4 : def?.boundary ? 0.6 : 1.2));
       }
       for (const n of c.notes) {
         x0 = Math.min(x0, n.x);
@@ -1288,6 +1280,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
             <NoteView key={n.id} note={n} selected={selSet.has(n.id)} editing={editingNote === n.id} onDone={() => setEditingNote(null)} />
           ))}
 
+          {project.levelId && levelPanel && active === project.main && !lod && !!levelById(project.levelId)?.allowed.length && <BuildZone2D circuit={circuit} project={project} />}
           {timingView && <TimingLayer parts={visParts} timing={timing} />}
           {!factory && !lod && <CircuitPhysics2D circuit={circuit} project={project} parts={visParts} />}
 
@@ -1627,19 +1620,29 @@ function SelectionFrame({ w, h }: { w: number; h: number }) {
  * A part's name sits where no wire can reach it: inputs on their left (their wire leaves right),
  * outputs on their right (their wire arrives left), anything else above.
  */
+/**
+ * Where a part's name sits: inputs (and clocks, constants) at the left, outputs at the right, everything
+ * else above. On a phone, a staged puzzle puts every name above, so the width goes to the parts.
+ */
+function labelSideOf(part: Part, above: boolean): "left" | "right" | "top" {
+  return above ? "top" : labelSide(part);
+}
+
+/** Names above the parts (a staged puzzle on a phone) or beside them (everywhere else). */
+export const boardLabels = createStore<{ above: boolean }>({ above: false });
+
 function PartLabel({ part, w, h, text }: { part: Part; w: number; h: number; text: string }) {
+  const above = useStore(boardLabels, (s) => s.above);
   if (!text) return null;
-  const def = LIBRARY[part.kind];
-  const left = def?.boundary === "input" || part.kind === "clock" || part.kind === "const";
-  const right = def?.boundary === "output" && part.rot === 0;
-  if (left && part.rot === 0) {
+  const side = labelSideOf(part, above);
+  if (side === "left") {
     return (
       <text x={-6} y={(h * G) / 2} className="part-label" textAnchor="end" dominantBaseline="central">
         {text}
       </text>
     );
   }
-  if (right) {
+  if (side === "right") {
     return (
       <text x={w * G + 6} y={(h * G) / 2} className="part-label" textAnchor="start" dominantBaseline="central">
         {text}
@@ -1656,7 +1659,7 @@ function PartLabel({ part, w, h, text }: { part: Part; w: number; h: number; tex
 /** Type a part's name where the board shows it. Enter or clicking away keeps it, Esc puts the old one back. */
 function BoardRename({ info, cam }: { info: PartInfo; cam: Camera }) {
   const part = info.part;
-  const side = labelSide(part);
+  const side = labelSideOf(part, boardLabels.get().above);
   const cancelled = useRef(false);
   const gx = side === "left" ? info.x0 : side === "right" ? info.x1 : (info.x0 + info.x1) / 2;
   const gy = side === "top" ? info.y0 : (info.y0 + info.y1) / 2;

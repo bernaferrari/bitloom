@@ -69,8 +69,12 @@ describe("a small logical instrument", () => {
     }
   });
 
-  it("retains the established one-bit footprint and left-center input", () => {
-    expect(LIBRARY.led!.geom(propsOf(light))).toEqual({ w: 2, h: 2, pins: [{ id: "i", dir: "in", side: "l", at: 1, width: 1 }] });
+  it("keeps a switch-height bulb on a 3×2 footprint with its input at the left centre, on the grid", () => {
+    expect(LIBRARY.led!.geom(propsOf(light))).toEqual({ w: 3, h: 2, pins: [{ id: "i", dir: "in", side: "l", at: 1, width: 1 }] });
+    // The dome is 1.1–1.2× a switch's height (both parts are 2 cells tall).
+    const dome = Number(render().querySelector("[data-light-lens]")?.getAttribute("r")) * 2;
+    expect(dome / 20).toBeGreaterThanOrEqual(1.1);
+    expect(dome / 20).toBeLessThanOrEqual(1.2);
     expect(render().querySelector(".interactive, [tabindex], button")).toBeNull();
   });
 
@@ -89,7 +93,7 @@ describe("a small logical instrument", () => {
   it.each([0, 1, 2, 3] as Rot[])("keeps the bit upright at rotation %i without adding targets", (rot) => {
     const drawn = render({ v: 1, u: 0, w: 1 }, { part: { ...light, rot }, selected: true, factory: true, lite: true });
     // The lens sits beside its socket, so the bit turns about the lens centre, not the box centre.
-    expect(drawn.querySelector("text")?.parentElement?.getAttribute("transform")).toBe(`rotate(${-rot * 90} 11.5 10)`);
+    expect(drawn.querySelector("text")?.parentElement?.getAttribute("transform")).toBe(`rotate(${-rot * 90} 17.75 10)`);
     expect(drawn.querySelector('[stroke="var(--accent)"]')).not.toBeNull();
     expect(drawn.querySelector(".interactive, [tabindex], button")).toBeNull();
   });

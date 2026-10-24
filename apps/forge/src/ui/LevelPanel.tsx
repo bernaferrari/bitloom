@@ -51,12 +51,16 @@ import { ArcFreeBuild, ArcInside, ArcSteps, ArcWin } from "./game/ArcSteps";
  * in a sea of paper. Chosen once, when the puzzle is first built; a saved puzzle keeps its own layout.
  * Very wide solutions (a whole datapath) keep the default board.
  */
+const MAX_STAGED_GAP = 16;
+
 function stagedLevelLayout(level: Level): LevelLayout {
   if (level.frame || level.cpu || level.carry) return {};
   if ([...level.inputs, ...level.outputs].some((io) => (io.bits ?? 1) > 1)) return {};
   const width = referenceWidth(level.id);
   if (width === null || width > 40) return {};
-  return { gap: Math.max(6, width + 4) };
+  // By puzzle 3 the parts bar holds your own chips, so the NAND-only reference overstates the room you
+  // need: cap it, and the board stays big enough to read (a switch ≥ 110 px on a laptop).
+  return { gap: Math.min(MAX_STAGED_GAP, Math.max(6, width + 4)) };
 }
 
 export function startLevel(level: Level) {

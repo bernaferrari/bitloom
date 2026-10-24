@@ -280,7 +280,8 @@ const defs: PartDef[] = [
     defaults: { color: "#ffc93c" },
     props: [{ key: "color", label: "Colour", type: "color" }],
     boundary: "output",
-    geom: () => ({ w: 2, h: 2, pins: [{ id: "i", dir: "in", side: "l", at: 1, width: 1 }] }),
+    // A bulb in its socket: the dome is about as tall as a switch (1.1×), so a light never reads as an afterthought.
+    geom: () => ({ w: 3, h: 2, pins: [{ id: "i", dir: "in", side: "l", at: 1, width: 1 }] }),
     transistors: () => 0,
     pkg: () => "LED",
   },

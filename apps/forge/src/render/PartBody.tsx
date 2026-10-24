@@ -546,29 +546,35 @@ function PartBodyImpl(p: BodyProps) {
       const custom = String(props.color ?? "#ffc93c");
       const light = lightAppearance(signal, custom);
       const high = light.state === "high";
-      const socket = Math.min(W, H) * 0.15;
-      const lx = cx + socket / 2;
-      const r = Math.min(W - socket, H) / 2 - 0.75;
-      const collarH = r * 1.05;
+      // The dome is 1.15× the height of the part (a switch is the same height), standing a little proud of
+      // the 3×2 footprint top and bottom like a real bulb; the socket fills the cell at the pin side.
+      const r = Math.min(H * 0.575, (W - 5) / 2);
+      const lx = W - r - 0.75;
+      const collarX = 0.75;
+      const collarW = lx - r - collarX + 2.5;
+      const collarH = H * 0.6;
       const fill = high ? light.lens : light.state === "unknown" ? "var(--bulb-x)" : `color-mix(in srgb, ${custom} 16%, var(--bulb-off))`;
       const rim = selected ? "var(--accent)" : light.state === "unknown" ? "var(--sig-x)" : high ? "var(--bulb-rim-on)" : "var(--bulb-rim-off)";
       return (
         <g data-light-state={unplugged ? "unplugged" : light.state}>
           {p.factory && <Depth d={circ(lx, cy, r)} rot={rot} />}
           <g pointerEvents="none">
-            <rect x={0.75} y={cy - collarH / 2} width={socket + 3.25} height={collarH} rx={1.5} fill="var(--bulb-socket)" stroke="var(--bulb-rim-off)" strokeWidth={1} />
-            <path d={`M${0.75 + socket * 0.38} ${cy - collarH / 2 + 1.1} v${collarH - 2.2} M${0.75 + socket * 0.82} ${cy - collarH / 2 + 1.1} v${collarH - 2.2}`} stroke="var(--bulb-rim-off)" strokeWidth={0.7} strokeLinecap="round" />
+            <rect x={collarX} y={cy - collarH / 2} width={collarW} height={collarH} rx={2} fill="var(--bulb-socket)" stroke="var(--bulb-rim-off)" strokeWidth={1} />
+            <path d={[0.3, 0.55, 0.8].map((f) => `M${collarX + (collarW - 2.5) * f} ${cy - collarH / 2 + 1.2} v${collarH - 2.4}`).join(" ")} stroke="var(--bulb-rim-off)" strokeWidth={0.8} strokeLinecap="round" />
           </g>
           {/* Like a real LED the lens warms up fast (~70 ms) and cools a little slower (~140 ms); the faint
               halo is always drawn so it can fade instead of popping. */}
           <circle cx={lx} cy={cy} r={r + 4} fill={custom} opacity={high ? 0.24 : 0} className="cs-bulb-halo" pointerEvents="none" />
           <circle data-light-lens="" cx={lx} cy={cy} r={r} fill={fill} stroke={rim} strokeWidth={selected ? 2 : 1.25} strokeDasharray={light.state === "unknown" && !selected ? "2.4 2" : undefined} className="cs-bulb-lens" />
+          {/* Light falls from above whichever way the bulb is turned: the shade and highlight stay upright. */}
+          <Upright rot={rot} cx={lx} cy={cy}>
           <g pointerEvents="none">
             {/* the shaded underside of the glass */}
             <path d={`M${lx - r * 0.9} ${cy + r * 0.2} A${r * 0.92} ${r * 0.92} 0 0 0 ${lx + r * 0.9} ${cy + r * 0.2} A${r * 1.05} ${r * 0.75} 0 0 1 ${lx - r * 0.9} ${cy + r * 0.2}Z`} fill="var(--bulb-shade)" />
             {/* the highlight on the dome */}
             <ellipse cx={lx - r * 0.36} cy={cy - r * 0.42} rx={r * 0.34} ry={r * 0.2} transform={`rotate(-35 ${lx - r * 0.36} ${cy - r * 0.42})`} fill="var(--bulb-shine)" opacity={high ? 0.85 : 1} className="cs-bulb-glint" />
           </g>
+          </Upright>
           <Upright rot={rot} cx={lx} cy={cy}>
             <text x={lx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" className="mono-small" fill={high ? light.ink : light.state === "unknown" ? "var(--sig-x-text)" : "var(--bulb-ink-off)"}>{unplugged ? "" : light.text}</text>
           </Upright>

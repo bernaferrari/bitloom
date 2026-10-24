@@ -26,9 +26,9 @@ export function lessonFitInsets(width: number, height: number, card?: ScreenBox,
 /**
  * A staged board (a puzzle beside its goal card): the starting parts plus the room the solution needs
  * fill about this share of the free area on the limiting side (labels included, so the parts themselves
- * take about 55–60%): a switch reads as a real toggle and the board feels composed, not lost in paper.
+ * take about 70–78%): a switch reads as a real toggle and the board feels composed, not lost in paper.
  */
-export const STAGED_FILL = 0.72;
+export const STAGED_FILL = 0.84;
 /** A phone has no width to spare: nearly the whole free width goes to the circuit. */
 export const STAGED_FILL_PHONE = 0.94;
 /** Never so close that one switch turns into a cartoon (a 4-cell switch is ~170 px here). */
