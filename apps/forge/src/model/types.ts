@@ -39,6 +39,10 @@ export interface Wire {
    * so moving the part back restores them). Double-click a wire to clear it.
    */
   via?: Vec[];
+  /** Tag colour (src/model/wireTags.ts): a coloured sleeve near both ends. Never a signal colour. */
+  tag?: import("./wireTags").WireTag;
+  /** A name printed on the wire like a cable marker ("carry", "addr[3:0]"); the net's name in Verilog. */
+  label?: string;
 }
 
 export interface Note {

@@ -145,6 +145,25 @@ export const I = {
       <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
     </>,
   ),
+  cut: make(
+    <>
+      <circle cx="6" cy="18" r="3" />
+      <circle cx="18" cy="18" r="3" />
+      <path d="M8.2 15.8L19 4M15.8 15.8L5 4" />
+    </>,
+  ),
+  paste: make(
+    <>
+      <path d="M9 4h6v3H9z" />
+      <path d="M15 5h2a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2h2" />
+    </>,
+  ),
+  tag: make(
+    <>
+      <path d="M3 12V4h8l10 10-8 8z" />
+      <circle cx="7.5" cy="8.5" r="1.5" />
+    </>,
+  ),
   edit: make(
     <>
       <path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16z" />

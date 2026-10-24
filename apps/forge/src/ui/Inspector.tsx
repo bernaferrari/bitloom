@@ -45,6 +45,7 @@ import { PicturePanel } from "./PicturePanel";
 import { signalInspectorText, signalRuleKey } from "./signalInspectorCopy";
 import { workbenchEntryCopy } from "./workbenchEntryCopy";
 import { WireCrossingDetails } from "./WireCrossingDetails";
+import { WireTagFields } from "./WireTagFields";
 import { NandPackagePanel } from "./NandPackagePanel";
 import { MemoryInspector } from "./MemoryInspector";
 import { SignalWatchControls, SignalWatchPanel } from "./SignalWatches";
@@ -720,12 +721,15 @@ function WireInspector({ id }: { id: string }) {
           <I.wire size={18} />
         </div>
         <div>
-          <h3>{inspectorText(locale, "wire")}</h3>
+          <h3>{w.label || inspectorText(locale, "wire")}</h3>
           <p>
             {name(from)}.{w.from.pin} → {name(to)}.{w.to.pin}
           </p>
         </div>
       </div>
+      <section className="insp-section">
+        <WireTagFields wireId={id} key={id} />
+      </section>
       <WireCrossingDetails wireId={id} />
       <div className="actions">
         <button className="btn danger" onClick={deleteSelection}>

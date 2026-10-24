@@ -26,6 +26,9 @@ const copy = {
   nudge: ["Nudge the selection", "Mover a seleção aos poucos", "Décaler la sélection", "चयन को थोड़ा खिसकाएँ", "微調選取位置", "微调选择位置"],
   dragCopy: ["Copy while dragging", "Copiar ao arrastar", "Copier en glissant", "खींचते हुए कॉपी करें", "拖曳時複製", "拖动时复制"],
   note: ["Add a note", "Adicionar nota", "Ajouter une note", "नोट जोड़ें", "新增便條", "添加便签"],
+  dropHeld: ["Drop the held part", "Soltar a peça na mão", "Drop the held part", "Drop the held part", "Drop the held part", "Drop the held part"],
+  wireName: ["Name a wire", "Nomear um fio", "Name a wire", "Name a wire", "Name a wire", "Name a wire"],
+  wireColor: ["Tag colour of a wire", "Cor da etiqueta do fio", "Tag colour of a wire", "Tag colour of a wire", "Tag colour of a wire", "Tag colour of a wire"],
   connect: ["Connect two pins", "Ligar dois pinos", "Relier deux broches", "दो पिन जोड़ें", "連接兩個接腳", "连接两个引脚"],
   moveWire: ["Move a wire segment", "Mover um trecho do fio", "Déplacer un segment de fil", "तार का हिस्सा खिसकाएँ", "移動導線的一段", "移动导线的一段"],
   reattach: ["Move a wire end", "Mover a ponta do fio", "Déplacer l’extrémité d’un fil", "तार का सिरा खिसकाएँ", "移動導線端點", "移动导线端点"],
@@ -65,6 +68,7 @@ export const FREE_BUILD_SHORTCUTS: ShortcutGroup[] = [
     title: "build",
     rows: [
       ["pickPart", ["1", "…", "9"]],
+      ["dropHeld", ["↵"]],
       ["addAtCursor", ["/"]],
       ["rotate", ["R", "⇧R"]],
       ["duplicate", ["⌘D"]],
@@ -86,6 +90,8 @@ export const FREE_BUILD_SHORTCUTS: ShortcutGroup[] = [
       ["moveWire", ["dragWire"]],
       ["reattach", ["dragEnd"]],
       ["reroute", ["doubleClick"]],
+      ["wireName", ["L"]],
+      ["wireColor", ["C", "⇧C"]],
     ],
   },
   {
@@ -122,6 +128,7 @@ export const GAME_SHORTCUTS: ShortcutGroup = {
   title: "hotbar",
   rows: [
     ["pickPart", ["1", "…", "0"]],
+    ["dropHeld", ["↵"]],
     ["nextPage", ["Q"]],
     ["allParts", ["B"]],
     ["cancel", ["Esc"]],

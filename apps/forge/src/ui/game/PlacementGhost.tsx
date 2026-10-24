@@ -1,6 +1,6 @@
 import { layoutLength } from "../../layoutStyle";
 import type { CSSProperties } from "react";
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useMemo, useState, type RefObject } from "react";
 import { screenToWorld } from "../../canvas/Canvas2D";
 import { G } from "../../model/types";
 import { editor } from "../../state/editor";
@@ -9,8 +9,12 @@ import { PartPreview } from "../PartPreview";
 import { CAT_HUE } from "./Hotbar";
 import { LIBRARY } from "../../model/library";
 import { ghostRect, hotbarStore } from "./placing";
+import { heldLanding } from "../../canvas/place";
 
-/** The held part, snapped to the grid under the cursor — what you see is exactly what a click drops. */
+/**
+ * The held part, snapped to the grid under the cursor and nudged clear of other parts exactly as a
+ * click (or Enter) would drop it: what you see is what lands.
+ */
 export function PlacementGhost({ stage }: { stage: RefObject<HTMLElement | null> }) {
   const placing = useStore(editor, (s) => s.placing);
   const cam = useStore(editor, (s) => s.camera);
@@ -36,9 +40,16 @@ export function PlacementGhost({ stage }: { stage: RefObject<HTMLElement | null>
     return () => window.removeEventListener("pointermove", onMove);
   }, [placing, stage]);
 
-  if (!placing || !pt) return null;
-  const w = screenToWorld(cam, pt.x, pt.y);
-  const r = ghostRect(placing.kind, placing.chip, placing.rot, w.x / G, w.y / G);
+  const w = pt ? screenToWorld(cam, pt.x, pt.y) : null;
+  const gx = w ? w.x / G : 0;
+  const gy = w ? w.y / G : 0;
+  // The free-spot search reads every part: run it only when the snapped spot (or the board) changes.
+  const raw = placing && w ? ghostRect(placing.kind, placing.chip, placing.rot, gx, gy) : null;
+  const r = useMemo(
+    () => (raw && placing && !project.workshop ? (heldLanding(gx, gy) ?? raw) : raw),
+    [raw?.x, raw?.y, placing, project],
+  );
+  if (!placing || !pt || !r) return null;
   const z = cam.zoom;
   const left = (r.x * G - cam.x) * z;
   const top = (r.y * G - cam.y) * z;

@@ -316,6 +316,32 @@ export function gateCaptionDecal(text: string, backed = false): Decal {
   });
 }
 
+/** A wire's name marker (src/model/wireTags.ts): the same small paper tag as on the 2D board, rimmed in its tag colour. */
+export function wireMarkerDecal(text: string, rim: string): Decal {
+  const key = `wmark|${text}|${rim}`;
+  const hit = decals.get(key);
+  if (hit) return hit;
+  const font = "500 8px JetBrains Mono, ui-monospace, Menlo, monospace";
+  const probe = document.createElement("canvas").getContext("2d")!;
+  probe.font = font;
+  const W = Math.ceil(probe.measureText(text).width) + 10;
+  const H = 12;
+  return makeDecal(key, W, H, 0, (ctx) => {
+    ctx.beginPath();
+    ctx.roundRect(0.6, 0.6, W - 1.2, H - 1.2, 3);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = rim;
+    ctx.stroke();
+    ctx.font = font;
+    ctx.fillStyle = PAL.text;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+    ctx.fillText(text, W / 2, H / 2 + 0.4);
+  });
+}
+
 /* ---------- Everything else ---------- */
 
 export interface TopInput {

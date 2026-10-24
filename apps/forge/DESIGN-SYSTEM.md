@@ -104,6 +104,35 @@ static heat and plugs and drops the pulse and spark animation.
   unconnected/unknown. A dot means connected; a plain crossing (straight through, no jump, as in
   IEEE 315 / KiCad schematics) means not connected. In 3D the crossing cable lies gently over the other.
 - Inputs on the left, outputs on the right, signals flow left → right.
+
+### Wire tags (colour and name)
+
+Like the sleeves and markers on a real cable loom, wire tags organise a design and never change
+what it computes (`src/model/wireTags.ts`).
+
+- **The signal colour always wins.** A tag colour never replaces green / grey / blue / amber / red.
+  It is a short *sleeve*: a casing a little wider than the wire, near each end (and repeated along a
+  long unnamed wire), drawn *under* the wire so the live 0/1 colour stays visible through it. In 3D
+  it is a real sleeve around the cable.
+- **Six tag colours, chosen to collide with nothing semantic:** violet, pink, teal, brown, black,
+  olive (`--tag-*` in theme.css; the same hex in `WIRE_TAG_HEX` for 3D). Never use them for UI
+  chrome, and never add a green, grey, blue, amber or red tag.
+- **A name is a cable marker:** a small white tag with mono text, rimmed in the tag colour, sitting
+  on a straight run of the wire; never over a part, its name, a crossing or a branch dot; repeated
+  about every 320 px on long wires; one per stretch of a fan-out (a signal has one name). Hidden
+  when zoomed out below 60 %; the sleeves still show.
+- Set from the wire's right-click menu, the inspector, **L** (name, also Enter / F2 on a wire) and
+  **C** / **⇧C** (cycle the colour). A wire that shares its signal with others offers "All N wires
+  of this signal". One change is one undo step.
+- A name is the net's name in Verilog (`addr[3:0]` → `addr`); ports keep their own names.
+
+### Board menu
+
+Right-click (or press and hold) opens one white card with the same rows as the More menu: icon,
+verb, shortcut hint on desktop (hidden on touch, where rows are 44 px). It shows only what applies
+to what is under the pointer: parts (Rotate, Copy, Cut, Duplicate, Make chip, Delete), wires (tag
+colours, Name wire, Delete) or the empty board (Add part, Note, Paste, Select all, Zoom to fit).
+It opens with the keyboard on its first item (the current colour for a wire); arrows move, Esc closes.
 - Switch = rounded toggle (green with white knob = 1). Button = push cap. Light = round bulb in its
   colour when 1, grey when 0, amber dashed rim when unconnected.
 - Values appear as text only on inputs/outputs; everything else is opt-in ("Values" menu).

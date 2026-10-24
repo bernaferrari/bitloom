@@ -1,5 +1,6 @@
 import type { Circuit, Note, Part, Project, Vec, Wire } from "../model/types";
 import { LIBRARY } from "../model/library";
+import { isWireTag, normalizeWireLabel } from "../model/wireTags";
 import { Engine } from "../sim/engine";
 import { levelById, type Level, type LevelIO } from "../game/levels";
 import { runLevel } from "../game/runner";
@@ -129,7 +130,17 @@ function readWire(v: unknown): Wire {
     if (!Array.isArray(v.via) || v.via.length > MAX_VIA) fail();
     via = (v.via as unknown[]).map((p) => (isObject(p) && finite(p.x) && finite(p.y) ? { x: p.x as number, y: p.y as number } : fail()));
   }
-  return { id: v.id, from: readPin(v.from), to: readPin(v.to), ...(via ? { via } : {}) };
+  // Tag colour and name are optional and newer: older links have neither, and an unknown colour or a
+  // malformed name is dropped rather than refusing the whole link.
+  const label = typeof v.label === "string" ? normalizeWireLabel(v.label) : "";
+  return {
+    id: v.id,
+    from: readPin(v.from),
+    to: readPin(v.to),
+    ...(via ? { via } : {}),
+    ...(isWireTag(v.tag) ? { tag: v.tag } : {}),
+    ...(label ? { label } : {}),
+  };
 }
 
 function readNote(v: unknown): Note {

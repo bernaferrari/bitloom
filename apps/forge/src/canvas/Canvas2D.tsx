@@ -1,6 +1,6 @@
 import { canOpenGateCircuit } from "../model/gateCircuit";
 import { openGateCircuit } from "../state/gateCircuit";
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { G, type Note, type Part, type Vec } from "../model/types";
 import { LIBRARY, partGeom, propsOf } from "../model/library";
 import { partBounds, placedPins, roundedPath, routeWire, segmentIsHorizontal } from "../model/geometry";
@@ -18,7 +18,6 @@ import {
   enterChip,
   fitSignal,
   live,
-  paste,
   reattachWire,
   setLabel,
   setNoteText,
@@ -33,10 +32,10 @@ import { viewport } from "./place";
 import { dies, ghost } from "../game/ghost";
 import { I } from "../ui/icons";
 import { openChipDialog } from "../ui/Overlays";
-import { addNote, deleteSelection, duplicateSelection, requestFit, rotateSelection, selectAll } from "../state/editor";
+import { addNote, deleteSelection, duplicateSelection, requestFit, rotateSelection, selectAll, setWireTags } from "../state/editor";
 import { sfx } from "../ui/sound";
 import { useT } from "../ui/useT";
-import { DETAIL_ZOOM, buildScene, computeNets, isLod, setFittedZoom, pickSegment, pickWire, viewRect, type PartInfo, type PinInfo, type Scene, type WireInfo } from "./scene";
+import { DETAIL_ZOOM, buildScene, computeNets, isLod, setFittedZoom, pickSegment, pickWire, pointAtLength, viewRect, type PartInfo, type PinInfo, type Scene, type WireInfo } from "./scene";
 import { FlowLayer } from "./flowLayer";
 import { DiePlatforms, FloorDefs, HubBuildings, LaneStrips, floorStyle, hubKey, hubLayout } from "./FactoryFloor";
 import { currentOrder } from "../ui/Hub";
@@ -69,6 +68,9 @@ import { CircuitPhysics2D } from "./CircuitPhysics2D";
 import { BuildMotion2D } from "./BuildMotion2D";
 import { insertWidthAdapter, type AdapterPin } from "./widthAdapter";
 import { snapStraight, straightAnchors, type SmartGuide, type StraightAnchor } from "./wireGuides";
+import { wireTagEdit, startWireTagEdit, stopWireTagEdit } from "../state/wireTagEdit";
+import { TagSwatches, WireTagFields } from "../ui/WireTagFields";
+import { copyToClipboard, cutToClipboard, pasteFromSystem } from "../ui/systemClipboard";
 import { boardRename, labelSide, renamesOnDoubleClick, startBoardRename, stopBoardRename } from "./boardRename";
 
 /** Zoom tiers keep every word on the board at 10 px or more on screen (DESIGN-SYSTEM.md). */
@@ -182,6 +184,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
   const locale = useStore(editor, (s) => s.locale);
   const fit = useStore(editor, () => fitSignal.get());
   const renaming = useStore(boardRename, (s) => s.id);
+  const tagEditing = useStore(wireTagEdit, (s) => s.id);
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const circuit = project.circuits[active]!;
   /** Workshop floor: machines, belts and buildings instead of the clean schematic look. */
@@ -202,7 +205,8 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
   const [editingNote, setEditingNote] = useState<string | null>(null);
   const [size, setSize] = useState({ w: 800, h: 600 });
   const [panning, setPanning] = useState(false);
-  const [menu, setMenu] = useState<{ sx: number; sy: number; wx: number; wy: number; part?: string } | null>(null);
+  const [menu, setMenu] = useState<BoardMenu | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
   const [fitOffer, setFitOffer] = useState<FitOffer | null>(null);
   const [guide, setGuide] = useState<SmartGuide | null>(null);
   useEffect(() => {
@@ -212,6 +216,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
   }, [fitOffer]);
   // A name being typed belongs to this circuit; leaving it (or the editor) ends the edit.
   useEffect(() => () => stopBoardRename(), [active]);
+  useEffect(() => () => stopWireTagEdit(), [active]);
   const selSet = useMemo(() => new Set(selection), [selection]);
   const showCritical = useStore(editor, (s) => s.showCritical);
   const timingView = useStore(editor, (s) => s.timingView);
@@ -617,9 +622,13 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
   const openMenuAt = (target: Element, sx: number, sy: number, fingerPart: string | null = null) => {
     const w = screenToWorld(editor.get().camera, sx, sy);
     const id = target.closest("[data-part]")?.getAttribute("data-part") ?? target.closest("[data-note]")?.getAttribute("data-note") ?? fingerPart ?? undefined;
-    if (id && !editor.get().selection.includes(id)) editor.set({ selection: [id] });
-    if (!id && !wireAt(target, w)) editor.set({ selection: [] });
-    setMenu({ sx, sy, wx: w.x / G, wy: w.y / G, part: id });
+    const sel = editor.get().selection;
+    if (id && !sel.includes(id)) editor.set({ selection: [id] });
+    const wire = id ? null : wireAt(target, w);
+    // Right-clicking a wire selects it (keeping a multi-wire selection it belongs to), like a part.
+    if (wire && !sel.includes(wire.wire.id)) editor.set({ selection: [wire.wire.id] });
+    if (!id && !wire) editor.set({ selection: [] });
+    setMenu({ sx, sy, wx: w.x / G, wy: w.y / G, part: id, wire: wire?.wire.id });
   };
   const startLongPress = (e: React.PointerEvent, target: Element, sx: number, sy: number) => {
     clearLongPress();
@@ -658,6 +667,9 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
     if (editingNote) setEditingNote(null);
     if (menu) setMenu(null);
     if (fitOffer) setFitOffer(null);
+    // A right-click (or a Mac Control-click) only opens the menu. Capturing the pointer here would retarget
+    // the contextmenu event to the canvas root, losing the part under the pointer (and its selection).
+    if (e.button === 2 || (e.button === 0 && e.ctrlKey && e.pointerType === "mouse" && IS_MAC)) return;
     const target = e.target as Element;
     (e.currentTarget as Element).setPointerCapture(e.pointerId);
     activePointer.current = e.pointerId;
@@ -667,8 +679,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
     editor.set({ quickAdd: null });
     if (e.pointerType === "touch" && tool !== "hand") startLongPress(e, target, sx, sy);
 
-    if (e.button === 1 || e.button === 2 || tool === "hand" || keyState.space) {
-      if (e.button === 2) return;
+    if (e.button === 1 || tool === "hand" || keyState.space) {
       drag.current = { type: "pan", sx, sy, cam: s.camera };
       setPanning(true);
       return;
@@ -1354,7 +1365,8 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
           <I.snail size={14} /> {t("sim.slowmoBadge")} · <b className={engine.busy ? "busy" : ""}>{engine.busy ? t("sim.propagating") : t("sim.settled")}</b>
         </div>
       )}
-      {menu && <ContextMenu menu={menu} onClose={() => setMenu(null)} />}
+      {menu && <ContextMenu menu={menu} onClose={closeMenu} />}
+      {tagEditing && scene.wireById.get(tagEditing) && <WireTagPopover key={tagEditing} info={scene.wireById.get(tagEditing)!} cam={cam} size={size} />}
     </div>
   );
 }
@@ -1693,65 +1705,182 @@ function NoteView({ note, selected, editing, onDone }: { note: Note; selected: b
   );
 }
 
-function ContextMenu({ menu, onClose }: { menu: { sx: number; sy: number; wx: number; wy: number; part?: string }; onClose: () => void }) {
+/** What the board menu was opened on: a screen point, its world point, and the part or wire under it. */
+export interface BoardMenu {
+  sx: number;
+  sy: number;
+  wx: number;
+  wy: number;
+  part?: string;
+  wire?: string;
+}
+
+const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+
+/** Which menu a right-click shows: parts and notes, wires only, or the empty board. */
+export function boardMenuKind(selection: readonly string[], circuit: { parts: { id: string }[]; notes: { id: string }[]; wires: { id: string }[] }): "parts" | "wires" | "board" {
+  const ids = new Set(selection);
+  if (circuit.parts.some((p) => ids.has(p.id)) || circuit.notes.some((n) => ids.has(n.id))) return "parts";
+  if (circuit.wires.some((w) => ids.has(w.id))) return "wires";
+  return "board";
+}
+
+/** Arrow keys walk the menu items (wrapping), Home/End jump, like a native menu. */
+export function nextMenuIndex(key: string, index: number, count: number): number | null {
+  if (!count) return null;
+  if (key === "ArrowDown" || key === "ArrowRight") return (index + 1 + count) % count;
+  if (key === "ArrowUp" || key === "ArrowLeft") return (index - 1 + count) % count;
+  if (key === "Home") return 0;
+  if (key === "End") return count - 1;
+  return null;
+}
+
+export function ContextMenu({ menu, onClose }: { menu: BoardMenu; onClose: () => void }) {
   const t = useT();
+  const ref = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const sel = editor.get().selection;
   const c = activeCircuit();
+  const kind = boardMenuKind(sel, c);
   const part = menu.part ? c.parts.find((p) => p.id === menu.part) : undefined;
+  const selWires = c.wires.filter((w) => sel.includes(w.id));
   const run = (fn: () => void) => () => {
     onClose();
     fn();
   };
+  const items = () => [...(ref.current?.querySelectorAll<HTMLElement>("[role^='menuitem']") ?? [])];
+  // Open where it fits, then put the keyboard on the first item (the opener gets focus back on close).
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    const x = Math.max(8, Math.min(menu.sx, viewport.w - w - 8));
+    const y = menu.sy + h + 8 > viewport.h ? Math.max(8, menu.sy - h) : menu.sy;
+    setPos({ x, y });
+    const opener = document.activeElement as HTMLElement | null;
+    const list = items();
+    (list.find((x) => x.getAttribute("aria-checked") === "true") ?? list[0])?.focus({ preventScroll: true });
+    return () => {
+      if (opener?.isConnected && el.contains(document.activeElement)) opener.focus({ preventScroll: true });
+    };
+  }, [menu.sx, menu.sy]);
   useEffect(() => {
     const close = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const outside = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) onClose();
+    };
     window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
+    window.addEventListener("pointerdown", outside, true);
+    window.addEventListener("resize", onClose);
+    return () => {
+      window.removeEventListener("keydown", close);
+      window.removeEventListener("pointerdown", outside, true);
+      window.removeEventListener("resize", onClose);
+    };
   }, [onClose]);
-  const left = Math.min(menu.sx, viewport.w - 210);
-  const top = Math.min(menu.sy, viewport.h - 260);
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape" || e.key === "Tab") {
+      e.preventDefault();
+      e.stopPropagation();
+      onClose();
+      return;
+    }
+    const list = items();
+    const next = nextMenuIndex(e.key, list.indexOf(document.activeElement as HTMLElement), list.length);
+    if (next === null) return;
+    e.preventDefault();
+    e.stopPropagation();
+    list[next]!.focus();
+  };
+  const item = (icon: React.ReactNode, label: string, keys: string, fn: () => void, id?: string) => (
+    <button type="button" role="menuitem" tabIndex={-1} className="cs-ctx-item" data-menu-item={id} onClick={run(fn)}>
+      {icon}
+      <span className="cs-ctx-label">{label}</span>
+      {keys && <kbd>{keys}</kbd>}
+    </button>
+  );
+  const wireIds = selWires.map((w) => w.id);
+  const nameTarget = menu.wire && wireIds.includes(menu.wire) ? menu.wire : wireIds[0];
   return (
-    <div className="ctx cs-canvas-overlay" style={{ "--canvas-overlay-x": `${left}px`, "--canvas-overlay-y": `${top}px` } as CSSProperties} onPointerDown={(e) => e.stopPropagation()}>
-      {sel.length > 0 ? (
+    <div
+      ref={ref}
+      role="menu"
+      aria-label={t("menu.label")}
+      data-kind={kind}
+      className="ctx cs-canvas-overlay"
+      data-placed={pos ? "" : undefined}
+      style={{ "--canvas-overlay-x": `${pos?.x ?? menu.sx}px`, "--canvas-overlay-y": `${pos?.y ?? menu.sy}px` } as CSSProperties}
+      onPointerDown={(e) => e.stopPropagation()}
+      onContextMenu={(e) => e.preventDefault()}
+      onKeyDown={onKeyDown}
+    >
+      {kind === "parts" ? (
         <>
-          {part?.kind === "chip" && (
-            <button onClick={run(() => enterChip(part.id))}>
-              <I.chip size={14} /> {t("inspector.openChip")} <kbd>↵</kbd>
-            </button>
-          )}
-          <button onClick={run(() => rotateSelection(1))}>
-            <I.rotate size={14} /> {t("inspector.rotate")} <kbd>R</kbd>
-          </button>
-          <button onClick={run(duplicateSelection)}>
-            <I.copy size={14} /> Duplicate <kbd>⌘D</kbd>
-          </button>
-          <button onClick={run(() => openChipDialog("selection"))}>
-            <I.sparkle size={14} /> {t("inspector.makeChip")} <kbd>⌘G</kbd>
-          </button>
+          {part?.kind === "chip" && item(<I.chip size={15} />, t("inspector.openChip"), "↵", () => enterChip(part.id), "open")}
+          {item(<I.rotate size={15} />, t("inspector.rotate"), "R", () => rotateSelection(1), "rotate")}
           <hr />
-          <button onClick={run(deleteSelection)}>
-            <I.trash size={14} /> {t("inspector.delete")} <kbd>⌫</kbd>
-          </button>
+          {item(<I.copy size={15} />, t("menu.copy"), "⌘C", () => void copyToClipboard(), "copy")}
+          {item(<I.cut size={15} />, t("menu.cut"), "⌘X", () => void cutToClipboard(), "cut")}
+          {item(<I.layers size={15} />, t("menu.duplicate"), "⌘D", () => duplicateSelection(), "duplicate")}
+          {item(<I.sparkle size={15} />, t("inspector.makeChip"), "⌘G", () => openChipDialog("selection"), "chip")}
+          <hr />
+          {item(<I.trash size={15} />, t("inspector.delete"), "⌫", deleteSelection, "delete")}
+        </>
+      ) : kind === "wires" ? (
+        <>
+          <div className="cs-ctx-title" aria-hidden>{t("wire.color")}</div>
+          <TagSwatches menu value={selWires.every((w) => w.tag === selWires[0]?.tag) ? selWires[0]?.tag : undefined} onPick={(tag) => run(() => setWireTags(wireIds, { tag }))()} />
+          {nameTarget && item(<I.tag size={15} />, t("wire.nameAction"), "L", () => startWireTagEdit(nameTarget), "name")}
+          <hr />
+          {item(<I.trash size={15} />, t("inspector.delete"), "⌫", deleteSelection, "delete")}
         </>
       ) : (
         <>
-          <button onClick={run(() => editor.set({ quickAdd: { sx: menu.sx, sy: menu.sy, wx: menu.wx, wy: menu.wy } }))}>
-            <I.plus size={14} /> {t("tool.add")} <kbd>/</kbd>
-          </button>
-          <button onClick={run(() => addNote(menu.wx, menu.wy))}>
-            <I.note size={14} /> {t("tool.note")} <kbd>N</kbd>
-          </button>
-          <button onClick={run(() => paste(2))}>
-            <I.copy size={14} /> Paste <kbd>⌘V</kbd>
-          </button>
+          {item(<I.plus size={15} />, t("tool.add"), "/", () => editor.set({ quickAdd: { sx: menu.sx, sy: menu.sy, wx: menu.wx, wy: menu.wy } }), "add")}
+          {item(<I.note size={15} />, t("tool.note"), "N", () => addNote(menu.wx, menu.wy), "note")}
+          {item(<I.paste size={15} />, t("menu.paste"), "⌘V", () => void pasteFromSystem(), "paste")}
           <hr />
-          <button onClick={run(selectAll)}>
-            <I.select size={14} /> Select all <kbd>⌘A</kbd>
-          </button>
-          <button onClick={run(requestFit)}>
-            <I.fit size={14} /> Zoom to fit <kbd>⇧1</kbd>
-          </button>
+          {item(<I.select size={15} />, t("menu.selectAll"), "⌘A", selectAll, "selectAll")}
+          {item(<I.fit size={15} />, t("menu.zoomFit"), "⇧1", requestFit, "fit")}
         </>
       )}
+    </div>
+  );
+}
+
+/** Name and colour a wire right where it runs: a small card under the wire (L, Enter, or the menu). */
+function WireTagPopover({ info, cam, size }: { info: WireInfo; cam: Camera; size: { w: number; h: number } }) {
+  const t = useT();
+  const ref = useRef<HTMLDivElement>(null);
+  const p = pointAtLength(info, info.len / 2);
+  const sx = (p.x - cam.x) * cam.zoom;
+  const sy = (p.y - cam.y) * cam.zoom;
+  const W = Math.min(260, size.w - 16);
+  const H = 190;
+  const x = Math.max(8, Math.min(sx - W / 2, size.w - W - 8));
+  const y = sy + 16 + H > size.h - 8 ? Math.max(8, sy - 16 - H) : sy + 16;
+  useEffect(() => {
+    const outside = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) stopWireTagEdit();
+    };
+    window.addEventListener("pointerdown", outside, true);
+    return () => window.removeEventListener("pointerdown", outside, true);
+  }, []);
+  return (
+    <div
+      ref={ref}
+      role="dialog"
+      aria-label={t("wire.nameAction")}
+      className="cs-wire-pop cs-canvas-overlay"
+      style={{ "--canvas-overlay-x": `${x}px`, "--canvas-overlay-y": `${y}px` } as CSSProperties}
+      onPointerDown={(e) => e.stopPropagation()}
+      onKeyDown={(e) => {
+        e.stopPropagation();
+        if (e.key === "Escape") stopWireTagEdit();
+      }}
+    >
+      <WireTagFields wireId={info.wire.id} autoFocus onDone={stopWireTagEdit} />
     </div>
   );
 }

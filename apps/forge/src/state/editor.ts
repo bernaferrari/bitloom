@@ -10,6 +10,7 @@ import { recursivePasteWarning } from "./clipboardCopy";
 import { assessConnection, samePin, type ConnectionRef } from "../model/connection";
 import { firstInstancePath, simulationContext } from "../model/circuitNavigation";
 import { clearOffset, settleDrop, takenBoxes } from "../canvas/freeSpot";
+import { signalWires, withWireTags, type WireTag } from "../model/wireTags";
 
 export interface Camera {
   x: number;
@@ -428,6 +429,18 @@ export function setWireVia(id: string, via: Wire["via"]) {
     const w = c.wires.find((x) => x.id === id);
     if (!w || (!via && !w.via)) return c;
     return { ...c, wires: c.wires.map((x) => (x.id === id ? withVia(x, via) : x)) };
+  });
+}
+
+/**
+ * Give wires a tag colour and/or a name (null clears it) as one undo step. With `wholeSignal`, every
+ * wire leaving the same output pin as each listed wire gets it too (one signal, one name).
+ */
+export function setWireTags(ids: readonly string[], patch: { tag?: WireTag | null; label?: string | null }, opts: { wholeSignal?: boolean } = {}) {
+  commit((c) => {
+    const set = new Set(ids);
+    if (opts.wholeSignal) for (const id of ids) for (const w of signalWires(c, id)) set.add(w.id);
+    return withWireTags(c, set, patch);
   });
 }
 

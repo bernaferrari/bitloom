@@ -1,23 +1,17 @@
 import { G } from "../model/types";
 import { screenToWorld, zoomAt } from "../canvas/Canvas2D";
 import { placeHeldFree, revealSelection, viewport } from "../canvas/place";
-import { decodeClipboard, encodeClipboard } from "../state/clipboard";
-import { readProject } from "../state/share";
+import { copyToClipboard, cutToClipboard, pasteText } from "./systemClipboard";
 import {
   activeCircuit,
   addNote,
   nudgeSelection,
-  copySelection,
   deleteSelection,
   duplicateSelection,
   editor,
   enterChip,
   exitChip,
-  clipboardContents,
-  paste,
-  pasteFrom,
   redo,
-  type PastePlacement,
   requestFit,
   rotateSelection,
   selectAll,
@@ -25,16 +19,28 @@ import {
   stepClock,
   toast,
   undo,
+  setWireTags,
+  type EditorState,
 } from "../state/editor";
 import { makeChipNow } from "../state/chipLoop";
 import { keyState } from "./keys";
 import { startBoardRename } from "../canvas/boardRename";
+import { startWireTagEdit } from "../state/wireTagEdit";
+import { nextWireTag } from "../model/wireTags";
 import { tr } from "./useT";
 import { editorChromeCopy } from "./editorChromeCopy";
 import { cancelPlacing, cycleHotbarPage, rotatePlacing, selectHotbarSlot } from "./game/placing";
 import { finishPlacement } from "./game/placementMode";
 import { pickFreeBuildPart } from "./PartsBar";
 import { isFirstPixelProject } from "../game/firstPixel";
+
+export { pasteText, copyToClipboard, cutToClipboard };
+
+/** The wires in the selection, in board order. */
+function selectedWires(s: EditorState) {
+  const ids = new Set(s.selection);
+  return activeCircuit(s).wires.filter((w) => ids.has(w.id));
+}
 
 /** Native controls own typing, activation and navigation; canvas shortcuts own the work surface. */
 export function handlesEditorShortcut(e: KeyboardEvent): boolean {
@@ -71,36 +77,6 @@ export function handlesEditorShortcut(e: KeyboardEvent): boolean {
   if (!e.metaKey && !e.ctrlKey && (e.key === "Backspace" || e.key === "Delete") && target?.closest?.("[role='listbox'], [role='option'], [role='menuitem'], [role='tab']"))
     return false;
   return true;
-}
-
-/** Like Figma: a paste lands next to the original while that is on screen, otherwise in the middle of the view. */
-const intoView: PastePlacement = (b) => {
-  const cam = editor.get().camera;
-  const view = { x0: cam.x / G, y0: cam.y / G, x1: (cam.x + viewport.w / cam.zoom) / G, y1: (cam.y + viewport.h / cam.zoom) / G };
-  if (b.x1 > view.x0 && b.x0 < view.x1 && b.y1 > view.y0 && b.y0 < view.y1) return { dx: 0, dy: 0 };
-  return { dx: Math.round((view.x0 + view.x1 - b.x0 - b.x1) / 2), dy: Math.round((view.y0 + view.y1 - b.y0 - b.y1) / 2) };
-};
-
-/** The text this window last put on the system clipboard: reading it back means "our own copy". */
-let lastWritten = "";
-
-/** Mirror this window's copy onto the system clipboard, so another tab or Forge window can paste it. */
-function shareCopy() {
-  const clip = clipboardContents();
-  if (!clip) return;
-  const text = encodeClipboard(clip, editor.get().locale);
-  lastWritten = text;
-  navigator.clipboard?.writeText(text).catch(() => {
-    /* No permission: this window's own copy still works. */
-  });
-}
-
-/** Paste from the system clipboard when it holds a Forge copy from elsewhere, else this window's copy. */
-export function pasteText(text: string | null | undefined) {
-  const outside = text && text !== lastWritten ? decodeClipboard(text, readProject) : null;
-  const done = outside ? pasteFrom(outside, 2, intoView) : paste(2, intoView);
-  if (done) revealSelection();
-  return done;
 }
 
 let pasteTimer: ReturnType<typeof setTimeout> | undefined;
@@ -157,18 +133,11 @@ export function listenEditorKeys(lastPointer: () => { x: number; y: number }): (
       return;
     }
     if (mod && k === "c") {
-      const n = copySelection();
-      if (n) {
-        shareCopy();
-        toast(tr("toast.copied", { n }));
-      }
+      copyToClipboard();
       return;
     }
     if (mod && k === "x") {
-      if (copySelection()) {
-        shareCopy();
-        deleteSelection();
-      }
+      cutToClipboard();
       return;
     }
     if (mod && k === "v") {
@@ -321,9 +290,31 @@ export function listenEditorKeys(lastPointer: () => { x: number; y: number }): (
         });
         break;
       }
+      case "l": {
+        // Name the selected wire right on the board.
+        const wire = selectedWires(s)[0];
+        if (!wire || s.view !== "2d") break;
+        e.preventDefault();
+        startWireTagEdit(wire.id);
+        break;
+      }
+      case "c": {
+        // Cycle the selected wires' tag colour (⇧C goes back); one undo step.
+        const wires = selectedWires(s);
+        if (!wires.length) break;
+        const tag = nextWireTag(wires[0]!.tag, e.shiftKey ? -1 : 1);
+        setWireTags(wires.map((w) => w.id), { tag: tag ?? null });
+        toast(`${tr("wire.color")}: ${tag ? tr(`wire.tag.${tag}`) : tr("wire.noColor")}`);
+        break;
+      }
       case "enter":
       case "f2": {
         const id = s.selection.length === 1 ? s.selection[0] : undefined;
+        if (id && s.view === "2d" && activeCircuit(s).wires.some((w) => w.id === id)) {
+          e.preventDefault();
+          startWireTagEdit(id);
+          break;
+        }
         const part = id ? activeCircuit(s).parts.find((p) => p.id === id) : undefined;
         if (!part) break;
         // Enter opens a chip; on anything else (and F2 everywhere) it types a new name on the board.

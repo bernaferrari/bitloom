@@ -22,6 +22,11 @@ export interface PhysicsEngine {
   ticks: number;
   netAt(partId: string, pinId: string, dir: "in" | "out"): number;
   value(net: number, width: number): { v: number; u: number };
+  /** Changes identity on every compile (net numbers are only valid within one). */
+  nodes?: unknown;
+  /** Net values and unknown masks, when the engine exposes them (a fast path for big designs). */
+  v?: Uint32Array;
+  u?: Uint32Array;
 }
 
 /** Heat halves after this long without activity. */
@@ -29,37 +34,98 @@ export const HEAT_HALF_LIFE_MS = 1200;
 /** How much one output flip warms a part (heat is 0…1). */
 const HEAT_PER_FLIP = 0.28;
 
+/** Every watched output, flattened: part `owner[k]` drives net `net[k]`. Built once per circuit and compile. */
+interface HeatIndex {
+  circuit: Circuit;
+  project: Project;
+  nodes: unknown;
+  ids: string[];
+  owner: Int32Array;
+  net: Int32Array;
+  width: Uint8Array;
+  v: Uint32Array;
+  u: Uint32Array;
+}
+
 /**
  * Switching activity per part, as heat that builds with every output flip and decays over time.
  * Dynamic power in CMOS is proportional to how often a node switches, so warm = busy = power.
+ *
+ * Observing is incremental: the parts' output nets are resolved once per circuit and compile, then
+ * each look only compares numbers, so a 9k-part design costs a typed-array scan per clock tick.
  */
 export class HeatMeter {
   private heat = new Map<string, number>();
-  private last = new Map<string, string>();
+  private index: HeatIndex | null = null;
   private at = 0;
+  /** Bumped whenever a part warms up (a flip was seen), so views can skip redrawing when nothing changed. */
+  version = 0;
+
+  private build(circuit: Circuit, project: Project, engine: PhysicsEngine): HeatIndex {
+    const ids: string[] = [];
+    const owner: number[] = [];
+    const net: number[] = [];
+    const width: number[] = [];
+    for (const part of circuit.parts) {
+      const def = LIBRARY[part.kind];
+      if (part.kind !== "chip" && (!def || def.category === "wiring")) continue;
+      let any = false;
+      for (const pin of pinsOf(part, project)) {
+        if (pin.spec.dir !== "out") continue;
+        if (!any) ids.push(part.id);
+        any = true;
+        owner.push(ids.length - 1);
+        net.push(engine.netAt(part.id, pin.spec.id, "out"));
+        width.push(pin.spec.width);
+      }
+    }
+    const index: HeatIndex = {
+      circuit, project, nodes: engine.nodes, ids,
+      owner: Int32Array.from(owner), net: Int32Array.from(net), width: Uint8Array.from(width),
+      v: new Uint32Array(net.length), u: new Uint32Array(net.length),
+    };
+    for (let k = 0; k < net.length; k++) {
+      const { v, u } = engine.value(index.net[k]!, index.width[k]!);
+      index.v[k] = v;
+      index.u[k] = u;
+    }
+    // Parts that left the circuit stop glowing; the rest keep their heat across an edit.
+    const keep = new Set(ids);
+    for (const id of this.heat.keys()) if (!keep.has(id)) this.heat.delete(id);
+    return index;
+  }
 
   /** Read every part's outputs; parts whose outputs changed since the last look warm up. */
   observe(circuit: Circuit, project: Project, engine: PhysicsEngine, now: number) {
     this.cool(now);
-    const seen = new Set<string>();
-    for (const part of circuit.parts) {
-      const def = LIBRARY[part.kind];
-      if (part.kind !== "chip" && (!def || def.category === "wiring")) continue;
-      let signature = "";
-      for (const pin of pinsOf(part, project)) {
-        if (pin.spec.dir !== "out") continue;
-        const { v, u } = engine.value(engine.netAt(part.id, pin.spec.id, "out"), pin.spec.width);
-        signature += `${v}:${u},`;
-      }
-      if (!signature) continue;
-      seen.add(part.id);
-      const before = this.last.get(part.id);
-      this.last.set(part.id, signature);
-      if (before !== undefined && before !== signature) this.heat.set(part.id, Math.min(1, (this.heat.get(part.id) ?? 0) + HEAT_PER_FLIP));
+    const old = this.index;
+    if (!old || old.circuit !== circuit || old.project !== project || old.nodes !== engine.nodes) {
+      // A new circuit or a recompile: start comparing from here (an edit is not a flip).
+      this.index = this.build(circuit, project, engine);
+      return;
     }
-    for (const id of [...this.last.keys()]) if (!seen.has(id)) {
-      this.last.delete(id);
-      this.heat.delete(id);
+    const { owner, net, width, v: lastV, u: lastU, ids } = old;
+    const values = engine.v;
+    const unknown = engine.u;
+    let warmed = -1;
+    for (let k = 0; k < net.length; k++) {
+      const n = net[k]!;
+      let v: number;
+      let u: number;
+      if (values && unknown && n >= 0) {
+        v = values[n]!;
+        u = unknown[n]!;
+      } else ({ v, u } = engine.value(n, width[k]!));
+      if (v === lastV[k] && u === lastU[k]) continue;
+      lastV[k] = v;
+      lastU[k] = u;
+      const part = owner[k]!;
+      // A part with several outputs warms once per look, like one flip of its signature.
+      if (part === warmed) continue;
+      warmed = part;
+      const id = ids[part]!;
+      this.heat.set(id, Math.min(1, (this.heat.get(id) ?? 0) + HEAT_PER_FLIP));
+      this.version++;
     }
   }
 

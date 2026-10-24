@@ -15,6 +15,8 @@ import { isLod, pointAtLength, viewRect, visibleWires, type Rect, type Scene, ty
 import { PacketSystem, packetPos, type Arrival } from "./packets";
 import { emitDelivery, laneOf } from "./flowEvents";
 import { BUS_WIDTH_FONT_SIZE, busWidthBadge } from "./signalLayout";
+import { WIRE_TAGS, WIRE_TAG_HEX, type WireTag } from "../model/wireTags";
+import { MARKER_FONT, MARKER_MIN_ZOOM, sceneMarkers, sleevePath } from "./wireTags2D";
 
 interface Cam {
   x: number;
@@ -32,6 +34,9 @@ interface Palette {
   accent: string;
   accent2: string;
   canvas: string;
+  tags: Record<WireTag, string>;
+  ink: string;
+  markerRim: string;
 }
 
 const FALLBACK: Palette = {
@@ -44,6 +49,9 @@ const FALLBACK: Palette = {
   accent: "#4f5bd5",
   accent2: "#4f5bd5",
   canvas: "#f7f5ef",
+  tags: WIRE_TAG_HEX,
+  ink: "#2c3442",
+  markerRim: "#8a909a",
 };
 
 interface Pop {
@@ -214,6 +222,9 @@ export class FlowLayer {
       accent: get("--accent", FALLBACK.accent),
       accent2: get("--accent-2", FALLBACK.accent2),
       canvas: get("--canvas", FALLBACK.canvas),
+      tags: Object.fromEntries(WIRE_TAGS.map((tag) => [tag, get(`--tag-${tag}`, WIRE_TAG_HEX[tag])])) as Record<WireTag, string>,
+      ink: get("--part-stroke", FALLBACK.ink),
+      markerRim: get("--pin-idle", FALLBACK.markerRim),
     };
     this.sprites.clear();
     this.wiresDirty = true;
@@ -459,6 +470,9 @@ export class FlowLayer {
 
     const belts = this.factory && !lod;
     if (belts) this.drawBeds(ctx, vis, val);
+    // Wire tags: a coloured sleeve under each tagged wire's ends, so the live value stays on top.
+    const tagged = lod || belts ? [] : vis.filter((w) => w.wire.tag || w.wire.label);
+    if (tagged.length) this.drawSleeves(ctx, tagged, val);
 
     // Bucket wires by look so each bucket is a single stroke() call. Panning keeps the same buckets (the
     // cull rect snaps to coarse tiles): only the transform changes, so a pan frame is a few stroke() calls.
@@ -583,6 +597,7 @@ export class FlowLayer {
 
     // Classic bus notation: a slash with the width, just after the driver.
     for (const { w, color } of badges.values()) this.widthBadge(ctx, w, color);
+    if (tagged.length) this.drawMarkers(ctx, scene, tagged);
     // Bus value pills (pointed-at or mismatched wires only): a small white card, never on top of a part.
     if (pills.length) {
       const size = Math.max(9, 11 / z);
@@ -606,6 +621,51 @@ export class FlowLayer {
         ctx.fillText(text, cx, cy + 0.5);
       }
     }
+  }
+
+  /** Tag sleeves: a casing in the tag colour, a little wider than the wire, near each end. */
+  private drawSleeves(ctx: CanvasRenderingContext2D, wires: WireInfo[], val: (w: WireInfo) => { v: number; u: number }) {
+    const z = this.cam.zoom;
+    const rim = Math.max(1.4, 1.4 / z);
+    ctx.save();
+    ctx.lineCap = "butt";
+    ctx.lineJoin = "round";
+    for (const w of wires) {
+      if (!w.wire.tag) continue;
+      const { v, u } = val(w);
+      ctx.strokeStyle = this.pal.tags[w.wire.tag];
+      ctx.lineWidth = this.wireWidth(w, w.width === 1 && !u && v === 1) + rim * 2;
+      ctx.stroke(sleevePath(w));
+    }
+    ctx.restore();
+  }
+
+  /** Name markers: a small paper tag on the wire, rimmed in the tag colour, upright text. */
+  private drawMarkers(ctx: CanvasRenderingContext2D, scene: Scene, wires: WireInfo[]) {
+    if (this.cam.zoom < MARKER_MIN_ZOOM) return;
+    const font = `500 ${MARKER_FONT}px JetBrains Mono, ui-monospace, Menlo, monospace`;
+    ctx.save();
+    ctx.font = font;
+    const markers = sceneMarkers(scene, (text) => ctx.measureText(text).width);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const z = this.cam.zoom;
+    for (const w of wires) {
+      const m = markers.get(w.wire.id);
+      if (!m) continue;
+      const rim = w.wire.tag ? this.pal.tags[w.wire.tag] : this.pal.markerRim;
+      for (const spot of m.spots) {
+        roundRect(ctx, spot.x - m.w / 2, spot.y - m.h / 2, m.w, m.h, 3);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.lineWidth = Math.max(1.1, 1.1 / z);
+        ctx.strokeStyle = rim;
+        ctx.stroke();
+        ctx.fillStyle = this.pal.ink;
+        ctx.fillText(m.text, spot.x, spot.y + 0.4);
+      }
+    }
+    ctx.restore();
   }
 
   /** Junction dots where a signal branches, and little hops where two different signals cross. */

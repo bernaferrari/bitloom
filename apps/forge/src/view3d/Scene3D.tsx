@@ -28,7 +28,8 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { G, type Circuit, type Part, type Project, type Vec } from "../model/types";
+import { G, type Circuit, type Part, type Project, type Vec, type Wire } from "../model/types";
+import { BUS_SLEEVE_INSET, WIRE_TAG_HEX, markerSpots, midSleeves, sleeveRanges, subPolyline, type Box } from "../model/wireTags";
 import { LIBRARY, mask, partGeom, propsOf } from "../model/library";
 import {
   partBounds,
@@ -78,6 +79,7 @@ import {
   isPackage,
   noteDecal,
   partDecal,
+  wireMarkerDecal,
   plateFloorTexture,
   sigShown,
   type TopInput,
@@ -308,6 +310,8 @@ interface Dyn {
     lastW?: number;
     /** Ribbon cables (2–8 bits): one printed strand per bit, recoloured with the bit's value. */
     strands?: [Batch, number][][];
+    /** Tag sleeves (their own colour, never the signal's): resized with the cable, never recoloured. */
+    sleeves?: BeltShape[];
     fixedW?: number;
     last?: string;
   }[];
@@ -431,6 +435,80 @@ function flatBatch(geo: THREE.BufferGeometry, order: number, overlay = false) {
     receive: false,
     order,
   };
+}
+
+/* ---------- Wire tags in 3D (src/model/wireTags.ts): sleeves around the cable, markers on its top ---------- */
+
+/** Part footprints (plus the name above) in 2D px, so a cable marker never lies on a part. */
+function partBoxes3D(parts: readonly Part[], project: Project): Box[] {
+  return parts.map((part) => {
+    const b = partBounds(part, project);
+    return { x0: (b.x - 0.3) * G, y0: (b.y - 1.6) * G, x1: (b.x + b.w + 0.3) * G, y1: (b.y + b.h + 0.3) * G };
+  });
+}
+
+const sleeveGeo = () => new THREE.CylinderGeometry(0.5, 0.5, 1, 16, 1, false).rotateZ(Math.PI / 2);
+
+/** A short sleeve along a flat run a → b (2D px) around a cable `w` px wide: a little fatter and taller than the cable. */
+function sleeveFrame(a: Vec, b: Vec, h: number, w: number) {
+  const len = Math.hypot(b.x - a.x, b.y - a.y);
+  const d = conductorWidth(w, PXW) * PXW;
+  return new THREE.Matrix4().compose(
+    _v.set(((a.x + b.x) / 2) * PXW, h, ((a.y + b.y) / 2) * PXW),
+    _q.setFromAxisAngle(UP, -Math.atan2(b.y - a.y, b.x - a.x)),
+    _sc.set(len * PXW, CONDUCTOR_THICKNESS * 1.75, d + 1.6 * PXW),
+  );
+}
+
+/** Sleeves (returned, so they follow the cable's width) and name markers for one wire. */
+function addWireTags3D(batches: Batches, wire: Wire, width: number, centerline: readonly (Vec & { lift?: number })[], avoid: Box[], cableTop: (lift: number) => number): BeltShape[] {
+  if (!wire.tag && !wire.label) return [];
+  const cum = [0];
+  for (let i = 1; i < centerline.length; i++) cum.push(cum[i - 1]! + Math.hypot(centerline[i]!.x - centerline[i - 1]!.x, centerline[i]!.y - centerline[i - 1]!.y));
+  const len = cum[cum.length - 1] ?? 0;
+  const out: BeltShape[] = [];
+  const liftAt = (s: number) => {
+    let i = 1;
+    while (i < cum.length - 1 && cum[i]! < s) i++;
+    return Math.max(centerline[i - 1]!.lift ?? 0, centerline[i]!.lift ?? 0);
+  };
+  let spots: { x: number; y: number; s: number }[] = [];
+  let decal: ReturnType<typeof wireMarkerDecal> | null = null;
+  if (wire.label) {
+    decal = wireMarkerDecal(wire.label, wire.tag ? WIRE_TAG_HEX[wire.tag] : PAL.text2);
+    spots = markerSpots(centerline, cum, { w: decal.w, h: decal.h }, avoid);
+  }
+  if (wire.tag) {
+    for (const [s0, s1] of sleeveRanges(len, wire.label ? [] : midSleeves(len), width > 1 ? BUS_SLEEVE_INSET : undefined)) {
+      const run = subPolyline(centerline, cum, s0, s1);
+      const h = 0.009 + liftAt((s0 + s1) / 2) * PXW;
+      for (let i = 1; i < run.length; i++) {
+        const a = run[i - 1]!;
+        const b = run[i]!;
+        if (Math.hypot(b.x - a.x, b.y - a.y) < 0.5) continue;
+        out.push({
+          ref: batches.add("wsleeve", () => ({ geo: sleeveGeo(), mat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0 }), rise: false, cast: false, receive: false }), I4, sleeveFrame(a, b, h, 2), WIRE_TAG_HEX[wire.tag], 0, 0, wire.id),
+          make: (w) => sleeveFrame(a, b, h, w),
+        });
+      }
+    }
+  }
+  if (decal) {
+    const d = decal;
+    for (const spot of spots) {
+      batches.add(
+        `wmark:${wire.label}|${wire.tag ?? ""}`,
+        () => ({ geo: new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mat: new THREE.MeshBasicMaterial({ map: d.tex, transparent: true, depthWrite: false, toneMapped: false }), rise: false, cast: false, receive: false, order: 5 }),
+        I4,
+        new THREE.Matrix4().compose(_v.set(spot.x * PXW, cableTop(liftAt(spot.s)) + 0.0012, spot.y * PXW), _q.identity(), _sc.set(d.w * PXW, 1, d.h * PXW)),
+        0xffffff,
+        0,
+        0,
+        wire.id,
+      );
+    }
+  }
+  return out;
 }
 
 export function Scene3D({
@@ -1607,7 +1685,7 @@ export function Scene3D({
           const myHops = hopsOver.get(wire.id) ?? [];
           const myJ = junctionsOf.get(wire.id) ?? [];
           const clock = clockSources.has(`${wire.from.part}:${wire.from.pin}`) && width === 1;
-          if (keep(wire.id, JSON.stringify([pts, myHops, myJ, width, workshop, clock]))) {
+          if (keep(wire.id, JSON.stringify([pts, myHops, myJ, width, workshop, clock, wire.tag ?? "", wire.label ?? ""]))) {
             const e = wireEntries.get(wire.id);
             if (e) e.net = net;
             const existing = previousRendered.get(wire.id);
@@ -1672,6 +1750,7 @@ export function Scene3D({
                 carry = ((carry - len) % 10 + 10) % 10;
               }
             }
+            const sleeves = workshop ? [] : addWireTags3D(batches, wire, width, centerline, partBoxes3D(circuit.parts, p), cableTop);
             wireEntries.set(wire.id, {
               id: wire.id,
               net,
@@ -1680,6 +1759,7 @@ export function Scene3D({
               shapes,
               lastW: -1,
               strands,
+              ...(sleeves.length ? { sleeves } : {}),
             });
           }
           {
@@ -2737,6 +2817,7 @@ export function Scene3D({
             beltBatches.setColor(sh.ref[0], sh.ref[1], col);
             if (resize && sh.make) beltBatches.setPost(sh.ref[0], sh.ref[1], sh.make(w));
           }
+        if (resize && bt.sleeves) for (const sh of bt.sleeves) if (sh.make) beltBatches.setPost(sh.ref[0], sh.ref[1], sh.make(w));
         else for (const [b, i] of bt.refs) beltBatches.setColor(b, i, col);
       }
       for (const pd of dyn.pinDots) {

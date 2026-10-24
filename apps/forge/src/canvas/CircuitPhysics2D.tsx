@@ -7,6 +7,7 @@ import { guideTargets, nearGuideTarget } from "./guideTargets";
 import { useStore } from "../state/store";
 import "./circuitPhysics2D.css";
 
+const EMPTY_HEAT: ReadonlyMap<string, number> = new Map();
 const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
@@ -17,7 +18,7 @@ const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(pre
 export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, project, parts }: { circuit: Circuit; project: Project; parts: readonly PartInfo[] }) {
   const meter = useRef(new HeatMeter());
   const edges = useRef(new ClockEdges(engine));
-  const [heat, setHeat] = useState<ReadonlyMap<string, number>>(new Map());
+  const [heat, setHeat] = useState<ReadonlyMap<string, number>>(EMPTY_HEAT);
   const [pulse, setPulse] = useState<{ n: number; life: number; peak: number }>({ n: 0, life: PULSE_MS, peak: 0.7 });
   const lastEdge = useRef(-Infinity);
   const [sparks, setSparks] = useState<PinSpot[]>([]);
@@ -27,36 +28,53 @@ export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, projec
   const clocked = useMemo(() => new Set(clockedParts(circuit)), [circuit]);
 
   useEffect(() => {
+    // The engine can tick hundreds of times a second on a big design. A tick only does cheap work
+    // (an incremental heat scan, a clock-edge check); React hears about heat at most ten times a
+    // second, and about sparks only when they change.
+    let shown = -1;
+    let sparkKey = "";
     const look = () => {
       const now = performance.now();
       meter.current.observe(circuit, project, engine, now);
-      setHeat(new Map(meter.current.read(now)));
       if (edges.current.rose(engine) && !reducedMotion()) {
         // Same rule as 3D: every edge rings, but a fast clock's ring is shorter and fainter, so rings never stack.
         const shape = pulseShape(now - lastEdge.current);
         lastEdge.current = now;
         setPulse((previous) => ({ n: previous.n + 1, ...shape }));
       }
-      setSparks(conflicts(circuit, project, engine));
+      const next = conflicts(circuit, project, engine);
+      const key = next.map((spot) => `${spot.part}:${spot.pin}`).join(",");
+      if (key !== sparkKey) {
+        sparkKey = key;
+        setSparks(next);
+      }
+    };
+    const publish = () => {
+      const m = meter.current;
+      if (m.version === shown && !m.warm) return;
+      shown = m.version;
+      setHeat(m.warm ? new Map(m.read(performance.now())) : EMPTY_HEAT);
     };
     look();
+    publish();
     const stop = engine.subscribe(look);
-    // Heat cools between changes; ten frames a second is plenty for a slow glow.
-    const timer = setInterval(() => {
-      if (!meter.current.warm) return;
-      setHeat(new Map(meter.current.read(performance.now())));
-    }, 100);
+    // Heat builds and cools between changes; ten frames a second is plenty for a slow glow.
+    const timer = setInterval(publish, 100);
     return () => {
       stop();
       clearInterval(timer);
     };
   }, [circuit, project]);
+  const ringing = useMemo(() => parts.filter((info) => clocked.has(info.part.id)), [parts, clocked]);
+  const byId = useMemo(() => new Map(parts.map((info) => [info.part.id, info])), [parts]);
+  const warm = [...heat].flatMap(([id, h]) => {
+    const info = byId.get(id);
+    return info ? [{ info, h }] : [];
+  });
 
   return (
     <g className="cs-physics" pointerEvents="none" aria-hidden>
-      {parts.map((info) => {
-        const h = heat.get(info.part.id);
-        if (!h) return null;
+      {warm.map(({ info, h }) => {
         return (
           <rect
             key={`heat-${info.part.id}`}
@@ -71,9 +89,7 @@ export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, projec
         );
       })}
       {pulse.n > 0 &&
-        parts
-          .filter((info) => clocked.has(info.part.id))
-          .map((info) => (
+        ringing.map((info) => (
             <rect
               key={`pulse-${info.part.id}-${pulse.n}`}
               className="cs-clock-pulse"
