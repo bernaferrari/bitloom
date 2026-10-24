@@ -56,7 +56,10 @@ describe("first-wire contextual guidance", () => {
     expect(guide()?.getAttribute("aria-label")).toMatch(/^Drag from A’s (round )?(pin|port) to Y’s (round )?(pin|port)\.$/);
     expect(guide()?.getAttribute("pointer-events")).toBe("none");
     // The tour's pulse: a ring and dot on A's pin, a dashed ring on Y's pin, one label.
-    expect(guide()?.querySelectorAll("circle")).toHaveLength(3);
+    expect(guide()?.querySelectorAll("circle:not(.cs-guide-hit)")).toHaveLength(3);
+    // Pressing the pill or a finger-sized circle around A's pin starts the wire from that pin.
+    expect(guide()?.querySelector(".cs-guide-hit")?.getAttribute("data-pin")).toBe("o");
+    expect(guide()?.querySelector("[data-wire-guide-copy]")?.getAttribute("data-part-of")).toBe("io_A");
     expect(guide()?.textContent).toBe("Drag from here");
     expect(host.querySelector("animate,animateMotion,.ghost-hint,.coach")).toBeNull();
     act(() => commit((c) => ({ ...c, wires: [{ id: "first", from: { part: "io_A", pin: "o" }, to: { part: "io_Y", pin: "i" } }] })));

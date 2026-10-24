@@ -13,7 +13,8 @@ import { BottomPanel } from "./BottomPanel";
 import { DND_TYPE, LeftPanel } from "./LeftPanel";
 import { LevelPanel } from "./LevelPanel";
 import { ProfessionalPanels, useProfessionalPanels } from "./ProfessionalPanels";
-import { HubPanel } from "./Hub";
+import { HubPanel, useWorkshopLocked } from "./Hub";
+import { WorkshopTeaser } from "./WorkshopTeaser";
 import { ChipDialog, Palette, Shortcuts } from "./Overlays";
 import { QuickAdd } from "./QuickAdd";
 import { Toolbar, TopBar } from "./TopBar";
@@ -51,6 +52,8 @@ export function Editor() {
   // A blank circuit stays a pro editor with panels.
   const game = !!project.workshop || !!project.levelId;
   const workshop = !!project.workshop;
+  // Before its first order opens, the Workshop shows what it is instead of an empty floor.
+  const workshopLocked = useWorkshopLocked();
   // A shared link on screen: read-only, so no building chrome, and a banner instead of the top bar.
   const shared = useStore(shareView, (s) => (s.view?.project.id === project.id ? s.view : null));
   const viewing = !!shared;
@@ -234,7 +237,8 @@ export function Editor() {
         {game ? (
           <>
             {/* The order card and its details stack in one column, so a taller card never covers them. */}
-            {workshop && active === project.main && (
+            {workshopLocked && active === project.main && <WorkshopTeaser />}
+            {workshop && !workshopLocked && active === project.main && (
               <div className="cs-order-column">
                 <OrderHud dockOpen={dock} onToggleDock={() => setDock(!dock)} />
                 {/* HubPanel runs the factory, so it stays mounted; the dock only hides it */}

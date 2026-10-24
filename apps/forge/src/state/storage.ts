@@ -78,8 +78,35 @@ export function deleteProject(id: string) {
   );
 }
 
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const isCircuit = (v: unknown): v is Circuit => isRecord(v) && Array.isArray(v.parts) && Array.isArray(v.wires);
+
+/**
+ * One saved puzzle entry, made safe to read. Saves can be old, hand-edited or cut short (`{ "and": 1 }`):
+ * any truthy entry still means "solved", but only well-formed circuits are kept. An entry whose solution
+ * is missing is solved without details: it counts, it just has no chip or board to reuse.
+ */
+export function normalizeLevelProgress(raw: unknown): LevelProgress | null {
+  if (!raw) return null;
+  const entry = isRecord(raw) ? raw : {};
+  const circuits: Record<string, Circuit> = {};
+  if (isRecord(entry.circuits)) for (const [id, c] of Object.entries(entry.circuits)) if (isCircuit(c)) circuits[id] = Array.isArray(c.notes) ? c : { ...c, notes: [] };
+  // Keep the name of the solution even when it is missing, so a save written back stays as it was.
+  const main = typeof entry.main === "string" ? entry.main : "";
+  const best = typeof entry.best === "number" && Number.isFinite(entry.best) ? entry.best : 0;
+  const solvedAt = typeof entry.solvedAt === "number" && Number.isFinite(entry.solvedAt) ? entry.solvedAt : 0;
+  return { ...entry, best, solvedAt, main, circuits };
+}
+
 export function getProgress(): Record<string, LevelProgress> {
-  return read(PROGRESS, {});
+  const raw = read<unknown>(PROGRESS, {});
+  const progress: Record<string, LevelProgress> = {};
+  if (!isRecord(raw)) return progress;
+  for (const [id, entry] of Object.entries(raw)) {
+    const clean = normalizeLevelProgress(entry);
+    if (clean) progress[id] = clean;
+  }
+  return progress;
 }
 
 export function saveProgress(levelId: string, entry: LevelProgress) {

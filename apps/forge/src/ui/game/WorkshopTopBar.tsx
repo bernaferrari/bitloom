@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { puzzleNumberOf } from "../../game/puzzleOrder";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ViewMode } from "../../model/types";
 import { editor, engine, exitChip, openCircuit, requestFit, setView, toast, undo } from "../../state/editor";
@@ -11,8 +12,9 @@ import { I } from "../icons";
 import { LocalePicker } from "../LocalePicker";
 import { useT } from "../useT";
 import { tx } from "../../i18n";
-import { LEVELS, levelById } from "../../game/levels";
+import { levelById } from "../../game/levels";
 import { rememberModalOpener } from "../useModalDialog";
+import { useWorkshopLocked } from "../Hub";
 import { openCircuitNavigator } from "../CircuitNavigator";
 import { signalDetailCopy } from "../signalDetailCopy";
 import "./gameClear.css";
@@ -74,8 +76,10 @@ export function WorkshopTopBar() {
   const inChip = active !== project.main;
   const circuit = project.circuits[active]!;
   // Levels with a truth table settle by themselves; only clocked levels and the Workshop need Run.
-  const showRun = !level || !level.fn;
-  const levelNo = level ? LEVELS.indexOf(level) + 1 : 0;
+  // A Workshop that has not opened yet has nothing to undo, frame or run: only More stays.
+  const locked = useWorkshopLocked() && !level;
+  const showRun = !locked && (!level || !level.fn);
+  const levelNo = puzzleNumberOf(level?.id);
   const levelName = level ? tx(level.title, locale) : "";
 
   const share = async () => {
@@ -138,6 +142,7 @@ export function WorkshopTopBar() {
       <div className="gm-top gm-top-right" ref={root}>
         {/* A puzzle shares as a solution link: the friend who opens it sees the same puzzle checked again. */}
         {level && !inChip && <ShareButton />}
+        {!locked && <>
         <button
           type="button"
           className="cs-game-icon tip"
@@ -151,6 +156,7 @@ export function WorkshopTopBar() {
         <button type="button" className="cs-game-icon tip" data-tip={`${t("gm.fit")}  ⇧1`} aria-label={t("gm.fit")} onClick={requestFit}>
           <I.fit size={18} aria-hidden />
         </button>
+        </>}
         {showRun && (
           <button
             type="button"

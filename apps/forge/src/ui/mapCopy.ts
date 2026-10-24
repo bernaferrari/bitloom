@@ -3,12 +3,6 @@ import type { Locale } from "../i18n";
 type Translations = readonly [string, string, string, string, string, string];
 const copy = {
   doneOf: ["{done} of {total} done", "{done} de {total} feitos", "{done} sur {total} faits", "{total} में से {done} पूरे", "已完成 {done}/{total}", "已完成 {done}/{total}"],
-  lessonsTally: ["{done}/{total} lessons", "{done}/{total} lições", "{done}/{total} lessons", "{done}/{total} lessons", "{done}/{total} lessons", "{done}/{total} lessons"],
-  goalsTally: ["{done}/{total} workshop goals", "{done}/{total} metas da oficina", "{done}/{total} workshop goals", "{done}/{total} workshop goals", "{done}/{total} workshop goals", "{done}/{total} workshop goals"],
-  ordersTally: ["{done}/{total} orders", "{done}/{total} pedidos", "{done}/{total} orders", "{done}/{total} orders", "{done}/{total} orders", "{done}/{total} orders"],
-  programsTally: ["{done}/{total} CPU programs", "{done}/{total} programas da CPU", "{done}/{total} CPU programs", "{done}/{total} CPU programs", "{done}/{total} CPU programs", "{done}/{total} CPU programs"],
-  alsoOnMap: ["Also on the map", "Também no mapa", "Also on the map", "Also on the map", "Also on the map", "Also on the map"],
-  chapterPuzzles: ["{done}/{total} puzzles", "{done}/{total} desafios", "{done}/{total} puzzles", "{done}/{total} puzzles", "{done}/{total} puzzles", "{done}/{total} puzzles"],
   lockedLink: ["This puzzle is still locked", "Este desafio ainda está bloqueado", "This puzzle is still locked", "This puzzle is still locked", "This puzzle is still locked", "This puzzle is still locked"],
   lockedLinkBody: [
     "The link works once you finish what it needs. Start with the first step below.",
@@ -19,7 +13,6 @@ const copy = {
     "The link works once you finish what it needs. Start with the first step below.",
   ],
   upNext: ["Up next", "A seguir", "À suivre", "अगला", "下一步", "下一步"],
-  alsoReady: ["Also ready", "Também prontos", "Aussi prêts", "ये भी तैयार", "也可以開始", "也可以开始"],
   chapter: ["Chapter {n}", "Capítulo {n}", "Chapitre {n}", "अध्याय {n}", "第 {n} 章", "第 {n} 章"],
   chapterDone: ["Complete", "Completo", "Terminé", "पूरा", "已完成", "已完成"],
   chapterLocked: ["Locked", "Bloqueado", "Verrouillé", "बंद", "未解鎖", "未解锁"],
@@ -59,10 +52,24 @@ const copy = {
   ],
   recordGates: ["{n} gates per item", "{n} portas por item", "{n} portes par objet", "हर चीज़ पर {n} गेट", "每件 {n} 個邏輯閘", "每件 {n} 个逻辑门"],
   recordDelay: ["signal crosses {n} gates", "o sinal cruza {n} portas", "le signal traverse {n} portes", "सिग्नल {n} गेट पार करता है", "訊號經過 {n} 個邏輯閘", "信号经过 {n} 个逻辑门"],
-  legendDone: ["Done", "Feito", "Fait", "पूरा", "完成", "完成"],
-  legendReady: ["Ready to play", "Pronto para jogar", "Prêt à jouer", "खेलने को तैयार", "可以開始", "可以开始"],
-  legendLocked: ["Locked", "Bloqueado", "Verrouillé", "बंद", "未解鎖", "未解锁"],
   factoryRate: ["{n} items/s", "{n} itens/s", "{n} objets/s", "{n} चीज़ें/से", "{n} 件/秒", "{n} 件/秒"],
+  chapterOf: ["{done} of {total} puzzles", "{done} de {total} desafios", "{done} of {total} puzzles", "{done} of {total} puzzles", "{done} of {total} puzzles", "{done} of {total} puzzles"],
+  chapterOfOne: ["{done} of 1 puzzle", "{done} de 1 desafio", "{done} of 1 puzzle", "{done} of 1 puzzle", "{done} of 1 puzzle", "{done} of 1 puzzle"],
+  orTry: ["or try", "ou tente", "or try", "or try", "or try", "or try"],
+  stuck: ["Stuck? Try one of these", "Travou? Tente um destes", "Stuck? Try one of these", "Stuck? Try one of these", "Stuck? Try one of these", "Stuck? Try one of these"],
+  morePuzzlesChapter: ["+{n} more puzzles in this chapter", "+{n} desafios a mais neste capítulo", "+{n} more puzzles in this chapter", "+{n} more puzzles in this chapter", "+{n} more puzzles in this chapter", "+{n} more puzzles in this chapter"],
+  moreLocked: ["+{n} more locked puzzles", "+{n} desafios bloqueados a mais", "+{n} more locked puzzles", "+{n} more locked puzzles", "+{n} more locked puzzles", "+{n} more locked puzzles"],
+  goal0: ["Make a light turn on.", "Acenda uma luz.", "Make a light turn on.", "Make a light turn on.", "Make a light turn on.", "Make a light turn on."],
+  goal1: ["Build every gate from NAND.", "Construa todas as portas a partir de NAND.", "Build every gate from NAND.", "Build every gate from NAND.", "Build every gate from NAND.", "Build every gate from NAND."],
+  goal2: ["Teach your gates to add, subtract and compare.", "Ensine suas portas a somar, subtrair e comparar.", "Teach your gates to add, subtract and compare.", "Teach your gates to add, subtract and compare.", "Teach your gates to add, subtract and compare.", "Teach your gates to add, subtract and compare."],
+  goal3: ["Build circuits that remember.", "Construa circuitos que se lembram.", "Build circuits that remember.", "Build circuits that remember.", "Build circuits that remember.", "Build circuits that remember."],
+  goal4: ["Make machines that react to what came before.", "Faça máquinas que reagem ao que veio antes.", "Make machines that react to what came before.", "Make machines that react to what came before.", "Make machines that react to what came before.", "Make machines that react to what came before."],
+  goal5: ["Build a computer that runs your programs.", "Construa um computador que roda seus programas.", "Build a computer that runs your programs.", "Build a computer that runs your programs.", "Build a computer that runs your programs.", "Build a computer that runs your programs."],
+  goal6: ["Make your computer faster.", "Deixe seu computador mais rápido.", "Make your computer faster.", "Make your computer faster.", "Make your computer faster.", "Make your computer faster."],
+  goal7: ["Build a tiny GPU that draws a picture.", "Construa uma pequena GPU que desenha uma imagem.", "Build a tiny GPU that draws a picture.", "Build a tiny GPU that draws a picture.", "Build a tiny GPU that draws a picture.", "Build a tiny GPU that draws a picture."],
+  opensHere: ["Opens with this puzzle", "Abre com este desafio", "Opens with this puzzle", "Opens with this puzzle", "Opens with this puzzle", "Opens with this puzzle"],
+  needsFirst: ["Needs", "Precisa de", "Needs", "Needs", "Needs", "Needs"],
+  moreSteps: ["+{n} more", "+{n} mais", "+{n} more", "+{n} more", "+{n} more", "+{n} more"],
 } satisfies Record<string, Translations>;
 
 const locales: readonly Locale[] = ["en", "pt", "fr", "hi", "zh-TW", "zh-CN"];

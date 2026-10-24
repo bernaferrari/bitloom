@@ -538,24 +538,39 @@ function PartBodyImpl(p: BodyProps) {
     }
     case "led": {
       // A round bulb: lit in its own colour for 1, grey for 0, amber X when its wire carries an unknown.
-      // With no wire at all it stays a calm grey bulb: the loose plug beside it already says why.
+      // Off, it is still plainly a lamp: a frosted glass dome tinted faintly with the colour it will glow,
+      // a highlight and a shaded underside, on a threaded socket at the pin side. Lit, the same dome fills
+      // with that colour, so off and on are one object in two states.
       const unplugged = !sig.i && !p.preview;
       const signal = sig.i;
       const custom = String(props.color ?? "#ffc93c");
       const light = lightAppearance(signal, custom);
-      const radius = Math.min(W, H) / 2 - 1.5;
-      const fill = light.state === "high" ? light.lens : light.state === "unknown" ? "var(--bulb-x)" : "var(--bulb-off)";
-      const rim = selected ? "var(--accent)" : light.state === "unknown" ? "var(--sig-x)" : light.state === "high" ? "var(--bulb-rim-on)" : "var(--bulb-rim)";
+      const high = light.state === "high";
+      const socket = Math.min(W, H) * 0.15;
+      const lx = cx + socket / 2;
+      const r = Math.min(W - socket, H) / 2 - 0.75;
+      const collarH = r * 1.05;
+      const fill = high ? light.lens : light.state === "unknown" ? "var(--bulb-x)" : `color-mix(in srgb, ${custom} 16%, var(--bulb-off))`;
+      const rim = selected ? "var(--accent)" : light.state === "unknown" ? "var(--sig-x)" : high ? "var(--bulb-rim-on)" : "var(--bulb-rim-off)";
       return (
         <g data-light-state={unplugged ? "unplugged" : light.state}>
-          {p.factory && <Depth d={circ(cx, cy, radius)} rot={rot} />}
+          {p.factory && <Depth d={circ(lx, cy, r)} rot={rot} />}
+          <g pointerEvents="none">
+            <rect x={0.75} y={cy - collarH / 2} width={socket + 3.25} height={collarH} rx={1.5} fill="var(--bulb-socket)" stroke="var(--bulb-rim-off)" strokeWidth={1} />
+            <path d={`M${0.75 + socket * 0.38} ${cy - collarH / 2 + 1.1} v${collarH - 2.2} M${0.75 + socket * 0.82} ${cy - collarH / 2 + 1.1} v${collarH - 2.2}`} stroke="var(--bulb-rim-off)" strokeWidth={0.7} strokeLinecap="round" />
+          </g>
           {/* Like a real LED the lens warms up fast (~70 ms) and cools a little slower (~140 ms); the faint
-              halo and the glint are always drawn so they can fade instead of popping. */}
-          <circle cx={cx} cy={cy} r={radius + 4} fill={custom} opacity={light.state === "high" ? 0.24 : 0} className="cs-bulb-halo" pointerEvents="none" />
-          <circle data-light-lens="" cx={cx} cy={cy} r={radius} fill={fill} stroke={rim} strokeWidth={selected ? 2 : STROKE} strokeDasharray={(light.state === "unknown" || unplugged) && !selected ? "2.4 2" : undefined} className="cs-bulb-lens" />
-          <path d={`M${cx - radius * 0.5} ${cy - radius * 0.35} A${radius * 0.6} ${radius * 0.6} 0 0 1 ${cx - radius * 0.05} ${cy - radius * 0.62}`} fill="none" stroke="var(--bulb-shine)" strokeWidth={1.2} strokeLinecap="round" opacity={light.state === "high" ? 1 : 0} className="cs-bulb-glint" pointerEvents="none" />
-          <Upright rot={rot} cx={cx} cy={cy}>
-            <text x={cx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" className="mono-small" fill={light.state === "high" ? light.ink : light.state === "unknown" ? "var(--sig-x-text)" : "var(--bulb-ink-off)"}>{unplugged ? "" : light.text}</text>
+              halo is always drawn so it can fade instead of popping. */}
+          <circle cx={lx} cy={cy} r={r + 4} fill={custom} opacity={high ? 0.24 : 0} className="cs-bulb-halo" pointerEvents="none" />
+          <circle data-light-lens="" cx={lx} cy={cy} r={r} fill={fill} stroke={rim} strokeWidth={selected ? 2 : 1.25} strokeDasharray={light.state === "unknown" && !selected ? "2.4 2" : undefined} className="cs-bulb-lens" />
+          <g pointerEvents="none">
+            {/* the shaded underside of the glass */}
+            <path d={`M${lx - r * 0.9} ${cy + r * 0.2} A${r * 0.92} ${r * 0.92} 0 0 0 ${lx + r * 0.9} ${cy + r * 0.2} A${r * 1.05} ${r * 0.75} 0 0 1 ${lx - r * 0.9} ${cy + r * 0.2}Z`} fill="var(--bulb-shade)" />
+            {/* the highlight on the dome */}
+            <ellipse cx={lx - r * 0.36} cy={cy - r * 0.42} rx={r * 0.34} ry={r * 0.2} transform={`rotate(-35 ${lx - r * 0.36} ${cy - r * 0.42})`} fill="var(--bulb-shine)" opacity={high ? 0.85 : 1} className="cs-bulb-glint" />
+          </g>
+          <Upright rot={rot} cx={lx} cy={cy}>
+            <text x={lx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" className="mono-small" fill={high ? light.ink : light.state === "unknown" ? "var(--sig-x-text)" : "var(--bulb-ink-off)"}>{unplugged ? "" : light.text}</text>
           </Upright>
         </g>
       );

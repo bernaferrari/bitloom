@@ -60,7 +60,7 @@ import { tx as txt } from "../i18n";
 import { unlockedParts } from "../game/research";
 import { chipBoundary } from "../model/library";
 import { makeChipFromSelection, toast } from "../state/editor";
-import { researchState, useResearchVersion } from "../game/research";
+import { NODES, researchState, useResearchVersion, type ResearchNode } from "../game/research";
 import { partGeom } from "../model/library";
 import type { Circuit, Part, PinRef, Project, Wire } from "../model/types";
 import { activeCircuit, commit, editor, engine, requestFit } from "../state/editor";
@@ -101,6 +101,25 @@ export function currentOrder(): Order | null {
   // after the story: procedurally generated orders, forever
   if (ORDERS.every((o) => done.has(o.id))) return endlessOrder(f.endless + 1);
   return null;
+}
+
+/**
+ * Before its first order opens, the Workshop has nothing to build: it shows what it is and the one
+ * step that opens it (the first unmet requirement of the first order, a puzzle when there is one).
+ */
+export function workshopUnlock(state = researchState()): { locked: boolean; needs?: ResearchNode } {
+  const first = ORDERS[0];
+  const node = first ? NODES.find((n) => n.kind === "order" && n.ref === first.id) : undefined;
+  if (!node || state.get(node.id) !== "locked" || readHub().completed.length > 0) return { locked: false };
+  const unmet = node.deps.map((id) => NODES.find((n) => n.id === id)).filter((n): n is ResearchNode => !!n && state.get(n.id) !== "done");
+  return { locked: true, needs: unmet.find((n) => n.kind === "level") ?? unmet[0] };
+}
+
+/** Is the Workshop on screen and still waiting for its first order to open? */
+export function useWorkshopLocked() {
+  const rv = useResearchVersion();
+  const workshop = useStore(editor, (s) => !!s.project.workshop);
+  return useMemo(() => workshop && workshopUnlock().locked, [workshop, rv]);
 }
 
 /** Lanes for the hub: earned by finishing orders, plus any bought with upgrades. */

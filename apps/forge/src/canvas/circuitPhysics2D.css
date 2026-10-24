@@ -24,15 +24,26 @@
 }
 .cs-loose-plug path {
   fill: none;
-  stroke: var(--sig-x);
-  stroke-width: 1.6;
+  stroke: var(--pin-in);
+  stroke-width: 1.3;
   stroke-linecap: round;
-  stroke-dasharray: 2.5 2;
 }
 .cs-loose-plug rect {
   fill: var(--panel);
-  stroke: var(--sig-x);
-  stroke-width: 1.2;
+  stroke: var(--pin-out);
+  stroke-width: 1.1;
+}
+.cs-loose-plug .cs-loose-plug-prongs {
+  stroke: var(--pin-out);
+  stroke-width: 1;
+}
+.cs-connect-ring {
+  fill: none;
+  stroke: var(--text-3);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
 }
 .cs-spark line {
   stroke: #ffb020;

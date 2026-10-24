@@ -28,6 +28,7 @@ import { scoreText } from "./game/scoreCopy";
 import { celebrate } from "./Overlays";
 import { goToNode, notifyProgress, useResearch } from "./Objectives";
 import { nextStep } from "./mapLayout";
+import { puzzleNumberOf } from "../game/puzzleOrder";
 import { sfx } from "./sound";
 import { useT } from "./useT";
 import { LIBRARY } from "../model/library";
@@ -45,26 +46,24 @@ import { arcStartBoard, arcStatus, withArcGoals } from "../game/blueprintGoals";
 import { ArcFreeBuild, ArcInside, ArcSteps, ArcWin } from "./game/ArcSteps";
 
 /**
- * On a phone or a portrait tablet, a small puzzle starts with its switches and lights closer together (just room for the
- * reference circuit), so Fit zooms in and every switch is finger-sized. Chosen once, when the puzzle
- * is first built; a saved puzzle keeps its own layout.
+ * A puzzle starts with its switches and lights just far enough apart for the reference circuit plus a
+ * little breathing room, so Fit can stage it: the circuit fills the free board instead of sitting tiny
+ * in a sea of paper. Chosen once, when the puzzle is first built; a saved puzzle keeps its own layout.
+ * Very wide solutions (a whole datapath) keep the default board.
  */
-function phoneLevelLayout(level: Level): LevelLayout {
-  if (typeof window === "undefined" || window.innerWidth >= 900) return {};
+function stagedLevelLayout(level: Level): LevelLayout {
   if (level.frame || level.cpu || level.carry) return {};
   if ([...level.inputs, ...level.outputs].some((io) => (io.bits ?? 1) > 1)) return {};
   const width = referenceWidth(level.id);
-  if (width === null) return {};
-  const gap = Math.max(10, width + 6);
-  // The default board leaves 22 cells between the pins; only ever make it narrower.
-  return gap < 22 ? { gap } : {};
+  if (width === null || width > 40) return {};
+  return { gap: Math.max(6, width + 4) };
 }
 
 export function startLevel(level: Level) {
   const current = editor.get();
   const preferredView = current.screen === "editor" && current.project.levelId ? current.view : "2d";
   const stored = loadStored(`p_level_${level.id}`);
-  const fresh = buildLevelProject(level, phoneLevelLayout(level));
+  const fresh = buildLevelProject(level, stagedLevelLayout(level));
   if (stored) {
     // keep the player's work but refresh unlocked chips
     const circuits = { ...fresh.circuits, ...Object.fromEntries(Object.entries(stored.circuits).filter(([id]) => id === stored.main || !fresh.circuits[id])) };
@@ -424,7 +423,7 @@ export function LevelPanel() {
   const pointCase = whyCase ?? (failed || why ? (failed ?? live)?.cases.find((c) => !c.pass) : undefined);
   const rowText = pointCase && !level.cpu && !level.frame ? caseText(pointCase, inputs, outputs, t) : null;
   const showFail = !frameWhy && !cpuBad && !shownWhy && failed && !level.cpu && !level.frame;
-  const levelNo = idx + 1;
+  const levelNo = puzzleNumberOf(level.id);
   // Factorio-style: the cost of what you built, calmly, next to our best. Improving is optional.
   const gatesText = (n: number) => (n === 1 ? t("game.gatesOne") : t("game.gatesMany", { n }));
   const stepsText = (n: number) => (n === 1 ? t("game.stepsOne") : t("game.stepsMany", { n }));

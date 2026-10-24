@@ -1,4 +1,5 @@
 import { LIBRARY } from "../model/library";
+import type { Circuit } from "../model/types";
 import { dependsOn } from "../model/chipDependencies";
 import { platformCostText } from "../canvas/boardCopy";
 import { chipMetrics } from "../state/chipLoop";
@@ -24,6 +25,29 @@ export function pickFreeBuildPart(index: number): boolean {
   if (editor.get().view === "pcb") setView("2d");
   startPlacing({ kind });
   return true;
+}
+
+/**
+ * A chip on a tile: a small package with legs and its glyph, in its own colour. Drawn to fit the
+ * tile rather than scaled from the board, where a one-row chip is a long thin box that reads as a line.
+ */
+export function ChipTileArt({ chip }: { chip: Circuit }) {
+  const glyph = (chip.glyph || chip.name).slice(0, 5);
+  const legs = [20, 32, 44];
+  return (
+    <svg viewBox="0 0 64 44" aria-hidden="true">
+      <g className="cs-chip-tile-legs">
+        {legs.map((x) => (
+          <path key={x} d={`M${x} 5v4M${x} 35v4`} />
+        ))}
+      </g>
+      <rect className="cs-chip-tile-body" x={8} y={9} width={48} height={26} rx={5} />
+      <rect className="cs-chip-tile-band" x={12} y={12.5} width={40} height={3} rx={1.5} fill={chip.color ?? "var(--accent)"} />
+      <text className="cs-chip-tile-glyph" x={32} y={25} textAnchor="middle" dominantBaseline="central">
+        {glyph}
+      </text>
+    </svg>
+  );
 }
 
 /** Shapez-style bar: big tiles with a real preview, a name and the number key. */
@@ -115,7 +139,7 @@ function YourChips() {
               >
                 <span className="cs-parts-tile-version" aria-hidden="true">v{version}</span>
                 <span className="cs-parts-tile-art" aria-hidden="true">
-                  <PartPreview kind="chip" chip={chip} />
+                  <ChipTileArt chip={chip} />
                 </span>
                 <span className="cs-parts-tile-name">{chip.name}</span>
               </button>

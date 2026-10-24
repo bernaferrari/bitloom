@@ -35,10 +35,10 @@ describe("a small logical instrument", () => {
     expect(appearance.state).toBe(state);
     expect(drawn.querySelector("[data-light-state]")?.getAttribute("data-light-state")).toBe(state);
     expect(drawn.querySelector("text")?.textContent).toBe(text);
-    // A round bulb: lit in its own colour, grey when 0, pale amber with a dashed rim when unknown.
+    // A round bulb: lit in its own colour, frosted glass faintly tinted with it when 0, pale amber with a dashed rim when unknown.
     const lens = drawn.querySelector("[data-light-lens]")!;
     expect(lens.tagName.toLowerCase()).toBe("circle");
-    expect(lens.getAttribute("fill")).toBe(state === "high" ? appearance.lens : state === "low" ? "var(--bulb-off)" : "var(--bulb-x)");
+    expect(lens.getAttribute("fill")).toBe(state === "high" ? appearance.lens : state === "low" ? `color-mix(in srgb, ${String(propsOf(light).color ?? "#ffc93c")} 16%, var(--bulb-off))` : "var(--bulb-x)");
     expect(lens.getAttribute("stroke-dasharray")).toBe(state === "unknown" ? "2.4 2" : null);
     expect(drawn.querySelector("text")?.getAttribute("fill")).toBe(state === "high" ? appearance.ink : state === "low" ? "var(--bulb-ink-off)" : "var(--sig-x-text)");
   });
@@ -88,7 +88,8 @@ describe("a small logical instrument", () => {
 
   it.each([0, 1, 2, 3] as Rot[])("keeps the bit upright at rotation %i without adding targets", (rot) => {
     const drawn = render({ v: 1, u: 0, w: 1 }, { part: { ...light, rot }, selected: true, factory: true, lite: true });
-    expect(drawn.querySelector("text")?.parentElement?.getAttribute("transform")).toBe(`rotate(${-rot * 90} 10 10)`);
+    // The lens sits beside its socket, so the bit turns about the lens centre, not the box centre.
+    expect(drawn.querySelector("text")?.parentElement?.getAttribute("transform")).toBe(`rotate(${-rot * 90} 11.5 10)`);
     expect(drawn.querySelector('[stroke="var(--accent)"]')).not.toBeNull();
     expect(drawn.querySelector(".interactive, [tabindex], button")).toBeNull();
   });

@@ -46,10 +46,12 @@ import { SignalFlow2D } from "./SignalFlow2D";
 import { WireGuide2D } from "./WireGuide2D";
 import { setUserInput } from "../state/inputInteraction";
 import { canvasControlBox } from "./canvasOcclusion";
-import { createFitRequestTracker, createLayoutMemory, fitViewport, lessonFitInsets } from "./fitViewport";
+import { STAGED_FILL, STAGED_FILL_PHONE, STAGED_MAX_ZOOM, createFitRequestTracker, createLayoutMemory, fitViewport, lessonFitInsets } from "./fitViewport";
 import { LONG_PRESS_MS, TOUCH_SLOP_PX, touchPartAt } from "./touchTarget";
 import "./canvasInteraction.css";
 import { isFirstPixelProject } from "../game/firstPixel";
+import { levelById } from "../game/levels";
+import { placeReference } from "../game/solutions";
 import { inputActionAt, inputSelectionModifier, type InputAction } from "../render/inputControls";
 import { assessConnection, connectionCompatibility, resolveConnectionPort, type ConnectionPort } from "../model/connection";
 import { WirePreview } from "../ui/WirePreview";
@@ -445,6 +447,19 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
         // Gates and chips carry a caption under the body ("both", "5 gates · 69 ps"): keep it in frame.
         y1 = Math.max(y1, p.y + bh + (hub ? 4 : 1.2));
       }
+      // A fresh puzzle frames the room its solution needs too, so the switches and the light sit as
+      // far apart as the circuit you will build, and the camera stages exactly that.
+      const staged = !!s.project.levelId && s.levelPanel && s.active === s.project.main;
+      const level = staged ? levelById(s.project.levelId) : undefined;
+      if (level && !c.parts.some((p) => !LIBRARY[p.kind]?.boundary)) {
+        for (const p of placeReference(level, c, s.project, "full", "fit_").parts) {
+          const b = partBounds(p, s.project);
+          x0 = Math.min(x0, b.x);
+          y0 = Math.min(y0, b.y);
+          x1 = Math.max(x1, b.x + b.w);
+          y1 = Math.max(y1, b.y + b.h + 1.2);
+        }
+      }
       for (const n of c.notes) {
         x0 = Math.min(x0, n.x);
         y0 = Math.min(y0, n.y);
@@ -502,7 +517,8 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
         if (H - padT - padB < 160) padT = padB = 24;
       }
       framedLayouts.remember(`${s.project.id}:${s.active}`, W, H);
-      const camera = fitViewport({ x0: x0 * G, y0: y0 * G, x1: x1 * G, y1: y1 * G }, W, H, { left: padL, right: padR, top: padT, bottom: padB });
+      // A puzzle is staged: the circuit and its solution room fill a calm share of the free space beside the goal card.
+      const camera = fitViewport({ x0: x0 * G, y0: y0 * G, x1: x1 * G, y1: y1 * G }, W, H, { left: padL, right: padR, top: padT, bottom: padB }, staged ? { maxZoom: STAGED_MAX_ZOOM, fill: W < 600 ? STAGED_FILL_PHONE : STAGED_FILL } : undefined);
       // Small circuits keep full detail at the zoom Fit chose; big ones (a CPU) still simplify for speed.
       setFittedZoom(c.parts.length <= FULL_DETAIL_PARTS ? camera.zoom : Infinity);
       editor.set({ camera });

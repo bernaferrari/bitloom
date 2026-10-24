@@ -269,12 +269,13 @@ export function solvedChips(levelIds: string[] = LEVELS.map((l) => l.id)): Recor
   for (const dep of levelIds) {
     const pr = progress[dep];
     const lv = LEVELS.find((l) => l.id === dep);
-    if (!pr || !lv?.unlock) continue;
+    // A solved entry without its solution (an old or damaged save) still counts, but has no chip to lend.
+    const sol = pr?.circuits[pr.main];
+    if (!pr || !lv?.unlock || !sol) continue;
     for (const [cid, c] of Object.entries(pr.circuits)) {
       if (cid === pr.main) continue;
       if (!circuits[cid]) circuits[cid] = c;
     }
-    const sol = pr.circuits[pr.main]!;
     circuits[chipIdFor(dep)] = {
       ...sol,
       id: chipIdFor(dep),

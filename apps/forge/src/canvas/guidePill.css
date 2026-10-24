@@ -1,0 +1,26 @@
+/* Tutorial callout: one indigo pill with a tail that touches the pin (see GuidePill.tsx). */
+.cs-guide-pill,
+.cs-guide-pill-tail {
+  fill: var(--accent);
+}
+.cs-guide-pill {
+  filter: drop-shadow(0 2px 6px rgba(67, 82, 214, 0.28));
+}
+svg text.cs-guide-pill-text {
+  fill: var(--on-accent);
+  font: 600 13px var(--font);
+  letter-spacing: 0.005em;
+  text-anchor: middle;
+}
+/* The pill and the ring are part of the pin: pressing either starts the wire. */
+.cs-guide-grab {
+  cursor: crosshair;
+}
+.cs-guide-hit {
+  fill: transparent;
+}
+/* The guide is otherwise see-through (learningPolish.css); only its grab areas take the press. */
+.cs-wire-guide .cs-guide-grab[data-pin],
+.cs-wire-guide .cs-guide-grab[data-pin] * {
+  pointer-events: all;
+}

@@ -5,6 +5,7 @@ import { editor } from "../../state/editor";
 import { useStore } from "../../state/store";
 import { useT } from "../useT";
 import { useGuideTarget } from "../../canvas/guideTargets";
+import { GUIDE_PILL, GuidePill, guidePillWidth } from "../../canvas/GuidePill";
 
 interface Hop {
   from: { x: number; y: number };
@@ -61,16 +62,15 @@ export function PinPulse({ from, to }: { from: { x: number; y: number }; to: { x
   const sy = (y: number) => (y - camera.y) * camera.zoom;
   const a = { x: sx(from.x), y: sy(from.y) };
   const b = { x: sx(to.x), y: sy(to.y) };
-  const labelY = a.y - 22;
+  const text = t("game.dragFrom");
   return (
     <svg className="cs-tutorial-pulse" aria-hidden data-tutorial-pulse>
       <line className="cs-tutorial-pulse-path" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
-      <circle className="cs-tutorial-pulse-target" cx={b.x} cy={b.y} r={9} />
-      <circle className="cs-tutorial-pulse-ring" cx={a.x} cy={a.y} r={9} />
-      <circle className="cs-tutorial-pulse-dot" cx={a.x} cy={a.y} r={5} />
-      <g className="cs-tutorial-pulse-label" transform={`translate(${a.x} ${labelY})`}>
-        <rect x={-54} y={-13} width={108} height={24} rx={8} />
-        <text y={4}>{t("game.dragFrom")}</text>
+      <circle className="cs-tutorial-pulse-target" cx={b.x} cy={b.y} r={GUIDE_PILL.ring} />
+      <circle className="cs-tutorial-pulse-ring" cx={a.x} cy={a.y} r={GUIDE_PILL.ring} />
+      <circle className="cs-tutorial-pulse-dot" cx={a.x} cy={a.y} r={GUIDE_PILL.dot} />
+      <g className="cs-tutorial-pulse-label" transform={`translate(${a.x} ${a.y - GUIDE_PILL.gap})`}>
+        <GuidePill text={text} width={guidePillWidth(text)} />
       </g>
     </svg>
   );
@@ -92,13 +92,11 @@ export function PressPulse({ box, label }: { box: { x: number; y: number; w: num
   const y = (box.y - camera.y) * camera.zoom;
   const w = box.w * camera.zoom;
   const h = box.h * camera.zoom;
-  const width = Math.max(96, label.length * 7.2 + 24);
   return (
     <svg className="cs-tutorial-pulse" aria-hidden data-tutorial-pulse="press">
       <rect className="cs-tutorial-press" x={x - 5} y={y - 5} width={w + 10} height={h + 10} rx={10} />
-      <g className="cs-tutorial-pulse-label" transform={`translate(${x + w / 2} ${y - 22})`}>
-        <rect x={-width / 2} y={-13} width={width} height={24} rx={8} />
-        <text y={4}>{label}</text>
+      <g className="cs-tutorial-pulse-label" transform={`translate(${x + w / 2} ${y - 5 - GUIDE_PILL.tail - GUIDE_PILL.height / 2 - 3})`}>
+        <GuidePill text={label} width={guidePillWidth(label)} />
       </g>
     </svg>
   );

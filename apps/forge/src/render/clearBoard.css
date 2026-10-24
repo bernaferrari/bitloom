@@ -79,6 +79,9 @@ svg.cs-clear-board {
   --sig-x-text: #a86a00;
   --bulb-x: #fdf3dd;
   --bulb-rim-on: rgba(31, 37, 48, 0.28);
+  --bulb-socket: #d3d8df;
+  --bulb-shade: rgba(31, 37, 48, 0.08);
+  --bulb-rim-off: #b4bac4;
   --lcd-bg: #1d2430;
   --lcd-rim: #0f141c;
   --lcd-ink: #7dffc4;
@@ -545,7 +548,7 @@ svg.cs-clear-board {
   opacity: 0.32;
 }
 :root {
-  --bulb-shine: rgba(255, 255, 255, 0.7);
+  --bulb-shine: rgba(255, 255, 255, 0.92);
 }
 .cs-gate,
 .cs-port-bar {

@@ -101,9 +101,10 @@ export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, projec
               rx={7}
             />
           ))}
-      {plugs.map((spot) => (
-        <LoosePlug key={`plug-${spot.part}:${spot.pin}`} spot={spot} />
-      ))}
+      {/* A puzzle asks for a wire in one calm language: a dashed "connect here" ring on the open pin. */}
+      {plugs.map((spot) => project.levelId
+        ? <ConnectRing key={`plug-${spot.part}:${spot.pin}`} spot={spot} />
+        : <LoosePlug key={`plug-${spot.part}:${spot.pin}`} spot={spot} />)}
       {sparks.map((spot) => (
         <Spark key={`spark-${spot.part}:${spot.pin}`} spot={spot} />
       ))}
@@ -111,19 +112,32 @@ export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, projec
   );
 });
 
-/** An unplugged cable end lying next to the pin: the input is not connected to anything yet. */
+/** An open input on a puzzle: a quiet dashed ring around the pin that says "a wire goes here". */
+function ConnectRing({ spot }: { spot: PinSpot }) {
+  return <circle className="cs-connect-ring" cx={spot.pos.x * G} cy={spot.pos.y * G} r={5.5} data-connect-ring="" />;
+}
+
+/**
+ * An unplugged cable end resting next to the pin: a short grey lead that droops away from the pin and
+ * ends in a small two-prong plug. Drawn calm (grey, solid), so it reads as "not connected yet", not as an error.
+ */
 function LoosePlug({ spot }: { spot: PinSpot }) {
   const x = spot.pos.x * G;
   const y = spot.pos.y * G;
-  // Leave the pin outward, then droop a little, ending in a small plug.
   const ox = spot.dir.x, oy = spot.dir.y;
-  const bend = { x: x + ox * 9, y: y + oy * 9 };
-  const end = { x: bend.x + ox * 5 + (oy === 0 ? 0 : 4), y: bend.y + oy * 5 + (ox === 0 ? 0 : 4) };
-  const angle = (Math.atan2(end.y - bend.y, end.x - bend.x) * 180) / Math.PI;
+  // A horizontal pin droops down; a vertical pin swings sideways.
+  const sx = oy === 0 ? 0 : 1, sy = ox === 0 ? 0 : 1;
+  const start = { x: x + ox * 3.5, y: y + oy * 3.5 };
+  const end = { x: x + ox * 11 + sx * 5, y: y + oy * 11 + sy * 5 };
+  const ctrl = { x: x + ox * 11, y: y + oy * 11 };
+  const angle = (Math.atan2(end.y - ctrl.y, end.x - ctrl.x) * 180) / Math.PI;
   return (
-    <g className="cs-loose-plug">
-      <path d={`M${x} ${y} L${bend.x} ${bend.y} Q${bend.x + ox * 4} ${bend.y + oy * 4} ${end.x} ${end.y}`} />
-      <rect x={-3.6} y={-2.8} width={7.2} height={5.6} rx={1.6} transform={`translate(${end.x} ${end.y}) rotate(${angle})`} />
+    <g className="cs-loose-plug" data-loose-plug="">
+      <path d={`M${start.x} ${start.y} Q${ctrl.x} ${ctrl.y} ${end.x} ${end.y}`} />
+      <g transform={`translate(${end.x} ${end.y}) rotate(${angle})`}>
+        <rect x={0} y={-2.4} width={5} height={4.8} rx={1.2} />
+        <path className="cs-loose-plug-prongs" d="M5 -1.2h2M5 1.2h2" />
+      </g>
     </g>
   );
 }

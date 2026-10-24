@@ -5,8 +5,11 @@ import { editor } from "../../state/editor";
 import { useStore } from "../../state/store";
 import { I } from "../icons";
 import { DND_TYPE } from "../LeftPanel";
+import { useWorkshopLocked } from "../Hub";
+import { ChipTileArt } from "../PartsBar";
 import { PartPreview, useAvailable, type Available } from "../PartPreview";
 import { usePartText, useT } from "../useT";
+import "../partsBar.css";
 import { cycleHotbarPage, hotbarStore, registerSlots, rotatePlacing, cancelPlacing, seenStore, slotKey, startPlacing } from "./placing";
 
 const PAGE_SIZE = 10;
@@ -65,8 +68,9 @@ export function Hotbar() {
 
   const inLevel = useStore(editor, (s) => !!s.project.levelId);
   const tutorialNand = useStore(editor, (s) => s.project.levelId === "not" && s.active === s.project.main && !s.project.circuits[s.project.main]?.parts.some((p) => p.kind === "nand"));
-  // a level that needs no parts (just wires) shows no hotbar at all
-  if (inLevel && pages.every((p) => p.items.length === 0)) return null;
+  const workshopLocked = useWorkshopLocked();
+  // a level that needs no parts (just wires) shows no hotbar at all; nor does a Workshop that has not opened yet
+  if (workshopLocked || (inLevel && pages.every((p) => p.items.length === 0))) return null;
 
   const nameOf = (a: Available) => (a.chip ? a.chip.name : pt.name(a.kind, LIBRARY[a.kind]?.name ?? a.kind));
 
@@ -139,7 +143,7 @@ export function Hotbar() {
               {key && <kbd className="cs-slot-key" aria-hidden>{key}</kbd>}
               {isNew && <span className="cs-slot-new" aria-hidden />}
               <span className="cs-slot-art" aria-hidden>
-                <PartPreview kind={a.kind} chip={a.chip} />
+                {a.chip ? <ChipTileArt chip={a.chip} /> : <PartPreview kind={a.kind} />}
               </span>
               <span className="cs-slot-name">{name}</span>
               {friendly && <span className="cs-slot-word">{friendly}</span>}
