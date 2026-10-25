@@ -26,7 +26,7 @@ import {
   type Camera,
 } from "../state/editor";
 import { createStore, useStore } from "../state/store";
-import { MachineBase, PartBody, PartLod, SvgDefs, machineRound, partHue, rotTransform, type Sig } from "../render/PartBody";
+import { MachineBase, PartBody, PartLod, SvgDefs, machineRound, partHue, rotTransform, sigColor, type Sig } from "../render/PartBody";
 import { keyState } from "../ui/keys";
 import { viewport } from "./place";
 import { dies, ghost } from "../game/ghost";
@@ -1174,6 +1174,12 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
   const draftPin = wireDraft?.pin;
   const draftTarget = wireDraft?.target ? `${wireDraft.target.part}:${wireDraft.target.pin}` : null;
   const draftMisfit = wireAssessment?.status === "width-mismatch";
+  /** Pins at either end of a wire whose widths disagree: their pads show the error red, like the wire. */
+  const wrongWidth = useMemo(() => {
+    const out = new Set<string>();
+    for (const w of scene.wires) if (w.mismatch) out.add(`${w.wire.from.part}:${w.wire.from.pin}`).add(`${w.wire.to.part}:${w.wire.to.pin}`);
+    return out;
+  }, [scene]);
   const pinsLayer = useMemo(
     () => !lod && (
             <g data-pins="">
@@ -1184,13 +1190,16 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
                   const isTarget = draftTarget === p.key;
                   const misfit = isTarget && draftMisfit;
                   const dimmed = !!draftFrom && !compatible && !isTarget && draftPin?.key !== p.key;
-                  return <PinView key={p.key} pin={p} connected={connected} compatible={compatible} dimmed={dimmed} isTarget={isTarget} misfit={misfit} tone={isTarget ? wireTone : "ready"} hovered={hoverPin === p.key || draftPin?.key === p.key} zoom={z} />;
+                  // A wired pad is filled with the live colour of the wire seated in it.
+                  const net = connected ? (nets.pin[p.idx] ?? -1) : -1;
+                  const color = !connected ? "" : wrongWidth.has(p.key) ? "var(--sig-err)" : net >= 0 ? sigColor({ ...netVal(net, p.spec.width), w: p.spec.width }) : p.spec.width > 1 ? "var(--sig-bus)" : "var(--sig-low)";
+                  return <PinView key={p.key} pin={p} connected={connected} color={color} compatible={compatible} dimmed={dimmed} isTarget={isTarget} misfit={misfit} tone={isTarget ? wireTone : "ready"} hovered={hoverPin === p.key || draftPin?.key === p.key} zoom={z} />;
                 }),
               )}
             </g>
           ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [visParts, lod, scene, nets, simVersion, draftFrom, draftPin, draftTarget, draftMisfit, wireTone, hoverPin, z],
+    [visParts, lod, scene, nets, simVersion, draftFrom, draftPin, draftTarget, draftMisfit, wireTone, hoverPin, z, wrongWidth],
   );
 
   /* ---------- Wire segment affordance: highlight the grabbable run, resize cursor along its normal ---------- */
@@ -1497,18 +1506,19 @@ const PartView = memo(
     a.lite === b.lite,
 );
 
-/** An open pin's lead reaches this far out of the part (world px): half a cell. */
-export const PIN_LEAD = 5;
+/** A pin's pad at working scale (world px): this long along the pin, this wide across it (wider for a bus). */
+export const PIN_PAD = { along: 7, across: 4 };
 
 /**
- * Pins are calm (KiCad, Turing Complete): dots mean junctions only, and nothing marks an inversion
- * that is not there. A wired pin draws nothing of its own: the wire runs to the part's edge in its own
- * signal colour with a flush butt end. An open pin is a short, light, dashed lead ("plug here"), never
- * a ring (a ring is an IEEE inversion bubble). Direction reads from the layout and the hover card.
+ * A pin is a contact pad on the part's edge, like a real board: a small rectangle straddling the
+ * outline, never round (round is a junction on a wire, or an inversion bubble). Open: a hollow pad.
+ * Wired: the pad is filled with the wire's live colour and the wire runs flush into it, so the two
+ * read as one conductor that ends in the part. When a wire lands, the pad fills with a one-step seat.
  */
 const PinView = memo(function PinView({
   pin: p,
   connected,
+  color,
   compatible,
   dimmed,
   isTarget,
@@ -1519,6 +1529,7 @@ const PinView = memo(function PinView({
 }: {
   pin: PinInfo;
   connected: boolean;
+  color: string;
   compatible: boolean;
   dimmed: boolean;
   isTarget: boolean;
@@ -1529,34 +1540,42 @@ const PinView = memo(function PinView({
 }) {
   const width = p.spec.width;
   const lit = hovered || isTarget;
-  const dx = p.dir.x, dy = p.dir.y;
-  const tip = { x: dx * PIN_LEAD, y: dy * PIN_LEAD };
-  // The same width as the wire it takes, which stops growing on screen above the working zoom.
-  const thick = busAppearance(width).stroke * Math.min(1, 1.6 / zoom);
-  const horizontal = dy === 0;
-  const lead = lit || !connected;
+  // Pads grow with the board up to the working zoom, then hold their screen size like the wires.
+  const k = Math.min(1, 1.6 / zoom);
+  const along = PIN_PAD.along * k;
+  const across = Math.max(PIN_PAD.across, busAppearance(width).stroke + 1) * k;
+  const horizontal = p.dir.y === 0;
+  const w = horizontal ? along : across, h = horizontal ? across : along;
+  // Seat only when a wire lands while the pad is on screen, never on first paint.
+  const [was, setWas] = useState(connected);
+  const [seat, setSeat] = useState(false);
+  if (was !== connected) {
+    setWas(connected);
+    setSeat(connected);
+  }
+  const ring = compatible || isTarget;
   return (
     <g transform={`translate(${p.pos.x * G} ${p.pos.y * G})`} data-pin-width={width > 1 ? width : undefined} className={dimmed ? "cs-pin-dim" : undefined}>
       <circle r={9 / zoom} className="pin-hit" data-pin={p.spec.id} data-part-of={p.part} />
-      {(compatible || isTarget) && <circle cx={tip.x / 2} cy={tip.y / 2} r={isTarget ? 7.5 : 6} className={`pin-halo${isTarget ? " target" : ""}${misfit ? " cs-pin-misfit" : ""}`} data-wire-tone={tone} />}
-      {lead && (
-        <g pointerEvents="none" className={`pin ${p.spec.dir}${lit ? " cs-pin-lit" : ""}`} data-connected={connected || undefined}>
-          <line
-            x1={0}
-            y1={0}
-            x2={tip.x}
-            y2={tip.y}
-            stroke={misfit ? "var(--sig-x)" : lit ? "var(--accent)" : "var(--pin-idle)"}
-            strokeWidth={lit ? Math.max(thick, 1.6) : Math.min(thick, 1.25)}
-            strokeDasharray={lit ? undefined : "1.6 1.2"}
-            strokeLinecap="butt"
-          />
-          {width > 1 && !connected && (
-            <text x={horizontal ? dx * (PIN_LEAD + 3) : 3} y={horizontal ? -4 : dy * (PIN_LEAD + 3)} className="cs-port-count" textAnchor={horizontal ? (dx > 0 ? "start" : "end") : "start"} dominantBaseline="central">
-              {width}
-            </text>
-          )}
-        </g>
+      {ring && <rect x={-w / 2 - 2} y={-h / 2 - 2} width={w + 4} height={h + 4} rx={2} className={`pin-halo${isTarget ? " target" : ""}${misfit ? " cs-pin-misfit" : ""}`} data-wire-tone={tone} />}
+      <rect
+        key={connected ? "wired" : "open"}
+        x={-w / 2}
+        y={-h / 2}
+        width={w}
+        height={h}
+        rx={1}
+        pointerEvents="none"
+        className={`pin ${p.spec.dir}${lit ? " cs-pin-lit" : ""}${seat ? " cs-pad-seat" : ""}`}
+        data-connected={connected || undefined}
+        fill={connected ? color : "var(--part-bg)"}
+        stroke={misfit ? "var(--sig-x)" : lit ? "var(--accent)" : connected ? color : "var(--pin-idle)"}
+        strokeWidth={lit ? 1.4 : 1}
+      />
+      {width > 1 && !connected && (
+        <text x={horizontal ? p.dir.x * (along / 2 + 3) : across / 2 + 3} y={horizontal ? -across / 2 - 4 : p.dir.y * (along / 2 + 3)} className="cs-port-count" textAnchor={horizontal ? (p.dir.x > 0 ? "start" : "end") : "start"} dominantBaseline="central">
+          {width}
+        </text>
       )}
     </g>
   );

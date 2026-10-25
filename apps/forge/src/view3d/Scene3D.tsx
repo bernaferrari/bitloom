@@ -5,12 +5,13 @@ import { platformCostText } from "../canvas/boardCopy";
 import { circuitGates } from "../canvas/partDelay";
 import { TimingOverlay3D } from "./timing3d";
 import { PhysicsOverlay3D } from "./physics3d";
-import { ClockEdges, HeatMeter, clockedParts, conflicts, loosePlugs } from "../sim/physics";
+import { ClockEdges, HeatMeter, clockedParts, conflicts } from "../sim/physics";
 import { createNumberInput3D, NUMBER_BODY, type NumberInput3D } from "./numberInput3d";
 import { TimingTip, type TipTiming } from "./TimingTip";
 import { openGateCircuit } from "../state/gateCircuit";
 import { createRelayGate3D, relayGateSupported } from "./relayGate3d";
 import { carveComponentEntrances, componentEntrances, componentInspectionInset } from "./componentEntrances3d";
+import { addPinPads } from "./pinPad3d";
 import { breakoutHousing, breakoutChannels, BREAKOUT_TOP } from "./breakout3d";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
@@ -406,6 +407,15 @@ const BRIDGE_RADIUS = 7;
 const BRIDGE_DECK = 5;
 /** A cable thickness of clear air under the deck. */
 const BRIDGE_RISE = CONDUCTOR_THICKNESS * 2;
+/** A cable's ferrule: this many 2D px long from the pin, fatter and taller than the cable, sitting on the pad. */
+const FERRULE_PX = 3.4;
+const FERRULE_RISE = 0.0035;
+function ferruleFrame(a: Vec, b: Vec, height: number, width: number) {
+  const frame = conductorSegmentFrame(a, b, height, width * 1.55, PXW);
+  // Fatter across, and a little taller than the cable, so the end reads as a seated plug.
+  return frame.multiply(new THREE.Matrix4().makeScale(1, 1.6, 1));
+}
+
 let shadowTexture: THREE.Texture | null = null;
 /** A soft dark ellipse, printed on a cable's top under a bridge. */
 function contactShadow() {
@@ -897,9 +907,9 @@ export function Scene3D({
     const clockEdges = new ClockEdges(engine);
     const physicsOn = () => interactive && currentMode !== "pcb" && !workshop;
     const syncPhysics = () => {
-      const circuit = live.current.project.circuits[live.current.circuitId];
       physics.group.visible = physicsOn();
-      physics.setPlugs(circuit && physicsOn() ? loosePlugs(circuit, live.current.project) : []);
+      // An open pin is its bare metal pad (pinPad3d): no dangling plug beside it.
+      physics.setPlugs([]);
       observePhysics();
     };
     const observePhysics = () => {
@@ -1736,6 +1746,18 @@ export function Scene3D({
             const px = roundWirePolyline(pts.map((q) => ({ x: q.x * G, y: q.y * G })), crossings, 6, 4, squareAt);
             const centerline: LiftedPoint[] = bridgePolyline(px, crossingSpans(px, crossings, BRIDGE_RADIUS, BRIDGE_DECK), BRIDGE_RISE / PXW);
             renderedRoutes.set(wire.id, ribbon(centerline, shapes, workshop ? width > 1 ? 7 : 4.6 : 0, 2, wire.id));
+            // Each end seats in its pin's pad through a short ferrule, a little fatter than the cable, in its signal colour.
+            if (!workshop) for (const [end, next] of [[centerline[0]!, centerline[1]!], [centerline[centerline.length - 1]!, centerline[centerline.length - 2]!]] as const) {
+              const len = Math.hypot(next.x - end.x, next.y - end.y);
+              if (len < 1e-6) continue;
+              const reach = Math.min(FERRULE_PX, len);
+              const tip = { x: end.x + (next.x - end.x) / len * reach, y: end.y + (next.y - end.y) / len * reach };
+              const h = 0.009 + FERRULE_RISE;
+              shapes.push({
+                ref: batches.add("wferrule", () => ({ geo: conductorSegmentGeometry(), mat: conductorMaterial(), rise: false, cast: false, receive: false }), I4, ferruleFrame(end, tip, h, 2), 0xffffff, 0, 0, wire.id),
+                make: (w) => ferruleFrame(end, tip, h, w),
+              });
+            }
             for (const j of myJ) {
               const point = { x: j.x * G, y: j.y * G };
               const height = .009 + roofAt(point);
@@ -1963,7 +1985,8 @@ export function Scene3D({
       holder.add(body);
       root.add(holder);
       holders.set(part.id, holder);
-      // Cables enter the part flush, in their own signal colour: no collar, no notch (DESIGN-SYSTEM.md, pins).
+      // Every pin is a metal contact pad on the part's edge; a wired cable's ferrule seats on it (DESIGN-SYSTEM.md, pins).
+      if (!pcb && !workshop && g.pins.length) addPinPads(body, g.pins, W, H);
       const b = partBounds(part, p);
       const cx = (b.w * S) / 2;
       const cz = (b.h * S) / 2;

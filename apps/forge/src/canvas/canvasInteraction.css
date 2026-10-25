@@ -122,3 +122,24 @@
   opacity: 0.3;
   transition: opacity 120ms var(--ease);
 }
+
+/* A wire landing on a pin: the pad fills with a one-step seat (0.8 → 1), like a plug pushed home. */
+.cs-pad-seat {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cs-pad-seat {
+    animation: cs-pad-seat 120ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+}
+@keyframes cs-pad-seat {
+  from {
+    transform: scale(0.8);
+    fill-opacity: 0.35;
+  }
+  to {
+    transform: scale(1);
+    fill-opacity: 1;
+  }
+}

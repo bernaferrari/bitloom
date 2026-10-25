@@ -80,7 +80,7 @@ imply a delay that wire length does not cause, so values never travel).
 | **Heat** | In the Timing view, parts whose output flips often get a faint warm edge that cools when idle | Switching activity is what burns dynamic power (P ∝ α·C·V²·f) |
 | **Clock** | One heartbeat: on each rising edge a single pulse rings every clock and memory part at the same instant | Synchronous logic updates on one shared edge |
 | **Conflict** | Two drivers that disagree on one wire spark where they meet | Contention is a real short circuit |
-| **Loose plug** | An unconnected pin shows a short dashed lead (never a ring) | A floating input has no defined value |
+| **Loose plug** | An unconnected pin is a hollow (2D) or bare metal (3D) contact pad | A floating input has no defined value |
 | Cost (next) | A part's footprint grows with its real silicon area | Area is cost |
 
 **Platforms (next).** Like Shapez 2's space platforms: once you build an ALU (or any chip) it
@@ -149,13 +149,17 @@ static heat and plugs and drops the pulse and spark animation.
     edit that runs out of time re-plans when the board is idle); a detour never bends on another
     signal's wire (no false T); a crossing is nudged at least a grid step away from a junction or a
     trunk's bend.
-- **Pins are calm.** A wired pin draws nothing of its own: the wire runs to the part's edge in its
-  own signal colour with a flush butt end (a green wire is green all the way in; a bus is bus blue up
-  to the edge). No stubs, no blobs, no arrow notches: direction reads from the layout (outputs on the
-  right) and the hover card. An unwired pin is a short, light, dashed lead; never a ring, which would
-  read as an IEEE inversion bubble. In a puzzle the open pin that needs attention glows softly along
-  its lead. Hover lights the lead and shows `S · out · 4 bit`; while dragging a wire, pins that fit
-  get a crisp ring and the rest step back. In 3D the cable enters the part flush, with no collar.
+- **Pins are contact pads, like a real board.** Every pin is a small rectangular pad straddling the
+  part's outline (about 4×7 px at working scale, 1 px radius, along the pin; as wide as the bus on a
+  bus pin). Never round. **Hollow pad = open contact. Filled pad = connected:** it takes the wire's
+  live colour (green 1, grey 0, blue bus, amber unknown, red error) and the wire runs flush into it, so
+  wire and pad read as one conductor ending in the part. **A round dot on a wire = junction**, never on
+  a part edge. A wire landing seats the pad (fills over ~120 ms, scale 0.8 → 1, with the snap sound;
+  still under reduced motion); unplugging empties it. Direction reads from the layout and the hover
+  card (`S · out · 4 bit`); no arrows. Hover lights the pad; while dragging a wire, empty pads that
+  fit get an accent outline and the rest step back. In a puzzle the open pad that needs attention
+  glows softly. In 3D each pin is a bare metal pad on the part's edge, and a wired cable ends in a
+  short ferrule in its signal colour that seats on the pad.
 - **Lights.** Every unlit light is the same neutral lens with at most a hairline of its colour in the
   rim; only a lit light shows its colour, instantly (no afterglow: the value is the value). The
   default lit colour is mint; red and amber are never default light colours.

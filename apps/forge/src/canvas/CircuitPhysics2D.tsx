@@ -103,7 +103,7 @@ export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, projec
               rx={4.5}
             />
           ))}
-      {/* A puzzle's open input glows softly along its lead; free build's open lead is drawn by the pin itself. */}
+      {/* A puzzle's open input glows softly around its pad; the hollow pad itself is drawn by the pin. */}
       {project.levelId && plugs.map((spot) => <ConnectGlow key={`plug-${spot.part}:${spot.pin}`} spot={spot} />)}
       {sparks.map((spot) => (
         <Spark key={`spark-${spot.part}:${spot.pin}`} spot={spot} />
@@ -112,10 +112,12 @@ export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, projec
   );
 });
 
-/** An open input on a puzzle: a soft glow along the pin's short lead that says "a wire goes here". Never a ring. */
+/** An open input on a puzzle: a soft glow around its hollow pad that says "a wire goes here". Never a ring. */
 function ConnectGlow({ spot }: { spot: PinSpot }) {
   const x = spot.pos.x * G, y = spot.pos.y * G;
-  return <line className="cs-connect-glow" x1={x} y1={y} x2={x + spot.dir.x * 5} y2={y + spot.dir.y * 5} data-connect-glow="" />;
+  const horizontal = spot.dir.y === 0;
+  const w = horizontal ? 9 : 6, h = horizontal ? 6 : 9;
+  return <rect className="cs-connect-glow" x={x - w / 2} y={y - h / 2} width={w} height={h} rx={2} data-connect-glow="" />;
 }
 
 /** Two drivers disagree on one signal: a small crackle of sparks at the pin where they meet. */

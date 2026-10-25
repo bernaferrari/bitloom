@@ -27,9 +27,8 @@
   }
 }
 .cs-connect-glow {
-  stroke: var(--accent);
-  stroke-width: 4;
-  stroke-linecap: round;
+  fill: var(--accent);
+  stroke: none;
   opacity: 0.22;
   filter: blur(1.2px);
   pointer-events: none;
