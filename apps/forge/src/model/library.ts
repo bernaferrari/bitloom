@@ -140,7 +140,14 @@ function xorN(io: EvalIO, n: number, m: number) {
   return { v: (v & ~u & m) >>> 0, u: (u & m) >>> 0 };
 }
 
-function gateGeom(p: Part["props"], w = 5) {
+/** Gate body width in grid units by Logisim's "Gate size": narrow, medium (default) or wide. */
+export const GATE_SIZES = { narrow: 4, medium: 5, wide: 7 } as const;
+export type GateSize = keyof typeof GATE_SIZES;
+export const gateWidth = (size: unknown) => GATE_SIZES[(size as GateSize) in GATE_SIZES ? (size as GateSize) : "medium"];
+/** Bit i of `negate` inverts input i before the gate sees it (a bubble on that input). */
+export const negatedInput = (negate: unknown, i: number) => (num(negate, 0) >>> i) & 1;
+
+function gateGeom(p: Part["props"], w = gateWidth(p.size)) {
   const n = num(p.inputs, 2);
   const bits = num(p.bits, 1);
   const h = n <= 3 ? 4 : n + 1;
@@ -159,19 +166,33 @@ function gate(kind: string, name: string, op: GateOp, invert: boolean, blurb: st
     category: "gates",
     blurb,
     keywords: `${kind} gate logic ${name.toLowerCase()}`,
-    defaults: { inputs: 2, bits: 1 },
-    props: [INPUTS, BITS],
+    defaults: { inputs: 2, bits: 1, negate: 0, size: "medium" },
+    props: [
+      INPUTS,
+      BITS,
+      { key: "negate", label: "Negate inputs", type: "int", min: 0, max: 0xff },
+      { key: "size", label: "Gate size", type: "select", options: [
+        { value: "narrow", label: "Narrow" },
+        { value: "medium", label: "Medium" },
+        { value: "wide", label: "Wide" },
+      ] },
+    ],
     geom: (p) => gateGeom(p),
     isGate: true,
     pkg: () => pkg,
     transistors: (p) => {
       const n = num(p.inputs, 2);
-      return (tPerIn * n + (invert ? 0 : 2)) * num(p.bits, 1);
+      let negated = 0;
+      for (let i = 0; i < n; i++) negated += negatedInput(p.negate, i);
+      return (tPerIn * n + (invert ? 0 : 2) + 2 * negated) * num(p.bits, 1);
     },
     evaluate(io, p) {
       const n = num(p.inputs, 2);
       const m = mask(num(p.bits, 1));
-      const r = op === "and" ? andN(io, n, m) : op === "or" ? orN(io, n, m) : xorN(io, n, m);
+      const negate = num(p.negate, 0) & ((1 << n) - 1);
+      // A negated input is an inverter in front of the gate: known bits flip, unknown stay unknown.
+      const ins = negate ? { ...io, iv: io.iv.map((v, i) => (i < n && (negate >>> i) & 1 ? (~v & ~io.iu[i]! & m) >>> 0 : v)) } : io;
+      const r = op === "and" ? andN(ins, n, m) : op === "or" ? orN(ins, n, m) : xorN(ins, n, m);
       io.ov[0] = invert ? (~r.v & ~r.u & m) >>> 0 : r.v;
       io.ou[0] = r.u;
     },
@@ -958,7 +979,12 @@ function chipBoundaryNow(c: Circuit): { inputs: ChipPin[]; outputs: ChipPin[] } 
     const pin = { partId: p.id, label: p.label || (def.boundary === "input" ? "in" : "out"), width };
     (def.boundary === "input" ? inputs : outputs).push(pin);
   }
-  return { inputs, outputs };
+  const reorder = (pins: ChipPin[], order: string[] | undefined) => {
+    if (!Array.isArray(order)) return pins;
+    const rank = new Map(order.filter(id => typeof id === "string").map((id, index) => [id, index]));
+    return pins.sort((a, b) => (rank.get(a.partId) ?? Infinity) - (rank.get(b.partId) ?? Infinity));
+  };
+  return { inputs: reorder(inputs, c.pinOrder?.inputs), outputs: reorder(outputs, c.pinOrder?.outputs) };
 }
 
 /** Transistors inside a circuit, chips included (the same count as Engine.stats). */

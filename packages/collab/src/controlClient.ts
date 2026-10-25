@@ -149,10 +149,12 @@ export class CollaborationControlClient {
     roomId: string,
     role: "editor" | "viewer",
     ttlSeconds: number,
+    options: { reusable?: boolean } = {},
   ): Promise<{ token: string; inviteId: string }> {
     const value = await this.post(`/v1/rooms/${encodeURIComponent(roomId)}/invites`, {
       role,
       ttlSeconds,
+      ...(options.reusable ? { reusable: true } : {}),
     });
     if (typeof value.token !== "string" || typeof value.inviteId !== "string") {
       throw new CollaborationControlError(502);

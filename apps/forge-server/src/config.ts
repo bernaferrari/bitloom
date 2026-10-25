@@ -13,6 +13,15 @@ export interface Limits {
   maxBlueprints: number;
   maxSaves: number;
   maxOrders: number;
+  /** Classroom: hard caps (classes overall, per class, submissions overall). */
+  maxClasses: number;
+  assignmentsPerClass: number;
+  studentsPerClass: number;
+  maxSubmissions: number;
+  /** Classes + assignments one IP may create per rolling hour (token bucket). */
+  createsPerHour: number;
+  /** Submissions one student device may send per minute, sustained (burst of 6). */
+  submitsPerMinute: number;
 }
 
 export interface Bucket {
@@ -43,6 +52,12 @@ export const DEFAULT_LIMITS: Limits = {
   maxBlueprints: 20_000,
   maxSaves: 20_000,
   maxOrders: 500,
+  maxClasses: 5_000,
+  assignmentsPerClass: 200,
+  studentsPerClass: 500,
+  maxSubmissions: 200_000,
+  createsPerHour: 30,
+  submitsPerMinute: 4,
 };
 
 const num = (v: string | undefined, d: number) => {
@@ -73,6 +88,12 @@ export function configFromEnv(
       maxBlueprints: num(env.FORGE_MAX_BLUEPRINTS, DEFAULT_LIMITS.maxBlueprints),
       maxSaves: num(env.FORGE_MAX_SAVES, DEFAULT_LIMITS.maxSaves),
       maxOrders: num(env.FORGE_MAX_ORDERS, DEFAULT_LIMITS.maxOrders),
+      maxClasses: num(env.FORGE_MAX_CLASSES, DEFAULT_LIMITS.maxClasses),
+      assignmentsPerClass: num(env.FORGE_ASSIGNMENTS_PER_CLASS, DEFAULT_LIMITS.assignmentsPerClass),
+      studentsPerClass: num(env.FORGE_STUDENTS_PER_CLASS, DEFAULT_LIMITS.studentsPerClass),
+      maxSubmissions: num(env.FORGE_MAX_SUBMISSIONS, DEFAULT_LIMITS.maxSubmissions),
+      createsPerHour: num(env.FORGE_CREATES_PER_HOUR, DEFAULT_LIMITS.createsPerHour),
+      submitsPerMinute: num(env.FORGE_SUBMITS_PER_MIN, DEFAULT_LIMITS.submitsPerMinute),
     },
     readRate: {
       capacity: num(env.FORGE_READ_BURST, 120),

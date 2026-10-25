@@ -161,6 +161,11 @@ function readCircuit(id: string, v: unknown): Circuit {
   if (shortString(v.color, 40)) circuit.color = v.color;
   if (v.isChip === true) circuit.isChip = true;
   if (shortString(v.glyph, 12)) circuit.glyph = v.glyph;
+  if (isObject(v.pinOrder)) {
+    const alive = new Set(circuit.parts.map(part => part.id));
+    const order = (value: unknown): string[] => Array.isArray(value) ? [...new Set(value.filter((id): id is string => typeof id === "string" && alive.has(id)))].slice(0, circuit.parts.length) : [];
+    circuit.pinOrder = { inputs: order(v.pinOrder.inputs), outputs: order(v.pinOrder.outputs) };
+  }
   if (v.machineRole === "scan" || v.machineRole === "color") circuit.machineRole = v.machineRole;
   if (Array.isArray(v.versions) && v.versions.length <= 500) {
     circuit.versions = v.versions.filter((x): x is NonNullable<Circuit["versions"]>[number] => isObject(x) && [x.v, x.at, x.gates, x.ps, x.um2].every((n) => finite(n, 1e15)));

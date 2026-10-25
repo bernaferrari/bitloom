@@ -11,7 +11,7 @@ import { TimingTip, type TipTiming } from "./TimingTip";
 import { openGateCircuit } from "../state/gateCircuit";
 import { createRelayGate3D, relayGateSupported } from "./relayGate3d";
 import { carveComponentEntrances, componentEntrances, componentInspectionInset } from "./componentEntrances3d";
-import { addPinPads } from "./pinPad3d";
+import { PAD, pinPadFrames } from "./pinPad3d";
 import { breakoutHousing, breakoutChannels, BREAKOUT_TOP } from "./breakout3d";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
@@ -993,6 +993,11 @@ export function Scene3D({
       cpuMs: 0,
       draws: 0,
       idleSkips: 0,
+      /** Milestones of the first frame (ms, performance.now()): mounted, scene built, shaders ready, first draw. */
+      mountedAt: performance.now(),
+      builtAt: 0,
+      compiledAt: 0,
+      firstDrawAt: 0,
     };
     /** Hooks for build mode (set further down). */
     const onBuilt = { parts: (_added: string[]) => {}, all: () => {} };
@@ -1986,7 +1991,7 @@ export function Scene3D({
       root.add(holder);
       holders.set(part.id, holder);
       // Every pin is a metal contact pad on the part's edge; a wired cable's ferrule seats on it (DESIGN-SYSTEM.md, pins).
-      if (!pcb && !workshop && g.pins.length) addPinPads(body, g.pins, W, H);
+
       const b = partBounds(part, p);
       const cx = (b.w * S) / 2;
       const cz = (b.h * S) / 2;
@@ -1997,6 +2002,16 @@ export function Scene3D({
         bodyM: body.matrix.clone(),
         delay,
       };
+      // Thousands of identical metal pads share one draw call. Keep each owner's transforms so
+      // incremental movement/removal uses the same batch lifecycle as its gate body and cables.
+      if (!pcb && !workshop) for (const pad of pinPadFrames(g.pins, W, H)) {
+        const local = new THREE.Matrix4().makeRotationY(pad.angle).setPosition(pad.x, pad.y, pad.z);
+        batches.add("pin-pad", () => ({
+          geo: new THREE.BoxGeometry(PAD.across, PAD.thick, PAD.along),
+          mat: new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: .3, roughness: .36 }),
+          rise: false, cast: false, receive: true,
+        }), cur.pre, cur.bodyM.clone().multiply(local), document.documentElement.dataset.theme === "dark" ? "#b6bcc6" : PAL.pinOut, 0, 0, part.id);
+      }
       dyn.rects.push({
         id: part.id,
         x0: b.x,
@@ -2395,7 +2410,7 @@ export function Scene3D({
     ) => {
       const k = part.kind;
       // The relay mechanism is a teaching model a circuit asks for; every other gate is the board's white block.
-      if (part.props.mechanism === "relay" && relayGateSupported(k, Number(propsOf(part).bits ?? 1))) {
+      if (part.props.mechanism === "relay" && !Number(part.props.negate ?? 0) && relayGateSupported(k, Number(propsOf(part).bits ?? 1))) {
         const view = createRelayGate3D(k, W, H, g.pins, { cachedGeo, shared,
           label: text => labelTexture(text, { color: MACHINE_FINISH.ceramic, font: "600 56px Inter, sans-serif", w: 256, h: 80 }),
         });
@@ -5064,6 +5079,7 @@ export function Scene3D({
       // the title-screen showcase gets a gentle bloom so lit traces glow; the editor stays exact
       if (lite || currentMode !== "pcb") renderer.render(scene, camera);
       else composer.render();
+      if (!perf.draws) perf.firstDrawAt = performance.now();
       perf.draws++;
       // the first frame is on screen: the 2D canvas kept underneath can go
       if (interactive && frame > 1 && !editor.get().view3dReady && !editor.get().viewLeaving)
@@ -5089,6 +5105,7 @@ export function Scene3D({
     const from2d = interactive && mode !== "pcb" && editor.get().viewFrom === "2d";
     rebuild(project, circuitId, mode, !from2d);
     setMode(mode, true, from2d ? "from2d" : "frame");
+    perf.builtAt = performance.now();
     // Light bench <-> night bench: new colours everywhere, one rebuild, the camera stays put.
     const retheme = () => {
       for (const material of matCache.values()) material.dispose();
@@ -5116,6 +5133,7 @@ export function Scene3D({
       .catch(() => undefined)
       .finally(() => {
         compiled = true;
+        perf.compiledAt = performance.now();
       });
     // engine notifications can arrive many times per frame (every hub input); coalesce them
     const unsub = engine.subscribe(markDirty);
@@ -5153,6 +5171,7 @@ export function Scene3D({
     if (import.meta.env.DEV)
       ((window as unknown as { __forge3dAll?: unknown[] }).__forge3dAll ??= []).push({
         renderer,
+        scene,
         perf,
         interactive,
         graphics: { name: graphicsName, software: softwareGraphics, lite },

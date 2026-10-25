@@ -67,3 +67,10 @@ describe("shared component catalog search", () => {
     expect(searchPartCatalog(available, "选择输入", text)[0]?.a.kind).toBe("mux");
   });
 });
+
+it("finds Logisim names while presenting the actual Forge parts", () => {
+  expect(searchPartCatalog(available, "Tunnel", text).map(item => item.a.kind).sort()).toEqual(["tag-recv", "tag-send"]);
+  expect(searchPartCatalog(available, "Pin", text).map(item => item.a.kind).sort()).toEqual(["led", "number", "probe", "switch"]);
+  expect(searchPartCatalog(available, "D Flip-Flop", text)[0]?.a.kind).toBe("dff");
+  expect(searchPartCatalog(available, "Multiplexer", text)[0]?.a.kind).toBe("mux");
+});

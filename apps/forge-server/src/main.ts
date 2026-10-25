@@ -1,12 +1,15 @@
 import { createServer } from "node:http";
 import { createApp } from "./app.js";
 import { configFromEnv } from "./config.js";
+import { loadGrader } from "./grader.js";
 
 const config = configFromEnv();
 const port = Number(process.env.PORT ?? 8787);
 const host = process.env.HOST ?? "0.0.0.0";
 
-const app = await createApp(config);
+const { grader, source } = await loadGrader();
+console.log(`[forge-server] classroom grading: ${grader ? source : "none (submissions are unverified)"}`);
+const app = await createApp(config, { grader });
 const server = createServer(app.handler);
 // Slow-loris protection: bodies are small, so nobody needs long to send one.
 server.requestTimeout = 30_000;

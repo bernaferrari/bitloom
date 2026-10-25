@@ -334,6 +334,7 @@ describe("raw Hocuspocus authorization", () => {
       viewport: null,
       softLock: null,
       tool: null,
+      circuit: null,
     });
   });
 });

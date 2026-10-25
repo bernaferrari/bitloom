@@ -151,3 +151,62 @@ describe("input sources across chip occurrences", () => {
     expect(editor.get().active).toBe("main"); expect(editor.get().selection).toEqual(["right"]);
   });
 });
+
+
+it("edits shared gate properties in one undo while leaving locked parts alone", () => {
+  const project = fixture([part("a", "and", { bits: 1, inputs: 2 }), part("b", "or", { bits: 4, inputs: 3 }), { ...part("fixed", "and", { bits: 1 }), locked: true }]);
+  mount(project, "a");
+  act(() => editor.set({ selection: ["a", "b", "fixed"] }));
+  const bits = [...host.querySelectorAll<HTMLInputElement>(".cs-shared-property input")].find(input => input.closest("label")?.textContent === "Bits")!;
+  expect(bits.placeholder).toBe("Mixed values");
+  type(bits, "8"); blur(bits);
+  expect(activeCircuit().parts.map(part => part.props.bits)).toEqual([8, 8, 1]);
+  act(() => undo());
+  expect(activeCircuit().parts.map(part => part.props.bits)).toEqual([1, 4, 1]);
+});
+
+it("writes a ROM hex word through the document and restores it with Undo", () => {
+  mount(fixture([part("rom", "rom", { bits: 8, addr: 2, data: "00 01 02 03" })]), "rom");
+  const detail = [...host.querySelectorAll("details")].find(node => node.querySelector("summary")?.textContent === "ROM contents")!;
+  act(() => { detail.open = true; detail.dispatchEvent(new Event("toggle")); });
+  const input = host.querySelector<HTMLInputElement>('input[aria-label="Address 0"]')!;
+  type(input, "A5"); blur(input);
+  expect(activeCircuit().parts[0]!.props.data).toBe("a5 1 2 3");
+  act(() => undo());
+  expect(activeCircuit().parts[0]!.props.data).toBe("00 01 02 03");
+});
+
+
+it("edits individual input inversion and facing while preserving wires and Undo", () => {
+  const project = fixture([part("a", "switch"), part("b", "switch"), part("gate", "and")], [
+    { id: "a-in", from: { part: "a", pin: "o" }, to: { part: "gate", pin: "i0" } },
+    { id: "b-in", from: { part: "b", pin: "o" }, to: { part: "gate", pin: "i1" } },
+  ]);
+  mount(project, "gate");
+  const checkbox = host.querySelector<HTMLInputElement>('input[aria-label="Negate input B"]')!;
+  expect(checkbox.checked).toBe(false);
+  act(() => checkbox.click());
+  expect(activeCircuit().parts.find(part => part.id === "gate")!.props.negate).toBe(2);
+  act(() => engine.setInput("a", 1));
+  expect(engine.value(engine.netAt("gate", "o", "out"), 1)).toEqual({ v: 1, u: 0 });
+  act(() => engine.setInput("b", 1));
+  expect(engine.value(engine.netAt("gate", "o", "out"), 1)).toEqual({ v: 0, u: 0 });
+  act(() => undo());
+  expect(host.querySelector<HTMLInputElement>('input[aria-label="Negate input B"]')!.checked).toBe(false);
+  const facing = host.querySelector<HTMLSelectElement>('select[aria-label="Facing"]')!;
+  act(() => { facing.value = "2"; facing.dispatchEvent(new Event("change", { bubbles: true })); });
+  expect(activeCircuit().parts.find(part => part.id === "gate")!.rot).toBe(2);
+  expect(activeCircuit().wires).toEqual(project.circuits.main!.wires);
+  act(() => undo());
+  expect(activeCircuit().parts.find(part => part.id === "gate")!.rot).toBe(0);
+});
+
+it("commits a changed ROM word and moves focus to the next address with ArrowDown", () => {
+  mount(fixture([part("rom", "rom", { bits: 8, addr: 2, data: "00 01 02 03" })]), "rom");
+  const detail = [...host.querySelectorAll("details")].find(node => node.querySelector("summary")?.textContent === "ROM contents")!;
+  act(() => { detail.open = true; detail.dispatchEvent(new Event("toggle")); });
+  const input = host.querySelector<HTMLInputElement>('input[aria-label="Address 0"]')!;
+  input.focus(); type(input, "A5"); key(input, "ArrowDown");
+  expect(activeCircuit().parts[0]!.props.data).toBe("a5 1 2 3");
+  expect(document.activeElement?.getAttribute("aria-label")).toBe("Address 1");
+});

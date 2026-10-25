@@ -1,11 +1,12 @@
 /*
- * Forge community API: leaderboards, blueprint gallery, cloud saves.
+ * Forge community API: leaderboards, blueprint gallery, cloud saves, classrooms (classroom.ts).
  * `createApp(config)` returns a plain `(req, res)` handler for node:http, so tests (and any
  * framework) can mount it directly.
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Config } from "./config.js";
 import { TokenBuckets } from "./rateLimit.js";
+import { createClassroom, type Grader } from "./classroom.js";
 import {
   Store,
   designScore,
@@ -131,7 +132,12 @@ export interface App {
   close: () => Promise<void>;
 }
 
-export async function createApp(config: Config): Promise<App> {
+export interface AppOptions {
+  /** Grades classroom submissions (see grader.ts). Without one, results are kept as unverified. */
+  grader?: Grader | null;
+}
+
+export async function createApp(config: Config, options: AppOptions = {}): Promise<App> {
   const store = new Store(config.dataDir);
   await store.load();
   const reads = new TokenBuckets(
@@ -232,6 +238,15 @@ export async function createApp(config: Config): Promise<App> {
       mine: me !== null && m.owner === me,
     };
   };
+
+  const classroom = createClassroom({
+    config,
+    store,
+    grader: options.grader ?? null,
+    readJson,
+    clientIp,
+  });
+  await classroom.load();
 
   /* ----- Route handlers ----- */
 
@@ -490,6 +505,8 @@ export async function createApp(config: Config): Promise<App> {
         orders: store.scores.size,
         blueprints: store.blueprints.size,
         saves: store.saves.size,
+        classes: classroom.data.classes.size,
+        grading: options.grader ? "server" : "none",
       });
     }
     if (a === "scores" && !b && method === "POST") return ok(200, await postScore(req));
@@ -515,6 +532,11 @@ export async function createApp(config: Config): Promise<App> {
         return ok(200, { deleted });
       }
     }
+    if (a === "classes" || a === "assignments" || a === "join") {
+      const r = await classroom.route(method, parts, req);
+      if (r) return ok(r.status, r.body, r.headers);
+      if (parts.length <= 5) throw new HttpError(405, "method_not_allowed");
+    }
     if (
       ["health", "scores", "leaderboard", "blueprints", "saves"].includes(a ?? "") &&
       parts.length <= 4
@@ -531,7 +553,7 @@ export async function createApp(config: Config): Promise<App> {
       res.writeHead(204, {
         ...base,
         "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
-        "access-control-allow-headers": "content-type, x-forge-device, x-forge-base",
+        "access-control-allow-headers": "content-type, x-forge-device, x-forge-base, x-forge-owner",
         "access-control-max-age": "600",
       });
       res.end();

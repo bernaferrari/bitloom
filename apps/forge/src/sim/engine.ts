@@ -69,6 +69,10 @@ export class Engine {
   traces: Trace[] = [];
   history: Sample[] = [];
   historyLimit = 400;
+  /** Samples ever recorded: history[i] is sample number `recorded - history.length + i` (stable across trimming). */
+  recorded = 0;
+  /** Sample number of the first sample after the timeline last started over (the ruler's zero). */
+  historyOrigin = 0;
   readonly explanation = new ExplanationRecorder();
   private action = 0;
   private delta = 0;
@@ -442,6 +446,22 @@ export class Engine {
     this.updateInput(this.nodeAt(key), value);
   }
 
+  /** Write one word of a RAM occurrence's live contents (Logisim's poke), then re-evaluate it. */
+  pokeMemory(key: string, address: number, value: number) {
+    const node = this.nodeByKey.get(key);
+    const mem = node?.state.mem;
+    if (!node || node.part.kind !== "ram" || !mem || !Number.isInteger(address) || address < 0 || address >= mem.length || !Number.isSafeInteger(value) || value < 0 || value > mask(Number(node.props.bits))) return false;
+    this.action++;
+    this.delta = 0;
+    mem[address] = value >>> 0;
+    if (node.state.memu) node.state.memu[address] = 0;
+    this.mark(this.nodes.indexOf(node));
+    this.settle();
+    if (!this.slowmo) this.record();
+    this.emit();
+    return true;
+  }
+
   /** Restore a canonical machine input without confusing it with a same-named visible pin. */
   setNodeInput(key: string, value: number) {
     this.updateInput(this.nodeByKey.get(key), value);
@@ -536,6 +556,8 @@ export class Engine {
   }
 
   record() {
+    if (!this.history.length) this.historyOrigin = this.recorded;
+    this.recorded++;
     const s: Sample = { v: [], u: [] };
     for (const t of this.traces) {
       const val = this.value(t.net, t.width);

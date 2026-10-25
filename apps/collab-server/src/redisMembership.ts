@@ -2,8 +2,12 @@ import { createClient, type RedisClientType } from "redis";
 import type { CollaborationRole, InviteClaims } from "@signal-foundry/collab";
 import type { MembershipDirectory, MembershipRecord, RoomRecord } from "./membership.js";
 import {
+  createRoomInState,
+  deleteRoomInState,
   EMPTY_MEMBERSHIP_STATE,
   parseMembershipState,
+  roomRecord,
+  spendInviteInState,
   type PersistedMembershipState,
 } from "./fileMembership.js";
 
@@ -95,16 +99,22 @@ export class RedisMembershipDirectory implements MembershipDirectory {
     roomId: string,
     ownerUserId: string,
     initializationId: string,
+    createdAt?: number,
   ): Promise<MembershipRecord | null> {
-    return this.mutate((state) => {
-      if (
-        state.rooms.some((room) => room.roomId === roomId) ||
-        state.memberships.some((membership) => membership.roomId === roomId)
-      )
-        return null;
-      state.rooms.push({ roomId, initializationId, initialized: false });
-      return this.upsertMembership(state, roomId, ownerUserId, "owner");
-    });
+    return this.mutate((state) =>
+      createRoomInState(state, roomRecord(roomId, initializationId, createdAt), () =>
+        this.upsertMembership(state, roomId, ownerUserId, "owner"),
+      ),
+    );
+  }
+
+  async listRooms(): Promise<RoomRecord[]> {
+    await this.queue;
+    return (await this.readState()).rooms;
+  }
+
+  async deleteRoom(roomId: string): Promise<boolean> {
+    return this.mutate((state) => deleteRoomInState(state, roomId));
   }
 
   async getRoom(roomId: string): Promise<RoomRecord | null> {
@@ -201,21 +211,11 @@ export class RedisMembershipDirectory implements MembershipDirectory {
     claims: InviteClaims,
     userId: string,
   ): Promise<MembershipRecord | null> {
-    return this.mutate((state) => {
-      const invite = state.invites.find((candidate) => candidate.inviteId === claims.inviteId);
-      if (
-        !invite ||
-        invite.status !== "active" ||
-        invite.roomId !== claims.roomId ||
-        invite.invitedByUserId !== claims.invitedByUserId ||
-        invite.role !== claims.role ||
-        invite.expiresAt !== claims.expiresAt
-      )
-        return null;
-      const membership = this.upsertMembership(state, claims.roomId, userId, claims.role);
-      invite.status = "consumed";
-      return membership;
-    });
+    return this.mutate((state) =>
+      spendInviteInState(state, claims)
+        ? this.upsertMembership(state, claims.roomId, userId, claims.role)
+        : null,
+    );
   }
 
   async close(): Promise<void> {

@@ -191,3 +191,11 @@ The server shuts down cleanly on SIGTERM (it flushes pending writes). It also se
 - **Last-writer conflicts:** cloud saves use optimistic concurrency per sync code. Merging two diverged saves is up to the player, who chooses which copy to keep.
 - **No moderation UI or reporting endpoint** yet. Blueprint titles and descriptions are sanitized but not filtered for content.
 - **IPv6:** rate limiting keys on the full address. Clients that rotate within a /64 get separate buckets.
+
+## Classrooms
+
+The same API serves classes and assignments. Run `pnpm --filter @signal-foundry/forge-server build` before deployment: it includes the pure classroom simulator grader in `dist/classroom-grade.mjs`, so the production Docker image checks submissions itself. `/api/health` reports `grading`. `FORGE_GRADER=off` is an explicit development fallback: scores supplied by the browser are marked **unverified** and should not be used as authoritative grades.
+
+A teacher creates `/api/classes`; the response supplies a secret `ownerToken` once. Store it securely and send it as `X-Forge-Owner`, never in a URL. Teacher class, assignment, submission and CSV routes require this token. Students identify their device, choose a display name and submit their actual circuit; the server reruns the truth-table tests. This is a lightweight anonymous classroom workflow, not institution SSO. Treat teacher tokens and submitted student work as private. Device identity is lost when browser storage is cleared. Configure HTTPS and allowed CORS origins for deployment.
+
+Classroom-generated assignments target combinational circuits. Up to 8 input bits receive exhaustive tests; wider inputs receive a deterministic sample, not a proof of equivalence. Sequential tests and weighted/hidden tests use the separate `apps/forge-grader` CLI/Gradescope contract. Classroom “hide results” delays the displayed submission score; its preview test vectors remain public to students. Exported CSV neutralizes spreadsheet formula prefixes.

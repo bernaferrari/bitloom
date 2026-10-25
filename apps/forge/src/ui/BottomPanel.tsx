@@ -1,3 +1,5 @@
+import { timelineSamples, timelineStore, snapToEdge } from "./timelineModel";
+import { stepCount, timelineText } from "./timelineCopy";
 import { layoutLength } from "../layoutStyle";
 import type { CSSProperties } from "react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -27,7 +29,7 @@ export function BottomPanel() {
   ];
   // The timeline is as tall as its rows (one per watched signal), never a tall empty sheet.
   const traceRows = useSyncExternalStore(engine.subscribe, () => engine.traces.length);
-  const wavesHeight = Math.max(64, Math.min(248, traceRows * 36 + 24));
+  const wavesHeight = Math.max(112, Math.min(300, traceRows * 36 + 70));
   if (!tab) return null;
   const close = () => {
     editor.set({ bottom: null });
@@ -79,6 +81,8 @@ export function BottomPanel() {
 
 function Waves() {
   const t = useT();
+  const locale = useStore(editor, state => state.locale);
+  const cursors = useStore(timelineStore, state => state);
   const ref = useRef<HTMLCanvasElement>(null);
   const version = useSyncExternalStore(engine.subscribe, engine.getVersion);
   const [size, setSize] = useState({ w: 600, h: 200 });
@@ -100,7 +104,7 @@ function Waves() {
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, size.w, size.h);
     const traces = engine.traces;
-    const hist = engine.history;
+    const { samples: hist, first } = timelineSamples(engine);
     const css = getComputedStyle(document.documentElement);
     const col = (n: string) => css.getPropertyValue(n).trim();
     const labelW = 112;
@@ -228,11 +232,47 @@ function Waves() {
       ctx.lineTo(x + 0.5, bottom);
       ctx.stroke();
     }
-  }, [version, size]);
+    for (const [label, at] of [["A", cursors.a], ["B", cursors.b]] as const) {
+      if (at === null) continue;
+      const index = at - first;
+      if (index < start || index >= hist.length) continue;
+      const x = labelW + (index - start) * step + .5;
+      ctx.strokeStyle = label === "A" ? col("--accent") : col("--text-2");
+      ctx.lineWidth = 1.5; ctx.setLineDash(label === "B" ? [4, 3] : []);
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, bottom); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = ctx.strokeStyle; ctx.font = "600 10px Inter, sans-serif"; ctx.fillText(label, x + 3, 8);
+    }
+  }, [version, size, cursors]);
 
   return (
-    <div className="forge-layout-position-absolute forge-layout-inset-0">
+    <div className="cs-timeline-wrapper">
+      <div className="cs-timeline-tools"><label><input type="checkbox" checked={cursors.snap} onChange={event => timelineStore.set({ snap: event.target.checked })} />{timelineText(locale, "snap")}</label><span aria-live="polite">{cursors.a !== null ? `A ${cursors.a}` : ""} {cursors.b !== null ? `B ${cursors.b}` : ""} {cursors.a !== null && cursors.b !== null ? `Δ ${stepCount(locale, cursors.b - cursors.a)}` : ""}</span><button type="button" className="btn" disabled={cursors.a === null && cursors.b === null} onClick={() => timelineStore.set({ a: null, b: null })}>{timelineText(locale, "clear")}</button></div>
+      <div className="cs-timeline-plot">
       <canvas
+        tabIndex={0}
+        aria-label={`${timelineText(locale, "label")}. ${timelineText(locale, "hint")}. ${timelineText(locale, "keys")}`}
+        onPointerDown={event => {
+          event.currentTarget.focus();
+          const { samples, first } = timelineSamples(engine);
+          if (!samples.length) return;
+          const rect = event.currentTarget.getBoundingClientRect(), visible = Math.floor((size.w - 128) / 14);
+          const start = Math.max(0, samples.length - visible);
+          let index = Math.max(0, Math.min(samples.length - 1, start + Math.floor((event.clientX - rect.left - 112) / 14)));
+          const rowHeight = Math.max(28, Math.min(40, (size.h - 16) / Math.max(1, engine.traces.length)));
+          const row = Math.max(0, Math.min(engine.traces.length - 1, Math.floor((event.clientY - rect.top - 4) / rowHeight)));
+          if (cursors.snap) index = snapToEdge(samples, row, index);
+          timelineStore.set(event.shiftKey ? { b: first + index } : { a: first + index });
+        }}
+        onKeyDown={event => {
+          if (!["ArrowLeft", "ArrowRight", "Escape"].includes(event.key)) return;
+          event.preventDefault(); event.stopPropagation();
+          if (event.key === "Escape") { timelineStore.set({ a: null, b: null }); return; }
+          const { samples, first } = timelineSamples(engine);
+          if (!samples.length) return;
+          const current = (event.shiftKey ? cursors.b : cursors.a) ?? first + samples.length - 1;
+          const at = Math.max(first, Math.min(first + samples.length - 1, current + (event.key === "ArrowLeft" ? -1 : 1)));
+          timelineStore.set(event.shiftKey ? { b: at } : { a: at });
+        }}
         ref={ref}
         className={`waves${size.w != null ? " forge-layout-width" : ""}${size.h != null ? " forge-layout-height" : ""}`}
         style={
@@ -242,6 +282,7 @@ function Waves() {
           } as CSSProperties
         }
       />
+      </div>
       {!engine.traces.length && (
         <div className="empty forge-layout-transform-translate-50-50">
           <p>{t("bottom.noTraces")}</p>

@@ -1,4 +1,4 @@
-import { LIBRARY, chipBoundary, partGeom, propsOf } from "../model/library";
+import { LIBRARY, chipBoundary, negatedInput, partGeom, propsOf } from "../model/library";
 import { resolveConnectionPort } from "../model/connection";
 import type { Circuit, Part, Project } from "../model/types";
 import { verilogBaseName } from "../model/wireTags";
@@ -112,7 +112,7 @@ function emitModule(c: Circuit, project: Project): string {
       case "nand":
       case "nor":
       case "xnor": {
-        const expr = ins.map((x) => inp(x.id)).join(` ${op[p.kind]} `);
+        const expr = ins.map((x, i) => (negatedInput(props.negate, i) ? `~${inp(x.id)}` : inp(x.id))).join(` ${op[p.kind]} `);
         const inv = p.kind.startsWith("n") || p.kind === "xnor";
         body.push(`  assign ${out("o")} = ${inv ? `~(${expr})` : expr};`);
         break;

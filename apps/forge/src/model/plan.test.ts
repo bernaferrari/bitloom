@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { findHops, planRoutes, type RouteReq } from "./plan";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { findHops, planRoutes, planTuning, type RouteReq } from "./plan";
 import type { Vec } from "./types";
 
 const R = { x: 1, y: 0 };
@@ -103,6 +103,10 @@ describe("crossing detection", () => {
 });
 
 describe("routing around parts", () => {
+  const budget = planTuning.detourBudgetMs;
+  // These assert completed route geometry, not the best-effort 24 ms interactive frame budget.
+  beforeEach(() => { planTuning.detourBudgetMs = Infinity; });
+  afterEach(() => { planTuning.detourBudgetMs = budget; });
   const crosses = (pts: Vec[], b: { x: number; y: number; w: number; h: number }) =>
     pts.some((p, i) => {
       if (!i) return false;

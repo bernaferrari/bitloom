@@ -1,3 +1,4 @@
+import { ImportNotice } from "./interop/logisim/ImportNotice";
 import { RevealCard } from "./ui/Reveal";
 import { OrderComplete } from "./ui/OrderComplete";
 import { Component, Suspense, lazy, useEffect, type ReactNode } from "react";
@@ -7,6 +8,8 @@ const Research = lazy(() => import("./ui/Research").then((m) => ({ default: m.Re
 const Course = lazy(() => import("./course/Course").then((m) => ({ default: m.Course })));
 const Journey = lazy(() => import("./ui/Journey").then((m) => ({ default: m.Journey })));
 const Programs = lazy(() => import("./cpu8/ProgramScreen").then((m) => ({ default: m.ProgramScreen })));
+const Teach = lazy(() => import("./ui/teach/Teach").then((m) => ({ default: m.Teach })));
+const Help = lazy(() => import("./ui/help/Help").then((m) => ({ default: m.Help })));
 import { editor, loadProject } from "./state/editor";
 import { useStore } from "./state/store";
 import { readSharedCircuit } from "./state/storage";
@@ -32,6 +35,7 @@ export function App() {
     notifyProgress();
     installRouting();
     installChipVersions();
+    if (new URLSearchParams(location.hash.slice(1)).has("liveInvite")) editor.set({ screen: "editor" });
     readSharedCircuit().then((shared) => {
       if (shared) {
         loadProject(shared.project);
@@ -44,12 +48,13 @@ export function App() {
   return (
     <>
       <Boundary key={screen}>
-        <Suspense fallback={<div className="crash">Loading…</div>}>{screen === "home" ? <Home /> : screen === "course" ? <Course /> : screen === "research" ? <Research /> : screen === "journey" ? <Journey /> : screen === "programs" ? <Programs /> : <Editor />}</Suspense>
+        <Suspense fallback={<div className="crash">Loading…</div>}>{screen === "home" ? <Home /> : screen === "course" ? <Course /> : screen === "research" ? <Research /> : screen === "journey" ? <Journey /> : screen === "programs" ? <Programs /> : screen === "teach" ? <Teach /> : screen === "help" ? <Help /> : <Editor />}</Suspense>
       </Boundary>
       <Toasts />
       <RevealCard />
       <OrderComplete />
       <ShareNotice />
+      <ImportNotice />
     </>
   );
 }

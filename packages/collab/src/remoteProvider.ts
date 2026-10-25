@@ -15,6 +15,12 @@ export type RemoteCollaborationProviderOptions = {
     { kind: "create-room" } | { kind: "join-room" } | { kind: "resume-room"; cacheRoomId: string };
   onDocumentReplaced?: (document: Y.Doc) => void;
   WebSocketPolyfill?: unknown;
+  /**
+   * Coalesce local document updates for this many milliseconds before they go on the wire. A drag
+   * writes every frame; batching keeps a room of many editors under the server's message budget.
+   * 0 (the default) sends every update at once.
+   */
+  batchMs?: number;
 };
 
 const ROOM_MARKER_MAP = "signal-foundry:collaboration";
@@ -79,13 +85,38 @@ export function createRemoteCollaborationProvider(
     options.onDocumentReplaced?.(currentDocument);
   };
 
+  const batchMs = Math.max(0, options.batchMs ?? 0);
+  let pendingUpdates: Uint8Array[] = [];
+  let flushTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const flushPending = () => {
+    if (flushTimer !== null) clearTimeout(flushTimer);
+    flushTimer = null;
+    if (!pendingUpdates.length) return;
+    const merged = pendingUpdates.length === 1 ? pendingUpdates[0]! : Y.mergeUpdates(pendingUpdates);
+    pendingUpdates = [];
+    Y.applyUpdate(networkDocument, merged, "ui-bridge");
+  };
+
+  const dropPending = () => {
+    if (flushTimer !== null) clearTimeout(flushTimer);
+    flushTimer = null;
+    pendingUpdates = [];
+  };
+
   function onVisibleUpdate(update: Uint8Array, origin: unknown) {
     if (origin === "network-bridge") return;
     if (!actualWritable || !hydrationReady) {
+      dropPending();
       replaceVisibleFromNetwork();
       return;
     }
-    Y.applyUpdate(networkDocument, update, "ui-bridge");
+    if (batchMs === 0) {
+      Y.applyUpdate(networkDocument, update, "ui-bridge");
+      return;
+    }
+    pendingUpdates.push(update);
+    flushTimer ??= setTimeout(flushPending, batchMs);
   }
 
   const onNetworkUpdate = (update: Uint8Array, origin: unknown) => {
@@ -113,11 +144,17 @@ export function createRemoteCollaborationProvider(
     publish({ writable: actualWritable, limitation: actualWritable ? null : "server-read-only" });
   };
 
+  // One awareness message per local change: setting fields one by one would send one message each.
+  // Remote peers also raise "change" on the shared LocalAwareness: only a real local change is sent.
+  let publishedAwareness = "";
   const publishLocalAwareness = () => {
     const local = options.awareness.getLocalState();
-    for (const [field, value] of Object.entries(local ?? {})) {
-      hocus?.setAwarenessField(field, value);
-    }
+    const awareness = hocus?.awareness;
+    if (!awareness || !local) return;
+    const encoded = JSON.stringify(local);
+    if (encoded === publishedAwareness) return;
+    publishedAwareness = encoded;
+    awareness.setLocalState({ ...(awareness.getLocalState() ?? {}), ...local });
   };
 
   const startNetworkProvider = () => {
@@ -179,25 +216,22 @@ export function createRemoteCollaborationProvider(
       onAwarenessChange: ({ states }) => {
         if (myGeneration !== generation) return;
         const ownClientId = provider.awareness?.clientID;
-        const seen = new Set<number>();
+        const remote = new Map<number, Record<string, unknown>>();
         for (const state of states) {
           if (state.clientId === ownClientId) continue;
-          seen.add(state.clientId);
-          options.awareness.applyRemote(state.clientId, state);
+          remote.set(state.clientId, state);
         }
-        for (const clientId of options.awareness.getStates().keys()) {
-          if (clientId !== options.awareness.clientID && !seen.has(clientId)) {
-            options.awareness.applyRemote(clientId, null);
-          }
-        }
+        options.awareness.replaceRemoteStates(remote);
       },
     });
     hocus = provider;
+    publishedAwareness = "";
     publishLocalAwareness();
   };
 
   function resetNetworkForReadOnly() {
     if (destroyed) return;
+    dropPending();
     const previous = hocus;
     networkDocument.off("update", onNetworkUpdate);
     networkDocument = new Y.Doc();
@@ -238,6 +272,8 @@ export function createRemoteCollaborationProvider(
       options.awareness.clearRemoteStates();
     },
     destroy() {
+      if (actualWritable && hydrationReady) flushPending();
+      else dropPending();
       destroyed = true;
       generation += 1;
       options.awareness.off("change", publishLocalAwareness);

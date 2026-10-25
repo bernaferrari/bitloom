@@ -1,0 +1,70 @@
+/* Pinned wire values: a paper tag on the wire, mono, rimmed in the signal's tone (DESIGN-SYSTEM.md, wire tags). */
+.cs-wire-probes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 3;
+}
+.cs-wire-probe {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  min-width: 18px;
+  height: 17px;
+  padding: 0 5px;
+  border: 1px solid var(--sig-low);
+  border-radius: 3px;
+  background: var(--panel);
+  color: var(--text);
+  font: 600 10.5px/15px var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 0 0 2px var(--canvas);
+}
+.cs-wire-probe[data-tone="high"] {
+  border-color: var(--sig-high);
+  color: var(--sig-high-text);
+}
+.cs-wire-probe[data-tone="bus"] {
+  border-color: var(--sig-bus);
+  color: var(--sig-bus);
+}
+.cs-wire-probe[data-tone="unknown"] {
+  border-color: var(--sig-x);
+  border-style: dashed;
+  color: var(--sig-x-text);
+}
+.cs-wire-probe:hover {
+  background: var(--panel-2);
+}
+.cs-wire-probe:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+/* Hover card: the same value in every base, mono, one quiet line. */
+.cs-board-tip-bases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin-top: 1px;
+}
+.cs-board-tip-bases code {
+  font: 500 var(--text-xs) var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.cs-board-tip-bases code + code::before {
+  content: "·";
+  margin-right: 8px;
+  color: var(--text-3);
+}
+.cs-board-tip-bases[data-tone="bus"] code:first-child {
+  color: var(--sig-bus);
+}
+.cs-board-tip-bases[data-tone="unknown"] code {
+  color: var(--sig-x-text);
+}

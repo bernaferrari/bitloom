@@ -32,6 +32,10 @@ export function routeFor(s: RouteState): string {
       return s.programId ? `#/cpu/${encodeURIComponent(s.programId)}` : "#/cpu";
     case "journey":
       return "#/progress";
+    case "teach":
+      return "#/teach";
+    case "help":
+      return "#/help";
     case "editor":
       if (s.project.levelId) return `#/level/${encodeURIComponent(s.project.levelId)}`;
       if (s.project.workshop) return "#/workshop";
@@ -40,7 +44,7 @@ export function routeFor(s: RouteState): string {
 }
 
 export type Route =
-  | { screen: "home" | "research" | "journey" }
+  | { screen: "home" | "research" | "journey" | "teach" | "help" }
   | { screen: "course"; topic?: string }
   | { screen: "programs"; program?: string }
   | { screen: "level"; level: string }
@@ -63,6 +67,10 @@ export function parseRoute(hash: string): Route | null {
       return { screen: "research" };
     case "progress":
       return { screen: "journey" };
+    case "teach":
+      return { screen: "teach" };
+    case "help":
+      return { screen: "help" };
     case "learn":
       return { screen: "course", topic: arg };
     case "cpu":
@@ -84,6 +92,8 @@ function applyRoute(route: Route) {
     case "home":
     case "research":
     case "journey":
+    case "teach":
+    case "help":
       editor.set({ screen: route.screen, placing: null });
       return;
     case "course":

@@ -1,0 +1,1 @@
+{"format":"forge-tests/1","title":"AND gate","tests":[{"name":"Truth table","points":4,"inputs":["A","B"],"outputs":["Y"],"rows":[[0,0,0],[0,1,0],[1,0,0],[1,1,1]],"partial":true}]}

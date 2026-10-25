@@ -15,8 +15,9 @@ function fixture(kind: string, bits = 1, inputs = 2): Project {
 
 describe("editable gate implementations", () => {
   it.each(["and", "or", "not", "buf", "nand", "nor", "xor", "xnor"])("preserves %s, including buses, n-ary parity and floating inputs", kind => {
-    for (const bits of [1, 8, 32]) for (const count of [2, 3, 8]) {
+    for (const bits of [1, 8, 32]) for (const count of [2, 3, 8]) for (const negate of [0, 1, 2, 255]) {
       const source = fixture(kind, bits, count), original = source.circuits.main!.parts[0]!;
+      if (!["not", "buf"].includes(kind)) original.props.negate = negate;
       const circuit = buildGateCircuit(original, source, "inner")!;
       const converted = structuredClone(source); converted.circuits.inner = circuit;
       converted.circuits.main!.parts[0] = { ...original, kind: "chip", props: { circuit: "inner" } };

@@ -24,3 +24,52 @@ export const PART_SEARCH_TERMS: Readonly<Record<string, readonly string[]>> = {
   split: ["bus splitter", "break out bits", "split wire"],
   merge: ["bus merger", "combine bits", "join wires"],
 };
+
+/**
+ * The name a Logisim-evolution user knows each part by. Search finds parts by these names, and the
+ * catalog prints the name when it differs from ours, so muscle memory carries over.
+ */
+export const LOGISIM_NAMES: Readonly<Record<string, string>> = {
+  switch: "Pin",
+  button: "Button",
+  number: "Pin",
+  clock: "Clock",
+  const: "Constant",
+  led: "LED",
+  probe: "Probe",
+  seg7: "7-Segment Display",
+  hex: "Hex Digit Display",
+  screen: "RGB Video",
+  not: "NOT Gate",
+  buf: "Buffer",
+  and: "AND Gate",
+  or: "OR Gate",
+  nand: "NAND Gate",
+  nor: "NOR Gate",
+  xor: "XOR Gate",
+  xnor: "XNOR Gate",
+  "tag-send": "Tunnel",
+  "tag-recv": "Tunnel",
+  split: "Splitter",
+  merge: "Splitter",
+  mux: "Multiplexer",
+  demux: "Demultiplexer",
+  decoder: "Decoder",
+  add: "Adder",
+  cmp: "Comparator",
+  dff: "D Flip-Flop",
+  reg: "Register",
+  counter: "Counter",
+  ram: "RAM",
+  rom: "ROM",
+};
+
+/** Further Logisim words that should find a part: "Pin" covers its input and output pins. */
+export const LOGISIM_ALIASES: Readonly<Record<string, readonly string[]>> = {
+  switch: ["input pin"],
+  number: ["input pin"],
+  led: ["pin", "output pin"],
+  probe: ["pin", "output pin"],
+  seg7: ["seven segment display"],
+  hex: ["hex display"],
+};

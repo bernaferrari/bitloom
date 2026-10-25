@@ -9,6 +9,7 @@ import { boardText, platformCostText } from "./boardCopy";
 import { formatArea, partArea } from "../sim/area";
 import { circuitGates } from "./partDelay";
 import { circuitTiming, formatPs } from "../sim/timing";
+import { valueBases } from "./valueBases";
 
 /** What the pointer rests on. The card's text is derived from the live scene on every render (see hoverTip). */
 export interface HoverRef {
@@ -33,12 +34,15 @@ export interface HoverText {
   tone?: HoverTone;
   /** Time cost of a part: "1 step", "changes on each tick". */
   cost?: string;
+  /** A multi-bit value in every base, like an analyser readout: ["0b0110", "0x6", "6"]. */
+  bases?: string[];
 }
 
 type Value = (net: number, width: number) => { v: number; u: number };
 
 const tone = (v: number, u: number, width: number): HoverTone => (u ? "unknown" : width > 1 ? "bus" : v ? "high" : "low");
 const valueText = (v: number, u: number, width: number) => (width > 1 ? busValueText(v, u, width) : formatValue(v, u, width));
+const basesOf = (v: number, u: number, width: number) => (width > 1 ? valueBases(v, u, width) : undefined);
 
 /**
  * Hover card text, computed from the *current* scene and signal values — never a snapshot taken when the pointer
@@ -62,17 +66,21 @@ export function hoverTip(h: HoverRef | null, scene: Scene, nets: SceneNets, proj
       return { text, sub: size ? `${size} · ${floating}` : floating, value: pp.spec.pull !== undefined ? `= ${pp.spec.pull}` : undefined, tone: pp.spec.pull !== undefined ? "low" : "unknown" };
     }
     const val = value(net, width);
-    return { text, sub: size, value: `= ${valueText(val.v, val.u, width)}`, tone: tone(val.v, val.u, width) };
+    return { text, sub: size, value: width > 1 ? undefined : `= ${valueText(val.v, val.u, width)}`, tone: tone(val.v, val.u, width), bases: basesOf(val.v, val.u, width) };
   }
   if (h.kind === "wire") {
     const wire = scene.wireById.get(h.id);
     if (!wire) return null;
     const width = wire.width;
     const val = value(nets.wire[wire.idx] ?? -1, width);
+    const kind = width > 1 ? boardText(locale, "cable", { n: width }) : boardText(locale, "wire");
+    const label = wire.wire.label;
     return {
-      text: width > 1 ? boardText(locale, "cable", { n: width }) : boardText(locale, "wire"),
-      value: valueText(val.v, val.u, width),
+      text: label || kind,
+      sub: label ? kind : undefined,
+      value: width > 1 ? undefined : valueText(val.v, val.u, width),
       tone: tone(val.v, val.u, width),
+      bases: basesOf(val.v, val.u, width),
     };
   }
   if (!bodyExplanationVisible(h.id, explainedParts)) return null;

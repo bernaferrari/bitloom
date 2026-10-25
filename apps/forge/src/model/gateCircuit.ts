@@ -25,8 +25,9 @@ export function buildGateCircuit(part: Part, project: Project, id: string): Circ
     args.forEach((from, index) => wires.push({ id: `w${wires.length}`, from, to: { part: gateId, pin: `i${index}` } }));
     return { part: gateId, pin: "o" };
   };
-  const refs = parts.map(input => ({ part: input.id, pin: "o" }));
+  const boundaryRefs = parts.map(input => ({ part: input.id, pin: "o" }));
   const invert = (from: PinRef) => gate("not", [from]);
+  const refs = boundaryRefs.map((ref, index) => !["not", "buf"].includes(part.kind) && (Number(part.props.negate ?? 0) >>> index & 1) ? invert(ref) : ref);
   const xor = (a: PinRef, b: PinRef) => {
     // Keep each inverter on its own input's row; swapping them makes independent trunks overlap.
     const notA = invert(a), notB = invert(b);

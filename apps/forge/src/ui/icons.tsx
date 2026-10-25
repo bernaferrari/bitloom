@@ -322,6 +322,19 @@ export const I = {
       <path d="M9 20h6M12 16.5V20" />
     </>,
   ),
+  help: make(
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M9.6 9.4a2.5 2.5 0 014.8.9c0 1.7-2.4 2.2-2.4 3.7" />
+      <path d="M12 17h.01" />
+    </>,
+  ),
+  teach: make(
+    <>
+      <rect x="3.5" y="4" width="17" height="11" rx="1.5" />
+      <path d="M8 19.5l2.5-4.5M16 19.5l-2.5-4.5M7 8.5h5M7 11.5h8" />
+    </>,
+  ),
 };
 
 export function Logo({ size = 24 }: { size?: number }) {

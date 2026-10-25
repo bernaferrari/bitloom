@@ -42,10 +42,10 @@ describe("live machine debugging", () => {
     act(() => { enterChip("left"); editor.set({ selection: ["ram"] }); root.render(<Inspector />); });
     const before = editor.get();
     expand("Live RAM contents");
-    expect(host.querySelector(".cs-debug-memory-table tbody td")?.textContent).toBe("1001");
+    expect(host.querySelector<HTMLInputElement>(".cs-debug-memory-table tbody input")?.value).toBe("9");
     expect(host.querySelector('tr[aria-current="true"] th')?.textContent).toContain("0x0");
     act(() => { exitChip(); enterChip("right"); editor.set({ selection: ["ram"] }); });
-    expect(host.querySelector(".cs-debug-memory-table tbody td")?.textContent).toBe("0010");
+    expect(host.querySelector<HTMLInputElement>(".cs-debug-memory-table tbody input")?.value).toBe("2");
     const next = [...host.querySelectorAll(".cs-debug-memory-pages button")].find((button) => button.textContent === "Next") as HTMLButtonElement;
     act(() => next.click());
     expect(host.querySelector(".cs-debug-memory-table tbody th")?.textContent).toBe("0x8");

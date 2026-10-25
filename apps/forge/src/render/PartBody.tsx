@@ -5,7 +5,7 @@ import { memo } from "react";
 import { G, type Part, type Project, type Rot } from "../model/types";
 import { ownDelayTau, formatPs, TAU_PS } from "../sim/timing";
 import type { PinSpec } from "../model/library";
-import { LED_DEFAULT, mask } from "../model/library";
+import { LED_DEFAULT, mask, negatedInput } from "../model/library";
 import { chipCaption, chipCaptionIsSymbol } from "./chipCaption";
 import { drivenInputDisplay, numberStepperBounds } from "./inputControls";
 import { lightAppearance } from "./lightAppearance";
@@ -404,6 +404,9 @@ function Glass({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
   return <rect x={x} y={y} width={w} height={h} rx={2.5} fill="var(--lcd-bg)" stroke="var(--lcd-rim)" strokeWidth={1} />;
 }
 
+/** Room for an input inversion circle, in schematic px. */
+const NEGATE_ROOM = 7;
+
 function PartBodyImpl(p: BodyProps) {
   const { part, props, w, h, pins, sig, selected } = p;
   const W = w * G;
@@ -426,6 +429,7 @@ function PartBodyImpl(p: BodyProps) {
   if (GATE_SHAPES.has(part.kind)) {
     const bits = Number(props.bits ?? 1);
     const on = !!out && !out.u && out.v !== 0;
+    const negated = pins.filter((x) => x.dir === "in" && /^i\d+$/.test(x.id) && negatedInput(props.negate, Number(x.id.slice(1))) && part.kind !== "not" && part.kind !== "buf");
     return (
       <g>
         {pins
@@ -433,7 +437,17 @@ function PartBodyImpl(p: BodyProps) {
           .map((x) => (
             <line key={x.id} x1={0} y1={x.at * G} x2={part.kind === "not" || part.kind === "buf" ? 3 : 12} y2={x.at * G} stroke={sigColor(sig[x.id])} strokeWidth={busAppearance(bits).stroke * (p.factory && bits <= 1 ? 0.55 : 1)} strokeLinecap="butt" className={!p.factory && bits <= 1 ? "cs-wire-stub" : undefined} />
           ))}
-        <GateBody kind={part.kind} W={W} H={H} selected={selected} on={on} factory={p.factory} bits={bits} rot={rot} locale={locale} preview={p.preview} />
+        {negated.length ? (
+          // Negated inputs: the body steps right to make room for an inversion circle on each such input.
+          <g transform={`translate(${NEGATE_ROOM} 0)`}>
+            <GateBody kind={part.kind} W={W - NEGATE_ROOM} H={H} selected={selected} on={on} factory={p.factory} bits={bits} rot={rot} locale={locale} preview={p.preview} />
+          </g>
+        ) : (
+          <GateBody kind={part.kind} W={W} H={H} selected={selected} on={on} factory={p.factory} bits={bits} rot={rot} locale={locale} preview={p.preview} />
+        )}
+        {negated.map((x) => (
+          <circle key={x.id} data-negated-input={x.id} cx={NEGATE_ROOM / 2 + 0.5} cy={x.at * G} r={NEGATE_ROOM / 2 - 0.5} fill="var(--gate-fill)" stroke={outline(selected)} strokeWidth={outlineWidth(selected)} className="cs-outline" />
+        ))}
       </g>
     );
   }

@@ -70,6 +70,7 @@ export function sanitizeAwarenessStates(
         : null,
       softLock: shortString(state.softLock),
       tool: shortString(state.tool, 64),
+      circuit: shortString(state.circuit),
     });
   });
 }

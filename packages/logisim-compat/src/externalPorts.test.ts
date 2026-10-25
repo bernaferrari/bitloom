@@ -40,8 +40,8 @@ describe("external Logisim gate anchors", () => {
       })),
     ).toEqual(row.ports);
   });
-  it("refuses unmeasured multi-input and negated-input layouts", () => {
-    expect(externalPortsForComponent(component("AND Gate", { inputs: "3" }))).toBeUndefined();
+  it("refuses out-of-range inputs and negated-input layouts", () => {
+    expect(externalPortsForComponent(component("AND Gate", { inputs: "9" }))).toBeUndefined();
     expect(externalPortsForComponent(component("AND Gate", { negate0: "true" }))).toBeUndefined();
     expect(externalPortsForComponent(component("NOT Gate", { size: "40" }))).toBeUndefined();
   });
@@ -53,4 +53,18 @@ describe("external Logisim gate anchors", () => {
     );
     expect(component("Pin", { type: "inout" }).mapping.classification).toBe("unsupported");
   });
+});
+
+it.each([
+  { name: "AND Gate", attrs: { inputs: "4", size: "70" }, expected: [[0,0, "out"],[-70,-30,"in"],[-70,-10,"in"],[-70,10,"in"],[-70,30,"in"]] },
+  { name: "Multiplexer", attrs: { select: "2", enable: "false" }, expected: [[-40,-20,"in"],[-40,-10,"in"],[-40,0,"in"],[-40,10,"in"],[-20,20,"in"],[0,0,"out"]] },
+  { name: "Adder", attrs: {}, expected: [[-40,-10,"in"],[-40,10,"in"],[0,0,"out"],[-20,-20,"in"],[-20,20,"out"]] },
+  { name: "Register", attrs: { appearance: "classic" }, expected: [[0,0,"out"],[-30,0,"in"],[-20,20,"in"],[-10,20,"in"],[-30,10,"in"]] },
+  { name: "Comparator", attrs: {}, expected: [[-40,-10,"in"],[-40,10,"in"],[0,-10,"out"],[0,0,"out"],[0,10,"out"]] },
+  { name: "Splitter", attrs: { incoming: "4", fanout: "4" }, expected: [[0,0,"in"],[20,-40,"in"],[20,-30,"in"],[20,-20,"in"],[20,-10,"in"]] },
+  { name: "ROM", attrs: { addrWidth: "2", dataWidth: "8" }, expected: [[0,10,"in"],[240,60,"out"]] },
+  { name: "RAM", attrs: { addrWidth: "4", dataWidth: "8", asyncread: "true" }, expected: [[0,10,"in"],[240,90,"out"],[0,90,"in"],[0,60,"in"],[0,50,"in"],[0,70,"in"]] },
+])("matches additional live 4.1.0 factory observations for $name", ({ name, attrs, expected }) => {
+  const ports = externalPortsForComponent(component(name, attrs as Record<string,string>));
+  expect(ports?.map(port=>[port.point.x-100,port.point.y-200,port.direction])).toEqual(expected);
 });

@@ -1,3 +1,4 @@
+import { liveSessionUndo, liveSessionWritable } from "../multiplayer/active";
 import { sameElectrics } from "../sim/electrics";
 import { LIBRARY, chipBoundary, partGeom } from "../model/library";
 import { partBounds } from "../model/geometry";
@@ -56,7 +57,7 @@ export interface EditorState {
   toasts: Toast[];
   past: Project[];
   future: Project[];
-  screen: "home" | "editor" | "course" | "research" | "journey" | "programs";
+  screen: "home" | "editor" | "course" | "research" | "journey" | "programs" | "teach" | "help";
   courseTopic: string;
   /** Programming puzzle to open on the programs screen (set by the research map). */
   programId?: string;
@@ -178,6 +179,7 @@ const HISTORY = 200;
 
 /** Apply a document change as one undoable step. */
 export function commit(fn: (c: Circuit, p: Project) => Circuit | Project, opts: { selection?: string[] } = {}) {
+  if (!liveSessionWritable()) return;
   const s = editor.get();
   const res = fn(s.project.circuits[s.active]!, s.project);
   const next = "circuits" in res ? { ...res, updatedAt: Date.now() } : withCircuit(s.project, s.active, () => res);
@@ -193,10 +195,12 @@ export function commit(fn: (c: Circuit, p: Project) => Circuit | Project, opts: 
 let gestureBase: { project: Project; active: string; past: Project[]; future: Project[] } | null = null;
 /** Live updates during a drag; the whole gesture becomes one undo step. */
 export function beginGesture() {
+  if (!liveSessionWritable()) return;
   const s = editor.get();
   gestureBase = { project: s.project, active: s.active, past: s.past, future: s.future };
 }
 export function live(fn: (c: Circuit) => Circuit) {
+  if (!liveSessionWritable()) return;
   const s = editor.get();
   editor.set({ project: withCircuit(s.project, s.active, fn) });
 }
@@ -244,6 +248,7 @@ export function cancelGesture(): boolean {
 export const historyEvent = { seq: 0, kind: null as "undo" | "redo" | null };
 
 export function undo() {
+  if (liveSessionUndo()) return;
   const s = editor.get();
   const prev = s.past[s.past.length - 1];
   if (!prev) return;
@@ -258,6 +263,7 @@ export function undo() {
 }
 
 export function redo() {
+  if (liveSessionUndo(true)) return;
   const s = editor.get();
   const next = s.future[0];
   if (!next) return;

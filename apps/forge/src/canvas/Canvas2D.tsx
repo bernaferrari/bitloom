@@ -6,6 +6,9 @@ import { LIBRARY, partGeom, propsOf } from "../model/library";
 import { partBounds, placedPins, roundedPath, routeWire, segmentIsHorizontal } from "../model/geometry";
 import { wheelAction } from "./wheel";
 import { hoverTip, type HoverRef } from "./hoverTip";
+import { WireProbes2D } from "./WireProbes2D";
+import { isProbed, toggleWireProbe } from "./wireProbes";
+import { probeText } from "./wireProbeCopy";
 import {
   activeCircuit,
   beginGesture,
@@ -1364,12 +1367,14 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
       {wirePreview && <WirePreview state={wirePreview} />}
       {factory && <div className="cv-vignette" aria-hidden />}
       {renaming && scene.partById.get(renaming) && <BoardRename key={renaming} info={scene.partById.get(renaming)!} cam={cam} />}
+      {!factory && <WireProbes2D scene={scene} nets={nets} cam={cam} />}
       {tip && hover && !dragView && !renaming && (
         <div className="hover-tip cs-canvas-overlay cs-board-tip" style={{ "--canvas-overlay-x": `${hover.sx + 14}px`, "--canvas-overlay-y": `${hover.sy + 14}px` } as CSSProperties}>
           <span className="cs-board-tip-row">
             <b>{tip.text}</b>
             {tip.value && <em className="cs-board-tip-value" data-tone={tip.tone}>{tip.value}</em>}
           </span>
+          {tip.bases && <span className="cs-board-tip-bases" data-tone={tip.tone}>{tip.bases.map((base) => <code key={base}>{base}</code>)}</span>}
           {tip.sub && <span className="cs-board-tip-word">{tip.sub}</span>}
           {tip.cost && <span className="cs-board-tip-cost">{tip.cost}</span>}
         </div>
@@ -1872,6 +1877,7 @@ export function ContextMenu({ menu, onClose }: { menu: BoardMenu; onClose: () =>
           <div className="cs-ctx-title" aria-hidden>{t("wire.color")}</div>
           <TagSwatches menu value={selWires.every((w) => w.tag === selWires[0]?.tag) ? selWires[0]?.tag : undefined} onPick={(tag) => run(() => setWireTags(wireIds, { tag }))()} />
           {nameTarget && item(<I.tag size={15} />, t("wire.nameAction"), "L", () => startWireTagEdit(nameTarget), "name")}
+          {item(<I.eye size={15} />, probeText(editor.get().locale, wireIds.every((id) => isProbed(id)) ? "unpin" : "pin"), "P", () => toggleWireProbe(wireIds), "probe")}
           <hr />
           {item(<I.trash size={15} />, t("inspector.delete"), "⌫", deleteSelection, "delete")}
         </>

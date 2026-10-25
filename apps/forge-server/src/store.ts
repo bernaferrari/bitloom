@@ -106,8 +106,11 @@ export class Store {
       if (f.endsWith(".json")) this.saves.set(f.slice(0, -5), null);
   }
 
-  /** Atomic write: temp file in the same filesystem, then rename. Serialised per target path. */
-  private write(rel: string, body: string): Promise<void> {
+  /**
+   * Atomic write: temp file in the same filesystem, then rename. Serialised per target path.
+   * `rel` is relative to the data dir; the classroom store (classStore.ts) writes through here too.
+   */
+  write(rel: string, body: string): Promise<void> {
     const target = join(this.dir, rel);
     const prev = this.chains.get(target) ?? Promise.resolve();
     const next = prev
@@ -242,7 +245,7 @@ export class Store {
   }
 
   /** Delete through the same per-path chain so it cannot race a pending write. */
-  private remove(rel: string): Promise<void> {
+  remove(rel: string): Promise<void> {
     const target = join(this.dir, rel);
     const next = (this.chains.get(target) ?? Promise.resolve())
       .catch(() => undefined)

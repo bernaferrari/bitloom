@@ -4,6 +4,11 @@ type Translations = readonly [string, string, string, string, string, string];
 const localeIndex: Record<Locale, number> = { en: 0, pt: 1, fr: 2, hi: 3, "zh-TW": 4, "zh-CN": 5 };
 
 const copy = {
+  probe: ["Pin / unpin a wire probe", "Fixar / remover sonda no fio", "Pin / unpin a wire probe", "Pin / unpin a wire probe", "Pin / unpin a wire probe", "Pin / unpin a wire probe"],
+  wireTool: ["Wire tool", "Ferramenta fio", "Wire tool", "Wire tool", "Wire tool", "Wire tool"],
+  rename: ["Rename the selection", "Renomear a seleção", "Rename the selection", "Rename the selection", "Rename the selection", "Rename the selection"],
+  save: ["Save locally", "Salvar localmente", "Save locally", "Save locally", "Save locally", "Save locally"],
+  cut: ["Cut", "Recortar", "Cut", "Cut", "Cut", "Cut"],
   build: ["Build", "Montar", "Construire", "बनाना", "建造", "搭建"],
   wires: ["Wires", "Fios", "Fils", "तार", "導線", "导线"],
   view: ["View", "Visão", "Vue", "दृश्य", "檢視", "视图"],
@@ -78,7 +83,10 @@ export const FREE_BUILD_SHORTCUTS: ShortcutGroup[] = [
       ["undoRedo", ["⌘Z", "⇧⌘Z"]],
       ["makeChip", ["⌘G"]],
       ["lookInside", ["↵", "Esc"]],
-      ["nudge", ["←↑↓→"]],
+      ["nudge", ["←↑↓→", "⇧←↑↓→"]],
+      ["rename", ["F2"]],
+      ["save", ["⌘S"]],
+      ["cut", ["⌘X"]],
       ["dragCopy", ["⌥", "drag"]],
       ["note", ["N"]],
     ],
@@ -86,11 +94,13 @@ export const FREE_BUILD_SHORTCUTS: ShortcutGroup[] = [
   {
     title: "wires",
     rows: [
+      ["wireTool", ["W"]],
       ["connect", ["dragPin"]],
       ["moveWire", ["dragWire"]],
       ["reattach", ["dragEnd"]],
       ["reroute", ["doubleClick"]],
       ["wireName", ["L"]],
+      ["probe", ["P"]],
       ["wireColor", ["C", "⇧C"]],
     ],
   },

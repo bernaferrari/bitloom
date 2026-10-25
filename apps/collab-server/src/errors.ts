@@ -9,7 +9,8 @@ export class CollaborationAuthError extends Error {
       | "membership_revoked"
       | "room_mismatch"
       | "permission_denied"
-      | "rate_limited",
+      | "rate_limited"
+      | "room_full",
   ) {
     super(code);
     this.name = "CollaborationAuthError";

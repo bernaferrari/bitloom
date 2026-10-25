@@ -20,6 +20,8 @@ export type InviteClaims = {
   role: Exclude<CollaborationRole, "owner">;
   issuedAt: number;
   expiresAt: number;
+  /** A classroom link: many people may join with it until it expires or is revoked. */
+  reusable?: true;
 };
 
 export type CollaborationSession = {

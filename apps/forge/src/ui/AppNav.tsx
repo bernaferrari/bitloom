@@ -9,9 +9,10 @@ import { useT } from "./useT";
 import "./appNav.css";
 
 type Destination = "research" | "course" | "workshop" | "programs" | "journey";
+type Page = Destination | "teach" | "help";
 
 /** One header for every place outside the editor: home, then each way in, with the current one marked. */
-export function AppNav({ current }: { current: Destination }) {
+export function AppNav({ current }: { current: Page }) {
   const t = useT();
   const locale = useStore(editor, (s) => s.locale);
   const go = (screen: EditorState["screen"]) => editor.set({ screen, placing: null });
@@ -48,11 +49,29 @@ export function AppNav({ current }: { current: Destination }) {
 }
 
 /** The full header for Map, Progress and CPU: brand + places on the left, a small slot on the right. */
-export function AppHeader({ current, children }: { current: Destination; children?: ReactNode }) {
+export function AppHeader({ current, children }: { current: Page; children?: ReactNode }) {
+  const locale = useStore(editor, (s) => s.locale);
+  const pages = [
+    { id: "teach", label: homeText(locale, "teachTitle"), icon: <I.teach size={16} /> },
+    { id: "help", label: homeText(locale, "help"), icon: <I.help size={16} /> },
+  ] as const;
   return (
     <header className="cs-app-nav-header">
       <AppNav current={current} />
       <div className="cs-app-nav-end">
+        {pages.map((page) => (
+          <button
+            key={page.id}
+            className="cs-app-nav-item cs-app-nav-page"
+            aria-current={page.id === current ? "page" : undefined}
+            aria-label={page.label}
+            title={page.label}
+            onClick={page.id === current ? undefined : () => editor.set({ screen: page.id, placing: null })}
+          >
+            {page.icon}
+            <span>{page.label}</span>
+          </button>
+        ))}
         {children}
         <ThemeMenu />
       </div>

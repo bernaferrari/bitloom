@@ -65,6 +65,8 @@ export interface Circuit {
   isChip?: boolean;
   /** Short mnemonic printed on the chip body. */
   glyph?: string;
+  /** Appearance-only boundary order. IDs retain their logical identity in every placed instance. */
+  pinOrder?: { inputs: string[]; outputs: string[] };
   /** Purposeful overview artwork; independent of editable names and logic behavior. */
   machineRole?: "scan" | "color";
   /** A chip's history: each time its inside changes, every instance upgrades and a version is recorded. */

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p /autograder/results
+rm -f /autograder/results/results.json
+mapfile -d '' submissions < <(find /autograder/submission -maxdepth 1 -type f \( -name '*.forge.json' -o -name '*.json' -o -name '*.circ' -o -name '*.txt' \) -print0)
+if [ "${#submissions[@]}" -ne 1 ]; then
+  printf '%s\n' '{"score":0,"output":"Submit exactly one Forge JSON, Logisim .circ or text file containing your share link.","tests":[]}' > /autograder/results/results.json
+  exit 0
+fi
+node /autograder/source/forge-grade.mjs --submission "${submissions[0]}" --tests /autograder/source/tests.json --format gradescope --output /autograder/results/results.json || true
+# A process crash or resource limit must still leave a readable submission result.
+if ! node -e 'const fs=require("node:fs");const r=JSON.parse(fs.readFileSync("/autograder/results/results.json","utf8"));if(!Array.isArray(r.tests)||typeof r.score!=="number")process.exit(1)' >/dev/null 2>&1; then
+  printf '%s\n' '{"score":0,"output":"The grader could not finish this circuit. Check file size and circuit complexity, then contact your teacher if it persists.","tests":[]}' > /autograder/results/results.json
+fi

@@ -104,7 +104,8 @@ export function verifyInviteToken(token: string, secret: string, now: number): I
     !hasCommonClaims(value, now) ||
     !isNonEmptyString(value.inviteId) ||
     !isNonEmptyString(value.invitedByUserId) ||
-    (value.role !== "editor" && value.role !== "viewer")
+    (value.role !== "editor" && value.role !== "viewer") ||
+    (value.reusable !== undefined && value.reusable !== true)
   ) {
     throw new CollaborationAuthError("credential_invalid");
   }

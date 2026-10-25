@@ -1,3 +1,4 @@
+import { downloadCirc } from "../interop/logisim/download";
 import type { CSSProperties } from "react";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
@@ -285,6 +286,9 @@ function MoreMenu({ learning, panelsOpen, panelsId, onTogglePanels, onShowCircui
             </button>
             <button type="button" className="cs-chrome-option" onClick={run(() => downloadJson(project))}>
               <I.download size={18} aria-hidden /><span>{text("download")}</span>
+            </button>
+            <button type="button" className="cs-chrome-option" onClick={run(() => downloadCirc(project))}>
+              <I.download size={18} aria-hidden /><span>Export Logisim .circ</span>
             </button>
             <button type="button" className="cs-chrome-option" onClick={run(startDemoRecording)}>
               <I.play size={18} aria-hidden /><span>{text("recordDemo")}</span>

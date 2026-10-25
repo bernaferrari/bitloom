@@ -1,3 +1,5 @@
+import { MultiplayerPanel } from "../multiplayer/MultiplayerPanel";
+import { MultiplayerOverlay } from "../multiplayer/MultiplayerOverlay";
 import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { G } from "../model/types";
 import { validNandRealization } from "../model/nandPackage";
@@ -49,6 +51,8 @@ export function Editor() {
   const view = useStore(editor, (s) => s.view);
   const project = useStore(editor, (s) => s.project);
   const active = useStore(editor, (s) => s.active);
+  const liveSelection = useStore(editor, (s) => s.selection);
+  const liveCamera = useStore(editor, (s) => s.camera);
   // The Workshop and the levels are the game: full-bleed canvas, hotbar, one goal card.
   // A blank circuit stays a pro editor with panels.
   const game = !!project.workshop || !!project.levelId;
@@ -108,6 +112,11 @@ export function Editor() {
       data-shared={shared?.kind}
     >
       {game ? <WorkshopTopBar /> : shared ? <SharedBanner view={shared} /> : <TopBar panelsOpen={panels.open} onTogglePanels={panels.toggle} onShowCircuitDetails={panels.showDetails} panelsId={panelsId} />}
+      {!game && !viewing && <div className="cs-live-room">
+        <MultiplayerPanel project={project} circuitId={active} selection={liveSelection} viewport={liveCamera}
+          onProject={next => editor.set(state => ({ project: next, active: next.circuits[state.active] ? state.active : next.main }))}
+          onFollow={camera => editor.set({ camera })} />
+      </div>}
       {game ? (
         drawer && (
           <div className="gm-drawer">
@@ -194,6 +203,7 @@ export function Editor() {
         {(view === "2d" || leaving2d || (!ready3d && viewFrom === "2d" && view !== "pcb")) && (
           <Canvas2D explainedParts={inspectedParts} onSelectionBoundsChange={report2DSelection} />
         )}
+        {view === "2d" && !game && !viewing && <MultiplayerOverlay camera={liveCamera} />}
         {view === "2d" ? (
           <>
             {!game && !viewing && <WorkbenchEmptyState onAllParts={panels.show} />}

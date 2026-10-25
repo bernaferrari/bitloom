@@ -16,7 +16,10 @@ export async function selectView(page: Page, name: string, touch = false) {
   const trigger = page.locator(".cs-view-trigger");
   if (await trigger.isVisible() && await trigger.getAttribute("aria-expanded") !== "true") await activate(trigger, touch);
   const choice = page.getByRole("button", { name, exact: true });
-  if (!await choice.isVisible()) await activate(page.getByRole("button", { name: "View", exact: true }), touch);
+  if (!await choice.isVisible()) {
+    const legacy = page.getByRole("button", { name: "View", exact: true });
+    await activate(await legacy.isVisible() ? legacy : page.getByRole("button", { name: "More", exact: true }), touch);
+  }
   await activate(choice, touch);
 }
 

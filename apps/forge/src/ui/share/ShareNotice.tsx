@@ -49,7 +49,7 @@ const MAX_FILE_BYTES = 25_000_000;
 export function openForgeFile() {
   const input = document.createElement("input");
   input.type = "file";
-  input.accept = ".json,.forge.json,application/json";
+  input.accept = ".json,.forge.json,.circ,application/json,application/xml,text/xml";
   input.onchange = async () => {
     const file = input.files?.[0];
     if (!file) return;
@@ -58,7 +58,14 @@ export function openForgeFile() {
     if (file.size > MAX_FILE_BYTES) return refuse();
     let raw: unknown;
     try {
-      raw = JSON.parse(await file.text());
+      const text = await file.text();
+      if (file.name.toLowerCase().endsWith(".circ") || text.trimStart().startsWith("<")) {
+        const [{ importCirc }, { circNotice }] = await Promise.all([import("../../interop/logisim/import"), import("../../interop/logisim/ImportNotice")]);
+        const { project, report } = importCirc(text);
+        circNotice.set({ project, report });
+        return;
+      }
+      raw = JSON.parse(text);
     } catch {
       return refuse();
     }

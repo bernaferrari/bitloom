@@ -1,3 +1,4 @@
+import { toggleWireProbe } from "../canvas/wireProbes";
 import { G } from "../model/types";
 import { screenToWorld, zoomAt } from "../canvas/Canvas2D";
 import { placeHeldFree, revealSelection, viewport } from "../canvas/place";
@@ -288,6 +289,11 @@ export function listenEditorKeys(lastPointer: () => { x: number; y: number }): (
         editor.set({
           quickAdd: { sx: lastPointer().x, sy: lastPointer().y, wx: w.x / G, wy: w.y / G },
         });
+        break;
+      }
+      case "p": {
+        const wires = selectedWires(s);
+        if (wires.length) { e.preventDefault(); toggleWireProbe(wires.map(wire => wire.id)); }
         break;
       }
       case "l": {

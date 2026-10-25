@@ -11,9 +11,44 @@ import { CollaborationAuthError } from "./errors.js";
 import { createSignedToken, verifyInviteToken, verifySessionCredential } from "./tokens.js";
 
 export type MembershipRecord = RoomMembership & { revision: number };
-export type InviteRecord = InviteClaims & { status: "active" | "revoked" | "consumed" };
-export type RoomRecord = { roomId: string; initializationId: string; initialized: boolean };
+export type InviteRecord = InviteClaims & {
+  status: "active" | "revoked" | "consumed";
+  /** Joins through a reusable (classroom) link. */
+  uses?: number;
+};
+export type RoomRecord = {
+  roomId: string;
+  initializationId: string;
+  initialized: boolean;
+  /** Missing on rooms created before room expiry existed; such rooms are never expired by age alone. */
+  createdAt?: number;
+};
 export const MAX_INVITE_TTL_MS = 24 * 60 * 60 * 1_000;
+/** A classroom link admits a class, not the internet: past this many joins it stops working. */
+export const MAX_LINK_INVITE_USES = 500;
+
+const ROLE_RANK: Record<CollaborationRole, number> = { viewer: 1, editor: 2, owner: 3 };
+
+/** Whether a stored invite still admits `claims` (same issuer, role and expiry; not revoked or used up). */
+export function inviteAdmits(invite: InviteRecord | undefined, claims: InviteClaims): boolean {
+  return (
+    !!invite &&
+    invite.status === "active" &&
+    invite.roomId === claims.roomId &&
+    invite.invitedByUserId === claims.invitedByUserId &&
+    invite.role === claims.role &&
+    invite.expiresAt === claims.expiresAt &&
+    (invite.reusable === true) === (claims.reusable === true) &&
+    (!invite.reusable || (invite.uses ?? 0) < MAX_LINK_INVITE_USES)
+  );
+}
+
+/** Record one join: a single-use invite is spent, a link counts the join. */
+export function spendInvite(invite: InviteRecord): InviteRecord {
+  return invite.reusable
+    ? { ...invite, uses: (invite.uses ?? 0) + 1 }
+    : { ...invite, status: "consumed" };
+}
 export const MAX_SESSION_TTL_MS = 60 * 60 * 1_000;
 
 function requireBoundedTtl(ttlMs: number, maximum: number): void {
@@ -27,8 +62,12 @@ export interface MembershipDirectory {
     roomId: string,
     ownerUserId: string,
     initializationId: string,
+    createdAt?: number,
   ): Promise<MembershipRecord | null>;
   getRoom(roomId: string): Promise<RoomRecord | null>;
+  listRooms(): Promise<RoomRecord[]>;
+  /** Forget a room entirely: the room, its memberships and its invites. */
+  deleteRoom(roomId: string): Promise<boolean>;
   markRoomInitialized(roomId: string, initializationId: string): Promise<boolean>;
   getMembership(roomId: string, userId: string): Promise<MembershipRecord | null>;
   setMembership(roomId: string, userId: string, role: CollaborationRole): Promise<MembershipRecord>;
@@ -51,14 +90,35 @@ export class MemoryMembershipDirectory implements MembershipDirectory {
     roomId: string,
     ownerUserId: string,
     initializationId: string,
+    createdAt?: number,
   ): Promise<MembershipRecord | null> {
     if (this.rooms.has(roomId) || (await this.listMemberships(roomId)).length > 0) return null;
-    this.rooms.set(roomId, { roomId, initializationId, initialized: false });
+    this.rooms.set(roomId, {
+      roomId,
+      initializationId,
+      initialized: false,
+      ...(createdAt !== undefined ? { createdAt } : {}),
+    });
     return this.setMembership(roomId, ownerUserId, "owner");
   }
 
   async getRoom(roomId: string): Promise<RoomRecord | null> {
     return this.rooms.get(roomId) ?? null;
+  }
+
+  async listRooms(): Promise<RoomRecord[]> {
+    return [...this.rooms.values()];
+  }
+
+  async deleteRoom(roomId: string): Promise<boolean> {
+    const existed = this.rooms.delete(roomId);
+    for (const [key, membership] of this.memberships) {
+      if (membership.roomId === roomId) this.memberships.delete(key);
+    }
+    for (const [inviteId, invite] of this.invites) {
+      if (invite.roomId === roomId) this.invites.delete(inviteId);
+    }
+    return existed;
   }
 
   async markRoomInitialized(roomId: string, initializationId: string): Promise<boolean> {
@@ -125,15 +185,7 @@ export class MemoryMembershipDirectory implements MembershipDirectory {
     userId: string,
   ): Promise<MembershipRecord | null> {
     const invite = this.invites.get(claims.inviteId);
-    if (
-      !invite ||
-      invite.status !== "active" ||
-      invite.roomId !== claims.roomId ||
-      invite.invitedByUserId !== claims.invitedByUserId ||
-      invite.role !== claims.role ||
-      invite.expiresAt !== claims.expiresAt
-    )
-      return null;
+    if (!invite || !inviteAdmits(invite, claims)) return null;
     const key = this.key(claims.roomId, userId);
     const previous = this.memberships.get(key);
     const membership: MembershipRecord = {
@@ -144,7 +196,7 @@ export class MemoryMembershipDirectory implements MembershipDirectory {
       revision: (previous?.revision ?? 0) + 1,
     };
     this.memberships.set(key, membership);
-    this.invites.set(claims.inviteId, { ...invite, status: "consumed" });
+    this.invites.set(claims.inviteId, spendInvite(invite));
     return membership;
   }
 }
@@ -165,7 +217,12 @@ export class RoomAccessService {
     for (let attempt = 0; attempt < 4; attempt += 1) {
       const roomId = `room-${randomUUID()}`;
       const initializationId = randomUUID();
-      const membership = await this.directory.createRoom(roomId, ownerUserId, initializationId);
+      const membership = await this.directory.createRoom(
+        roomId,
+        ownerUserId,
+        initializationId,
+        this.now(),
+      );
       if (membership) return { roomId, initializationId, membership };
     }
     throw new Error("room_id_collision");
@@ -216,6 +273,7 @@ export class RoomAccessService {
     inviterUserId: string,
     role: Exclude<CollaborationRole, "owner">,
     ttlMs: number,
+    options: { reusable?: boolean } = {},
   ): Promise<{ token: string; claims: InviteClaims }> {
     requireBoundedTtl(ttlMs, MAX_INVITE_TTL_MS);
     const inviter = await this.requireLiveMembership(roomId, inviterUserId);
@@ -229,6 +287,7 @@ export class RoomAccessService {
       role,
       issuedAt,
       expiresAt: issuedAt + ttlMs,
+      ...(options.reusable ? { reusable: true as const } : {}),
     };
     await this.directory.registerInvite(claims);
     return { token: createSignedToken(claims, this.secret), claims };
@@ -238,6 +297,11 @@ export class RoomAccessService {
     const claims = verifyInviteToken(token, this.secret, this.now());
     const inviter = await this.requireLiveMembership(claims.roomId, claims.invitedByUserId);
     if (inviter.role !== "owner") throw new CollaborationAuthError("permission_denied");
+    // Opening a link never lowers a role: the owner (or an editor) clicking a "Can view" link keeps theirs.
+    const existing = await this.directory.getMembership(claims.roomId, authenticatedUserId);
+    if (existing && existing.revokedAt === null && ROLE_RANK[existing.role] >= ROLE_RANK[claims.role]) {
+      return existing;
+    }
     const membership = await this.directory.consumeInviteAndSetMembership(
       claims,
       authenticatedUserId,

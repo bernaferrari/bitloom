@@ -260,58 +260,53 @@
   }
 }
 
-/* ---------- "All parts" sheet ---------- */
+/* ---------- "All parts" sheet: Logisim's shelves, a dense two-column list, a cost on every row ---------- */
 dialog.scrim.cs-native-modal.cs-catalog-scrim { padding: 24px; }
 .cs-catalog {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  width: min(960px, 100%);
-  height: min(720px, calc(100dvh - 48px));
+  width: min(1000px, 100%);
+  height: min(700px, calc(100dvh - 48px));
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: 8px;
   background: var(--panel);
   box-shadow: var(--shadow-3);
   color: var(--text);
-  animation: pop 180ms var(--ease);
+  animation: pop 160ms var(--ease);
 }
 .cs-catalog-head {
-  display: flex;
+  display: grid;
+  grid-template-columns: 156px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 16px;
-  padding: 16px 16px 16px 24px;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
   border-bottom: 1px solid var(--line);
 }
-.cs-catalog-head h2 { margin: 0; font-size: var(--text-lg); font-weight: 600; white-space: nowrap; }
-.cs-catalog-search {
-  position: relative;
-  display: flex;
-  align-items: center;
-  flex: 1;
-  max-width: 480px;
-  margin-inline: auto;
-}
-.cs-catalog-search > svg { position: absolute; left: 12px; color: var(--text-3); pointer-events: none; }
+.cs-catalog-head h2 { margin: 0; font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
+.cs-catalog-search { position: relative; display: flex; align-items: center; }
+.cs-catalog-search > svg { position: absolute; left: 10px; color: var(--text-3); pointer-events: none; }
 .cs-catalog-search input {
   width: 100%;
-  height: 44px;
-  padding: 0 44px 0 40px;
+  height: 34px;
+  padding: 0 36px 0 32px;
   border: 1px solid var(--line-2);
-  border-radius: var(--radius-sm);
+  border-radius: 6px;
   background: var(--panel);
   color: var(--text);
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
 }
+.cs-catalog-search input::placeholder { color: var(--text-3); }
 .cs-catalog-search input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .cs-catalog-search input:focus { border-color: var(--accent); outline: none; box-shadow: var(--focus); }
-.cs-catalog-search .icon-btn { position: absolute; right: 2px; width: 40px; height: 40px; }
-.cs-catalog-close { width: 40px; height: 40px; flex-shrink: 0; }
-.cs-catalog-body { display: grid; grid-template-columns: 200px minmax(0, 1fr); min-height: 0; }
+.cs-catalog-search .icon-btn { position: absolute; right: 2px; width: 30px; height: 30px; }
+.cs-catalog-close { width: 34px; height: 34px; flex-shrink: 0; }
+.cs-catalog-body { display: grid; grid-template-columns: 184px minmax(0, 1fr); min-height: 0; }
 .cs-catalog-shelves {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 16px 12px;
+  gap: 1px;
+  padding: 8px;
   border-right: 1px solid var(--line);
   background: var(--panel-2);
   overflow: auto;
@@ -320,97 +315,133 @@ dialog.scrim.cs-native-modal.cs-catalog-scrim { padding: 24px; }
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
+  min-height: 32px;
+  padding: 6px 10px;
+  border-radius: 6px;
   color: var(--text-2);
   font-size: var(--text-sm);
   font-weight: 500;
   text-align: left;
 }
-.cs-catalog-shelf span { flex: 1; min-width: 0; }
-.cs-catalog-shelf small { color: var(--text-3); font: 500 var(--text-xs) var(--mono); }
-.cs-catalog-shelf:hover { background: var(--panel); color: var(--text); }
-.cs-catalog-shelf[aria-pressed="true"] { background: var(--panel); color: var(--accent-2); box-shadow: var(--shadow-1); }
+.cs-catalog-shelf span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-catalog-shelf small { color: var(--text-3); font: 500 11px var(--mono); font-variant-numeric: tabular-nums; }
+.cs-catalog-shelf:hover { background: color-mix(in srgb, var(--text) 5%, transparent); color: var(--text); }
+.cs-catalog-shelf[aria-pressed="true"] { background: var(--panel); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+.cs-catalog-shelf[aria-pressed="true"] small { color: var(--accent-2); }
 .cs-catalog-shelf:focus-visible { outline: none; box-shadow: var(--focus); }
-.cs-catalog-list { padding: 8px 24px 24px; overflow: auto; overscroll-behavior: contain; }
-.cs-catalog-count { margin: 8px 0 0; color: var(--text-3); font-size: var(--text-xs); }
-.cs-catalog-section h3 { margin: 20px 0 10px; color: var(--text-2); font-size: var(--text-sm); font-weight: 600; }
+.cs-catalog-list { padding: 0 16px 16px; overflow: auto; overscroll-behavior: contain; scroll-padding-block: 40px 12px; }
+.cs-catalog-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cs-catalog-section h3 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: 14px 0 6px;
+  background: var(--panel);
+  color: var(--text-3);
+  font: 600 11px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cs-catalog-section h3 small { color: var(--text-3); font-weight: 500; letter-spacing: 0; opacity: 0.8; }
 .cs-catalog-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.cs-catalog-card { position: relative; display: flex; }
+.cs-catalog-card { position: relative; display: flex; min-width: 0; }
 .cs-catalog-card-art .cs-gate-caption { display: none; }
 .cs-catalog-card-place {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-columns: 60px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   width: 100%;
-  height: 100%;
-  min-height: 84px;
-  padding: 10px 12px 10px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
+  min-width: 0;
+  min-height: 60px;
+  padding: 6px 10px 6px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
   color: var(--text);
   text-align: left;
   cursor: grab;
-  transition: border-color 120ms var(--ease), box-shadow 120ms var(--ease);
+  transition: border-color 120ms var(--ease), background-color 120ms var(--ease);
 }
-.cs-catalog-card-place:hover { border-color: var(--line-2); box-shadow: var(--shadow-1); }
+.cs-catalog-card-place:hover { border-color: var(--line); background: var(--panel-2); }
+.cs-catalog-card-place:active { cursor: grabbing; }
 .cs-catalog-card-place[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-bg); }
 .cs-catalog-card-place:focus-visible { outline: none; border-color: var(--accent); box-shadow: var(--focus); }
 .cs-catalog-card-art {
   position: relative;
   display: grid;
   place-items: center;
-  width: 72px;
-  height: 60px;
-  padding: 6px;
-  border-radius: var(--radius-sm);
+  width: 60px;
+  height: 46px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
   background: var(--canvas);
 }
 .cs-catalog-card-art > svg { width: 100%; height: 100%; overflow: visible; }
 .cs-catalog-card-art kbd {
   position: absolute;
-  top: -6px;
-  left: -6px;
-  min-width: 18px;
-  padding: 0 4px;
-  border: 1px solid var(--line);
+  bottom: -5px;
+  right: -5px;
+  min-width: 16px;
+  padding: 0 3px;
+  border: 1px solid var(--line-2);
   border-radius: 4px;
   background: var(--panel);
-  color: var(--text-3);
-  font: 500 10px/16px var(--mono);
+  color: var(--text-2);
+  font: 500 10px/14px var(--mono);
   text-align: center;
 }
-.cs-catalog-card-copy { display: grid; gap: 3px; min-width: 0; }
-.cs-catalog-card-copy strong { overflow: hidden; font-size: var(--text-sm); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.cs-catalog-card-copy { display: grid; gap: 2px; min-width: 0; }
+.cs-catalog-card-name { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.cs-catalog-card-name strong { flex: 0 1 auto; min-width: 0; overflow: hidden; font-size: var(--text-sm); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.cs-catalog-logisim {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--text-3);
+  font: 500 10.5px var(--mono);
+  white-space: nowrap;
+}
+.cs-catalog-logisim i { margin-right: 4px; font-style: normal; opacity: 0.7; }
 .cs-catalog-card-copy small {
-  display: -webkit-box;
   overflow: hidden;
   color: var(--text-2);
   font-size: var(--text-xs);
-  line-height: 1.4;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-catalog-cost {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-3);
+  font: 500 10.5px/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .cs-catalog-bits {
-  justify-self: start;
-  margin-top: 2px;
-  padding: 1px 6px;
-  border-radius: 999px;
+  padding: 0 5px;
+  border-radius: 4px;
   background: color-mix(in srgb, var(--sig-bus) 12%, transparent);
   color: var(--sig-bus);
-  font: 500 11px var(--mono);
+  font: 500 10.5px/16px var(--mono);
 }
-.cs-catalog-card-edit { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; color: var(--text-2); }
+.cs-catalog-card-edit { position: absolute; top: 50%; right: 6px; width: 28px; height: 28px; color: var(--text-2); transform: translateY(-50%); }
+.cs-catalog-card:has(.cs-catalog-card-edit) .cs-catalog-card-place { padding-right: 40px; }
 .cs-catalog-hint { margin: 0; color: var(--text-2); font-size: var(--text-sm); }
 .cs-catalog-empty { display: grid; justify-items: center; gap: 8px; padding: 48px 16px; color: var(--text-2); text-align: center; }
 .cs-catalog-empty strong { color: var(--text); font-size: var(--text-md); }
@@ -418,38 +449,50 @@ dialog.scrim.cs-native-modal.cs-catalog-scrim { padding: 24px; }
 .cs-catalog-foot {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 24px;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 16px;
   border-top: 1px solid var(--line);
   background: var(--panel-2);
-  color: var(--text-2);
+  color: var(--text-3);
   font-size: var(--text-xs);
 }
-.cs-catalog-foot > svg { color: var(--accent); }
+.cs-catalog-keys { font: 500 10.5px var(--mono); white-space: nowrap; }
 
+@media (max-width: 1100px) {
+  .cs-catalog-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .cs-catalog-head { grid-template-columns: 140px minmax(0, 1fr) auto; }
+  .cs-catalog-body { grid-template-columns: 168px minmax(0, 1fr); }
+}
 @media (max-width: 720px) {
   dialog.scrim.cs-native-modal.cs-catalog-scrim { padding: 0; place-items: end stretch; }
   .cs-catalog {
     width: 100%;
-    height: calc(100dvh - 40px);
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    height: calc(100dvh - 32px);
+    border-radius: 8px 8px 0 0;
   }
-  .cs-catalog-head { flex-wrap: wrap; gap: 8px 12px; padding: 12px 12px 12px 16px; }
-  .cs-catalog-search { order: 3; flex: 1 1 100%; max-width: none; }
-  .cs-catalog-close { margin-left: auto; }
+  .cs-catalog-head { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 10px 8px 10px 16px; }
+  .cs-catalog-search { grid-column: 1 / -1; grid-row: 2; }
+  .cs-catalog-search input { height: 40px; font-size: 16px; }
+  .cs-catalog-close { width: 40px; height: 40px; }
   .cs-catalog-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .cs-catalog-shelves {
     flex-direction: row;
+    gap: 4px;
     padding: 8px 12px;
     border-right: 0;
     border-bottom: 1px solid var(--line);
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .cs-catalog-shelf { flex: 0 0 auto; min-height: 36px; padding: 6px 12px; }
-  .cs-catalog-list { padding: 4px 12px 16px; }
-  .cs-catalog-grid { grid-template-columns: minmax(0, 1fr); }
-  .cs-catalog-foot { padding: 10px 16px; }
+  .cs-catalog-shelf { flex: 0 0 auto; min-height: 32px; padding: 4px 10px; border: 1px solid var(--line); }
+  .cs-catalog-shelf[aria-pressed="true"] { border-color: var(--text-3); box-shadow: none; }
+  .cs-catalog-list { padding: 0 8px 16px; }
+  .cs-catalog-section h3 { padding-inline: 4px; }
+  .cs-catalog-grid { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .cs-catalog-card-place { min-height: 64px; }
+  .cs-catalog-foot { padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); }
+  .cs-catalog-keys { display: none; }
 }
 
 /* Quick add ("/" at the pointer): an opaque light card with the same previews as the catalog. */

@@ -1,0 +1,30 @@
+dialog.scrim.cs-native-modal.cs-circ-scrim {
+  display: grid;
+  place-items: center;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 20px;
+  border: 0;
+  background: rgb(0 0 0 / .5);
+  box-sizing: border-box;
+}
+dialog.scrim.cs-native-modal.cs-circ-scrim > .cs-circ-card {
+  width: min(560px, 100%);
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: var(--panel, #12151d);
+  color: var(--text, #eef2f8);
+  border: 1px solid var(--line, #343b49);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.cs-circ-messages {
+  max-height: 45vh;
+  overflow-y: auto;
+}

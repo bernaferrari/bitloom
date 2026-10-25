@@ -34,6 +34,7 @@ describe("awareness policy", () => {
       viewport: { x: 1, y: 2, zoom: 8 },
       softLock: null,
       tool: "wire",
+      circuit: null,
     });
   });
 

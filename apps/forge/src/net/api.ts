@@ -10,6 +10,7 @@
  * With neither set the game is purely local and every call is `{ ok:false, offline:true, reason:"no-server" }`.
  */
 import type { Circuit } from "../model/types";
+import type { TestSpec } from "../classroom/gradeCore";
 import { getDeviceId, getDisplayName } from "./device";
 
 export const API_KEY = "forge:api";
@@ -156,6 +157,10 @@ export interface RequestOptions {
   signal?: AbortSignal;
   /** Send X-Forge-Device so the server can mark "you" / "liked" / "mine" in responses. */
   identify?: boolean;
+  /** Teacher calls: the class owner token, sent as X-Forge-Owner (never in a URL). */
+  owner?: string;
+  /** Resolve with the raw response text instead of parsed JSON (CSV export). */
+  text?: boolean;
 }
 
 export async function request<T>(
@@ -179,6 +184,7 @@ export async function request<T>(
   const headers: Record<string, string> = { accept: "application/json", ...opts.headers };
   if (opts.body !== undefined) headers["content-type"] = "application/json";
   if (opts.identify) headers["x-forge-device"] = getDeviceId();
+  if (opts.owner) headers["x-forge-owner"] = opts.owner;
 
   try {
     const res = await fetch(base + path, {
@@ -198,7 +204,7 @@ export async function request<T>(
         parsed = null;
       }
     }
-    if (res.ok) return { ok: true, data: parsed as T };
+    if (res.ok) return { ok: true, data: (opts.text ? text : parsed) as T };
     const body = (parsed && typeof parsed === "object" ? parsed : {}) as Record<string, unknown>;
     // A proxy answering 502/503/504 without our JSON means the server itself is unreachable.
     if (res.status >= 502 && res.status <= 504 && typeof body.error !== "string")
@@ -346,6 +352,145 @@ export const getSave = <T = unknown>(device: string = getDeviceId()) =>
 
 export const deleteSave = () =>
   request<{ deleted: boolean }>("DELETE", `/api/saves/${enc(getDeviceId())}`);
+
+/* ---------- Classroom (apps/forge-server/src/classroom.ts) ---------- */
+
+export interface ClassInfo {
+  id: string;
+  name: string;
+  joinCode: string;
+  createdAt: number;
+  students: number;
+  assignments: number;
+}
+export interface GradeSummary {
+  score: number;
+  maxScore: number;
+  tests: { name: string; pass: boolean }[];
+  metrics: { gates: number; ps: number; parts: number; wires: number };
+  lockedBroken?: string[];
+  oscillating?: boolean;
+  error?: string;
+}
+export interface BoardPayload {
+  root: string;
+  circuits: Record<string, Circuit>;
+}
+export interface AssignmentSummary {
+  code: string;
+  classId: string;
+  title: string;
+  instructions: string;
+  due: number | null;
+  showResults: boolean;
+  locked: string[];
+  tests: number;
+  createdAt: number;
+  updatedAt: number;
+  submitted: number;
+  allPassing: number;
+}
+export interface MySubmission {
+  at: number;
+  count: number;
+  /** Graded by the server (false only when it runs without a grader). */
+  verified: boolean;
+  /** Null while the teacher keeps results hidden until the due date. */
+  result: GradeSummary | null;
+  resultHidden: boolean;
+}
+export interface AssignmentView {
+  code: string;
+  title: string;
+  instructions: string;
+  className: string;
+  starter: BoardPayload;
+  locked: string[];
+  spec: TestSpec;
+  due: number | null;
+  showResults: boolean;
+  open: boolean;
+  now: number;
+  mine: MySubmission | null;
+}
+export interface ClassDetail extends Omit<ClassInfo, "assignments"> {
+  assignments: AssignmentSummary[];
+  roster: { sid: string; name: string; joinedAt: number }[];
+}
+export interface DashboardRow {
+  sid: string;
+  name: string;
+  at: number | null;
+  count: number;
+  verified: boolean;
+  result: GradeSummary | null;
+}
+export interface Dashboard {
+  assignment: AssignmentSummary;
+  class: ClassInfo;
+  tests: { name: string }[];
+  spec: TestSpec;
+  rows: DashboardRow[];
+}
+export interface SubmissionFull extends DashboardRow {
+  at: number;
+  project: BoardPayload;
+}
+export interface NewAssignment {
+  title: string;
+  instructions: string;
+  starter: BoardPayload;
+  locked: string[];
+  spec: TestSpec;
+  due: number | null;
+  showResults: boolean;
+}
+
+/** A class of your own. Without `owner` the server mints a token and returns it once as `ownerToken`. */
+export const createClass = (name: string, owner?: string) =>
+  request<{ class: ClassInfo; ownerToken?: string }>("POST", "/api/classes", { body: { name }, ...(owner ? { owner } : {}) });
+
+export const listClasses = (owner: string, signal?: AbortSignal) =>
+  request<{ classes: ClassInfo[] }>("GET", "/api/classes", { owner, ...(signal ? { signal } : {}) });
+
+export const getClass = (id: string, owner: string, signal?: AbortSignal) =>
+  request<ClassDetail>("GET", `/api/classes/${enc(id)}`, { owner, ...(signal ? { signal } : {}) });
+
+export const createAssignment = (classId: string, owner: string, a: NewAssignment) =>
+  request<AssignmentSummary>("POST", `/api/classes/${enc(classId)}/assignments`, { body: a, owner, timeoutMs: 15_000 });
+
+export const updateAssignment = (code: string, owner: string, patch: Partial<NewAssignment>) =>
+  request<AssignmentSummary>("PUT", `/api/assignments/${enc(code)}`, { body: patch, owner, timeoutMs: 15_000 });
+
+/** The student's view: starter, spec and (with this device's id) their own last submission. */
+export const getAssignment = (code: string, signal?: AbortSignal) =>
+  request<AssignmentView>("GET", `/api/assignments/${enc(code)}`, { identify: true, timeoutMs: 15_000, ...(signal ? { signal } : {}) });
+
+export const getMySubmission = (code: string) =>
+  request<MySubmission & { project: BoardPayload }>("GET", `/api/assignments/${enc(code)}/mine`, { identify: true, timeoutMs: 15_000 });
+
+export function joinClass(code: string, name: string) {
+  return request<{ class: { name: string }; assignments: { code: string; title: string; due: number | null; open: boolean }[] }>("POST", "/api/join", {
+    body: { code, device: getDeviceId(), name },
+  });
+}
+
+/** Send the board. The server grades it again; `claimed` is only kept when it has no grader. */
+export function submitAssignment(code: string, name: string, project: BoardPayload, claimed?: GradeSummary) {
+  return request<{ submission: MySubmission }>("POST", `/api/assignments/${enc(code)}/submit`, {
+    body: { device: getDeviceId(), name, project, ...(claimed ? { claimed } : {}) },
+    timeoutMs: 20_000,
+  });
+}
+
+export const getSubmissions = (code: string, owner: string, signal?: AbortSignal) =>
+  request<Dashboard>("GET", `/api/assignments/${enc(code)}/submissions`, { owner, timeoutMs: 15_000, ...(signal ? { signal } : {}) });
+
+export const getSubmission = (code: string, sid: string, owner: string) =>
+  request<SubmissionFull>("GET", `/api/assignments/${enc(code)}/submissions/${enc(sid)}`, { owner, timeoutMs: 15_000 });
+
+export const exportSubmissionsCsv = (code: string, owner: string) =>
+  request<string>("GET", `/api/assignments/${enc(code)}/export.csv`, { owner, text: true, timeoutMs: 15_000 });
 
 /** Human-readable reason for a failed result (English; UI components translate the common cases). */
 export function describeFailure(r: ApiOffline | ApiError): string {

@@ -1,0 +1,29 @@
+{
+  "name": "@signal-foundry/forge-grader",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Headless autograder for Forge circuits: Logisim test vectors or Forge JSON specs, human or Gradescope output.",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "forge-grade": "./dist/forge-grade.mjs"
+  },
+  "scripts": {
+    "grade": "tsx src/main.ts",
+    "build": "node build.mjs",
+    "pack:gradescope": "node build.mjs && sh gradescope/make-autograder.sh",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "lint": "pnpm typecheck"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.12",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  }
+}

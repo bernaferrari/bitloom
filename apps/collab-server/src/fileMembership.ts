@@ -2,7 +2,14 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import type { CollaborationRole, InviteClaims } from "@signal-foundry/collab";
-import type { MembershipDirectory, MembershipRecord, RoomRecord } from "./membership.js";
+import {
+  inviteAdmits,
+  spendInvite,
+  type InviteRecord,
+  type MembershipDirectory,
+  type MembershipRecord,
+  type RoomRecord,
+} from "./membership.js";
 
 export type StoredInvite = {
   inviteId: string;
@@ -12,6 +19,8 @@ export type StoredInvite = {
   issuedAt: number | null;
   expiresAt: number | null;
   status: "active" | "revoked" | "consumed";
+  reusable?: true;
+  uses?: number;
 };
 
 export type PersistedMembershipState = {
@@ -91,7 +100,10 @@ export function parseMembershipState(value: unknown): PersistedMembershipState {
       (candidate.expiresAt !== null && !Number.isSafeInteger(candidate.expiresAt)) ||
       (candidate.status !== "active" &&
         candidate.status !== "revoked" &&
-        candidate.status !== "consumed")
+        candidate.status !== "consumed") ||
+      (candidate.reusable !== undefined && candidate.reusable !== true) ||
+      (candidate.uses !== undefined &&
+        (!Number.isSafeInteger(candidate.uses) || Number(candidate.uses) < 0))
     ) {
       throw new Error("membership_store_invalid");
     }
@@ -107,12 +119,55 @@ export function parseMembershipState(value: unknown): PersistedMembershipState {
     if (
       typeof candidate.roomId !== "string" ||
       typeof candidate.initializationId !== "string" ||
-      typeof candidate.initialized !== "boolean"
+      typeof candidate.initialized !== "boolean" ||
+      (candidate.createdAt !== undefined && !Number.isSafeInteger(candidate.createdAt))
     )
       throw new Error("membership_store_invalid");
     return candidate as RoomRecord;
   });
   return { version: 3, memberships, invites, rooms: parsedRooms };
+}
+
+/* Operations shared by the file and Redis directories: both persist this one state shape. */
+
+export function createRoomInState(
+  state: PersistedMembershipState,
+  room: RoomRecord,
+  upsert: () => MembershipRecord,
+): MembershipRecord | null {
+  if (
+    state.rooms.some((candidate) => candidate.roomId === room.roomId) ||
+    state.memberships.some((membership) => membership.roomId === room.roomId)
+  )
+    return null;
+  state.rooms.push(room);
+  return upsert();
+}
+
+export function deleteRoomInState(state: PersistedMembershipState, roomId: string): boolean {
+  const existed = state.rooms.some((room) => room.roomId === roomId);
+  state.rooms = state.rooms.filter((room) => room.roomId !== roomId);
+  state.memberships = state.memberships.filter((membership) => membership.roomId !== roomId);
+  state.invites = state.invites.filter((invite) => invite.roomId !== roomId);
+  return existed;
+}
+
+/** Spend (or count a join on) the stored invite matching `claims`; false when it no longer admits them. */
+export function spendInviteInState(state: PersistedMembershipState, claims: InviteClaims): boolean {
+  const index = state.invites.findIndex((candidate) => candidate.inviteId === claims.inviteId);
+  const invite = state.invites[index];
+  if (!invite || !inviteAdmits(invite as InviteRecord, claims)) return false;
+  state.invites[index] = spendInvite(invite as InviteRecord) as StoredInvite;
+  return true;
+}
+
+export function roomRecord(roomId: string, initializationId: string, createdAt?: number): RoomRecord {
+  return {
+    roomId,
+    initializationId,
+    initialized: false,
+    ...(createdAt !== undefined ? { createdAt } : {}),
+  };
 }
 
 export type FileMembershipDirectoryOptions = { beforeCommit?: () => Promise<void> | void };
@@ -160,16 +215,22 @@ export class FileMembershipDirectory implements MembershipDirectory {
     roomId: string,
     ownerUserId: string,
     initializationId: string,
+    createdAt?: number,
   ): Promise<MembershipRecord | null> {
-    return this.mutate((state) => {
-      if (
-        state.rooms.some((room) => room.roomId === roomId) ||
-        state.memberships.some((membership) => membership.roomId === roomId)
-      )
-        return null;
-      state.rooms.push({ roomId, initializationId, initialized: false });
-      return this.upsertMembership(state, roomId, ownerUserId, "owner");
-    });
+    return this.mutate((state) =>
+      createRoomInState(state, roomRecord(roomId, initializationId, createdAt), () =>
+        this.upsertMembership(state, roomId, ownerUserId, "owner"),
+      ),
+    );
+  }
+
+  async listRooms(): Promise<RoomRecord[]> {
+    await this.queue;
+    return (await this.readState()).rooms;
+  }
+
+  async deleteRoom(roomId: string): Promise<boolean> {
+    return this.mutate((state) => deleteRoomInState(state, roomId));
   }
 
   async getRoom(roomId: string): Promise<RoomRecord | null> {
@@ -266,20 +327,10 @@ export class FileMembershipDirectory implements MembershipDirectory {
     claims: InviteClaims,
     userId: string,
   ): Promise<MembershipRecord | null> {
-    return this.mutate((state) => {
-      const invite = state.invites.find((candidate) => candidate.inviteId === claims.inviteId);
-      if (
-        !invite ||
-        invite.status !== "active" ||
-        invite.roomId !== claims.roomId ||
-        invite.invitedByUserId !== claims.invitedByUserId ||
-        invite.role !== claims.role ||
-        invite.expiresAt !== claims.expiresAt
-      )
-        return null;
-      const membership = this.upsertMembership(state, claims.roomId, userId, claims.role);
-      invite.status = "consumed";
-      return membership;
-    });
+    return this.mutate((state) =>
+      spendInviteInState(state, claims)
+        ? this.upsertMembership(state, claims.roomId, userId, claims.role)
+        : null,
+    );
   }
 }

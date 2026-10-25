@@ -279,6 +279,7 @@ export function createControlPlaneHandler(options: ControlPlaneOptions): Control
           identity.userId,
           role,
           Number(ttlSeconds) * 1_000,
+          { reusable: body.reusable === true },
         );
         sendJson(
           response,

@@ -1,3 +1,4 @@
+import { isProbed, wireProbeStore } from "../canvas/wireProbes";
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { activeCircuit, clockCycles, editor, emptyProject, engine, loadProject } from "../state/editor";
@@ -156,4 +157,17 @@ describe("the visible hotbar owns its printed shortcuts", () => {
     expect(editor.get().project).toBe(project);
     expect(editor.get().past).toHaveLength(0);
   });
+});
+
+it("P pins a selected wire without editing circuit history and leaves typing alone", () => {
+  const project = emptyProject();
+  project.circuits[project.main]!.parts = [{ id: "a", kind: "switch", x: 0, y: 0, rot: 0, props: {} }, { id: "y", kind: "led", x: 10, y: 0, rot: 0, props: {} }];
+  project.circuits[project.main]!.wires = [{ id: "wire", from: { part: "a", pin: "o" }, to: { part: "y", pin: "i" } }];
+  loadProject(project, { fit: false }); editor.set({ selection: ["wire"] }); wireProbeStore.set({ byProject: {} });
+  const before = editor.get();
+  press(document.body, "p"); expect(isProbed("wire")).toBe(true);
+  expect(editor.get().project).toBe(before.project); expect(editor.get().past).toBe(before.past);
+  const input = document.createElement("input"); document.body.append(input);
+  press(input, "p"); expect(isProbed("wire")).toBe(true);
+  press(document.body, "p"); expect(isProbed("wire")).toBe(false);
 });

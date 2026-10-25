@@ -2,6 +2,9 @@ import { tx } from "../i18n";
 import { useEffect, useId, useMemo, useReducer, useRef, useState } from "react";
 import { PUZZLES } from "../cpu8/puzzles";
 import { G, type Project, type ViewMode } from "../model/types";
+import { formatArea } from "../sim/area";
+import { formatPs } from "../sim/timing";
+import { chipMetrics } from "../state/chipLoop";
 import { partGeom, propsOf } from "../model/library";
 import { partBounds, roundedPath, routeCircuit } from "../model/geometry";
 import { PartBody, SvgDefs, rotTransform, sigColor } from "../render/PartBody";
@@ -25,6 +28,7 @@ import { ThemeMenu } from "./ThemePicker";
 import { SavesMenu } from "./Saves";
 import { playSeconds } from "./playClock";
 import { CloudSave } from "./social";
+import { openForgeFile } from "./share/ShareNotice";
 import { isConfigured } from "../net/api";
 import { WORKSHOP_ID, goToNode, openWorkshop, useResearch } from "./Objectives";
 import { LEVELS } from "../game/levels";
@@ -39,7 +43,7 @@ import { readProgramStars } from "../cpu8/progress";
 import { firstPixelText } from "../game/firstPixelCopy";
 import { firstPixelCompleted, openFirstPixel } from "../state/firstPixelSession";
 import { homeText, kindLabel } from "./homeCopy";
-import { Glyph, PathArt, SectionHead, type ArtKind } from "./screenKit";
+import { Glyph, PathArt, SectionHead, type ArtKind, type GlyphKind } from "./screenKit";
 import type { Locale } from "../i18n";
 import "./firstPixel.css";
 import "./homeWorkspace.css";
@@ -88,28 +92,6 @@ export function Home() {
     editor.set({ fromCourse: false });
   }, []);
 
-  const openFile = () => {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = ".json,application/json";
-    input.onchange = async () => {
-      const f = input.files?.[0];
-      if (!f) return;
-      try {
-        const p = JSON.parse(await f.text()) as Project;
-        if (p.circuits && p.main)
-          loadProject({
-            ...p,
-            id: "p_" + Math.random().toString(36).slice(2, 9),
-            levelId: undefined,
-          });
-      } catch {
-        alert(copy("notACircuit"));
-      }
-    };
-    input.click();
-  };
-
   // The first-pixel tour is for newcomers; anyone already playing continues where they are.
   const primary = !pixelDone && research.done === 0
     ? {
@@ -136,8 +118,14 @@ export function Home() {
             <span>Forge</span>
           </span>
           <span className="cs-home-spacer" />
-          <button className="cs-home-toplink" onClick={openFile}>
-            <I.upload size={15} /> <span>{t("home.import")}</span>
+          <button className="cs-home-toplink" onClick={() => editor.set({ screen: "teach" })}>
+            <I.teach size={15} aria-hidden="true" /> <span>{copy("teachTitle")}</span>
+          </button>
+          <button className="cs-home-toplink" onClick={() => editor.set({ screen: "help" })}>
+            <I.help size={15} aria-hidden="true" /> <span>{copy("help")}</span>
+          </button>
+          <button className="cs-home-toplink" onClick={openForgeFile}>
+            <I.upload size={15} aria-hidden="true" /> <span>{t("home.import")}</span>
           </button>
           <SavesMenu />
           {isConfigured() && <CloudSave />}
@@ -181,8 +169,48 @@ export function Home() {
                 <I.chevron size={13} aria-hidden="true" />
               </span>
             </button>
+            <button className="cs-home-logisim" onClick={openForgeFile} aria-label={copy("logisimLabel")}>
+              <span className="cs-home-logisim-ask">{copy("logisimAsk")}</span>
+              <span className="cs-home-logisim-open">
+                {copy("logisimOpen")}
+                <I.arrowRight size={13} aria-hidden="true" />
+              </span>
+            </button>
           </div>
           <LiveBoard locale={locale} />
+        </section>
+
+        <section className="cs-home-audiences" aria-label={copy("eyebrow")}>
+          <Audience
+            n="01"
+            glyph="nodes"
+            label={copy("audLearn")}
+            title={copy("audLearnTitle")}
+            body={copy("audLearnBody", { n: LEVELS.length })}
+            link={copy("openMap")}
+            onOpen={() => editor.set({ screen: "research" })}
+          />
+          <Audience
+            n="02"
+            glyph="fanout"
+            label={copy("audTeach")}
+            title={copy("audTeachTitle")}
+            body={copy("audTeachBody")}
+            link={copy("audTeachLink")}
+            onOpen={() => editor.set({ screen: "teach" })}
+          />
+          <Audience
+            n="03"
+            glyph="chip"
+            label={copy("audBuild")}
+            title={copy("audBuildTitle")}
+            body={copy("audBuildBody")}
+            link={copy("audBuildLink")}
+            onOpen={() => {
+              const latest = projects[0] && loadStored(projects[0].id);
+              loadProject(latest || emptyProject());
+            }}
+          />
         </section>
 
         <section className="cs-home-paths" aria-labelledby="home-paths-title">
@@ -284,9 +312,143 @@ export function Home() {
           </div>
         </section>
 
-        <TeachStrip locale={locale} />
+        {projects.length === 0 && (
+          <section className="cs-home-recents-empty" aria-labelledby="home-recent-empty-title">
+            <SectionHead id="home-recent-empty-title" title={t("home.recent")} />
+            <div className="cs-home-empty">
+              <EmptyBoard />
+              <div className="cs-home-empty-copy">
+                <b>{copy("recentEmptyTitle")}</b>
+                <p>{copy("recentEmptyBody")}</p>
+              </div>
+              <div className="cs-home-empty-actions">
+                <button className="cs-home-chip" onClick={() => loadProject(emptyProject())}>
+                  <I.plus size={14} aria-hidden="true" /> {copy("new")}
+                </button>
+                <button className="cs-home-chip" onClick={openForgeFile}>
+                  <I.upload size={14} aria-hidden="true" /> {copy("openFile")}
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        <WhyForge locale={locale} />
+
+        <footer className="cs-home-foot">
+          <span className="cs-home-foot-line">{copy("footLine")}</span>
+          <span className="cs-home-spacer" />
+          <button className="cs-home-textlink" onClick={() => editor.set({ screen: "teach" })}>
+            {copy("teachTitle")}
+          </button>
+          <button className="cs-home-textlink" onClick={() => editor.set({ screen: "help" })}>
+            {copy("help")}
+          </button>
+          <span className="cs-home-foot-free">{copy("footFree")}</span>
+        </footer>
       </div>
     </div>
+  );
+}
+
+/* ---------- Three audiences, one tool ---------- */
+
+function Audience({
+  n,
+  glyph,
+  label,
+  title,
+  body,
+  link,
+  onOpen,
+}: {
+  n: string;
+  glyph: GlyphKind;
+  label: string;
+  title: string;
+  body: string;
+  link: string;
+  onOpen: () => void;
+}) {
+  return (
+    <article className="cs-home-audience">
+      <header className="cs-home-audience-head">
+        <Glyph kind={glyph} lit />
+        <span className="cs-home-audience-label">
+          <span className="mono">{n}</span> {label}
+        </span>
+      </header>
+      <h2 className="cs-home-audience-title">{title}</h2>
+      <p className="cs-home-audience-body">{body}</p>
+      <button className="cs-home-audience-link" onClick={onOpen}>
+        {link}
+        <I.arrowRight size={14} aria-hidden="true" />
+      </button>
+    </article>
+  );
+}
+
+/* ---------- Why Forge: a plain comparison, row by row ---------- */
+
+const WHY_ROWS = [
+  ["whyRuns", "whyRunsForge", "whyRunsOld"],
+  ["whyTiming", "whyTimingForge", "whyTimingOld"],
+  ["whyArea", "whyAreaForge", "whyAreaOld"],
+  ["whyChips", "whyChipsForge", "whyChipsOld"],
+  ["whyViews", "whyViewsForge", "whyViewsOld"],
+  ["whyShare", "whyShareForge", "whyShareOld"],
+  ["whyCollab", "whyCollabForge", "whyCollabOld"],
+  ["whyGrade", "whyGradeForge", "whyGradeOld"],
+] as const satisfies readonly (readonly [HomeKey, HomeKey, HomeKey])[];
+
+function WhyForge({ locale }: { locale: Locale }) {
+  const say = (key: HomeKey) => homeText(locale, key);
+  return (
+    <section className="cs-home-why" aria-labelledby="home-why-title">
+      <SectionHead id="home-why-title" title={say("whyTitle")} sub={say("whySub")} />
+      <table className="cs-home-why-table">
+        <thead>
+          <tr>
+            <th scope="col">
+              <span className="cs-home-sr">{say("whyTitle")}</span>
+            </th>
+            <th scope="col">Forge</th>
+            <th scope="col">{say("whyLogisim")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {WHY_ROWS.map(([what, forge, old]) => (
+            <tr key={what}>
+              <th scope="row">{say(what)}</th>
+              <td className="cs-home-why-forge">{say(forge)}</td>
+              <td className="cs-home-why-old" data-label={say("whyLogisim")}>
+                {say(old)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="cs-home-why-foot">
+        <span>{say("whyFoot")}</span>
+        <button className="cs-home-chip" onClick={openForgeFile}>
+          <I.upload size={14} aria-hidden="true" /> {say("logisimOpen")}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/** "Your circuits" before there are any: an open pad and a dark light, nothing wired yet. */
+function EmptyBoard() {
+  return (
+    <svg className="cs-home-empty-art" viewBox="0 0 96 40" width={96} height={40} aria-hidden="true" focusable="false">
+      <rect className="cs-home-empty-switch" x={6} y={13} width={22} height={14} rx={2} />
+      <rect className="cs-home-empty-knob" x={8} y={15} width={9} height={10} rx={1.5} />
+      <rect className="cs-home-empty-pad" x={28} y={17} width={7} height={6} rx={1} />
+      <path className="cs-home-empty-lead" d="M42 20h20" />
+      <rect className="cs-home-empty-pad" x={68} y={17} width={7} height={6} rx={1} />
+      <circle className="cs-home-empty-led" cx={84} cy={20} r={7} />
+    </svg>
   );
 }
 
@@ -540,6 +702,7 @@ function ExampleCard({
   const locale = useStore(editor, (s) => s.locale);
   const descriptionId = useId();
   const project = useMemo(() => build(locale), [build, locale]);
+  const cost = useMemo(() => costLine(project, locale), [project, locale]);
   return (
     <button
       className="cs-kit-card cs-home-card"
@@ -562,6 +725,7 @@ function ExampleCard({
         <span className="cs-kit-card-text" id={descriptionId}>
           {blurb}
         </span>
+        <span className="cs-home-card-meta mono">{cost}</span>
       </div>
     </button>
   );
@@ -648,7 +812,7 @@ function RecentCard({
         ) : (
           <b className="cs-kit-card-title">{meta.name}</b>
         )}
-        <span className="cs-kit-card-text" id={descriptionId}>
+        <span className="cs-home-card-meta mono" id={descriptionId}>
           {homeText(locale, meta.parts === 1 ? "onePart" : "parts", { n: meta.parts })} · {ago}
         </span>
       </div>
@@ -705,44 +869,6 @@ function RecentCard({
   );
 }
 
-/* ---------- Teachers ---------- */
-
-function TeachStrip({ locale }: { locale: Locale }) {
-  const [copied, setCopied] = useState<string | null>(null);
-  const base = `${location.origin}${location.pathname}`;
-  const links: { id: string; label: string; hash: string }[] = [
-    { id: "course", label: homeText(locale, "linkCourse"), hash: `#/learn/${TOPICS[0]?.id ?? ""}` },
-    { id: "map", label: homeText(locale, "linkMap"), hash: "#/map" },
-    { id: "level", label: homeText(locale, "linkFirst"), hash: "#/level/wire" },
-  ];
-  const copyLink = async (id: string, hash: string) => {
-    try {
-      await navigator.clipboard.writeText(base + hash);
-      setCopied(id);
-      setTimeout(() => setCopied((c) => (c === id ? null : c)), 1800);
-    } catch {
-      prompt(homeText(locale, "copyPrompt"), base + hash);
-    }
-  };
-  return (
-    <section className="cs-kit-card cs-home-teach" aria-labelledby="home-teach-title">
-      <Glyph kind="fanout" lit />
-      <div className="cs-home-teach-copy">
-        <h2 id="home-teach-title">{homeText(locale, "teachTitle")}</h2>
-        <p>{homeText(locale, "teachBody")}</p>
-      </div>
-      <div className="cs-home-teach-links">
-        {links.map((l) => (
-          <button key={l.id} className="cs-home-chip" onClick={() => void copyLink(l.id, l.hash)}>
-            {copied === l.id ? <I.check size={14} /> : <I.copy size={14} />}
-            {copied === l.id ? homeText(locale, "copied") : l.label}
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function formatPlayTime(seconds: number) {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
@@ -757,10 +883,46 @@ function timeAgo(ts: number, locale: Locale) {
   return new Date(ts).toLocaleDateString(locale);
 }
 
+/** Settled values of a circuit at rest, read once: what you would see the moment you open it. */
+function restingSignals(project: Project) {
+  const c = project.circuits[project.main]!;
+  const sigs = new Map<string, { sig: Record<string, { v: number; u: number; w: number }>; key: string }>();
+  // A very large board is drawn without values rather than simulated for a thumbnail.
+  if (c.parts.length > 400) return sigs;
+  try {
+    const engine = new Engine();
+    engine.compile(project, project.main);
+    for (const p of c.parts) {
+      const sig: Record<string, { v: number; u: number; w: number }> = {};
+      let key = "";
+      for (const pin of partGeom(p, project).pins) {
+        const val = engine.value(engine.netAt(p.id, pin.id, pin.dir === "out" ? "out" : "in"), pin.width);
+        sig[pin.id] = { v: val.v, u: val.u, w: pin.width };
+        key += `${pin.id}${val.v}.${val.u};`;
+      }
+      sigs.set(p.id, { sig, key });
+    }
+  } catch {
+    sigs.clear();
+  }
+  return sigs;
+}
+
+/** A small static picture of the board itself: the real parts, wires and values at rest. */
 export function CircuitThumb({ project }: { project: Project }) {
+  const picture = useRef<SVGSVGElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") { setNear(true); return; }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) { setNear(true); observer.disconnect(); }
+    }, { rootMargin: "256px" });
+    if (picture.current) observer.observe(picture.current);
+    return () => observer.disconnect();
+  }, []);
   const c = project.circuits[project.main];
   const content = useMemo(() => {
-    if (!c || !c.parts.length) return null;
+    if (!near || !c || !c.parts.length) return null;
     let x0 = Infinity,
       y0 = Infinity,
       x1 = -Infinity,
@@ -773,35 +935,43 @@ export function CircuitThumb({ project }: { project: Project }) {
       y1 = Math.max(y1, b.y + b.h);
     }
     const routes = routeCircuit(c, project);
-    return { x0, y0, x1, y1, routes };
-  }, [c, project]);
-  if (!c || !content) return <svg className="cs-clear-board" aria-hidden="true" focusable="false" />;
-  const pad = 3;
+    return { x0, y0, x1, y1, routes, sigs: restingSignals(project) };
+  }, [c, project, near]);
+  if (!c || !content) return <svg ref={picture} className="cs-clear-board cs-home-thumb-svg" aria-hidden="true" focusable="false" />;
+  const pad = 1.5;
   const vb = `${(content.x0 - pad) * G} ${(content.y0 - pad) * G} ${(content.x1 - content.x0 + pad * 2) * G} ${(content.y1 - content.y0 + pad * 2) * G}`;
   return (
     <svg
-      className="cs-clear-board"
+      ref={picture}
+      className="cs-clear-board cs-home-thumb-svg"
       viewBox={vb}
       preserveAspectRatio="xMidYMid meet"
       aria-hidden="true"
       focusable="false"
     >
       <SvgDefs />
-      {[...content.routes.values()].map((pts, i) => (
-        <path
-          key={i}
-          d={roundedPath(
-            pts.map((p) => ({ x: p.x * G, y: p.y * G })),
-            6,
-          )}
-          fill="none"
-          stroke="var(--sig-low)"
-          strokeWidth={1.8}
-        />
-      ))}
+      {c.wires.map((w) => {
+        const pts = content.routes.get(w.id);
+        if (!pts) return null;
+        const on = content.sigs.get(w.from.part)?.sig[w.from.pin];
+        return (
+          <path
+            key={w.id}
+            d={roundedPath(
+              pts.map((p) => ({ x: p.x * G, y: p.y * G })),
+              6,
+            )}
+            fill="none"
+            stroke={on ? sigColor(on) : "var(--sig-low)"}
+            strokeWidth={on && on.w > 1 ? 2.4 : 1.5}
+            vectorEffect="non-scaling-stroke"
+          />
+        );
+      })}
       {c.parts.map((p) => {
         const g = partGeom(p, project);
         const chip = p.kind === "chip" ? project.circuits[String(p.props.circuit)] : undefined;
+        const live = content.sigs.get(p.id);
         return (
           <g key={p.id} transform={`translate(${p.x * G} ${p.y * G})`}>
             <g transform={rotTransform(p.rot, g.w, g.h)}>
@@ -811,8 +981,8 @@ export function CircuitThumb({ project }: { project: Project }) {
                 w={g.w}
                 h={g.h}
                 pins={g.pins}
-                sig={{}}
-                sigKey=""
+                sig={live?.sig ?? {}}
+                sigKey={live?.key ?? ""}
                 preview
                 chip={
                   chip
@@ -826,4 +996,13 @@ export function CircuitThumb({ project }: { project: Project }) {
       })}
     </svg>
   );
+}
+
+/** "2 gates · 48 ps · 1.2 µm²": what a circuit costs, in the same words as the board. */
+function costLine(project: Project, locale: Locale) {
+  const c = project.circuits[project.main];
+  if (!c) return "";
+  const cost = chipMetrics(c, project);
+  const gates = homeText(locale, cost.gates === 1 ? "oneGateMeta" : "gatesMeta", { n: cost.gates.toLocaleString(locale) });
+  return [gates, cost.ps > 0 ? formatPs(cost.ps) : null, cost.um2 > 0 ? formatArea(cost.um2) : null].filter(Boolean).join(" · ");
 }

@@ -16,12 +16,12 @@ export type ExternalTopology =
 /** Resolve external connectivity before moving any component into native geometry.
  * T joins connect; a crossing without an endpoint or pin remains separate.
  */
-export function externalCircuitTopology(circuit: LogisimCircuit): ExternalTopology {
+export function externalCircuitTopology(circuit: LogisimCircuit, definitions: readonly LogisimCircuit[] = []): ExternalTopology {
   const placed = circuit.components.map((component) => ({
     component,
-    ports: externalPortsForComponent(component),
+    ports: externalPortsForComponent(component, definitions),
   }));
-  const unsupported = placed.filter(({ component, ports }) => !ports || component.subcircuitRef);
+  const unsupported = placed.filter(({ component, ports }) => !ports);
   if (unsupported.length)
     return {
       ok: false,
@@ -85,6 +85,16 @@ export function externalCircuitTopology(circuit: LogisimCircuit): ExternalTopolo
     }
     for (let index = left; index < line.length && line[index]!.position <= high; index += 1)
       union(key(a), line[index]!.id);
+  }
+  // Tunnel labels alias nets inside their owning circuit, never across circuit definitions.
+  const tunnels = new Map<string, { point: LogisimPoint; width: number }>();
+  for (const { component } of placed) if (component.mapping.typeId === "C-TUNNEL") {
+    const label = component.label || component.attributes.label;
+    if (!label) return { ok: false, componentIds: [component.id], reason: "Tunnel has no label" };
+    const width = component.bitWidth ?? 1, previous = tunnels.get(label);
+    if (previous && previous.width !== width) return { ok: false, componentIds: [component.id], reason: "Tunnel widths disagree" };
+    if (previous) union(key(previous.point), key(component.location!));
+    else tunnels.set(label, { point: component.location!, width });
   }
   const nets = new Map<string, ExternalNetPin[]>();
   for (const item of placed)

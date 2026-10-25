@@ -127,3 +127,10 @@
     transition: none;
   }
 }
+
+/* For teachers and Help sit at the end of the header: words when there is room, icons when not. */
+@media (max-width: 1320px) {
+  .cs-app-nav-page:not([aria-current="page"]) span {
+    display: none;
+  }
+}

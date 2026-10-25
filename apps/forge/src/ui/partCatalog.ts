@@ -1,13 +1,13 @@
 import { LIBRARY, type Category } from "../model/library";
 import type { Available } from "./PartPreview";
-import { PART_SEARCH_TERMS } from "./partSearchTerms";
+import { LOGISIM_ALIASES, LOGISIM_NAMES, PART_SEARCH_TERMS } from "./partSearchTerms";
 
 const POPULAR = ["switch", "led", "and", "or", "not", "xor", "nand", "clock", "probe", "dff", "mux", "add"];
 const normalize = (text: string) => text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 const glyphKey = (text: string) => text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/gu, "");
 const compoundKey = (text: string) => normalize(text).replaceAll(" ", "");
 const aliasesByKind = Object.fromEntries(Object.entries(LIBRARY).map(([kind, def]) => [kind,
-  [...(def.isGate ? [`${def.name} gate`] : []), ...(PART_SEARCH_TERMS[kind] ?? [])],
+  [...(def.isGate ? [`${def.name} gate`] : []), ...(PART_SEARCH_TERMS[kind] ?? []), ...(LOGISIM_NAMES[kind] ? [LOGISIM_NAMES[kind]] : []), ...(LOGISIM_ALIASES[kind] ?? [])],
 ]));
 const knownFunctions = new Set(Object.values(aliasesByKind).flat().flatMap((alias) => [glyphKey(alias), compoundKey(alias)]).filter(Boolean));
 
@@ -18,6 +18,8 @@ export interface CatalogItem {
   category: Category;
   categoryName: string;
   score: number;
+  /** The Logisim-evolution name, when it differs from ours ("Tunnel" for a Send tag). */
+  logisim?: string;
 }
 
 interface CatalogText {
@@ -65,6 +67,8 @@ export function searchPartCatalog(available: Available[], query: string, text: C
     } else if (compound.length >= 4 && identifiers.some((identifier) => compoundKey(identifier).includes(compound))) {
       score = 250;
     }
-    return { a, name, description, category, categoryName, score, order };
+    const logisim = a.chip ? undefined : LOGISIM_NAMES[a.kind];
+    const differs = logisim && !normalize(logisim).startsWith(normalize(def!.name)) ? logisim : undefined;
+    return { a, name, description, category, categoryName, score, order, logisim: differs };
   }).filter((item) => item.score >= minimumScore).sort((a, b) => b.score - a.score || a.order - b.order);
 }

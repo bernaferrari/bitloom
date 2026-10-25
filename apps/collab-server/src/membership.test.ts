@@ -27,6 +27,7 @@ describe("RoomAccessService", () => {
       roomId: room.roomId,
       initializationId: room.initializationId,
       initialized: false,
+      createdAt: expect.any(Number),
     });
     expect(await access.pendingInitializationForOwner(room.roomId, "owner-a")).toBe(
       room.initializationId,
@@ -147,5 +148,20 @@ describe("RoomAccessService", () => {
       roomId: "room-b",
       role: "viewer",
     });
+  });
+});
+
+describe("classroom invite links", () => {
+  it("admits multiple named users, preserves stronger roles, and stops after revocation", async () => {
+    const directory = new MemoryMembershipDirectory(), access = new RoomAccessService(directory, SECRET);
+    const room = await access.createRoom("teacher");
+    const link = await access.issueInvite(room.roomId, "teacher", "viewer", 60_000, { reusable: true });
+    expect(await access.acceptInvite(link.token, "learner-a")).toMatchObject({ role: "viewer" });
+    expect(await access.acceptInvite(link.token, "learner-b")).toMatchObject({ role: "viewer" });
+    expect(await access.acceptInvite(link.token, "teacher")).toMatchObject({ role: "owner" });
+    await directory.setMembership(room.roomId, "learner-a", "editor");
+    expect(await access.acceptInvite(link.token, "learner-a")).toMatchObject({ role: "editor" });
+    await access.revokeInvite(room.roomId, "teacher", link.claims.inviteId);
+    await expectCode(access.acceptInvite(link.token, "learner-c"), "invite_revoked");
   });
 });

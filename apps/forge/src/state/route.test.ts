@@ -23,6 +23,11 @@ describe("hash routes", () => {
     expect(routeFor(state("journey"))).toBe("#/progress");
     expect(parseRoute("#/progress")).toEqual({ screen: "journey" });
 
+    expect(routeFor(state("teach"))).toBe("#/teach");
+    expect(parseRoute("#/teach")).toEqual({ screen: "teach" });
+    expect(routeFor(state("help"))).toBe("#/help");
+    expect(parseRoute("#/help")).toEqual({ screen: "help" });
+
     expect(routeFor(state("course", { courseTopic: "half adder" }))).toBe("#/learn/half%20adder");
     expect(parseRoute("#/learn/half%20adder")).toEqual({ screen: "course", topic: "half adder" });
     expect(parseRoute("#/learn")).toEqual({ screen: "course", topic: undefined });

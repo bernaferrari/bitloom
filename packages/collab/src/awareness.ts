@@ -52,6 +52,13 @@ export class LocalAwareness {
     this.emit();
   }
 
+  /** Several fields in one change, so a network provider sends one presence message, not one per field. */
+  setLocalFields(fields: Readonly<Record<string, unknown>>): void {
+    Object.assign(this.local, fields);
+    this.states.set(this.clientID, { ...this.local });
+    this.emit();
+  }
+
   getLocalState(): Record<string, unknown> | null {
     return { ...this.local };
   }
@@ -65,6 +72,16 @@ export class LocalAwareness {
     if (clientID === this.clientID) return;
     if (!state) this.states.delete(clientID);
     else this.states.set(clientID, state);
+    this.emit();
+  }
+
+  /** Replace every remote peer at once (one change event for a whole room, not one per peer). */
+  replaceRemoteStates(remote: ReadonlyMap<number, Record<string, unknown>>): void {
+    const next = new Map<number, Record<string, unknown>>([[this.clientID, { ...this.local }]]);
+    remote.forEach((state, clientID) => {
+      if (clientID !== this.clientID) next.set(clientID, state);
+    });
+    this.states = next;
     this.emit();
   }
 

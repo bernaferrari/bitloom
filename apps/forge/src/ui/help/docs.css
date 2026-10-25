@@ -1,0 +1,41 @@
+.cs-doc-page { min-height: 100dvh; background: var(--bg); color: var(--text); }
+.cs-doc-main { width: min(1040px, calc(100% - 48px)); margin: 0 auto; padding: 64px 0 88px; }
+.cs-doc-hero { max-width: 760px; margin-bottom: 48px; }
+.cs-doc-eyebrow { color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.cs-doc-hero h1 { margin: 16px 0; font-size: clamp(30px, 4vw, 48px); line-height: 1.12; letter-spacing: -.04em; text-wrap: balance; }
+.cs-doc-hero > p:not(.cs-doc-eyebrow), .cs-doc-intro { max-width: 65ch; color: var(--text-2); line-height: 1.65; }
+.cs-doc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.cs-doc-actions .btn { min-height: 44px; }
+.cs-doc-search { margin-bottom: 40px; max-width: 640px; }
+.cs-doc-search label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+.cs-doc-search > div { display: flex; align-items: center; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 0 16px; }
+.cs-doc-search input { width: 100%; background: transparent; color: var(--text); border: 0; min-height: 48px; font: inherit; font-size: 16px; }
+.cs-doc-search input:focus-visible { outline: 2px solid var(--text-2); outline-offset: 3px; }
+.cs-doc-search p { color: var(--text-3); font-size: 12px; min-height: 18px; margin-top: 10px; }
+.cs-doc-section { margin-top: 48px; }
+.cs-doc-section > h2 { font-size: 22px; letter-spacing: -.025em; margin: 0 0 16px; }
+.cs-doc-concepts { border-top: 1px solid var(--line); }
+.cs-doc-concepts details { border-bottom: 1px solid var(--line); }
+.cs-doc-concepts summary { cursor: pointer; padding: 20px 8px; line-height: 1.4; font-weight: 500; min-height: 44px; }
+.cs-doc-concepts details p { margin: 0 8px 24px; max-width: 70ch; color: var(--text-2); line-height: 1.75; }
+.cs-doc-shortcuts, .cs-doc-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.cs-doc-shortcuts section, .cs-doc-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+.cs-doc-shortcuts h3, .cs-doc-card h3 { margin: 0 0 16px; font-size: 16px; }
+.cs-doc-shortcuts dl { display: grid; gap: 14px; margin: 0; }
+.cs-doc-shortcuts dl > div { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.cs-doc-shortcuts dt { font-size: 13px; color: var(--text-2); }
+.cs-doc-shortcuts dd { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; margin: 0; white-space: nowrap; }
+.cs-doc-shortcuts kbd { font-size: 11px; }
+.cs-doc-table-wrap { overflow-x: auto; }
+.cs-doc-table { border-collapse: collapse; width: 100%; font-size: 13px; text-align: left; }
+.cs-doc-table th, .cs-doc-table td { padding: 16px 14px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.6; }
+.cs-doc-table thead th { color: var(--text-3); font-weight: 500; }
+.cs-doc-table tbody td:last-child { color: var(--text-2); max-width: 52ch; }
+.cs-doc-card p { color: var(--text-2); font-size: 14px; line-height: 1.7; max-width: 65ch; }
+.cs-doc-card > .btn { margin-top: 8px; }
+.cs-doc-note, .cs-doc-empty { padding: 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel-2); }
+.cs-doc-note p, .cs-doc-empty p { color: var(--text-2); line-height: 1.7; max-width: 75ch; }
+.cs-doc-steps { padding-left: 24px; display: grid; gap: 20px; color: var(--text-2); line-height: 1.7; }
+.cs-doc-steps strong { display: block; color: var(--text); }
+@media (max-width: 640px) { .cs-doc-main { width: calc(100% - 32px); padding-top: 32px; } .cs-doc-shortcuts, .cs-doc-cards { grid-template-columns: 1fr; } .cs-doc-shortcuts section, .cs-doc-card { padding: 20px; } .cs-doc-hero { margin-bottom: 32px; } }
+
