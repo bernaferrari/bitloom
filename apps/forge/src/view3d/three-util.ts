@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { batchProjectedPixels, type OverviewGeometry } from "./geometryDetail3d";
 
 /** World units per grid unit. */
 export const S = 0.1;
@@ -216,11 +217,13 @@ export class Batch {
   order = 0;
   mesh: THREE.InstancedMesh | null = null;
   emitAttr: THREE.InstancedBufferAttribute | null = null;
+  overviewActive = false;
   constructor(
     public geo: THREE.BufferGeometry,
     public mat: THREE.Material | THREE.Material[],
     public rise: boolean,
     public shadows: { cast: boolean; receive: boolean },
+    public overview?: OverviewGeometry,
   ) {}
 }
 
@@ -263,11 +266,11 @@ export class Batches {
     mesh.boundingBox = null;
   }
 
-  add(key: string, make: () => { geo: THREE.BufferGeometry; mat: THREE.Material | THREE.Material[]; rise?: boolean; cast?: boolean; receive?: boolean; order?: number }, pre: THREE.Matrix4, post: THREE.Matrix4, color: THREE.ColorRepresentation, emit: THREE.ColorRepresentation = 0, delay = 0, partId?: string): [Batch, number] {
+  add(key: string, make: () => { geo: THREE.BufferGeometry; mat: THREE.Material | THREE.Material[]; rise?: boolean; cast?: boolean; receive?: boolean; order?: number; overview?: OverviewGeometry }, pre: THREE.Matrix4, post: THREE.Matrix4, color: THREE.ColorRepresentation, emit: THREE.ColorRepresentation = 0, delay = 0, partId?: string): [Batch, number] {
     let b = this.map.get(key);
     if (!b) {
       const m = make();
-      b = new Batch(m.geo, m.mat, m.rise ?? true, { cast: m.cast ?? true, receive: m.receive ?? true });
+      b = new Batch(m.geo, m.mat, m.rise ?? true, { cast: m.cast ?? true, receive: m.receive ?? true }, m.overview);
       b.order = m.order ?? 0;
       this.map.set(key, b);
     }
@@ -312,7 +315,7 @@ export class Batches {
   /** (Re)allocate a batch's InstancedMesh with room for `cap` instances, keeping what it held. */
   private alloc(b: Batch, cap: number) {
     const old = b.mesh;
-    const mesh = new THREE.InstancedMesh(b.geo, b.mat, cap);
+    const mesh = new THREE.InstancedMesh(b.overviewActive && b.overview ? b.overview.geo : b.geo, b.mat, cap);
     mesh.castShadow = b.shadows.cast;
     mesh.receiveShadow = b.shadows.receive;
     mesh.renderOrder = b.order;
@@ -329,6 +332,7 @@ export class Batches {
     b.emitAttr = new THREE.InstancedBufferAttribute(emits, 3);
     b.emitAttr.setUsage(THREE.DynamicDrawUsage);
     b.geo.setAttribute("aEmit", b.emitAttr);
+    b.overview?.geo.setAttribute("aEmit", b.emitAttr);
     b.capacity = cap;
     b.mesh = mesh;
     if (old) {
@@ -408,6 +412,28 @@ export class Batches {
     this.dirty.clear();
   }
 
+  /** Change only shared geometry at overview scale, preserving instance identity and all live buffers. */
+  updateDetail(camera: THREE.Camera, viewportHeight: number) {
+    camera.updateMatrixWorld();
+    let changed = false;
+    for (const b of this.map.values()) {
+      if (!b.overview || !b.mesh) continue;
+      b.mesh.updateWorldMatrix(true, false);
+      const threshold = (b.overview.minPixels ?? 36) * (b.overviewActive ? 1.25 : .8);
+      const pixels = batchProjectedPixels(b.mesh, b.overview.worldSize, camera, viewportHeight,
+        i => !!b.items[i] && !b.items[i]!.dead && !b.items[i]!.hidden, b.overview.scaleAxis, threshold);
+      // Hysteresis prevents camera animation or numerical noise from swapping on adjacent frames.
+      const overview = pixels < threshold;
+      if (overview === b.overviewActive) continue;
+      b.overviewActive = overview;
+      b.mesh.geometry = overview ? b.overview.geo : b.geo;
+      b.mesh.boundingSphere = null;
+      b.mesh.boundingBox = null;
+      changed = true;
+    }
+    return changed;
+  }
+
   /** Animate the rise-from-the-floor (ms since build). Returns false once everything has landed. */
   rise(since: number, curve: (t: number) => number): boolean {
     if (this.settled) return false;
@@ -462,6 +488,7 @@ export class Batches {
   dispose() {
     for (const b of this.map.values()) {
       b.geo.dispose();
+      if (b.overview && b.overview.geo !== b.geo) b.overview.geo.dispose();
       for (const m of Array.isArray(b.mat) ? b.mat : [b.mat]) if (!m.userData.shared) m.dispose();
       b.mesh?.parent?.remove(b.mesh);
       b.mesh?.dispose();

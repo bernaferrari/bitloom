@@ -41,6 +41,7 @@ test("two people share a live circuit, comments, view permissions and local undo
   await b.getByRole("button", { name: "Join room", exact: true }).click();
   await expect(b.getByRole("status").filter({ hasText: "connected · View only" })).toBeVisible();
   await a.locator('.canvas [data-part="a"]').click();
+  await a.getByRole("button", { name: "Live room", exact: true }).click();
   await a.getByLabel("Comment on selected part", { exact: true }).fill("Check the carry output");
   await a.getByRole("button", { name: "Pin comment", exact: true }).click();
   await expect(b.getByText("Check the carry output", { exact: true })).toBeVisible();
@@ -53,6 +54,7 @@ test("two people share a live circuit, comments, view permissions and local undo
   await a.keyboard.press("ControlOrMeta+z");
   await expect(b.locator('.canvas [data-part="a"]')).toHaveAttribute("transform", before!);
   await expect(a.getByText("Student", { exact: true })).toBeVisible();
+  await b.getByRole("button", { name: "Live room", exact: true }).click();
   await b.getByRole("button", { name: "Follow", exact: true }).click();
   await expect(b.getByRole("button", { name: "Stop following", exact: true })).toBeVisible();
   await aContext.close(); await bContext.close();

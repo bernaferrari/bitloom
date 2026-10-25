@@ -34,8 +34,14 @@ export async function setPartsOpen(page: Page, open: boolean, touch = false) {
 
 export async function openAnalyze(page: Page, touch = false) {
   const trigger = page.locator(".cs-analyze-trigger, .cs-learning-tools");
-  if (await trigger.getAttribute("aria-expanded") !== "true") await activate(trigger, touch);
-  await expect(page.locator(".cs-chrome-panel")).toBeVisible();
+  if (await trigger.count()) {
+    if (await trigger.getAttribute("aria-expanded") !== "true") await activate(trigger, touch);
+    await expect(page.locator(".cs-chrome-panel")).toBeVisible();
+  } else {
+    const more = page.getByRole("button", { name: "More", exact: true });
+    if (await more.getAttribute("aria-expanded") !== "true") await activate(more, touch);
+    await expect(page.getByRole("dialog", { name: "More", exact: true })).toBeVisible();
+  }
 }
 
 export async function openCircuitNavigator(page: Page, touch = false) {

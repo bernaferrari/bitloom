@@ -111,12 +111,9 @@ export function Editor() {
       data-selection-bounds={game || !selectionBounds ? undefined : JSON.stringify(selectionBounds)}
       data-shared={shared?.kind}
     >
-      {game ? <WorkshopTopBar /> : shared ? <SharedBanner view={shared} /> : <TopBar panelsOpen={panels.open} onTogglePanels={panels.toggle} onShowCircuitDetails={panels.showDetails} panelsId={panelsId} />}
-      {!game && !viewing && <div className="cs-live-room">
-        <MultiplayerPanel project={project} circuitId={active} selection={liveSelection} viewport={liveCamera}
+      {game ? <WorkshopTopBar /> : shared ? <SharedBanner view={shared} /> : <TopBar panelsOpen={panels.open} onTogglePanels={panels.toggle} onShowCircuitDetails={panels.showDetails} panelsId={panelsId} collaboration={<MultiplayerPanel project={project} circuitId={active} selection={liveSelection} viewport={liveCamera}
           onProject={next => editor.set(state => ({ project: next, active: next.circuits[state.active] ? state.active : next.main }))}
-          onFollow={camera => editor.set({ camera })} />
-      </div>}
+          onFollow={camera => editor.set({ camera })} />} />}
       {game ? (
         drawer && (
           <div className="gm-drawer">
@@ -203,7 +200,7 @@ export function Editor() {
         {(view === "2d" || leaving2d || (!ready3d && viewFrom === "2d" && view !== "pcb")) && (
           <Canvas2D explainedParts={inspectedParts} onSelectionBoundsChange={report2DSelection} />
         )}
-        {view === "2d" && !game && !viewing && <MultiplayerOverlay camera={liveCamera} />}
+        {view === "2d" && !game && !viewing && <MultiplayerOverlay camera={liveCamera} circuitId={active} />}
         {view === "2d" ? (
           <>
             {!game && !viewing && <WorkbenchEmptyState onAllParts={panels.show} />}

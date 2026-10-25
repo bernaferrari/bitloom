@@ -1,5 +1,5 @@
 import "./multiplayer.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { Project } from "../model/types";
 import { ForgeLiveSession } from "./session";
 import { setActiveLiveSession } from "./active";
@@ -16,12 +16,21 @@ export interface MultiplayerPanelProps {
 /** Small, opt-in live-room surface; offline work does not depend on a collaboration server. */
 export function MultiplayerPanel(props: MultiplayerPanelProps) {
   const latest = useRef(props); latest.current = props;
+  const region = useRef<HTMLElement>(null), trigger = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
   const [session] = useState(() => new ForgeLiveSession(project => latest.current.onProject(project)));
   const [, redraw] = useState(0);
   const [open, setOpen] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState("");
   const [name, setName] = useState(""), [baseUrl, setBaseUrl] = useState(""), [websocketUrl, setWebsocketUrl] = useState("");
   const [inviteToken, setInviteToken] = useState(""), [link, setLink] = useState(""), [text, setText] = useState("");
   const [following, setFollowing] = useState<number | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { setOpen(false); trigger.current?.focus(); } };
+    const outside = (event: PointerEvent) => { if (!region.current?.contains(event.target as Node)) setOpen(false); };
+    window.addEventListener("keydown", onKey); window.addEventListener("pointerdown", outside);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("pointerdown", outside); };
+  }, [open]);
   useEffect(() => {
     setActiveLiveSession(session);
     const unsubscribe = session.subscribe(() => redraw(value => value + 1));
@@ -36,16 +45,19 @@ export function MultiplayerPanel(props: MultiplayerPanelProps) {
     if (following === null) return;
     const follow = () => {
       const peer = session.awareness.getStates().get(following), camera = peer?.viewport as AwarenessCamera | undefined;
-      if (camera && [camera.x, camera.y, camera.zoom].every(Number.isFinite) && camera.zoom > 0) latest.current.onFollow?.(camera);
+      if (peer?.circuit === latest.current.circuitId && camera && [camera.x, camera.y, camera.zoom].every(Number.isFinite) && camera.zoom > 0) latest.current.onFollow?.(camera);
     };
     session.awareness.on("change", follow); follow();
     return () => session.awareness.off("change", follow);
   }, [session, following]);
   const action = async (run: () => Promise<void>) => { setBusy(true); setError(""); try { await run(); } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not connect. Check the server address and link."); } finally { setBusy(false); } };
   const comments = session.document.listComments().filter(comment => comment.circuit === props.circuitId && (!props.selection.length || props.selection.includes(comment.part)));
-  return <section aria-label="Live collaboration">
-    <button type="button" className="btn" onClick={() => setOpen(!open)} aria-expanded={open}>Live room{session.connected ? ` · ${peers.length + 1}` : ""}</button>
-    {open && <div className="insp-section">
+  return <section ref={region} className="cs-live-room" aria-label="Live collaboration">
+    <button ref={trigger} type="button" className="btn cs-live-room-trigger" aria-label="Live room" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={panelId}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="9" cy="8" r="3" /><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M21 20v-2a6 6 0 0 0-4-5" /></svg>
+      <span>Live room{session.connected ? ` · ${peers.length + 1}` : ""}</span>
+    </button>
+    {open && <div id={panelId} className="insp-section" role="dialog" aria-label="Build together">
       <h3>Build together</h3>
       {!session.connected ? <form onSubmit={event => { event.preventDefault(); void action(async () => {
         const http = new URL(baseUrl), socket = new URL(websocketUrl);
@@ -68,6 +80,7 @@ export function MultiplayerPanel(props: MultiplayerPanelProps) {
           })}>Create {role === "viewer" ? "view" : "edit"} link</button>)}
           {link && <label>Invite link<input readOnly value={link} onFocus={event => event.target.select()} /><span className="hint">Anyone with this link can join with the chosen permission.</span></label>}
         </div>}
+        <p className="hint">Follow someone’s schematic view. Free 3D cameras stay independent.</p>
         <ul>{peers.map(([id, peer]) => <li key={id}>{(peer.user as { name?: string } | undefined)?.name ?? "Guest"} <button className="btn" type="button" onClick={() => setFollowing(following === id ? null : id)}>{following === id ? "Stop following" : "Follow"}</button></li>)}</ul>
         <p className="hint">Undo changes only your edits, keeping other people's work.</p>
         <button className="btn" type="button" disabled={!session.writable || !session.document.undoManager.undoStack.length} onClick={() => session.undo()}>Undo my edit</button>

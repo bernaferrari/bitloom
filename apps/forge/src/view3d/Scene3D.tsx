@@ -1,3 +1,4 @@
+import { overviewExtrusion } from "./geometryDetail3d";
 import { canOpenGateCircuit } from "../model/gateCircuit";
 import { circuitTiming, pathTo } from "../sim/timing";
 import { partArea } from "../sim/area";
@@ -1599,6 +1600,7 @@ export function Scene3D({
               segKey + "j",
               () => ({
                 geo: conductorJointGeometry(),
+                overview: { geo: new THREE.OctahedronGeometry(.5, 0), worldSize: 1, minPixels: 2, scaleAxis: 2 },
                 mat: conductorMaterial(),
                 rise: false, cast: false, receive: false,
               }),
@@ -1662,7 +1664,7 @@ export function Scene3D({
             ref: batches.add(
               segKey + ((a.lift ?? 0) || (q.lift ?? 0) ? "bridge" : ""),
               () => ({
-                geo: conductorSegmentGeometry(),
+                geo: conductorSegmentGeometry(), overview: { geo: new THREE.CylinderGeometry(.5, .5, 1, 4, 1, true).rotateZ(Math.PI / 2), worldSize: 1, minPixels: 2, scaleAxis: 2 },
                 mat: conductorMaterial(),
                 rise: false, cast: !workshop || !!((a.lift ?? 0) || (q.lift ?? 0)), receive: false,
               }),
@@ -1759,7 +1761,7 @@ export function Scene3D({
               const tip = { x: end.x + (next.x - end.x) / len * reach, y: end.y + (next.y - end.y) / len * reach };
               const h = 0.009 + FERRULE_RISE;
               shapes.push({
-                ref: batches.add("wferrule", () => ({ geo: conductorSegmentGeometry(), mat: conductorMaterial(), rise: false, cast: false, receive: false }), I4, ferruleFrame(end, tip, h, 2), 0xffffff, 0, 0, wire.id),
+                ref: batches.add("wferrule", () => ({ geo: conductorSegmentGeometry(), overview: { geo: new THREE.CylinderGeometry(.5, .5, 1, 4, 1, true).rotateZ(Math.PI / 2), worldSize: 1, minPixels: 2, scaleAxis: 2 }, mat: conductorMaterial(), rise: false, cast: false, receive: false }), I4, ferruleFrame(end, tip, h, 2), 0xffffff, 0, 0, wire.id),
                 make: (w) => ferruleFrame(end, tip, h, w),
               });
             }
@@ -1769,6 +1771,7 @@ export function Scene3D({
               shapes.push({
                 ref: batches.add("wjunction", () => ({
                   geo: conductorJointGeometry(),
+                overview: { geo: new THREE.OctahedronGeometry(.5, 0), worldSize: 1, minPixels: 2, scaleAxis: 2 },
                   mat: conductorMaterial(),
                   rise: false, cast: true, receive: false,
                 }), I4, junctionKnobFrame(point, height, 2, PXW), 0xffffff, 0, 0, wire.id),
@@ -2246,7 +2249,7 @@ export function Scene3D({
       refs.push(
         batches.add(
           `gate:${k}:${W.toFixed(3)}:${H.toFixed(3)}:${JSON.stringify(g.pins.map(pin => [pin.side, pin.at]))}`,
-          () => ({ geo: carveComponentEntrances(extrude(gateShape(k, W, H), GATE_T, BEVEL), componentEntrances(g.pins, W, H), { inspectionHeight: GATE_T + BEVEL, inspectionInset: componentInspectionInset(W) }), mat: bodyMats() }),
+          () => ({ geo: carveComponentEntrances(extrude(gateShape(k, W, H), GATE_T, BEVEL), componentEntrances(g.pins, W, H), { inspectionHeight: GATE_T + BEVEL, inspectionInset: componentInspectionInset(W) }), mat: bodyMats(), overview: { geo: overviewExtrusion(gateShape(k, W, H), GATE_T), worldSize: Math.max(W, H), minPixels: 36 } }),
           cur.pre,
           cur.bodyM,
           top,
@@ -2968,6 +2971,10 @@ export function Scene3D({
     };
     let dirty = false;
     let drawRequested = true;
+    // Native wheel/gesture handlers may update OrbitControls before our idle loop runs.
+    // Its change event must wake rendering even when the next controls.update() returns false.
+    const requestCameraDraw = () => { drawRequested = true; };
+    controls.addEventListener("change", requestCameraDraw);
     const markDirty = () => {
       dirty = true;
       drawRequested = true;
@@ -4529,7 +4536,7 @@ export function Scene3D({
         !cancel &&
         Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 5
       ) {
-        if (d.button === 0 && building()) {
+        if (d.button === 0 && building() && !e.altKey) {
           if (editor.get().selection.length) editor.set({ selection: [] });
         } else if (d.button === 2 && placing) cancelPlacing();
         else if (!building() && d.button === 0) {
@@ -4896,6 +4903,11 @@ export function Scene3D({
             (2 *
               Math.max(0.01, camera.position.distanceTo(controls.target)) *
               Math.tan(THREE.MathUtils.degToRad(persp.fov / 2)));
+      // Geometry detail follows projected size: tiny gates and cable cross-sections do not need
+      // thousands of invisible bores/bevels. Restore the same detailed meshes when zooming in.
+      const bodyDetailChanged = batches.updateDetail(camera, el.clientHeight);
+      const wireDetailChanged = beltBatches.updateDetail(camera, el.clientHeight);
+      if (bodyDetailChanged || wireDetailChanged) drawRequested = true;
       const explainClose = signalEnabled && currentMode !== "pcb" && pixelsPerGrid >= 9;
       // Ribbon strands only when each one is clearly wider than a pixel; otherwise one solid blue cable.
       const strandsVisible = pixelsPerGrid / G * 0.8 >= 3.2;
@@ -5305,6 +5317,7 @@ export function Scene3D({
       unsubGhost();
       cancelAnimationFrame(raf);
       ro.disconnect();
+      controls.removeEventListener("change", requestCameraDraw);
       controls.dispose();
       disposeGroup(root);
       batches.dispose();

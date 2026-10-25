@@ -14,6 +14,12 @@ svg.cs-clear-board {
   fill: var(--gate-caption);
   pointer-events: none;
 }
+/* Free build reads as a schematic first. Explanatory captions follow attention;
+   user-authored labels, values and bus widths always remain visible. */
+.editor:not(.gm) .canvas .part:not(:hover) .cs-gate-caption,
+.editor:not(.gm) .canvas .part.selected .cs-gate-caption {
+  visibility: hidden;
+}
 .cs-clear-board .gate-name {
   font-weight: 700;
 }

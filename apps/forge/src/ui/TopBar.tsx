@@ -1,5 +1,5 @@
 import { downloadCirc } from "../interop/logisim/download";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   clockCycles,
@@ -52,11 +52,13 @@ export function TopBar({
   onTogglePanels,
   panelsId,
   onShowCircuitDetails,
+  collaboration,
 }: {
   panelsOpen: boolean;
   onTogglePanels: () => void;
   panelsId: string;
   onShowCircuitDetails?: () => void;
+  collaboration?: ReactNode;
 }) {
   const t = useT();
   const project = useStore(editor, (s) => s.project);
@@ -143,6 +145,7 @@ export function TopBar({
 
       <div className="forge-right">
         <SimControls />
+        {collaboration}
         {!learning && <ShareButton />}
         <MoreMenu learning={learning} panelsOpen={panelsOpen} panelsId={panelsId} onTogglePanels={onTogglePanels} onShowCircuitDetails={onShowCircuitDetails} />
       </div>
@@ -256,6 +259,7 @@ function MoreMenu({ learning, panelsOpen, panelsId, onTogglePanels, onShowCircui
             <SignalDetailChoices />
             <InfoViewChoices />
             <h3 className="cs-more-label">{text("analyze")}</h3>
+            <CircuitCost />
             {analysis.map(({ id: tab, icon, key }) => {
               const Icon = I[icon];
               return (
@@ -482,6 +486,7 @@ function EditorDock({ onAdd }: { onAdd: () => void }) {
   const locale = useStore(editor, (s) => s.locale);
   const canUndo = useStore(editor, (s) => s.past.length > 0);
   const canRedo = useStore(editor, (s) => s.future.length > 0);
+  const showCritical = useStore(editor, (s) => s.showCritical);
   const zoomBy = (f: number) =>
     editor.set((s) => ({ camera: zoomAt(s.camera, viewport.w / 2, viewport.h / 2, f) }));
   const pick = (next: "select" | "hand") => {
@@ -507,7 +512,7 @@ function EditorDock({ onAdd }: { onAdd: () => void }) {
       </div>
       <PartsBar onAllParts={onAdd} />
       <div className="cs-dock-right">
-      <CircuitCost />
+      {showCritical && <CircuitCost />}
       <div className="cs-dock-cluster cs-dock-zoom" role="group" aria-label={editorChromeCopy(locale, "zoom")}>
         <button type="button" className="icon-btn tip" data-tip={t("tool.zoomOut")} aria-label={t("tool.zoomOut")} onClick={() => zoomBy(1 / 1.25)} disabled={zoom <= MIN_ZOOM}>
           <I.minus size={17} />
@@ -524,7 +529,7 @@ function EditorDock({ onAdd }: { onAdd: () => void }) {
   );
 }
 
-/** Shapez-style cost readout: size and speed, always visible, never alarming. Click shows the slowest path. */
+/** Estimates belong to analysis. Keep the readout on the canvas only while tracing the slowest path. */
 function CircuitCost() {
   const locale = useStore(editor, (s) => s.locale);
   const project = useStore(editor, (s) => s.project);

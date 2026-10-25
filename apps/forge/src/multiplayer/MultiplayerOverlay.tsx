@@ -4,7 +4,7 @@ import { listRemoteCursorsInViewport } from "@signal-foundry/collab";
 import { getActiveLiveSession } from "./active";
 
 /** Mount over the schematic viewport; cursor coordinates use the same pixel camera as its canvas. */
-export function MultiplayerOverlay({ camera }: { camera: AwarenessCamera }) {
+export function MultiplayerOverlay({ camera, circuitId }: { camera: AwarenessCamera; circuitId: string }) {
   const ref = useRef<SVGSVGElement>(null), [, redraw] = useState(0);
   const current = useRef(camera); current.current = camera;
   useEffect(() => {
@@ -21,7 +21,7 @@ export function MultiplayerOverlay({ camera }: { camera: AwarenessCamera }) {
     return () => { unsubscribe(); cancelAnimationFrame(frame); host?.removeEventListener("pointermove", move); host?.removeEventListener("pointerleave", leave); leave(); };
   }, []);
   const session = getActiveLiveSession();
-  const cursors = session ? listRemoteCursorsInViewport(session.awareness, camera) : [];
+  const cursors = session ? listRemoteCursorsInViewport(session.awareness, camera).filter(cursor => session.awareness.getStates().get(cursor.clientID)?.circuit === circuitId) : [];
   return <svg ref={ref} aria-hidden="true" className="cs-live-cursors">
     {cursors.map(cursor => <g key={cursor.clientID} transform={`translate(${cursor.x} ${cursor.y})`}>
       <path d="M0 0 L0 17 L5 12 L10 20 L14 18 L9 10 L16 9 Z" fill={cursor.color} stroke="var(--panel)" strokeWidth="1.5" />

@@ -753,6 +753,7 @@
               "cs-level-explore",
               "cs-live-cursors",
               "cs-live-room",
+              "cs-live-room-trigger",
               "cs-main",
               "cs-map",
               "cs-map-alldone",

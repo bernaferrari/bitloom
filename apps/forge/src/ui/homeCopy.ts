@@ -197,7 +197,7 @@ const copy = {
   whyRunsOld: enPt("Java desktop app", "Aplicativo Java para desktop"),
   whyTiming: enPt("Timing", "Tempo"),
   whyTimingForge: enPt("Delays in ps from a logical-effort model, with the critical path.", "Atrasos em ps de um modelo de esforço lógico, com o caminho crítico."),
-  whyTimingOld: enPt("One unit of delay per gate", "Uma unidade de atraso por porta"),
+  whyTimingOld: enPt("Component-specific abstract delays", "Atrasos abstratos por componente"),
   whyArea: enPt("Area", "Área"),
   whyAreaForge: enPt("Estimated silicon area in µm² for parts, chips and designs.", "Estimativa de área de silício em µm² para peças, chips e projetos."),
   whyAreaOld: enPt("Not modelled", "Não modelada"),
@@ -215,7 +215,7 @@ const copy = {
   whyCollabOld: enPt("One person per file", "Uma pessoa por arquivo"),
   whyGrade: enPt("Grading", "Correção"),
   whyGradeForge: enPt("Test-vector grading and a command-line Gradescope template.", "Correção por vetores de teste e modelo Gradescope por linha de comando."),
-  whyGradeOld: enPt("Separate tools", "Ferramentas separadas"),
+  whyGradeOld: enPt("Command-line verification", "Verificação por linha de comando"),
   whyFoot: enPt("Import supported .circ components. Review the report for differences and keep your original.", "Importe componentes .circ compatíveis. Confira as diferenças no relatório e guarde o original."),
   recentEmptyTitle: enPt("No circuits yet", "Nenhum circuito ainda"),
   recentEmptyBody: enPt(

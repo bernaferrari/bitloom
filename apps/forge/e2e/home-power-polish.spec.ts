@@ -3,6 +3,8 @@ import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { openAnalyze } from "./editor-controls";
 
+test.use({ actionTimeout: 10_000 });
+
 for (const theme of ["light", "dark"]) test(`Home, teachers, searchable Help and circuit editing in ${theme}`, async ({ page }, info) => {
   test.setTimeout(120_000);
   await page.addInitScript(theme => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); localStorage.setItem("forge:theme", theme); }, theme);
@@ -43,6 +45,10 @@ for (const theme of ["light", "dark"]) test(`Home, teachers, searchable Help and
   ], wires: [{ id: "wire", from: { part: "source", pin: "o" }, to: { part: "output", pin: "i" } }] } } };
   const chooser = page.waitForEvent("filechooser"); await page.getByRole("button", { name: "Open file", exact: true }).first().click();
   await (await chooser).setFiles({ name: "power-tools.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
+  // Core controls must be understandable without hover, and estimates stay opt-in.
+  await expect(page.locator(".cs-parts-all .cs-parts-tile-name")).toBeVisible();
+  await expect(page.locator('.cs-parts-bar button[aria-label="AND"] .cs-parts-tile-name')).toBeVisible();
+  await expect(page.locator(".cs-editor-dock .cs-dock-cost")).toHaveCount(0);
   await page.getByRole("button", { name: "All parts", exact: true }).click();
   const catalog = page.getByRole("dialog", { name: "All parts", exact: true });
   await catalog.getByRole("searchbox").fill("Tunnel");
@@ -51,28 +57,35 @@ for (const theme of ["light", "dark"]) test(`Home, teachers, searchable Help and
   await catalog.getByRole("button", { name: "Close", exact: true }).click();
   await page.locator('.canvas [data-part="g1"]').click();
   await page.locator('.canvas [data-part="g2"]').click({ modifiers: ["Shift"] });
+  await expect(page.locator(".cs-board-tip")).toHaveCount(0);
   const bits = page.locator(".cs-shared-properties").getByLabel("Bits", { exact: true });
   await expect(bits).toHaveAttribute("placeholder", "Mixed values");
   await bits.fill("8"); await bits.press("Tab"); await expect(bits).toHaveValue("8");
   await page.screenshot({ path: resolve(directory, `forge-properties-${theme}-${info.project.name}.png`) });
+  // On a narrow canvas, dismiss the floating properties card before choosing the part behind it.
+  if (info.project.use.hasTouch) await page.getByRole("button", { name: "Close panel", exact: true }).click();
   await page.locator('.canvas [data-part="rom"]').click();
   await page.locator(".cs-debug-memory summary").click();
   const word = page.getByRole("textbox", { name: "Address 0", exact: true });
   await word.fill("A5"); await word.press("Enter"); await expect(word).toHaveValue("A5");
   await page.screenshot({ path: resolve(directory, `forge-memory-${theme}-${info.project.name}.png`) });
   // Wires are canvas-painted; their SVG hit path exists only while hovered or selected.
+  if (info.project.use.hasTouch) await page.getByRole("button", { name: "Close panel", exact: true }).click();
   // This straight 8-bit fixture wire runs from (3,1) to (12,1) in grid units.
   const wirePoint = await page.locator("svg.canvas").evaluate(svg => {
     const world = svg.querySelector("g[transform]") as SVGGElement;
     const point = new DOMPoint(80, 10).matrixTransform(world.getScreenCTM()!);
     return { x: point.x, y: point.y };
   });
+  console.log("polish: wire probe", wirePoint);
   await page.mouse.move(wirePoint.x, wirePoint.y);
   await page.mouse.click(wirePoint.x, wirePoint.y, { button: "right" });
   await page.getByRole("menuitem", { name: /Pin value/i }).click();
   await expect(page.locator('[data-wire-probe="wire"]')).toBeVisible();
+  console.log("polish: opening timeline");
   await openAnalyze(page, !!info.project.use.hasTouch);
-  await page.getByRole("button", { name: "Timeline", exact: true }).click();
+  await page.getByRole("button", { name: /^Timeline(?: T)?$/ }).click();
+  console.log("polish: timeline selected");
   const wave = page.locator("canvas.waves"); await expect(wave).toBeVisible();
   await wave.focus(); await wave.press("ArrowLeft");
   await expect(page.getByRole("button", { name: "Clear cursors", exact: true })).toBeEnabled();

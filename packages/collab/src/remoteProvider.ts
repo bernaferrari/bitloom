@@ -1,3 +1,4 @@
+import { batchPresence } from "./presenceBatch";
 import { HocuspocusProvider } from "@hocuspocus/provider";
 import * as Y from "yjs";
 import type { LocalAwareness } from "./awareness";
@@ -21,6 +22,8 @@ export type RemoteCollaborationProviderOptions = {
    * 0 (the default) sends every update at once.
    */
   batchMs?: number;
+  /** Bounds cursor + camera traffic independently from circuit edits. Defaults to 10 messages/s. */
+  awarenessBatchMs?: number;
 };
 
 const ROOM_MARKER_MAP = "signal-foundry:collaboration";
@@ -147,7 +150,7 @@ export function createRemoteCollaborationProvider(
   // One awareness message per local change: setting fields one by one would send one message each.
   // Remote peers also raise "change" on the shared LocalAwareness: only a real local change is sent.
   let publishedAwareness = "";
-  const publishLocalAwareness = () => {
+  const flushLocalAwareness = () => {
     const local = options.awareness.getLocalState();
     const awareness = hocus?.awareness;
     if (!awareness || !local) return;
@@ -155,6 +158,11 @@ export function createRemoteCollaborationProvider(
     if (encoded === publishedAwareness) return;
     publishedAwareness = encoded;
     awareness.setLocalState({ ...(awareness.getLocalState() ?? {}), ...local });
+  };
+
+  const presenceBatch = batchPresence(flushLocalAwareness, options.awarenessBatchMs ?? 100);
+  const publishLocalAwareness = () => {
+    if (JSON.stringify(options.awareness.getLocalState()) !== publishedAwareness) presenceBatch.schedule();
   };
 
   const startNetworkProvider = () => {
@@ -226,7 +234,7 @@ export function createRemoteCollaborationProvider(
     });
     hocus = provider;
     publishedAwareness = "";
-    publishLocalAwareness();
+    presenceBatch.flush();
   };
 
   function resetNetworkForReadOnly() {
@@ -274,6 +282,7 @@ export function createRemoteCollaborationProvider(
     destroy() {
       if (actualWritable && hydrationReady) flushPending();
       else dropPending();
+      presenceBatch.cancel();
       destroyed = true;
       generation += 1;
       options.awareness.off("change", publishLocalAwareness);

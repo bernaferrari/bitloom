@@ -44,7 +44,7 @@ export class ForgeLiveSession {
     if (!options.invite) { this.document.write(options.project); this.document.undoManager.clear(); this.previous = options.project; }
     this.awareness.setLocalFields(defaultAwarenessState(options.name));
     let firstToken = true;
-    this.provider = createRemoteCollaborationProvider({ roomId: room.roomId, url: options.websocketUrl, token: async () => { if (firstToken) { firstToken = false; return room.token; } return (await this.control!.openSession(room.roomId)).token; }, document: this.document.doc, awareness: this.awareness, writable: room.role !== "viewer", batchMs: 50,
+    this.provider = createRemoteCollaborationProvider({ roomId: room.roomId, url: options.websocketUrl, token: async () => { if (firstToken) { firstToken = false; return room.token; } return (await this.control!.openSession(room.roomId)).token; }, document: this.document.doc, awareness: this.awareness, writable: room.role !== "viewer", batchMs: 150, awarenessBatchMs: 100,
       hydrationIntent: { kind: options.invite ? "join-room" : "create-room" },
       onDocumentReplaced: doc => {
         this.document.destroy(); this.document = new ForgeRoomDocument(doc); this.bindDocument();

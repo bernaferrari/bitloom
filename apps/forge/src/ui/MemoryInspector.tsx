@@ -87,9 +87,11 @@ function MemoryWord({ value, label, write }: { value: string; label: string; wri
     if (event.key === "Enter") { event.preventDefault(); apply(); }
     if (event.key === "Escape") { event.preventDefault(); setText(value); setInvalid(false); }
     if (["ArrowUp", "ArrowDown"].includes(event.key)) {
-      event.preventDefault(); apply();
+      event.preventDefault();
       const inputs = [...event.currentTarget.closest("tbody")!.querySelectorAll<HTMLInputElement>("input")];
-      inputs[inputs.indexOf(event.currentTarget) + (event.key === "ArrowUp" ? -1 : 1)]?.focus();
+      const next = inputs[inputs.indexOf(event.currentTarget) + (event.key === "ArrowUp" ? -1 : 1)];
+      apply();
+      next?.focus();
     }
   }} onPaste={event => {
     const pasted = event.clipboardData.getData("text");

@@ -118,13 +118,13 @@ export function Home() {
             <span>Forge</span>
           </span>
           <span className="cs-home-spacer" />
-          <button className="cs-home-toplink" onClick={() => editor.set({ screen: "teach" })}>
+          <button className="cs-home-toplink" aria-label={copy("teachTitle")} onClick={() => editor.set({ screen: "teach" })}>
             <I.teach size={15} aria-hidden="true" /> <span>{copy("teachTitle")}</span>
           </button>
-          <button className="cs-home-toplink" onClick={() => editor.set({ screen: "help" })}>
+          <button className="cs-home-toplink" aria-label={copy("help")} onClick={() => editor.set({ screen: "help" })}>
             <I.help size={15} aria-hidden="true" /> <span>{copy("help")}</span>
           </button>
-          <button className="cs-home-toplink" onClick={openForgeFile}>
+          <button className="cs-home-toplink" aria-label={t("home.import")} onClick={openForgeFile}>
             <I.upload size={15} aria-hidden="true" /> <span>{t("home.import")}</span>
           </button>
           <SavesMenu />

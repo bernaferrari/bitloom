@@ -10,7 +10,7 @@ test("a Logisim file opens with its report and exports a usable circ file", asyn
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("Ready to open");
   await mkdir("../../docs/release-evidence/images", { recursive: true });
-  await page.screenshot({ path: "../../docs/release-evidence/images/forge-logisim-import-report.png" });
+  await page.screenshot({ path: "../../docs/release-evidence/images/forge-logisim-import-report.png", animations: "disabled" });
   await dialog.getByRole("button", { name: "Open circuit", exact: true }).click();
   await expect(page.locator(".canvas .kind-not")).toBeVisible();
   await expect(page.locator(".canvas .kind-led")).toBeVisible();

@@ -325,15 +325,39 @@ svg text.cs-chip-tile-glyph {
   margin-left: 2px;
 }
 
-/* Between the stacked layout and a wide screen the named strip would run under the tools and zoom:
-   keep the mono key and icon, and move the name to the tooltip and the accessible name. */
-@container work-surface (min-width: 1081px) and (max-width: 1500px) {
-  .cs-parts-bar .cs-parts-tile-name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+/* Names are essential navigation, including on laptop screens. Stack the symbol
+   above its name instead of collapsing the strip into an icon guessing game. */
+.cs-parts-bar .cs-parts-tile {
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  min-width: 54px;
+  height: 56px;
+  padding: 6px 8px;
+}
+.cs-parts-bar .cs-parts-tile-name {
+  max-width: 88px;
+  font-size: 11px;
+  line-height: 14px;
+}
+.cs-parts-bar .cs-parts-tile-key {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  font-size: 9px;
+}
+.cs-parts-bar .cs-parts-tile-art { height: 20px; }
+.cs-parts-bar .cs-parts-tile-version { display: none; }
+.cs-parts-bar-chips { max-width: 160px; }
+
+/* Analysis lives in a bounded menu column; long estimates wrap instead of
+   forcing the menu wider than the viewport. */
+.cs-more-panel .cs-dock-cost {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  min-width: 0;
+  height: auto;
+  min-height: 40px;
+  padding: 8px;
+  white-space: normal;
 }

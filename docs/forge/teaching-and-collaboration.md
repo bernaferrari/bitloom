@@ -30,6 +30,6 @@ Room links are bearer credentials. Treat edit links as edit access, and use view
 
 ## Logisim interchange
 
-Use **Open file** for `.circ` or `.forge.json`, review the import report, then open the converted board. The report distinguishes supported mappings from components or appearances that could not be interpreted safely. Forge uses its own geometry and routing. It is not a lossless XML editor. **Project → Export Logisim .circ** refuses unsupported output rather than dropping components.
+Use **Open file** for `.circ` or `.forge.json`, review the import report, then open the converted board. The report distinguishes supported mappings from components or appearances that could not be interpreted safely. Forge uses its own geometry and routing. It is not a lossless XML editor. **More → Export Logisim .circ** refuses unsupported output rather than dropping components.
 
 Inspect input/output widths and test the imported behavior before distributing coursework. The importer resolves source connectivity before changing geometry, including same-circuit tunnel labels; wire crossings without an endpoint remain independent.

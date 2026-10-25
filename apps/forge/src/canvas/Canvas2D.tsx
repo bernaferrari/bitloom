@@ -1368,7 +1368,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
       {factory && <div className="cv-vignette" aria-hidden />}
       {renaming && scene.partById.get(renaming) && <BoardRename key={renaming} info={scene.partById.get(renaming)!} cam={cam} />}
       {!factory && <WireProbes2D scene={scene} nets={nets} cam={cam} />}
-      {tip && hover && !dragView && !renaming && (
+      {tip && hover && !dragView && !renaming && !(hover.kind === "part" && selection.includes(hover.id)) && (
         <div className="hover-tip cs-canvas-overlay cs-board-tip" style={{ "--canvas-overlay-x": `${hover.sx + 14}px`, "--canvas-overlay-y": `${hover.sy + 14}px` } as CSSProperties}>
           <span className="cs-board-tip-row">
             <b>{tip.text}</b>
@@ -1376,7 +1376,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
           </span>
           {tip.bases && <span className="cs-board-tip-bases" data-tone={tip.tone}>{tip.bases.map((base) => <code key={base}>{base}</code>)}</span>}
           {tip.sub && <span className="cs-board-tip-word">{tip.sub}</span>}
-          {tip.cost && <span className="cs-board-tip-cost">{tip.cost}</span>}
+          {tip.cost && (timingView || showCritical) && <span className="cs-board-tip-cost">{tip.cost}</span>}
         </div>
       )}
       {fitOffer && (
