@@ -49,7 +49,8 @@ export function bulbLook(signal: Signal | undefined, color = PAL.bulbOn): Hardwa
   const light = lightAppearance(signal, color);
   if (light.state === "high") return { state: "high", text: "1", fill: color, ink: light.ink };
   if (light.state === "unknown") return { state: "unknown", text: "X", fill: mixHex(PAL.x, PAL.ledOff, 0.62), ink: PAL.xText };
-  return { state: "low", text: "0", fill: mixHex(isHex(color) ? color : PAL.bulbOn, PAL.ledOff, 0.84), ink: PAL.text3 };
+  // Every unlit lamp is the same neutral lens: only a lit one shows its colour.
+  return { state: "low", text: "0", fill: PAL.ledOff, ink: PAL.text3 };
 }
 
 /** Toggle switch / push button: a green slot or cap for 1, grey for 0; the value printed beside it. */
@@ -66,7 +67,6 @@ export function readoutLook(signal: Signal | undefined): HardwareLook {
   return { state: "low", text: "0", fill: PAL.field, ink: PAL.text3 };
 }
 
-const isHex = (c: string) => /^#[0-9a-f]{6}$/i.test(c);
 
 /** Bevels stay inside the requested footprint and height, rather than extending past the ports. */
 function roundedSolid(w: number, h: number, thickness: number, radius: number, bevel: number) {

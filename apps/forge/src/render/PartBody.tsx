@@ -5,7 +5,7 @@ import { memo } from "react";
 import { G, type Part, type Project, type Rot } from "../model/types";
 import { ownDelayTau, formatPs, TAU_PS } from "../sim/timing";
 import type { PinSpec } from "../model/library";
-import { mask } from "../model/library";
+import { LED_DEFAULT, mask } from "../model/library";
 import { chipCaption, chipCaptionIsSymbol } from "./chipCaption";
 import { drivenInputDisplay, numberStepperBounds } from "./inputControls";
 import { lightAppearance } from "./lightAppearance";
@@ -540,18 +540,18 @@ function PartBodyImpl(p: BodyProps) {
       );
     }
     case "led": {
-      // An LED: one round lens about a switch's height, lit in its own colour for 1, dark (faintly tinted
-      // with the colour it will glow) for 0, amber dashed rim for an unknown. No dome, no socket.
+      // An LED: one round lens about a switch's height, lit in its own colour for 1. Every unlit LED is
+      // the same neutral lens (only a hairline of its colour in the rim); amber dashed rim for an unknown.
       const unplugged = !sig.i && !p.preview;
       const signal = sig.i;
-      const custom = String(props.color ?? "#ffc93c");
+      const custom = String(props.color ?? LED_DEFAULT);
       const light = lightAppearance(signal, custom);
       const high = light.state === "high";
       // The lens sits a hair right of centre so the pin's ring never touches it.
       const r = Math.min(H, W) / 2 - 2.5;
       const lx = W / 2 + 1.5;
-      const fill = high ? light.lens : light.state === "unknown" ? "var(--bulb-x)" : `color-mix(in srgb, ${custom} var(--led-tint), var(--bulb-off))`;
-      const rim = selected ? "var(--accent)" : light.state === "unknown" ? "var(--sig-x)" : high ? "var(--bulb-rim-on)" : "var(--bulb-rim-off)";
+      const fill = high ? light.lens : light.state === "unknown" ? "var(--bulb-x)" : "var(--bulb-off)";
+      const rim = selected ? "var(--accent)" : light.state === "unknown" ? "var(--sig-x)" : high ? "var(--bulb-rim-on)" : `color-mix(in srgb, ${custom} 18%, var(--bulb-rim-off))`;
       return (
         <g data-light-state={unplugged ? "unplugged" : light.state}>
           {p.factory && <Depth d={circ(lx, cy, r)} rot={rot} />}
@@ -902,7 +902,7 @@ const IO_HUE: Record<string, string> = {
 /** The one colour that identifies a part at a glance (used by the zoomed-out block view). */
 export function partHue(kind: string, props: Part["props"], chipColor?: string): string {
   if (kind === "chip") return chipColor ?? "#7c5cff";
-  if (kind === "led") return String(props.color ?? "#ffc93c");
+  if (kind === "led") return String(props.color ?? LED_DEFAULT);
   return GATE_HUE[kind] ?? BLOCK_HUE[kind] ?? IO_HUE[kind] ?? "#94a3b8";
 }
 

@@ -324,3 +324,16 @@ svg text.cs-chip-tile-glyph {
 .cs-hotbar .cs-slot-key.cs-slot-key-end {
   margin-left: 2px;
 }
+
+/* Between the stacked layout and a wide screen the named strip would run under the tools and zoom:
+   keep the mono key and icon, and move the name to the tooltip and the accessible name. */
+@container work-surface (min-width: 1081px) and (max-width: 1500px) {
+  .cs-parts-bar .cs-parts-tile-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

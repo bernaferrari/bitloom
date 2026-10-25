@@ -1,6 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { G, type Circuit, type Project } from "../model/types";
-import { engine } from "../state/editor";
+import { editor, engine } from "../state/editor";
 import { ClockEdges, HeatMeter, PULSE_MS, pulseShape, clockedParts, conflicts, loosePlugs, type PinSpot } from "../sim/physics";
 import type { PartInfo } from "./scene";
 import { guideTargets, nearGuideTarget } from "./guideTargets";
@@ -12,7 +12,7 @@ const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(pre
 
 /**
  * Circuit physics on the 2D board (DESIGN-SYSTEM.md): busy parts glow warm, every clocked part rings
- * on the same clock edge, fighting drivers spark, and unconnected inputs show an unplugged cable end.
+ * on the same clock edge, fighting drivers spark, and a puzzle's open input glows along its lead.
  * It only observes the simulator; nothing here changes the circuit.
  */
 export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, project, parts }: { circuit: Circuit; project: Project; parts: readonly PartInfo[] }) {
@@ -23,6 +23,8 @@ export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, projec
   const lastEdge = useRef(-Infinity);
   const [sparks, setSparks] = useState<PinSpot[]>([]);
   const targets = useStore(guideTargets, (s) => s.points);
+  // Heat is an info view (Timing), not ambient decoration: the default board carries no halos.
+  const heatView = useStore(editor, (s) => s.timingView);
   // A pin a tutorial is pointing at shows only the dashed "drop here" ring, not a loose plug as well.
   const plugs = useMemo(() => loosePlugs(circuit, project).filter((spot) => !nearGuideTarget(targets, spot.pos.x * G, spot.pos.y * G)), [circuit, project, targets]);
   const clocked = useMemo(() => new Set(clockedParts(circuit)), [circuit]);
@@ -67,7 +69,7 @@ export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, projec
   }, [circuit, project]);
   const ringing = useMemo(() => parts.filter((info) => clocked.has(info.part.id)), [parts, clocked]);
   const byId = useMemo(() => new Map(parts.map((info) => [info.part.id, info])), [parts]);
-  const warm = [...heat].flatMap(([id, h]) => {
+  const warm = !heatView ? [] : [...heat].flatMap(([id, h]) => {
     const info = byId.get(id);
     return info ? [{ info, h }] : [];
   });
@@ -79,12 +81,12 @@ export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, projec
           <rect
             key={`heat-${info.part.id}`}
             className="cs-heat"
-            x={info.x0 * G - 4}
-            y={info.y0 * G - 4}
-            width={(info.x1 - info.x0) * G + 8}
-            height={(info.y1 - info.y0) * G + 8}
-            rx={6}
-            opacity={Math.min(0.16, h * 0.2)}
+            x={info.x0 * G - 1.5}
+            y={info.y0 * G - 1.5}
+            width={(info.x1 - info.x0) * G + 3}
+            height={(info.y1 - info.y0) * G + 3}
+            rx={5}
+            opacity={Math.min(0.55, h * 0.6)}
           />
         );
       })}
@@ -101,10 +103,8 @@ export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, projec
               rx={4.5}
             />
           ))}
-      {/* A puzzle asks for a wire in one calm language: a dashed "connect here" ring on the open pin. */}
-      {plugs.map((spot) => project.levelId
-        ? <ConnectRing key={`plug-${spot.part}:${spot.pin}`} spot={spot} />
-        : <LoosePlug key={`plug-${spot.part}:${spot.pin}`} spot={spot} />)}
+      {/* A puzzle's open input glows softly along its lead; free build's open lead is drawn by the pin itself. */}
+      {project.levelId && plugs.map((spot) => <ConnectGlow key={`plug-${spot.part}:${spot.pin}`} spot={spot} />)}
       {sparks.map((spot) => (
         <Spark key={`spark-${spot.part}:${spot.pin}`} spot={spot} />
       ))}
@@ -112,25 +112,10 @@ export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, projec
   );
 });
 
-/** An open input on a puzzle: a quiet dashed ring around the pin that says "a wire goes here". */
-function ConnectRing({ spot }: { spot: PinSpot }) {
-  return <circle className="cs-connect-ring" cx={spot.pos.x * G} cy={spot.pos.y * G} r={3.5} data-connect-ring="" />;
-}
-
-/**
- * Free build: an unconnected input (a floating input has no defined value) gets a tiny open lead, a
- * short amber dashed stub leaving the pin. Precise and small: it says "not connected yet", not "error".
- */
-function LoosePlug({ spot }: { spot: PinSpot }) {
-  const x = spot.pos.x * G;
-  const y = spot.pos.y * G;
-  const ox = spot.dir.x, oy = spot.dir.y;
-  return (
-    <g className="cs-loose-plug" data-loose-plug="">
-      <path d={`M${x + ox * 3} ${y + oy * 3} L${x + ox * 8} ${y + oy * 8}`} />
-      <circle cx={x + ox * 9.5} cy={y + oy * 9.5} r={1.5} />
-    </g>
-  );
+/** An open input on a puzzle: a soft glow along the pin's short lead that says "a wire goes here". Never a ring. */
+function ConnectGlow({ spot }: { spot: PinSpot }) {
+  const x = spot.pos.x * G, y = spot.pos.y * G;
+  return <line className="cs-connect-glow" x1={x} y1={y} x2={x + spot.dir.x * 5} y2={y + spot.dir.y * 5} data-connect-glow="" />;
 }
 
 /** Two drivers disagree on one signal: a small crackle of sparks at the pin where they meet. */

@@ -77,10 +77,10 @@ imply a delay that wire length does not cause, so values never travel).
 | Bus | A cable of strands, one per bit; its width shows capacity | A bus is N wires |
 | Hierarchy | A chip is a box with a lid; open it and it keeps running inside | Chips are circuits |
 | Time | Each part takes real time (hover card, Timing skyline) | Logical-effort delay model |
-| **Heat** | Parts whose output flips often glow warm and cool down when idle | Switching activity is what burns dynamic power (P ∝ α·C·V²·f) |
+| **Heat** | In the Timing view, parts whose output flips often get a faint warm edge that cools when idle | Switching activity is what burns dynamic power (P ∝ α·C·V²·f) |
 | **Clock** | One heartbeat: on each rising edge a single pulse rings every clock and memory part at the same instant | Synchronous logic updates on one shared edge |
 | **Conflict** | Two drivers that disagree on one wire spark where they meet | Contention is a real short circuit |
-| **Loose plug** | An unconnected input shows an unplugged cable end | A floating input has no defined value |
+| **Loose plug** | An unconnected pin shows a short dashed lead (never a ring) | A floating input has no defined value |
 | Cost (next) | A part's footprint grows with its real silicon area | Area is cost |
 
 **Platforms (next).** Like Shapez 2's space platforms: once you build an ALU (or any chip) it
@@ -149,14 +149,17 @@ static heat and plugs and drops the pulse and spark animation.
     edit that runs out of time re-plans when the board is idle); a detour never bends on another
     signal's wire (no false T); a crossing is nudged at least a grid step away from a junction or a
     trunk's bend.
-- **Pins are leads, not dots.** A pin is a short lead (half a cell) drawn by the part in its stroke
-  colour, as thick as the wire it takes (a bus lead as thick as the bus). A wire meets the lead's end
-  flush, with no blob. An output carries a small filled arrow notch (▸) pointing out of the part;
-  inputs are plain. An unwired pin shows a small hollow ring at its tip ("plug here"); it disappears
-  once wired. Hover lights the lead and shows `S · out · 4 bit`; while dragging a wire, pins that fit
-  get a crisp ring and the rest step back. In 3D the cable enters the part's socket flush and an
-  output socket carries the same notch.
-- Inputs on the left, outputs on the right, signals flow left → right.
+- **Pins are calm.** A wired pin draws nothing of its own: the wire runs to the part's edge in its
+  own signal colour with a flush butt end (a green wire is green all the way in; a bus is bus blue up
+  to the edge). No stubs, no blobs, no arrow notches: direction reads from the layout (outputs on the
+  right) and the hover card. An unwired pin is a short, light, dashed lead; never a ring, which would
+  read as an IEEE inversion bubble. In a puzzle the open pin that needs attention glows softly along
+  its lead. Hover lights the lead and shows `S · out · 4 bit`; while dragging a wire, pins that fit
+  get a crisp ring and the rest step back. In 3D the cable enters the part flush, with no collar.
+- **Lights.** Every unlit light is the same neutral lens with at most a hairline of its colour in the
+  rim; only a lit light shows its colour, instantly (no afterglow: the value is the value). The
+  default lit colour is mint; red and amber are never default light colours.
+- **Heat** shows only in the Timing info view, as a faint warm edge. The default board has no halos.
 
 ### Wire tags (colour and name)
 

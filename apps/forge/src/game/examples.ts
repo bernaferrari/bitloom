@@ -127,7 +127,7 @@ export const EXAMPLES: Example[] = [
         const x = b.part("xor", 12, 0);
         const n = b.part("and", 12, 6);
         const s = b.part("led", 24, 1, {}, "Sum");
-        const k = b.part("led", 24, 7, { color: "#ffb547" }, "Carry");
+        const k = b.part("led", 24, 7, { color: "#a78bfa" }, "Carry");
         b.wire(a, "o", x, "i0");
         b.wire(c, "o", x, "i1");
         b.wire(a, "o", n, "i0");
@@ -166,7 +166,7 @@ export const EXAMPLES: Example[] = [
         const clk = b.part("clock", 0, 4, {}, "clk");
         const ctr = b.part("counter", 8, 2, { bits: 3 });
         const dec = b.part("decoder", 18, -1, { sel: 3 });
-        const colors = ["#ff5a5f", "#ff8a4c", "#ffb547", "#e7f56a", "#34f5a0", "#2dd4bf", "#60a5fa", "#a78bfa"];
+        const colors = ["#a3e635", "#34f5a0", "#2dd4bf", "#22d3ee", "#a78bfa", "#c084fc", "#e879f9", "#f472b6"];
         for (let i = 0; i < 8; i++) {
           // One row above the decoder: each output turns up to its own light, so no wire crosses another.
           const l = b.part("led", 25 + i * 3, -7, { color: colors[i]! }, undefined, 3);
@@ -214,10 +214,10 @@ export const EXAMPLES: Example[] = [
         const add = b.part("add", 12, 0, { bits: 4 });
         const cmp = b.part("cmp", 12, 9, { bits: 4 });
         const s = b.part("hex", 22, -2);
-        const co = b.part("led", 22, 8, { color: "#ffb547" }, "carry");
-        const lt = b.part("led", 22, 11, { color: "#60a5fa" }, "A<B");
+        const co = b.part("led", 22, 8, { color: "#a78bfa" }, "carry");
+        const lt = b.part("led", 22, 11, { color: "#22d3ee" }, "A<B");
         const eq = b.part("led", 22, 14, { color: "#34f5a0" }, "A=B");
-        const gt = b.part("led", 22, 17, { color: "#ff5a5f" }, "A>B");
+        const gt = b.part("led", 22, 17, { color: "#f472b6" }, "A>B");
         b.wire(a, "o", add, "a");
         b.wire(c, "o", add, "b");
         b.wire(a, "o", cmp, "a");

@@ -26,25 +26,7 @@
   transition: fill 60ms ease-out;
 }
 
-/* LED: warm-up ~70 ms, cool-down ~140 ms (fill, the faint halo and the glint together). */
-.cs-bulb-lens {
-  transition:
-    fill 140ms ease-in,
-    stroke 140ms ease-in;
-}
-.cs-bulb-halo,
-.cs-bulb-glint {
-  transition: opacity 140ms ease-in;
-}
-[data-light-state="high"] > .cs-bulb-lens {
-  transition-duration: 70ms;
-  transition-timing-function: ease-out;
-}
-[data-light-state="high"] > .cs-bulb-halo,
-[data-light-state="high"] > .cs-bulb-glint {
-  transition-duration: 70ms;
-  transition-timing-function: ease-out;
-}
+/* LED: no warm-up or afterglow. A lens that still glowed after its value went to 0 would be a lie. */
 
 @media (prefers-reduced-motion: reduce) {
   .cs-switch-knob,

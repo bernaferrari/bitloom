@@ -4,7 +4,6 @@ import { partArea } from "../sim/area";
 import { platformCostText } from "../canvas/boardCopy";
 import { circuitGates } from "../canvas/partDelay";
 import { TimingOverlay3D } from "./timing3d";
-import { addCableSockets } from "./socket3d";
 import { PhysicsOverlay3D } from "./physics3d";
 import { ClockEdges, HeatMeter, clockedParts, conflicts, loosePlugs } from "../sim/physics";
 import { createNumberInput3D, NUMBER_BODY, type NumberInput3D } from "./numberInput3d";
@@ -428,6 +427,8 @@ function contactShadow() {
     rise: false, cast: false, receive: false, order: 5, key: "bridge-shadow",
   };
 }
+/** Heat shows only in the Timing info view: on the default board a warm halo reads as selection or error. */
+const NO_HEAT: ReadonlyMap<string, number> = new Map();
 const _q = new THREE.Quaternion();
 const _v = new THREE.Vector3();
 const _sc = new THREE.Vector3();
@@ -906,7 +907,7 @@ export function Scene3D({
       if (!circuit || !physicsOn()) return;
       const now = performance.now();
       heatMeter.observe(circuit, live.current.project, engine, now);
-      physics.setHeat(dyn.rects, heatMeter.read(now));
+      physics.setHeat(dyn.rects, editor.get().timingView ? heatMeter.read(now) : NO_HEAT);
       if (clockEdges.rose(engine) && !reducedMotion) physics.pulse(dyn.rects, new Set(clockedParts(circuit)), now);
       physics.setSparks(conflicts(circuit, live.current.project, engine));
     };
@@ -1962,8 +1963,7 @@ export function Scene3D({
       holder.add(body);
       root.add(holder);
       holders.set(part.id, holder);
-      // Every pin is a visible port: cables plug into the part instead of touching its wall.
-      if (!pcb && !workshop && g.pins.length) addCableSockets(body, g.pins, W, H);
+      // Cables enter the part flush, in their own signal colour: no collar, no notch (DESIGN-SYSTEM.md, pins).
       const b = partBounds(part, p);
       const cx = (b.w * S) / 2;
       const cz = (b.h * S) / 2;
@@ -5011,7 +5011,7 @@ export function Scene3D({
       // heat cools and pulses / sparks move between engine changes
       if (physicsOn()) {
         if (heatMeter.warm && frame % 6 === 0) {
-          physics.setHeat(dyn.rects, heatMeter.read(now));
+          physics.setHeat(dyn.rects, editor.get().timingView ? heatMeter.read(now) : NO_HEAT);
           drawRequested = true;
         }
         if (physics.frame(now, reducedMotion)) drawRequested = true;

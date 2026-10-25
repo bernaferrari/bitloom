@@ -1,5 +1,8 @@
 import { G, type Circuit, type Part, type Project, type Side } from "./types";
 
+/** A lit light's default colour: mint, like a 1. Never red or amber, which mean error and unknown. */
+export const LED_DEFAULT = "#34f5a0";
+
 export type PinDir = "in" | "out";
 
 export interface PinSpec {
@@ -277,7 +280,7 @@ const defs: PartDef[] = [
     category: "io",
     blurb: "Glows when its input is 1.",
     keywords: "output led light lamp bulb indicator",
-    defaults: { color: "#ffc93c" },
+    defaults: { color: LED_DEFAULT },
     props: [{ key: "color", label: "Colour", type: "color" }],
     boundary: "output",
     // An LED: one round lens about a switch's height on a 2×2 footprint, its input at the left centre.

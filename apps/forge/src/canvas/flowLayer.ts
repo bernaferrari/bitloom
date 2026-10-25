@@ -567,6 +567,8 @@ export class FlowLayer {
       }
       this.assembly = { key: asmKey, scene, nets, selection: this.selection, pal: this.pal, explaining: this.explaining, buckets, sheaths, cores, strandPaths, clockLines, pills, badges, flowWires: this.flowWires, flowCount: this.flowCount };
     }
+    // Wires end flush (butt) at the part's edge, in their own signal colour: no blob, no stub.
+    ctx.lineCap = "butt";
     for (const b of buckets.values()) {
       ctx.strokeStyle = b.color;
       ctx.lineWidth = b.width;
@@ -606,9 +608,9 @@ export class FlowLayer {
         ctx.lineWidth = sp.width;
         ctx.stroke(sp.path);
       }
-      ctx.lineCap = "round";
       ctx.lineJoin = "round";
     }
+    ctx.lineCap = "round";
     // A split never looks like a crossing, and a crossing never looks like a split.
     if (!lod) this.drawJoins(ctx, scene, val, r);
     // Reduced motion: belts keep their chevrons, frozen, so direction and "busy" still read without movement.
@@ -1250,7 +1252,7 @@ export function offsetPolyline(pts: readonly Vec[], o: number): Vec[] {
 
 /** A junction node: clearly wider than the wires that meet in it (bus included), the only dot on the board. */
 export function junctionDotRadius(wireWidth: number, zoom: number) {
-  return Math.max(3 * Math.min(1, WIRE_SCREEN_ZOOM / zoom), wireWidth * 0.8);
+  return Math.max(3 * Math.min(1, WIRE_SCREEN_ZOOM / zoom), wireWidth * 0.75 + 1.4);
 }
 
 /**

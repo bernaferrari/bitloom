@@ -1497,14 +1497,14 @@ const PartView = memo(
     a.lite === b.lite,
 );
 
-/** A pin's lead reaches this far out of the part (world px): half a cell, so a wire turning one cell out still meets it straight. */
+/** An open pin's lead reaches this far out of the part (world px): half a cell. */
 export const PIN_LEAD = 5;
 
 /**
- * A pin is a short lead that belongs to the part (KiCad / Turing Complete), never a dot: dots mean
- * junctions only. A wire meets the lead's end flush. An output carries a small arrow notch pointing
- * out of the part (Shapez 2 ports), an unwired pin a hollow "plug here" ring at its tip, and a bus
- * lead is as thick as its cable.
+ * Pins are calm (KiCad, Turing Complete): dots mean junctions only, and nothing marks an inversion
+ * that is not there. A wired pin draws nothing of its own: the wire runs to the part's edge in its own
+ * signal colour with a flush butt end. An open pin is a short, light, dashed lead ("plug here"), never
+ * a ring (a ring is an IEEE inversion bubble). Direction reads from the layout and the hover card.
  */
 const PinView = memo(function PinView({
   pin: p,
@@ -1529,31 +1529,35 @@ const PinView = memo(function PinView({
 }) {
   const width = p.spec.width;
   const lit = hovered || isTarget;
-  // The same width as the wire it takes, which stops growing on screen above the working zoom.
-  const thick = busAppearance(width).stroke * Math.min(1, 1.6 / zoom) * (lit ? 1.25 : 1);
   const dx = p.dir.x, dy = p.dir.y;
   const tip = { x: dx * PIN_LEAD, y: dy * PIN_LEAD };
-  const ink = misfit ? "var(--sig-x)" : lit ? "var(--accent)" : "var(--part-stroke)";
-  const out = p.spec.dir === "out";
-  // Notch: a small filled triangle on the lead, pointing away from the part.
-  const half = width > 1 ? Math.max(1.1, thick / 2 - 0.9) : 2.1;
-  const base = width > 1 ? 1 : 0.6, point = width > 1 ? 3.9 : 4.1;
-  const notch = out ? `${dx * base - dy * half},${dy * base + dx * half} ${dx * point},${dy * point} ${dx * base + dy * half},${dy * base - dx * half}` : "";
+  // The same width as the wire it takes, which stops growing on screen above the working zoom.
+  const thick = busAppearance(width).stroke * Math.min(1, 1.6 / zoom);
   const horizontal = dy === 0;
+  const lead = lit || !connected;
   return (
     <g transform={`translate(${p.pos.x * G} ${p.pos.y * G})`} data-pin-width={width > 1 ? width : undefined} className={dimmed ? "cs-pin-dim" : undefined}>
       <circle r={9 / zoom} className="pin-hit" data-pin={p.spec.id} data-part-of={p.part} />
       {(compatible || isTarget) && <circle cx={tip.x / 2} cy={tip.y / 2} r={isTarget ? 7.5 : 6} className={`pin-halo${isTarget ? " target" : ""}${misfit ? " cs-pin-misfit" : ""}`} data-wire-tone={tone} />}
-      <g pointerEvents="none" className={`pin ${p.spec.dir}${lit ? " cs-pin-lit" : ""}`} data-connected={connected || undefined}>
-        <line x1={0} y1={0} x2={tip.x} y2={tip.y} stroke={ink} strokeWidth={thick} strokeLinecap="butt" />
-        {out && <polygon points={notch} fill={width > 1 ? "var(--part-bg)" : ink} />}
-        {!connected && <circle cx={tip.x} cy={tip.y} r={width > 1 ? thick / 2 + 0.6 : 2} fill="var(--part-bg)" stroke={ink} strokeWidth={1.1} />}
-        {width > 1 && !connected && (
-          <text x={horizontal ? dx * (PIN_LEAD + 4) : thick / 2 + 3} y={horizontal ? -thick / 2 - 4 : dy * (PIN_LEAD + 3)} className="cs-port-count" textAnchor={horizontal ? (dx > 0 ? "start" : "end") : "start"} dominantBaseline="central">
-            {width}
-          </text>
-        )}
-      </g>
+      {lead && (
+        <g pointerEvents="none" className={`pin ${p.spec.dir}${lit ? " cs-pin-lit" : ""}`} data-connected={connected || undefined}>
+          <line
+            x1={0}
+            y1={0}
+            x2={tip.x}
+            y2={tip.y}
+            stroke={misfit ? "var(--sig-x)" : lit ? "var(--accent)" : "var(--pin-idle)"}
+            strokeWidth={lit ? Math.max(thick, 1.6) : Math.min(thick, 1.25)}
+            strokeDasharray={lit ? undefined : "1.6 1.2"}
+            strokeLinecap="butt"
+          />
+          {width > 1 && !connected && (
+            <text x={horizontal ? dx * (PIN_LEAD + 3) : 3} y={horizontal ? -4 : dy * (PIN_LEAD + 3)} className="cs-port-count" textAnchor={horizontal ? (dx > 0 ? "start" : "end") : "start"} dominantBaseline="central">
+              {width}
+            </text>
+          )}
+        </g>
+      )}
     </g>
   );
 });

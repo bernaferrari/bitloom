@@ -38,7 +38,7 @@ describe("a small logical instrument", () => {
     // A round bulb: lit in its own colour, frosted glass faintly tinted with it when 0, pale amber with a dashed rim when unknown.
     const lens = drawn.querySelector("[data-light-lens]")!;
     expect(lens.tagName.toLowerCase()).toBe("circle");
-    expect(lens.getAttribute("fill")).toBe(state === "high" ? appearance.lens : state === "low" ? `color-mix(in srgb, ${String(propsOf(light).color ?? "#ffc93c")} var(--led-tint), var(--bulb-off))` : "var(--bulb-x)");
+    expect(lens.getAttribute("fill")).toBe(state === "high" ? appearance.lens : state === "low" ? "var(--bulb-off)" : "var(--bulb-x)");
     expect(lens.getAttribute("stroke-dasharray")).toBe(state === "unknown" ? "2.4 2" : null);
     expect(drawn.querySelector("text")?.getAttribute("fill")).toBe(state === "high" ? appearance.ink : state === "low" ? "var(--bulb-ink-off)" : "var(--sig-x-text)");
   });
