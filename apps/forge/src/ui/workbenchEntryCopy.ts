@@ -1,6 +1,8 @@
 import { tx, type Locale, type Text } from "../i18n";
 
 const COPY = {
+  selectToInspect: { en: "Select a part or wire to see its properties.", pt: "Selecione uma peça ou fio para ver suas propriedades.", fr: "Sélectionnez un composant ou un fil pour voir ses propriétés.", hi: "गुण देखने के लिए कोई पुर्ज़ा या तार चुनें।", "zh-TW": "選取元件或導線以查看屬性。", "zh-CN": "选择元件或导线以查看属性。" },
+  wireHint: { en: "To connect parts, drag from one pin to another.", pt: "Para conectar peças, arraste de um pino ao outro.", fr: "Pour relier des composants, glissez d’une broche à l’autre.", hi: "पुर्ज़े जोड़ने के लिए एक पिन से दूसरे तक खींचें।", "zh-TW": "從一個接腳拖曳到另一個接腳即可連接元件。", "zh-CN": "从一个引脚拖到另一个引脚即可连接元件。" },
   title: { en: "Start with a switch and a light", pt: "Comece com um interruptor e uma luz", fr: "Commencez par un interrupteur et une lampe", hi: "एक स्विच और एक लाइट से शुरू करें", "zh-TW": "從一個開關和一盞燈開始", "zh-CN": "从一个开关和一盏灯开始" },
   body: { en: "Pick them from the bar below and click the board. Then drag from one pin to the other to connect them.", pt: "Escolha-os na barra abaixo e clique na placa. Depois arraste de um pino ao outro para ligá-los.", fr: "Choisissez-les dans la barre ci-dessous, puis cliquez sur la planche. Glissez ensuite d’une broche à l’autre pour les relier.", hi: "नीचे की पट्टी से उन्हें चुनें और बोर्ड पर क्लिक करें। फिर जोड़ने के लिए एक पिन से दूसरे पिन तक खींचें।", "zh-TW": "從下方的元件列選取它們，再點一下板子。接著從一個接腳拖到另一個接腳，把它們連起來。", "zh-CN": "从下方的元件栏选取它们，再点一下板子。接着从一个引脚拖到另一个引脚，把它们连起来。" },
   starter: { en: "Try an AND circuit", pt: "Experimente um circuito AND", fr: "Essayer un circuit AND", hi: "AND सर्किट आज़माएँ", "zh-TW": "試試 AND 電路", "zh-CN": "试试 AND 电路" },

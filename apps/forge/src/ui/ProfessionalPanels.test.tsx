@@ -82,7 +82,8 @@ describe("contextual workbench panels", () => {
     click("Parts catalog");
     expect(catalog()).not.toBeNull();
     expect(panel().hidden).toBe(true);
-    expect(catalog()!.querySelectorAll(".cs-catalog-section h3").length).toBeGreaterThan(4);
+    expect(catalog()!.querySelectorAll(".cs-catalog-card-place")).toHaveLength(9);
+    expect(catalog()!.querySelector<HTMLSelectElement>(".cs-catalog-category")!.value).toBe("common");
     expect(inspectorVisibility).toHaveBeenLastCalledWith([]);
   });
 

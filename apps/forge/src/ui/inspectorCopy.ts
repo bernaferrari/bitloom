@@ -36,6 +36,7 @@ const copy = {
   memory: ["Contents", "Conteúdo", "Contents", "Contents", "Contents", "Contents"],
   label: ["Label", "Rótulo", "Label", "Label", "Label", "Label"],
   kind: ["Kind", "Tipo", "Kind", "Kind", "Kind", "Kind"],
+  appearance: ["Appearance", "Aparência", "Apparence", "रूप", "外觀", "外观"],
   facing: ["Facing", "Direção", "Facing", "Facing", "Facing", "Facing"],
   east: ["East", "Leste", "East", "East", "East", "East"],
   south: ["South", "Sul", "South", "South", "South", "South"],

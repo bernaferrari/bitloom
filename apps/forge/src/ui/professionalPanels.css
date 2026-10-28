@@ -205,3 +205,55 @@
 .cs-pro-workspace-panels .label { color: var(--text-3); font-size: var(--text-xs); letter-spacing: 0; text-transform: none; }
 .cs-pro-workspace-panels .align-row { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: var(--radius-sm); background: var(--panel-2); width: max-content; }
 .cs-pro-workspace-panels .align-row .icon-btn { width: 36px; height: 36px; color: var(--text-2); }
+
+/* Wide-screen workbench: properties have an address; they never cover a wire. */
+.editor[data-docked-inspector="true"] { --inspector-rail-width: 288px; }
+.editor[data-docked-inspector="true"] > .stage > .canvas-wrap,
+.editor[data-docked-inspector="true"] > .stage > .scene3d,
+.editor[data-docked-inspector="true"] > .stage > .cs-physical-board { right: var(--inspector-rail-width); }
+.editor[data-docked-inspector="true"] > .stage > .cs-editor-dock { right: calc(var(--inspector-rail-width) + 16px); }
+.editor[data-docked-inspector="true"] .cs-workbench-welcome { left: calc((100% - var(--inspector-rail-width)) / 2); }
+.cs-pro-workspace-panels[data-docked="true"] {
+  inset: 0 0 0 auto;
+  width: var(--inspector-rail-width);
+  max-height: none;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--panel);
+  box-shadow: none;
+  overflow-y: auto;
+}
+.cs-inspector-idle { display: grid; gap: 12px; padding: 20px; color: var(--text-2); }
+.cs-inspector-idle h2 { margin: 0 0 24px; font-size: 13px; font-weight: 600; color: var(--text); }
+.cs-inspector-idle > svg { color: var(--text-3); }
+.cs-inspector-idle p { margin: 0; font-size: 13px; line-height: 1.6; }
+.cs-inspector-idle p.hint { color: var(--text-3); }
+@container work-surface (max-width: 1400px) {
+  .editor[data-docked-inspector="true"] > .stage > .cs-editor-dock {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "tools . zoom" "parts parts parts";
+    row-gap: 8px;
+  }
+  .editor[data-docked-inspector="true"] .cs-parts-bar { justify-self: center; }
+}
+/* One bottom work surface instead of three floating trays. */
+.editor[data-docked-inspector="true"] > .stage > .cs-editor-dock {
+  left: 0;
+  right: var(--inspector-rail-width);
+  bottom: 0;
+  padding: 6px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  pointer-events: auto;
+}
+.editor[data-docked-inspector="true"] .cs-editor-dock .cs-dock-cluster,
+.editor[data-docked-inspector="true"] .cs-editor-dock .cs-parts-bar {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* The identity thumbnail is a symbol, not a second (stale) live reading. */
+.cs-insp-art [data-light-state] text { display: none; }

@@ -113,7 +113,8 @@ describe("discoverable signal control", () => {
     act(() => button.click());
     act(() => container.querySelector<HTMLInputElement>('input[value="contextual"]')!.click());
     expect(container.querySelector('input[value="contextual"]')?.getAttribute("aria-label")).toBe("On selection");
-    expect(container.textContent).toContain("Label the pins of the part you select with 0 or 1.");
+    expect(container.textContent).toContain("Show current values on the selected part’s pins.");
+    expect(container.textContent).toContain("Moving markers do not measure electrical travel time.");
     act(() => container.querySelector<HTMLButtonElement>('[aria-label="Close"]')!.click());
     expect(button.classList.contains("on")).toBe(true);
     expect(button.textContent).toBe("Values On selection");

@@ -193,7 +193,13 @@ it("edits individual input inversion and facing while preserving wires and Undo"
   expect(engine.value(engine.netAt("gate", "o", "out"), 1)).toEqual({ v: 0, u: 0 });
   act(() => undo());
   expect(host.querySelector<HTMLInputElement>('input[aria-label="Negate input B"]')!.checked).toBe(false);
+  const appearance = host.querySelector<HTMLDetailsElement>("[data-inspector-appearance]")!;
+  expect(appearance.open).toBe(false);
+  expect(appearance.querySelector("summary")?.textContent).toBe("Appearance");
+  expect(appearance.contains(checkbox)).toBe(false);
+  act(() => { appearance.open = true; appearance.dispatchEvent(new Event("toggle")); });
   const facing = host.querySelector<HTMLSelectElement>('select[aria-label="Facing"]')!;
+  expect(appearance.contains(facing)).toBe(true);
   act(() => { facing.value = "2"; facing.dispatchEvent(new Event("change", { bubbles: true })); });
   expect(activeCircuit().parts.find(part => part.id === "gate")!.rot).toBe(2);
   expect(activeCircuit().wires).toEqual(project.circuits.main!.wires);
@@ -209,4 +215,51 @@ it("commits a changed ROM word and moves focus to the next address with ArrowDow
   input.focus(); type(input, "A5"); key(input, "ArrowDown");
   expect(activeCircuit().parts[0]!.props.data).toBe("a5 1 2 3");
   expect(document.activeElement?.getAttribute("aria-label")).toBe("Address 1");
+});
+
+
+describe("predictable setting controls", () => {
+  it("steps the typed draft once and keeps invalid drafts for correction", () => {
+    mount(fixture([part("n", "number", { bits: 8 })]), "n");
+    act(() => button("Custom").click());
+    const input = field("Bits");
+    type(input, "12");
+    act(() => button("Bits +").click());
+    expect(activeCircuit().parts[0]!.props.bits).toBe(13);
+    expect(editor.get().past).toHaveLength(1);
+    type(input, "oops");
+    act(() => button("Bits +").click());
+    expect(input.value).toBe("oops");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(activeCircuit().parts[0]!.props.bits).toBe(13);
+  });
+  it("reveals a custom width restored by Undo after choosing a preset", () => {
+    mount(fixture([part("n", "number", { bits: 3 })]), "n");
+    act(() => button("Bits: 8").click());
+    expect(field("Bits")).toBeUndefined();
+    act(() => undo());
+    expect(field("Bits").value).toBe("3");
+    expect(button("Custom").getAttribute("aria-pressed")).toBe("true");
+  });
+});
+
+it("keeps cosmetic controls in Appearance without hiding functional screen colour mode", () => {
+  mount(fixture([part("lamp", "led")]), "lamp");
+  const appearance = host.querySelector<HTMLDetailsElement>("[data-inspector-appearance]")!;
+  expect(appearance.open).toBe(false);
+  expect(appearance.querySelectorAll(".swatch").length).toBeGreaterThan(1);
+  expect(appearance.contains(host.querySelector(".cs-inspector-signals"))).toBe(false);
+  act(() => { appearance.open = true; });
+  const swatch = appearance.querySelector<HTMLButtonElement>(".swatch")!;
+  const colour = swatch.getAttribute("aria-label")!.replace("Colour ", "");
+  act(() => swatch.click());
+  expect(activeCircuit().parts[0]!.props.color).toBe(colour);
+  act(undo);
+  expect(activeCircuit().parts[0]!.props.color).toBeUndefined();
+
+  mount(fixture([part("display", "screen")]), "display");
+  const screenAppearance = host.querySelector("[data-inspector-appearance]")!;
+  const rgb = [...host.querySelectorAll("button")].find(button => button.textContent === "RGB")!;
+  expect(rgb).toBeDefined();
+  expect(screenAppearance.contains(rgb)).toBe(false);
 });

@@ -4,6 +4,8 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { G, type Circuit, type Note, type Project, type Part, type Vec } from "../model/types";
 import { LIBRARY, partGeom, propsOf } from "../model/library";
 import { partBounds, placedPins, roundedPath, routeWire, segmentIsHorizontal } from "../model/geometry";
+import { applyIndicatorAttachment, planIndicatorAttachment, type IndicatorAttachment } from "./moveIndicator";
+import { wireBranchAt, wireBranchVia, wireBranchLeg } from "./wireBranch";
 import { wheelAction } from "./wheel";
 import { hoverTip, type HoverRef } from "./hoverTip";
 import { WireProbes2D } from "./WireProbes2D";
@@ -15,6 +17,7 @@ import {
   cancelGesture,
   commit,
   connect,
+  connectWireBranch,
   editor,
   endGesture,
   engine,
@@ -28,7 +31,7 @@ import {
   setWireViaLive,
   type Camera,
 } from "../state/editor";
-import { createStore, useStore } from "../state/store";
+import { createStore, useStore, uid } from "../state/store";
 import { MachineBase, PartBody, PartLod, SvgDefs, machineRound, partHue, rotTransform, sigColor, type Sig } from "../render/PartBody";
 import { keyState } from "../ui/keys";
 import { viewport } from "./place";
@@ -114,6 +117,9 @@ type Drag =
       vias: Map<string, Vec[]>;
       /** Wires leaving the moving set, for the straight-wire smart guide. */
       anchors: StraightAnchor[];
+      attachmentScene: Scene;
+      originalRotation: Part["rot"];
+      attachment?: IndicatorAttachment | null;
       moved: boolean;
       clicked?: string;
       shiftToggle?: string;
@@ -130,6 +136,8 @@ type Drag =
       cur: Vec;
       target: { part: string; pin: string; dir: "in" | "out"; pos: Vec } | null;
       departed?: boolean;
+      branch?: { wire: string; point: Vec; via: Vec[]; leg: Vec[] };
+      originBranch?: NonNullable<ReturnType<typeof wireBranchAt>> & { wire: string };
       /** Dragging the loose end of an existing wire (the `from` above is its fixed end). */
       reattach?: { wire: string; end: "from" | "to" };
     }
@@ -771,13 +779,23 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
       const { origin, vias } = captureSelectionMove(cur, sel);
       beginGesture();
       const anchors = origin.size <= 40 ? straightAnchors(scene, new Set(origin.keys())) : [];
-      drag.current = { type: "move", gx: w.x / G, gy: w.y / G, origin, vias, anchors, moved: false, clicked: id, shiftToggle, inputAction, before: s.selection, sx, sy };
+      drag.current = { type: "move", gx: w.x / G, gy: w.y / G, origin, vias, anchors, attachmentScene: scene, originalRotation: cur.parts.find((p) => p.id === id)?.rot ?? 0, moved: false, clicked: id, shiftToggle, inputAction, before: s.selection, sx, sy };
       return;
     }
 
     const wire = wireAt(target, w);
     if (wire) {
       const wid = wire.wire.id;
+      if (tool === "wire") {
+        const branch = wireBranchAt(wire, { x: w.x / G, y: w.y / G });
+        const source = pinOf(wire.wire.from.part, wire.wire.from.pin);
+        if (branch && source) {
+          const pin = { ...source, pos: branch.point, dir: branch.horizontal ? { x: 0, y: -1 } : { x: 1, y: 0 } };
+          drag.current = { type: "wire", from: { ...wire.wire.from, dir: "out" }, pin, cur: w, target: null, originBranch: { ...branch, wire: wid } };
+          setDragView({ ...drag.current });
+        }
+        return;
+      }
       if (e.shiftKey) {
         editor.set({ selection: s.selection.includes(wid) ? s.selection.filter((x) => x !== wid) : [...s.selection, wid] });
         return;
@@ -858,7 +876,21 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
       const dy = snap.dy;
       if (!d.moved) d.moved = true;
       setGuide((previous) => previous?.x0 === snap.guide?.x0 && previous?.x1 === snap.guide?.x1 && previous?.y === snap.guide?.y ? previous : snap.guide);
-      live((c) => applySelectionMove(c, d, dx, dy));
+      live((c) => {
+        let moved = applySelectionMove(c, d, dx, dy);
+        d.attachment = null;
+        if (d.origin.size === 1 && d.clicked) {
+          moved = { ...moved, parts: moved.parts.map((p) => p.id === d.clicked ? { ...p, rot: d.originalRotation } : p) };
+          const part = moved.parts.find((p) => p.id === d.clicked);
+          if (part && !e.metaKey && !e.ctrlKey) {
+            d.attachment = planIndicatorAttachment(moved, project, part, { x: w.x / G, y: w.y / G }, 10 / (z * G), d.attachmentScene);
+            const plan = d.attachment;
+            if (plan) moved = { ...moved, parts: moved.parts.map((p) => p.id === part.id ? plan.part : p) };
+          }
+        }
+        return moved;
+      });
+      setDragView({ ...d });
     } else if (d.type === "seg") {
       d.cur = { x: w.x / G, y: w.y / G };
       if (!d.moved && Math.hypot(sx - d.sx, sy - d.sy) < (e.pointerType === "touch" ? TOUCH_SLOP_PX : 4)) return;
@@ -878,6 +910,15 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
       if (Math.hypot(w.x - d.pin.pos.x * G, w.y - d.pin.pos.y * G) * editor.get().camera.zoom > 16) d.departed = true;
       const near = nearestPin(w, d.departed ? undefined : d.from);
       d.target = near ? { part: near.part, pin: near.spec.id, dir: near.spec.dir, pos: near.pos } : null;
+      d.branch = undefined;
+      if (!near && d.from.dir === "in" && !d.reattach) {
+        const wire = pickWire(scene, { x: w.x / G, y: w.y / G }, Math.max(0.25, 10 / (editor.get().camera.zoom * G)));
+        const branch = wire && wireBranchAt(wire, { x: w.x / G, y: w.y / G });
+        if (wire && branch) {
+          d.branch = { wire: wire.wire.id, point: branch.point, via: wireBranchVia(branch, d.pin), leg: wireBranchLeg(branch, d.pin) };
+          d.target = { ...wire.wire.from, dir: "out", pos: branch.point };
+        }
+      }
       setDragView({ ...d });
     }
   };
@@ -900,6 +941,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
     setGuide(null);
     if (!d) return;
     if (d.type === "move") {
+      if (d.moved && d.attachment) live((c) => applyIndicatorAttachment(c, d.attachment!, uid("w_")));
       endGesture();
       if (!d.moved && d.clicked) {
         const part = partOf(d.clicked);
@@ -937,7 +979,11 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
       if (d.target && reattachWire(d.reattach.wire, d.reattach.end, { part: d.target.part, pin: d.target.pin })) sfx("connect");
     } else if (d.type === "wire") {
       if (d.target) {
-        if (connect(d.from, d.target)) sfx("connect");
+        const targetPin = pinOf(d.target.part, d.target.pin);
+        const changed = d.branch ? connectWireBranch(d.branch.wire, d.from, d.branch.via)
+          : d.originBranch && targetPin ? connectWireBranch(d.originBranch.wire, d.target, wireBranchVia(d.originBranch, targetPin))
+          : connect(d.from, d.target);
+        if (changed) sfx("connect");
         else {
           const a: AdapterPin = { part: d.from.part, pin: d.from.pin, dir: d.from.dir };
           const b: AdapterPin = { part: d.target.part, pin: d.target.pin, dir: d.target.dir };
@@ -1089,10 +1135,10 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
   const draftPath = useMemo(() => {
     if (!wireDraft) return null;
     const a = wireDraft.pin;
-    const target = wireDraft.target ? scene.pinByKey.get(`${wireDraft.target.part}:${wireDraft.target.pin}`) : undefined;
-    if (wireDraft.target && !target) return null;
+    const target = wireDraft.target && !wireDraft.branch ? scene.pinByKey.get(`${wireDraft.target.part}:${wireDraft.target.pin}`) : undefined;
+    if (wireDraft.target && !target && !wireDraft.branch) return null;
     const owner = target?.part === wireDraft.from.part ? circuit.parts.find(part => part.id === wireDraft.from.part) : undefined;
-    const pts = wireDraftPoints(a, { x: wireDraft.cur.x / G, y: wireDraft.cur.y / G }, target, owner ? partBounds(owner, project) : undefined);
+    const pts = wireDraft.branch?.leg ?? (wireDraft.originBranch && target ? wireBranchLeg(wireDraft.originBranch, target) : null) ?? wireDraftPoints(a, { x: wireDraft.cur.x / G, y: wireDraft.cur.y / G }, target, owner ? partBounds(owner, project) : undefined);
     return roundedPath(pts.map((p) => ({ x: p.x * G, y: p.y * G })), 6);
   }, [wireDraft, scene, circuit, project]);
 
@@ -1175,7 +1221,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
   );
   const draftFrom = wireDraft?.from;
   const draftPin = wireDraft?.pin;
-  const draftTarget = wireDraft?.target ? `${wireDraft.target.part}:${wireDraft.target.pin}` : null;
+  const draftTarget = wireDraft?.target && !wireDraft.branch ? `${wireDraft.target.part}:${wireDraft.target.pin}` : null;
   const draftMisfit = wireAssessment?.status === "width-mismatch";
   /** Pins at either end of a wire whose widths disagree: their pads show the error red, like the wire. */
   const wrongWidth = useMemo(() => {
@@ -1196,7 +1242,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
                   // A wired pad is filled with the live colour of the wire seated in it.
                   const net = connected ? (nets.pin[p.idx] ?? -1) : -1;
                   const color = !connected ? "" : wrongWidth.has(p.key) ? "var(--sig-err)" : net >= 0 ? sigColor({ ...netVal(net, p.spec.width), w: p.spec.width }) : p.spec.width > 1 ? "var(--sig-bus)" : "var(--sig-low)";
-                  return <PinView key={p.key} pin={p} connected={connected} color={color} compatible={compatible} dimmed={dimmed} isTarget={isTarget} misfit={misfit} tone={isTarget ? wireTone : "ready"} hovered={hoverPin === p.key || draftPin?.key === p.key} zoom={z} />;
+                  return <PinView key={p.key} indicator={info.part.kind === "led"} pin={p} connected={connected} color={color} compatible={compatible} dimmed={dimmed} isTarget={isTarget} misfit={misfit} tone={isTarget ? wireTone : "ready"} hovered={hoverPin === p.key || draftPin?.key === p.key} zoom={z} />;
                 }),
               )}
             </g>
@@ -1299,6 +1345,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
               </g>
             ) : null;
           })}
+          {(wireDraft?.branch || wireDraft?.originBranch) && <circle data-wire-branch-preview="" cx={(wireDraft.branch ?? wireDraft.originBranch)!.point.x * G} cy={(wireDraft.branch ?? wireDraft.originBranch)!.point.y * G} r={5 / z} fill={wireAssessment?.ok ? "var(--sig-high)" : "var(--sig-x)"} stroke="var(--panel)" strokeWidth={2 / z} pointerEvents="none" />}
           {segHi && <line className="ix-seg-hover" x1={segHi.a.x} y1={segHi.a.y} x2={segHi.b.x} y2={segHi.b.y} pointerEvents="none" />}
 
           {/* Notes */}
@@ -1351,6 +1398,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
           )}
           {project.levelId === "wire" && !project.sandbox && active === project.main && <WireGuide2D scene={scene} camera={cam} width={size.w} height={size.h} />}
 
+          {dragView?.type === "move" && dragView.attachment && <path data-indicator-attachment-preview="" d={roundedPath(dragView.attachment.leg.map((p) => ({ x: p.x * G, y: p.y * G })), 8)} fill="none" stroke="var(--sig-high)" strokeWidth={3 / z} strokeDasharray={`${5 / z} ${4 / z}`} pointerEvents="none" />}
           {guide && <line className="cs-smart-guide" x1={(guide.x0 - 3) * G} y1={guide.y * G} x2={(guide.x1 + 3) * G} y2={guide.y * G} pointerEvents="none" />}
           {dragView?.type === "marquee" && (
             <rect
@@ -1521,6 +1569,7 @@ export const PIN_PAD = { along: 7, across: 4 };
  * read as one conductor that ends in the part. When a wire lands, the pad fills with a one-step seat.
  */
 const PinView = memo(function PinView({
+  indicator = false,
   pin: p,
   connected,
   color,
@@ -1533,6 +1582,7 @@ const PinView = memo(function PinView({
   zoom,
 }: {
   pin: PinInfo;
+  indicator?: boolean;
   connected: boolean;
   color: string;
   compatible: boolean;
@@ -1563,7 +1613,7 @@ const PinView = memo(function PinView({
     <g transform={`translate(${p.pos.x * G} ${p.pos.y * G})`} data-pin-width={width > 1 ? width : undefined} className={dimmed ? "cs-pin-dim" : undefined}>
       <circle r={9 / zoom} className="pin-hit" data-pin={p.spec.id} data-part-of={p.part} />
       {ring && <rect x={-w / 2 - 2} y={-h / 2 - 2} width={w + 4} height={h + 4} rx={2} className={`pin-halo${isTarget ? " target" : ""}${misfit ? " cs-pin-misfit" : ""}`} data-wire-tone={tone} />}
-      <rect
+      {indicator && !lit && !ring ? (!connected && <path d={horizontal ? `M0 ${-2 * k} V${2 * k}` : `M${-2 * k} 0 H${2 * k}`} stroke="var(--pin-idle)" strokeWidth={1.4 * k} pointerEvents="none" />) : <rect
         key={connected ? "wired" : "open"}
         x={-w / 2}
         y={-h / 2}
@@ -1576,7 +1626,7 @@ const PinView = memo(function PinView({
         fill={connected ? color : "var(--part-bg)"}
         stroke={misfit ? "var(--sig-x)" : lit ? "var(--accent)" : connected ? color : "var(--pin-idle)"}
         strokeWidth={lit ? 1.4 : 1}
-      />
+      />}
       {width > 1 && !connected && (
         <text x={horizontal ? p.dir.x * (along / 2 + 3) : across / 2 + 3} y={horizontal ? -across / 2 - 4 : p.dir.y * (along / 2 + 3)} className="cs-port-count" textAnchor={horizontal ? (p.dir.x > 0 ? "start" : "end") : "start"} dominantBaseline="central">
           {width}

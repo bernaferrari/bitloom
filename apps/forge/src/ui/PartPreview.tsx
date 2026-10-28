@@ -8,9 +8,9 @@ import { unlockedParts, useResearchVersion } from "../game/research";
 import { editor } from "../state/editor";
 import { useStore } from "../state/store";
 
-export const PartPreview = memo(function PartPreview({ kind, chip, className }: { kind: string; chip?: Circuit; className?: string }) {
+export const PartPreview = memo(function PartPreview({ kind, chip, className, properties }: { kind: string; chip?: Circuit; className?: string; properties?: Part["props"] }) {
   const def = LIBRARY[kind];
-  const props = def ? { ...def.defaults } : { circuit: chip?.id ?? "" };
+  const props = def ? { ...def.defaults, ...properties } : { circuit: chip?.id ?? "" };
   const g = chip ? chipGeom(chip, editor.get().project) : def ? def.geom(props) : { w: 4, h: 2, pins: [] };
   const part: Part = { id: "preview", kind, x: 0, y: 0, rot: 0, props };
   const pad = 6;

@@ -44,12 +44,13 @@ export function PlacementGhost({ stage }: { stage: RefObject<HTMLElement | null>
   const gx = w ? w.x / G : 0;
   const gy = w ? w.y / G : 0;
   // The free-spot search reads every part: run it only when the snapped spot (or the board) changes.
-  const raw = placing && w ? ghostRect(placing.kind, placing.chip, placing.rot, gx, gy) : null;
+  const raw = placing && w ? { ...ghostRect(placing.kind, placing.chip, placing.rot, gx, gy), rotation: placing.rot, props: {} } : null;
   const r = useMemo(
     () => (raw && placing && !project.workshop ? (heldLanding(gx, gy) ?? raw) : raw),
-    [raw?.x, raw?.y, placing, project],
+    [raw?.x, raw?.y, gx, gy, placing, project],
   );
   if (!placing || !pt || !r) return null;
+  const rotation = r.rotation;
   const z = cam.zoom;
   const left = (r.x * G - cam.x) * z;
   const top = (r.y * G - cam.y) * z;
@@ -64,10 +65,10 @@ export function PlacementGhost({ stage }: { stage: RefObject<HTMLElement | null>
     >
       <div
         key={stamp}
-        className={`gm-ghost-art${(true) && (r.gw * G * z + pad * 2) != null ? " forge-layout-width" : ''}${(true) && (r.gh * G * z + pad * 2) != null ? " forge-layout-height" : ''}${(true) && (`translate(-50%, -50%) rotate(${placing.rot * 90}deg)`) != null ? " forge-layout-transform" : ''}`}
-        style={({ "--forge-layout-width": layoutLength(r.gw * G * z + pad * 2), "--forge-layout-height": layoutLength(r.gh * G * z + pad * 2), "--forge-layout-transform": `translate(-50%, -50%) rotate(${placing.rot * 90}deg)` } as CSSProperties)}
+        className={`gm-ghost-art${(true) && (r.gw * G * z + pad * 2) != null ? " forge-layout-width" : ''}${(true) && (r.gh * G * z + pad * 2) != null ? " forge-layout-height" : ''}${(true) && (`translate(-50%, -50%) rotate(${rotation * 90}deg)`) != null ? " forge-layout-transform" : ''}`}
+        style={({ "--forge-layout-width": layoutLength(r.gw * G * z + pad * 2), "--forge-layout-height": layoutLength(r.gh * G * z + pad * 2), "--forge-layout-transform": `translate(-50%, -50%) rotate(${rotation * 90}deg)` } as CSSProperties)}
       >
-        <PartPreview kind={placing.kind} chip={chip} />
+        <PartPreview kind={placing.kind} chip={chip} properties={r.props} />
       </div>
     </div>
   );

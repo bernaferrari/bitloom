@@ -1,6 +1,8 @@
-import { G, type Part } from "../model/types";
+import { buildScene, pickWire, type WireInfo, type Scene } from "./scene";
+import { wireBranchAt, wireBranchVia } from "./wireBranch";
+import { G, type Circuit, type Project, type Rot, type Part } from "../model/types";
 import { LIBRARY, chipGeom, partName } from "../model/library";
-import { partBounds } from "../model/geometry";
+import { partBounds, placedPins } from "../model/geometry";
 import { activeCircuit, addPart, addPartConnected, editor, toast, type QuickAdd } from "../state/editor";
 import { sfx } from "../ui/sound";
 import { resolveConnectionPort } from "../model/connection";
@@ -38,21 +40,56 @@ export function freeSpotFor(x: number, y: number, size: { w: number; h: number }
   return nearestFreeSpot(x, y, { w: size.w, h: size.h + 1 }, takenBoxes(activeCircuit(state).parts, state.project));
 }
 
+export interface PlacementTarget { wire?: WireInfo | null; tolerance?: number }
+
+let placementScene: { project: Project; circuit: Circuit; scene: Scene } | null = null;
+function indicatorBranch(wx: number, wy: number, options?: PlacementTarget) {
+  const state = editor.get(), circuit = activeCircuit(state), kind = state.placing?.kind;
+  if (state.view === "pcb" || state.project.workshop || !kind || !["led", "probe", "hex"].includes(kind)) return null;
+  if (placementScene?.project !== state.project || placementScene.circuit !== circuit)
+    placementScene = { project: state.project, circuit, scene: buildScene(circuit, state.project) };
+  const wire = options?.wire !== undefined ? options.wire : pickWire(placementScene.scene, { x: wx, y: wy }, options?.tolerance ?? 10 / (state.camera.zoom * G));
+  if (!wire) return null;
+  const width = placementScene.scene.pinByKey.get(`${wire.wire.from.part}:${wire.wire.from.pin}`)?.spec.width;
+  if (!width || (kind === "led" && width !== 1) || (kind === "hex" && width !== 4)) return null;
+  const branch = wireBranchAt(wire, { x: wx, y: wy });
+  return branch ? { ...branch, from: wire.wire.from, width } : null;
+}
+
 /** Where the held part would really land for a pointer at a world point: the ghost, nudged clear of other parts. */
-export function heldLanding(wx: number, wy: number) {
+export function heldLanding(wx: number, wy: number, options?: PlacementTarget) {
   const p = editor.get().placing;
   if (!p) return null;
-  const r = ghostRect(p.kind, p.chip, p.rot, wx, wy);
-  const spot = freeSpotFor(r.x, r.y, r);
-  return { ...r, x: spot.x, y: spot.y, nudged: spot.x !== r.x || spot.y !== r.y };
+  const branch = indicatorBranch(wx, wy, options);
+  const props: Part["props"] = branch && p.kind === "probe" ? { bits: branch.width } : {};
+  const raw = ghostRect(p.kind, p.chip, p.rot, wx, wy);
+  // Face the indicator terminal toward the tapped conductor. R rotates relative to this default.
+  const rotation = branch ? (((branch.horizontal ? 3 : 0) + p.rot) % 4) as Rot : p.rot;
+  const geom = branch ? LIBRARY[p.kind]!.geom({ ...LIBRARY[p.kind]!.defaults, ...props }) : null;
+  const r = geom ? { ...raw, gw: geom.w, gh: geom.h, w: rotation % 2 ? geom.h : geom.w, h: rotation % 2 ? geom.w : geom.h } : raw;
+  const pin = branch ? placedPins({ id: "preview", kind: p.kind, x: 0, y: 0, rot: rotation, props }, editor.get().project)[0]! : null;
+  let x = branch && pin ? Math.round(branch.point.x - pin.dir.x * 2 - pin.pos.x) : r.x;
+  let y = branch && pin ? Math.round(branch.point.y - pin.dir.y * 2 - pin.pos.y) : r.y;
+  // Explicit rotations may need an elbow, but must not put the lens over the through-wire.
+  if (branch && pin && branch.horizontal && pin.dir.y === 0) y = Math.round(branch.point.y - r.h - 2);
+  if (branch && pin && !branch.horizontal && pin.dir.x === 0) x = Math.round(branch.point.x + 2);
+  const spot = freeSpotFor(x, y, r);
+  return { ...r, x: spot.x, y: spot.y, rotation, nudged: spot.x !== r.x || spot.y !== r.y, props, branch };
 }
 
 /** Click-to-place: stamp the held part at the nearest clear spot under the pointer. */
-export function placeHeldFree(wx: number, wy: number) {
+export function placeHeldFree(wx: number, wy: number, options?: PlacementTarget) {
   // The Workshop floor has its own tile rules.
   if (editor.get().project.workshop) return placeHeld(wx, wy);
-  const landing = heldLanding(wx, wy);
+  const landing = heldLanding(wx, wy, options);
   if (!landing) return null;
+  if (landing.branch) {
+    const kind = editor.get().placing!.kind;
+    const pin = placedPins({ id: "preview", kind, x: landing.x, y: landing.y, rot: landing.rotation, props: landing.props }, editor.get().project)[0]!;
+    const result = addPartConnected(kind, landing.x, landing.y, landing.props, { from: { ...landing.branch.from, dir: "out" }, pin: "i", rot: landing.rotation, via: wireBranchVia(landing.branch, pin) });
+    sfx("connect");
+    return result.part.id;
+  }
   return placeHeld(landing.x + landing.w / 2, landing.y + landing.h / 2);
 }
 

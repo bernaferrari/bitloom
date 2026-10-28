@@ -53,19 +53,21 @@ describe("professional construction controls", () => {
   it("lets a clockless circuit pause and advance one real propagation step", () => {
     act(() => { addPart("switch", 4, 4); root.render(<TopBar panelsOpen={false} onTogglePanels={() => {}} panelsId="panels" />); });
     const original = editor.get().project;
-    expect(button("Next gate")).toBeNull();
-    expect(button("Slow motion")).toBeNull();
+    expect(button("Next wave")).toBeNull();
+    expect(button("Explain propagation")).toBeNull();
     click(button("More"));
-    const slow = option("Slow motion");
+    const slow = option("Explain propagation");
     expect(slow.getAttribute("aria-pressed")).toBe("false");
     click(slow);
     expect(slow.getAttribute("aria-pressed")).toBe("true");
-    expect(button("Slow motion").getAttribute("aria-pressed")).toBe("true");
+    expect(button("Explain propagation").getAttribute("aria-pressed")).toBe("true");
+    expect(host.querySelector('[data-simulation-mode="propagation"]')).not.toBeNull();
+    expect(host.textContent).toContain("This is not physical delay.");
     expect(editor.get().running).toBe(false);
     const source = original.circuits[original.main]!.parts[0]!;
     act(() => engine.setInput(source.id, 1));
     expect(engine.value(engine.netAt(source.id, "o", "out"), 1).v).toBe(0);
-    const next = button("Next gate");
+    const next = button("Next wave");
     expect(next).not.toBeNull();
     expect(next.disabled).toBe(false);
     const waves = engine.waves;
@@ -116,7 +118,11 @@ describe("professional construction controls", () => {
       root.render(<Toolbar />);
       editor.set({ placing: { kind: "and", rot: 0 } });
     });
-    expect(button("Wire")).toBeNull();
+    click(button("Wire"));
+    expect(editor.get().tool).toBe("wire");
+    expect(editor.get().placing).toBeNull();
+    expect(button("Select").getAttribute("aria-pressed")).toBe("false");
+    expect(button("Wire").getAttribute("aria-pressed")).toBe("true");
     click(button("Hand"));
     expect(editor.get().placing).toBeNull();
     expect(editor.get().tool).toBe("hand");
@@ -125,12 +131,15 @@ describe("professional construction controls", () => {
     expect(editor.get().past).toHaveLength(0);
   });
 
-  it("offers working Add and history in3D without presenting unsupported tool modes", () => {
+  it("offers selection, branching, Add and history in 3D", () => {
     const onAdd = vi.fn();
     act(() => { editor.set({ view: "3d" }); root.render(<Toolbar onAdd={onAdd} />); });
-    expect(button("Select")).toBeNull();
     expect(button("Hand")).toBeNull();
-    expect(button("Wire")).toBeNull();
+    click(button("Wire"));
+    expect(editor.get().tool).toBe("wire");
+    expect(button("Wire")?.getAttribute("aria-pressed")).toBe("true");
+    click(button("Select"));
+    expect(editor.get().tool).toBe("select");
     click(button("Add part"));
     expect(onAdd).toHaveBeenCalledOnce();
     act(() => addPart("not", 5, 5));
@@ -226,7 +235,7 @@ describe("project options disclosure", () => {
     expect(button("Step")).toBeNull();
     expect(cluster.querySelector(".cs-sim-speed")).toBeNull();
     expect(cluster.querySelector(".cs-sim-cycle")).toBeNull();
-    expect(button("Slow motion")).toBeNull();
+    expect(button("Explain propagation")).toBeNull();
     expect(cluster.contains(button("Reset"))).toBe(true);
     act(() => addPart("clock", 0, 0));
     const project = editor.get().project, history = editor.get().past;
@@ -284,16 +293,16 @@ describe("project options disclosure", () => {
     expect(editor.get().past).toBe(history);
   });
 
-  it("keeps view choices and analysis secondary, preserves the document, and restores disclosure focus", () => {
+  it("keeps views available and analysis secondary, preserves the document, and restores disclosure focus", () => {
     const details = vi.fn();
     act(() => root.render(<><TopBar panelsOpen={false} onTogglePanels={() => {}} panelsId="panels" onShowCircuitDetails={details} /><BottomPanel /></>));
     const project = editor.get().project;
-    expect(button("3D")).toBeNull();
+    expect(button("3D").getAttribute("aria-pressed")).toBe("false");
     expect(host.querySelector(".forge-bottom")).toBeNull();
     const more = button("More");
     click(more);
     expect(button("Schematic").getAttribute("aria-pressed")).toBe("true");
-    click(button("3D"));
+    click(host.querySelector<HTMLButtonElement>('.cs-more-view[aria-label="3D"]')!);
     expect(editor.get().view).toBe("3d");
     expect(document.activeElement).toBe(more);
     click(more);

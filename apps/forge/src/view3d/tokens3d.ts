@@ -21,7 +21,7 @@ export const PAL = {
   partStroke: "#2c3442",
   knob: "#ffffff",
   btnCap: "#e3e6eb",
-  switchOnBg: "#1fa971",
+  switchOnBg: "#16835b",
   switchOffBg: "#d5d9e0",
   ledOff: "#e6e8ec",
   bulbOn: "#ffc93c",
@@ -32,8 +32,8 @@ export const PAL = {
   /** The quiet well a value sits in on probes, number inputs and driven inputs (--board-field). */
   field: "#f1efe8",
   segOff: "#2a313d",
-  high: "#1fa971",
-  low: "#c3c8d0",
+  high: "#16835b",
+  low: "#77808e",
   bus: "#2f7fd8",
   x: "#d98a00",
   err: "#e5484d",
@@ -84,7 +84,7 @@ export const MACHINE_FINISH = {
 
 /** Cable and control colours: identical to --sig-* so a 1 is the same green in every view. */
 export const MACHINE_SIGNAL = {
-  high: "#1fa971",
+  high: "#16835b",
   low: "#bcc2cb",
   bus: "#2f7fd8",
   x: "#d98a00",

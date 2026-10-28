@@ -2,6 +2,9 @@ import type { Locale } from "../i18n";
 
 type Translations = readonly [string, string, string, string, string, string];
 const copy = {
+  indicatorModel: ["Logic indicator: reads one bit. It does not simulate LED current, resistance, or power wiring.", "Indicador lógico: lê um bit. Não simula corrente, resistência ou alimentação de um LED.", "Indicateur logique : lit un bit. Il ne simule ni le courant, ni la résistance, ni l’alimentation d’une LED.", "लॉजिक संकेतक: एक बिट पढ़ता है। यह LED का करंट, प्रतिरोध या बिजली की वायरिंग सिमुलेट नहीं करता।", "邏輯指示燈：讀取一個位元，不模擬 LED 電流、電阻或電源接線。", "逻辑指示灯：读取一位，不模拟 LED 电流、电阻或电源接线。"],
+  defaultValue: ["Unconnected → {value}", "Desconectado → {value}", "Non connecté → {value}", "असंबद्ध → {value}", "未連接 → {value}", "未连接 → {value}"],
+  risingEdge: ["Clock edge: 0 → 1", "Borda do clock: 0 → 1", "Front d’horloge : 0 → 1", "क्लॉक एज: 0 → 1", "時脈邊緣：0 → 1", "时钟边沿：0 → 1"],
   title: ["Value now", "Valor agora", "Valeur actuelle", "अभी का मान", "目前的值", "当前值"],
   settings: ["Settings", "Ajustes", "Réglages", "सेटिंग", "設定", "设置"],
   trace: ["Connected to", "Conectado a", "Relié à", "किससे जुड़ा है", "連接到", "连接到"],
@@ -24,7 +27,7 @@ const copy = {
   unconnected: ["No source connected", "Sem fonte conectada", "Aucune source connectée", "कोई स्रोत जुड़ा नहीं है", "尚未連接來源", "尚未连接来源"],
   unused: ["No destinations yet", "Ainda sem destinos", "Aucune destination", "अभी कोई गंतव्य नहीं", "尚無目的地", "尚无目标"],
   defaultInput: ["Uses its default input", "Usa o valor padrão da entrada", "Utilise l’entrée par défaut", "डिफ़ॉल्ट इनपुट का उपयोग", "使用預設輸入", "使用默认输入"],
-  unknown: ["X means this signal is not fully known.", "X indica um sinal ainda não totalmente conhecido.", "X indique un signal partiellement inconnu.", "X का अर्थ है कि सिग्नल पूरी तरह ज्ञात नहीं है।", "X 表示訊號尚未完全確定。", "X 表示信号尚未完全确定。"],
+  unknown: ["X means this signal is not fully known. It is not the same as 0.", "X indica um sinal ainda não totalmente conhecido. Não é o mesmo que 0.", "X indique un signal partiellement inconnu. Ce n’est pas 0.", "X का अर्थ है कि सिग्नल पूरी तरह ज्ञात नहीं है। यह 0 नहीं है।", "X 表示訊號尚未完全確定，並不等於 0。", "X 表示信号尚未完全确定，并不等于 0。"],
   bitwise: ["Applies separately to each bit position.", "Aplica-se separadamente a cada posição de bit.", "S’applique séparément à chaque position de bit.", "हर बिट स्थान पर अलग से लागू होता है।", "分別套用到每一個位元位置。", "分别应用到每一个位位置。"],
   mismatch: ["The wire brings {from} but this pin takes {to}. Use a Splitter to pick bits, or set both to the same Bits.", "O fio traz {from}, mas este pino recebe {to}. Use um Separador para escolher bits, ou ajuste os dois para os mesmos Bits.", "Le fil apporte {from}, mais cette broche en prend {to}. Utilisez un séparateur pour choisir les bits, ou réglez les deux sur les mêmes Bits.", "तार {from} लाता है, पर यह पिन {to} लेता है। बिट चुनने के लिए Splitter लगाएँ, या दोनों के Bits एक जैसे करें।", "導線帶來 {from}，但這個接腳只接收 {to}。用分離器挑出位元，或把兩邊設成相同的位元數。", "导线带来 {from}，但这个引脚只接收 {to}。用分离器挑出位，或把两边设成相同的位数。"],
   moreConnections: ["{n} more connections", "Mais {n} conexões", "{n} autres connexions", "{n} और कनेक्शन", "另外 {n} 條連線", "另外 {n} 条连接"],

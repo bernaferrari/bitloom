@@ -24,12 +24,14 @@
 
 .cs-memory-word { width: 100%; min-width: 0; font: 14px/1.5 var(--mono); font-variant-numeric: tabular-nums; padding: 8px; }
 .cs-memory-word[aria-invalid="true"] { border-color: var(--sig-x); }
-.cs-shared-properties h4 { margin: 0 0 12px; }
-.cs-shared-property { display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: center; gap: 12px; margin-top: 12px; color: var(--text-2); font-size: 12px; }
-.cs-shared-property input, .cs-shared-property select { min-width: 0; width: 100%; font-size: 16px; }
+.cs-shared-properties h4 { margin: 0 0 4px; }
+.cs-shared-property { display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: center; gap: 12px; margin-top: 4px; color: var(--text-2); font-size: 12px; }
+.cs-shared-property .field { min-width: 0; width: 100%; font-size: 16px; }
 
 .cs-pin-order { display: flex; gap: 4px; }
 .cs-pin-order .icon-btn { min-width: 36px; min-height: 36px; font-size: 16px; }
 .cs-insp-seg.seg > label { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; min-width: 44px; padding: 4px 6px; cursor: pointer; font-size: 12px; }
 
 .cs-debug-memory > summary { min-height: 44px; align-content: center; cursor: pointer; }
+
+.cs-shared-property input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); }

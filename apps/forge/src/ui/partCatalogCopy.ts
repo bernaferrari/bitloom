@@ -1,6 +1,8 @@
 import { tx, type Locale, type Text } from "../i18n";
 
 const COPY = {
+  common: { en: "Common parts", pt: "Peças comuns", fr: "Composants courants", hi: "आम पुर्ज़े", "zh-TW": "常用元件", "zh-CN": "常用元件" },
+  estimates: { en: "Show timing & area", pt: "Mostrar tempo e área", fr: "Afficher délais et surface", hi: "समय और क्षेत्र दिखाएँ", "zh-TW": "顯示延遲與面積", "zh-CN": "显示延迟与面积" },
   category: { en: "Filter parts by category", pt: "Filtrar peças por categoria", fr: "Filtrer par catégorie", hi: "श्रेणी से पुर्ज़े चुनें", "zh-TW": "依類別篩選元件", "zh-CN": "按类别筛选元件" },
   all: { en: "All categories", pt: "Todas as categorias", fr: "Toutes les catégories", hi: "सभी श्रेणियाँ", "zh-TW": "所有類別", "zh-CN": "所有类别" },
   results: { en: "Results", pt: "Resultados", fr: "Résultats", hi: "नतीजे", "zh-TW": "搜尋結果", "zh-CN": "搜索结果" },

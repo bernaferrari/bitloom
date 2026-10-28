@@ -25,10 +25,11 @@
   --accent-bg: rgba(67, 82, 214, 0.1);
   --on-accent: #ffffff;
 
-  /* Signals: identical on the board, in panels, tables, timelines and 3D. */
-  --sig-high: #1fa971;
+  /* Signals: identical on the board, in panels, tables, timelines and 3D.
+     A driven zero must read as a connected conductor, not a disabled control. */
+  --sig-high: #16835b;
   --sig-high-ink: #ffffff;
-  --sig-low: #c3c8d0;
+  --sig-low: #77808e;
   --sig-bus: #2f7fd8;
   --sig-x: #d98a00;
   --sig-err: #e5484d;
@@ -175,7 +176,7 @@ html[data-theme="dark"] {
 
   --sig-high: #4ade9b;
   --sig-high-ink: #0f1a14;
-  --sig-low: #4a5163;
+  --sig-low: #8792a6;
   --sig-bus: #5aa9ff;
   --sig-x: #f5b342;
   --sig-err: #ff6b6b;

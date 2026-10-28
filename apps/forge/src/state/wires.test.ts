@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeCircuit, addPart, changeKind, deleteSelection, editor, loadProject, nudgeSelection, reattachWire, redo, setLabel, setWireVia, undo, beginGesture, endGesture, setWireViaLive } from "./editor";
+import { activeCircuit, connectWireBranch, engine, addPart, changeKind, deleteSelection, editor, loadProject, nudgeSelection, reattachWire, redo, setLabel, setWireVia, undo, beginGesture, endGesture, setWireViaLive } from "./editor";
 import { buildScene, computeNets } from "../canvas/scene";
 import { hoverTip } from "../canvas/hoverTip";
 import type { Project } from "../model/types";
@@ -149,5 +149,32 @@ describe("changing a part's type (\"I changed a light to something else\")", () 
     expect(activeCircuit().parts.find((x) => x.id === id)!.label).toBe("Y");
     const id2 = addPart("led", 30, 4);
     expect(activeCircuit().parts.find((x) => x.id === id2)!.label).toBe("W");
+  });
+});
+
+
+describe("signal branches", () => {
+  it("adds a light without interrupting the existing destination, with one Undo", () => {
+    loadProject(fixture(), { fit: false });
+    engine.setInput("s", 1);
+    const before = editor.get().project, original = wire();
+    expect(connectWireBranch("w", { part: "l2", pin: "i" }, [{ x: 12, y: 1 }])).toBe(true);
+    expect(wire()).toBe(original);
+    expect(activeCircuit().wires).toHaveLength(2);
+    for (const id of ["l1", "l2"]) expect(engine.value(engine.netAt(id, "i", "in"), 1)).toMatchObject({ v: 1, u: 0 });
+    const after = editor.get().project;
+    expect(connectWireBranch("w", { part: "l2", pin: "i" }, [])).toBe(true);
+    expect(editor.get().project).toBe(after);
+    undo(); expect(editor.get().project).toBe(before);
+    redo(); expect(editor.get().project).toBe(after);
+    engine.setInput("s", 0);
+    for (const id of ["l1", "l2"]) expect(engine.value(engine.netAt(id, "i", "in"), 1)).toMatchObject({ v: 0, u: 0 });
+  });
+  it("rejects output-to-output branches and missing wires without editing", () => {
+    loadProject(fixture(), { fit: false });
+    const before = editor.get().project;
+    expect(connectWireBranch("w", { part: "s", pin: "o" }, [])).toBe(false);
+    expect(connectWireBranch("missing", { part: "l2", pin: "i" }, [])).toBe(false);
+    expect(editor.get().project).toBe(before);
   });
 });

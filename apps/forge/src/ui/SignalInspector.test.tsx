@@ -2,6 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { LIBRARY } from "../model/library";
 import type { Part, Project, Wire } from "../model/types";
 import { commit, editor, engine, enterChip, fitSignal, loadProject } from "../state/editor";
 import { Inspector } from "./Inspector";
@@ -56,7 +57,7 @@ describe("Inspector observes the real circuit", () => {
     mount([part("a", "switch", {}, "A"), part("g", "not", {}, "Inverter")], [wire("a", "g", "i0")]);
     const before = editor.get();
     const settings = host.querySelector<HTMLElement>(".cs-component-settings")!;
-    const more = host.querySelector<HTMLDetailsElement>(".cs-inspector-more")!;
+    const more = host.querySelector<HTMLDetailsElement>(".cs-inspector-more:not([data-inspector-appearance])")!;
     const trace = host.querySelector<HTMLDetailsElement>(".cs-inspector-trace")!;
     expect(settings.tagName).toBe("SECTION");
     expect(more.open).toBe(false);
@@ -263,5 +264,25 @@ describe("Inspector observes the real circuit", () => {
     follow("Inspect A, port Output");
     expect(editor.get().selection).toEqual(["g"]);
     expect(editor.get().project.id).toBe("another-project");
+  });
+});
+
+
+describe("component library inspection", () => {
+  for (const [kind, def] of Object.entries(LIBRARY)) it(`explains every ${kind} pin from its real geometry`, () => {
+    mount([part("g", kind, { ...def.defaults })], []);
+    const pins = def.geom(def.defaults).pins;
+    expect(host.querySelector(".cs-inspector-identity")?.textContent?.trim()).toBeTruthy();
+    if (!pins.length) return;
+    portDetails();
+    const rows = [...host.querySelectorAll(".cs-inspector-port-metadata > li")];
+    expect(rows).toHaveLength(pins.length);
+    pins.forEach((pin, index) => {
+      const content = rows[index]!.textContent!;
+      expect(content).toContain(pin.dir === "in" ? "Input" : "Output");
+      expect(content).toContain(`${pin.width} bit`);
+      if (pin.clock) expect(content).toContain("Clock edge: 0 → 1");
+      if (pin.dir === "in" && pin.pull !== undefined) expect(content).toContain("Unconnected →");
+    });
   });
 });

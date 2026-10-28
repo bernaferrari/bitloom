@@ -144,6 +144,7 @@ export function TopBar({
       </div>
 
       <div className="forge-right">
+        <CanvasViewSwitch />
         <SimControls />
         {collaboration}
         {!learning && <ShareButton />}
@@ -151,6 +152,19 @@ export function TopBar({
       </div>
     </header>
   );
+}
+
+/** The spatial view is a core editing choice, not an advanced preference. */
+function CanvasViewSwitch() {
+  const t = useT();
+  const view = useStore(editor, state => state.view);
+  return <div className="cs-canvas-view-switch" role="group" aria-label={t("gm.view")}>
+    {VIEWS.filter(option => option.id !== "pcb").map(option => <button key={option.id} type="button"
+      aria-label={t(`view.${option.id}`)} aria-pressed={view === option.id}
+      title={`${t(`view.${option.id}`)} · ⌥${option.key}`} onClick={() => setView(option.id)}>
+      {option.id === "iso" ? "2.5D" : option.id.toUpperCase()}
+    </button>)}
+  </div>;
 }
 
 const VIEW_LABEL: Record<ViewMode, (locale: Locale, t: (key: string) => string) => string> = {
@@ -279,6 +293,7 @@ function MoreMenu({ learning, panelsOpen, panelsId, onTogglePanels, onShowCircui
             <button type="button" className="cs-chrome-option" aria-pressed={slowmo} title={text("slowHint")} onClick={() => editor.set({ slowmo: !slowmo, ...(!slowmo ? { running: false } : {}) })}>
               <I.snail size={18} aria-hidden /><span>{text("slow")}</span><kbd>M</kbd>
             </button>
+            <p className="hint">{text("slowHint")}</p>
           </div>
           <div className="cs-more-col">
             <h3 className="cs-more-label">{text("file")}</h3>
@@ -386,7 +401,7 @@ function SimControls() {
   const clockHelp = hasClock || slowmo ? undefined : editorChromeCopy(locale, "liveHint");
   const speedId = useId();
   return (
-    <div className="sim-controls cs-sim-cluster" role="group" aria-label={t("sim.controls")} data-running={running || undefined}>
+    <div className="sim-controls cs-sim-cluster" role="group" aria-label={t("sim.controls")} data-running={running || undefined} data-simulation-mode={slowmo ? "propagation" : hasClock ? "clock" : "live"}>
       {hasClock || slowmo ? (
         <button
           className={`icon-btn tip cs-sim-run${running ? " on" : ""}`}
@@ -425,7 +440,7 @@ function SimControls() {
             id={speedId}
             className="cs-sim-speed"
             aria-label={t("sim.speed")}
-            title={t("sim.speed")}
+            title={editorChromeCopy(locale, "clockRateHint")}
             value={speed}
             onChange={(event) => editor.set({ speed: Number(event.target.value) })}
           >
@@ -435,7 +450,7 @@ function SimControls() {
               </option>
             ))}
           </select>
-          <output className="cs-sim-cycle" title={t("sim.clockTicks")} aria-live="off">
+          <output className="cs-sim-cycle" title={editorChromeCopy(locale, "stepHint")} aria-live="off">
             {editorChromeCopy(locale, "cycle", { n: String(clockCycles()) })}
           </output>
         </>
@@ -489,18 +504,21 @@ function EditorDock({ onAdd }: { onAdd: () => void }) {
   const showCritical = useStore(editor, (s) => s.showCritical);
   const zoomBy = (f: number) =>
     editor.set((s) => ({ camera: zoomAt(s.camera, viewport.w / 2, viewport.h / 2, f) }));
-  const pick = (next: "select" | "hand") => {
+  const pick = (next: "select" | "hand" | "wire") => {
     cancelPlacing();
     editor.set({ tool: next });
   };
   return (
     <div className="toolbar cs-editor-dock">
       <div className="cs-dock-cluster cs-dock-tools" role="group" aria-label={editorChromeCopy(locale, "tools")}>
-        <button type="button" className="icon-btn tip" data-tip={`${t("tool.select")}  V`} aria-label={t("tool.select")} aria-pressed={tool !== "hand"} onClick={() => pick("select")}>
+        <button type="button" className="icon-btn tip" data-tip={`${t("tool.select")}  V`} aria-label={t("tool.select")} aria-pressed={tool === "select"} onClick={() => pick("select")}>
           <I.select size={18} />
         </button>
         <button type="button" className="icon-btn tip" data-tip={`${t("tool.hand")}  H · Space`} aria-label={t("tool.hand")} aria-pressed={tool === "hand"} onClick={() => pick("hand")}>
           <I.hand size={18} />
+        </button>
+        <button type="button" className="icon-btn tip" data-tip={`${t("tool.wire")}  W`} aria-label={t("tool.wire")} aria-pressed={tool === "wire"} onClick={() => pick("wire")}>
+          <I.wire size={18} />
         </button>
         <span className="cs-dock-divider" aria-hidden />
         <button type="button" className="icon-btn tip" aria-label={navigatorText(locale, "undo")} data-tip={`${navigatorText(locale, "undo")}  ⌘Z`} onClick={undo} disabled={!canUndo}>
@@ -585,7 +603,7 @@ export function Toolbar({ game = false, onAdd = openPartPicker }: { game?: boole
       role="group"
       aria-label={t("gm.commands")}
     >
-      {view === "2d" && <><button
+      {<><button
         className={`icon-btn tip${tool === "select" ? " on" : ""}`}
         data-tip={`${t("tool.select")}  V`}
         aria-label={t("tool.select")}
@@ -598,7 +616,7 @@ export function Toolbar({ game = false, onAdd = openPartPicker }: { game?: boole
         <I.select size={17} />
         {!game && <span className="cs-tool-label">{t("tool.select")}</span>}
       </button>
-      {!learning && <button
+      {view === "2d" && !learning && <button
         className={`icon-btn tip${tool === "hand" ? " on" : ""}`}
         data-tip={`${t("tool.hand")}  H`}
         aria-label={t("tool.hand")}

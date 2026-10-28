@@ -569,8 +569,8 @@ function PartBodyImpl(p: BodyProps) {
       return (
         <g data-light-state={unplugged ? "unplugged" : light.state}>
           {p.factory && <Depth d={circ(lx, cy, r)} rot={rot} />}
-          {/* Like a real LED the lens warms up fast (~70 ms) and cools a little slower (~140 ms); the faint
-              halo is always drawn so it can fade instead of popping. */}
+          {/* A short lead seats the conductor in the lens; the fade is presentation, not electrical timing. */}
+          <path data-light-lead="" d={`M0 ${cy} H${lx - r + 0.5}`} fill="none" stroke={signal ? sigColor(signal) : "var(--pin-idle)"} strokeWidth={1.8} strokeLinecap="round" />
           <circle cx={lx} cy={cy} r={r + 3} fill={custom} opacity={high ? 0.16 : 0} className="cs-bulb-halo" pointerEvents="none" />
           <circle data-light-lens="" cx={lx} cy={cy} r={r} fill={fill} stroke={rim} strokeWidth={selected ? 1.5 : 1.25} strokeDasharray={light.state === "unknown" && !selected ? "2.4 2" : undefined} className="cs-bulb-lens cs-outline" />
           <Upright rot={rot} cx={lx} cy={cy}>

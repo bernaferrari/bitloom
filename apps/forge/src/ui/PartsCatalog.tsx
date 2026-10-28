@@ -75,7 +75,8 @@ function CatalogSheet({ onClose }: { onClose: () => void }) {
   const locale = useStore(editor, (s) => s.locale);
   const available = useAvailable();
   const [query, setQuery] = useState("");
-  const [shelf, setShelf] = useState<CatalogGroup | "all">("all");
+  const [shelf, setShelf] = useState<CatalogGroup | "all" | "common">("common");
+  const [estimates, setEstimates] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const titleId = useId();
@@ -89,11 +90,13 @@ function CatalogSheet({ onClose }: { onClose: () => void }) {
   const searching = !!query.trim();
   const counts = new Map<CatalogGroup, number>();
   for (const item of items) counts.set(catalogGroup(item.a), (counts.get(catalogGroup(item.a)) ?? 0) + 1);
-  const visible = shelf === "all" ? items : items.filter((item) => catalogGroup(item.a) === shelf);
+  const common = items.filter(item => !item.a.chip && (FREE_BUILD_PARTS as readonly string[]).includes(item.a.kind));
+  const visible = searching || shelf === "all" ? items : shelf === "common" ? common : items.filter((item) => catalogGroup(item.a) === shelf);
   const order = Object.keys(LIBRARY);
   const rank = (kind: string) => (WIRING_ORDER.includes(kind) ? WIRING_ORDER.indexOf(kind) : order.indexOf(kind));
   const sections = searching
     ? [{ key: "results", label: text("results"), items: visible }].filter((section) => section.items.length)
+    : shelf === "common" ? [{ key: "common", label: text("common"), items: common }]
     : CATALOG_GROUPS.filter((group) => shelf === "all" || group === shelf)
         .map((group) => ({
           key: group,
@@ -101,14 +104,15 @@ function CatalogSheet({ onClose }: { onClose: () => void }) {
           items: visible.filter((item) => catalogGroup(item.a) === group).sort((a, b) => rank(a.a.kind) - rank(b.a.kind)),
         }))
         .filter((section) => section.items.length || (section.key === "chips" && shelf === "chips"));
-  const shelves = (["all", ...CATALOG_GROUPS] as const).filter((group) => group === "all" || group === "chips" || (counts.get(group) ?? 0) > 0);
+  const shelves = (["common", "all", ...CATALOG_GROUPS] as const).filter((group) => group === "common" || group === "all" || group === "chips" || (counts.get(group) ?? 0) > 0);
 
   const pick = (item: CatalogItem) => {
     startPlacing(item.a);
     onClose();
   };
   const cards = () => [...(listRef.current?.querySelectorAll<HTMLButtonElement>(".cs-catalog-card-place") ?? [])];
-  const chooseShelf = (group: CatalogGroup | "all") => {
+  const chooseShelf = (group: CatalogGroup | "all" | "common") => {
+    setQuery("");
     setShelf(group);
     if (listRef.current) listRef.current.scrollTop = 0;
   };
@@ -198,17 +202,15 @@ function CatalogSheet({ onClose }: { onClose: () => void }) {
         </button>
       </header>
       <div className="cs-catalog-body">
-        <nav className="cs-catalog-shelves" aria-label={text("category")}>
-          {shelves.map((group) => {
-            const count = group === "all" ? items.length : counts.get(group) ?? 0;
-            return (
-              <button key={group} type="button" className="cs-catalog-shelf" aria-pressed={shelf === group} onClick={() => chooseShelf(group)}>
-                <span>{group === "all" ? text("everything") : shelfName(group)}</span>
-                <small>{count}</small>
-              </button>
-            );
-          })}
-        </nav>
+        <div className="cs-catalog-filters">
+          <select className="cs-catalog-category" aria-label={text("category")} value={searching ? "all" : shelf}
+            onChange={event => chooseShelf(event.target.value as CatalogGroup | "common" | "all")}>
+            {shelves.map(group => <option key={group} value={group}>
+              {group === "common" ? text("common") : group === "all" ? text("everything") : shelfName(group)}
+            </option>)}
+          </select>
+          <label className="cs-catalog-estimates"><input type="checkbox" checked={estimates} onChange={event => setEstimates(event.target.checked)} />{text("estimates")}</label>
+        </div>
         <div ref={listRef} className="cs-catalog-list scroll" onKeyDown={onListKey}>
           <p className="cs-catalog-count" aria-live="polite" aria-atomic="true">{partCatalogCount(locale, visible.length)}</p>
           {searching && !visible.length && (
@@ -220,13 +222,13 @@ function CatalogSheet({ onClose }: { onClose: () => void }) {
           )}
           {sections.map((section) => (
             <section key={section.key} className="cs-catalog-section" aria-label={section.label}>
-              <h3>{section.label}<small>{section.items.length}</small></h3>
+              {section.key !== "common" && <h3>{section.label}</h3>}
               {section.key === "chips" && !section.items.length ? (
                 <p className="cs-catalog-hint">{text("noChips")}</p>
               ) : (
                 <ul className="cs-catalog-grid">
                   {section.items.map((item) => (
-                    <CatalogCard key={item.a.chip?.id ?? item.a.kind} item={item} onPick={pick} />
+                    <CatalogCard key={item.a.chip?.id ?? item.a.kind} item={item} onPick={pick} estimates={estimates} searching={searching} onClose={onClose} />
                   ))}
                 </ul>
               )}
@@ -236,13 +238,12 @@ function CatalogSheet({ onClose }: { onClose: () => void }) {
       </div>
       <footer className="cs-catalog-foot">
         <span>{text("howTo")}</span>
-        <span className="cs-catalog-keys">{text("keysSheet")}</span>
       </footer>
     </div>
   );
 }
 
-function CatalogCard({ item, onPick }: { item: CatalogItem; onPick: (item: CatalogItem) => void }) {
+function CatalogCard({ item, onPick, estimates, searching, onClose }: { item: CatalogItem; onPick: (item: CatalogItem) => void; estimates: boolean; searching: boolean; onClose: () => void }) {
   const locale = useStore(editor, (s) => s.locale);
   const project = useStore(editor, (s) => s.project);
   const descriptionId = useId();
@@ -288,13 +289,14 @@ function CatalogCard({ item, onPick }: { item: CatalogItem; onPick: (item: Catal
         <span className="cs-catalog-card-copy">
           <span className="cs-catalog-card-name">
             <strong>{name}</strong>
-            {logisim && <span className="cs-catalog-logisim" title={partCatalogCopy(locale, "logisim")}><i>Logisim</i>{logisim}</span>}
+            {searching && logisim && <span className="cs-catalog-logisim" title={partCatalogCopy(locale, "logisim")}><i>Logisim</i>{logisim}</span>}
           </span>
           <small id={descriptionId}>{description}</small>
-          <span className="cs-catalog-cost" title={costTitle}>
+          {width > 1 && !estimates && <span className="cs-catalog-bits">{partCatalogCopy(locale, "bits").replace("{n}", String(width))}</span>}
+          {estimates && <span className="cs-catalog-cost" title={costTitle}>
             {costText}
             {width > 1 && <span className="cs-catalog-bits">{partCatalogCopy(locale, "bits").replace("{n}", String(width))}</span>}
-          </span>
+          </span>}
         </span>
       </button>
       {a.chip && (
@@ -305,6 +307,7 @@ function CatalogCard({ item, onPick }: { item: CatalogItem; onPick: (item: Catal
           title={partCatalogCopy(locale, "editChip")}
           onClick={() => {
             openCircuit(a.chip!.id);
+            onClose();
           }}
         >
           <I.edit size={14} />

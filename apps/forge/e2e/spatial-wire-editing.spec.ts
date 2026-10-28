@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { resolve } from "node:path";
 import { cameraAction, selectView } from "./editor-controls";
 import { partGeom } from "../src/model/library";
 import { placedPins } from "../src/model/geometry";
@@ -67,7 +68,7 @@ for (const mode of ["2.5D", "3D"]) test(`${mode} edits real wire routes and endp
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
   await page.goto("/");
   const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Open file", exact: true }).click();
+  await page.getByRole("navigation", { name: "Forge", exact: true }).getByRole("button", { name: "Open file", exact: true }).click();
   await (await chooser).setFiles({ name: "spatial.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
   const hide = page.getByRole("button", { name: "Hide panels", exact: true });
   if (await hide.isVisible()) await hide.click();
@@ -121,5 +122,63 @@ for (const mode of ["2.5D", "3D"]) test(`${mode} edits real wire routes and endp
   expect(group.past).toBe(original.past + 1);
   await page.keyboard.press("ControlOrMeta+z");
   await expect.poll(async () => (await observed(page)).project).toEqual(original.project);
+  expect(errors).toEqual([]);
+});
+
+for (const mode of ["2.5D", "3D"]) test(`${mode} branches and attaches lights without breaking the through-wire`, async ({ page }, info) => {
+  test.setTimeout(120_000);
+  const touch = !!info.project.use.hasTouch;
+  const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
+  await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
+  await page.goto("/");
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("navigation", { name: "Forge", exact: true }).getByRole("button", { name: "Open file", exact: true }).click();
+  await (await chooser).setFiles({ name: "spatial.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
+  const hide = page.getByRole("button", { name: "Hide panels", exact: true });
+  if (await hide.isVisible()) await hide.click();
+  await selectView(page, mode);
+  await cameraAction(page, "Fit circuit");
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __forge3d: { pose(): { anim: boolean } } }).__forge3d.pose().anim)).toBe(false);
+  const original = await observed(page);
+  const assertBranch = async (part: string) => {
+    await expect.poll(async () => (await observed(page)).project.circuits.main!.wires.length).toBe(2);
+    const after = await observed(page), circuit = after.project.circuits.main!;
+    expect(circuit.wires.find(w => w.id === "wire")).toEqual(original.project.circuits.main!.wires[0]);
+    expect(circuit.wires.find(w => w.id !== "wire")).toMatchObject({ from: { part: "source", pin: "o" }, to: { part, pin: "i" } });
+    expect(after.past).toBe(original.past + 1);
+  };
+  const undo = async () => {
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect.poll(async () => (await observed(page)).project).toEqual(original.project);
+  };
+
+  // Starting from an empty input preserves the tapped wire and its existing reader.
+  let end = await startDrag(page, await pin(page, "other", "i"), await wireMiddle(page), touch);
+  await expect(page.getByRole("status", { name: "Wire connection", exact: true })).toHaveAttribute("data-wire-target", "source:o");
+  await end(); await assertBranch("other"); await undo();
+
+  // The wire tool makes the opposite gesture a branch; Select still moves a route.
+  await page.getByRole("button", { name: "Wire", exact: true }).click();
+  end = await startDrag(page, await wireMiddle(page), await pin(page, "other", "i"), touch);
+  await end(); await assertBranch("other"); await undo();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Select", exact: true }).click();
+
+  // A catalog light previews and lands beside the conductor, electrically attached.
+  await page.locator(".cs-add-tool").click();
+  await page.locator(".cs-catalog-scrim").getByRole("button", { name: "Light", exact: true }).click({ timeout: 5000 });
+  const point = await wireMiddle(page);
+  if (touch) await page.touchscreen.tap(point.x, point.y); else await page.mouse.click(point.x, point.y);
+  await expect.poll(async () => (await observed(page)).project.circuits.main!.parts.length).toBe(4);
+  const added = (await observed(page)).project.circuits.main!.parts.find(p => !fixture.circuits.main!.parts.some(old => old.id === p.id))!;
+  expect(added.kind).toBe("led");
+  await assertBranch(added.id); await page.keyboard.press("Escape"); await undo();
+
+  // An existing disconnected light snaps and attaches as a single undoable gesture.
+  const other = fixture.circuits.main!.parts.find(p => p.id === "other")!, geom = partGeom(other, fixture);
+  end = await startDrag(page, await projected(page, other.x + geom.w / 2, other.y + geom.h / 2, .08), await wireMiddle(page), touch);
+  await end(); await assertBranch("other");
+  await page.screenshot({ path: resolve(info.config.rootDir, `../../../docs/release-evidence/images/forge-spatial-attachment-${mode}-${info.project.name}.png`) });
+  await undo();
   expect(errors).toEqual([]);
 });

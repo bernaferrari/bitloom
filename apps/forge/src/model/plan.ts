@@ -1,3 +1,4 @@
+import { manualJunctions } from "./manualJunctions";
 import type { Vec } from "./types";
 import { cleanVia, routeVia, routeWire } from "./geometry";
 import { chooseRouteColumn } from "./planColumns";
@@ -554,6 +555,11 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
   // Only a direct successor reuses crossings, so plans never hold on to a chain of predecessors.
   if (old) old.prev = null;
   index.owner = state;
+  const marked = new Set(junctions.map((point) => `${point.x}:${point.y}:${srcOf.get(point.wire)}`));
+  for (const point of manualJunctions(reqs, routes)) {
+    const key = `${point.x}:${point.y}:${srcOf.get(point.wire)}`;
+    if (!marked.has(key)) { junctions.push(point); marked.add(key); }
+  }
   const plan = { routes, junctions } as RoutePlan;
   Object.defineProperty(plan, "hops", { enumerable: false, configurable: true, get: () => crossingsOf(state) });
   let pending = 0;

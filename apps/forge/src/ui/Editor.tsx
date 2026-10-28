@@ -14,7 +14,7 @@ import { Scene3D, preload3D } from "../view3d/LazyScene3D";
 import { BottomPanel } from "./BottomPanel";
 import { DND_TYPE, LeftPanel } from "./LeftPanel";
 import { LevelPanel } from "./LevelPanel";
-import { ProfessionalPanels, useProfessionalPanels } from "./ProfessionalPanels";
+import { ProfessionalPanels, useProfessionalPanels, useDockedInspector } from "./ProfessionalPanels";
 import { HubPanel, useWorkshopLocked } from "./Hub";
 import { WorkshopTeaser } from "./WorkshopTeaser";
 import { ChipDialog, Palette, Shortcuts } from "./Overlays";
@@ -65,6 +65,7 @@ export function Editor() {
   const firstPixel = isFirstPixelProject(project);
   const physical = validNandRealization(project.nandRealization) ? project.nandRealization : null;
   const panels = useProfessionalPanels();
+  const dockedInspector = useDockedInspector(!game && !viewing && !firstPixel);
   const [inspectedParts, setInspectedParts] = useState<string[]>([]);
   const [selectionBounds, setSelectionBounds] = useState<ScreenBox | null>(null);
   const report2DSelection = useCallback((bounds: ScreenBox | null) => {
@@ -106,6 +107,7 @@ export function Editor() {
   return (
     <div
       className={`editor${game ? " gm" : ""}${game && placing ? " gm-placing" : ""}${!game && placing ? " ix-placing" : ""}`}
+      data-docked-inspector={dockedInspector}
       data-pro-panels={game ? undefined : panels.open ? "open" : "closed"}
       data-inspected-parts={game || !inspectedParts.length ? undefined : inspectedParts.join(" ")}
       data-selection-bounds={game || !selectionBounds ? undefined : JSON.stringify(selectionBounds)}
@@ -194,7 +196,7 @@ export function Editor() {
           placeAt(kind, w.x / G, w.y / G, chip);
         }}
       >
-        {!game && !viewing && <ProfessionalPanels open={panels.open} detailsOpen={panels.detailsOpen} id={panelsId} onClose={panels.close} onShowParts={panels.show} onInspectorSelectionChange={setInspectedParts} selectionBounds={selectionBounds} />}
+        {!game && !viewing && <ProfessionalPanels docked={dockedInspector} open={panels.open} detailsOpen={panels.detailsOpen} id={panelsId} onClose={panels.close} onShowParts={panels.show} onInspectorSelectionChange={setInspectedParts} selectionBounds={selectionBounds} />}
         {/* One world: the 2D canvas stays mounted (underneath) while the 3D view loads, and mounts early while the
             3D camera flies back to top-down, so a view switch never re-fits or flashes. Same tree slot either way. */}
         {(view === "2d" || leaving2d || (!ready3d && viewFrom === "2d" && view !== "pcb")) && (

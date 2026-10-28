@@ -1,9 +1,10 @@
+import { buildScene } from "./scene";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Part, Project } from "../model/types";
 import { activeCircuit, commit, editor, engine, loadProject, redo, undo } from "../state/editor";
-import { partBounds } from "../model/geometry";
+import { partBounds, placedPins } from "../model/geometry";
 import { sfx } from "../ui/sound";
-import { placeAt, placeFromQuickAdd } from "./place";
+import { heldLanding, placeHeldFree, placeAt, placeFromQuickAdd } from "./place";
 
 vi.mock("../ui/sound", () => ({ sfx: vi.fn() }));
 const part = (id: string, kind: string, bits: number): Part => ({
@@ -240,4 +241,71 @@ describe("quick-add wiring", () => {
     expect(editor.get().toasts.at(-1)!.text).toContain("port is no longer available");
     expect(sfx).not.toHaveBeenCalled();
   });
+});
+
+
+describe("place a light on a signal", () => {
+  it("previews and creates a connected light with a single undo, leaving the trunk intact", () => {
+    const project = fixture();
+    project.circuits.main!.parts = [{ ...part("s", "switch", 1), x: 0, y: 0 }, { ...part("y", "led", 1), x: 24, y: 0 }];
+    project.circuits.main!.wires = [{ id: "trunk", from: { part: "s", pin: "o" }, to: { part: "y", pin: "i" } }];
+    loadProject(project, { fit: false });
+    editor.set({ view: "2d", placing: { kind: "led", rot: 0 }, camera: { x: 0, y: 0, zoom: 1 } });
+    engine.setInput("s", 1);
+    const before = editor.get().project;
+    const preview = heldLanding(12, 1)!;
+    expect(preview.branch?.point).toEqual({ x: 12, y: 1 });
+    expect(preview.rotation).toBe(3);
+    const id = placeHeldFree(12, 1)!;
+    const added = activeCircuit().parts.find((p) => p.id === id)!;
+    expect(added).toMatchObject({ x: preview.x, y: preview.y, rot: 3 });
+    const terminal = placedPins(added, editor.get().project)[0]!;
+    expect(terminal.pos.x).toBe(preview.branch!.point.x);
+    expect(terminal.dir).toEqual({ x: 0, y: 1 });
+    expect(activeCircuit().wires[0]).toBe(before.circuits.main!.wires[0]);
+    const scene = buildScene(activeCircuit(), editor.get().project);
+    expect(scene.wires.find((wire) => wire.wire.to.part === id)!.pts).toContainEqual(preview.branch!.point);
+    expect(scene.junctions).toContainEqual(expect.objectContaining(preview.branch!.point));
+    expect(engine.value(engine.netAt(id, "i", "in"), 1)).toMatchObject({ v: 1, u: 0 });
+    undo(); expect(editor.get().project).toBe(before);
+    editor.set({ placing: null });
+  });
+});
+
+
+it("faces a light toward a vertical wire with a short horizontal stem", () => {
+  const project = fixture();
+  project.circuits.main!.parts = [{ ...part("s", "switch", 1), x: 0, y: 0 }, { ...part("y", "led", 1), x: 24, y: 20 }];
+  project.circuits.main!.wires = [{ id: "trunk", from: { part: "s", pin: "o" }, to: { part: "y", pin: "i" } }];
+  loadProject(project, { fit: false });
+  editor.set({ view: "2d", placing: { kind: "led", rot: 0 }, camera: { x: 0, y: 0, zoom: 1 } });
+  const route = buildScene(activeCircuit(), editor.get().project).wires[0]!.pts;
+  const index = route.findIndex((point, i) => route[i + 1]?.x === point.x && Math.abs(route[i + 1]!.y - point.y) > 4);
+  const a = route[index]!, b = route[index + 1]!;
+  const preview = heldLanding(a.x, (a.y + b.y) / 2)!;
+  expect(preview.branch).not.toBeNull();
+  expect(preview.rotation).toBe(0);
+  const id = placeHeldFree(a.x, (a.y + b.y) / 2)!;
+  const terminal = placedPins(activeCircuit().parts.find((p) => p.id === id)!, editor.get().project)[0]!;
+  expect(terminal.pos.y).toBe(preview.branch!.point.y);
+  expect(terminal.pos.x - preview.branch!.point.x).toBe(2);
+  editor.set({ placing: null });
+});
+
+it.each(["2d", "iso", "3d"] as const)("attaches a Display to the full bus in %s without changing other readers", (view) => {
+  const project = fixture();
+  project.circuits.main!.parts = [{ ...part("s", "number", 8), x: 0, y: 0 }, { ...part("y", "probe", 8), x: 24, y: 0 }];
+  project.circuits.main!.wires = [{ id: "trunk", from: { part: "s", pin: "o" }, to: { part: "y", pin: "i" } }];
+  loadProject(project, { fit: false });
+  editor.set({ view, placing: { kind: "probe", rot: 0 }, camera: { x: 0, y: 0, zoom: 1 } });
+  engine.setInput("s", 165);
+  const before = editor.get().project;
+  const preview = heldLanding(12, 1)!;
+  expect(preview.props).toEqual({ bits: 8 });
+  expect(preview.w).toBe(2); expect(preview.h).toBe(6);
+  const id = placeHeldFree(12, 1)!;
+  expect(activeCircuit().parts.find((p) => p.id === id)).toMatchObject({ props: expect.objectContaining({ bits: 8 }), rot: 3 });
+  for (const reader of [id, "y"]) expect(engine.value(engine.netAt(reader, "i", "in"), 8)).toMatchObject({ v: 165, u: 0 });
+  undo(); expect(editor.get().project).toBe(before);
+  editor.set({ placing: null, view: "2d" });
 });

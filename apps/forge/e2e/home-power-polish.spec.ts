@@ -40,7 +40,7 @@ for (const theme of ["light", "dark"]) test(`Home, teachers, searchable Help and
     { id: "source", kind: "number", x: 0, y: 0, rot: 0, props: { bits: 8 } },
     { id: "output", kind: "probe", x: 12, y: 0, rot: 0, props: { bits: 8 } },
     { id: "g1", kind: "and", x: 0, y: 7, rot: 0, props: { bits: 1 } },
-    { id: "g2", kind: "or", x: 10, y: 7, rot: 0, props: { bits: 4 } },
+    { id: "g2", kind: "or", x: 10, y: 7, rot: 0, props: { bits: 4, negate: 2 } },
     { id: "rom", kind: "rom", x: 22, y: 0, rot: 0, props: { bits: 8, addr: 2, data: "00 01 02 03" } },
   ], wires: [{ id: "wire", from: { part: "source", pin: "o" }, to: { part: "output", pin: "i" } }] } } };
   const chooser = page.waitForEvent("filechooser"); await page.getByRole("button", { name: "Open file", exact: true }).first().click();
@@ -51,6 +51,11 @@ for (const theme of ["light", "dark"]) test(`Home, teachers, searchable Help and
   await expect(page.locator(".cs-editor-dock .cs-dock-cost")).toHaveCount(0);
   await page.getByRole("button", { name: "All parts", exact: true }).click();
   const catalog = page.getByRole("dialog", { name: "All parts", exact: true });
+  await expect(catalog.getByRole("combobox", { name: "Filter parts by category" })).toHaveValue("common");
+  await expect(catalog.locator(".cs-catalog-card-place")).toHaveCount(9);
+  await expect(catalog.locator(".cs-catalog-cost")).toHaveCount(0);
+  await catalog.getByRole("combobox", { name: "Filter parts by category" }).selectOption("gates");
+  // Searching must escape the selected shelf (tunnels are not gates).
   await catalog.getByRole("searchbox").fill("Tunnel");
   await expect(catalog.locator(".cs-catalog-card-place")).toHaveCount(2);
   await page.screenshot({ path: resolve(directory, `forge-catalog-${theme}-${info.project.name}.png`) });
@@ -61,6 +66,15 @@ for (const theme of ["light", "dark"]) test(`Home, teachers, searchable Help and
   const bits = page.locator(".cs-shared-properties").getByLabel("Bits", { exact: true });
   await expect(bits).toHaveAttribute("placeholder", "Mixed values");
   await bits.fill("8"); await bits.press("Tab"); await expect(bits).toHaveValue("8");
+  const invertedA = page.locator(".cs-shared-properties").getByRole("checkbox", { name: "Negate input A", exact: true });
+  const invertedB = page.locator(".cs-shared-properties").getByRole("checkbox", { name: "Negate input B", exact: true });
+  await expect(invertedB).toHaveJSProperty("indeterminate", true);
+  await invertedA.check();
+  await expect(invertedA).toBeChecked();
+  await expect(invertedB).toHaveJSProperty("indeterminate", true);
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(invertedA).not.toBeChecked();
+  await expect(invertedB).toHaveJSProperty("indeterminate", true);
   await page.screenshot({ path: resolve(directory, `forge-properties-${theme}-${info.project.name}.png`) });
   // On a narrow canvas, dismiss the floating properties card before choosing the part behind it.
   if (info.project.use.hasTouch) await page.getByRole("button", { name: "Close panel", exact: true }).click();

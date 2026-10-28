@@ -24,18 +24,24 @@ export function IntegerSetting({ label, value, min, max, onCommit }: { label: st
     const result = parseNumericDraft(draft, min, max);
     if (result.ok) commitValue(result.value); else setError(result.reason);
   };
+  const parsed = parseNumericDraft(draft, min, max);
+  const stepBase = dirty.current && parsed.ok ? parsed.value : value;
+  const step = (direction: number) => {
+    if (dirty.current && !parsed.ok) { setError(parsed.reason); return; }
+    commitValue(Math.max(min, Math.min(max, stepBase + direction)));
+  };
   const text = (key: Parameters<typeof inputValueCopy>[1]) => inputValueCopy(locale, key, { min, max });
   return <div className="row cs-integer-setting">
     <label htmlFor={fieldId}>{label}</label>
     <div className="stepper">
-      <button type="button" aria-label={`${label} −`} disabled={value <= min} onClick={() => commitValue(Math.max(min, value - 1))}>−</button>
+      <button type="button" aria-label={`${label} −`} disabled={stepBase <= min} onPointerDown={(event) => event.preventDefault()} onClick={() => step(-1)}>−</button>
       <input id={fieldId} inputMode="numeric" value={draft} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined} title={text("editing")} onChange={(event) => { dirty.current = true; setDraft(event.target.value); setError(null); }} onBlur={apply} onKeyDown={(event) => {
         event.stopPropagation();
         if (event.nativeEvent.isComposing || event.keyCode === 229) return;
         if (event.key === "Enter") { event.preventDefault(); apply(); }
         if (event.key === "Escape") { event.preventDefault(); dirty.current = false; setDraft(String(value)); setError(null); }
       }} />
-      <button type="button" aria-label={`${label} +`} disabled={value >= max} onClick={() => commitValue(Math.min(max, value + 1))}>+</button>
+      <button type="button" aria-label={`${label} +`} disabled={stepBase >= max} onPointerDown={(event) => event.preventDefault()} onClick={() => step(1)}>+</button>
     </div>
     {error && <p className="cs-input-error" id={errorId} role="alert">{text(error === "range" ? "invalidRange" : "syntax")}</p>}
   </div>;
@@ -48,15 +54,16 @@ export function BitWidthSetting({ value, min, max, note, onCommit }: { value: nu
   const locale = useStore(editor, (state) => state.locale);
   const presets = WIDTH_PRESETS.filter((n) => n >= min && n <= max);
   const [custom, setCustom] = useState(!presets.includes(value));
+  const showCustom = custom || !presets.includes(value);
   const labelId = useId();
   const label = inspectorText(locale, "bits");
   return <div className="cs-bit-width" role="group" aria-labelledby={labelId}>
     <span id={labelId} className="cs-bit-width-label">{label}</span>
     <div className="cs-bit-width-seg">
-      {presets.map((n) => <button key={n} type="button" aria-label={`${label}: ${n}`} aria-pressed={!custom && value === n} onClick={() => { setCustom(false); if (n !== value) onCommit(n); }}>{n}</button>)}
-      <button type="button" aria-pressed={custom} onClick={() => setCustom(true)}>{inspectorText(locale, "custom")}</button>
+      {presets.map((n) => <button key={n} type="button" aria-label={`${label}: ${n}`} aria-pressed={!showCustom && value === n} onClick={() => { setCustom(false); if (n !== value) onCommit(n); }}>{n}</button>)}
+      <button type="button" aria-pressed={showCustom} onClick={() => setCustom(true)}>{inspectorText(locale, "custom")}</button>
     </div>
-    {custom && <IntegerSetting label={label} value={value} min={min} max={max} onCommit={onCommit} />}
+    {showCustom && <IntegerSetting label={label} value={value} min={min} max={max} onCommit={onCommit} />}
     <p className="cs-bit-width-sentence">{bitWidthSentence(locale, value)}{note ? ` ${note}` : ""}</p>
   </div>;
 }

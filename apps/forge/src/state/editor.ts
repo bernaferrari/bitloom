@@ -2,7 +2,7 @@ import { liveSessionUndo, liveSessionWritable } from "../multiplayer/active";
 import { sameElectrics } from "../sim/electrics";
 import { LIBRARY, chipBoundary, partGeom } from "../model/library";
 import { partBounds } from "../model/geometry";
-import type { Circuit, Part, PinRef, Project, Rot, ViewMode, Wire } from "../model/types";
+import type { Circuit, Part, PinRef, Project, Rot, Vec, ViewMode, Wire } from "../model/types";
 import { Engine } from "../sim/engine";
 import { createStore, uid } from "./store";
 import { detectLocale, tx, type Locale } from "../i18n";
@@ -313,14 +313,14 @@ export function addPart(kind: string, x: number, y: number, props: Part["props"]
 }
 
 /** A picker choice creates its part and optional wire atomically, with a single Undo/Redo. */
-export function addPartConnected(kind: string, x: number, y: number, props: Part["props"], connection: { from: ConnectionRef; pin: string }) {
+export function addPartConnected(kind: string, x: number, y: number, props: Part["props"], connection: { from: ConnectionRef; pin: string; via?: Vec[]; rot?: Rot }) {
   const state = editor.get();
   const circuit = activeCircuit(state);
-  const part = createPart(kind, x, y, props, 0, circuit);
+  const part = createPart(kind, x, y, props, connection.rot ?? 0, circuit);
   let next = { ...circuit, parts: [...circuit.parts, part] };
   const assessment = assessConnection(state.project, next, connection.from, { part: part.id, pin: connection.pin });
   if (assessment.ok && assessment.from && assessment.to) {
-    const wire: Wire = { id: uid("w_"), from: assessment.from.ref, to: assessment.to.ref };
+    const wire: Wire = { id: uid("w_"), from: assessment.from.ref, to: assessment.to.ref, ...(connection.via ? { via: connection.via } : {}) };
     next = { ...next, wires: [...next.wires.filter((existing) => !samePin(existing.to, wire.to)), wire] };
   }
   commit(() => next, { selection: [part.id] });
@@ -426,6 +426,19 @@ export function connect(a: PinRef & { dir: "in" | "out" }, b: PinRef & { dir: "i
     ...c,
     wires: [...c.wires.filter((w) => !samePin(w.to, to.ref)), wire],
   }));
+  return true;
+}
+
+/** Add an input to an existing signal without replacing its other destinations. */
+export function connectWireBranch(wireId: string, input: PinRef, via: Vec[]) {
+  const s = editor.get(), circuit = activeCircuit(s);
+  const source = circuit.wires.find((wire) => wire.id === wireId);
+  if (!source) return false;
+  const assessment = assessConnection(s.project, circuit, source.from, input);
+  if (!assessment.ok || assessment.to?.ref.part !== input.part || assessment.to.ref.pin !== input.pin) return false;
+  if (assessment.status === "already-connected") return true;
+  const wire: Wire = { id: uid("w_"), from: { ...source.from }, to: { ...input }, via: via.map((point) => ({ ...point })) };
+  commit((c) => ({ ...c, wires: [...c.wires.filter((existing) => !samePin(existing.to, input)), wire] }));
   return true;
 }
 

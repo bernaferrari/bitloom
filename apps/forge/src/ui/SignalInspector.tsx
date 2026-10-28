@@ -112,10 +112,16 @@ export function SignalInspector({ part, more, mode = "all" }: { part: Part; more
       </button>
     </li>;
   };
+  const portDescription = (port: typeof observed[number], includeDirection = true) => [
+    includeDirection ? `${text(port.pin.dir === "in" ? "input" : "output")} · ${bitWord(port.pin.width)}` : bitWord(port.pin.width),
+    port.pin.clock ? text("risingEdge") : null,
+    port.pin.dir === "in" && !port.connections.length && port.pin.pull !== undefined
+      ? text("defaultValue", { value: signalValueText(port.pin.pull, 0, port.pin.width, format) }) : null,
+  ].filter(Boolean).join(" · ");
   const renderPort = (port: typeof observed[number]) => {
     const label = pinName(part, port.pin, port.pin.id);
     return <li key={port.pin.id} className="cs-inspector-port">
-      <div className={`cs-inspector-port-heading${port.text.length > 16 ? " cs-inspector-port-wide" : ""}`}><strong>{label}</strong>{renderValue(port)}</div>
+      <div className={`cs-inspector-port-heading${port.text.length > 16 ? " cs-inspector-port-wide" : ""}`}><span><strong>{label}</strong><small>{portDescription(port, label !== text(port.pin.dir === "in" ? "input" : "output"))}</small></span>{renderValue(port)}</div>
     </li>;
   };
   const renderValue = (port: typeof observed[number]) => <output aria-live="off" aria-label={text("value", { part: nameOf(part), port: pinName(part, port.pin, port.pin.id) })} aria-describedby={showsFallback && port.value.u !== 0 && port.pin.width > 1 ? fallbackHint : undefined} data-signal-port-value={port.pin.id} data-tone={port.display.tone} title={port.display.binary}>{port.text}</output>;
@@ -140,7 +146,7 @@ export function SignalInspector({ part, more, mode = "all" }: { part: Part; more
       <summary>{text("more")}</summary>
       <div className="cs-inspector-more-body">
     <MoreSignals key={`ports:${part.id}`} label={text("portDetails")} className="cs-inspector-port-details">{() => <>
-      <ul className="cs-inspector-port-metadata">{observed.map((port) => <li key={port.pin.id}><strong>{pinName(part, port.pin, port.pin.id)}</strong><span>{text(port.pin.dir === "in" ? "input" : "output")} · {port.pin.width === 1 ? text("bit") : text("bits", { n: port.pin.width })}{port.pin.dir === "in" && !port.connections.length && port.pin.pull !== undefined ? ` · ${text("defaultInput")}` : ""}</span></li>)}</ul>
+      <ul className="cs-inspector-port-metadata">{observed.map((port) => <li key={port.pin.id}><strong>{pinName(part, port.pin, port.pin.id)}</strong><span>{portDescription(port)}</span></li>)}</ul>
     </>}</MoreSignals>
     {observed.some((port) => port.connections.length > 0) && <MoreSignals className="cs-inspector-trace" key={`trace:${part.id}`} label={text("trace")}>
       {() => observed.filter((port) => port.connections.length > 0).map((port) => <div key={port.pin.id} className="cs-inspector-trace-port">

@@ -80,5 +80,6 @@ export function SignalDetailChoices() {
         <span><strong>{text(choice)}</strong><small id={`${id}-${choice}-hint`}>{text(choice === "contextual" ? "contextualHint" : choice === "all" ? "allHint" : "hiddenHint")}</small></span>
       </label>)}
     </div>
+    <p className="hint">{text("meaning")}</p>
   </fieldset>;
 }

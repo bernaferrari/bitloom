@@ -13,6 +13,20 @@ import { cancelPlacing } from "./game/placing";
 import { contextPanelPlacement, type ContextPanelPlacement } from "./contextPanelPlacement";
 import "./professionalPanels.css";
 
+/** Reserve a stable properties rail only where the board has enough working room. */
+export function useDockedInspector(enabled: boolean) {
+  const [wide, setWide] = useState(() => typeof matchMedia === "function" && matchMedia("(min-width: 1200px)").matches);
+  useEffect(() => {
+    if (typeof matchMedia !== "function") return;
+    const query = matchMedia("(min-width: 1200px)");
+    const update = () => setWide(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return enabled && wide;
+}
+
 /** The catalog is deliberate; inspecting a selection does not open it. */
 export function useProfessionalPanels() {
   const [mode, setMode] = useState<"parts" | "circuit" | null>(null);
@@ -24,8 +38,9 @@ export function useProfessionalPanels() {
 }
 
 /** One contextual panel. Hidden children keep search and property drafts; experiments remain recoverable. */
-export function ProfessionalPanels({ open, detailsOpen = false, id, onClose, onInspectorSelectionChange, selectionBounds }: {
+export function ProfessionalPanels({ open, detailsOpen = false, id, onClose, onInspectorSelectionChange, selectionBounds, docked = false }: {
   open: boolean;
+  docked?: boolean;
   detailsOpen?: boolean;
   id: string;
   onClose: () => void;
@@ -49,8 +64,8 @@ export function ProfessionalPanels({ open, detailsOpen = false, id, onClose, onI
   const selected = selectedParts.length > 0 || circuit.wires.some((wire) => selection.includes(wire.id));
   const propertiesVisible = !open && !detailsOpen && selected && selection !== dismissedSelection && !placing;
   const activePane = open ? null : detailsOpen ? "circuit" : propertiesVisible ? "properties" : null;
-  const visible = !!activePane || experimenting;
-  const contextual = true;
+  const visible = docked || !!activePane || experimenting;
+  const contextual = !docked;
   const [metrics, setMetrics] = useState<{ width: number; height: number; contentHeight: number; bottomInset: number; reserved: ScreenBox[] } | null>(null);
   const [placement, setPlacement] = useState<ContextPanelPlacement | null>(null);
   const held = placing ? `${placing.kind}:${placing.chip ?? ""}` : null;
@@ -71,6 +86,11 @@ export function ProfessionalPanels({ open, detailsOpen = false, id, onClose, onI
       const bottomInset = Math.max(parseFloat(getComputedStyle(element).getPropertyValue("--context-panel-bottom-inset")) || 96, dockBox?.height ? Math.ceil(bounds.bottom - dockBox.top + 8) : 0);
       const lessonBounds = lesson?.getBoundingClientRect();
       const reserved = lessonBounds?.width && lessonBounds.height ? [{ x: lessonBounds.left - bounds.left, y: lessonBounds.top - bounds.top, w: lessonBounds.width, h: lessonBounds.height }] : [];
+      // Keep circuit inputs reachable while inspecting another part on a compact screen.
+      for (const input of stage.querySelectorAll<SVGGraphicsElement>("svg.canvas .kind-switch, svg.canvas .kind-button, svg.canvas .kind-clock")) {
+        const box = input.getBoundingClientRect();
+        if (box.width && box.height) reserved.push({ x: box.left - bounds.left, y: box.top - bounds.top, w: box.width, h: box.height });
+      }
       const next = { width: bounds.width, height: bounds.height, contentHeight: Math.ceil(contentHeight), bottomInset, reserved };
       setMetrics((previous) => previous && previous.width === next.width && previous.height === next.height && previous.contentHeight === next.contentHeight && previous.bottomInset === next.bottomInset && JSON.stringify(previous.reserved) === JSON.stringify(reserved) ? previous : next);
     };
@@ -81,7 +101,7 @@ export function ProfessionalPanels({ open, detailsOpen = false, id, onClose, onI
     if (dock) observer?.observe(dock);
     for (const content of contents) observer?.observe(content);
     return () => observer?.disconnect();
-  }, [visible, contextual, activePane, project, selection, experimenting]);
+  }, [visible, contextual, activePane, project, selection, selectionBounds, experimenting]);
 
   useLayoutEffect(() => {
     if (!visible || !contextual || !metrics) return;
@@ -119,7 +139,7 @@ export function ProfessionalPanels({ open, detailsOpen = false, id, onClose, onI
   };
 
   const positioned = contextual && placement;
-  return <><div ref={panel} className="cs-pro-workspace-panels" data-open={visible} data-active-panel={activePane ?? "experiment"} data-context-card={contextual} data-panel-placement={positioned ? `${positioned.corner}:${positioned.x},${positioned.y},${positioned.w},${positioned.h}` : "catalog"} style={positioned ? { "--context-panel-x": `${positioned.x}px`, "--context-panel-y": `${positioned.y}px`, "--context-panel-width": `${positioned.w}px`, "--context-panel-height": `${positioned.h}px` } as CSSProperties : undefined} hidden={!visible} onKeyDown={(event) => {
+  return <><div ref={panel} className="cs-pro-workspace-panels" data-open={visible} data-docked={docked} data-active-panel={activePane ?? "experiment"} data-context-card={contextual} data-panel-placement={positioned ? `${positioned.corner}:${positioned.x},${positioned.y},${positioned.w},${positioned.h}` : "catalog"} style={positioned ? { "--context-panel-x": `${positioned.x}px`, "--context-panel-y": `${positioned.y}px`, "--context-panel-width": `${positioned.w}px`, "--context-panel-height": `${positioned.h}px` } as CSSProperties : undefined} hidden={!visible} onKeyDown={(event) => {
     if (event.key === "Escape" && !event.defaultPrevented) {
       event.preventDefault();
       if (editor.get().placing) {
@@ -129,6 +149,12 @@ export function ProfessionalPanels({ open, detailsOpen = false, id, onClose, onI
       closePanel(event.currentTarget);
     }
   }}>
+    {docked && !activePane && !experimenting && <div className="cs-inspector-idle">
+      <h2>{text("properties")}</h2>
+      <I.select size={24} aria-hidden />
+      <p>{text("selectToInspect")}</p>
+      <p className="hint">{text("wireHint")}</p>
+    </div>}
     {activePane === "circuit" && <div className="cs-pro-panel-header">
       <strong>{t("inspector.circuit")}</strong>
       <button className="icon-btn" type="button" aria-label={text("close")} onClick={(event) => closePanel(event.currentTarget)}><I.x size={16} /></button>

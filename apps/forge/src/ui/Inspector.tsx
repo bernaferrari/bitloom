@@ -284,7 +284,9 @@ function PartInspector({ part }: { part: Part }) {
   const specs = part.locked ? [] : def?.props ?? [];
   // Width matters for parts that are multi-bit by nature, or already wide; 1-bit logic keeps it tucked away.
   const widthUpFront = (spec: PropSpec) => spec.key !== "bits" || bits > 1 || Number(def?.defaults.bits ?? 1) > 1;
-  const mainSpecs = specs.filter(widthUpFront);
+  const isAppearance = (spec: PropSpec) => spec.type === "color" || spec.key === "size";
+  const appearanceSpecs = specs.filter(isAppearance);
+  const mainSpecs = specs.filter((spec) => widthUpFront(spec) && !isAppearance(spec));
   const laterSpecs = specs.filter((spec) => !widthUpFront(spec));
 
   return (
@@ -331,18 +333,26 @@ function PartInspector({ part }: { part: Part }) {
             placeholder={text("noLabel")}
           />
         </div>
-        {!part.locked && <label className="row cs-insp-field"><span>{inspectorText(locale, "facing")}</span><select className="field" aria-label={inspectorText(locale, "facing")} value={part.rot} onChange={event => {
-          const rot = Number(event.target.value) as Part["rot"];
-          commit(circuit => ({ ...circuit, parts: circuit.parts.map(component => component.id === part.id && !component.locked ? { ...component, rot } : component) }));
-        }}>{(["east", "south", "west", "north"] as const).map((direction, rot) => <option key={direction} value={rot}>{inspectorText(locale, direction)}</option>)}</select></label>}
         {mainSpecs.map((spec) => (
           <PropField key={spec.key} spec={spec} part={part} value={props[spec.key]} />
         ))}
+        {!part.locked && <details className="cs-inspector-more" data-inspector-appearance="">
+          <summary>{inspectorText(locale, "appearance")}</summary>
+          <div className="cs-inspector-more-body">
+            <label className="row cs-insp-field"><span>{inspectorText(locale, "facing")}</span><select className="field" aria-label={inspectorText(locale, "facing")} value={part.rot} onChange={event => {
+              const rot = Number(event.target.value) as Part["rot"];
+              commit(circuit => ({ ...circuit, parts: circuit.parts.map(component => component.id === part.id && !component.locked ? { ...component, rot } : component) }));
+            }}>{(["east", "south", "west", "north"] as const).map((direction, rot) => <option key={direction} value={rot}>{inspectorText(locale, direction)}</option>)}</select></label>
+            {appearanceSpecs.map((spec) => <PropField key={spec.key} spec={spec} part={part} value={props[spec.key]} />)}
+            <div className="actions cs-insp-actions">
+              <button className="btn" onClick={() => rotateSelection(1)}>
+                <I.rotate size={15} /> {text("rotate")} <kbd>R</kbd>
+              </button>
+            </div>
+          </div>
+        </details>}
         {!part.locked && (
           <div className="actions cs-insp-actions">
-            <button className="btn" onClick={() => rotateSelection(1)}>
-              <I.rotate size={15} /> {text("rotate")} <kbd>R</kbd>
-            </button>
             <button className="btn ghost danger" onClick={deleteSelection}>
               <I.trash size={15} /> {text("remove")}
             </button>
@@ -351,6 +361,7 @@ function PartInspector({ part }: { part: Part }) {
       </section>
 
       <SignalInspector part={part} mode="details" more={<>
+        {part.kind === "led" && <p className="cs-inspector-signal-note">{text("indicatorModel")}</p>}
         {laterSpecs.map((spec) => <PropField key={spec.key} spec={spec} part={part} value={props[spec.key]} />)}
         <PartTruth part={part} />
         <SignalWatchControls part={part} />
@@ -833,7 +844,7 @@ function PartTruth({ part }: { part: Part }) {
 /** The intersection of compatible property specs; one edit is one undo step for the selection. */
 function SharedProperties({ parts }: { parts: Part[] }) {
   const locale = useStore(editor, state => state.locale);
-  const pt = locale === "pt", ids = new Set(parts.map(part => part.id));
+  const ids = new Set(parts.map(part => part.id));
   const specs = (LIBRARY[parts[0]!.kind]?.props ?? []).filter(spec => spec.key !== "data" && parts.every(part => {
     const other = LIBRARY[part.kind]?.props?.find(candidate => candidate.key === spec.key);
     return other && JSON.stringify(other) === JSON.stringify(spec);
@@ -843,9 +854,28 @@ function SharedProperties({ parts }: { parts: Part[] }) {
     pruneDanglingWires();
   };
   if (!specs.length) return null;
-  return <section className="insp-section cs-shared-properties"><h4>{inspectorText(locale, "sharedProps")}</h4><p className="hint">{pt ? "Cada mudança se aplica às peças desbloqueadas selecionadas, em um passo de Desfazer." : "Each edit applies to the selected unlocked parts, in one Undo step."}</p>{specs.map(spec => {
+  return <section className="insp-section cs-shared-properties"><h4>{inspectorText(locale, "sharedProps")}</h4>{specs.map(spec => {
     const values = parts.map(part => propsOf(part)[spec.key]), same = values.every(value => value === values[0]);
     const label = settingLabel(locale, spec.key, spec.label), mixed = inspectorText(locale, "mixed");
+    if (spec.key === "negate" && spec.type === "int") {
+      const count = Math.min(...parts.map(part => Number(propsOf(part).inputs ?? 2)));
+      return <div className="cs-shared-property" key={spec.key}><span>{label}</span><div className="seg cs-insp-seg" role="group" aria-label={label}>
+        {Array.from({ length: count }, (_, index) => {
+          const flag = 1 << index, states = values.map(value => !!(Number(value) & flag));
+          const checked = states.every(Boolean), mixed = states.some(Boolean) && !checked;
+          const pin = String.fromCharCode(65 + index);
+          return <label key={pin}><input type="checkbox" checked={checked} ref={element => { if (element) element.indeterminate = mixed; }}
+            aria-label={inspectorText(locale, "negateInput", { pin })} onChange={event => {
+              const enabled = event.target.checked;
+              commit(circuit => ({ ...circuit, parts: circuit.parts.map(part => {
+                if (!ids.has(part.id) || part.locked) return part;
+                const mask = Number(propsOf(part).negate ?? 0);
+                return { ...part, props: { ...part.props, negate: enabled ? mask | flag : mask & ~flag } };
+              }) }));
+            }} /> {pin}</label>;
+        })}
+      </div></div>;
+    }
     if (spec.type === "select") return <label className="cs-shared-property" key={spec.key}><span>{label}</span><select className="field" value={same ? String(values[0]) : ""} onChange={event => apply(spec.key, event.target.value)}><option value="" disabled>{mixed}</option>{spec.options.map(option => <option key={option.value} value={option.value}>{settingLabel(locale, option.value, option.label)}</option>)}</select></label>;
     if (spec.type === "int") return <label className="cs-shared-property" key={`${spec.key}:${values.join(":")}`}><span>{label}</span><input className="field" type="number" min={spec.min} max={spec.max} step={1} defaultValue={same ? Number(values[0]) : ""} placeholder={mixed} onKeyDown={event => { if (event.key === "Enter") event.currentTarget.blur(); }} onBlur={event => {
       const field = event.currentTarget;

@@ -2,7 +2,7 @@ import { overviewExtrusion } from "./geometryDetail3d";
 import { canOpenGateCircuit } from "../model/gateCircuit";
 import { circuitTiming, pathTo } from "../sim/timing";
 import { partArea } from "../sim/area";
-import { platformCostText } from "../canvas/boardCopy";
+import { boardText, platformCostText } from "../canvas/boardCopy";
 import { circuitGates } from "../canvas/partDelay";
 import { TimingOverlay3D } from "./timing3d";
 import { PhysicsOverlay3D } from "./physics3d";
@@ -16,7 +16,7 @@ import { PAD, pinPadFrames } from "./pinPad3d";
 import { breakoutHousing, breakoutChannels, BREAKOUT_TOP } from "./breakout3d";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
-import { useStore } from "../state/store";
+import { uid, useStore } from "../state/store";
 import { useT } from "../ui/useT";
 import * as THREE from "three";
 import { TeachingClock } from "../render/teachingClock";
@@ -53,6 +53,8 @@ import {
   beginGesture,
   cancelGesture,
   connect,
+  connectWireBranch,
+  commit,
   editor,
   endGesture,
   enterChip,
@@ -64,6 +66,11 @@ import {
   type Placing,
 } from "../state/editor";
 import { cancelPlacing, footprint, ghostRect, placeHeld, rotatePlacing } from "../ui/game/placing";
+import { heldLanding, placeHeldFree } from "../canvas/place";
+import { buildScene as buildCanvasScene, type Scene } from "../canvas/scene";
+import { wireBranchAt, wireBranchLeg, wireBranchVia } from "../canvas/wireBranch";
+import { planIndicatorAttachment, applyIndicatorAttachment, type IndicatorAttachment } from "../canvas/moveIndicator";
+import { insertWidthAdapter, type AdapterPin } from "../canvas/widthAdapter";
 import { finishPlacement } from "../ui/game/placementMode";
 import { DND_TYPE } from "../ui/LeftPanel";
 import { sfx } from "../ui/sound";
@@ -567,6 +574,7 @@ export function Scene3D({
   const signalInstances = useStore(editor, (state) => state.instanceTrail);
   const [hint, setHint] = useState<Hint>("view");
   const [wirePreview, setWirePreview] = useState<WirePreviewState | null>(null);
+  const [fitOffer, setFitOffer] = useState<{ sx: number; sy: number; a: AdapterPin; b: AdapterPin; kind: "split" | "merge" } | null>(null);
   const [vignette, setVignette] = useState(false);
   const [tip, setTip] = useState<{ title: string; role: string; value: string; timing?: TipTiming } | null>(null);
   const tipLocale = useStore(editor, (state) => state.locale);
@@ -3909,8 +3917,26 @@ export function Scene3D({
         const d = distToSegment(at, points[i - 1]!, points[i]!);
         if (d < nearest) { nearest = d; k = i - 1; }
       }
-      return k < 0 ? null : { k, points, plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -height) };
+      return k < 0 ? null : { k, points, at, plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -height) };
     };
+
+    let attachmentScene: { circuit: Circuit; project: Project; scene: Scene } | null = null;
+    const visibleWireTarget = (e: { clientX: number; clientY: number }) => {
+      const id = wireAtScreen(e), segment = id ? wireSegmentAt(id, e) : null;
+      if (!id || !segment) return null;
+      const circuit = activeCircuit(), project = editor.get().project;
+      if (attachmentScene?.circuit !== circuit || attachmentScene.project !== project)
+        attachmentScene = { circuit, project, scene: buildCanvasScene(circuit, project) };
+      const wire = attachmentScene.scene.wires.find(w => w.wire.id === id);
+      return wire ? { wire: { ...wire, pts: segment.points }, point: segment.at, scene: attachmentScene.scene } : null;
+    };
+    const branchTarget = (e: { clientX: number; clientY: number }) => {
+      const hit = visibleWireTarget(e);
+      const branch = hit && wireBranchAt(hit.wire, hit.point);
+      return hit && branch ? { ...branch, wire: hit.wire.wire.id } : null;
+    };
+    type SpatialBranch = NonNullable<ReturnType<typeof branchTarget>>;
+    const branchPin = (p: PinPick) => ({ pos: { x: p.x, y: p.y }, dir: { x: p.dx, y: p.dy } });
 
     /* ---------- Hover + tooltip ---------- */
 
@@ -4047,6 +4073,8 @@ export function Scene3D({
           g0: Vec;
           origin: Map<string, Vec>;
           vias: Map<string, Vec[]>;
+          originalRotation: Part["rot"];
+          attachment?: IndicatorAttachment | null;
           shiftToggle?: string;
           inputAction: InputAction | null;
           /** Selection before the press, restored when the press only operated an input. */
@@ -4054,7 +4082,7 @@ export function Scene3D({
           dx: number;
           dy: number;
         }
-      | { t: "wire"; from: PinPick; target: PinPick | null; cur: Vec; departed?: boolean; tone?: WireTone; reattach?: { wire: string; end: "from" | "to" } }
+      | { t: "wire"; from: PinPick; target: PinPick | null; cur: Vec; branch?: SpatialBranch | null; originBranch?: SpatialBranch; departed?: boolean; tone?: WireTone; reattach?: { wire: string; end: "from" | "to" } }
       | { t: "seg"; wire: string; k: number; pts: Vec[]; horiz: boolean; a: { pos: Vec; dir: Vec }; b: { pos: Vec; dir: Vec }; origVia: Vec[] | undefined; plane: THREE.Plane; g0: Vec; sx: number; sy: number; moved: boolean; last: number }
       | { t: "box"; a: Vec; b: Vec; base: string[] }
       | { t: "place"; last: string }
@@ -4113,18 +4141,26 @@ export function Scene3D({
       syncFrames();
     };
 
-    const ghostSpec = (pl: Placing): GhostSpec | null => {
-      const g = footprint(pl.kind, pl.chip);
+    const ghostSpec = (pl: Placing, landing?: NonNullable<ReturnType<typeof heldLanding>>): GhostSpec | null => {
+      const def = LIBRARY[pl.kind];
+      const g = landing && def ? def.geom({ ...def.defaults, ...landing.props }) : footprint(pl.kind, pl.chip);
       const family = pl.chip ? "chips" : (LIBRARY[pl.kind]?.category ?? "io");
-      return { kind: pl.kind, family, w: g.w, h: g.h, rot: pl.rot, pins: g.pins };
+      return { kind: pl.kind, family, w: g.w, h: g.h, rot: landing?.rotation ?? pl.rot, pins: g.pins };
     };
     /** Where the held part would land for a cursor position (null if off the floor). */
     const placeRect = (e: { clientX: number; clientY: number }) => {
       if (!placing) return null;
       const g = gridAt(e, floorPlane0);
       if (!g) return null;
-      const r = ghostRect(placing.kind, placing.chip, placing.rot, g.x, g.y);
-      return { ...r, ok: !overlaps(dyn.rects, r.x, r.y, r.w, r.h) };
+      const hit = visibleWireTarget(e), pointer = hit?.point ?? g;
+      const options = { wire: hit?.wire ?? null };
+      const r = heldLanding(pointer.x, pointer.y, options);
+      if (!r) return null;
+      if (editor.get().project.workshop) {
+        const raw = ghostRect(placing.kind, placing.chip, placing.rot, g.x, g.y);
+        return { ...r, ...raw, pointer: g, options, ok: !overlaps(dyn.rects, raw.x, raw.y, raw.w, raw.h) };
+      }
+      return { ...r, pointer, options, ok: true };
     };
     let stampedAt = "";
     const placeHere = (e: { clientX: number; clientY: number; shiftKey?: boolean }) => {
@@ -4135,7 +4171,8 @@ export function Scene3D({
         fx.moveGhost(r.x, r.y, false);
         return key;
       }
-      const placed = placeHeld(r.x + r.w / 2, r.y + r.h / 2);
+      const placed = editor.get().project.workshop ? placeHeld(r.pointer.x, r.pointer.y) : placeHeldFree(r.pointer.x, r.pointer.y, r.options);
+      fx.setBelt(null);
       finishPlacement(placed, !!e.shiftKey);
       // the hologram steps aside until the cursor leaves this cell, so the drop is visible
       stampedAt = key;
@@ -4165,6 +4202,7 @@ export function Scene3D({
         chipTaps.cancel();
         drawRequested = true;
         placing = pl;
+        if (!placing) fx.setBelt(null);
         fx.setGhost(placing && building() ? ghostSpec(placing) : null);
         if (placing && ptr) ptrDirty = true;
         syncHint();
@@ -4237,6 +4275,7 @@ export function Scene3D({
     const touchPointers = new Set<number>();
     let multiTouchCamera = false;
     const onDownCapture = (e: PointerEvent) => {
+      setFitOffer(null);
       if (!interactive) return;
       // Keep the first touch registered with OrbitControls, even when it is editing a part or pin.
       // The second finger then joins the same gesture instead of starting another edit.
@@ -4327,6 +4366,7 @@ export function Scene3D({
         const g0 = gridAt(e, partPlane) ?? { x: 0, y: 0 };
         startOwnDrag(e, {
           t: "part",
+          originalRotation: part?.rot ?? 0,
           id,
           sx: e.clientX,
           sy: e.clientY,
@@ -4345,6 +4385,14 @@ export function Scene3D({
       const g = gridAt(e, floorPlane0);
       const wid = wireAtScreen(e);
       if (wid) {
+        if (editor.get().tool === "wire" && !e.shiftKey) {
+          const branch = branchTarget(e), wire = activeCircuit().wires.find(w => w.id === wid);
+          const source = wire && pins().find(p => p.part === wire.from.part && p.pin === wire.from.pin);
+          if (branch && source) {
+            startOwnDrag(e, { t: "wire", from: { ...source, ...branch.point }, target: null, cur: branch.point, originBranch: branch });
+            return;
+          }
+        }
         const selected = editor.get().selection;
         editor.set({ selection: e.shiftKey ? selected.includes(wid) ? selected.filter((id) => id !== wid) : [...selected, wid] : [wid] });
         sfx("click");
@@ -4394,6 +4442,12 @@ export function Scene3D({
       }
       const { project, circuitId } = live.current;
       const circuit = project.circuits[circuitId]!;
+      d.branch = null;
+      if (!target && from.dir === "in" && !d.reattach) {
+        const branch = branchTarget(e), wire = branch && circuit.wires.find(w => w.id === branch.wire);
+        const source = wire && pins().find(p => p.part === wire.from.part && p.pin === wire.from.pin);
+        if (branch && source) { d.branch = branch; target = { ...source, ...branch.point }; }
+      }
       const assessment = target ? assessConnection(project, circuit, from, target, { ignoreWireId: d.reattach?.wire }) : null;
       const tone = connectionTone(assessment);
       const previewKey = `${from.part}:${from.pin}|${target?.part}:${target?.pin}|${assessment?.status}`;
@@ -4407,12 +4461,14 @@ export function Scene3D({
       }
       if (target?.part !== d.target?.part || target?.pin !== d.target?.pin) {
         if (target) sfx("tick");
-        d.target = target;
       }
+      d.target = target;
       d.tone = tone;
       syncHint();
       const feedbackOwner = target?.part === from.part ? circuit.parts.find(part => part.id === from.part) : undefined;
-      fx.setBelt(previewRoute(from, target, g, feedbackOwner ? partBounds(feedbackOwner, project) : undefined), tone);
+      const branch = d.branch ?? d.originBranch, input = d.branch ? from : target;
+      const preview = branch && input?.dir === "in" ? wireBranchLeg(branch, branchPin(input)) : previewRoute(from, target, g, feedbackOwner ? partBounds(feedbackOwner, project) : undefined);
+      fx.setBelt(preview, tone);
       const rings = pins()
         .filter(ok)
         .map((p) => ({ x: p.x, y: p.y, dir: p.dir, strong: p === target, tone: p === target ? tone : "neutral" as WireTone }));
@@ -4435,6 +4491,7 @@ export function Scene3D({
       } else if (d.t === "place") {
         const r = placeRect(e);
         if (r) {
+          if (placing) fx.setGhost(ghostSpec(placing, r));
           const key = `${r.x},${r.y}`;
           if (key !== stampedAt) fx.hideGhost(false);
           fx.moveGhost(r.x, r.y, r.ok);
@@ -4467,10 +4524,27 @@ export function Scene3D({
           syncHint();
           setCursor();
         }
-        if (dx === d.dx && dy === d.dy) return;
+        const canAttach = d.origin.size === 1 && ["led", "probe", "hex"].includes(partOf(d.id)?.kind ?? "");
+        if (dx === d.dx && dy === d.dy && !canAttach) return;
         d.dx = dx;
         d.dy = dy;
-        liveEdit((c) => applySelectionMove(c, d, dx, dy));
+        liveEdit((c) => {
+          const moved = applySelectionMove(c, d, dx, dy);
+          return d.attachment ? { ...moved, parts: moved.parts.map(p => p.id === d.id ? { ...p, rot: d.originalRotation } : p) } : moved;
+        });
+        d.attachment = null;
+        if (canAttach) {
+          const hit = visibleWireTarget(e), c = activeCircuit(), part = c.parts.find(p => p.id === d.id);
+          if (hit && part) {
+            const scene = { ...hit.scene, wires: [hit.wire] };
+            d.attachment = planIndicatorAttachment(c, editor.get().project, part, hit.point, 1, scene);
+          }
+        }
+        if (d.attachment) {
+          const plan = d.attachment;
+          liveEdit(c => ({ ...c, parts: c.parts.map(p => p.id === plan.part.id ? plan.part : p) }));
+          fx.setBelt(plan.leg, "ready");
+        } else fx.setBelt(null);
       }
     };
 
@@ -4490,10 +4564,18 @@ export function Scene3D({
         fx.setBelt(null);
         fx.setRings([]);
         if (!cancel && d.target) {
-          const changed = d.reattach
+          const branch = d.branch ?? d.originBranch, input = d.branch ? d.from : d.target;
+          const changed = branch && input.dir === "in"
+            ? connectWireBranch(branch.wire, input, wireBranchVia(branch, branchPin(input)))
+            : d.reattach
             ? reattachWire(d.reattach.wire, d.reattach.end, { part: d.target.part, pin: d.target.pin })
             : connect({ part: d.from.part, pin: d.from.pin, dir: d.from.dir }, { part: d.target.part, pin: d.target.pin, dir: d.target.dir });
           if (changed) sfx("connect");
+          else if (!d.reattach && e) {
+            const plan = insertWidthAdapter(activeCircuit(), editor.get().project, d.from, d.target);
+            const rect = renderer.domElement.getBoundingClientRect();
+            if (plan) setFitOffer({ sx: e.clientX - rect.left, sy: e.clientY - rect.top, a: d.from, b: d.target, kind: plan.kind });
+          }
         }
       } else if (d.t === "seg") {
         if (d.moved) {
@@ -4504,7 +4586,11 @@ export function Scene3D({
       else if (d.t === "part") {
         if (d.moved) {
           if (cancel) { cancelGesture(); anims.clear(); }
-          else endGesture();
+          else {
+            if (d.attachment) liveEdit(c => applyIndicatorAttachment(c, d.attachment!, uid("w_")));
+            endGesture();
+          }
+          fx.setBelt(null);
           const now = performance.now();
           if (!cancel) {
             for (const id of d.origin.keys()) anims.set(id, { kind: "land", t0: now });
@@ -4590,7 +4676,7 @@ export function Scene3D({
       ptr = null;
       setHover(null);
       fx.setRings(building() ? selectedEndRings() : []);
-      if (placing) fx.setGhost(null);
+      if (placing) { fx.setGhost(null); fx.setBelt(null); }
     };
     const onEnter = () => {
       drawRequested = true;
@@ -4626,7 +4712,9 @@ export function Scene3D({
       if (placing) {
         const r = placeRect(ptr);
         if (r) {
-          if (!fx.ghostVisible) fx.setGhost(ghostSpec(placing));
+          fx.setGhost(ghostSpec(placing, r));
+          const input = r.branch ? placedPins({ id: "preview", kind: placing.kind, x: r.x, y: r.y, rot: r.rotation, props: r.props }, editor.get().project)[0] : null;
+          fx.setBelt(r.branch && input ? wireBranchLeg(r.branch, input) : null, "ready");
           if (`${r.x},${r.y}` !== stampedAt) {
             stampedAt = "";
             fx.hideGhost(false);
@@ -4674,6 +4762,7 @@ export function Scene3D({
       if (t?.closest?.("input, textarea, select, [contenteditable]:not([contenteditable='false']), [role='dialog'], [aria-modal='true']")) return;
       if (editor.get().palette || editor.get().shortcuts) return;
       const k = e.key.toLowerCase();
+      if (k === "escape") setFitOffer(null);
       const zoomKey = (e.metaKey || e.ctrlKey) && ["=", "+", "-"].includes(k);
       const fitSelection = !e.metaKey && !e.ctrlKey && e.shiftKey && (e.code === "Digit2" || e.key === "@");
       if (zoomKey || fitSelection) {
@@ -5410,6 +5499,14 @@ export function Scene3D({
         )}
       </div>
       {wirePreview && <WirePreview state={wirePreview} />}
+      {fitOffer && <button className="cs-fit-offer cs-canvas-overlay"
+        style={{ "--canvas-overlay-x": `${fitOffer.sx + 12}px`, "--canvas-overlay-y": `${fitOffer.sy - 16}px` } as CSSProperties}
+        onPointerDown={e => e.stopPropagation()}
+        onClick={() => {
+          const plan = insertWidthAdapter(activeCircuit(), editor.get().project, fitOffer.a, fitOffer.b);
+          setFitOffer(null);
+          if (plan) { commit(() => plan.circuit, { selection: [plan.part] }); sfx("connect"); }
+        }}>{boardText(tipLocale, fitOffer.kind === "split" ? "insertSplitter" : "insertMerger")}</button>}
       {!wirePreview && hud && (hint === "place" || hint === "move" || hint === "box") ? (
         <HintBar hint={hint} mode={mode} />
       ) : null}
