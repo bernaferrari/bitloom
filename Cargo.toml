@@ -10,7 +10,7 @@ default-members = ["crates/simulator-core"]
 
 [workspace.package]
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 license = "MIT"
 authors = ["Circuit Studio contributors"]
 repository = "https://github.com/circuit-studio/circuit-studio"
