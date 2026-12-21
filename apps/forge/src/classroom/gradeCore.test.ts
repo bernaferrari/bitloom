@@ -23,3 +23,58 @@ it("protects locked part settings while allowing students to move them", () => {
   moved.circuits[moved.main]!.parts[0]!.props = { bits: 2 };
   expect(grade(moved, prepared.spec, { starter: reference, locked: ["a"] })).toMatchObject({ score: 0, lockedBroken: ["A"] });
 });
+
+function identityBoard() {
+  const project = fullAdder();
+  const main = project.circuits[project.main]!;
+  main.parts = main.parts.filter(p => p.id === "a" || p.id === "s");
+  main.wires = [connection("a", "o", "s", "i")];
+  return project;
+}
+
+function connection(source: string, output: string, target: string, input: string) {
+  return { id: `${target}-${input}`, from: { part: source, pin: output }, to: { part: target, pin: input } };
+}
+
+function wrapInChip(inner: ReturnType<typeof identityBoard>) {
+  const project = identityBoard();
+  project.circuits.inner = { ...inner.circuits[inner.main]!, id: "inner" };
+  const main = project.circuits[project.main]!;
+  main.parts.push({ id: "chip", kind: "chip", props: { circuit: "inner" }, x: 10, y: 0, rot: 0 });
+  main.wires = [connection("a", "o", "chip", "a"), connection("chip", "s", "s", "i")];
+  return project;
+}
+
+it("rejects a rising-edge capture that mimics A in the generated 0,1 order, including inside chips", () => {
+  const prepared = specFromBoard(identityBoard());
+  if (!prepared.ok) throw new Error("fixture");
+  expect(grade(wrapInChip(identityBoard()), prepared.spec).score).toBe(2);
+  const board = identityBoard();
+  const main = board.circuits[board.main]!;
+  main.parts.push(
+    { id: "one", kind: "const", props: { bits: 1, value: 1 }, x: 0, y: 6, rot: 0 },
+    { id: "f", kind: "dff", props: {}, x: 10, y: 0, rot: 0 },
+  );
+  main.wires = [connection("one", "o", "f", "d"), connection("a", "o", "f", "clk"), connection("f", "q", "s", "i")];
+  for (const candidate of [board, wrapInChip(board)]) {
+    expect(grade(candidate, prepared.spec)).toMatchObject({ score: 0, maxScore: 2, error: "clocked" });
+    expect(specFromBoard(candidate)).toEqual({ ok: false, reason: "clocked" });
+  }
+});
+
+it("rejects even settled feedback in references and submissions across a chip boundary", () => {
+  const prepared = specFromBoard(identityBoard());
+  if (!prepared.ok) throw new Error("fixture");
+  // Q = A AND Q settles to 0 at A=0 and remembers it at A=1.
+  const inner = identityBoard();
+  const circuit = inner.circuits[inner.main]!;
+  circuit.parts.push(
+    { id: "b", kind: "switch", label: "B", props: {}, x: 0, y: 6, rot: 0 },
+    { id: "g", kind: "and", props: {}, x: 10, y: 0, rot: 0 },
+  );
+  circuit.wires = [connection("a", "o", "g", "i0"), connection("b", "o", "g", "i1"), connection("g", "o", "s", "i")];
+  const board = wrapInChip(inner);
+  board.circuits[board.main]!.wires.push(connection("chip", "s", "chip", "b"));
+  expect(grade(board, prepared.spec)).toMatchObject({ score: 0, maxScore: 2, error: "feedback" });
+  expect(specFromBoard(board)).toEqual({ ok: false, reason: "feedback" });
+});

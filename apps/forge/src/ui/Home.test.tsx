@@ -80,7 +80,7 @@ describe("Home starts with actual work", () => {
       expect(button(homeText(locale, "resumeNamed", { name: latest.name }))).toBeDefined();
       expect(button(homeText(locale, "new"))).toBeDefined();
       expect(
-        button(`${homeText(locale, "startHere")}: ${firstPixelText(locale, "build")}`),
+        button(firstPixelText(locale, "build")),
       ).toBeDefined();
       const recent = host.querySelector(".cs-home-recents")!;
       const examples = host.querySelector('[data-home-section="examples"]')!;
@@ -116,13 +116,13 @@ describe("Home starts with actual work", () => {
     expect(button("Resume older circuit")).toBeDefined();
     remove("older circuit");
     expect(host.querySelector(".cs-home-recents")).toBeNull();
-    expect(button(`Start here: ${firstPixelText("en", "build")}`)).toBeDefined();
+    expect(button(firstPixelText("en", "build"))).toBeDefined();
   });
 
   it("keeps first-pixel learning explicit for a fresh visitor", () => {
     render();
     expect(host.querySelector(".cs-home-recents")).toBeNull();
-    act(() => button(`Start here: ${firstPixelText("en", "build")}`).click());
+    act(() => button(firstPixelText("en", "build")).click());
     expect(isFirstPixelProject(editor.get().project)).toBe(true);
     expect(editor.get().project.circuits[editor.get().project.main]!.parts.length).toBeGreaterThan(
       0,
@@ -157,7 +157,7 @@ describe("Home starts with actual work", () => {
     render();
     expect(button("Resume saved circuit")).toBeDefined();
     const primary = host.querySelector<HTMLButtonElement>(".cs-home-primary")!;
-    expect(primary.getAttribute("aria-label")).toMatch(/^Continue: Puzzle 01\.01 · /);
+    expect(primary.getAttribute("aria-label")).toMatch(/^Continue · Puzzle 01\.01 · /);
     act(() => primary.click());
     expect(editor.get().project.levelId).toBeTruthy();
     expect(editor.get().project.id).not.toBe("saved");
@@ -180,4 +180,12 @@ describe("Home circuit actions", () => {
     });
     expect(loadStored("mine")!.name).toBe("Adder");
   });
+});
+
+it("describes examples by visible part count instead of misleading primitive gate counts", () => {
+  render();
+  const card = button("Open Hex counter");
+  expect(card.querySelector(".cs-home-card-meta")?.textContent).toMatch(/\d+ parts/);
+  expect(card.textContent).not.toContain("0 gates");
+  expect(card.textContent).not.toContain("ps");
 });

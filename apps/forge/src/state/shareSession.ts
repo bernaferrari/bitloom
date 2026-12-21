@@ -1,10 +1,10 @@
 import type { Project } from "../model/types";
 import { levelById } from "../game/levels";
 import { runLevel } from "../game/runner";
-import { editor, loadProject, toast } from "./editor";
+import { editor, engine, loadProject, toast } from "./editor";
 import { openWithoutSaving } from "./storage";
 import { uid } from "./store";
-import { decodeShare, rememberChallenge, shareView, type SharedView } from "./share";
+import { decodeShare, rememberChallenge, shareInputs, shareView, type SharedView } from "./share";
 import { shareText } from "../ui/share/shareCopy";
 import { saveIsa } from "../isa/persist";
 
@@ -14,6 +14,16 @@ import { saveIsa } from "../isa/persist";
  */
 
 let pending = 0;
+
+function restoreInputs(inputs?: Record<string, number>) {
+  if (!inputs) return;
+  // Seed all positions before settling once, so loading never creates artificial clock edges.
+  for (const [key, value] of Object.entries(inputs)) {
+    const node = engine.nodeByKey.get(key);
+    if (node && (node.part.kind === "switch" || node.part.kind === "number")) node.state.value = value;
+  }
+  engine.reset();
+}
 
 export async function openShared(body: string): Promise<boolean> {
   const current = shareView.get().view;
@@ -47,6 +57,7 @@ export async function openShared(body: string): Promise<boolean> {
   shareView.set({ opening: null, view, notice: null });
   loadProject(project);
   editor.set({ running: true, slowmo: false, bottom: null, showCritical: false, timingView: false });
+  restoreInputs(share.inputs);
   return true;
 }
 
@@ -54,6 +65,7 @@ export async function openShared(body: string): Promise<boolean> {
 export function remixShared(): Project | null {
   const view = shareView.get().view;
   if (!view) return null;
+  const inputs = view.kind === "circuit" ? shareInputs(view.project, engine) : undefined;
   const copy: Project = { ...view.project, id: uid("p_"), updatedAt: Date.now() };
   if (view.kind === "challenge" && view.goal) rememberChallenge(copy.id, view.goal);
   // the CPU's instruction set comes along with it
@@ -61,6 +73,7 @@ export function remixShared(): Project | null {
   shareView.set({ view: null });
   loadProject(copy);
   editor.set({ running: true });
+  restoreInputs(inputs);
   // A challenge's goal card says what to do next; a remix gets one line of reassurance.
   if (view.kind !== "challenge") toast(shareText(editor.get().locale, "remixed"), "ok");
   return copy;

@@ -49,7 +49,7 @@ test("GPU signal detail keeps overview readable, reveals exact context and offer
   const touch = !!info.project.use.hasTouch, errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   await openLegacyFlatGpu(page);
   await expect(trigger(page)).toHaveAttribute("aria-label", "Signals · On selection");
   await page.getByRole("button", { name: "Pause", exact: true }).click();
@@ -118,7 +118,7 @@ test("GPU signal detail keeps overview readable, reveals exact context and offer
     // Following a real stage exposes its own routes, without animating every
     // neighbour's unrelated branches. The live machine never paused for detail.
     await openCircuitNavigator(page, touch);
-    const navigator = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+    const navigator = page.getByRole("dialog", { name: "Circuit map", exact: true });
     await navigator.getByRole("combobox", { name: "Component", exact: true }).selectOption(shader.id);
     await activate(page, touch, navigator.getByRole("button", { name: "Back to circuit", exact: true }));
     await page.getByRole("button", { name: "Close panel", exact: true }).click();
@@ -158,7 +158,7 @@ test("GPU signal detail keeps overview readable, reveals exact context and offer
   }
   // Reopen the real Inspector before checking that the compact disclosure stays above it.
   await openCircuitNavigator(page, touch);
-  const navigator = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+  const navigator = page.getByRole("dialog", { name: "Circuit map", exact: true });
   await navigator.getByRole("combobox", { name: "Component", exact: true }).selectOption((await observe(page)).shader.id);
   await activate(page, touch, navigator.getByRole("button", { name: "Back to circuit", exact: true }));
   await expect(page.locator(".cs-inspector-stack")).toBeVisible();
@@ -181,7 +181,7 @@ test("GPU signal detail keeps overview readable, reveals exact context and offer
 
 test("a legacy explicit off preference remains Hidden until the user chooses detail", async ({ page }) => {
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); localStorage.setItem("forge:signal-view", "off"); });
-  await page.goto("/");
+  await page.goto("/#/");
   await page.getByRole("button", { name: "Open GPU: XOR shader", exact: true }).click();
   await expect(trigger(page)).toHaveAttribute("aria-label", "Signals Off · Hidden");
   await expect(page.locator('[data-signal-flow="2d"]')).toHaveCount(0);
@@ -191,7 +191,7 @@ test("a legacy explicit off preference remains Hidden until the user chooses det
 
 test("compact Workshop closes Factory before opening signal detail", async ({ page }, info) => {
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const workshop: Project = { id: "signal-workshop", name: "Signal Workshop", main: "main", updatedAt: 1, workshop: true,
     circuits: { main: { id: "main", name: "Main", notes: [], parts: [], wires: [] } } };
   const chooser = page.waitForEvent("filechooser");
@@ -214,14 +214,14 @@ test("compact Workshop closes Factory before opening signal detail", async ({ pa
 test("All keeps a far-end gate visible after deselection in a paused large circuit", async ({ page }, info) => {
   test.setTimeout(90_000);
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const project: Project = { id: "signal-far-end", name: "Far-end observation", main: "main", updatedAt: 1,
     circuits: { main: { id: "main", name: "Main", wires: [], notes: [], parts: Array.from({ length: 100 }, (_, index) => ({ id: `gate${index}`, kind: "not", x: index * 10, y: 0, rot: 0, props: {}, label: index === 99 ? "shader" : `Gate ${index}` })) } } };
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open file", exact: true }).click();
   await (await chooser).setFiles({ name: "far-end.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(project)) });
   await openCircuitNavigator(page);
-  const navigator = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+  const navigator = page.getByRole("dialog", { name: "Circuit map", exact: true });
   await navigator.getByRole("combobox", { name: "Component", exact: true }).selectOption("gate99");
   await navigator.getByRole("button", { name: "Back to circuit", exact: true }).click();
   await selectView(page, "3D");

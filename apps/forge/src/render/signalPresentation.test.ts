@@ -29,3 +29,7 @@ describe("signal explanation values", () => {
     expect(signalFocus([], "all")).toBeNull();
   });
 });
+
+it("marks inverted inputs in observed gate equations", () => {
+  expect(gateEquation("and", ["1","0"], "1", 2)).toBe("1 AND NOT 0 → 1");
+});

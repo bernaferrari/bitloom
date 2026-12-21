@@ -6,7 +6,7 @@ import { selectView } from "./editor-controls";
 test("XNOR opens as a live editable circuit of physical gates and undoes back to its symbol", async ({ page }, info) => {
   test.setTimeout(120_000);
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const fixture = { id: "layers", main: "main", name: "Gate layers", updatedAt: 0, circuits: { main: { id: "main", name: "Main", notes: [],
     parts: [{ id: "gate", kind: "xnor", x: 8, y: 0, rot: 0, props: {} }, { id: "a", kind: "switch", x: 0, y: 0, rot: 0, props: {} }, { id: "b", kind: "switch", x: 0, y: 4, rot: 0, props: {} }, { id: "y", kind: "led", x: 18, y: 0, rot: 0, props: {} }],
     wires: [{ id: "a-in", from: { part: "a", pin: "o" }, to: { part: "gate", pin: "i0" } }, { id: "b-in", from: { part: "b", pin: "o" }, to: { part: "gate", pin: "i1" } }, { id: "out", from: { part: "gate", pin: "o" }, to: { part: "y", pin: "i" } }] } } };

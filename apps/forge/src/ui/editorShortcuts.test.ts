@@ -32,6 +32,15 @@ afterEach(() => {
 });
 
 describe("editor shortcuts respect native controls", () => {
+  it.each(["checkbox", "radio"])("keeps Undo and Escape available from a %s without stealing its native navigation", type => {
+    const control = document.createElement("input"); control.type = type;
+    document.body.append(control); control.focus();
+    editor.set({ placing: { kind: "and", rot: 0, repeat: true } });
+    for (const key of [" ", "ArrowLeft", "ArrowDown", "Enter"]) expect(press(control, key).defaultPrevented).toBe(false);
+    expect(press(control, "z", { ctrlKey: true }).defaultPrevented).toBe(true);
+    press(control, "Escape"); expect(editor.get().placing).toBeNull();
+  });
+
   it("leaves button activation, selection navigation and list deletion to the focused control", () => {
     const button = document.createElement("button");
     const icon = document.createElement("span");
@@ -81,6 +90,20 @@ describe("editor shortcuts respect native controls", () => {
     document.body.append(button);
     expect(press(button, "d", { metaKey: true }).defaultPrevented).toBe(true);
     expect(activeCircuit().parts).toHaveLength(2);
+  });
+
+  it("zooms around the last pointer with plain +, = and - but leaves text editing alone", () => {
+    editor.set({ camera: { zoom: 1, x: 5, y: 10 }, view: "2d" });
+    expect(press(document.body, "+", { shiftKey: true }).defaultPrevented).toBe(true);
+    expect(editor.get().camera).toEqual({ zoom: 1.25, x: 85, y: 70 });
+    press(document.body, "-");
+    expect(editor.get().camera).toEqual({ zoom: 1, x: 5, y: 10 });
+    press(document.body, "=");
+    expect(editor.get().camera.zoom).toBe(1.25);
+    const input = document.createElement("input");
+    document.body.append(input);
+    expect(press(input, "-").defaultPrevented).toBe(false);
+    expect(editor.get().camera.zoom).toBe(1.25);
   });
 
   it("rotates a held part after picking it from a focused hotbar button", () => {

@@ -47,7 +47,7 @@ export function FrontPanel({
   const used = m ? inputs.length - m.inputs.length : 0;
   const outs = m?.outputs ?? [];
   const slots = Math.max(expect.length, outs.length);
-  const state = !m ? u("ready") : m.halted ? u("halted") : m.steps === 1 ? u("oneStep") : u("steps", { n: m.steps });
+  const state = !m ? u("ready") : m.finished ? u("halted") : m.steps === 1 ? u("oneStep") : u("steps", { n: m.steps });
   return (
     <section className="cs-cpu-machine" aria-label={u("machine")}>
       <header className="cs-cpu-machine-head">
@@ -58,7 +58,7 @@ export function FrontPanel({
         <small>8-bit</small>
         <span className="cs-cpu-grow" />
         {status}
-        <span className="cs-cpu-state" data-state={!m ? "ready" : m.halted ? "halted" : "running"}>
+        <span className="cs-cpu-state" data-state={!m ? "ready" : m.finished ? "halted" : "running"}>
           {state}
         </span>
       </header>

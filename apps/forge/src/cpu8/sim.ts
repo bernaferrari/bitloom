@@ -124,9 +124,14 @@ export class MiniBeta {
     return info;
   }
 
-  /** Run until halt, a step limit, or reading an input that isn't there. */
+  // Reading past the ROM must never execute an invented ADD(R0, R0, R0).
+  get finished() {
+    return this.halted || this.starved || this.pc >= this.rom.length || this.steps >= 10_000;
+  }
+
+  /** Run until halt, the end of the ROM, a step limit or a missing input. */
   run(limit = 10_000) {
-    while (!this.halted && this.steps < limit && !this.starved) this.step();
+    while (!this.halted && this.pc < this.rom.length && this.steps < limit && !this.starved) this.step();
     return this;
   }
 }

@@ -1,0 +1,119 @@
+[data-word] {
+  border-block: 1px solid var(--line);
+  padding: 10px 0;
+  margin: 6px 0;
+  font: 12px/1.5 var(--font);
+  color: var(--text-2);
+  min-width: 0;
+}
+[data-word] header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 28px;
+}
+[data-word] strong {
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+[data-word] select,
+.cs-input-editor select {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 4px;
+  font: 500 12px var(--font);
+  max-width: 58%;
+  min-width: 0;
+  cursor: pointer;
+}
+[data-word] select:hover,
+.cs-input-editor select:hover {
+  border-color: var(--line-2);
+}
+[data-word] [data-binary] {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px 6px;
+  margin: 6px 0;
+  background: var(--panel-2);
+  padding: 8px;
+  border-radius: 6px;
+  color: var(--text);
+  user-select: text;
+}
+[data-word] [data-binary] code {
+  font: 500 13px/1.45 var(--mono);
+  letter-spacing: 0.055em;
+}
+[data-word] dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 5px 8px;
+  margin: 8px 0;
+}
+[data-word] dd {
+  color: var(--text);
+  font: 500 12px/1.5 var(--mono);
+  text-align: right;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+[data-word] p {
+  margin: 6px 0 0;
+  font: 12px/1.5 var(--font);
+  color: var(--text-2);
+}
+@media (pointer: coarse) {
+  [data-word] select,
+  .cs-input-editor select {
+    min-height: 44px;
+  }
+}
+
+.cs-pro-workspace-panels [data-wire-ports].insp-section {
+  gap: 10px;
+  padding-top: 0;
+}
+.cs-pro-workspace-panels [data-wire-ports] h4 {
+  font-size: 13px;
+  margin: 6px 0 0;
+}
+.cs-pro-workspace-panels [data-wire-ports] .cs-insp-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+  gap: 4px;
+}
+.cs-pro-workspace-panels [data-wire-ports] .cs-insp-field select {
+  width: 100%;
+  max-width: 100%;
+  font-size: 12px;
+}
+
+[data-word] [data-binary]:has(button) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 4px;
+}
+[data-word] [data-binary] button {
+  flex: 1 0 22px;
+  height: 30px;
+  font: 600 13px var(--mono);
+  background: var(--panel);
+  color: var(--text-2);
+  border-radius: 3px;
+}
+[data-word] [data-binary] button[aria-pressed="true"] {
+  background: var(--sig-bus);
+  color: white;
+}
+[data-word] [data-binary] button:hover {
+  outline: 1px solid var(--accent);
+}

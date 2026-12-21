@@ -13,7 +13,7 @@ const COPY = {
   linkHint: en("Anyone with the link sees it running and can remix a copy.", "Quem tiver o link vê o circuito funcionando e pode fazer uma cópia."),
   challengeLinkHint: en("Students open an empty board with the goal and build the inside themselves.", "Os alunos abrem uma placa vazia com o objetivo e constroem o interior."),
   send: en("Send…", "Enviar…"),
-  sendText: en("A circuit I built in Forge: {name}", "Um circuito que montei no Forge: {name}"),
+  sendText: en("A circuit I built in Logigood: {name}", "Um circuito que montei no Logigood: {name}"),
   file: en("Download file", "Baixar arquivo"),
   fileHint: en("A .forge.json file. Open it with More › Open file.", "Um arquivo .forge.json. Abra em Mais › Abrir arquivo."),
   tooBig: en("This circuit is too big for a link. Download it as a file and send that instead.", "Este circuito é grande demais para um link. Baixe como arquivo e envie o arquivo."),

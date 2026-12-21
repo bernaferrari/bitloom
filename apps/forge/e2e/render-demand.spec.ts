@@ -16,7 +16,7 @@ async function drawCount(page: Page) {
 
 for (const mode of ["2.5D", "3D"]) test(`${mode} reduced-motion scenes stop drawing when settled and wake for edits and camera changes`, async ({ page }, info) => {
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open file", exact: true }).click();
   await (await chooser).setFiles({ name: "calm.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });

@@ -94,3 +94,47 @@ describe("first pixel's explicit next discovery", () => {
     expect(hasFirstPixelDisplay(activeCircuit())).toBe(true);
   });
 });
+
+it("preserves the first pixel and packages a working code lock without changing its truth table", async () => {
+  const { FIRST_CONTROLLER_IDS: lock, startFirstController, packageFirstController } = await import("./firstPixelSession");
+  const { loadStored } = await import("./storage");
+  connectLight();
+  const original = editor.get().project;
+  expect(startFirstController("stale")).toBe(false);
+  expect(startFirstController(original.id)).toBe(true);
+  expect(loadStored(original.id)?.circuits).toEqual(original.circuits);
+  const projectId = editor.get().project.id;
+  const check = () => {
+    for (let code = 0; code < 8; code++) {
+      engine.setInput(lock.a, (code >> 2) & 1);
+      engine.setInput(lock.b, (code >> 1) & 1);
+      engine.setInput(lock.c, code & 1);
+      expect(engine.value(engine.netAt(lock.output, "i", "in"), 1)).toMatchObject({ v: code === 5 ? 1 : 0, u: 0 });
+    }
+  };
+  check();
+  expect(packageFirstController(projectId)).toBeNull();
+  engine.setInput(lock.b, 0);
+  const before = editor.get().project;
+  const history = editor.get().past.length;
+  const chipId = packageFirstController(projectId);
+  expect(chipId).toBeTruthy();
+  expect(editor.get().past).toHaveLength(history + 1);
+  expect(activeCircuit().parts.filter(part => part.kind === "chip")).toHaveLength(1);
+  expect(activeCircuit().parts.filter(part => part.kind === "switch")).toHaveLength(3);
+  check();
+  undo();
+  expect(editor.get().project).toBe(before);
+  check();
+});
+
+it("does not leave the lesson when saving the original fails", async () => {
+  const { vi } = await import("vitest");
+  const { startFirstController } = await import("./firstPixelSession");
+  const before = editor.get().project;
+  const failure = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("full"); });
+  try {
+    expect(startFirstController(before.id)).toBe(false);
+    expect(editor.get().project).toBe(before);
+  } finally { failure.mockRestore(); }
+});

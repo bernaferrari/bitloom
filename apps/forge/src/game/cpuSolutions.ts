@@ -80,7 +80,7 @@ function control(n: Words, op: string) {
 }
 
 /** The 9-job ALU: everything at once, then an 8-way chooser on FN[2:0] and SHR when FN[3] is 1. */
-function alu(n: Words, a: string, b: string, fn: string) {
+export function alu(n: Words, a: string, b: string, fn: string) {
   const f = n.split(fn, 4);
   const sum = n.adder(a, b);
   const diff = n.adder(a, n.inv(b, 8), 8, n.k(1, 1));
@@ -99,7 +99,7 @@ function alu(n: Words, a: string, b: string, fn: string) {
 }
 
 /** R0–R2 are registers, R3 is a constant 0. Returns the two read ports; `write` feeds the data in. */
-function regfile(n: Words, wa: string, we: string, ra: string, rb: string, clk: string) {
+export function regfile(n: Words, wa: string, we: string, ra: string, rb: string, clk: string) {
   const w = n.decoder(wa, 2);
   const regs = [0, 1, 2].map((i) => {
     const r = n.add("reg", { bits: 8 });
@@ -113,7 +113,7 @@ function regfile(n: Words, wa: string, we: string, ra: string, rb: string, clk: 
 }
 
 /** PC register (cleared by RST) and PC + 1. `next` picks what loads at the edge. */
-function pc(n: Words, rst: string, clk: string) {
+export function pc(n: Words, rst: string, clk: string) {
   const r = n.add("reg", { bits: 8 });
   n.wire(rst, `${r}.clr`);
   n.wire(clk, `${r}.clk`);

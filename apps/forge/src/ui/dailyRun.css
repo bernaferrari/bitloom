@@ -1,0 +1,64 @@
+[data-machine] [data-missions] > button[data-daily-start] {
+  display: flex;
+  align-items: center;
+  justify-content: stretch;
+  gap: 12px;
+  width: 100%;
+  min-height: 62px;
+  text-align: left;
+  background: var(--tint);
+  padding: 9px 10px;
+  margin: 14px 0 5px;
+  border-radius: 12px;
+  font: 650 15px/1.4 var(--font);
+  color: var(--text);
+}
+[data-machine] button[data-daily-start]:hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+[data-daily-start] svg:first-child {
+  width: 58px;
+  background: #102235;
+  border-radius: 6px;
+  padding: 4px;
+}
+[data-daily-start] svg:last-child {
+  margin-left: auto;
+  color: var(--accent-2);
+}
+[data-machine] [data-missions] [data-daily-start] small {
+  display: block;
+  color: var(--text-2);
+  font-weight: 500;
+}
+[data-daily-run] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+  color: var(--text-2);
+  font-size: 13px;
+}
+[data-daily-run] strong {
+  color: var(--text);
+  font-size: 15px;
+}
+[data-daily-run] [data-tracks] {
+  width: 100%;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+[data-daily-run] [data-tracks] button {
+  padding: 2px;
+  min-height: 46px;
+}
+[data-daily-run] [data-tracks] span {
+  font-size: 12px;
+  white-space: nowrap;
+}
+[data-machine] [data-daily-run] small {
+  font-size: 13px;
+  line-height: 1.5;
+}

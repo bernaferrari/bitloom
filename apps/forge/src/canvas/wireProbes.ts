@@ -1,7 +1,7 @@
 import type { Project } from "../model/types";
 import { activeCircuit, editor } from "../state/editor";
 import { createStore } from "../state/store";
-import type { ProbeFormat } from "./valueBases";
+import { PROBE_FORMATS, type ProbeFormat } from "./valueBases";
 
 /*
  * Pinned value badges on wires, Forge's answer to Logisim's Probe: a small mono tag that sits on the
@@ -66,7 +66,7 @@ export function cycleProbeFormat(id: string, projectId = editor.get().project.id
   const current = probesOf(projectId);
   const format = current[id];
   if (!format) return;
-  const order: ProbeFormat[] = ["hex", "dec", "bin", "signed"];
+  const order = PROBE_FORMATS;
   write(projectId, { ...current, [id]: order[(order.indexOf(format) + 1) % order.length]! });
 }
 

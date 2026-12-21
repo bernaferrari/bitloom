@@ -62,10 +62,19 @@ export function externalPortsForComponent(
   }
   if (type === "C-MUX2") {
     const select = Number(component.attributes.select ?? 1), size = Number(component.attributes.size ?? 40);
-    if (![1, 2, 3].includes(select) || size !== 40 || ![undefined, "false"].includes(component.attributes.enable) || ![undefined, "bl", "tr"].includes(component.attributes.selloc)) return undefined;
+    if (![1, 2, 3].includes(select) || size !== 40 || ![undefined, "false", "true"].includes(component.attributes.enable) || ![undefined, "bl", "tr"].includes(component.attributes.selloc)) return undefined;
     const count = 1 << select, depth = select === 1 ? 30 : 40;
     const positions = select === 1 ? [-10, 10] : Array.from({ length: count }, (_, i) => (i - count / 2) * 10);
-    return [...positions.map((y, i) => port(`d${i}`, "in", -depth, y)), port("s", "in", -20, (select === 3 ? 40 : 20) * (component.attributes.selloc === "tr" ? -1 : 1)), port("o", "out", 0, 0)];
+    // Data numbering follows the page, while select and enable share a physical edge.
+    const order = facing === "south" || facing === "west" ? -1 : 1;
+    const side = facing === "west" || facing === "north" ? -1 : 1;
+    const control = side * (select === 3 ? 40 : 20) * (component.attributes.selloc === "tr" ? -1 : 1);
+    return [
+      ...positions.map((y, i) => port(`d${i}`, "in", -depth, y * order)),
+      port("s", "in", -20, control),
+      ...(component.attributes.enable === "true" ? [port("en", "in", -10, control)] : []),
+      port("o", "out", 0, 0),
+    ];
   }
   if (type === "C-ADDER") return [port("a", "in", -40, -10), port("b", "in", -40, 10), port("s", "out", 0, 0), port("ci", "in", -20, -20), port("co", "out", -20, 20)];
   if (type === "C-REGISTER") {
@@ -97,7 +106,8 @@ export function externalPortsForComponent(
   if (!Number.isInteger(count) || count < 2 || count > 8) return undefined;
   if (
     Object.entries(component.attributes).some(
-      ([key, value]) => /^negate\d+$/.test(key) && value !== "false",
+      ([key, value]) => key.startsWith("negate") && value !== "false" &&
+        (value !== "true" || !/^negate[0-7]$/.test(key) || Number(key.slice(6)) >= count),
     )
   )
     return undefined;
@@ -112,5 +122,9 @@ export function externalPortsForComponent(
   if (count <= 3) offsets = count === 2 ? [-(size === 30 ? 10 : 20), size === 30 ? 10 : 20] : [-(size === 30 ? 10 : size === 70 ? 30 : 20), 0, size === 30 ? 10 : size === 70 ? 30 : 20];
   else if (count === 4 && size === 70) offsets = [-30, -10, 10, 30];
   else offsets = Array.from({ length: count }, (_, index) => (index - Math.floor(count / 2) + (count % 2 === 0 && index >= count / 2 ? 1 : 0)) * 10);
-  return [port("y", "out", 0, 0), ...offsets.map((y, index) => port(index === 0 ? "a" : index === 1 ? "b" : `i${index}`, "in", -depth, y * reverse))];
+  return [port("y", "out", 0, 0), ...offsets.map((y, index) => {
+    // Each input bubble moves only its own terminal one Logisim grid step outwards.
+    const bubble = component.attributes[`negate${index}`] === "true" ? 10 : 0;
+    return port(index === 0 ? "a" : index === 1 ? "b" : `i${index}`, "in", -depth - bubble, y * reverse);
+  })];
 }

@@ -3,7 +3,12 @@ const STARS_KEY = "forge:cpu8:stars";
 
 export function readProgramStars(): Record<string, number> {
   try {
-    return JSON.parse(localStorage.getItem(STARS_KEY) ?? "{}");
+    const saved = JSON.parse(localStorage.getItem(STARS_KEY) ?? "{}");
+    if (saved === null || typeof saved !== "object" || Array.isArray(saved)) return {};
+    return Object.fromEntries(Object.entries(saved).filter((entry): entry is [string, number] => {
+      const score = entry[1];
+      return typeof score === "number" && Number.isInteger(score) && score >= 1 && score <= 3;
+    }));
   } catch {
     return {};
   }
@@ -36,4 +41,25 @@ export function programStates(ids: string[], stars: Record<string, number>, mapO
     else out.push("locked");
   });
   return out;
+}
+
+const BOOKMARK = "forge:cpu8:last";
+
+export function rememberProgram(id: string) {
+  try {
+    localStorage.setItem(BOOKMARK, id);
+  } catch {
+    // A private window can still play without a bookmark.
+  }
+}
+
+export function resumeProgram(ids: string[], states: ProgramState[]) {
+  try {
+    const saved = localStorage.getItem(BOOKMARK);
+    const index = ids.findIndex((id) => id === saved);
+    if (index >= 0 && states[index] !== "locked") return index;
+  } catch {
+    // Reopen at the first available lesson.
+  }
+  return Math.max(0, states.indexOf("open"));
 }

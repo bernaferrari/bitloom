@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { busAppearance, busValueText, ribbonVisible } from "./busAppearance";
+import { busAppearance, busValueText, ribbonVisible, schematicWireWidth } from "./busAppearance";
 import { conductorWidth, conductorSegmentFrame } from "../view3d/conductor3d";
 import { TERMINAL_MAX_CABLE_WIDTH } from "../view3d/terminal3d";
 
@@ -21,6 +21,15 @@ describe("bus capacity appearance", () => {
     expect(ribbonVisible(2, 1.2)).toBe(true);
     expect(ribbonVisible(8, 1)).toBe(false);
     expect(ribbonVisible(8, 4)).toBe(true);
+  });
+  it("caps solid cables to four screen pixels and preserves the width of expanded ribbons", () => {
+    for (const zoom of [0.7, 1, 1.65, 2.35, 4]) {
+      for (let bits = 2; bits <= 32; bits++) {
+        const width = schematicWireWidth(bits, zoom);
+        if (ribbonVisible(bits, zoom)) expect(width).toBe(busAppearance(bits).stroke);
+        else expect(width * zoom).toBeLessThanOrEqual(4);
+      }
+    }
   });
   it("shows a bus value compactly in decimal and hex", () => {
     expect(busValueText(200, 0, 8)).toBe("200 · 0xC8");

@@ -67,7 +67,7 @@ test("a switch becomes a real stored screen pixel, with optional drawing instead
     localStorage.clear();
     localStorage.setItem("forge:locale", "en");
   });
-  await page.goto("/");
+  await page.goto("/#/");
   await page.getByRole("button", { name: "Build your first pixel", exact: true }).click();
   const panel = page.getByRole("region", { name: "First pixel", exact: true });
   await expect(panel).toBeVisible();

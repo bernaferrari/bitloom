@@ -25,7 +25,7 @@ test.afterAll(async () => { server?.closeAllConnections(); await new Promise<voi
 test("teacher assignment, student submission and verified teacher CSV use the real server", async ({ page, browser }) => {
   test.setTimeout(90_000);
   await page.addInitScript(base => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); localStorage.setItem("forge:api", base); }, api);
-  await page.goto("/");
+  await page.goto("/#/");
   const choose = page.waitForEvent("filechooser"); await page.getByRole("button", { name: "Open file", exact: true }).first().click();
   await (await choose).setFiles({ name: "reference.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
   await expect(page.locator(".canvas .kind-not")).toBeVisible();

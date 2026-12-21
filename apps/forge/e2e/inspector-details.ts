@@ -4,6 +4,11 @@ import { expect, type Page } from "@playwright/test";
 export async function openInspectorDetails(page: Page, section: "settings" | "trace", touch = false) {
   const details = page.locator(section === "settings" ? ".cs-component-settings:visible" : ".cs-inspector-trace:visible");
   await expect(details).toHaveCount(1);
+  // Component settings are always expanded in the docked inspector.
+  if (await details.evaluate(node => node.tagName === "SECTION")) {
+    await expect(details).toBeVisible();
+    return;
+  }
   if (await details.getAttribute("open") === null) {
     const summary = details.locator(":scope > summary");
     if (touch) await summary.tap(); else await summary.click();

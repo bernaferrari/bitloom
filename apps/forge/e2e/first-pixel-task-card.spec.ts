@@ -51,7 +51,7 @@ test("a compact first task keeps its instruction and real ports visible through 
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   await page.getByRole("button", { name: "Build your first pixel", exact: true }).click();
   const panel = page.getByRole("region", { name: "First pixel", exact: true });
   // The same editor exposes essentials first; secondary tools stay reachable deliberately.
@@ -133,7 +133,7 @@ test("a compact first task keeps its instruction and real ports visible through 
   await expect(panel.getByRole("group", { name: "Connect output SIGNAL to input PIXELS · C", exact: true })).toBeVisible();
   await unobstructed(connect);
   await connect.click();
-  const dialog = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Circuit map", exact: true });
   const components = dialog.getByRole("combobox", { name: "Component", exact: true });
   await components.selectOption(ids.signal);
   await dialog.getByRole("button", { name: "Start wire at SIGNAL Output", exact: true }).click();
@@ -166,7 +166,7 @@ test("localized compact instructions and controls wrap without clipping on a nar
   page.on("pageerror", (error) => errors.push(error.message));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   await page.getByRole("button", { name: "Build your first pixel", exact: true }).click();
   const panel = page.locator(".cs-first-pixel");
   const measurements = [];

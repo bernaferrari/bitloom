@@ -1,0 +1,50 @@
+[data-first-program],
+[data-first-empty] {
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font: 500 14px/1.45 var(--font);
+  color: var(--text);
+  margin: 0;
+}
+[data-first-program] p {
+  margin: 0 0 8px;
+}
+[data-first-program] > div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+[data-first-program] small {
+  font-size: 13px;
+  color: var(--text-2);
+}
+[data-first-program] button {
+  flex: 1;
+  min-height: 38px;
+  padding: 5px 9px;
+  background: var(--accent-bg);
+  color: var(--accent-2);
+  border-radius: 8px;
+  font: 600 13px var(--mono);
+  white-space: nowrap;
+}
+[data-first-program] button[aria-pressed="true"],
+[data-first-program] button:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+[data-first-program] button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  [data-first-program] small {
+    width: 100%;
+  }
+  [data-first-program] button {
+    min-height: 42px;
+  }
+}

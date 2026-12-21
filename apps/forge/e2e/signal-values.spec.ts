@@ -75,12 +75,12 @@ test("wide values stay readable across formats, unknowns and signal navigation",
   page.on("pageerror", (error) => errors.push(error.message));
   await observeWidthPaint(page);
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open file", exact: true }).click();
   await (await chooser).setFiles({ name: "buses.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
   await expect(page.getByRole("textbox", { name: "Circuit name", exact: true })).toHaveValue(fixture.name);
-  const dialog = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Circuit map", exact: true });
   const components = dialog.getByRole("combobox", { name: "Component", exact: true });
   await openCircuitNavigator(page, !!info.project.use.hasTouch);
   await components.selectOption("source");

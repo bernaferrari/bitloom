@@ -216,7 +216,7 @@ export function createIOHardware3D({ kind, w, h, color, driven = false, rot = 0 
     const bodyT = 0.045 * scale;
     mesh("housing", geometry("housing", () => entrance(bodyT, 3 * u)), [white, side]).position.set(pad, 0.002 * scale, pad);
     const top = 0.002 * scale + bodyT;
-    const slot = { x: 3.5 * u, w: Math.min(22 * u, w - 16 * u), h: h - 7 * u };
+    const slot = { x: 3.5 * u, w: kind === "switch" ? w - 7 * u : Math.min(22 * u, w - 16 * u), h: h - 7 * u };
     const valueX = (slot.x + slot.w + w) / 2;
     glyph = mesh("value", glyphGeo, glyphs[0]!) as typeof glyph;
     glyph.scale.set(0.13 * scale, 1, 0.13 * scale);
@@ -238,9 +238,12 @@ export function createIOHardware3D({ kind, w, h, color, driven = false, rot = 0 
       const left = slot.x + 1.25 * u + block / 2;
       const right = slot.x + slot.w - 1.25 * u - block / 2;
       const knobX = [left, right, (left + right) / 2];
+      glyph.scale.set(.085 * scale, 1, .085 * scale);
       place = (state, t) => {
         const from = knob.userData.from ?? knobX[state]!;
         knob.position.x = from + (knobX[state]! - from) * t;
+        glyph.position.set(knob.position.x, topHeight, h / 2);
+        controlTop.copy(glyph.position);
       };
     } else {
       // The push key: a square cap that sinks a hair and fills green while it is held.

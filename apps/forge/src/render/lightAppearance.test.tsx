@@ -35,9 +35,9 @@ describe("a small logical instrument", () => {
     expect(appearance.state).toBe(state);
     expect(drawn.querySelector("[data-light-state]")?.getAttribute("data-light-state")).toBe(state);
     expect(drawn.querySelector("text")?.textContent).toBe(text);
-    // A round bulb: lit in its own colour, frosted glass faintly tinted with it when 0, pale amber with a dashed rim when unknown.
+    // A backlit tile: lit in its own colour, frosted glass faintly tinted with it when 0, pale amber with a dashed rim when unknown.
     const lens = drawn.querySelector("[data-light-lens]")!;
-    expect(lens.tagName.toLowerCase()).toBe("circle");
+    expect(lens.tagName.toLowerCase()).toBe("rect");
     expect(lens.getAttribute("fill")).toBe(state === "high" ? appearance.lens : state === "low" ? "var(--bulb-off)" : "var(--bulb-x)");
     expect(lens.getAttribute("stroke-dasharray")).toBe(state === "unknown" ? "2.4 2" : null);
     expect(drawn.querySelector("text")?.getAttribute("fill")).toBe(state === "high" ? appearance.ink : state === "low" ? "var(--bulb-ink-off)" : "var(--sig-x-text)");
@@ -71,13 +71,14 @@ describe("a small logical instrument", () => {
 
   it("is a precise LED on the 2×2 footprint with its input at the left centre, where saves expect it", () => {
     expect(LIBRARY.led!.geom(propsOf(light))).toEqual({ w: 2, h: 2, pins: [{ id: "i", dir: "in", side: "l", at: 1, width: 1 }] });
-    // One round lens about a switch's height (both are 2 cells tall), inside its footprint: no dome, no socket.
+    // The face stays inside the original two-cell footprint.
     const lens = render().querySelector("[data-light-lens]")!;
-    const dome = Number(lens.getAttribute("r")) * 2;
-    expect(dome / 20).toBeGreaterThanOrEqual(0.75);
-    expect(dome / 20).toBeLessThanOrEqual(0.9);
-    expect(Number(lens.getAttribute("cx")) + dome / 2).toBeLessThanOrEqual(20);
-    expect(render().querySelectorAll("rect")).toHaveLength(0);
+    const width = Number(lens.getAttribute("width"));
+    expect(width / 20).toBeGreaterThanOrEqual(0.75);
+    expect(width / 20).toBeLessThanOrEqual(0.9);
+    expect(Number(lens.getAttribute("x")) + width).toBeLessThanOrEqual(20);
+    expect(Number(lens.getAttribute("height"))).toBe(width);
+    expect(Number(lens.getAttribute("rx"))).toBeLessThan(width/2);
     expect(render().querySelector(".interactive, [tabindex], button")).toBeNull();
   });
 

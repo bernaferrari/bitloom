@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Part } from "../model/types";
 import type { EvaluationEvent } from "../sim/explanation";
 import { editor, engine, requestFit } from "../state/editor";
@@ -38,11 +38,21 @@ export function SignalHistory({ part, eventId, initialEvents }: { part: Part; ev
     : undefined;
   const event = snapshot[index];
   const resultIndex = snapshot.length - 1;
-  const select = (next: number) => { focusRequested.current = true; setIndex(next); };
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (!playing || !open || index >= resultIndex) return;
+    const timer = window.setTimeout(() => {
+      setIndex(index + 1);
+      if (index + 1 === resultIndex) setPlaying(false);
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [playing, open, index, resultIndex]);
+  const select = (next: number) => { setPlaying(false); focusRequested.current = true; setIndex(next); };
   const freeze = () => {
     if (!latest) return;
     const captured = engine.explanation.explainEvent(latest.id);
     focusRequested.current = true;
+    setPlaying(false);
     setSnapshot(captured);
     setIndex(Math.max(0, captured.length - 1));
   };
@@ -69,6 +79,7 @@ export function SignalHistory({ part, eventId, initialEvents }: { part: Part; ev
   return <details className="cs-signal-history" open={open} onToggle={(toggle) => {
     if (toggle.target !== toggle.currentTarget) return;
     const expanded = toggle.currentTarget.open;
+    if (!expanded) setPlaying(false);
     setOpen(expanded);
     if (expanded && eventId === undefined && !engine.explanation.enabled) { engine.explanation.start(); engine.notify(); }
   }}>
@@ -85,6 +96,16 @@ export function SignalHistory({ part, eventId, initialEvents }: { part: Part; ev
       {!latest && !snapshot.length && <p role="status">{text("waiting")}</p>}
       {event && <div className="cs-signal-history-capture" data-captured-evaluation={event.key}>
         <div className="cs-signal-history-caption"><strong>{text("captured")}</strong><span>{index + 1} / {snapshot.length}</span></div>
+        {snapshot.length > 1 && <button type="button" className="btn" onClick={() => {
+          if (index === resultIndex) setIndex(0);
+          setPlaying(!playing);
+        }}>{text(playing ? "pause" : "replay")}</button>}
+        {snapshot.length > 1 && <label className="cs-signal-history-section">
+          {text("scrub")}
+          <input type="range" min={0} max={resultIndex} step={1} value={index}
+            aria-label={text("scrub")} aria-valuetext={`${index + 1} / ${snapshot.length}: ${event.label}`}
+            onChange={event => { setPlaying(false); setIndex(Number(event.target.value)); }} />
+        </label>}
         <h5 ref={heading} tabIndex={-1}>{event.label}</h5>
         {event.path && <small>{event.path.join(" › ")}</small>}
         {event.inputs.length > 0 && <>

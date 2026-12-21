@@ -89,7 +89,9 @@ export function busWidthBadge(wire: WireInfo) {
   const y = a.y + (horizontal ? 0 : Math.sign(b.y - a.y) || 1) * distance;
   const clear = busAppearance(wire.width).stroke / 2 + BUS_WIDTH_FONT_SIZE * 0.75;
   const text = busAppearance(wire.width).label;
-  const label = horizontal ? { x: x + 4, y: y - clear, text } : { x: x + clear + text.length * 2.5, y, text };
+  // Keep two-digit widths centred over the slash. Offsetting them to the
+  // right would run into a crossing just two grid steps from the driver.
+  const label = horizontal ? { x: x + (text.length === 1 ? 4 : 0), y: y - clear, text } : { x: x + clear + text.length * 2.5, y, text };
   // Mono glyphs are narrower than 0.65em; include a small stroke/antialias margin as well.
   const halfWidth = label.text.length * BUS_WIDTH_FONT_SIZE * 0.65 / 2 + 1;
   const left = Math.min(x - 5, label.x - halfWidth);

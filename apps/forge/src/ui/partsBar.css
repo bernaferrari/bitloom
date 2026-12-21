@@ -33,6 +33,7 @@
 .cs-dock-cost-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--text-3); }
 .cs-dock-cost .tip, .cs-dock-cost.tip[data-tip]:hover::after { width: max-content; max-width: 320px; white-space: normal; text-align: left; left: auto; right: 0; transform: none; }
 .cs-parts-bar { grid-area: parts; }
+.cs-hotbar .cs-slot[draggable="true"] { touch-action: pan-x pinch-zoom; -webkit-touch-callout: none; user-select:none; }
 
 .cs-dock-cluster {
   display: flex;
@@ -348,7 +349,30 @@ svg text.cs-chip-tile-glyph {
 }
 .cs-parts-bar .cs-parts-tile-art { height: 20px; }
 .cs-parts-bar .cs-parts-tile-version { display: none; }
-.cs-parts-bar-chips { max-width: 160px; }
+.cs-parts-bar-chips {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 10px) / 6);
+}
+.cs-parts-bar-chips .cs-parts-tile {
+  width:100%;
+  padding-inline:3px;
+}
+.cs-parts-bar-chips .cs-parts-tile-name { max-width:100%; }
+@media(max-width:600px) {
+  .cs-parts-bar-chips { grid-auto-columns:calc((100% - 4px) / 3); }
+}
+.cs-part-families [data-chip-family] {
+  display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap;
+}
+.cs-parts-bar-list { scroll-snap-type:x proximity; }
+.cs-parts-bar-list li { scroll-snap-align:start; }
+@media(max-width:600px) {
+  .cs-part-families [data-chip-family] span { display:none; }
+  .cs-part-families [data-chip-family] { flex:0 0 36px; }
+  .cs-parts-bar .cs-part-families button { padding-inline:2px; font-size:12px; }
+  .cs-parts-bar .cs-part-families { overflow-x:auto; scrollbar-width:none; }
+}
 
 /* Analysis lives in a bounded menu column; long estimates wrap instead of
    forcing the menu wider than the viewport. */
@@ -360,4 +384,58 @@ svg text.cs-chip-tile-glyph {
   min-height: 40px;
   padding: 8px;
   white-space: normal;
+}
+
+/* Stable-width shelf: the family names explain where more capable parts live. */
+.cs-parts-bar { flex-wrap: wrap; width: 620px; }
+.cs-parts-bar-list { flex: 1; }
+.cs-part-families { display: flex; flex-basis: 100%; gap: 4px; padding: 2px 4px 6px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.cs-part-families button { flex: 1; min-height: 32px; padding: 4px 8px; border-radius: var(--radius-sm); color: var(--text-2); font-size: var(--text-sm); }
+.cs-part-families button:hover { background: var(--panel-2); color: var(--text); }
+.cs-part-families button[aria-pressed="true"] { background: var(--accent-bg); color: var(--accent-2); }
+.cs-part-families button:focus-visible { outline: none; box-shadow: var(--focus); }
+@media (pointer: coarse) { .cs-part-families button { min-height: 44px; } }
+
+/* The intrinsic SVG ratio must not expand the grid track of a tall part. */
+.cs-hotbar .cs-slot-art {
+  grid-template: 100% / 100%;
+}
+
+/* Keep the labels and key bindings together on long puzzle shelves. */
+.cs-hotbar:has(> .cs-slot:nth-of-type(5)) .cs-slot {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 62px;
+  height: 56px;
+  padding: 4px 8px;
+}
+.cs-hotbar:has(> .cs-slot:nth-of-type(5)) .cs-slot-art {
+  height: 24px;
+}
+.cs-hotbar:has(> .cs-slot:nth-of-type(5)) .cs-slot-key {
+  position: absolute;
+  top: 5px;
+  left: 4px;
+  font-size: 10px;
+}
+.cs-hotbar:has(> .cs-slot:nth-of-type(5)) .cs-slot-name {
+  max-width: 94px;
+  font-size: 12px;
+  line-height: 15px;
+}
+@media (max-width: 760px) and (min-height: 660px) {
+  .cs-hotbar:has(> .cs-slot:nth-of-type(5)):not(:has(.cs-slot-drawer)) {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 480px;
+  }
+  .cs-hotbar:has(> .cs-slot:nth-of-type(5)):not(:has(.cs-slot-drawer)) .cs-slot {
+    min-width: 0;
+    padding-inline: 1px;
+  }
+  .cs-hotbar:has(> .cs-slot:nth-of-type(5)):not(:has(.cs-slot-drawer)) .cs-slot-name {
+    max-width: 100%;
+    font-size: 11px;
+  }
 }

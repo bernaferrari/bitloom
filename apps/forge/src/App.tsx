@@ -1,8 +1,11 @@
+import { AppBoundary } from "./ui/AppBoundary";
 import { ImportNotice } from "./interop/logisim/ImportNotice";
 import { RevealCard } from "./ui/Reveal";
 import { OrderComplete } from "./ui/OrderComplete";
-import { Component, Suspense, lazy, useEffect, type ReactNode } from "react";
+import { Suspense, lazy, useEffect } from "react";
 
+const Machine = lazy(() => import("./ui/Machine"));
+const Repair = lazy(() => import("./ui/Repair"));
 const Editor = lazy(() => import("./ui/Editor").then((m) => ({ default: m.Editor })));
 const Research = lazy(() => import("./ui/Research").then((m) => ({ default: m.Research })));
 const Course = lazy(() => import("./course/Course").then((m) => ({ default: m.Course })));
@@ -47,9 +50,9 @@ export function App() {
 
   return (
     <>
-      <Boundary key={screen}>
-        <Suspense fallback={<div className="crash">Loading…</div>}>{screen === "home" ? <Home /> : screen === "course" ? <Course /> : screen === "research" ? <Research /> : screen === "journey" ? <Journey /> : screen === "programs" ? <Programs /> : screen === "teach" ? <Teach /> : screen === "help" ? <Help /> : <Editor />}</Suspense>
-      </Boundary>
+      <AppBoundary key={screen}>
+        <Suspense fallback={<div className="crash">Loading…</div>}>{screen === "machine" ? <Machine /> : screen === "repair" ? <Repair /> : screen === "home" ? <Home /> : screen === "course" ? <Course /> : screen === "research" ? <Research /> : screen === "journey" ? <Journey /> : screen === "programs" ? <Programs /> : screen === "teach" ? <Teach /> : screen === "help" ? <Help /> : <Editor />}</Suspense>
+      </AppBoundary>
       <Toasts />
       <RevealCard />
       <OrderComplete />
@@ -57,30 +60,4 @@ export function App() {
       <ImportNotice />
     </>
   );
-}
-
-class Boundary extends Component<{ children: ReactNode }, { error: Error | null }> {
-  state = { error: null as Error | null };
-  static getDerivedStateFromError(error: Error) {
-    return { error };
-  }
-  render() {
-    if (!this.state.error) return this.props.children;
-    return (
-      <div className="crash">
-        <div>
-          <h2 className="forge-layout-color-var-text" >Something short-circuited.</h2>
-          <p>Your work is saved on this device. {this.state.error.message}</p>
-          <div className="forge-layout-display-flex forge-layout-gap-8px forge-layout-justify-content-center" >
-            <button className="btn primary" onClick={() => this.setState({ error: null })}>
-              Try again
-            </button>
-            <button className="btn" onClick={() => location.reload()}>
-              Reload
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
 }

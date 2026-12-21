@@ -4,7 +4,7 @@ import { NODES, objectives, researchState } from "../game/research";
 import { LEVELS } from "../game/levels";
 import { getProgress } from "../state/storage";
 import { puzzleNumberOf, puzzleSequence } from "../game/puzzleOrder";
-import { anchorOf, chapterStops, layoutMap, nextStep, nodeChapters, puzzleNumber, tallies, type MapLayout, type StopState } from "./mapLayout";
+import { anchorOf, chapterCount, chapterStops, layoutMap, nextStep, nodeChapters, puzzleNumber, tallies, type MapLayout, type StopState } from "./mapLayout";
 
 beforeEach(() => localStorage.clear());
 
@@ -16,15 +16,15 @@ describe("Puzzle map layout", () => {
   });
 
   it("forks the road only where 2–3 puzzles are open, lowest number on the road, and rejoins below", () => {
-    // After AND: Three keys (4), OR (5), Open the gate (14) and Point at one (18) are all open.
-    const open = new Set(["lv-and3", "lv-or", "lv-gate", "lv-dec1"]);
+    // Three open gates share one chapter. An open puzzle in the next chapter stays there.
+    const open = new Set(["lv-and3", "lv-or", "lv-nor", "lv-gate"]);
     const done = new Set(["lv-wire", "lv-not", "lv-and"]);
     const state = (id: string): StopState => (done.has(id) ? "done" : open.has(id) ? "available" : "locked");
-    const chapters = Array.from({ length: 8 }, (_, i) => ({ index: i, expanded: i === 1 }));
+    const chapters = Array.from({ length: chapterCount() }, (_, i) => ({ index: i, expanded: i === 1 }));
     for (const [width, lanes] of [[1088, 3], [366, 2]] as const) {
       const map = layoutMap(width, chapters, { state, stuckAfter: "lv-and3", showAllLocked: () => true });
       const forked = map.items.filter((i) => i.kind === "stop" && i.lane);
-      expect(forked.map((i) => i.kind === "stop" && i.stop.number)).toEqual([4, 5, 14].slice(0, lanes));
+      expect(forked.map((i) => i.kind === "stop" && i.stop.number)).toEqual([4, 5, 6].slice(0, lanes));
       expect(new Set(forked.map((i) => i.y)).size).toBe(1);
       // Up next stays on the road, the second lane to its right, a third to its left
       expect(forked[0]!.x).toBe(map.roadX);
@@ -60,11 +60,11 @@ describe("Puzzle map layout", () => {
   });
 
   it("never runs the road through a title, a chip row or a signpost, at any width", () => {
-    const open = new Set(["lv-and3", "lv-or", "lv-gate", "lv-dec1"]);
+    const open = new Set(["lv-and3", "lv-or", "lv-nor", "lv-gate"]);
     const state = (id: string): StopState => (["lv-wire", "lv-not", "lv-and"].includes(id) ? "done" : open.has(id) ? "available" : "locked");
-    for (const width of [1088, 900, 366]) {
+    for (const width of [1088, 900, 366, 296]) {
       for (const quiet of [() => false, (id: string) => id.length % 2 === 0]) {
-        const chapters = Array.from({ length: 8 }, (_, i) => ({ index: i, expanded: i % 2 === 1 }));
+        const chapters = Array.from({ length: chapterCount() }, (_, i) => ({ index: i, expanded: i % 2 === 1 }));
         const map = layoutMap(width, chapters, { state, quiet, stuckAfter: "lv-and3" });
         const points = samples(map);
         for (const item of map.items) {
@@ -83,7 +83,7 @@ describe("Puzzle map layout", () => {
 
   it("folds a long locked run into one '+N more' row that unfolds on request", () => {
     const state = (id: string): StopState => (id === "lv-wire" || id === "lv-not" ? "done" : id === "lv-and" ? "available" : "locked");
-    const chapters = Array.from({ length: 8 }, (_, i) => ({ index: i, expanded: i === 1 }));
+    const chapters = Array.from({ length: chapterCount() }, (_, i) => ({ index: i, expanded: i === 1 }));
     const folded = layoutMap(1088, chapters, { state });
     const shown = folded.items.filter((i) => i.kind === "stop");
     const more = folded.items.filter((i) => i.kind === "more");
@@ -112,7 +112,7 @@ describe("Puzzle map layout", () => {
     for (const s of seq) for (const d of needs(s.id)) expect(number.get(d)!).toBeLessThan(s.number);
     // chapters never go backwards along the list, so a chapter's numbers are consecutive
     for (let i = 1; i < seq.length; i++) expect(seq[i]!.chapter).toBeGreaterThanOrEqual(seq[i - 1]!.chapter);
-    for (let c = 0; c < 8; c++) {
+    for (let c = 0; c < chapterCount(); c++) {
       const nums = chapterStops(c).map((s) => s.number);
       nums.forEach((n, i) => i && expect(n).toBe(nums[i - 1]! + 1));
     }
@@ -127,7 +127,7 @@ describe("Puzzle map layout", () => {
 
   it("puts every lesson, goal, order and program beside exactly one puzzle in its chapter", () => {
     const chapters = nodeChapters();
-    const beside = Array.from({ length: 8 }, (_, c) => chapterStops(c).flatMap((s) => s.satellites.map((x) => x.id))).flat();
+    const beside = Array.from({ length: chapterCount() }, (_, c) => chapterStops(c).flatMap((s) => s.satellites.map((x) => x.id))).flat();
     const others = NODES.filter((n) => n.kind !== "level");
     expect(beside.sort()).toEqual(others.map((n) => n.id).sort());
     for (const n of others) expect(chapters.get(n.id)).toBe(chapters.get(anchorOf(n.id)!));
@@ -153,7 +153,7 @@ describe("Puzzle map layout", () => {
     expect(all.topic.total).toBe(NODES.filter((n) => n.kind === "topic").length);
     expect(all.order.total).toBe(NODES.filter((n) => n.kind === "order").length);
     // the chapters add up to the same puzzles
-    const chapters = Array.from({ length: 8 }, (_, i) => tallies(state, i).level);
+    const chapters = Array.from({ length: chapterCount() }, (_, i) => tallies(state, i).level);
     expect(chapters.reduce((n, c) => n + c.total, 0)).toBe(LEVELS.length);
     expect(chapters.reduce((n, c) => n + c.done, 0)).toBe(7);
   });

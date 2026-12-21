@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "../i18n";
-import { MiniBeta } from "./sim";
+import { MiniBeta, type Step } from "./sim";
 import { describeStep } from "./machine";
 import type { LastStep } from "./FrontPanel";
 
@@ -24,15 +24,19 @@ export function useMachine(words: number[], lines: number[], src: string, inputs
   }, [key]);
 
   const machine = () => {
-    if (live.current && !live.current.halted) return live.current;
+    if (live.current && !live.current.finished) return live.current;
     const fresh = new MiniBeta(words, inputs);
     live.current = fresh;
     setM(fresh);
     return fresh;
   };
 
-  const once = (mm: MiniBeta) => {
-    const step = mm.step();
+  // One paint per batch. Fast-forwarding a failed loop can otherwise enqueue
+  // thousands of React updates before the player sees the offending line.
+  const advance = (mm: MiniBeta, count: number) => {
+    let step: Step | undefined;
+    for (let i = 0; i < count && !mm.finished; i++) step = mm.step();
+    if (!step) return;
     const line = lines[step.pc];
     const code = line ? (srcLines[line - 1] ?? "").replace(/(\/\/|\|).*$/, "").replace(/^[A-Za-z_]\w*\s*:\s*/, "").trim() : "";
     setLast({
@@ -42,12 +46,11 @@ export function useMachine(words: number[], lines: number[], src: string, inputs
       reg: step.wrote?.reg,
       addr: step.mem?.kind === "write" ? step.mem.addr : undefined,
     });
-    return step;
   };
 
   const step = () => {
     setPlaying(false);
-    once(machine());
+    advance(machine(), 1);
     bump((n) => n + 1);
   };
 
@@ -58,9 +61,9 @@ export function useMachine(words: number[], lines: number[], src: string, inputs
     const iv = setInterval(() => {
       // 1 line per tick for the first 12 steps, then more and more per tick
       const n = 1 + Math.floor(mm.steps / 12);
-      for (let i = 0; i < n && !mm.halted && !mm.starved && mm.steps < 10_000; i++) once(mm);
+      advance(mm, n);
       bump((k) => k + 1);
-      if (mm.halted || mm.starved || mm.steps >= 10_000) setPlaying(false);
+      if (mm.finished) setPlaying(false);
     }, 140);
     return () => clearInterval(iv);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -75,7 +78,7 @@ export function useMachine(words: number[], lines: number[], src: string, inputs
   /** Run to the end at once (after a failed check, to show what came out). */
   const finish = () => {
     const mm = machine();
-    while (!mm.halted && !mm.starved && mm.steps < 10_000) once(mm);
+    advance(mm, Infinity);
     setPlaying(false);
     bump((n) => n + 1);
   };

@@ -4,6 +4,7 @@ import { useStore } from "../../state/store";
 import { checkChallenge, challengeRows, shareView, storedChallenge, type ChallengeGoal } from "../../state/share";
 import { LIBRARY } from "../../model/library";
 import { I } from "../icons";
+import { BitArtMonitor } from "../BitArtMonitor";
 import { shareText, type ShareCopyKey } from "./shareCopy";
 import "./share.css";
 
@@ -47,8 +48,12 @@ function Card({ goal, preview, locale }: { goal: ChallengeGoal; preview: boolean
     });
   };
 
+  const artCode = result && goal.artCode;
   return (
-    <section className="cs-share-goal" data-solved={solved || undefined} aria-labelledby={`${id}-title`}>
+    <section className="cs-share-goal" data-solved={solved || undefined} data-art-goal={artCode ? "" : undefined} aria-labelledby={`${id}-title`}>
+      {artCode && result ? (
+        <BitArtMonitor id={`${id}-title`} code={artCode} result={result} locale={locale} current={current} setRow={setRow}/>
+      ) : <>
       <header className="cs-share-goal-head">
         <span className="cs-share-goal-mark" aria-hidden>
           {solved ? <I.check size={16} /> : <I.flask size={16} />}
@@ -71,6 +76,7 @@ function Card({ goal, preview, locale }: { goal: ChallengeGoal; preview: boolean
           <span className="cs-share-goal-count">{text("rowsRight", { n: right, total: result.cases.length })}</span>
         </div>
       )}
+      </>}
       <button type="button" className="cs-share-goal-toggle" aria-expanded={table} aria-controls={`${id}-table`} onClick={() => setTable(!table)}>
         <span>{table ? text("hideTable") : text("showTable")}</span>
         <I.chevronDown size={14} aria-hidden className="cs-share-goal-caret" />

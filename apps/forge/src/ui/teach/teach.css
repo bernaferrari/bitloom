@@ -1,0 +1,44 @@
+.cs-doc-main.cs-teach {
+  width: min(1140px, calc(100% - 48px));
+  padding-top: clamp(24px, 4vh, 48px);
+}
+.cs-teach-start {
+  display: grid;
+  grid-template-columns: 5fr 6fr;
+  align-items: center;
+  gap: clamp(26px, 4vw, 60px);
+  border-radius: 24px;
+  background: linear-gradient(
+    110deg,
+    var(--panel) 25%,
+    color-mix(in srgb, var(--accent) 9%, var(--panel))
+  );
+  padding: clamp(22px, 3.5vw, 48px);
+  border: 1px solid var(--line);
+}
+.cs-teach-start .cs-doc-hero {
+  margin: 0;
+}
+.cs-teach-start .cs-doc-eyebrow {
+  margin-top: 0;
+  color: var(--accent-2);
+}
+.cs-teach-start .cs-home-board {
+  background-color: var(--panel);
+}
+.cs-teach .cs-doc-section {
+  margin-top: 32px;
+}
+.cs-teach .cs-doc-note {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+@media (max-width: 900px) {
+  .cs-teach-start {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-doc-main.cs-teach {
+    width: min(660px, calc(100% - 26px));
+  }
+}

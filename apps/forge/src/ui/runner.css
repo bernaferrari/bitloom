@@ -1,0 +1,87 @@
+[data-art-studio] [data-art-actions] [data-play-picture] {
+  --unlit: transparent;
+  color: var(--accent-2);
+  background: var(--tint);
+  gap: 6px;
+}
+[data-play-picture] svg:first-child {
+  width: 23px;
+  height: 23px;
+}
+[data-characters] {
+  --pixel-bot: #61ffce;
+  --pixel-visor: #081524;
+  --pixel-eyes: #baffed;
+  max-width: 100%;
+  margin: 12px auto 0;
+  width: fit-content;
+}
+[data-characters] summary,
+[data-characters] button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--text);
+  font: 600 14px var(--font);
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 0 10px;
+}
+[data-characters] summary::-webkit-details-marker {
+  display: none;
+}
+[data-characters] summary:hover,
+[data-characters] button:hover {
+  background: var(--tint);
+}
+[data-characters] summary > svg:first-child,
+[data-characters] button[aria-pressed] svg {
+  width: 33px;
+  height: 33px;
+  border-radius: 7px;
+  padding: 3px;
+  background: #102034;
+}
+[data-characters] > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+[data-characters] button[aria-pressed] {
+  padding: 5px;
+  min-width: 44px;
+}
+[data-characters] button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--key);
+}
+[data-characters] button[data-draw-character] {
+  color: var(--accent-2);
+}
+@media (max-width: 640px) {
+  [data-art-studio] [data-art-actions]:has([data-play-picture]) {
+    justify-content: space-between;
+  }
+  [data-art-studio] [data-art-actions] [data-play-picture] {
+    font-size: 12px;
+    padding: 0 7px;
+  }
+  [data-art-studio] [data-art-actions] [data-go] {
+    padding: 0 10px;
+  }
+  [data-art-studio] [data-art-actions]:has([data-play-picture]) button:first-child {
+    font-size: 0;
+    gap: 0;
+    width: 40px;
+  }
+  [data-play-picture] svg:last-child {
+    display: none;
+  }
+}

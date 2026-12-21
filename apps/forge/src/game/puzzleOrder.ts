@@ -1,14 +1,11 @@
 import { LEVELS, levelById, type Level } from "./levels";
+import { milestones } from "./machineMilestones";
 import { nodeById } from "./research";
 
 /**
- * The one ordered list of puzzles every screen numbers from ("Puzzle 12" on the map, in the
- * puzzle's top bar, on Home's Continue and in share banners).
- *
- * It is the campaign's play order (LEVELS), except that a puzzle another puzzle needs — directly,
- * or through a lesson, a workshop goal or an order — is pulled in just before it, and is shown in
- * that puzzle's chapter. So the numbers always follow the order you can actually unlock them in.
- * Level ids and saved progress are untouched; only the displayed number and chapter derive from here.
+ * Campaign play order, with prerequisites placed before the puzzle that needs them.
+ * Display chapters follow console milestones. The original course group on Level
+ * and the IDs used by saves, unlock rules and shared links stay unchanged.
  */
 
 export interface PuzzleStop {
@@ -17,7 +14,7 @@ export interface PuzzleStop {
   id: string;
   /** 1-based puzzle number. */
   number: number;
-  /** 0-based chapter the puzzle is shown in (as in CHAPTERS). */
+  /** 0-based chapter the puzzle is shown in (as in machineChapters). */
   chapter: number;
 }
 
@@ -48,13 +45,15 @@ export function puzzleSequence(): PuzzleStop[] {
   if (cached) return cached;
   const out: PuzzleStop[] = [];
   const placed = new Set<string>();
-  const place = (level: Level, chapter: number) => {
+  let chapter = 0;
+  const place = (level: Level) => {
     if (placed.has(level.id)) return;
     placed.add(level.id);
-    for (const need of neededPuzzles(`lv-${level.id}`)) place(need, Math.min(chapter, need.chapter));
+    for (const need of neededPuzzles(`lv-${level.id}`)) place(need);
+    if (milestones[chapter + 1]?.first === level.id) chapter++;
     out.push({ level, id: `lv-${level.id}`, number: out.length + 1, chapter });
   };
-  for (const level of LEVELS) place(level, level.chapter);
+  for (const level of LEVELS) place(level);
   cached = out;
   byLevel = new Map(out.map((s) => [s.level.id, s]));
   return out;
@@ -70,7 +69,7 @@ export function puzzleNumberOf(levelId: string | undefined): number {
 /** The chapter a puzzle is shown in on the map. */
 export function puzzleChapterOf(levelId: string): number {
   puzzleSequence();
-  return byLevel!.get(levelId)?.chapter ?? levelById(levelId)?.chapter ?? 0;
+  return byLevel!.get(levelId)?.chapter ?? 0;
 }
 
 /**
@@ -79,7 +78,8 @@ export function puzzleChapterOf(levelId: string): number {
  */
 export function puzzleCodeOf(levelId: string | undefined): string {
   if (!levelId) return "";
-  const stop = (puzzleSequence(), byLevel!.get(levelId));
+  puzzleSequence();
+  const stop = byLevel!.get(levelId);
   if (!stop) return "";
   const index = cached!.filter((s) => s.chapter === stop.chapter && s.number <= stop.number).length;
   return `${String(stop.chapter + 1).padStart(2, "0")}.${String(index).padStart(2, "0")}`;

@@ -1,7 +1,9 @@
 import { layoutLength } from "../layoutStyle";
 import type { CSSProperties, ReactNode, Ref } from "react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { CHAPTERS, levelById } from "../game/levels";
+import { levelById } from "../game/levels";
+import { machineChapters } from "../game/machineCampaign";
+import { campaignSummary } from "./campaignSummary";
 import { scoreKind } from "../game/score";
 import { tx, type Locale } from "../i18n";
 import { LIBRARY } from "../model/library";
@@ -24,7 +26,6 @@ import { homeText, kindLabel } from "./homeCopy";
 import { mapText, type MapKey } from "./mapCopy";
 import {
   anchorOf,
-  chapterCount,
   chapterStops,
   layoutMap,
   nextStep,
@@ -46,8 +47,6 @@ const KIND_ICON: Record<ResearchNode["kind"], (p: { size?: number }) => ReactNod
   order: (p) => <I.factory {...p} />,
   program: (p) => <I.terminal {...p} />,
 };
-
-const GOALS: MapKey[] = ["goal0", "goal1", "goal2", "goal3", "goal4", "goal5", "goal6", "goal7"];
 
 /** Puzzles solved the last time the map was open, so a newly solved one can fill its road once. */
 const SEEN_KEY = "forge:map-seen";
@@ -111,7 +110,8 @@ export function Research() {
   const locale = useStore(editor, (s) => s.locale);
   const { state, objectives } = useResearch();
   // Puzzles are counted the same way as Home and Progress.
-  const count = tallies(state);
+  const { done, total } = tallies(state).level;
+  const campaign = useMemo(() => campaignSummary(locale, done, total), [locale, done, total]);
   const next = nextStep(state, objectives);
   const chapters = nodeChapters();
   const fresh = useFreshlySolved(state);
@@ -123,7 +123,10 @@ export function Research() {
   });
   const [selected, setSelected] = useState<string | null>(focus.node);
   const [overrides, setOverrides] = useState<Record<number, boolean>>({});
-  const [unfolded, setUnfolded] = useState<Record<number, boolean>>({});
+  const [unfolded, setUnfolded] = useState<Record<number, boolean>>(() => {
+    const chapter = focus.node ? chapters.get(focus.node) : undefined;
+    return chapter === undefined ? {} : { [chapter]: true };
+  });
   const scroller = useRef<HTMLDivElement>(null);
   const lane = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -140,14 +143,14 @@ export function Research() {
 
   const summaries = useMemo(
     () =>
-      Array.from({ length: chapterCount() }, (_, i) => {
+      machineChapters(locale).map(({ title, goal }, i) => {
         const puzzles = tallies(state, i).level;
         const members = NODES.filter((n) => chapters.get(n.id) === i && n.kind === "level");
         const open = members.filter((n) => state.get(n.id) === "available").length;
         const status = puzzles.done === puzzles.total ? "done" : puzzles.done + open === 0 ? "locked" : "current";
-        return { i, status, puzzles } as const;
+        return { i, status, puzzles, title, goal } as const;
       }).filter((c) => c.puzzles.total > 0),
-    [chapters, state],
+    [chapters, state, locale],
   );
   const focusChapter = focus.node ? chapters.get(focus.node) : undefined;
   const nextChapter = next ? chapters.get(next.id) : undefined;
@@ -171,17 +174,19 @@ export function Research() {
     );
   }, [width, summaries, overrides, unfolded, home, state, next, stuck.length]);
 
-  // Open where the player is: "Up next" about 40% down the screen, placed before the first paint.
+  // Keep the summary visible when the next puzzle is already on screen.
+  // For a deep link or a later chapter, bring the selected stop into view.
   const nextRef = useRef<HTMLButtonElement>(null);
   const placed = useRef(false);
   useLayoutEffect(() => {
     if (placed.current || !map) return;
     placed.current = true;
     const box = scroller.current;
-    const target = nextRef.current;
+    const target = box?.querySelector(".cs-map-stop[data-selected] .cs-map-dot") ?? nextRef.current;
     if (!box || !target) return;
     const r = target.getBoundingClientRect();
-    box.scrollTop = Math.max(0, box.scrollTop + r.top + r.height / 2 - window.innerHeight * 0.4);
+    if (r.bottom > window.innerHeight * 0.75)
+      box.scrollTop = Math.max(0, box.scrollTop + r.top + r.height / 2 - window.innerHeight * 0.4);
   }, [map]);
 
   useEffect(() => {
@@ -203,10 +208,11 @@ export function Research() {
         <div className="cs-map-inner">
           <section className="cs-map-hero" aria-labelledby="map-title">
             <div className="cs-map-hero-copy">
-              <h1 id="map-title" className="cs-kit-title">{homeText(locale, "playTitle")}</h1>
+              <h1 id="map-title" className="cs-kit-title">{mapText(locale, "guidedMap")}</h1>
               <div className="cs-map-overall">
-                <progress max={count.level.total} value={count.level.done} aria-hidden="true" />
-                <span>{homeText(locale, "puzzlesSolved", { done: count.level.done, total: count.level.total })}</span>
+                <b>{campaign.title}</b>
+                <progress max={campaign.total} value={campaign.complete} aria-hidden="true" />
+                <span>{campaign.breakdown}</span>
               </div>
             </div>
             {next ? (
@@ -389,11 +395,10 @@ function Signpost({
   onToggle,
 }: {
   item: SignItem;
-  summary: { i: number; status: "done" | "locked" | "current"; puzzles: { done: number; total: number } };
+  summary: { i: number; title: string; goal: string; status: "done" | "locked" | "current"; puzzles: { done: number; total: number } };
   locale: Locale;
   onToggle: () => void;
 }) {
-  const names = CHAPTERS[locale] ?? CHAPTERS.en;
   const countText = mapText(locale, c.puzzles.total === 1 ? "chapterOfOne" : "chapterOf", c.puzzles);
   return (
     <li className="cs-map-sign" data-state={c.status} data-expanded={item.expanded || undefined}>
@@ -415,10 +420,10 @@ function Signpost({
       >
         <span className="cs-map-sign-copy">
           <small>
-            {mapText(locale, "chapterShort")} {two(c.i + 1)}
+            {mapText(locale, "chapter", { n: two(c.i + 1) })}
           </small>
-          <b>{names[c.i] ?? CHAPTERS.en[c.i]}</b>
-          {item.expanded && <span className="cs-map-sign-goal">{mapText(locale, GOALS[c.i] ?? "goal0")}</span>}
+          <b>{c.title}</b>
+          {item.expanded && <span className="cs-map-sign-goal">{c.goal}</span>}
           {item.expanded && (
             <span className="cs-map-sign-progress">
               <progress max={c.puzzles.total} value={c.puzzles.done} aria-hidden="true" />
@@ -727,7 +732,9 @@ function NodeDetail({
   const best = s === "done" ? levelBest(n) : undefined;
   const code = n.kind === "level" ? puzzleCodeOf(n.ref) : "";
   const level = n.kind === "level" ? levelById(n.ref) : undefined;
-  const opens = n.kind === "level" ? NODES.filter((x) => anchorOf(x.id) === n.id) : [];
+  // CPU program anchors can be prerequisites. They belong in the list of
+  // required steps while locked, never in a list of rewards for solving it.
+  const practice = level && s !== "locked" ? NODES.filter((x) => anchorOf(x.id) === n.id) : [];
   const copyLink = async () => {
     const url = `${location.origin}${location.pathname}${linkFor(n)}`;
     try {
@@ -782,11 +789,11 @@ function NodeDetail({
             </div>
           </div>
         )}
-        {opens.length > 0 && (
+        {practice.length > 0 && (
           <div className="cs-map-detail-block">
-            <h3>{mapText(locale, "opensHere")}</h3>
+            <h3>{mapText(locale, "practice")}</h3>
             <ul className="cs-map-needs">
-              {opens.map((d) => (
+              {practice.map((d) => (
                 <li key={d.id}>
                   <button onClick={() => onPick(d.id)} data-state={state.get(d.id)}>
                     {state.get(d.id) === "done" ? <I.check size={14} /> : KIND_ICON[d.kind]({ size: 14 })}
@@ -800,13 +807,16 @@ function NodeDetail({
         )}
         {s === "locked" && missing.length > 0 && (
           <div className="cs-map-detail-block">
-            <h3>{mapText(locale, "needs")}</h3>
+            <h3>{mapText(locale, level ? "courseNeeds" : "needs")}</h3>
             <ul className="cs-map-needs">
               {missing.map((d) => (
                 <li key={d.id}>
                   <button onClick={() => onPick(d.id)}>
                     {KIND_ICON[d.kind]({ size: 14 })}
-                    <span>{nodeTitle(d, locale)}</span>
+                    <span>
+                      {d.kind === "level" && <span className="mono">{puzzleCodeOf(d.ref)} · </span>}
+                      {nodeTitle(d, locale)}
+                    </span>
                     <small>{mapText(locale, state.get(d.id) === "available" ? "ready" : "locked")}</small>
                   </button>
                 </li>
@@ -823,7 +833,7 @@ function NodeDetail({
           {s === "locked" && way && (
             <button className="cs-map-primary" onClick={() => goToNode(way)}>
               <span className="cs-map-primary-text">
-                {nodeKind(way, locale)} · {nodeTitle(way, locale)}
+                {mapText(locale, "startWith", { title: nodeTitle(way, locale) })}
               </span>
             </button>
           )}
@@ -834,6 +844,12 @@ function NodeDetail({
             </button>
           )}
         </div>
+        {level && s === "locked" && (
+          <a className="cs-map-console-link" href={`#/machine/${encodeURIComponent(level.id)}`}>
+            {mapText(locale, "tryConsole", { code })}
+            <I.arrowRight size={14} aria-hidden="true" />
+          </a>
+        )}
       </aside>
     </>
   );

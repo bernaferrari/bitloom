@@ -475,3 +475,12 @@ dialog.scrim.cs-native-modal.cs-catalog-scrim { padding: 24px; animation: none; 
 .cs-catalog-estimates input { accent-color: var(--accent); }
 .cs-catalog-card-copy > .cs-catalog-bits { justify-self: start; }
 @media (max-width: 720px) { .cs-catalog-foot { flex-wrap: wrap; gap: 4px; } }
+.cs-part-catalog-tools [data-build-missing] {
+  min-height:44px;
+  white-space:normal;
+  color:var(--accent-2);
+  background:color-mix(in srgb,var(--accent) 9%,var(--panel));
+}
+
+.cs-catalog-filters>button{display:flex;align-items:center;gap:5px;white-space:nowrap;color:var(--accent-2);font:550 12px var(--font);padding:5px}
+.cs-catalog-filters {flex-wrap:wrap}

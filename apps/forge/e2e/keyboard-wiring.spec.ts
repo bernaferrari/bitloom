@@ -8,7 +8,7 @@ test("wires a real half adder with keyboard controls, live values and undo", asy
     localStorage.clear();
     localStorage.setItem("forge:locale", "en");
   });
-  await page.goto("/");
+  await page.goto("/#/");
   const example = page.getByRole("button", { name: "Open Half adder", exact: true });
   await example.focus();
   await page.keyboard.press("Enter");
@@ -16,7 +16,7 @@ test("wires a real half adder with keyboard controls, live values and undo", asy
 
   const trigger = page.locator(".cs-analyze-trigger");
   await openCircuitNavigator(page);
-  const dialog = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Circuit map", exact: true });
   await expect(dialog).toBeVisible();
   const components = dialog.getByRole("combobox", { name: "Component", exact: true });
   await expect(components).toBeFocused();
@@ -89,14 +89,14 @@ test("keeps long signal names and their wiring controls inside a phone-sized nav
     ], wires: [] } },
   };
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const file = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open file", exact: true }).click();
   await (await file).setFiles({ name: "long-label.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
   await selectView(page, "Schematic");
   await openCircuitNavigator(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  const dialog = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Circuit map", exact: true });
   const components = dialog.getByRole("combobox", { name: "Component", exact: true });
   await components.selectOption("source");
   const toggle = dialog.getByRole("button", { name: `Toggle ${label} · 0`, exact: true });

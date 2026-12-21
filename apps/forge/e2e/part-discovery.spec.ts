@@ -24,7 +24,7 @@ test("finds familiar functions in both pickers and remembers the catalog through
   const touch = !!info.project.use.hasTouch, errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   await activate(page.getByRole("button", { name: "New circuit", exact: true }), touch);
   await setPartsOpen(page, true, touch);
   const catalog = page.locator(".cs-part-catalog"), search = catalog.getByRole("searchbox");

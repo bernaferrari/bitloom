@@ -209,7 +209,7 @@ export const CPU_LEVELS: Record<string, Omit<Level, "id">> = {
     chapter: 5,
     title: { en: "Read the instruction" },
     story: {
-      en: "Every Mini-Beta instruction starts with a 4-bit OP code. Turn OP into the control lines that steer the rest of the CPU: which ALU job (ALUFN), whether the second number is the literal (BSEL), which value is written back (WDSEL: 0 ALU, 1 PC+1, 2 memory), whether a register is written (WERF), memory is written (MWR), and which jump this is (BEQ, BNE, JMP). The table has every row.",
+      en: "Turn the 4-bit OP code into nine CPU control signals. Try wiring OP to the decoder’s S input. Each of its 16 outputs selects one instruction. Find the rows where BSEL is 1 and combine those outputs with OR. For ALUFN and WDSEL, build one bit at a time and merge the bits.",
     },
     inputs: [{ label: "OP", bits: 4 }],
     outputs: [{ label: "ALUFN", bits: 4 }, { label: "BSEL" }, { label: "RA2SEL" }, { label: "WDSEL", bits: 2 }, { label: "WERF" }, { label: "MWR" }, { label: "BEQ" }, { label: "BNE" }, { label: "JMP" }],
@@ -282,7 +282,7 @@ export const CPU_LEVELS: Record<string, Omit<Level, "id">> = {
     chapter: 5,
     title: { en: "Loops" },
     story: {
-      en: "Teach your CPU to decide. BEQ(Ra, label) jumps when Ra is 0, BNE when it isn't, and both save PC+1 in Rc (R3 throws it away). A branch to itself is HALT(). Your CPU from First breath is already here: add the branches.",
+      en: "Add branches to your CPU. If the board is empty, finish First breath to reuse its wiring. BEQ jumps when Ra is zero, BNE when it isn’t. Both save PC + 1 in Rc unless Rc is R3. A branch to itself is HALT().",
     },
     inputs: [...CORE, { label: "RST" }, { label: "CLK" }],
     outputs: [{ label: "PC", bits: 8 }, { label: "OUT", bits: 8 }, { label: "OUTEN" }],

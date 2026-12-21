@@ -25,7 +25,7 @@ test("camera dock recovers the circuit and selection after native orbit, pan and
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const fixture: Project = {
     id: "camera-proof", name: "Camera recovery", main: "main", updatedAt: 1,
     circuits: { main: { id: "main", name: "Camera recovery", notes: [],
@@ -190,7 +190,7 @@ test("camera dock recovers the circuit and selection after native orbit, pan and
 
 test("lesson camera recovery stays clear of Properties", async ({ page }, info) => {
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   await page.locator(".cs-home-more > summary").click();
   await page.getByRole("button", { name: /Play.*First wire/ }).click();
   await expect(page.locator(".lv-card")).toContainText("Make the light turn on");
@@ -244,7 +244,7 @@ test.describe("selected GPU gate framing", () => {
   test("Fit selection contains every shader sleeve and readable port value", async ({ page }, info) => {
     test.skip(!!info.project.use.hasTouch, "Desktop captures the1280×720 GPU regression; touch recovery runs above.");
     await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-    await page.goto("/");
+    await page.goto("/#/");
     await openLegacyFlatGpu(page);
     await selectView(page, "3D");
     const dock = page.getByRole("group", { name: "Camera", exact: true });

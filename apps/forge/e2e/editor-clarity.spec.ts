@@ -1,3 +1,4 @@
+import { visibleParts } from "./editor-controls";
 import { expect, test } from "@playwright/test";
 import { resolve } from "node:path";
 
@@ -7,9 +8,9 @@ for (const theme of ["light", "dark"]) test(`Common parts can be placed and view
     localStorage.setItem("forge:locale", "en");
     localStorage.setItem("forge:theme", theme);
   }, theme);
-  await page.goto("/");
+  await page.goto("/#/");
   await page.locator(".cs-home-hero").getByRole("button", { name: "New circuit", exact: true }).click();
-  await page.locator(".cs-parts-all").click();
+  await visibleParts(page).getByRole("button", { name: "All parts", exact: true }).click();
   const catalog = page.getByRole("dialog", { name: "All parts", exact: true });
   await expect(catalog.getByRole("combobox", { name: "Filter parts by category" })).toHaveValue("common");
   await expect(catalog).toHaveCSS("opacity", "1");
@@ -45,13 +46,13 @@ for (const theme of ["light", "dark"]) test(`Common parts can be placed and view
 
 test("Build and operate an AND circuit from the empty workbench", async ({ page }, info) => {
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); localStorage.setItem("forge:theme", "light"); });
-  await page.goto("/");
+  await page.goto("/#/");
   await page.locator(".cs-home-hero").getByRole("button", { name: "New circuit", exact: true }).click();
   const canvas = page.locator("svg.canvas");
   const place = async (name: string, kind: string, x: number, y: number) => {
     const parts = canvas.locator(`.kind-${kind}`);
     const before = await parts.count();
-    await page.locator(".cs-parts-bar").getByRole("button", { name, exact: true }).click();
+    await visibleParts(page).getByRole("button", { name, exact: true }).click();
     const box = (await canvas.boundingBox())!;
     await canvas.click({ position: { x: box.width * x, y: box.height * y } });
     await expect(parts).toHaveCount(before + 1);
@@ -87,9 +88,9 @@ test("Build and operate an AND circuit from the empty workbench", async ({ page 
 
 test("Counter explains its controls and numeric edits preserve the typed value", async ({ page }, info) => {
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); localStorage.setItem("forge:theme", "light"); });
-  await page.goto("/");
+  await page.goto("/#/");
   await page.locator(".cs-home-hero").getByRole("button", { name: "New circuit", exact: true }).click();
-  await page.locator(".cs-parts-all").click();
+  await visibleParts(page).getByRole("button", { name: "All parts", exact: true }).click();
   const catalog = page.getByRole("dialog", { name: "All parts", exact: true });
   await catalog.getByRole("searchbox").fill("counter");
   await catalog.getByRole("button", { name: "Counter", exact: true }).click();

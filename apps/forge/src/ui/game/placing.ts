@@ -1,6 +1,6 @@
 import { LIBRARY, chipGeom } from "../../model/library";
 import type { Rot } from "../../model/types";
-import { addPart, editor, setView } from "../../state/editor";
+import { addPart, editor, placementDefaults, setView } from "../../state/editor";
 import { createStore } from "../../state/store";
 import { sfx } from "../sound";
 import type { Available } from "../PartPreview";
@@ -13,7 +13,7 @@ export function footprint(kind: string, chip?: string) {
     return c ? chipGeom(c, editor.get().project) : { w: 6, h: 4, pins: [] };
   }
   const def = LIBRARY[kind];
-  return def ? def.geom(def.defaults) : { w: 4, h: 2, pins: [] };
+  return def ? def.geom({ ...def.defaults, ...placementDefaults(kind) }) : { w: 4, h: 2, pins: [] };
 }
 
 /** Grid rect (top-left + rotated size) a placement centred on a world point would occupy. */
@@ -33,7 +33,7 @@ export function startPlacing(a: Available) {
   }
   // the board (PCB) view is view-only; 2D, 2.5D and 3D can all place parts
   if (s.view === "pcb") setView("2d");
-  editor.set({ placing: { kind: a.kind, chip: a.chip?.id, rot: s.placing?.rot ?? 0 }, tool: "select", quickAdd: null });
+  editor.set({ placing: { kind: a.kind, chip: a.chip?.id, rot: s.placing?.rot ?? 0, repeat: s.placing?.repeat }, tool: "select", quickAdd: null });
   markSeen(a);
   sfx("pick");
 }

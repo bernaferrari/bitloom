@@ -62,6 +62,19 @@ describe("the reusable-block loop", () => {
     for (const io of ["s", "c"]) expect(main.wires.some((w) => w.from.part === chipPart.id && w.to.part === io)).toBe(true);
   });
 
+  it("gives an isolated gate network usable input and output pins",()=>{
+    const p=halfAdder();
+    p.circuits.m!.parts=[part("a","and",1,0),part("b","not",10,0)];
+    p.circuits.m!.wires=[{id:"ab",from:{part:"a",pin:"o"},to:{part:"b",pin:"i0"}}];
+    loadProject(p);
+    editor.set({selection:["a","b"]});
+    const id=makeChipNow()!;
+    const chip=editor.get().project.circuits[id]!;
+    expect(chip.parts.filter(p=>p.kind==="switch")).toHaveLength(2);
+    expect(chip.parts.filter(p=>p.kind==="led")).toHaveLength(1);
+    expect(chip.wires).toHaveLength(4);
+  });
+
   it("explains instead of making an empty chip when only switches and lights are selected", () => {
     loadProject(halfAdder());
     editor.set({ selection: ["a", "b", "s"], locale: "en", toasts: [] });

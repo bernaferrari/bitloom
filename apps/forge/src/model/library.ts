@@ -286,9 +286,27 @@ const defs: PartDef[] = [
     category: "io",
     blurb: "A fixed value, like tying a pin to power or ground.",
     keywords: "constant vcc gnd power ground high low tie",
-    defaults: { bits: 1, value: 1 },
-    props: [BITS, { key: "value", label: "Value", type: "int", min: 0, max: 0xffffffff }],
-    geom: (p) => ({ w: 2, h: 2, pins: [{ id: "o", dir: "out", side: "r", at: 1, width: num(p.bits, 1) }] }),
+    defaults: { bits: 1, value: 1, display: "compact" },
+    props: [
+      BITS,
+      { key: "value", label: "Value", type: "int", min: 0, max: 0xffffffff },
+      {
+        key: "display",
+        label: "Display",
+        type: "select",
+        options: [
+          { value: "compact", label: "Compact" },
+          { value: "bank", label: "Switches" },
+        ],
+      },
+    ],
+    geom: (p) => {
+      const bits = num(p.bits, 1);
+      const bank = p.display === "bank";
+      const w = bank ? (bits > 16 ? 14 : 10) : 2;
+      const h = bank ? 2 + 4 * Math.ceil(Math.max(1, Math.min(bits, 32)) / 8) : 2;
+      return { w, h, pins: [{ id: "o", dir: "out", side: "r", at: 1, width: bits }] };
+    },
     evaluate(io, p) {
       io.ov[0] = (num(p.value, 1) & mask(num(p.bits, 1))) >>> 0;
       io.ou[0] = 0;
@@ -315,8 +333,8 @@ const defs: PartDef[] = [
     name: "Display",
     category: "io",
     blurb: "Shows the value on a wire or bus.",
-    keywords: "output probe display number value readout hex decimal",
-    defaults: { bits: 4, format: "dec" },
+    keywords: "output probe display number word value readout hex decimal binary ASCII Base64",
+    defaults: { bits: 4, format: "dec", size:"compact" },
     props: [
       BITS,
       {
@@ -328,11 +346,22 @@ const defs: PartDef[] = [
           { value: "hex", label: "Hex" },
           { value: "bin", label: "Binary" },
           { value: "signed", label: "Signed" },
+          { value: "ascii", label: "ASCII" },
+          { value: "base64", label: "Base64" },
+          { value: "octal", label: "Octal" },
         ],
       },
+      { key:"size", label:"Size", type:"select", options:[{value:"compact",label:"Compact"},{value:"wide",label:"Wide"}] },
     ],
     boundary: "output",
-    geom: (p) => ({ w: 6, h: 2, pins: [{ id: "i", dir: "in", side: "l", at: 1, width: num(p.bits, 4) }] }),
+    geom: (p) => {
+      const bits = num(p.bits, 4);
+      // Reserve the widest value in the chosen format. A live change must
+      // never move a terminal or shift the display between clock edges.
+      const chars = p.format === "bin" ? bits : p.format === "ascii" ? 4 * Math.ceil(bits / 8) : 11;
+      const w = p.size === "wide" ? Math.max(10, Math.ceil((chars * 7 + 16) / G)) : 6;
+      return { w, h: 2, pins: [{ id: "i", dir: "in", side: "l", at: 1, width: bits }] };
+    },
     transistors: () => 0,
     pkg: () => "LCD",
   },
@@ -516,7 +545,7 @@ const defs: PartDef[] = [
     blurb: "Fans a bus out into individual bits.",
     keywords: "splitter split bus bits fan out unbundle",
     defaults: { bits: 4 },
-    props: [{ ...BITS, max: 16 } as PropSpec],
+    props: [BITS],
     geom: (p) => {
       const n = num(p.bits, 4);
       const pins: PinSpec[] = [{ id: "i", dir: "in", side: "l", at: 1, width: n }];
@@ -539,7 +568,7 @@ const defs: PartDef[] = [
     blurb: "Bundles individual bits into one bus.",
     keywords: "merger merge join bus bits bundle combine",
     defaults: { bits: 4 },
-    props: [{ ...BITS, max: 16 } as PropSpec],
+    props: [BITS],
     geom: (p) => {
       const n = num(p.bits, 4);
       const pins: PinSpec[] = [];
@@ -577,14 +606,20 @@ const defs: PartDef[] = [
       const h = n * 2 + 2;
       const pins: PinSpec[] = [];
       for (let i = 0; i < n; i++) pins.push({ id: `d${i}`, dir: "in", side: "l", at: 2 + i * 2, width: bits, label: `${i}` });
-      pins.push({ id: "s", dir: "in", side: "b", at: 2, width: s, label: "S" });
+      pins.push({ id: "s", dir: "in", side: "b", at: p.enable ? 1 : 2, width: s, label: "S" });
+      if (p.enable) pins.push({id:"en", dir:"in", side:"b", at:3, width:1, label:"EN", pull:1});
       pins.push({ id: "o", dir: "out", side: "r", at: h / 2, width: bits });
       return { w: 4, h, pins };
     },
     evaluate(io, p) {
       const s = num(p.sel, 1);
       const n = 1 << s;
-      if (io.iu[n]) {
+      if (p.enable && !io.iu[n+1] && !io.iv[n+1]) {
+        io.ov[0] = 0;
+        io.ou[0] = 0;
+        return;
+      }
+      if (io.iu[n] || (p.enable && io.iu[n+1])) {
         io.ov[0] = 0;
         io.ou[0] = mask(num(p.bits, 1));
         return;
@@ -1029,11 +1064,15 @@ export function chipGeom(c: Circuit, project?: Pick<Project, "circuits">) {
   const { inputs, outputs } = chipBoundary(c);
   const rows = Math.max(inputs.length, outputs.length, 1);
   const tier = circuits ? platformTier(circuitTransistors(c, circuits)) : PLATFORM_TIERS[0]!;
-  const h = Math.max(rows * 2, tier.h);
+  const h = Math.max(rows * 2, tier.h,c.face?22:0);
   const longest = Math.max(4, ...[...inputs, ...outputs].map((p) => p.label.length));
-  const w = Math.max(tier.w, Math.min(12, Math.ceil(longest * 0.9) + 4));
+  const w = Math.max(tier.w,c.face?20:0, Math.min(12, Math.ceil(longest * 0.9) + 4));
   // Each side's pins sit centred on that side, two grid units apart.
-  const top = (n: number) => Math.floor((h - n * 2) / 2);
+  const top = (n: number) => {
+    const inset = Math.floor((h - n * 2) / 2);
+    // Illustrated packages share a two-cell pin grid across adjacent stages.
+    return c.face && inset > 0 && inset % 2 === 0 ? inset + 1 : inset;
+  };
   const pins: PinSpec[] = [
     ...inputs.map((p, i) => ({ id: p.partId, dir: "in" as const, side: "l" as const, at: top(inputs.length) + 1 + i * 2, width: p.width, label: p.label })),
     ...outputs.map((p, i) => ({ id: p.partId, dir: "out" as const, side: "r" as const, at: top(outputs.length) + 1 + i * 2, width: p.width, label: p.label })),

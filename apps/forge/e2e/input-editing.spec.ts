@@ -10,14 +10,14 @@ function part(id: string, kind: string, x: number, y: number, props: Part["props
 function project(parts: Part[]): Project { return { id: "native-inputs", name: "Try a value, see a change", main: "main", updatedAt: 1, circuits: { main: { id: "main", name: "Main", notes: [], parts, wires: [] } } }; }
 async function open(page: Page, fixture: Project) {
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open file", exact: true }).click();
   await (await chooser).setFiles({ name: "input-workbench.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
 }
 async function choose(page: Page, id: string, touch: boolean) {
   await openCircuitNavigator(page, touch);
-  const dialog = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Circuit map", exact: true });
   await dialog.getByRole("combobox", { name: "Component", exact: true }).selectOption(id);
   await dialog.getByRole("button", { name: "Back to circuit", exact: true }).click();
 }
@@ -52,12 +52,13 @@ test("complete input and width drafts preserve live values, wires and Undo on de
   expect((await observe(page)).n).toBe(165);
   await input.press("Escape"); await expect(input).toHaveValue("165");
   await choose(page, "split", touch); await openInspectorDetails(page, "settings", touch);
+  await inspector.getByRole("button", { name: "Custom", exact: true }).click();
   const bits = inspector.getByRole("textbox", { name: "Bits", exact: true });
   await bits.fill("1"); expect(await observe(page)).toMatchObject({ wires: 9, width: 8, past: before.past });
   await bits.fill("16"); await bits.press("Enter");
   expect(await observe(page)).toMatchObject({ wires: 9, width: 16, past: before.past + 1 });
   await openCircuitNavigator(page, touch);
-  const navigator = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+  const navigator = page.getByRole("dialog", { name: "Circuit map", exact: true });
   await navigator.getByRole("button", { name: "Undo", exact: true }).click(); expect(await observe(page)).toMatchObject({ wires: 9, width: 8 });
   await navigator.getByRole("button", { name: "Redo", exact: true }).click(); expect(await observe(page)).toMatchObject({ wires: 9, width: 16 });
   await navigator.getByRole("button", { name: "Back to circuit", exact: true }).click();
@@ -96,7 +97,7 @@ test("a driven chip input leads to the source of its exact parent occurrence", a
   const find = inspector.getByRole("button", { name: "Find source in parent", exact: true });
   if (touch) await find.tap(); else { await find.focus(); await find.press("Enter"); }
   expect(await observe(page)).toMatchObject({ active: "main", selection: ["b"], project: before.project, past: before.past });
-  await expect(inspector.getByRole("region", { name: "Live signals", exact: true })).toBeFocused();
+  await expect(inspector.getByRole("region", { name: "Value now", exact: true })).toBeFocused();
   await expect(inspector.getByRole("textbox", { name: "Input value", exact: true })).toHaveValue("10");
   await proof(page, info, "input-parent-source");
 });

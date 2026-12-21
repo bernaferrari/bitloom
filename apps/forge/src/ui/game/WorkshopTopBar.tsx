@@ -1,3 +1,5 @@
+import { Designs } from "./Designs";
+import {openMachine,machineTitle} from "../../state/consoleSession";
 import type { CSSProperties } from "react";
 import { puzzleCodeOf, puzzleNumberOf } from "../../game/puzzleOrder";
 import { parText } from "./parText";
@@ -84,8 +86,9 @@ export function WorkshopTopBar() {
   const showRun = !locked && (!level || !level.fn);
   const levelNo = puzzleNumberOf(level?.id);
   const levelName = level ? tx(level.title, locale) : "";
+  const machine = useStore(editor, s => s.machineMode === "level");
   const code = puzzleCodeOf(level?.id);
-  const par = level ? parText(level, t) : null;
+  const par = level ? parText(level, t, machine) : null;
 
   const share = async () => {
     const url = await shareLink(project);
@@ -96,8 +99,8 @@ export function WorkshopTopBar() {
       prompt("Share link", url);
     }
   };
-  const goBack = () => editor.set(level ? { screen: "research", placing: null } : { screen: "home", placing: null });
-  const backLabel = level ? t("game.puzzleMap") : t("top.home");
+  const goBack = () => machine ? openMachine() : editor.set(level ? { screen: "research", placing: null } : { screen: "home", placing: null });
+  const backLabel = machine ? machineTitle[locale] : level ? t("game.puzzleMap") : t("top.home");
   const valueChoices = [
     { id: "hidden", label: signalDetailCopy(locale, "hidden") },
     { id: "contextual", label: signalDetailCopy(locale, "contextual") },
@@ -105,7 +108,7 @@ export function WorkshopTopBar() {
   ] as const;
 
   return (
-    <div className="cs-game-bar">
+    <header className="cs-game-bar">
       <div className="gm-top gm-top-left">
         <button className="cs-game-back" type="button" aria-label={backLabel} onClick={goBack}>
           <I.arrowLeft size={18} aria-hidden />
@@ -131,7 +134,7 @@ export function WorkshopTopBar() {
             </span>
           </nav>
         ) : (
-          <h1 className="cs-game-title" aria-label={level ? t("game.levelTitle", { n: levelNo, title: levelName }) : undefined}>
+          <h1 className="cs-game-title" aria-label={level ? t("game.levelTitle", { n: code || levelNo, title: levelName }) : undefined}>
             {level ? (
               <>
                 {code && <code className="cs-game-code" aria-hidden>{code}</code>}
@@ -151,6 +154,10 @@ export function WorkshopTopBar() {
           </code>
         )}
         {/* A puzzle shares as a solution link: the friend who opens it sees the same puzzle checked again. */}
+        {machine && level && !inChip && <button type="button" data-view-toggle="" aria-label={view==="3d"?t("view.2d"):t("view.3d")} onClick={()=>setView(view==="3d"?"2d":"3d")}>
+          {view==="3d"?<I.schematic size={17}/>:<I.cube size={17}/>}<span>{view==="3d"?"2D":"3D"}</span>
+        </button>}
+        {machine && level && !inChip && !project.sandbox && <Designs level={level} locale={locale} project={project} />}
         {level && !inChip && <ShareButton />}
         {!locked && <>
         <button
@@ -253,7 +260,7 @@ export function WorkshopTopBar() {
           </div>
         )}
       </div>
-    </div>
+    </header>
   );
 }
 

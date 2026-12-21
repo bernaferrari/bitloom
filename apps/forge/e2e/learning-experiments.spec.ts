@@ -28,7 +28,7 @@ test.beforeEach(async ({ page }) => {
     localStorage.clear();
     localStorage.setItem("forge:locale", "en");
   });
-  await page.goto("/");
+  await page.goto("/#/");
   await expect(page.getByRole("heading", { name: "FORGE", exact: true })).toBeVisible();
 });
 

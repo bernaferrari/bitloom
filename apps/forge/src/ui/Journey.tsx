@@ -14,13 +14,16 @@ import { PUZZLES } from "../cpu8/puzzles";
 import { readProgramStars } from "../cpu8/progress";
 import { AppHeader } from "./AppNav";
 import { LocalePicker } from "./LocalePicker";
-import { CHAPTERS } from "../game/levels";
-import { NODES, researchState } from "../game/research";
+import { machineChapters } from "../game/machineCampaign";
+import { mapFocus } from "../game/research";
+import { enterMachineRepair } from "../state/consoleSession";
+import { campaignSummary } from "./campaignSummary";
+import { machineText } from "./machineText";
 import { PARTS } from "../course/syllabus";
 import { I } from "./icons";
 import { goToNode, useResearch } from "./Objectives";
 import { kindLabel } from "./homeCopy";
-import { chapterCount, nextStep, nodeChapters, tallies } from "./mapLayout";
+import { nextStep } from "./mapLayout";
 import { AchievementsSection } from "./game/Achievements";
 import { progressText } from "./progressCopy";
 import { programText } from "../cpu8/programCopy";
@@ -139,17 +142,14 @@ export function Journey() {
   const resume = lessonToResume(topics);
   const { state, objectives } = useResearch();
   const next = nextStep(state, objectives);
-  const chapters = useMemo(() => {
-    const st = researchState();
-    const of = nodeChapters();
-    const names = CHAPTERS[locale] ?? CHAPTERS.en;
-    return Array.from({ length: chapterCount() }, (_, i) => {
-      const members = NODES.filter((n) => of.get(n.id) === i);
-      // Puzzles, counted as on Home and the map's chapter headers.
-      const { done, total } = tallies(st, i).level;
-      return { i, name: names[i] ?? CHAPTERS.en[i]!, done, total: members.length ? total : 0 };
-    }).filter((c) => c.total > 0);
-  }, [locale]);
+  const campaign = campaignSummary(locale, solved, LEVELS.length, progress);
+  const chapters = machineChapters(locale).map(({ title, levels }, i) => {
+    const done = levels.filter((id) => progress[id]).length;
+    const target = levels.find((id) => state.get(`lv-${id}`) === "available")
+      ?? levels.find((id) => !progress[id])
+      ?? levels[0]!;
+    return { i, name: title, done, total: levels.length, target };
+  });
 
   return (
     <div className="journey cs-progress cs-kit-paper">
@@ -197,14 +197,27 @@ export function Journey() {
         </section>
 
         <section className="cs-kit-section" aria-labelledby="pr-chapters">
-          <SectionHead id="pr-chapters" title={p("chapters")} sub={p("chaptersSub")} />
+          <SectionHead id="pr-chapters" title={campaign.title} sub={campaign.breakdown} />
           <div className="cs-progress-badges">
+            <button
+              className="cs-progress-badge"
+              data-done={campaign.fixed || undefined}
+              onClick={enterMachineRepair}
+            >
+              <ChipBadge ratio={Number(campaign.fixed)} label="+" size={48} />
+              <b>{machineText(locale).first}</b>
+              <small>{Number(campaign.fixed)}/1</small>
+            </button>
             {chapters.map((c) => (
               <button
                 key={c.i}
                 className="cs-progress-badge"
                 data-done={c.done === c.total || undefined}
-                onClick={() => editor.set({ screen: "research", placing: null })}
+                aria-label={`${mapText(locale, "chapter", { n: String(c.i + 1).padStart(2, "0") })} · ${c.name} · ${c.done}/${c.total}`}
+                onClick={() => {
+                  mapFocus.set({ node: `lv-${c.target}`, locked: false });
+                  editor.set({ screen: "research", placing: null });
+                }}
               >
                 <ChipBadge ratio={c.done / c.total} label={c.i + 1} size={48} />
                 <b>{c.name}</b>

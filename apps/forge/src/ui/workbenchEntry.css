@@ -8,18 +8,13 @@
 }
 .cs-workbench-art { width: 132px; height: 48px; margin-bottom: 2px; }
 .cs-workbench-art-wire { fill: none; stroke: var(--sig-high); stroke-width: 2px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.cs-workbench-art-switch { fill: var(--switch-on-bg); }
-.cs-workbench-art-knob { fill: var(--knob-on); }
-.cs-workbench-art-glow { display: none; }
-.cs-workbench-art-bulb { fill: var(--bulb-on); stroke: color-mix(in srgb, var(--bulb-on) 70%, var(--part-stroke)); stroke-width: 1.5px; }
-.cs-workbench-art-pin { fill: var(--panel); stroke: var(--sig-high); stroke-width: 2px; }
 .cs-workbench-welcome h3 {
   margin: 0;
   color: var(--text);
-  font-size: var(--text-lg);
+  font-size: 24px;
   font-weight: 600;
   line-height: 1.3;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 .cs-workbench-welcome p {
@@ -28,7 +23,7 @@
   color: var(--text-2);
   font-size: var(--text-sm);
   line-height: 1.5;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 .cs-workbench-starter {
   display: grid;
@@ -41,7 +36,7 @@
 .cs-workbench-starters {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 12px;
   width: 100%;
 }
 .cs-workbench-welcome .cs-workbench-starter-action {
@@ -50,18 +45,50 @@
   align-content: start;
   gap: 4px;
   min-height: 0;
-  padding: 12px 10px;
+  padding: 16px 12px;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 12px;
   background: var(--panel);
-  box-shadow: none;
+  box-shadow: 0 1px 3px #17283d08;
   color: var(--text);
   text-align: center;
   transition: border-color 120ms var(--ease), box-shadow 120ms var(--ease), transform 120ms var(--ease);
 }
-.cs-workbench-welcome .cs-workbench-starter-action:hover { border-color: var(--line-2); background: var(--panel-2); }
+.cs-workbench-welcome .cs-workbench-starter-action:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  box-shadow: var(--studio-shadow);
+}
+.cs-workbench-welcome > .btn.primary {
+  margin-top: 6px;
+  border-radius: 9px;
+  gap: 7px;
+  padding: 0 16px;
+  min-height: 38px;
+  font-size: 13px;
+}
+.cs-workbench-starter-action[data-example] svg {
+  width: 100%;
+  height: 54px;
+  max-width: 136px;
+}
+[data-example] .cs-workbench-sketch-part { stroke: var(--sig-low); }
+[data-example] .cs-workbench-sketch-gate { stroke: var(--accent); fill: var(--accent-bg); }
+[data-example] .cs-workbench-sketch-wave { stroke-width: 2px; }
+[data-example] [data-example-light] { fill: var(--panel-2); }
+[data-example]:is(:hover, :focus-visible) :is(.cs-workbench-sketch-wire, [data-example-light]) {
+  stroke: var(--sig-high);
+}
+[data-example]:is(:hover, :focus-visible) :is(.cs-workbench-sketch-switch, [data-example-light]) {
+  fill: var(--sig-high);
+}
+[data-example="lamp"]:is(:hover, :focus-visible) .cs-workbench-sketch-switch { transform: translateX(10px); }
+[data-example="and"]:is(:hover, :focus-visible) .cs-workbench-sketch-switch { transform: translateX(8px); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-example] .cs-workbench-sketch-switch { transition: transform 130ms var(--ease); }
+  [data-example] :is(.cs-workbench-sketch-wire, [data-example-light]) { transition: stroke 120ms, fill 120ms; }
+}
 .cs-workbench-starter-action strong { margin-top: 4px; font-size: var(--text-sm); font-weight: 600; }
-.cs-workbench-starter-action small { color: var(--text-2); font-size: var(--text-xs); line-height: 1.4; }
+.cs-workbench-starter-action small { text-wrap: balance; color: var(--text-2); font-size: var(--text-xs); line-height: 1.4; }
 .cs-workbench-starter-sketch { width: 104px; height: 40px; }
 .cs-workbench-starter-sketch text { fill: var(--gate-ink); font: 600 8px var(--mono); }
 .cs-workbench-sketch-wire { fill: none; stroke: var(--sig-low); stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; }
@@ -85,7 +112,8 @@
   .cs-workbench-starter { margin-top: 8px; }
   .cs-workbench-welcome .cs-workbench-starter-action { min-height: 0; padding: 8px 6px; }
   .cs-workbench-starter-action small { display: none; }
-  .cs-workbench-starter-sketch { width: 84px; height: 36px; }
+  .cs-workbench-starter-action[data-example] svg, .cs-workbench-starter-sketch { width: 100%; height: 36px; }
+  .cs-workbench-starters { gap: 6px; }
 }
 .cs-workbench-starter-sketch .cs-workbench-sketch-label { font-size: 8px; }
 
@@ -96,3 +124,15 @@
 .cs-workbench-sketch-select { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 1.5px; stroke-dasharray: 4 3; }
 .cs-workbench-sketch-display { fill: var(--lcd-bg); }
 .cs-workbench-starter-sketch .cs-workbench-sketch-digit { fill: var(--bulb-on); font: 600 20px var(--mono); }
+
+/* Preserve the invoker for Escape while the keyboard picker is open. */
+.stage:has(.cs-part-quick) .cs-workbench-welcome {
+  opacity: 0;
+  pointer-events: none;
+}
+.stage:has(.cs-part-quick) .cs-workbench-welcome button { pointer-events: none; }
+@media (max-height: 680px) {
+  .cs-workbench-welcome .cs-workbench-starter-action { padding: 9px; }
+  .cs-workbench-starter-action small { display: none; }
+  .empty.cs-workbench-welcome { gap: 6px; }
+}

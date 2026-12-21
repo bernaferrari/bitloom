@@ -1,0 +1,110 @@
+[data-beat-code] > p {
+  font-size: 16px;
+  color: var(--text-2);
+  margin: 10px 0 15px;
+}
+[data-beat-code] [data-transport] > span {
+  margin-left: auto;
+  font: 600 14px var(--mono);
+}
+[data-beat-grid] {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+[data-beat-grid] > div {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  align-items: center;
+  color: var(--ink);
+}
+[data-beat-grid] small {
+  position: relative;
+  text-align: center;
+  font: 600 14px var(--mono);
+}
+[data-beat-grid] [data-current="true"] {
+  color: var(--mint);
+}
+[data-beat-grid] [data-pads] i {
+  height: 24px;
+}
+[data-beat-workbench] {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 18px;
+  margin-top: 20px;
+}
+[data-beat-workbench] > div {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 16px;
+  min-width: 0;
+}
+[data-beat-workbench] :is(select, textarea) {
+  width: 100%;
+  padding: 9px 10px;
+  color: var(--text);
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font: 600 15px var(--font);
+}
+[data-beat-workbench] textarea {
+  display: block;
+  resize: vertical;
+  min-height: 208px;
+  margin-top: 10px;
+  color: #b9ffdf;
+  background: #101b30;
+  font: 500 15px/1.5 var(--mono);
+  tab-size: 2;
+}
+[data-beat-workbench] b {
+  font-size: 18px;
+}
+[data-beat-workbench] button {
+  color: var(--accent-2);
+}
+[data-beat-workbench] p {
+  font-size: 15px;
+  color: var(--text-2);
+  margin: 8px 0;
+}
+[data-beat-workbench] [role="alert"] {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+[data-beat-workbench] [data-loop-next] {
+  display: flex;
+  width: 100%;
+  margin: 14px 0 8px;
+}
+[data-beat-readout] {
+  font: 600 13px var(--mono);
+  padding: 7px 0;
+}
+@media (max-width: 700px) {
+  [data-beat-grid] > div {
+    grid-template-columns: 78px minmax(0, 1fr);
+    font-size: 12px;
+  }
+  [data-beat-grid] small {
+    font-size: 11px;
+  }
+  [data-beat-workbench] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  [data-beat-workbench] > div {
+    padding: 10px;
+  }
+  [data-beat-workbench] textarea {
+    min-height: 150px;
+    height: 150px;
+  }
+  [data-beat-code] [data-transport] > span {
+    display: none;
+  }
+}

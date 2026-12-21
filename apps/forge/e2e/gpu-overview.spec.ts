@@ -24,7 +24,7 @@ async function observed(page: Page) {
 
 async function choosePart(page: Page, id: string, touch: boolean) {
   await openCircuitNavigator(page, touch);
-  const dialog = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Circuit map", exact: true });
   await dialog.getByRole("combobox", { name: "Component", exact: true }).selectOption(id);
   await dialog.getByRole("button", { name: "Back to circuit", exact: true }).click();
 }
@@ -51,7 +51,7 @@ test("the three-stage GPU stays live and editable through every view and a round
   const touch = !!info.project.use.hasTouch, errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   await page.getByRole("button", { name: "Open GPU: XOR shader", exact: true }).click();
   // The learning example runs at a deliberately readable clock rate. Wait for real work,
   // including known black writes, rather than assuming a particular wall-clock speed.

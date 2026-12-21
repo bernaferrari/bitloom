@@ -1,0 +1,176 @@
+[data-coach] {
+  max-width: 660px;
+  margin: 16px auto 0;
+  padding: 0 2%;
+  color: var(--text-2);
+  font: 600 14px/1.4 var(--font);
+}
+[data-tracks] {
+  display: grid;
+  gap: clamp(4px, 0.65vw, 10px);
+  grid-template-columns: repeat(8, 1fr);
+}
+[data-tracks] button {
+  display: grid;
+  padding: 4px 4px 1px;
+  min-width: 0;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  box-shadow: 0 2px 3px #2525410d;
+}
+[data-tracks] svg {
+  background: #102235;
+  padding: 3px;
+  border-radius: 5px;
+  width: 100%;
+  height: auto;
+}
+[data-tracks] span {
+  font: 600 13px/1.65 var(--mono);
+}
+[data-tracks] b {
+  color: var(--accent-2);
+}
+[data-tracks] button:hover {
+  border-color: var(--accent);
+}
+[data-tracks] button[aria-pressed="true"] {
+  color: white;
+  background: var(--key);
+  border-color: var(--key);
+}
+[data-tracks] button[aria-pressed="true"] b {
+  color: #ffe2a2;
+}
+[data-coaching] {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+[data-coaching] span {
+  margin-right: auto;
+}
+[data-coaching] button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-2);
+  padding: 0 10px;
+  min-width: 42px;
+  min-height: 42px;
+  font: inherit;
+  border-radius: 10px;
+}
+[data-coaching] button:hover {
+  background: var(--tint);
+}
+@media (max-width: 460px) {
+  [data-coach] {
+    font-size: 12px;
+    padding: 0;
+  }
+  [data-tracks] button {
+    padding: 2px 1px;
+    min-height: 44px;
+  }
+  [data-tracks] svg {
+    padding: 1px;
+  }
+  [data-tracks] span {
+    font-size: 11px;
+  }
+}
+[data-machine] [data-coach] {
+  display: flex;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  max-width: 620px;
+  padding: 0;
+  margin-top: 10px;
+}
+[data-board-picker] summary,
+[data-more-games] summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--text);
+  font: 600 14px var(--font);
+  list-style: none;
+}
+[data-board-picker] summary::-webkit-details-marker,
+[data-more-games] summary::-webkit-details-marker {
+  display: none;
+}
+[data-board-picker] summary > svg:first-child {
+  background: #102235;
+  padding: 4px;
+  width: 50px;
+  border-radius: 6px;
+}
+[data-board-picker][open] summary > svg:last-child,
+[data-more-games][open] summary > svg {
+  transform: rotate(180deg);
+}
+[data-board-picker][open] {
+  width: 100%;
+}
+[data-board-picker] [data-tracks] {
+  margin-block: 6px;
+}
+[data-machine] [data-coaching] {
+  margin: 0;
+  flex: 1;
+  min-width: 200px;
+}
+[data-coaching] span {
+  font-variant-numeric: tabular-nums;
+}
+[data-coaching] button {
+  min-height: 44px;
+  min-width: 44px;
+}
+[data-more-games] {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+}
+[data-more-games] summary {
+  justify-content: space-between;
+  color: var(--text-2);
+}
+[data-more-games] summary:hover,
+[data-board-picker] summary:hover {
+  color: var(--accent-2);
+}
+[data-machine] summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+@media (max-width: 540px) {
+  [data-board-picker] summary {
+    font-size: 12px;
+    gap: 4px;
+  }
+  [data-board-picker] summary > svg:first-child {
+    width: 36px;
+  }
+  [data-machine] [data-coach] {
+    column-gap: 6px;
+  }
+  [data-machine] [data-coaching] {
+    min-width: 184px;
+  }
+  [data-coaching] button {
+    padding-inline: 5px;
+  }
+  [data-board-picker] [data-tracks] {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

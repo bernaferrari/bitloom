@@ -1,6 +1,6 @@
 import type { ScreenBox } from "./signalLayout";
 
-const SELECTORS = ".cs-first-pixel,.lv-card,.gm-hotbar-wrap,.gm-order,.gm-top-left,.gm-top-right,.toolbar,.cs-3d-construction-dock,.cs-camera-dock,.cs-chrome-panel,.obj-hud,.obj-mini,.gm-hubdock:not(.closed),.gm-bottom,.gm-inspector,.reveal-card,.cs-inspector-stack[data-pro-experiment='floating'][data-has-experiment='true'],.cs-pro-workspace-panels[data-open='true'],.cs-placement-actions,.cs-project-options-panel,.cs-signal-detail-panel,.cs-wire-preview";
+const SELECTORS = "[data-scope],[data-machine-popup],[data-lesson-zoom],[data-art-goal],.cs-first-pixel,.lv-card,.gm-hotbar-wrap,.gm-order,.gm-top-left,.gm-top-right,.toolbar,.cs-3d-construction-dock,.cs-camera-dock,.cs-chrome-panel,.obj-hud,.obj-mini,.gm-hubdock:not(.closed),.gm-bottom,.gm-inspector,.reveal-card,.cs-inspector-stack[data-pro-experiment='floating'][data-has-experiment='true'],.cs-pro-workspace-panels[data-open='true'],.cs-placement-actions,.cs-project-options-panel,.cs-signal-detail-panel,.cs-wire-preview";
 export function canvasControls(host: Element) { return [...new Set([...host.closest(".editor")?.querySelectorAll(SELECTORS) ?? [], ...host.ownerDocument.querySelectorAll(".reveal-card")])]; }
 export function canvasOcclusions(host: Element): ScreenBox[] {
   const origin = host.getBoundingClientRect();

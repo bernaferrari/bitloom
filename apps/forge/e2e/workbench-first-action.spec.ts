@@ -6,7 +6,7 @@ import { expect, test, type Locator } from "@playwright/test";
 test("blank workbench offers an accessible first part and an optional reversible working circuit", async ({ page }, info) => {
   const activate = (target: Locator) => info.project.use.hasTouch ? target.tap() : target.click();
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   await activate(page.getByRole("button", { name: "New circuit", exact: true }));
   const welcome = page.getByRole("region", { name: "Start with one part", exact: true });
   const add = welcome.getByRole("button", { name: "Add part", exact: true });

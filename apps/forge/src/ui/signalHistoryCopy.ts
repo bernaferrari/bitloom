@@ -1,5 +1,8 @@
 import type { Locale } from "../i18n";
 const copy = {
+  replay: ["Play steps", "Reproduzir passos", "Lire les étapes", "चरण चलाएँ", "播放步驟", "播放步骤"],
+  pause: ["Pause playback", "Pausar reprodução", "Suspendre la lecture", "रोकें", "暫停播放", "暂停播放"],
+  scrub: ["Explore captured steps", "Explorar passos capturados", "Explorer les étapes capturées", "कैप्चर किए चरण देखें", "探索已記錄步驟", "探索已记录步骤"],
   title: ["Why did it change?", "Por que mudou?", "Pourquoi ça a changé ?", "यह क्यों बदला?", "為什麼改變了？", "为什么改变了？"],
   description: ["Capture real changes, then follow their inputs and results at your own pace.", "Capture mudanças reais e siga entradas e resultados no seu ritmo.", "Capture les changements réels, puis explore leurs entrées et résultats à ton rythme.", "असली बदलाव कैप्चर करें और इनपुट व परिणाम अपनी गति से देखें।", "記錄實際變化，依自己的步調查看輸入與結果。", "记录实际变化，按自己的节奏查看输入与结果。"],
   freeze: ["Explain latest change", "Explicar última mudança", "Expliquer le dernier changement", "नवीनतम बदलाव समझें", "解釋最近變化", "解释最近变化"],

@@ -51,7 +51,7 @@ test("keeps the circuit spacious while adding, inspecting and opening explicit c
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   await activate(page.getByRole("button", { name: "New circuit", exact: true }), touch);
   const stage = page.locator(".stage");
   const panel = page.locator(".cs-pro-workspace-panels");
@@ -143,7 +143,7 @@ test("keeps the circuit spacious while adding, inspecting and opening explicit c
   await evidence(page, info, "contextual-panels-wire");
 
   await openCircuitNavigator(page, touch);
-  const navigator = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+  const navigator = page.getByRole("dialog", { name: "Circuit map", exact: true });
   const component = navigator.getByRole("combobox", { name: "Component", exact: true });
   await component.selectOption(switchId!);
   await component.selectOption(selectedId!);
@@ -163,7 +163,7 @@ test("automatic Quick Add clears an occupied center with one Undo and unchanged 
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   await activate(page.getByRole("button", { name: "New circuit", exact: true }), touch);
   await activate(page.getByRole("region", { name: "Start with one part", exact: true }).getByRole("button", { name: "Add part", exact: true }), touch);
   const picker = page.getByRole("combobox", { name: "Add a part…", exact: true });
@@ -229,7 +229,7 @@ test("keeps one scroll owner and a reachable Close control through long Inspecto
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   await activate(page.getByRole("button", { name: "New circuit", exact: true }), touch);
   await activate(page.getByRole("button", { name: "Try an AND circuit", exact: true }), touch);
   await activate(page.locator(".canvas .kind-and .cv-lift"), touch);

@@ -104,10 +104,10 @@ test("composes nested chips through real Copy/Paste with atomic history and an i
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   await openFile(page, sourceProject(), touch);
   const trigger = page.locator(".cs-analyze-trigger");
-  const dialog = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Circuit map", exact: true });
   const components = dialog.getByRole("combobox", { name: "Component", exact: true });
   // Modifier shortcuts work from focused editor controls as well as the canvas.
   await trigger.focus();

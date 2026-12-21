@@ -134,3 +134,11 @@
     display: none;
   }
 }
+.cs-app-nav-header[data-console-programs] {justify-content:space-between;gap:6px;}
+[data-console-programs] strong{font-size:16px;letter-spacing:-.025em}
+@media(max-width:730px){[data-console-programs] strong{display:none}}
+@media(max-width:410px){
+ .cs-app-nav-header[data-console-programs]{padding-inline:6px}
+ [data-console-programs] .cs-app-nav-end{gap:0}
+ [data-console-programs] .cs-programs-sheet-btn{padding-inline:6px}
+}

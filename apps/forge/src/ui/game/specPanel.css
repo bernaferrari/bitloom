@@ -89,6 +89,7 @@
 .cs-spec-table th {
   position: sticky;
   top: 0;
+  z-index: 1;
   height: 22px;
   padding: 0 6px;
   background: var(--panel);
@@ -149,12 +150,45 @@
   color: inherit;
   cursor: pointer;
 }
-.cs-spec-try:hover {
-  background: var(--panel-2);
+/* Keep native table semantics and let the single button cover every cell in the row. */
+.cs-spec-table[data-interactive] {
+  width: 100%;
+}
+.cs-spec-table caption {
+  padding: 6px 6px 0;
+  caption-side: bottom;
+  color: var(--text-2);
+  font: 400 var(--text-xs)/1.4 var(--font);
+  text-align: left;
+}
+.cs-spec-table[data-interactive] tbody tr {
+  position: relative;
+}
+.cs-spec-table[data-interactive] td {
+  height: 26px;
+}
+.cs-spec-try::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 .cs-spec-try:focus-visible {
   outline: none;
-  box-shadow: var(--focus);
+}
+.cs-spec-try:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+.cs-spec-table[data-interactive] tbody tr:not([data-current]):hover td {
+  background: var(--panel-2);
+}
+.cs-spec-table[data-interactive] tr[data-current] td {
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+  font-weight: 700;
+}
+.cs-spec-table[data-interactive] tr[data-current] td:first-child {
+  box-shadow: inset 3px 0 var(--accent);
 }
 
 /* tables too big to show inline: a hairline bar and a mono count */
@@ -426,6 +460,9 @@ button.lv-why.cs-spec-why:hover {
     width: 44px;
     height: 40px;
   }
+  .cs-spec-table[data-interactive] td {
+    height: 40px;
+  }
   .cs-spec-try {
     width: 36px;
     height: 28px;
@@ -449,9 +486,19 @@ button.lv-why.cs-spec-why:hover {
   white-space: nowrap;
   pointer-events: none;
 }
-@media (max-width: 860px) {
-  .cs-cost-readout {
-    bottom: calc(var(--game-hotbar-h) + 2 * var(--game-gap));
+/* Follow the actual shelf height as placement hints and category tabs open. */
+@media (max-width: 1240px) {
+  .cs-hotbar-wrap {
+    anchor-name: --parts-shelf;
+  }
+  .cs-hotbar-wrap + .cs-cost-readout {
+    bottom: calc(var(--game-gap) + var(--shelf-height, 66px) + 10px);
+    bottom: calc(anchor(--parts-shelf top) + 10px);
+  }
+}
+@media (max-width: 760px) and (min-height: 660px) {
+  .cs-hotbar-wrap:has(.cs-slot:nth-of-type(6)) + .cs-cost-readout {
+    --shelf-height: 124px;
   }
 }
 

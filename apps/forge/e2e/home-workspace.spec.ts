@@ -36,7 +36,7 @@ test.beforeEach(async ({ page }) => {
     localStorage.clear();
     localStorage.setItem("forge:locale", "en");
   });
-  await page.goto("/");
+  await page.goto("/#/");
 });
 
 test("Home starts or resumes real work before examples and recovers from deleting the newest draft", async ({

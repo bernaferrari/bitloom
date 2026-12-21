@@ -25,13 +25,13 @@ test("blocks a copied chip inside itself, then pastes the unchanged copy outside
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open file", exact: true }).click();
   const source = fixture();
   await (await chooser).setFiles({ name: "reusable.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(source)) });
   await openCircuitNavigator(page);
-  const dialog = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Circuit map", exact: true });
   await dialog.getByRole("combobox", { name: "Component", exact: true }).selectOption("u");
   await dialog.getByRole("button", { name: "Back to circuit", exact: true }).click();
   await page.keyboard.press("ControlOrMeta+C");

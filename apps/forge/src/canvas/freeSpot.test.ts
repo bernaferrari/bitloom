@@ -8,6 +8,15 @@ const part = (id: string, kind: string, x: number, y: number, locked = false): P
 const board = (parts: Part[]): Project => ({ id: "free", name: "Free", main: "m", updatedAt: 0, circuits: { m: { id: "m", name: "Main", parts, wires: [], notes: [] } } });
 
 describe("free spots", () => {
+  it("keeps facing pins visibly separate when the first reusable chip is dragged against a NAND", () => {
+    const project = { ...board([part("g", "nand", 0, 0), part("n", "not", 10, 0)]), levelId: "and" };
+    const before = project.circuits.m!;
+    const after = { ...before, parts: [before.parts[0]!, { ...before.parts[1]!, x: 5 }] };
+    const offset = settleDrop(before, after, project);
+    expect(offset?.dx).toBe(3);
+    expect(offset?.dy).toBe(0);
+  });
+
   it("keeps a clear spot and otherwise finds the nearest one with a one-cell gap", () => {
     expect(nearestFreeSpot(20, 20, { w: 4, h: 4 }, [{ x: 0, y: 0, w: 4, h: 4 }])).toEqual({ x: 20, y: 20 });
     const spot = nearestFreeSpot(0, 0, { w: 4, h: 4 }, [{ x: 0, y: 0, w: 4, h: 4 }]);

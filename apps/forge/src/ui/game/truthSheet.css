@@ -1,0 +1,180 @@
+.lv-card.cs-spec:has([data-truth-sheet]) .cs-spec-body,
+.lv-card.cs-spec:has([data-truth-sheet]) .cs-spec-head {
+  flex: none;
+  min-width: 0;
+}
+.lv-card.cs-spec:has([data-truth-sheet]) [data-prereqs],
+.lv-card.cs-spec:has([data-truth-sheet]) [data-par-note] {
+  display: none;
+}
+.lv-card.cs-spec [data-truth-sheet] {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: min(170px, 30vh);
+  overflow: visible;
+  flex-shrink: 1;
+}
+[data-truth-sheet] [data-truth-expand],
+[data-truth-dialog] button:not(.cs-spec-try) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 10px;
+  color: var(--accent-2);
+  background: var(--accent-bg);
+  border-radius: 9px;
+  font: 610 13px var(--font);
+}
+[data-truth-expand] {
+  align-self: flex-start;
+}
+[data-truth-sheet] button:focus-visible,
+[data-truth-dialog] button:not(.cs-spec-try):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+[data-truth-dialog] {
+  margin: auto;
+  padding: 16px 20px;
+  width: min(100% - 24px, 930px);
+  max-height: calc(100% - 24px);
+  background: var(--panel);
+  color: var(--text);
+  border: none;
+  border-radius: 20px;
+  overscroll-behavior: contain;
+}
+[data-truth-dialog]::backdrop {
+  background: #0e193c80;
+  backdrop-filter: blur(3px);
+}
+[data-truth-dialog] header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 600 18px var(--font);
+  margin-bottom: 10px;
+}
+[data-truth-dialog] header b {
+  margin-right: auto;
+}
+[data-truth-dialog] header [data-truth-filter][aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+[data-truth-dialog] header [data-truth-close] {
+  padding: 0 9px;
+}
+.cs-spec-table-wrap.scroll[data-truth-scroll] {
+  margin: 0;
+  max-width: 100%;
+  min-height: 0;
+  overscroll-behavior: contain;
+  scroll-padding: 32px 0;
+}
+[data-truth-dialog] .cs-spec-table-wrap.scroll[data-truth-scroll] {
+  max-height: calc(100dvh - 145px);
+}
+[data-truth-scroll] .cs-spec-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+[data-truth-scroll] .cs-spec-table :is(td, th) {
+  white-space: nowrap;
+}
+[data-truth-scroll] .cs-spec-table th {
+  z-index: 3;
+  min-height: 26px;
+}
+[data-truth-scroll] .cs-spec-table [data-arg] {
+  position: sticky;
+  left: var(--pin-left);
+  background: var(--panel);
+  z-index: 1;
+}
+[data-truth-scroll] .cs-spec-table th[data-arg] {
+  z-index: 4;
+}
+[data-truth-scroll] .cs-spec-table[data-interactive] td[data-arg] {
+  pointer-events: none;
+}
+[data-truth-scroll]
+  .cs-spec-table
+  tr[data-mark="fail"]:not([data-current]):not(:hover)
+  td[data-arg] {
+  background: color-mix(in srgb, var(--sig-err) 6%, var(--panel));
+}
+[data-truth-scroll] .cs-spec-table tr[data-current] td[data-arg] {
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+}
+[data-truth-scroll][data-errors="true"] tbody tr:not([data-mark="fail"]) {
+  display: none;
+}
+[data-truth-dialog] .cs-spec-table {
+  font-size: 14px;
+}
+[data-truth-dialog] .cs-spec-table :is(td, th) {
+  padding: 0 10px;
+  height: 32px;
+}
+[data-truth-dialog] .cs-spec-table[data-interactive] td {
+  height: 34px;
+}
+[data-truth-dialog] .cs-spec-got {
+  font-size: 13px;
+}
+[data-truth-dialog] .cs-spec-table caption {
+  padding: 12px 0;
+}
+.lv-card.cs-spec .cs-spec-why,
+.lv-card.cs-spec .cs-spec-row {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  flex: none;
+}
+.lv-card.cs-spec .cs-spec-row {
+  line-height: 1.55;
+}
+[data-spec-goal-toggle] summary {
+  color: var(--accent-2);
+  font: 600 13px var(--font);
+  cursor: pointer;
+}
+[data-spec-goal-toggle] p {
+  margin-top: 7px;
+}
+@media (max-width: 640px) {
+  .lv-card.cs-spec:not([data-open]) [data-truth-sheet] {
+    display: none;
+  }
+  [data-truth-dialog] {
+    padding: 10px;
+  }
+  [data-truth-dialog] header {
+    font-size: 15px;
+  }
+  [data-truth-dialog] .cs-spec-table :is(td, th) {
+    padding-inline: 7px;
+  }
+}
+@media (pointer: coarse) {
+  [data-truth-dialog] .cs-spec-table[data-interactive] td {
+    height: 42px;
+  }
+  [data-truth-sheet] [data-truth-expand],
+  [data-truth-dialog] button:not(.cs-spec-try) {
+    min-height: 42px;
+  }
+}
+
+[data-truth-scroll] .cs-spec-table caption span {
+  position: sticky;
+  left: 4px;
+  display: inline-block;
+  max-width: 260px;
+}

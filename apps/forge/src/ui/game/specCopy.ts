@@ -21,6 +21,22 @@ const copy = {
   rows: en6("{n}/{total} rows", "{n}/{total} linhas"),
   cost: en6("Cost of this board: gates, slowest path, area", "Custo desta placa: portas, caminho mais lento, área"),
   tryRow: en6("Put row {n} on the switches", "Colocar a linha {n} nas chaves"),
+  chooseRow: [
+    "Choose a row to test it on the circuit.",
+    "Escolha uma linha para testar no circuito.",
+    "Choisissez une ligne à tester sur le circuit.",
+    "सर्किट पर जाँचने के लिए एक पंक्ति चुनें।",
+    "選擇一列來測試電路。",
+    "选择一行来测试电路。",
+  ],
+  compareRow: [
+    "{out}={got} (expected {expected})",
+    "{out}={got} (esperado {expected})",
+    "{out}={got} (valeur attendue {expected})",
+    "{out}={got} (अपेक्षित {expected})",
+    "{out}={got}（預期 {expected}）",
+    "{out}={got}（预期 {expected}）",
+  ],
   expected: en6("expected", "esperado"),
   tools: en6("Tools", "Ferramentas"),
 } satisfies Record<string, Translations>;

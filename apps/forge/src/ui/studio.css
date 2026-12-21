@@ -1,0 +1,1079 @@
+:root:not([data-theme="dark"]) .editor[data-studio] {
+  --canvas: #f8f9fb;
+  --sig-bus: #5275ab;
+  --panel: #fff;
+  --panel-2: #f2f3f5;
+  --line: #e5e6e9;
+  --line-2: #d5dae5;
+  --text: #202126;
+  --text-2: #535760;
+  --text-3: #686d78;
+  --accent: #2665ed;
+  --accent-2: #1352cb;
+  --accent-bg: #e9f2ff;
+  --sig-high: #009967;
+  --sig-high-text: #106744;
+  --sig-low: #939bab;
+}
+.editor[data-studio][data-pro-panels] {
+  --studio-shadow: 0 1px 3px #1526570f, 0 5px 16px #1526570d;
+  --editor-header-height: 56px;
+  font-family: var(--font);
+}
+.editor[data-studio] .cs-editor-topbar {
+  height: var(--editor-header-height);
+  padding-inline: 14px;
+  gap: 14px;
+}
+.cs-editor-topbar > button.brand {
+  display: flex;
+  gap: 9px;
+  width: auto;
+}
+.cs-editor-topbar > button.brand strong {
+  letter-spacing: -0.045em;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 720;
+}
+.cs-editor-topbar .crumbs > span:first-child {
+  color: var(--line-2);
+  font-size: 20px;
+  padding-inline: 2px;
+}
+.editor[data-studio] .crumb-input {
+  font: 550 13px var(--font);
+}
+.cs-editor-topbar .cs-canvas-view-switch button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.editor[data-studio] .cs-canvas-view-switch {
+  border-radius: 8px;
+  padding: 3px;
+}
+.editor[data-studio] .cs-canvas-view-switch button {
+  padding-inline: 11px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.editor[data-studio] .cs-canvas-view-switch button[aria-pressed="true"] {
+  color: var(--text);
+  box-shadow: 0 1px 3px #1c2d5421;
+}
+.editor[data-studio]
+  .cs-editor-topbar
+  :is(.cs-share-trigger, .cs-live-room-trigger, .cs-more-trigger, .cs-sim-cluster) {
+  border-radius: 9px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.editor[data-studio] .cs-editor-topbar :is(.cs-live-room-trigger, .cs-more-trigger):hover {
+  background: var(--panel-2);
+}
+.editor[data-studio] .cs-editor-topbar .cs-share-trigger {
+  background: var(--panel);
+  color: var(--text);
+  border-color: var(--line-2);
+  border-radius: 7px;
+  padding-inline: 12px;
+  font-size: 13px;
+}
+.editor[data-studio] .cs-editor-topbar .cs-share-trigger:hover {
+  background: var(--panel-2);
+}
+.editor[data-studio] .cs-editor-topbar .cs-more-trigger span,
+.editor[data-studio] .cs-live-room-trigger span {
+  display: none;
+}
+.editor[data-studio] .cs-sim-cluster[data-simulation-mode="live"] {
+  border-inline-end: 1px solid var(--line);
+  border-radius: 0;
+  padding-right: 10px;
+}
+.editor[data-studio][data-pro-panels][data-docked-inspector="true"] {
+  --inspector-rail-width: clamp(258px, 20vw, 304px);
+  grid-template-columns: clamp(218px, 16vw, 252px) minmax(0, 1fr) 0;
+}
+.editor[data-studio][data-pro-panels][data-docked-inspector="true"] > .stage > .cs-editor-dock {
+  inset: auto calc(var(--inspector-rail-width) + 16px) 20px 16px;
+  border: 0;
+  padding: 0;
+  background: none;
+  pointer-events: none;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas: ". tools zoom";
+}
+.editor[data-studio][data-pro-panels][data-docked-inspector="true"] .cs-editor-dock .cs-parts-bar {
+  display: none;
+}
+.editor[data-studio][data-docked-inspector] .cs-editor-dock .cs-dock-cluster {
+  border-radius: 11px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--studio-shadow);
+  padding: 5px;
+}
+.editor[data-studio] .cs-editor-dock .cs-dock-tools .icon-btn {
+  border-radius: 7px;
+}
+.editor[data-studio] .cs-editor-dock .cs-dock-tools button[aria-pressed="true"] {
+  background: var(--accent-bg);
+  color: var(--accent-2);
+}
+.editor[data-studio] .cs-dock-right {
+  align-self: center;
+}
+.editor[data-studio][data-docked-inspector] .cs-editor-dock .cs-dock-zoom {
+  padding: 2px;
+  border-radius: 11px;
+}
+.cs-shelf {
+  grid-column: 1;
+  grid-row: 2;
+  min-height: 0;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+
+.cs-shelf header,
+.cs-shelf footer {
+  display: flex;
+  gap: 4px;
+  padding: 12px;
+  align-items: center;
+}
+.cs-shelf header button,
+.cs-shelf footer button,
+.cs-shelf > button {
+  display: flex;
+  gap: 7px;
+  justify-content: center;
+  align-items: center;
+  min-height: 34px;
+  padding-inline: 10px;
+  border-radius: 7px;
+  color: var(--text-2);
+  font: 550 12px var(--font);
+  letter-spacing: -0.01em;
+}
+.cs-shelf header {
+  flex-wrap: wrap;
+  padding: 8px;
+}
+.cs-shelf > .scroll + button {
+  margin-top: 6px;
+  position: relative;
+}
+.cs-shelf > .scroll + button::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  inset-inline: -8px;
+  border-top: 1px solid var(--line);
+}
+.cs-shelf header button[aria-pressed="true"] {
+  background: var(--panel-2);
+  color: var(--text);
+  font-weight: 650;
+}
+.cs-shelf footer {
+  border-top: 1px solid var(--line);
+  gap: 8px;
+}
+.cs-shelf footer button {
+  border: 1px solid var(--line-2);
+  color: var(--text);
+}
+.cs-shelf footer button:first-child {
+  flex: 1;
+}
+.cs-shelf > button {
+  margin: 0 8px 4px;
+  justify-content: flex-start;
+}
+.cs-shelf > button svg:last-child {
+  margin-left: auto;
+}
+.cs-shelf :is(button, summary):hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+.cs-shelf label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 7px;
+  padding: 0 9px;
+  background: var(--panel-2);
+  margin: 0 12px 10px;
+  color: var(--text-3);
+}
+.cs-shelf input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  height: 32px;
+  font: 400 12px var(--font);
+  color: var(--text);
+}
+.cs-shelf label:focus-within {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.cs-shelf .scroll {
+  flex: 1;
+  overflow: auto;
+  padding: 0 8px 12px;
+}
+.cs-shelf summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  cursor: pointer;
+  color: var(--text);
+  min-height: 36px;
+  font: 600 12px var(--font);
+  padding-inline: 9px;
+  border-radius: 6px;
+}
+.cs-shelf summary::-webkit-details-marker {
+  display: none;
+}
+.cs-shelf summary svg {
+  color: var(--text-3);
+}
+.cs-shelf details:not([open]) summary svg {
+  transform: rotate(-90deg);
+}
+.cs-shelf details + details {
+  border-top: 1px solid var(--line);
+}
+.cs-shelf section {
+  padding-bottom: 8px;
+}
+.cs-shelf section button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  place-items: center;
+  gap: 8px;
+  min-height: 33px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  font: 450 12.5px var(--font);
+  color: var(--text);
+  cursor: grab;
+}
+.cs-shelf [data-layers] button {
+  cursor: pointer;
+}
+.cs-shelf section button[aria-pressed="true"] {
+  background: var(--accent-bg);
+  color: var(--accent-2);
+}
+.cs-shelf section button[draggable]:active {
+  cursor: grabbing;
+}
+.cs-shelf section svg {
+  grid-column: 1;
+  grid-row: 1;
+  width: 32px;
+  height: 22px;
+}
+.cs-shelf section button span {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-shelf section p {
+  font-size: 13px;
+  padding: 8px;
+}
+.cs-shelf section kbd,
+.cs-shelf section small {
+  grid-column: 3;
+  grid-row: 1;
+  font: 500 11px var(--mono);
+  color: var(--text-3);
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.cs-shelf section small {
+  font-family: var(--font);
+  max-width: 76px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-starter-lab h2 {
+  font: 650 14px/1.35 var(--font);
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+@media (pointer: coarse) {
+  .cs-shelf :is(header, section, footer) button,
+  .cs-shelf summary {
+    min-height: 44px;
+  }
+}
+.editor[data-studio] .cs-inspector-idle {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 20px 17px 16px;
+  min-height: 100%;
+  flex-shrink: 0;
+}
+.cs-inspector-idle > section:first-child h2 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.cs-inspector-idle > section:first-child h2 svg {
+  color: var(--accent);
+}
+.cs-starter-lab {
+  padding: 16px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+}
+.cs-starter-lab output {
+  display: block;
+  margin-top: 15px;
+  font: 500 21px var(--mono);
+  color: var(--text);
+  letter-spacing: -0.055em;
+}
+.cs-starter-lab output b {
+  color: var(--accent-2);
+}
+.cs-starter-lab sub {
+  font-size: 12px;
+}
+.cs-starter-lab[data-done="true"] {
+  background: color-mix(in srgb, #20bd84 12%, var(--panel));
+}
+.cs-compact-table {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 212px;
+  background: var(--panel);
+  padding: 4px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--studio-shadow);
+  z-index: 5;
+  max-height: 65%;
+  overflow: auto;
+}
+.cs-compact-table:empty {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .editor[data-studio]
+    .cs-editor-topbar:not(:has(.cs-sim-cluster:not([data-simulation-mode="live"])))
+    .cs-canvas-view-switch {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 1099px) {
+  .cs-editor-topbar > button.brand strong,
+  .cs-editor-topbar .crumbs > span:first-child,
+  .cs-editor-topbar .cs-canvas-view-switch button svg {
+    display: none;
+  }
+  .editor[data-studio] .cs-editor-topbar {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+  .editor[data-studio] .cs-canvas-view-switch button {
+    padding-inline: 6px;
+  }
+  .cs-compact-table:has([aria-expanded="false"]) {
+    width: fit-content;
+  }
+}
+.editor[data-studio] .cs-editor-topbar .cs-share-trigger svg {
+  color: inherit;
+}
+.cs-editor-topbar > button.brand svg {
+  width: 26px;
+  height: 26px;
+  color: white;
+}
+:root:not([data-theme="dark"]) .editor[data-studio] {
+  --board3d-desk: #e3e9f5;
+  --board3d-slab: #ffffff;
+  --switch-on-bg: var(--sig-high);
+  --switch-off-bg: #c5cde0;
+  --grid-dot: #c5cbd5;
+  --gate-ink: #19233d;
+}
+@media (max-width: 600px) {
+  .editor[data-studio] .cs-canvas-view-switch {
+    position: absolute;
+    display: flex;
+    top: calc(100% + 12px);
+    left: 10px;
+    padding: 3px;
+    background: var(--panel);
+    box-shadow: var(--studio-shadow);
+    border: 1px solid var(--line);
+  }
+  .editor[data-studio] .cs-canvas-view-switch button[aria-pressed="true"] {
+    background: var(--accent-bg);
+    box-shadow: none;
+  }
+  .editor[data-studio] .cs-editor-topbar .cs-share-trigger {
+    padding: 0;
+    width: 38px;
+  }
+  .editor[data-studio] .cs-editor-topbar .forge-right {
+    gap: 2px;
+  }
+  .editor[data-studio] .cs-sim-cluster[data-simulation-mode="live"] {
+    padding-right: 0;
+  }
+  .editor[data-studio] .cs-compact-table {
+    right: 10px;
+  }
+  .editor[data-studio] .cs-compact-table:has([aria-expanded="true"]) {
+    top: 74px;
+  }
+  .editor[data-studio] .cs-parts-bar {
+    width: 100%;
+    min-width: 0;
+  }
+  .editor[data-studio] .cs-part-families {
+    overflow: auto;
+    min-width: 0;
+  }
+  .editor[data-studio] .cs-part-families button {
+    padding-inline: 4px;
+  }
+}
+.cs-starter-lab button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 13px var(--font);
+  color: var(--text);
+  min-height: 38px;
+  margin-top: 8px;
+}
+.cs-starter-lab button:hover {
+  text-decoration: underline;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cs-starter-lab {
+    transition: background-color 180ms ease-out;
+  }
+  .cs-starter-lab[data-done="true"] h2 svg {
+    animation: carry-check 320ms ease-out;
+  }
+  @keyframes carry-check {
+    from {
+      transform: scale(0.5);
+      opacity: 0.2;
+    }
+    60% {
+      transform: scale(1.18);
+    }
+  }
+}
+.stage > .cs-starter-lab {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  z-index: 3;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--studio-shadow);
+}
+.stage > .cs-starter-lab h2 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.stage > .cs-starter-lab[data-done="false"] button:not([data-repair-entry]),
+.stage > .cs-starter-lab p {
+  display: none;
+}
+.stage > .cs-starter-lab output,
+.stage > .cs-starter-lab button {
+  margin: 0;
+  font-size: 14px;
+}
+.stage > .cs-starter-lab button {
+  font-size: 12px;
+  min-height: 30px;
+}
+.stage > .cs-starter-lab[data-done="true"] output {
+  display: none;
+}
+@media (max-width: 600px) {
+  .stage > .cs-starter-lab {
+    top: 74px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100% - 20px);
+  }
+  .stage > .cs-compact-table:has([aria-expanded="true"]) + .cs-starter-lab {
+    display: none;
+  }
+}
+@media (max-height: 650px) {
+  .stage > .cs-starter-lab {
+    display: none;
+  }
+}
+.cs-inspector-idle > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font: 550 13px var(--font);
+  color: var(--text);
+  cursor: pointer;
+  border-top: 1px solid var(--line);
+}
+.cs-inspector-idle > label input {
+  margin-left: auto;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+.cs-inspector-idle > section:first-child:not(.cs-starter-lab) p + p {
+  margin-top: 12px;
+}
+[data-processor-trail] {
+  container-type: inline-size;
+}
+.cs-editor-topbar [data-processor-trail] .crumb {
+  padding-inline: 5px;
+  font-size: 13px;
+}
+[data-processor-trail] .crumb.current { flex-shrink: 0; max-width: 55%; }
+@container (max-width: 380px) {
+  #root [data-processor-trail] > span:nth-child(n+3):nth-last-child(n+3) { display: none; }
+}
+[data-processor-trail] .crumb svg { display: none; }
+@container (max-width: 260px) {
+  #root [data-processor-trail] > span:nth-child(n+3):not(:last-child) { display: none; }
+}
+@container (max-width: 195px) {
+  [data-processor-trail] button.crumb:has(svg) { flex-shrink: 0; min-width: 34px; }
+  [data-processor-trail] button.crumb svg { display: block; margin: auto; }
+  [data-processor-trail] button.crumb:has(svg) span { display: none; }
+  [data-processor-trail] .crumb.current { flex-shrink: 1; max-width: none; }
+}
+@media (max-width: 520px) {
+  .editor:has([data-machine-popup="inside"]) [data-processor-trail] :is(.sep, .crumb.current) {
+    display: none;
+  }
+  @container (min-width: 78px) {
+    .editor:has([data-machine-popup="inside"]) [data-processor-trail] button.crumb:has(svg) span {
+      display: inline;
+    }
+    .editor:has([data-machine-popup="inside"]) [data-processor-trail] button.crumb svg {
+      display: none;
+    }
+  }
+}
+@media (min-width: 1100px) {
+  .editor[data-studio] .cs-editor-topbar .crumbs {
+    max-width: calc(50vw - 324px);
+  }
+}
+
+/* Keep the work surface usable with either a mouse or the keyboard. */
+.editor[data-focused] .cs-editor-dock .cs-parts-bar {
+  display: none;
+}
+.editor[data-focused] > .stage > .cs-editor-dock {
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas: ". tools zoom";
+  bottom: 20px;
+}
+.cs-editor-topbar [data-focus-mode][aria-pressed="true"] {
+  color: var(--accent-2);
+  background: var(--accent-bg);
+}
+.editor[data-studio] {
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+.editor[data-studio] .cs-inspector-idle {
+  gap: 14px;
+}
+.cs-inspector-idle > label input {
+  appearance: none;
+  padding: 3px;
+  width: 34px;
+  height: 20px;
+  border-radius: 20px;
+  border: 0;
+  background: var(--line-2);
+}
+.cs-inspector-idle > label input::before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #10192e40;
+}
+.cs-inspector-idle > label input:checked {
+  background: var(--accent);
+}
+.cs-inspector-idle > label input:checked::before {
+  transform: translateX(14px);
+}
+.cs-shelf :is(button, summary):focus-visible,
+.cs-inspector-idle input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cs-inspector-idle > label input::before {
+    transition: transform 150ms ease-out;
+  }
+  .cs-shelf section button {
+    transition:
+      background-color 130ms ease-out,
+      border-color 130ms ease-out,
+      box-shadow 130ms ease-out;
+  }
+}
+@media (max-height: 820px) {
+  .editor[data-studio] .cs-inspector-idle {
+    gap: 9px;
+    padding-block: 12px;
+  }
+}
+@media (max-height: 780px) and (min-width: 1100px) {
+  .cs-inspector-idle [data-live-table] td {
+    height: 30px;
+  }
+  .cs-inspector-idle [data-live-table] p {
+    padding-top: 5px;
+    font-size: 12px;
+  }
+  .cs-inspector-idle [data-case-scope] {
+    margin-top: 8px;
+  }
+  .cs-inspector-idle > label {
+    min-height: 36px;
+  }
+}
+
+.stage > .cs-starter-lab [data-repair-entry] {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-2);
+}
+@media (max-width: 600px) {
+  .stage > .cs-starter-lab {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 10px;
+  }
+  .stage > .cs-starter-lab [data-repair-entry] {
+    min-height: 36px;
+  }
+}
+@media (max-width: 600px) and (min-height: 740px) {
+  .stage > .cs-starter-lab p:first-of-type {
+    order: 1;
+    display: block;
+    flex-basis: 100%;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-2);
+    margin: 0;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+}
+
+[data-machine-level] .cs-game-back {
+  color: var(--accent-2);
+}
+[data-machine-level] .cs-game-bar {
+  border-bottom: 1px solid var(--line);
+}
+[data-machine-level] .cs-game-title {
+  font-weight: 650;
+}
+[data-machine-level] .cs-game-back svg {
+  color: var(--accent-2);
+}
+[data-machine-level] .cs-game-back {
+  background: var(--accent-bg);
+}
+
+.stage > .cs-starter-lab :is([data-input-bits], [data-bit-weights]) {
+  display: none;
+}
+.cs-inspector-idle .cs-starter-lab {
+  background: transparent;
+  border-radius: 0;
+  padding: 5px 0 12px;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 6px;
+}
+.cs-inspector-idle .cs-starter-lab > * {
+  grid-column: 1 / -1;
+}
+.cs-inspector-idle .cs-starter-lab h2 {
+  font-weight: 650;
+}
+.cs-inspector-idle .cs-starter-lab[data-done="true"] h2,
+.cs-inspector-idle .cs-starter-lab[data-done="true"] h2 svg {
+  color: var(--sig-high-text);
+}
+.cs-inspector-idle .cs-starter-lab p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.cs-inspector-idle .cs-starter-lab output {
+  margin: 12px 0;
+  font: 550 22px/1.3 var(--mono);
+  letter-spacing: -0.045em;
+}
+.cs-inspector-idle .cs-starter-lab > :is([data-input-bits], [data-bit-weights]) {
+  grid-column: auto;
+  display: grid;
+  gap: 5px;
+  align-content: start;
+}
+.cs-inspector-idle .cs-starter-lab :is([data-input-bits], [data-bit-weights]) button {
+  margin: 0;
+  background: var(--panel-2);
+  border-radius: 7px;
+  padding-inline: 10px;
+  justify-content: space-between;
+  font-size: 12px;
+  min-height: 34px;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.cs-inspector-idle .cs-starter-lab button:is(:hover, :focus-visible) {
+  color: var(--accent-2);
+  background: var(--accent-bg);
+}
+.cs-starter-lab [data-bit-weights] b {
+  font: 650 14px var(--mono);
+  color: var(--text-2);
+}
+.cs-starter-lab [data-bit-weights] b[data-on="true"] {
+  color: var(--sig-high-text);
+}
+.cs-starter-lab [role="switch"] span {
+  display: flex;
+  width: 32px;
+  border-radius: 16px;
+  background: var(--sig-low);
+  padding: 2px;
+  font-size: 0;
+}
+.cs-starter-lab [role="switch"] span::after {
+  content: "";
+  background: white;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #10192e40;
+}
+.cs-starter-lab [role="switch"][aria-checked="true"] span {
+  background: var(--sig-high);
+  justify-content: flex-end;
+}
+.cs-inspector-idle .cs-starter-lab > button {
+  padding: 0 4px;
+  border-radius: 6px;
+  font-size: 12px;
+  margin-top: 4px;
+  min-height: 32px;
+  text-decoration: none;
+}
+.cs-inspector-idle .cs-starter-lab > button svg {
+  color: var(--text-2);
+}
+.cs-inspector-idle .cs-starter-lab > button[data-make-chip] {
+  color: var(--accent-2);
+  background: var(--accent-bg);
+  justify-content: center;
+  width: 100%;
+  margin-top: 12px;
+}
+.cs-inspector-idle .cs-starter-lab > button[data-make-chip] svg {
+  color: inherit;
+}
+.cs-inspector-idle .cs-starter-lab > button[data-repair-entry] {
+  color: var(--text);
+  margin-top: 10px;
+}
+.cs-inspector-idle [data-live-table] table {
+  border-radius: 7px;
+  overflow: hidden;
+}
+.cs-inspector-idle [data-live-table] thead {
+  background: var(--panel-2);
+}
+.cs-inspector-idle [data-live-table] th button {
+  text-decoration: none;
+}
+.cs-inspector-idle [data-live-table] th button:hover {
+  text-decoration: underline;
+}
+.cs-inspector-idle [data-live-table] p {
+  padding-top: 8px;
+}
+[data-board-overview] div,
+[data-board-help] :is(p, button) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  font-size: 13px;
+}
+[data-board-overview] b,
+[data-board-help] kbd {
+  margin-left: auto;
+}
+[data-board-overview] b {
+  font: 550 13px var(--mono);
+  color: var(--text);
+}
+[data-board-overview] p,
+[data-board-help] p {
+  margin-top: 12px;
+  color: var(--text-2);
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+[data-board-help] {
+  margin-top: auto;
+}
+[data-board-help] p {
+  margin-bottom: 12px;
+}
+[data-board-help] svg {
+  flex-shrink: 0;
+}
+[data-board-help] button {
+  width: 100%;
+  color: var(--text);
+  text-align: left;
+}
+[data-board-help] button:hover {
+  color: var(--accent-2);
+}
+.editor[data-studio][data-docked-inspector="true"] .cs-placement-actions {
+  left: calc((100% - var(--inspector-rail-width)) / 2);
+  max-width: calc(100% - var(--inspector-rail-width) - 24px);
+  border-radius: 12px;
+  box-shadow: var(--studio-shadow);
+}
+.editor[data-studio] .cs-placement-actions .btn {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.editor[data-studio] .cs-placement-actions .btn:hover {
+  background: var(--panel-2);
+}
+
+@media (min-width: 1100px) and (pointer: fine) {
+  .editor[data-studio] .cs-canvas-view-switch {
+    padding: 3px;
+    border-radius: 9px;
+  }
+  .editor[data-studio] .cs-canvas-view-switch button {
+    padding-inline: 12px;
+    min-height: 30px;
+    border-radius: 7px;
+  }
+  .editor[data-studio] .cs-editor-topbar .cs-share-trigger {
+    min-height: 34px;
+    height: 34px;
+    border-radius: 7px;
+    font-size: 12px;
+  }
+  .editor[data-studio] .cs-component-settings .field {
+    background: var(--panel-2);
+    border-color: transparent;
+    box-shadow: none;
+    border-radius: 6px;
+    min-height: 32px;
+  }
+  .editor[data-studio] .cs-component-settings .field:hover {
+    border-color: var(--line-2);
+  }
+  .editor[data-studio] .cs-component-settings .field:focus {
+    border-color: var(--accent);
+    background: var(--panel);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+}
+
+[data-circuit-tree] ul {
+  margin: 2px 0 2px 10px;
+  padding-left: 2px;
+  border-left: 1px solid var(--line);
+  list-style: none;
+}
+[data-circuit-tree] button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  min-height: 34px;
+  border-radius: 6px;
+  text-align: left;
+  font: 500 12.5px var(--font);
+  color: var(--text);
+}
+[data-circuit-tree] button span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-circuit-tree] button small {
+  display: block;
+  direction: rtl;
+  text-align: left;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font: 400 11px var(--font);
+  color: var(--text-3);
+}
+[data-circuit-tree] button svg {
+  flex: none;
+}
+[data-circuit-tree] [data-chip-mark] {
+  width: 17px;
+  height: 17px;
+}
+[data-circuit-tree] button[aria-current="page"] {
+  color: var(--accent-2);
+  background: var(--accent-bg);
+  font-weight: 600;
+}
+[data-circuit-tree] button svg:last-child {
+  color: var(--text-3);
+}
+[data-chip-ports] > p {
+  font: 400 12.5px/1.55 var(--font);
+  color: var(--text-2);
+  margin: 9px 0 0;
+}
+@media (pointer: coarse) {
+  [data-circuit-tree] button {
+    min-height: 44px;
+  }
+}
+
+.editor[data-processor] {
+  --stage-ink: #abb5c2;
+}
+:root:not([data-theme="dark"]) .editor[data-processor][data-studio] {
+  --canvas:#fafaf9;
+  --grid-dot:#dededc;
+  --stage-ink:#485364;
+  --sig-bus:#3263cf;
+}
+
+/* In the processor, reserve colored ink for the selected signal and the
+   instruction being executed. The hierarchy carries the same symbols. */
+.editor[data-processor] [data-chip-mark] {
+  color: var(--text-2);
+  --ink: currentColor;
+}
+.editor[data-processor] [data-chip-mark] [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
+}
+.editor[data-processor] [data-chip-mark] [fill]:not([fill="none"],[fill="var(--panel)"]) {
+  fill: currentColor;
+}
+.editor[data-processor] [data-circuit-tree] button[aria-current="page"] {
+  border-radius:0;
+  color:var(--text);
+  background:var(--panel-2);
+}
+.editor[data-processor] [data-path-picker] [role="group"] {
+  background:var(--panel);
+  border-radius:8px;
+  padding:2px;
+  gap:0;
+  box-shadow:0 1px 2px rgb(0 0 0/.04);
+}
+.editor[data-processor] [data-path-picker] button {
+  border-radius:5px; font-weight:500;
+}
+.editor[data-processor] [data-path-picker] button[aria-pressed="true"] {
+  background:var(--panel-2);
+  color:var(--text);
+}
+.editor[data-processor] .cs-editor-topbar .cs-sim-cluster .cs-sim-run:not(.on) {
+  background:var(--text);
+  color:var(--panel);
+  border-radius:7px;
+}
+.editor[data-processor] .cs-editor-topbar .cs-sim-cluster .cs-sim-run:not(.on):hover {
+  background:var(--text-2);
+}
+.editor[data-processor] [data-machine-lab="mips"] [data-controls] {
+  justify-content: initial;
+}
+.editor[data-processor] [data-machine-lab="mips"] [data-controls] h2 {
+  flex:1;
+}
+.editor[data-processor] [data-machine-lab="mips"] [data-controls] button {
+  min-width:34px;
+  min-height:34px;
+}
+.editor[data-processor] [data-machine-lab="mips"] [data-controls] [data-primary] {
+  background:var(--panel-2);color:var(--text);padding-inline:10px;
+}
+.editor[data-processor] [data-machine-lab="mips"] [data-controls] [data-primary]:hover {
+  background:var(--line);
+}
+@media (pointer:coarse) {
+  .editor[data-processor] [data-machine-lab="mips"] [data-controls] button {
+    min-width:44px; min-height:44px;
+  }
+}

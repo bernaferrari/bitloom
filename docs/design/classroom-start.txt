@@ -1,0 +1,101 @@
+LOGIGOOD  /  01
+English  ·  Português  ·  हिन्दी
+
+ENGLISH
+
+Unzip the folder and open Logigood.html in a desktop browser. You can play offline.
+Use the globe to change languages. Try the puzzle before watching the video.
+
+01   One gate is wrong
+     Choose Start repair. What should the two output lights do when both inputs are 1?
+     Change one gate. Check all four sums.
+
+02   Make the A button
+     Wire the power switch. Build NOT from a NAND gate and choose Pixel Run.
+     On board 4, flip the bit with A. Can you collect every charge in five moves?
+     Try the arrow keys to move, Z for A and X for B. B undoes a move.
+
+03   Teach a friend
+     Turn your moves into code. Change one number, predict the new route, then run it.
+     Or try Logic Loops. Which beats disappear if you change OR to AND?
+
+04   Make a playable character
+     Open Bit Art, draw a puzzle and choose one gate. Solve it and select Play as this.
+     In Pixel Run, record a winning route. Press Step twice. Which instruction moves
+     the character? Can a friend solve your picture using just its puzzle code?
+     See Draw-to-Code.mp4 for a short demonstration.
+
+05   Expand the calculator
+     Open Guided builds and choose the 8-bit expansion. Solve a new course exercise
+     or circuit to earn a lab credit. Install the expansion and try 255 + 1.
+     Where did the extra bit go? Watch Lab-Credits.mp4 to see the steps.
+
+Keep the file in the same place. Use Saves to export your progress before changing
+computers or moving the game. A shared computer may also share browser saves.
+
+
+PORTUGUÊS
+
+Extraia a pasta e abra Logigood.html no navegador do computador. Funciona sem internet.
+Use o globo para escolher o idioma. Tente resolver o desafio antes de ver o vídeo.
+
+01   Uma porta está errada
+     Escolha Começar o conserto. Se as duas entradas valem 1, quais luzes devem acender?
+     Troque uma porta lógica e confira as quatro somas.
+
+02   Construa o botão A
+     Ligue o interruptor. Monte uma porta NOT com uma NAND e entre em Pixel Run.
+     Na fase 4, aperte A para inverter o bit. Dá para coletar tudo em cinco jogadas?
+     Use as setas para se mover, Z para A e X para B. B desfaz uma jogada.
+
+03   Desafie um colega
+     Transforme suas jogadas em código. Mude um número e tente prever o caminho antes
+     de executar. Ou abra Logic Loops. Quais batidas somem ao trocar OR por AND?
+
+04   Crie um personagem
+     Em Bit Art, desenhe um desafio de uma porta. Resolva e escolha Jogar com a figura.
+     Em Pixel Run, grave um caminho vencedor. Avance duas instruções, uma de cada vez.
+     Qual delas move o personagem? Envie o código do desafio a um colega para ele resolver.
+     Veja uma demonstração em Draw-to-Code.mp4.
+
+05   Amplie a calculadora
+     Em Projetos guiados, abra Expansão de 8 bits. Resolva um exercício ou circuito
+     novo para ganhar um crédito. Instale a expansão e teste 255 + 1.
+     Para onde foi o bit extra? Veja as etapas em Lab-Credits.mp4.
+
+Mantenha o arquivo no mesmo lugar. Exporte seu progresso pelo menu de salvamento
+antes de trocar de computador ou mover o jogo. Quem usa o mesmo perfil do navegador
+pode ter acesso às mesmas partidas.
+
+
+हिन्दी
+
+फ़ोल्डर को अनज़िप करो और कंप्यूटर के ब्राउज़र में Logigood.html खोलो। इंटरनेट की ज़रूरत नहीं है।
+भाषा बदलने के लिए ग्लोब चुनो। वीडियो देखने से पहले खुद पहेली हल करने की कोशिश करो।
+
+01   एक गेट गलत है
+     मरम्मत शुरू करो चुनो। जब दोनों इनपुट 1 हों तो कौन सी लाइट जलनी चाहिए?
+     एक गेट बदलो और चारों जोड़ जाँचो।
+
+02   A बटन बनाओ
+     पावर स्विच को तार से जोड़ो। NAND से NOT गेट बनाओ और Pixel Run खोलो।
+     चौथे स्तर में A से बिट पलटो। क्या पाँच चालों में सारे चार्ज इकट्ठा कर सकते हो?
+     चलने के लिए तीर दबाओ। A के लिए Z और B के लिए X दबाओ। B पिछली चाल वापस लेता है।
+
+03   दोस्त को सिखाओ
+     अपनी चालों को कोड में बदलो। एक नंबर बदलो और प्रोग्राम चलाने से पहले नए रास्ते का अनुमान लगाओ।
+     या Logic Loops खोलो। OR की जगह AND लगाने से कौन सी धुनें गायब होती हैं?
+
+04   अपना पात्र बनाओ
+     Bit Art में एक गेट वाली पहेली बनाओ। इसे हल करो और इससे खेलें चुनो।
+     Pixel Run में जीतने वाला रास्ता रिकॉर्ड करो। एक-एक करके दो निर्देश चलाओ।
+     कौन सा निर्देश पात्र को चलाता है? क्या दोस्त सिर्फ़ कोड से तुम्हारी पहेली हल कर सकता है?
+     छोटा उदाहरण Draw-to-Code.mp4 में देखो।
+
+05   कैलकुलेटर बढ़ाओ
+     निर्देशित प्रोजेक्ट में 8-बिट विस्तार चुनो। नया अभ्यास या सर्किट हल करके एक लैब क्रेडिट कमाओ।
+     विस्तार लगाओ और 255 + 1 आज़माओ। अतिरिक्त बिट कहाँ गया?
+     सभी चरण Lab-Credits.mp4 में देखो।
+
+फ़ाइल को उसी जगह रखो। कंप्यूटर या फ़ाइल की जगह बदलने से पहले सेव मेन्यू से अपनी प्रगति
+एक्सपोर्ट कर लो। एक ही ब्राउज़र प्रोफ़ाइल इस्तेमाल करने वालों को एक-दूसरे की सेव की हुई गेम दिख सकती हैं।

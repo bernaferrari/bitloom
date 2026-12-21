@@ -4,6 +4,16 @@ import { navigatorText } from "./circuitNavigatorCopy";
 
 type Translations = readonly [string, string, string, string, string, string];
 const copy = {
+  restoreGate: ["Restore {gate} symbol", "Restaurar símbolo {gate}", "Restaurer le symbole {gate}", "{gate} चिह्न बहाल करें", "還原 {gate} 符號", "恢复 {gate} 符号"],
+  restoreGateHint: ["Use the standard gate shape. Connections stay intact.", "Use o formato padrão da porta. As conexões são mantidas.", "Utiliser la forme standard. Les connexions sont conservées.", "मानक गेट आकार इस्तेमाल करें। कनेक्शन सुरक्षित रहेंगे।", "使用標準邏輯閘形狀，保留所有連接。", "使用标准逻辑门形状，保留所有连接。"],
+  connections: ["Connections", "Conexões", "Connexions", "कनेक्शन", "連接", "连接"],
+  source: ["From output", "Da saída", "Depuis la sortie", "आउटपुट से", "從輸出", "从输出"],
+  destination: ["To input", "Para entrada", "Vers l’entrée", "इनपुट तक", "至輸入", "至输入"],
+  apply: ["Reconnect", "Reconectar", "Reconnecter", "फिर जोड़ें", "重新連接", "重新连接"],
+  applyReplace: ["Replace connection", "Substituir conexão", "Remplacer la connexion", "कनेक्शन बदलें", "取代連接", "替换连接"],
+  discard: ["Cancel", "Cancelar", "Annuler", "रद्द करें", "取消", "取消"],
+  tags: ["Name and colour", "Nome e cor", "Nom et couleur", "नाम और रंग", "名稱與顏色", "名称与颜色"],
+  originalRoute: ["Faded line: original connection. Changes apply on release.", "Linha apagada: conexão original. Solte para aplicar.", "Trait estompé : connexion d’origine. Relâchez pour appliquer.", "फीकी रेखा: मूल कनेक्शन। छोड़ने पर बदलाव लागू होंगे।", "淡線：原有連接。放開才會套用變更。", "淡线：原有连接。松开才会应用更改。"],
   region: ["Wire connection", "Conexão do fio", "Connexion du fil", "तार का कनेक्शन", "接線", "接线"],
   clock: ["Clock", "Clock", "Horloge", "क्लॉक", "時脈", "时钟"],
   ready: [
@@ -14,6 +24,10 @@ const copy = {
     "可以連接。",
     "可以连接。",
   ],
+  moveHint: ["Drag either end to reconnect this wire. Esc cancels.", "Arraste uma ponta para reconectar este fio. Esc cancela.", "Glissez une extrémité pour reconnecter ce fil. Échap annule.", "इस तार को फिर जोड़ने के लिए कोई सिरा खींचें। Esc रद्द करता है।", "拖曳任一端點以重新接線。Esc 取消。", "拖动任一端点以重新接线。Esc 取消。"],
+  reconnect: ["Release to reconnect", "Solte para reconectar", "Relâcher pour reconnecter", "फिर जोड़ने के लिए छोड़ें", "放開以重新連接", "松开以重新连接"],
+  tapConnect: ["Click to connect", "Clique para conectar", "Cliquer pour connecter", "जोड़ने के लिए क्लिक करें", "點一下以連接", "点按以连接"],
+  tapReplace: ["Click to replace", "Clique para substituir", "Cliquer pour remplacer", "बदलने के लिए क्लिक करें", "點一下以取代", "点按以替换"],
   release: [
     "Release to connect",
     "Solte para conectar",

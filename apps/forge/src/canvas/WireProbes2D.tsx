@@ -64,7 +64,7 @@ export const WireProbes2D = memo(function WireProbes2D({ scene, nets, cam }: { s
         data-wire-probe={id}
         style={{ "--canvas-overlay-x": `${(at.x - cam.x) * cam.zoom}px`, "--canvas-overlay-y": `${(at.y - cam.y) * cam.zoom}px` } as CSSProperties}
         title={width > 1 ? `${all} · ${probeText(locale, "cycle")}` : all}
-        aria-label={`${probeText(locale, "probe")}: ${all}`}
+        aria-label={`${probeText(locale, "probe")} · ${format}: ${text} · ${all}`}
         onPointerDown={(event) => event.stopPropagation()}
         onClick={() => width > 1 && cycleProbeFormat(id)}
       >

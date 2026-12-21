@@ -64,6 +64,11 @@ svg.cs-clear-board {
   font: 600 8.5px var(--mono);
   font-variant-numeric: tabular-nums;
 }
+.cs-clear-board [data-readout="wide"] .mono-value,
+.cs-clear-board .kind-number .mono-value {
+  font-size: 11.5px;
+  font-weight: 550;
+}
 .cs-clear-board .mono-small {
   font: 600 7px var(--mono);
   font-variant-numeric: tabular-nums;
@@ -117,7 +122,7 @@ svg.cs-clear-board {
 }
 /* A 1-bit wire stub inside a part matches the canvas wires, which stop growing past the working scale. */
 .canvas .cs-wire-stub {
-  stroke-width: min(2px, calc(3.2px / var(--canvas-zoom, 1)));
+  stroke-width: min(2px, calc(2px / var(--canvas-zoom, 1)));
 }
 .canvas .part.selected .cs-outline {
   stroke-width: min(1.5px, calc(2.25px / var(--canvas-zoom, 1)));
@@ -173,7 +178,7 @@ svg.cs-clear-board {
   stroke: var(--line-2);
 }
 
-/* ---------- Pins: a dot for one bit, a port bar for a cable; both grow when pointed at ---------- */
+/* The port tip follows the signal, even on rotated parts. */
 .cs-clear-board .pin,
 .cv-factory .pin {
   transition: r 120ms var(--ease);
@@ -208,8 +213,9 @@ svg.cs-clear-board {
 /* ---------- Wires drawn in SVG: the draft and the grabbable segment ---------- */
 .cs-clear-board .wire-draft {
   stroke: var(--accent);
-  stroke-width: 2.6;
-  stroke-dasharray: 6 4;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 7 5;
   stroke-linecap: round;
   animation: none;
   opacity: 0.9;
@@ -248,12 +254,41 @@ svg.cs-clear-board {
   color: var(--text);
   gap: 2px;
   font: 400 var(--text-xs) var(--font);
-  max-width: 280px;
+  width: max-content;
+  max-width: min(338px, 100% - 12px);
+  overflow-wrap: anywhere;
+  transform: translate(var(--tip-align), var(--tip-above));
 }
 .cs-board-tip-row {
   display: flex;
   align-items: baseline;
   gap: 8px;
+}
+.canvas-wrap .cs-board-tip[data-kind="wire"] {
+  padding: 8px 10px;
+  box-shadow: var(--shadow-2);
+}
+.canvas-wrap .cs-board-tip[data-kind="wire"] b[data-wire-route] {
+  font: 600 12px var(--font);
+  margin-bottom: 2px;
+}
+.canvas-wrap .cs-board-tip span {
+  max-width: 100%;
+}
+.canvas-wrap .cs-board-tip-bases code:first-child {
+  overflow-wrap: anywhere;
+}
+.cs-board-tip-row:empty {
+  display: none;
+}
+.canvas-wrap .cs-board-tip[data-kind="wire"] b {
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+.cs-board-tip[data-kind="wire"] .cs-board-tip-value {
+  padding: 0 2px;
+  background: transparent;
+  border-radius: 0;
 }
 .canvas-wrap .cs-board-tip b {
   font: 600 var(--text-sm) var(--font);
@@ -517,3 +552,186 @@ svg.cs-clear-board {
   --cs-floor-line: #e4dfd2;
   --cs-floor-vent: #d9d3c4;
 }
+
+/* In free build the SVG terminals and the Canvas2D conductor layer share these
+   tokens. Only the leads carry signal colour, so gate identity stays constant. */
+html:not([data-theme="dark"]) .editor:not(.gm) :is(.canvas-wrap, .cs-shelf, .cs-parts-tile-art) {
+  --grid-dot: #cbd3e1;
+  --part-stroke: #333e55;
+  --gate-ink: #202b41;
+  --gate-fill: #fff;
+  --gate-face-base: #fafbff;
+  --gate-face-edge: #e3e9f4;
+  --plate-edge: #c5cfdf;
+  --plate-seam: #8c99ae;
+  --sig-high-bg: #dff6ec;
+  --switch-on-bg: var(--sig-high);
+  --switch-off-bg: #b4bfd4;
+  --switch-off-ink: #4e5a70;
+  --btn-rim-on: #106744;
+  --bulb-rim-off: #9da8bb;
+  --bulb-ink-off: #455167;
+  --bulb-off: #e3e8f0;
+}
+
+.editor:not(.gm) .canvas .part-label {
+  font: 620 max(8.5px, calc(12px / var(--canvas-zoom))) var(--font);
+  letter-spacing: -0.015em;
+  fill: var(--gate-ink);
+  stroke: var(--canvas);
+  stroke-width: 2.5px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+}
+.editor:not(.gm) .canvas .gate-name {
+  font: 650 7.5px var(--font);
+  letter-spacing: 0;
+}
+.editor:not(.gm) :is(.canvas, .cs-shelf, .cs-parts-tile-art, .gm-ghost-art, .cs-part-quick) [data-gate-face] {
+  fill: url(#cv-porcelain) var(--gate-fill);
+}
+.editor:not(.gm) .canvas [data-switch-state] {
+  cursor: pointer;
+}
+.editor:not(.gm) :is(.canvas, .cs-shelf, .cs-parts-tile-art, .gm-ghost-art, .cs-part-quick) .cs-switch-track,
+.editor:not(.gm) :is(.canvas, .cs-shelf, .cs-parts-tile-art, .gm-ghost-art, .cs-part-quick) .cs-switch-knob rect {
+  rx: 9px;
+}
+html:not([data-theme="dark"]) .editor:not(.gm) :is(.canvas .part:not(.selected), .cs-shelf, .cs-parts-tile-art) [data-switch-state="off"] .cs-switch-track {
+  stroke: #a0adc1;
+}
+.editor:not(.gm) .canvas [data-switch-state] .switch-text,
+.editor:not(.gm) .canvas [data-light-state] .mono-small {
+  font: 650 clamp(8.5px, calc(10px / var(--canvas-zoom)), 11.8px) var(--mono);
+}
+.editor:not(.gm) .canvas .cs-switch-knob rect {
+  stroke: none;
+  fill: url(#cv-porcelain) var(--knob);
+  filter: drop-shadow(0 0.7px 0.45px rgb(16 27 64 / 38%));
+}
+/* Only the physical rim casts a shadow. The symbol and the connection pads
+   stay on the schematic plane, including when a gate is rotated. */
+[data-track-finish], [data-light-bezel], [data-lens-glint] {
+  display: none;
+}
+.editor:not(.gm) :is(.canvas, .cs-shelf, .cs-parts-tile-art, .gm-ghost-art, .cs-part-quick) :is([data-track-finish], [data-light-bezel], [data-lens-glint]) {
+  display: inline;
+}
+.editor:not(.gm) :is(.canvas, .cs-shelf, .cs-parts-tile-art, .gm-ghost-art, .cs-part-quick) [data-lens-glint] {
+  opacity: .72;
+}
+.editor:not(.gm) .canvas:not(.cs-zoom-overview) :is([data-light-bezel], .cs-switch-track) {
+  filter: drop-shadow(0 1.7px 1.4px rgb(36 47 75 / 16%));
+}
+html[data-theme="dark"] .editor:not(.gm) :is(.canvas-wrap, .cs-shelf, .cs-parts-tile-art) {
+  --plate-seam: #63708b;
+  --plate-edge: #404b62;
+  --gate-face-base: #242a39;
+  --gate-face-edge: #2d3548;
+  --bulb-ink-off: #c0cbe1;
+}
+html[data-theme="dark"] .editor:not(.gm) .canvas .cs-switch-knob rect {
+  fill: var(--knob);
+}
+.editor:not(.gm) .canvas [data-light-state="high"] .cs-bulb-halo {
+  opacity: 0.48;
+  filter: blur(2.25px);
+}
+
+/* At fit-to-board size there is room for a short name before a full bus legend fits. */
+.editor:not(.gm) .canvas[data-fit-gate-names]:not([data-readable-bits]) [data-short-name] .gate-name {
+  display: inline;
+  font-size: calc(9px / var(--canvas-zoom));
+}
+
+/* Fitting a small board on a phone should keep its truth values legible.
+   Below this scale even a single digit would overrun the lens. */
+.editor:not(.gm) .canvas[data-readable-bits] [data-switch-state] .switch-text,
+.editor:not(.gm) .canvas[data-readable-bits] [data-light-state] .mono-small,
+.editor:not(.gm) .canvas[data-readable-bits] .gate-name {
+  display: inline;
+}
+.editor:not(.gm) .canvas[data-readable-bits] .gate-name:not(:has(.gate-bits)) {
+  font-size: clamp(8px, calc(10px / var(--canvas-zoom)), 9.5px);
+}
+html[data-theme="dark"] .editor:not(.gm) .canvas [data-switch-state] .switch-text {
+  fill: #2b3751;
+}
+
+/* The shelf lists each part name alongside its drawing. */
+.cs-shelf .gate-name,
+.editor:not(.gm) :is(.cs-shelf, .cs-parts-tile-art, .gm-ghost-art, .cs-part-quick) [data-switch-state] .switch-text,
+.editor:not(.gm) :is(.cs-shelf, .cs-parts-tile-art) [data-light-state] .mono-small {
+  display: none;
+}
+.editor:not(.gm) :is(.cs-shelf, .cs-parts-tile-art) .cs-switch-knob rect {
+  stroke: none;
+}
+.cs-shelf .cs-gate .cs-outline {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.3px;
+}
+.editor:not(.gm) :is(.cs-shelf, .cs-parts-tile-art) .cs-wire-stub {
+  stroke: var(--pin-out);
+  stroke-width: 1.2px;
+}
+
+/* A gate family keeps the same ink in the library, inspector and drawing.
+   The green and amber signal colours are reserved for the electrical state. */
+:is(.editor[data-studio], .cs-home-thumb-svg) [data-symbol] {
+  --symbol: #7761cc;
+  --part-stroke: color-mix(in srgb, var(--symbol) 86%, var(--text));
+  --gate-ink: color-mix(in srgb, var(--symbol) 46%, var(--text));
+  --gate-fill: color-mix(in srgb, var(--symbol) 7%, var(--panel));
+}
+:is(.editor[data-studio], .cs-home-thumb-svg) :is([data-symbol="and"], [data-symbol="nand"]) { --symbol: #3478da; }
+:is(.editor[data-studio], .cs-home-thumb-svg) :is([data-symbol="or"], [data-symbol="nor"]) { --symbol: #9250b9; }
+:is(.editor[data-studio], .cs-home-thumb-svg) :is([data-symbol="not"], [data-symbol="buf"]) { --symbol: #586881; }
+html[data-theme="dark"] :is(.editor[data-studio], .cs-home-thumb-svg) [data-symbol] {
+  --part-stroke: color-mix(in srgb, var(--symbol) 55%, white);
+  --gate-ink: color-mix(in srgb, var(--symbol) 18%, white);
+  --gate-fill: color-mix(in srgb, var(--symbol) 30%, var(--panel));
+}
+.editor[data-studio]:not(.gm) [data-symbol] [data-gate-face] { fill: var(--gate-fill); }
+.editor[data-studio] .cs-shelf [data-symbol] .cs-outline { stroke-width: 1.5px; }
+.editor[data-studio] .canvas .cs-sel-outline { stroke-width: 1.4; }
+.editor[data-studio] .canvas [data-track-finish],
+.editor[data-studio] .canvas [data-lens-finish],
+.editor[data-studio] .canvas [data-lens-glint] { display: none; }
+.editor[data-studio] .canvas .cs-switch-knob rect { fill: var(--knob); }
+
+[data-chip-overview] { display:none; }
+.editor:not(.gm) .canvas:is(.cs-zoom-overview,.cs-zoom-far,.cs-zoom-mid) [data-chip-detail] { display:none; }
+.editor:not(.gm) .canvas:is(.cs-zoom-overview,.cs-zoom-far,.cs-zoom-mid) [data-chip-overview] {
+  display:inline;
+  font-family:var(--font);
+  filter:drop-shadow(0 3px 4px rgb(25 44 74 / .1));
+}
+.editor:not(.gm) .canvas.cs-zoom-overview :is(.kind-probe,.kind-number) .mono-value {
+  display:inline;
+  font-size:min(18px,calc(11px / var(--canvas-zoom)));
+}
+
+.editor:not(.gm) .canvas.cs-zoom-overview .kind-number .mono-value {font-size:min(14px,calc(11px / var(--canvas-zoom)))}
+.editor:not(.gm) .canvas [data-chip-skin] {filter:drop-shadow(0 1.6px 1.4px rgb(33 47 80 / .14))}
+.editor:not(.gm) .canvas [data-chip-skin] + path {display:none}
+.editor:not(.gm) .canvas .kind-chip .pin-label {fill:var(--text-2);font-family:var(--font);font-weight:600}
+.canvas [data-illustrated]:not(:has([data-stage-art])) {filter:drop-shadow(0 2px 3px rgb(28 38 58 / .07))}
+/* A literal and the start of its wire form one label. */
+.editor:not(.gm) .canvas [data-const-value] .mono-small {
+  display: inline;
+  font-size: 8px;
+  pointer-events: visiblePainted;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.editor:not(.gm) .canvas [data-const-value][data-short] .mono-small {
+  font-size: clamp(9px, calc(11.5px / var(--canvas-zoom, 1)), 20px);
+}
+.canvas [data-open-package] {cursor:pointer;pointer-events:all}
+.canvas [data-open-package]:is(:hover,:focus-visible) rect {fill:var(--accent);fill-opacity:.075}
+.canvas [data-open-package]:is(:hover,:focus-visible) path {stroke:var(--accent)}
+.canvas [data-stage-art] {font-variant-numeric:tabular-nums}
+
+.canvas .selected [data-bank-bit] { cursor: pointer; }
+.canvas .selected [data-bank-bit]:hover > rect:last-child { fill: white; fill-opacity: .14; }

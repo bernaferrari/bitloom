@@ -12,7 +12,7 @@ const fixture = { id: "stress3700", main: "c", name: "3,700-part rendering stres
 test("batches repeated pads on a synthetic 3700-part board and keeps selection across views", async ({ page }, info) => {
   test.setTimeout(240_000);
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const loadStarted = Date.now();
   const chooser = page.waitForEvent("filechooser"); await page.getByRole("button", { name: "Open file", exact: true }).first().click();
   await (await chooser).setFiles({ name: "stress.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
@@ -91,7 +91,7 @@ test("batches repeated pads on a synthetic 3700-part board and keeps selection a
 
 for (const theme of ["light", "dark"] as const) test(`metal pin pads stay legible on the ${theme} board`, async ({ page }, info) => {
   await page.addInitScript(theme => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); localStorage.setItem("forge:theme", theme); }, theme);
-  await page.goto("/");
+  await page.goto("/#/");
   const small = { ...fixture, id: `pad-${theme}`, name: "Metal contact pads", circuits: { c: { id: "c", name: "Pads", notes: [], parts: fixture.circuits.c.parts.slice(0, 2), wires: [fixture.circuits.c.wires[0]] } } };
   const chooser = page.waitForEvent("filechooser"); await page.getByRole("button", { name: "Open file", exact: true }).first().click();
   await (await chooser).setFiles({ name: "pads.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(small)) });
@@ -106,7 +106,7 @@ for (const theme of ["light", "dark"] as const) test(`metal pin pads stay legibl
 for (const width of [375, 800]) test(`live-room control stays in the header at ${width}px`, async ({ page }, info) => {
   await page.setViewportSize({ width, height: 900 });
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   await page.getByRole("button", { name: "New circuit", exact: true }).first().click();
   const trigger = page.getByRole("button", { name: "Live room", exact: true });
   await expect(trigger).toBeVisible();
@@ -126,7 +126,7 @@ for (const width of [375, 800]) test(`live-room control stays in the header at $
 
 test("detail returns when a distant board is focused, and native wheel wakes the idle renderer", async ({ page }) => {
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const mediumCount = 70;
   const medium = { ...fixture, id: "detail70", circuits: { c: { id: "c", name: "Detail", notes: [], parts: fixture.circuits.c.parts.slice(0, mediumCount), wires: fixture.circuits.c.wires.filter(wire => Number(wire.to.part.slice(1)) < mediumCount) } } };
   const chooser = page.waitForEvent("filechooser"); await page.getByRole("button", { name: "Open file", exact: true }).first().click();

@@ -1,0 +1,49 @@
+[data-winning-route] {
+  font: 600 15px/1.4 var(--font);
+  margin: 13px 0 0;
+}
+[data-winning-route] > div {
+  display: flex;
+  gap: 5px;
+  margin: 9px -2px 4px;
+  padding: 3px;
+  overflow: auto;
+}
+[data-machine] [data-winning-route] button {
+  flex: 0 0 42px;
+  height: 54px;
+  display: grid;
+  place-content: center;
+  padding: 0;
+  border-radius: 9px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  font: 600 18px/1.25 var(--mono);
+}
+[data-machine] [data-winning-route] button[aria-pressed="true"] {
+  color: #fff;
+  background: var(--key);
+  border-color: transparent;
+}
+[data-machine] [data-winning-route] button[aria-pressed="true"] small {
+  color: white;
+}
+[data-winning-route] code {
+  font: 600 clamp(12px, 1vw, 15px)/1.45 var(--mono);
+  display: block;
+  padding: 10px 12px;
+  background: #142433;
+  border-radius: 9px;
+  color: #e0e9ff;
+}
+[data-winning-route] code b {
+  color: #7dffd1;
+}
+[data-winning-route] p {
+  font: 500 15px/1.45 var(--font);
+  margin: 12px 0 0;
+  color: var(--text-2);
+}
+[data-machine] [data-missions]:has([data-winning-route]) button[data-record] {
+  margin-top: 14px;
+}

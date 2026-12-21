@@ -28,7 +28,7 @@ test("an author shares real recorded inputs and clock edges; a recipient runs, i
   const touch = !!info.project.use.hasTouch;
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open file", exact: true }).click();
   await (await chooser).setFiles({ name: "memory.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });

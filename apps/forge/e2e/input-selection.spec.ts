@@ -73,7 +73,7 @@ async function click(page: Page, mode: string, at: { x: number; y: number }, tou
 
 async function selectAndFit(page: Page, id: string, mode: string, touch: boolean) {
   await openCircuitNavigator(page, touch);
-  const dialog = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Circuit map", exact: true });
   await dialog.getByRole("combobox", { name: "Component", exact: true }).selectOption(id);
   await dialog.getByRole("button", { name: "Back to circuit", exact: true }).click();
   if (mode !== "Schematic") {
@@ -99,7 +99,7 @@ test("selection never operates inputs, while visible number steppers work across
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open file", exact: true }).click();
   await (await chooser).setFiles({ name: "controls.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });

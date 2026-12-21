@@ -225,7 +225,7 @@ export function observedSignalAnnotations(
       .filter(({ pin }) => pin.spec.dir === "in")
       .map(({ display }) => display.text);
     const output = observed.find(({ pin }) => pin.spec.dir === "out")?.display.text;
-    const equation = output === undefined || !signalRuleInScope(scope, part.id) || options.explainedParts?.includes(part.id) ? null : gateEquation(part.kind, inputs, output);
+    const equation = output === undefined || !signalRuleInScope(scope, part.id) || options.explainedParts?.includes(part.id) ? null : gateEquation(part.kind, inputs, output, part.props.negate);
     if (equation && annotations.length < SIGNAL_LABEL_CAP) {
       annotations.push({
         key: `${part.id}:equation`,

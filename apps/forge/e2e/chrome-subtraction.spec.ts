@@ -41,7 +41,7 @@ for (const mode of ["Schematic", "2.5D", "3D"] as const)
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-    await page.goto("/");
+    await page.goto("/#/");
     const fixture = EXAMPLES.find((example) => example.id === "half-adder")!.build();
     fixture.name = "A quiet workbench";
     fixture.circuits[fixture.main]!.parts.push({ id: "lesson-clock", kind: "clock", x: 0, y: 20, rot: 0, props: {} });
@@ -98,7 +98,7 @@ for (const mode of ["Schematic", "2.5D", "3D"] as const)
 
     const gate = fixture.circuits[fixture.main]!.parts.find((part) => part.kind === "xor")!;
     await openCircuitNavigator(page, touch);
-    const navigator = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+    const navigator = page.getByRole("dialog", { name: "Circuit map", exact: true });
     await navigator.getByRole("combobox", { name: "Component", exact: true }).selectOption(gate.id);
     await navigator.getByRole("button", { name: "Back to circuit", exact: true }).click();
     await expect(page.locator(".cs-inspector-stack")).toBeVisible();
@@ -191,14 +191,14 @@ test("GPU: touch Inspector leaves the complete spatial scene visible", async ({ 
   test.skip(!info.project.use.hasTouch, "touch compositor regression");
   test.setTimeout(150_000);
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   await page.getByRole("button", { name: "Open GPU: XOR shader", exact: true }).tap();
   await page.getByRole("button", { name: "Pause", exact: true }).tap();
   for (const view of ["2.5D", "3D"] as const) {
     await selectView(page, view, true);
     await cameraAction(page, "Fit circuit", true);
     await openCircuitNavigator(page, true);
-    const navigator = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+    const navigator = page.getByRole("dialog", { name: "Circuit map", exact: true });
     const component = navigator.getByRole("combobox", { name: "Component", exact: true });
     const compute = await component.locator("option").evaluateAll((options) => options.find((option) => option.textContent?.includes("Compute colour"))!.value);
     await component.selectOption(compute);

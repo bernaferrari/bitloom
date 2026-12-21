@@ -110,7 +110,7 @@ async function drag(
 }
 async function undo(page: Page) {
   await openCircuitNavigator(page);
-  const dialog = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Circuit map", exact: true });
   await dialog.getByRole("button", { name: "Undo", exact: true }).click();
   await dialog.getByRole("button", { name: "Back to circuit", exact: true }).click();
 }
@@ -138,7 +138,7 @@ for (const mode of ["Schematic", "2.5D", "3D"])
       localStorage.clear();
       localStorage.setItem("forge:locale", "en");
     });
-    await page.goto("/");
+    await page.goto("/#/");
     const chooser = page.waitForEvent("filechooser");
     await page.getByRole("button", { name: "Open file", exact: true }).click();
     await (
@@ -178,8 +178,8 @@ for (const mode of ["Schematic", "2.5D", "3D"])
     await expect(preview).toHaveAttribute("data-wire-status", "width-mismatch");
     await expect(preview).toHaveAttribute("data-wire-target", "wide:i0");
     await expect(preview).toHaveAttribute("data-wire-tone", "invalid");
-    await expect(preview).toContainText("Output is 1 bit; input needs 8 bits.");
-    await expect(preview).toContainText("Splitter/Merger");
+    await expect(preview).toContainText("This wire carries 1 bit but the pin takes 8 bits.");
+    await expect(preview).toContainText("Use a Splitter");
     if (mode === "Schematic") {
       await expect(page.locator(".wire-draft")).toHaveAttribute("data-wire-tone", "invalid");
       await expect(

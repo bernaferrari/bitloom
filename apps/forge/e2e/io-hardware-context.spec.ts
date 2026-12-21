@@ -72,7 +72,7 @@ test("spatial readouts follow exact chip occurrences without editing the circuit
   const touch = !!info.project.use.hasTouch, errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open file", exact: true }).click();
   await (await chooser).setFiles({ name: "io-occurrences.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });

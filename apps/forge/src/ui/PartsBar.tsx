@@ -1,4 +1,6 @@
 import { LIBRARY } from "../model/library";
+import { wrappedGate } from "../model/gateCircuit";
+import { persistentProject } from "../state/explorationSnapshot";
 import type { Circuit } from "../model/types";
 import { dependsOn } from "../model/chipDependencies";
 import { platformCostText } from "../canvas/boardCopy";
@@ -6,21 +8,51 @@ import { chipMetrics } from "../state/chipLoop";
 import { chipLoopText } from "../state/chipLoopCopy";
 import { friendlyName } from "../render/PartBody";
 import { editor, setView } from "../state/editor";
-import { useStore } from "../state/store";
+import { createStore, useStore } from "../state/store";
 import { DND_TYPE } from "./LeftPanel";
 import { PartPreview } from "./PartPreview";
-import { startPlacing } from "./game/placing";
+import { cancelPlacing, startPlacing } from "./game/placing";
 import { I } from "./icons";
 import { editorChromeCopy } from "./editorChromeCopy";
 import { usePartText } from "./useT";
 import "./partsBar.css";
 
 /** The nine parts almost every circuit starts with; number keys 1–9 pick them in free build. */
-export const FREE_BUILD_PARTS = ["switch", "led", "and", "or", "not", "xor", "nand", "clock", "probe"] as const;
+export const FREE_BUILD_PARTS = [
+  "switch",
+  "led",
+  "and",
+  "or",
+  "not",
+  "xor",
+  "nand",
+  "clock",
+  "probe",
+] as const;
+
+const PART_FAMILIES = [
+  { label: "basicParts", parts: FREE_BUILD_PARTS },
+  { label: "logicParts", parts: ["and", "or", "not", "xor", "xnor", "nand", "nor", "buf"] },
+  { label: "arithmeticParts", parts: ["add", "cmp", "number", "probe"] },
+  { label: "memoryParts", parts: ["dff", "reg", "counter", "ram", "rom", "clock"] },
+] as const;
+const partFamily = createStore({ index: 0 });
 
 /** Pick (or put back) the part on a numbered tile, exactly as clicking the tile would. */
 export function pickFreeBuildPart(index: number): boolean {
-  const kind = FREE_BUILD_PARTS[index];
+  const shelf = globalThis.matchMedia?.("(min-width: 1100px)").matches;
+  const family = shelf ? 0 : partFamily.get().index;
+  if (family === PART_FAMILIES.length) {
+    const chips = reusableChips(editor.get());
+    if (chips.length) {
+      const chip = chips[index];
+      if (!chip) return false;
+      if (editor.get().view === "pcb") setView("2d");
+      startPlacing({ kind: "chip", chip });
+      return true;
+    }
+  }
+  const kind = (PART_FAMILIES[family]?.parts ?? FREE_BUILD_PARTS)[index];
   if (!kind || !LIBRARY[kind]) return false;
   if (editor.get().view === "pcb") setView("2d");
   startPlacing({ kind });
@@ -31,7 +63,7 @@ export function pickFreeBuildPart(index: number): boolean {
  * A chip on a tile: a small package with legs and its glyph, in its own colour. Drawn to fit the
  * tile rather than scaled from the board, where a one-row chip is a long thin box that reads as a line.
  */
-export function ChipTileArt({ chip }: { chip: Circuit }) {
+export function ChipTileArt({ chip }: { chip: Pick<Circuit, "glyph" | "name" | "color"> }) {
   const glyph = (chip.glyph || chip.name).slice(0, 5);
   const legs = [20, 32, 44];
   return (
@@ -42,8 +74,22 @@ export function ChipTileArt({ chip }: { chip: Circuit }) {
         ))}
       </g>
       <rect className="cs-chip-tile-body" x={8} y={9} width={48} height={26} rx={5} />
-      <rect className="cs-chip-tile-band" x={12} y={12.5} width={40} height={3} rx={1.5} fill={chip.color ?? "var(--accent)"} />
-      <text className="cs-chip-tile-glyph" x={32} y={25} textAnchor="middle" dominantBaseline="central">
+      <rect
+        className="cs-chip-tile-band"
+        x={12}
+        y={12.5}
+        width={40}
+        height={3}
+        rx={1.5}
+        fill={chip.color ?? "var(--accent)"}
+      />
+      <text
+        className="cs-chip-tile-glyph"
+        x={32}
+        y={25}
+        textAnchor="middle"
+        dominantBaseline="central"
+      >
         {glyph}
       </text>
     </svg>
@@ -53,47 +99,98 @@ export function ChipTileArt({ chip }: { chip: Circuit }) {
 /** Shapez-style bar: big tiles with a real preview, a name and the number key. */
 export function PartsBar({ onAllParts }: { onAllParts: () => void }) {
   const pt = usePartText();
+  const chosen = useStore(partFamily, (s) => s.index);
+  const project = useStore(editor, (s) => s.project);
+  const active = useStore(editor, (s) => s.active);
+  const chips = reusableChips({ project, active });
+  const family = !chips.length && chosen === PART_FAMILIES.length ? 0 : chosen;
   const locale = useStore(editor, (s) => s.locale);
+  const chipsLabel = chipLoopText(locale, "yourChips");
   const placing = useStore(editor, (s) => s.placing);
   return (
     <nav className="cs-parts-bar" aria-label={editorChromeCopy(locale, "partsBar")}>
-      <ul className="cs-parts-bar-list">
-        {FREE_BUILD_PARTS.map((kind, index) => {
-          const def = LIBRARY[kind];
-          if (!def) return null;
-          const name = pt.name(kind, def.name);
-          const plain = friendlyName(kind, locale);
-          const held = !!placing && placing.kind === kind && !placing.chip;
-          const key = String(index + 1);
-          return (
-            <li key={kind}>
-              <button
-                type="button"
-                className="cs-parts-tile tip"
-                data-tip={plain ? `${name} · ${plain}` : name}
-                aria-label={name}
-                aria-keyshortcuts={key}
-                aria-pressed={held}
-                draggable
-                onDragStart={(event) => {
-                  event.dataTransfer.setData(DND_TYPE, JSON.stringify({ kind }));
-                  event.dataTransfer.effectAllowed = "copy";
-                }}
-                onClick={() => pickFreeBuildPart(index)}
-              >
-                <kbd className="cs-parts-tile-key" aria-hidden="true">{key}</kbd>
-                <span className="cs-parts-tile-art" aria-hidden="true">
-                  <PartPreview kind={kind} />
-                </span>
-                <span className="cs-parts-tile-name">{name}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      <YourChips />
+      <div
+        className="cs-part-families"
+        role="group"
+        aria-label={editorChromeCopy(locale, "partFamilies")}
+      >
+        {PART_FAMILIES.map((group, index) => (
+          <button
+            type="button"
+            key={group.label}
+            aria-pressed={family === index}
+            onClick={() => {
+              cancelPlacing();
+              partFamily.set({ index });
+            }}
+          >
+            {editorChromeCopy(locale, group.label)}
+          </button>
+        ))}
+        {chips.length > 0 && (
+          <button
+            type="button"
+            data-chip-family=""
+            title={chipsLabel}
+            aria-label={chipsLabel}
+            aria-pressed={family === PART_FAMILIES.length}
+            onClick={() => {
+              cancelPlacing();
+              partFamily.set({ index: PART_FAMILIES.length });
+            }}
+          >
+            <I.chip size={16} />
+            <span>{chipsLabel}</span>
+          </button>
+        )}
+      </div>
+      {family === PART_FAMILIES.length ? (
+        <YourChips chips={chips} />
+      ) : (
+        <ul key={family} className="cs-parts-bar-list">
+          {PART_FAMILIES[family]!.parts.map((kind, index) => {
+            const def = LIBRARY[kind];
+            if (!def) return null;
+            const name = pt.name(kind, def.name);
+            const plain = friendlyName(kind, locale);
+            const held = !!placing && placing.kind === kind && !placing.chip;
+            const key = String(index + 1);
+            return (
+              <li key={kind}>
+                <button
+                  type="button"
+                  className="cs-parts-tile tip"
+                  data-tip={plain ? `${name} · ${plain}` : name}
+                  aria-label={name}
+                  aria-keyshortcuts={key}
+                  aria-pressed={held}
+                  draggable
+                  onDragStart={(event) => {
+                    event.dataTransfer.setData(DND_TYPE, JSON.stringify({ kind }));
+                    event.dataTransfer.effectAllowed = "copy";
+                  }}
+                  onClick={() => pickFreeBuildPart(index)}
+                >
+                  <kbd className="cs-parts-tile-key" aria-hidden="true">
+                    {key}
+                  </kbd>
+                  <span className="cs-parts-tile-art" aria-hidden="true">
+                    <PartPreview kind={kind} />
+                  </span>
+                  <span className="cs-parts-tile-name">{name}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
       <span className="cs-parts-bar-sep" aria-hidden="true" />
-      <button type="button" className="cs-parts-tile cs-parts-all" aria-haspopup="dialog" onClick={onAllParts}>
+      <button
+        type="button"
+        className="cs-parts-tile cs-parts-all"
+        aria-haspopup="dialog"
+        onClick={onAllParts}
+      >
         <span className="cs-parts-tile-art" aria-hidden="true">
           <I.grid size={24} />
         </span>
@@ -103,50 +200,66 @@ export function PartsBar({ onAllParts }: { onAllParts: () => void }) {
   );
 }
 
-/** Your chips sit right in the bar, newest first: build once, then reuse everywhere. */
-function YourChips() {
+function reusableChips({
+  project,
+  active,
+}: Pick<ReturnType<typeof editor.get>, "project" | "active">) {
+  return Object.values(persistentProject(project).circuits)
+    .filter((c) => c.isChip && c.id !== active && !dependsOn(project.circuits, c.id, active))
+    .filter(
+      (c) =>
+        !wrappedGate(
+          { id: "preview", kind: "chip", x: 0, y: 0, rot: 0, props: { circuit: c.id } },
+          project,
+        ),
+    )
+    .sort((a, b) => (b.versions?.at(-1)?.at ?? 0) - (a.versions?.at(-1)?.at ?? 0))
+    .slice(0, 9);
+}
+
+function YourChips({ chips }: { chips: Circuit[] }) {
   const locale = useStore(editor, (s) => s.locale);
   const project = useStore(editor, (s) => s.project);
-  const active = useStore(editor, (s) => s.active);
   const placing = useStore(editor, (s) => s.placing);
-  const chips = Object.values(project.circuits)
-    .filter((c) => c.isChip && c.id !== active && !dependsOn(project.circuits, c.id, active))
-    .sort((a, b) => (b.versions?.at(-1)?.at ?? 0) - (a.versions?.at(-1)?.at ?? 0))
-    .slice(0, 4);
-  if (!chips.length) return null;
   return (
-    <>
-      <span className="cs-parts-bar-sep" aria-hidden="true" />
-      <ul className="cs-parts-bar-list cs-parts-bar-chips" aria-label={chipLoopText(locale, "yourChips")}>
-        {chips.map((chip) => {
-          const metrics = chipMetrics(chip, project);
-          const version = chip.versions?.at(-1)?.v ?? 1;
-          const cost = platformCostText(locale, metrics.gates, metrics.ps, metrics.um2);
-          return (
-            <li key={chip.id}>
-              <button
-                type="button"
-                className="cs-parts-tile tip"
-                data-tip={`${chip.name} · v${version}${cost ? ` · ${cost}` : ""}`}
-                aria-label={chip.name}
-                aria-pressed={!!placing && placing.chip === chip.id}
-                draggable
-                onDragStart={(event) => {
-                  event.dataTransfer.setData(DND_TYPE, JSON.stringify({ kind: "chip", chip: chip.id }));
-                  event.dataTransfer.effectAllowed = "copy";
-                }}
-                onClick={() => startPlacing({ kind: "chip", chip })}
-              >
-                <span className="cs-parts-tile-version" aria-hidden="true">v{version}</span>
-                <span className="cs-parts-tile-art" aria-hidden="true">
-                  <ChipTileArt chip={chip} />
-                </span>
-                <span className="cs-parts-tile-name">{chip.name}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </>
+    <ul
+      className="cs-parts-bar-list cs-parts-bar-chips"
+      aria-label={chipLoopText(locale, "yourChips")}
+    >
+      {chips.map((chip, index) => {
+        const metrics = chipMetrics(chip, project);
+        const version = chip.versions?.at(-1)?.v ?? 1;
+        const cost = platformCostText(locale, metrics.gates, metrics.ps, metrics.um2);
+        return (
+          <li key={chip.id}>
+            <button
+              type="button"
+              className="cs-parts-tile tip"
+              data-tip={`${chip.name} · v${version}${cost ? ` · ${cost}` : ""}`}
+              aria-label={chip.name}
+              aria-keyshortcuts={String(index + 1)}
+              aria-pressed={!!placing && placing.chip === chip.id}
+              draggable
+              onDragStart={(event) => {
+                event.dataTransfer.setData(
+                  DND_TYPE,
+                  JSON.stringify({ kind: "chip", chip: chip.id }),
+                );
+                event.dataTransfer.effectAllowed = "copy";
+              }}
+              onClick={() => startPlacing({ kind: "chip", chip })}
+            >
+              <span className="cs-parts-tile-version" aria-hidden="true">
+                v{version}
+              </span>
+              <span className="cs-parts-tile-art" aria-hidden="true">
+                <ChipTileArt chip={chip} />
+              </span>
+              <span className="cs-parts-tile-name">{chip.name}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

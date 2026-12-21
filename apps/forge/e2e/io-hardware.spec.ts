@@ -42,7 +42,7 @@ async function activate(target: Locator, touch: boolean) {
 }
 async function openFixture(page: Page, project: Project, touch: boolean) {
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser");
   await activate(page.getByRole("button", { name: "Open file", exact: true }), touch);
   await (await chooser).setFiles({ name: "io-hardware.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(project)) });
@@ -139,7 +139,7 @@ async function capture(page: Page, info: TestInfo, name: string, holding = false
 }
 async function enterChip(page: Page, id: string, touch: boolean) {
   await openCircuitNavigator(page, touch);
-  const navigator = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+  const navigator = page.getByRole("dialog", { name: "Circuit map", exact: true });
   await navigator.getByRole("combobox", { name: "Component", exact: true }).selectOption(id);
   await activate(navigator.getByRole("button", { name: "Back to circuit", exact: true }), touch);
   await activate(page.locator('.cs-pro-properties-panel[data-contextual-inspector="true"]').getByRole("button", { name: /^Open chip\b/ }), touch);

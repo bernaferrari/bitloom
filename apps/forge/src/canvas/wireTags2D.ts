@@ -23,6 +23,7 @@ export interface WireMarker {
 }
 
 const markerCache = new WeakMap<Scene, Map<string, WireMarker>>();
+const overviewCache = new WeakMap<Scene, Map<string, WireMarker>>();
 
 /** A part's footprint plus the name above it, in world px, so a marker never covers either. */
 function partBoxes(scene: Scene, w: WireInfo): Box[] {
@@ -41,8 +42,9 @@ function partBoxes(scene: Scene, w: WireInfo): Box[] {
 }
 
 /** Every named wire's markers for this scene, computed once (a scene is immutable). */
-export function sceneMarkers(scene: Scene, measure: (text: string) => number): Map<string, WireMarker> {
-  let hit = markerCache.get(scene);
+export function sceneMarkers(scene: Scene, measure: (text: string) => number, overview=false): Map<string, WireMarker> {
+  const cache=overview?overviewCache:markerCache;
+  let hit = cache.get(scene);
   if (hit) return hit;
   hit = new Map();
   const placed: Box[] = [];
@@ -54,8 +56,10 @@ export function sceneMarkers(scene: Scene, measure: (text: string) => number): M
     if (!label) continue;
     const avoid = partBoxes(scene, w);
     const fit = (text: string): WireMarker => {
-      const width = Math.ceil(measure(text)) + MARKER_PAD * 2;
-      return { text, w: width, h: MARKER_H, spots: markerSpots(w.px, w.cum, { w: width, h: MARKER_H }, avoid, placed) };
+      const scale=overview?2:1;
+      const width = (Math.ceil(measure(text)) + MARKER_PAD * 2 + (overview ? MARKER_H : 0))*scale;
+      const h=MARKER_H*scale;
+      return { text, w: width, h, spots: markerSpots(w.px, w.cum, { w: width, h }, avoid, placed,overview?MARKER_SPACING*4:MARKER_SPACING) };
     };
     let marker = fit(label);
     // A long name on a short wire: a shortened marker beats no marker; the inspector shows it whole.
@@ -66,7 +70,7 @@ export function sceneMarkers(scene: Scene, measure: (text: string) => number): M
     named.set(group, [...before, ...marker.spots]);
     if (marker.spots.length) hit.set(w.wire.id, marker);
   }
-  markerCache.set(scene, hit);
+  cache.set(scene, hit);
   return hit;
 }
 

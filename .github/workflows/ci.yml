@@ -29,6 +29,20 @@ jobs:
         run: pnpm audit --prod --audit-level high
       - name: Install Chromium for critical e2e
         run: pnpm --filter @signal-foundry/web exec playwright install --with-deps chromium
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Check Forge exports with Logisim-evolution
+        run: |
+          export LOGISIM_JAR="$RUNNER_TEMP/logisim-evolution-4.1.0-all.jar"
+          curl --fail --location --retry 3 --output "$LOGISIM_JAR" https://github.com/logisim-evolution/logisim-evolution/releases/download/v4.1.0/logisim-evolution-4.1.0-all.jar
+          pnpm --dir apps/forge exec vitest run src/interop/logisim
+      - name: Build Logigood and verify the console, repair, sharing and recovery
+        run: |
+          pnpm build:forge
+          pnpm --filter @signal-foundry/forge exec playwright install chromium
+          pnpm --filter @signal-foundry/forge exec playwright test connected-tools.spec.ts phone-discovery.spec.ts arcade-program.spec.ts machine.spec.ts machine-target.spec.ts cartridge.spec.ts repair.spec.ts share-inputs.spec.ts recent-projects.spec.ts
       # PR parity with `pnpm check:pr` (typecheck + lint + web test:pr):
       # this job runs the full set — `pnpm check` (typecheck, unit tests, seed
       # smokes, Rust tests, build, rendered + critical e2e) plus the lint

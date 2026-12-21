@@ -5,19 +5,19 @@
 :root {
   color-scheme: light;
 
-  /* Surfaces: warm paper, white cards, one quiet grey for wells. */
-  --canvas: #f7f5ef;
-  --bg: #f4f2ec;
+  /* Surfaces: cool paper, white cards, one quiet grey for wells. */
+  --canvas: #f7f9fc;
+  --bg: #f7f8fc;
   --panel: #ffffff;
-  --panel-2: #f4f2ec;
-  --panel-3: #ebe8df;
-  --line: #e6e2d8;
-  --line-2: #d6d1c4;
+  --panel-2: #f1f3f8;
+  --panel-3: #e8ecf4;
+  --line: #e2e6ef;
+  --line-2: #ced5e3;
 
   /* Ink. */
-  --text: #1f2530;
-  --text-2: #4b5260;
-  --text-3: #7a7f88;
+  --text: #171e33;
+  --text-2: #4d5971;
+  --text-3: #68758c;
 
   /* One action colour. Green is never an action: it means "1" / correct. */
   --accent: #4352d6;

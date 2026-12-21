@@ -668,6 +668,8 @@ Object.assign(copy, {
     "試試上方的輸入，然後在電路中放置 NAND 邏輯閘。",
     "试试上方的输入，然后在电路中放置 NAND 逻辑门。",
   ],
+  "placement.touchHint": ["Tap the board to place", "Toque na placa para posicionar", "Touche la carte pour placer la pièce", "लगाने के लिए बोर्ड छुओ", "輕觸板子放置", "轻触面板放置"],
+  "game.pickNandTouch": ["Tap NAND below, then tap between A and Y.", "Toque em NAND abaixo e depois entre A e Y.", "Touche NAND en bas, puis entre A et Y.", "नीचे NAND छुओ, फिर A और Y के बीच छुओ।", "點一下下方的 NAND，再點 A 和 Y 之間。", "点下方的 NAND，再点 A 和 Y 之间。"],
   "tutorial.placeOnCanvas": [
     "Click between A and Y to place NAND. Esc cancels.",
     "Clique entre A e Y para colocar NAND. Esc cancela.",

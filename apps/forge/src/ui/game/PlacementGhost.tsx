@@ -23,21 +23,34 @@ export function PlacementGhost({ stage }: { stage: RefObject<HTMLElement | null>
   const [pt, setPt] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
-    if (!placing) return;
+    if (!placing) {setPt(null);return;}
     const onMove = (e: PointerEvent) => {
       const el = stage.current;
       if (!el) return;
       // only over the canvas itself — not while hovering the hotbar or a panel
-      const over = (e.target as Element | null)?.closest?.(".canvas");
-      if (!over || e.pointerType === "touch") {
+      const target=e.target as Element|null;
+      const over = e.pointerType==="touch"
+        ? target?.closest?.("[data-touch-carrying]") && document.elementFromPoint(e.clientX,e.clientY)?.closest("svg.canvas")
+        : target?.closest?.(".canvas");
+      if (!over) {
         setPt(null);
         return;
       }
       const r = el.getBoundingClientRect();
       setPt({ x: e.clientX - r.left, y: e.clientY - r.top });
     };
+    const clear = () => setPt(null);
+    const leave = (event: PointerEvent) => {
+      if (!(event.relatedTarget as Element | null)?.closest?.(".canvas")) clear();
+    };
     window.addEventListener("pointermove", onMove);
-    return () => window.removeEventListener("pointermove", onMove);
+    window.addEventListener("pointerout", leave);
+    window.addEventListener("blur", clear);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerout", leave);
+      window.removeEventListener("blur", clear);
+    };
   }, [placing, stage]);
 
   const w = pt ? screenToWorld(cam, pt.x, pt.y) : null;

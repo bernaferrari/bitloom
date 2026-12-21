@@ -185,3 +185,11 @@ describe("external circuit placement", () => {
     expect(() => externalCircuitToPlacement(parsed.project.circuits[0]!)).toThrow(/Active-low/);
   });
 });
+
+it("does not drop input bubbles when the legacy Studio cannot encode them", () => {
+  const parsed = parseLogisimProject(
+    '<project><main name="main"/><circuit name="main"><comp name="AND Gate" loc="(100,100)"><a name="negate1" val="true"/></comp></circuit></project>',
+  );
+  if (!parsed.ok) throw new Error("Invalid fixture");
+  expect(() => externalCircuitToPlacement(parsed.project.circuits[0]!)).toThrow(/inverted gate inputs/);
+});

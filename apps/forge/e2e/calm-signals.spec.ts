@@ -87,7 +87,7 @@ for (const mode of ["Schematic", "2.5D", "3D"] as const) test(`${mode}: a calm h
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
+  await page.goto("/#/");
   await activate(page.getByRole("button", { name: "Open Half adder", exact: true }), touch);
   await selectView(page, mode, touch);
   await chooseSignalMode(page, "On selection", touch);

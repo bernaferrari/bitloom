@@ -10,6 +10,45 @@ const fill = (text: string, vars?: Record<string, string | number>) => {
 };
 
 const ui = {
+  sprints: ["Speed trials", "Desafios de velocidade", "Défis de vitesse", "गति की चुनौतियाँ", "速度挑戰", "速度挑战"],
+  sprint: ["Sprint", "Sprint", "Sprint", "दौड़", "競速", "竞速"],
+  faster: [
+    "Speed up the working code. Meet both limits across all tests.",
+    "Otimize o código que já funciona. Respeite os dois limites no total dos testes.",
+    "Accélère le programme fourni. Respecte les deux limites sur l’ensemble des tests.",
+    "इस सही प्रोग्राम को तेज़ करो। सभी परीक्षणों में कुल मिलाकर दोनों सीमाएँ पूरी करो।",
+    "加速這段正確的程式。所有測試合計須符合兩項限制。",
+    "加速这段正确的程序。所有测试合计须符合两项限制。",
+  ],
+  shortLoop: [
+    "R0 starts at zero. What if each pass adds the previous input before reading the next?",
+    "R0 começa em zero. E se cada volta somar a entrada anterior antes de ler a próxima?",
+    "R0 vaut zéro au départ. Et si tu ajoutais la valeur précédente avant de lire la suivante ?",
+    "शुरू में R0 शून्य है। अगला इनपुट पढ़ने से पहले पिछला जोड़कर देखो।",
+    "R0 初始為零。試著在讀取下一個輸入之前累加前一個值。",
+    "R0 初始为零。试着在读取下一个输入之前累加前一个值。",
+  ],
+  countDown: [
+    "Handle zero once before the loop. Can one branch both test the counter and repeat?",
+    "Trate o zero antes do laço. Um único salto pode testar o contador e repetir?",
+    "Traite le zéro avant la boucle. Un seul saut peut-il tester le compteur et recommencer ?",
+    "लूप से पहले शून्य जाँचो। क्या एक ही शाखा काउंटर जाँच कर दोहरा सकती है?",
+    "先處理零。能用同一個分支測試計數器並重複迴圈嗎？",
+    "先处理零。能用同一个分支测试计数器并重复循环吗？",
+  ],
+  oneSpill: [
+    "There are always four inputs. Keep three in registers and store just one in memory.",
+    "São sempre quatro entradas. Guarde três nos registradores e só uma na memória.",
+    "Il y a toujours quatre entrées. Garde trois valeurs dans les registres et une seule en mémoire.",
+    "हमेशा चार इनपुट हैं। तीन रजिस्टरों में और सिर्फ एक मेमोरी में रखो।",
+    "輸入固定有四個。三個放在暫存器中，只將一個存入記憶體。",
+    "输入固定有四个。三个放在寄存器中，只将一个存入内存。",
+  ],
+  trialWon: ["Speed trial complete", "Desafio concluído", "Défi réussi", "चुनौती पूरी", "挑戰完成", "挑战完成"],
+  overBudget: ["Correct output. Try to reach both limits.", "Saída correta. Tente atingir os dois limites.", "Sortie correcte. Vise les deux limites.", "आउटपुट सही है। दोनों सीमाएँ पूरी करो।", "輸出正確。試著達到兩項限制。", "输出正确。试着达到两项限制。"],
+  target: ["Target", "Meta", "Objectif", "लक्ष्य", "目標", "目标"],
+  record: ["Personal best", "Recorde pessoal", "Record personnel", "अपना सर्वश्रेष्ठ", "個人最佳", "个人最佳"],
+  tryTrials: ["Try a speed trial", "Desafio de velocidade", "Essayer un défi de vitesse", "गति की चुनौती आज़माओ", "試試速度挑戰", "试试速度挑战"],
   title: ["Program the CPU", "Programe a CPU", "Programmer le CPU", "CPU प्रोग्राम करें", "編寫 CPU 程式", "编写 CPU 程序"],
   intro: [
     "Short programs for the Mini-Beta, the 8-bit CPU from the course. Read with IN, write with OUT.",
@@ -123,9 +162,18 @@ const ui = {
   io: ["read an input · write an output", "ler uma entrada · escrever uma saída", "lire une entrée · écrire une sortie", "इनपुट पढ़ो · आउटपुट लिखो", "讀入一個輸入 · 寫出一個輸出", "读入一个输入 · 写出一个输出"],
   br: ["always jump · HALT() stops", "sempre pula · HALT() para", "saute toujours · HALT() arrête", "हमेशा कूदो · HALT() रोकता है", "一定跳躍 · HALT() 停止", "一定跳转 · HALT() 停止"],
   whyStarved: ["It asked for more inputs than there are.", "Pediu mais entradas do que existem.", "Il a demandé plus d’entrées qu’il n’y en a.", "इसने जितने इनपुट हैं उससे ज़्यादा माँगे।", "它要的輸入比實際的多。", "它要的输入比实际的多。"],
+  whyEnd: ["The program ran out of instructions. End with HALT().","As instruções acabaram. Termine o programa com HALT().","Le programme n’a plus d’instructions. Termine par HALT().","निर्देश खत्म हो गए। अंत में HALT() लगाओ।","指令用完了。請用 HALT() 結束。","指令用完了。请用 HALT() 结束。"],
   whyNoHalt: ["It never reached HALT(). Is a loop missing its exit?", "Nunca chegou ao HALT(). Falta uma saída no laço?", "Il n’a jamais atteint HALT(). Une boucle n’a-t-elle pas de sortie ?", "यह कभी HALT() तक नहीं पहुँचा। क्या किसी लूप से निकलने का रास्ता नहीं है?", "它一直沒有走到 HALT()。是不是有迴圈少了出口？", "它一直没有走到 HALT()。是不是有循环少了出口？"],
   whyShort: ["It stopped before writing every output.", "Parou antes de escrever todas as saídas.", "Il s’est arrêté avant d’écrire toutes les sorties.", "सारे आउटपुट लिखने से पहले ही रुक गया।", "還沒寫完所有輸出就停了。", "还没写完所有输出就停了。"],
   whyLong: ["It wrote more outputs than expected.", "Escreveu mais saídas do que o esperado.", "Il a écrit plus de sorties que prévu.", "उम्मीद से ज़्यादा आउटपुट लिखे।", "寫出的輸出比預期的多。", "写出的输出比预期的多。"],
+  whyHelper: [
+    "Double each number in a helper called with BR(label, R2) and return with JMP(R2).",
+    "Dobre cada número em um ajudante chamado com BR(label, R2) e volte com JMP(R2).",
+    "Double chaque nombre dans une fonction appelée avec BR(label, R2) et reviens avec JMP(R2).",
+    "हर संख्या को BR(label, R2) से बुलाए गए सहायक में दोगुना करो और JMP(R2) से वापस आओ।",
+    "用 BR(label, R2) 呼叫副程式，將每個數字加倍，再用 JMP(R2) 返回。",
+    "用 BR(label, R2) 调用子程序，将每个数加倍，再用 JMP(R2) 返回。",
+  ],
   whyWrong: ["Some outputs have the wrong value.", "Algumas saídas têm o valor errado.", "Certaines sorties ont une mauvaise valeur.", "कुछ आउटपुट का मान गलत है।", "有些輸出的值不對。", "有些输出的值不对。"],
 
   // The locked screen: what this is, why it's closed, the one next step.
@@ -226,7 +274,7 @@ const ui = {
   failsTests: ["{n} of {total} tests fail", "{n} de {total} testes falham", "{n} tests sur {total} échouent", "{total} में से {n} टेस्ट फ़ेल", "{total} 個測試有 {n} 個失敗", "{total} 个测试有 {n} 个失败"],
   costSize: ["Instructions", "Instruções", "Instructions", "निर्देश", "指令數", "指令数"],
   costSteps: ["Cycles", "Ciclos", "Cycles", "चक्र", "週期", "周期"],
-  costPar: ["best known {n}", "melhor conhecido {n}", "meilleur connu {n}", "सबसे अच्छा {n}", "已知最佳 {n}", "已知最佳 {n}"],
+  costPar: ["reference solution {n}", "solução de referência {n}", "solution de référence {n}", "संदर्भ समाधान {n}", "參考解法 {n}", "参考解法 {n}"],
   starsRule: [
     "Par is {n} instructions or fewer.",
     "O par é {n} instruções ou menos.",
@@ -277,9 +325,11 @@ export function programUi(locale: Locale, key: ProgramUiKey, vars?: Record<strin
 /** The grader explains failures in English; show the same sentence in the learner's language. */
 const WHY: Record<string, ProgramUiKey> = {
   "It asked for more inputs than there are.": "whyStarved",
+  "The program ran out of instructions. End with HALT().": "whyEnd",
   "It never reached HALT() — is a loop missing its exit?": "whyNoHalt",
   "It stopped before writing every output.": "whyShort",
   "It wrote more outputs than expected.": "whyLong",
+  "Double each number in a helper called with BR(label, R2) and return with JMP(R2).": "whyHelper",
   "Some outputs have the wrong value.": "whyWrong",
 };
 export function programWhy(locale: Locale, why: string | undefined) {

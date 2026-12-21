@@ -6,6 +6,8 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
+    "build:portable": "node scripts/build-portable.mjs",
+    "smoke:portable": "node scripts/smoke-portable.mjs",
     "build": "tsc -p tsconfig.json --noEmit && vite build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run src",

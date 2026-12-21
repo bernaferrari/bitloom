@@ -1076,3 +1076,33 @@ html[data-theme="dark"] .course {
 .course .formula b {
   color: var(--text);
 }
+
+.course [data-course-tools] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-block: -8px;
+  margin-inline-start: auto;
+  color: var(--accent-2);
+  font: 550 13px/1.35 var(--font);
+  font-variant-numeric: tabular-nums;
+  border-radius: 6px;
+}
+.course [data-course-tools] svg {
+  flex-shrink: 0;
+}
+.course [data-course-tools]:hover span:last-of-type {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.course [data-course-tools]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .course [data-course-tools] {
+    margin-inline-start: 0;
+    margin-block: -4px;
+  }
+}

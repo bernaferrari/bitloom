@@ -4,6 +4,7 @@ type Translations = readonly [string, string, string, string, string, string];
 /** New copy is written in English and Portuguese; the other locales carry the English until translated. */
 const enPt = (en: string, pt: string): Translations => [en, pt, en, en, en, en];
 const copy = {
+  editExample: ["Edit this circuit", "Editar circuito", "Modifier ce circuit", "सर्किट बदलें", "編輯電路", "编辑电路"],
   new: ["New circuit", "Novo circuito", "Nouveau circuit", "नया सर्किट", "新增電路", "新建电路"],
   resume: [
     "Resume circuit",

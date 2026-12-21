@@ -14,7 +14,7 @@ import {
   startExperiment,
   showExperimentCounterexample,
 } from "./experiments";
-import { listProjects, loadStored, saveProject } from "./storage";
+import { flushPendingSave, listProjects, loadStored, openWithoutSaving, saveProject } from "./storage";
 
 function workingNot(gates = 1, redundant = 0): Project {
   const parts: Project["circuits"][string]["parts"] = [
@@ -318,6 +318,29 @@ describe("safe optimization experiments", () => {
 });
 
 describe("autosave preserves the version it was scheduled for", () => {
+  it("saves the latest edit on page exit without waiting for the debounce", () => {
+    const project = { ...workingNot(2), id: "exit-save" };
+    loadProject(project, { fit: false });
+    expect(loadStored(project.id)).toBeNull();
+    window.dispatchEvent(new Event("pagehide"));
+    expect(loadStored(project.id)).toEqual(project);
+  });
+
+  it("keeps a failed pending save available for recovery and leaves untouched examples alone", () => {
+    const project = { ...workingNot(2), id: "recovery-save" };
+    loadProject(project, { fit: false });
+    const failure = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("Full"); });
+    vi.advanceTimersByTime(400);
+    expect(flushPendingSave()).toBe(false);
+    failure.mockRestore();
+    expect(flushPendingSave()).toBe(true);
+    expect(loadStored(project.id)).toEqual(project);
+    const example = { ...workingNot(), id: "untouched-example" };
+    loadProject(openWithoutSaving(example), { fit: false });
+    window.dispatchEvent(new Event("pagehide"));
+    expect(loadStored(example.id)).toBeNull();
+  });
+
   it("flushes pending work before switching projects and retries after a failed write", () => {
     const original = editor.get().project;
     const other = { ...workingNot(3), id: "p_other" };

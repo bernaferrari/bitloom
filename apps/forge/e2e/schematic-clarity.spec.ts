@@ -27,7 +27,7 @@ const fixture: Project = { id: "schematic-clarity", name: "Clear signals, quiet 
 
 test("counter labels fit and crossing shoulders have no dark fitting", async ({ page }, info) => {
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open file", exact: true }).click();
   await (await chooser).setFiles({ name: "clarity.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });

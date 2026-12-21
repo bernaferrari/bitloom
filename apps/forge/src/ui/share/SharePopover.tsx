@@ -1,8 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { editor } from "../../state/editor";
+import { editor, engine } from "../../state/editor";
 import { useStore } from "../../state/store";
 import { downloadJson } from "../../state/storage";
-import { challengeFrom, makeShareLink, type LinkResult } from "../../state/share";
+import { challengeFrom, makeShareLink, shareInputs, type LinkResult } from "../../state/share";
 import { I } from "../icons";
 import { shareText, type ShareCopyKey } from "./shareCopy";
 import "./share.css";
@@ -38,7 +38,8 @@ export function ShareButton() {
     let live = true;
     setLink(null);
     setCopied(false);
-    void makeShareLink(project, challengeOn ? "challenge" : "circuit").then((next) => {
+    const inputs = challengeOn ? undefined : shareInputs(project, engine);
+    void makeShareLink(project, challengeOn ? "challenge" : "circuit", { inputs }).then((next) => {
       if (live) setLink(next);
     });
     return () => {
@@ -90,6 +91,9 @@ export function ShareButton() {
   };
   const tooBig = link && !link.ok && link.reason === "tooBig";
 
+  if (typeof location !== "undefined" && location.protocol === "file:") {
+    return <button type="button" className="cs-share-trigger" aria-label={text("file")} onClick={()=>downloadJson(project)}><I.download size={18} aria-hidden/><span>{text("file")}</span></button>;
+  }
   return (
     <div
       ref={root}

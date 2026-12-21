@@ -375,12 +375,12 @@ export class BuildFx {
       const r = rects[i]!;
       const w = (r.x1 - r.x0) * 10;
       const h = (r.y1 - r.y0) * 10;
-      const len = Math.min(8, Math.max(4, Math.min(w, h) * 0.3));
-      const t = 2;
-      const x0 = r.x0 * 10 - 5;
-      const y0 = r.y0 * 10 - 5;
-      const x1 = r.x1 * 10 + 5;
-      const y1 = r.y1 * 10 + 5;
+      const len = Math.min(5, Math.max(3, Math.min(w, h) * 0.2));
+      const t = .65;
+      const x0 = r.x0 * 10 - 3;
+      const y0 = r.y0 * 10 - 3;
+      const x1 = r.x1 * 10 + 3;
+      const y1 = r.y1 * 10 + 3;
       const y = (r.base ?? 0) + 0.004;
       const bar = (cx: number, cz: number, sx: number, sz: number) => {
         d.position.set(cx * px, y, cz * px);

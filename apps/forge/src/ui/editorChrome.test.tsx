@@ -169,6 +169,9 @@ describe("professional construction controls", () => {
       expect(host.querySelector("section")?.getAttribute("aria-label")).toBe(
         "Placing My reusable arithmetic machine",
       );
+      const repeat = host.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+      act(() => repeat.click());
+      expect(editor.get().placing?.repeat).toBe(true);
       const buttons = host.querySelectorAll<HTMLButtonElement>("button");
       click(buttons[0]!);
       expect(editor.get().placing?.rot).toBe(1);

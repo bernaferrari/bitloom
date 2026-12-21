@@ -5,6 +5,10 @@ import { tx, type Text } from "../i18n";
 import { editor, loadProject, toast } from "../state/editor";
 import { sfx } from "../ui/sound";
 import { useStore } from "../state/store";
+import { labBalance } from "../game/labGrants";
+import { readRoute, rememberRoute } from "../game/buildProjects";
+import { openMachine } from "../state/consoleSession";
+import { buildCopy } from "../ui/buildCopy";
 import { levelById } from "../game/levels";
 import { EXAMPLES } from "../game/examples";
 import { startLevel } from "../ui/LevelPanel";
@@ -25,6 +29,16 @@ import { practiceFor } from "./practice";
 /* ---------- Copy ---------- */
 
 const C = {
+  labCredits: T("Lab credits", "Créditos de laboratório", "Crédits de labo", "लैब क्रेडिट", "實驗點數", "实验点数"),
+  grant: T("+1 lab credit", "+1 crédito de laboratório", "+1 crédit de labo", "+1 लैब क्रेडिट", "+1 實驗點數", "+1 实验点数"),
+  labTools: T(
+    "Use lab credits for optional circuit tools",
+    "Use os créditos para obter ferramentas opcionais de circuitos",
+    "Utilise tes crédits pour obtenir des outils de circuit facultatifs",
+    "अतिरिक्त सर्किट उपकरणों के लिए लैब क्रेडिट इस्तेमाल करो",
+    "用實驗點數取得額外的電路工具",
+    "用实验点数获取额外的电路工具",
+  ),
   course: T("Course", "Curso", "Cours", "कोर्स", "課程", "课程"),
   syllabus: T("Syllabus", "Programa", "Programme", "सिलेबस", "課程大綱", "课程大纲"),
   close: T("Close", "Fechar", "Fermer", "बंद करो", "關閉", "关闭"),
@@ -141,6 +155,7 @@ const pct = (frac: number) => `${Math.round(Math.min(1, Math.max(0, frac)) * 100
 
 export function Course() {
   const t = useTx();
+  const locale = useStore(editor, (s) => s.locale);
   const topicId = useStore(editor, (s) => s.courseTopic);
   const [done, setDone] = useState(readDone);
   const [navOpen, setNavOpen] = useState(false);
@@ -182,10 +197,12 @@ export function Course() {
 
   const solve = useCallback(
     (sid: string) => {
+      const before = labBalance();
       markDone(`${topic.id}/${sid}`);
       setDone(readDone());
+      if (labBalance() > before) toast(tx(C.grant, locale), "ok");
     },
-    [topic.id],
+    [topic.id, locale],
   );
   // A topic counts as researched once every card in it is done.
   useEffect(() => {
@@ -195,6 +212,7 @@ export function Course() {
   }, [done]);
 
   const prog = useMemo(() => courseProgress(), [done]);
+  const balance = useMemo(() => labBalance(), [done]);
   const rank = rankFor(prog.got / Math.max(1, prog.total));
   const lastRank = useRef(rank.title.en);
   useEffect(() => {
@@ -338,6 +356,21 @@ export function Course() {
                       <I.check size={13} /> {t(C.done)}
                     </span>
                   )}
+                  <button
+                    type="button"
+                    data-course-tools=""
+                    title={t(C.labTools)}
+                    onClick={() => {
+                      rememberRoute(readRoute() ?? "sum");
+                      openMachine();
+                    }}
+                  >
+                    <I.flask size={14} aria-hidden />
+                    <span>{t(C.labCredits)} <b>{balance}</b></span>
+                    <span aria-hidden>·</span>
+                    <span>{buildCopy(locale)[0]}</span>
+                    <I.arrowRight size={14} aria-hidden />
+                  </button>
                 </div>
               )}
             </header>

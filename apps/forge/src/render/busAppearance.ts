@@ -47,6 +47,18 @@ export function ribbonVisible(bits: number, zoom: number) {
   return ribbonPitch(bits) * zoom >= RIBBON_MIN_STRAND_PX;
 }
 
+/** Shared by the Canvas wire and the SVG lead inside a gate. */
+export function schematicWireWidth(bits: number, zoom: number) {
+  if (ribbonVisible(bits, zoom)) return busAppearance(bits).stroke;
+  const ink = WIRE_STROKE + 0.44 * cableTier(bits);
+  return Math.min(ink, (bits > 1 ? 4 : 2) / zoom);
+}
+
+// Ribbon expansion depends on bit count. Wider buses share two weights.
+export function leadToken(bits: number) {
+  return `--gate-lead-${bits <= RIBBON_MAX_BITS ? bits : bits <= 16 ? 16 : 32}`;
+}
+
 /** Compact value of a bus for a hover or selection pill: "200 · 0xC8". */
 export function busValueText(v: number, u: number, bits: number) {
   const all = bits >= 32 ? 0xffffffff : 2 ** bits - 1;

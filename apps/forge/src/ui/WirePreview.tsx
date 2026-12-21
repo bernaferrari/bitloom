@@ -12,6 +12,7 @@ import { I } from "./icons";
 import "./wirePreview.css";
 
 export interface WirePreviewState {
+  waiting?: boolean;
   from: ConnectionPort | null;
   assessment: ConnectionAssessment | null;
   replacedDrivers: ConnectionPort[];
@@ -31,7 +32,9 @@ export function WirePreview({ state }: { state: WirePreviewState }) {
       ? connectionText(locale, "invalid")
       : assessment.status === "already-connected"
         ? connectionText(locale, "already")
-        : connectionText(locale, assessment.status === "replace" ? "replace" : "release");
+        : state.waiting
+          ? connectionText(locale, assessment.status === "replace" ? "tapReplace" : "tapConnect")
+          : connectionText(locale, assessment.status === "replace" ? "replace" : reattach ? "reconnect" : "release");
   return (
     <div
       className="cs-wire-preview"
@@ -55,18 +58,20 @@ export function WirePreview({ state }: { state: WirePreviewState }) {
         )}
         {title}
       </strong>
-      {reattach && assessment && reattach.held && <span className="cs-wire-preview-ports">{moveTitle}: {connectionPortDescription(locale, reattach.held)}</span>}
       <span className="cs-wire-preview-ports">
-        {assessment
+        {reattach?.held && assessment?.b
+          ? `${connectionPortDescription(locale, reattach.held)} → ${connectionPortDescription(locale, assessment.b)}`
+          : assessment
           ? connectionSummary(locale, assessment)
           : held
             ? connectionPortDescription(locale, held)
             : ""}
       </span>
       {reattach && !assessment && from && <span>{connectionText(locale, "fixed", { port: connectionPortDescription(locale, from) })} {choose}</span>}
-      {assessment && assessment.status !== "already-connected" && (
+      {assessment && (!assessment.ok || assessment.status === "replace") && (
         <span>{connectionMessage(locale, assessment, replacedDrivers)}</span>
       )}
+      {reattach && <small>{connectionText(locale, "originalRoute")}</small>}
       <small>{connectionText(locale, "cancel")}</small>
     </div>
   );

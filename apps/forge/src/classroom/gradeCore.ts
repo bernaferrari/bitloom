@@ -5,8 +5,7 @@
  * Pure on purpose: it imports only the model, the simulator and the timing model, never React,
  * storage or Vite features, so the server can load this file directly with tsx.
  *
- * The shape follows the shared grader API, `grade(project, spec) → { score, maxScore, tests[], metrics }`.
- * src/classroom/grade.ts prefers src/grading when that module exists and falls back to this one.
+ * Classroom v1 rows are independent combinational checks. Explicit clock sequences use src/grading.
  */
 import { LIBRARY } from "../model/library";
 import type { Circuit, Part, Project } from "../model/types";
@@ -176,9 +175,11 @@ export function grade(raw: GradeProject, spec: TestSpec, opts: GradeOptions = {}
       if (matches.length !== 1 || widthOf(matches[0]!) !== pin.bits) return empty(spec, "pin_mismatch");
     }
   }
-  const engine = new Engine();
+  let engine: Engine;
   try {
-    engine.compile(project, project.main);
+    const compiled = compileCombinational(project);
+    if (typeof compiled === "string") return empty(spec, compiled);
+    engine = compiled;
   } catch {
     return empty(spec, "malformed");
   }
@@ -228,13 +229,22 @@ export function grade(raw: GradeProject, spec: TestSpec, opts: GradeOptions = {}
 
 /* ---------- Tests from the teacher's board ---------- */
 
-export type SpecRefusal = "noSwitches" | "noLights" | "clocked" | "unplugged" | "tooMany";
+export type SpecRefusal = "noSwitches" | "noLights" | "clocked" | "feedback" | "unplugged" | "tooMany";
 
 function usesTime(project: GradeProject, id: string, seen = new Set<string>()): boolean {
   const c = project.circuits[id];
   if (!c || seen.has(id)) return false;
   seen.add(id);
   return c.parts.some((p) => p.kind === "clock" || LIBRARY[p.kind]?.category === "memory" || (p.kind === "chip" && usesTime(project, String(p.props?.circuit), seen)));
+}
+
+/** Both sides of a truth table must be independent of row order. The flattened
+ * engine catches feedback across chip boundaries even when the loop settles. */
+function compileCombinational(project: Project): Engine | "clocked" | "feedback" {
+  if (usesTime(project, project.main)) return "clocked";
+  const engine = new Engine();
+  engine.compile(project, project.main);
+  return engine.stats().loops ? "feedback" : engine;
 }
 
 /** The board's switches and lights, in reading order, with the labels the tests use. */
@@ -289,12 +299,11 @@ export function specFromBoard(project: Project): { ok: true; spec: TestSpec; pro
   const { inputs: ins, outputs: outs } = boundaryOf(named);
   if (!ins.length) return { ok: false, reason: "noSwitches" };
   if (!outs.length) return { ok: false, reason: "noLights" };
-  if (usesTime(named, named.main)) return { ok: false, reason: "clocked" };
   if (ins.length > SPEC_LIMITS.pins || outs.length > SPEC_LIMITS.pins) return { ok: false, reason: "tooMany" };
   const inputs = ins.map((p) => ({ label: p.label!, bits: widthOf(p) }));
   const outputs = outs.map((p) => ({ label: p.label!, bits: widthOf(p) }));
-  const engine = new Engine();
-  engine.compile(named, named.main);
+  const engine = compileCombinational(named);
+  if (typeof engine === "string") return { ok: false, reason: engine };
   const tests: TestVector[] = [];
   for (const row of inputRows(inputs)) {
     const set: Record<string, number> = {};

@@ -117,5 +117,18 @@ describe("Mini-Beta puzzles", () => {
       expect(g.size).toBeLessThanOrEqual(p.par.size);
       expect(g.steps).toBeLessThanOrEqual(p.par.steps);
     });
+  it("requires the helper to perform work and return via R2 for each value", () => {
+    const puzzle = PUZZLES.find((p) => p.id === "double-call")!;
+    const empty = puzzle.reference.replace("double: ADD(R0, R0, R0)", "double:").replace("OUT(R0)", "ADD(R0, R0, R0)\nOUT(R0)");
+    const wrongRegister = puzzle.reference.replaceAll("R2", "R1");
+    for (const source of [empty, wrongRegister]) {
+      const grade = gradeProgram(source, puzzle);
+      expect(grade.results[0]?.got).toEqual([2, 4, 42]);
+      expect(grade.results[0]?.why).toContain("JMP(R2)");
+      expect(grade.results[1]?.pass).toBe(true);
+    }
+    const alternate = puzzle.reference.replace("ADD(R0, R0, R0)", "ADD(R0, R0, R1)").replace("OUT(R0)", "OUT(R1)");
+    expect(gradeProgram(alternate, puzzle).pass).toBe(true);
+  });
   it("puzzle ids are unique", () => expect(new Set(PUZZLES.map((p) => p.id)).size).toBe(PUZZLES.length));
 });

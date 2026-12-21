@@ -1,9 +1,10 @@
+import { visibleParts } from "./editor-controls";
 import { expect, test } from "@playwright/test";
 import { resolve } from "node:path";
 
 test("a light branches from a wire without interrupting its destination", async ({ page }, info) => {
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); localStorage.setItem("forge:theme", "light"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const project = { id: "branch", name: "Observe a signal", main: "main", updatedAt: 0, circuits: { main: { id: "main", name: "Main", notes: [], parts: [
     { id: "source", kind: "switch", x: 0, y: 0, rot: 0, props: {}, label: "A" },
     { id: "end", kind: "led", x: 24, y: 0, rot: 0, props: {}, label: "Y" },
@@ -31,7 +32,7 @@ test("a light branches from a wire without interrupting its destination", async 
   await page.keyboard.press("ControlOrMeta+z");
   await expect(canvas.locator('[data-part="observer"] [data-light-state]')).toHaveAttribute("data-light-state", "unplugged");
   await expect(canvas.locator('[data-part="end"] [data-light-state]')).toHaveAttribute("data-light-state", "high");
-  await page.locator(".cs-parts-bar").getByRole("button", { name: "Light", exact: true }).click();
+  await visibleParts(page).getByRole("button", { name: "Light", exact: true }).click();
   await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2);
   await expect(page.locator("[data-light-branch-preview]")).toBeVisible();
   await page.mouse.click((a.x + b.x) / 2, (a.y + b.y) / 2);
@@ -67,7 +68,7 @@ test("a light branches from a wire without interrupting its destination", async 
 
 test("a Display adopts a bus width and branch mismatches offer a splitter", async ({ page }) => {
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const project = { id: "bus-tap", name: "Bus tap", main: "main", updatedAt: 0, circuits: { main: { id: "main", name: "Main", notes: [], parts: [
     { id: "source", kind: "number", x: 0, y: 0, rot: 0, props: { bits: 8 } },
     { id: "end", kind: "probe", x: 30, y: 0, rot: 0, props: { bits: 8 } },
@@ -83,7 +84,7 @@ test("a Display adopts a bus width and branch mismatches offer a splitter", asyn
   };
   const a = await pin("source", "o"), b = await pin("end", "i");
   const midpoint = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-  await page.locator(".cs-parts-bar").getByRole("button", { name: "Display", exact: true }).click();
+  await visibleParts(page).getByRole("button", { name: "Display", exact: true }).click();
   await page.mouse.move(midpoint.x, midpoint.y);
   await expect(page.locator("[data-light-branch-preview]")).toBeVisible();
   await page.mouse.click(midpoint.x, midpoint.y);

@@ -1,0 +1,108 @@
+[data-game-shelf] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px 10px;
+  container-type: inline-size;
+  margin-top: 16px;
+}
+[data-cart-cover] {
+  --sun: #ffdc75;
+  --ice: #7df1f1;
+  background: linear-gradient(180deg, #f9f8f3, #e5e1d7);
+  box-shadow:
+    inset 0 0 0 1px #bbb8af,
+    inset 0 3px 2px #fff,
+    0 3px 0 #ada99e,
+    0 5px 8px #17192317;
+  padding: 6px 6px 10px;
+  border-radius: 10px;
+  position: relative;
+  transition: transform 0.15s ease;
+}
+[data-cart-cover]::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 32%;
+  right: 32%;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, #b0aa9d 0 2px, #fff8 2px 3px, transparent 3px 6px);
+}
+[data-cart-cover="run"] {
+  --case: #103949;
+  --cart-light: #236979;
+  color: #72fcd8;
+}
+[data-cart-cover="art"] {
+  --case: #542344;
+  --cart-light: #91335b;
+  color: #ff92ae;
+}
+[data-cart-cover="loops"] {
+  --case: #312666;
+  --cart-light: #6147a5;
+  color: #c2aeff;
+}
+[data-cart-cover="crew"] {
+  --case: #233f78;
+  --cart-light: #2656a2;
+  color: #b2d7ff;
+}
+[data-cart-label] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  padding: 9px 6px 9px 10px;
+  border-radius: 5px;
+  min-height: 64px;
+  background:
+    linear-gradient(114deg, var(--case) 0 55%, transparent 55%),
+    linear-gradient(140deg, var(--case), var(--cart-light));
+  box-shadow: inset 0 1px 3px #0005;
+}
+[data-cart-label] > span {
+  display: grid;
+  justify-items: start;
+  min-width: 0;
+  gap: 4px;
+}
+[data-cart-label] strong {
+  font: 740 clamp(13px, 4.25cqw, 18px)/1.03 var(--font);
+  text-align: left;
+  letter-spacing: -0.035em;
+  color: white;
+}
+[data-machine] [data-cart-label] small {
+  font: 600 12px var(--mono);
+  color: inherit;
+}
+[data-cart-label] svg {
+  width: 32%;
+  max-width: 64px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 0 #12203f44);
+}
+@media (hover: hover) {
+  [data-cart-cover]:hover {
+    transform: translateY(-3px);
+  }
+}
+[data-cart-cover]:active {
+  transform: translateY(2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-cart-cover] {
+    transition: none;
+  }
+}
+@media (max-width: 540px) {
+  [data-cart-label] {
+    padding: 7px;
+    min-height: 54px;
+  }
+}
+[data-machine] [data-missions] [data-cart-label] small {
+  font: 600 13px var(--mono);
+  color: #f6f1ff;
+}

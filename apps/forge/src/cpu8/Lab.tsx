@@ -1,3 +1,4 @@
+import { FirstPrograms,firstDraft } from "./FirstPrograms";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Editor } from "../beta/BetaLab";
 import "../beta/beta.css";
@@ -23,6 +24,7 @@ import { highlightIsa } from "../isa/highlight";
 import { isaErrorMessage, isaUi } from "../isa/isaCopy";
 import { MINIBETA, loadIsa } from "../isa/persist";
 import { isOwnLanguage, type IsaSpec } from "../isa/spec";
+import { meetsTarget, readRecord, saveRecord, trialFor } from "./trials";
 import { useIsa } from "../isa/useIsa";
 
 /** The Mini-Beta you built in chapter 6 (your saved solution to the finale), if you have one. */
@@ -98,12 +100,18 @@ export function MiniBetaLab(props: {
   const spec = useIsa(MINIBETA);
   // the switch appears once you have a language of your own for the Mini-Beta
   const hasMine = !!loadIsa(MINIBETA);
-  const [picked, setPicked] = useState<Lang>(() => (localStorage.getItem(LANG_KEY) === "mine" ? "mine" : "beta"));
+  const [picked, setPicked] = useState<Lang>(() => {
+    try {
+      return localStorage.getItem(trialFor(props.puzzle.id) ? KEY(props.puzzle.id + ":lang") : LANG_KEY) === "mine" ? "mine" : "beta";
+    } catch {
+      return "beta";
+    }
+  });
   const lang: Lang = props.own ? "mine" : hasMine ? picked : "beta";
   const choose = (l: Lang) => {
     setPicked(l);
     try {
-      localStorage.setItem(LANG_KEY, l);
+      localStorage.setItem(trialFor(props.puzzle.id) ? KEY(props.puzzle.id + ":lang") : LANG_KEY, l);
     } catch {
       /* ignore */
     }
@@ -145,7 +153,14 @@ function LabBody({
     programUi(locale, key, vars);
   const mine = lang === "mine";
   const store = KEY(mine ? `${puzzle.id}:isa` : puzzle.id);
-  const [src, setSrc] = useState(() => localStorage.getItem(store) ?? (mine ? isaUi(locale, "starter") : u("starter")));
+  const trial = trialFor(puzzle.id);
+  const [best, setBest] = useState(() => trial ? readRecord(store) : null);
+  const [src, setSrc] = useState(() => {
+    let saved:string|null=null;
+    try{saved=localStorage.getItem(store);}catch{ /* manual editing remains available */ }
+    if (trial && !mine) return saved ?? trial.starter;
+    return mine?saved??isaUi(locale,"starter"):firstDraft(puzzle.id,locale,saved);
+  });
   const [testIdx, setTestIdx] = useState(0);
   const [grade, setGrade] = useState<ProgramGrade | null>(null);
   const [allOps, setAllOps] = useState(false);
@@ -186,7 +201,8 @@ function LabBody({
   }, [mine, spec, shownOps, locale]);
   /** The own-language puzzle only counts once the language really is yours. */
   const notYours = !!own && !isOwnLanguage(spec);
-  const passed = !!grade?.pass && !notYours;
+  const overBudget = !!trial && !!grade?.pass && !meetsTarget(grade, puzzle);
+  const passed = !!grade?.pass && !notYours && !overBudget;
   const stars = grade && passed ? programStars(grade, puzzle) : 0;
 
   useEffect(() => {
@@ -202,10 +218,11 @@ function LabBody({
   const check = (auto = false) => {
     const g: ProgramGrade = prog.errors.length ? { pass: false, size: prog.words.length, steps: 0, results: [] } : gradeWords(prog.words, puzzle);
     setGrade(g);
-    const ok = g.pass && !notYours;
+    if (trial && g.pass) setBest(saveRecord(store, src, g, best, trial.par));
+    const ok = g.pass && !notYours && (!trial || meetsTarget(g, puzzle));
     sfx(ok ? "success" : "fail");
     if (ok) onSolved?.(g, programStars(g, puzzle));
-    else if (!auto) {
+    else if (!auto && !g.pass) {
       // show the first failing test on the machine, so the mismatch is right there
       const bad = g.results.findIndex((r) => !r.pass);
       if (bad >= 0) {
@@ -230,7 +247,7 @@ function LabBody({
     void resultRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [grade]);
   /** A Run that reaches the end grades every test: a passing run is a solved program. */
-  const ended = !!run.m && !run.playing && (run.m.halted || run.m.starved || run.m.steps >= 10_000);
+  const ended = !!run.m && !run.playing && run.m.finished;
   useEffect(() => {
     if (ended && !grade && !prog.errors.length) check(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -248,8 +265,9 @@ function LabBody({
   /** Add an instruction on its own line at the cursor. */
   const insert = (template: string) => {
     const ta = codeRef.current?.querySelector("textarea");
-    // until you've clicked into the code, new lines go at the end, after the comments
-    const at = ta && typed.current ? ta.selectionStart : src.length;
+    // Insert before the terminating HALT unless the player selected a position.
+    const tail = mine?-1:src.search(/^[ \t]*HALT\s*\(/im);
+    const at = ta && typed.current ? ta.selectionStart : tail>=0?tail:src.length;
     const before = src.slice(0, at);
     const after = src.slice(at);
     const lead = before === "" || before.endsWith("\n") ? "" : "\n";
@@ -264,6 +282,27 @@ function LabBody({
 
   return (
     <div className="cs-cpu-lab">
+      {trial && (
+        <section data-trial-meter="" aria-label={u("sprints")}>
+          <strong>{u("faster")}</strong>
+          <div data-trial-cost="">
+            <span>{u("costSize")}</span>
+            <s>{trial.initial.size}</s>
+            <b>{u("target")} ≤ {trial.par.size}</b>
+          </div>
+          <div data-trial-cost="">
+            <span>{u("costSteps")}</span>
+            <s>{trial.initial.steps}</s>
+            <b>{u("target")} ≤ {trial.par.steps}</b>
+          </div>
+          {best && (
+            <details>
+              <summary>{u("record")} · {u("costSteps")} {best.steps} · {u("costSize")} {best.size}</summary>
+              <pre>{best.src}</pre>
+            </details>
+          )}
+        </section>
+      )}
       <section className="cs-cpu-code" ref={codeRef}>
         <div className="cs-cpu-code-head">
           <b>{u("code")}</b>
@@ -283,8 +322,9 @@ function LabBody({
           </div>
         )}
         <div className="bl cs-cpu-editor" onFocus={() => (typed.current = true)}>
-          <Editor value={src} onChange={setSrc} errorLines={errorLines} pcLine={pcLine} hl={hl} />
+          <Editor label={u("code")} value={src} onChange={setSrc} errorLines={errorLines} pcLine={pcLine} hl={hl} />
         </div>
+        {!mine&&<FirstPrograms id={puzzle.id} locale={locale} source={src} change={setSrc} empty={!prog.words.length&&!prog.errors.length}/>}
         {prog.errors.length > 0 && (
           <div className="cs-cpu-errors" role="alert">
             {prog.errors.slice(0, 4).map((e, i) => (
@@ -318,17 +358,17 @@ function LabBody({
       <section className="cs-cpu-side">
         <div className="cs-cpu-controls">
           <div className="cs-cpu-transport" role="group" aria-label={u("machine")}>
-            <button type="button" className="cs-cpu-btn" onClick={step}>
+            <button type="button" className="cs-cpu-btn" disabled={!prog.words.length} onClick={step}>
               <I.step size={16} /> {u("step")}
             </button>
-            <button type="button" className="cs-cpu-btn" data-variant={passed ? undefined : "primary"} onClick={play} aria-pressed={run.playing} title={u("autoChecked")}>
+            <button type="button" className="cs-cpu-btn" data-variant={passed ? undefined : "primary"} onClick={play} disabled={!prog.words.length} aria-pressed={run.playing} title={u("autoChecked")}>
               {run.playing ? <I.pause size={16} /> : <I.play size={16} />} {run.playing ? u("pause") : u("run")}
             </button>
             <button type="button" className="cs-cpu-btn" data-variant="ghost" onClick={run.reset} disabled={!run.m}>
               <I.reset size={16} /> {u("reset")}
             </button>
           </div>
-          <button type="button" className="cs-cpu-btn" onClick={() => check()}>
+          <button type="button" className="cs-cpu-btn" disabled={!prog.words.length} onClick={() => check()}>
             <I.check size={16} /> {u("check")}
           </button>
         </div>
@@ -366,13 +406,13 @@ function LabBody({
         />
 
         {grade && (
-          <div className="cs-cpu-result" data-pass={passed || undefined} data-almost={(grade.pass && notYours) || undefined} role="status" ref={resultRef}>
+          <div className="cs-cpu-result" data-pass={passed || undefined} data-almost={(grade.pass && notYours) || overBudget || undefined} role="status" ref={resultRef}>
             <div className="cs-cpu-result-head">
               <b>
                 {grade.pass && notYours
                   ? isaUi(locale, "needOwnTitle")
                   : grade.pass
-                    ? u("works")
+                    ? trial ? u(overBudget ? "overBudget" : "trialWon") : u("works")
                     : grade.results.length
                       ? u("failsTests", { n: grade.results.filter((r) => !r.pass).length, total: grade.results.length })
                       : prog.errors[0]
@@ -395,17 +435,17 @@ function LabBody({
                   <div data-par={grade.size <= puzzle.par.size || undefined}>
                     <small>{u("costSize")}</small>
                     <b>{grade.size}</b>
-                    <span>{u("costPar", { n: puzzle.par.size })}</span>
+                    <span>{trial ? u("target") + " ≤ " + puzzle.par.size : u("costPar", { n: puzzle.par.size })}</span>
                   </div>
                   <div data-par={grade.steps <= puzzle.par.steps || undefined}>
                     <small>{u("costSteps")}</small>
                     <b>{grade.steps}</b>
-                    <span>{u("costPar", { n: puzzle.par.steps })}</span>
+                    <span>{trial ? u("target") + " ≤ " + puzzle.par.steps : u("costPar", { n: puzzle.par.steps })}</span>
                   </div>
                 </div>
                 {own && <p className="cs-cpu-result-note">{isaUi(locale, "ownPassed", { name: spec.name })}</p>}
-                {stars < 3 && <p className="cs-cpu-result-note">{u("starsRule", { n: puzzle.par.size })}</p>}
-                {next && (
+                {!trial && stars < 3 && <p className="cs-cpu-result-note">{u("starsRule", { n: puzzle.par.size })}</p>}
+                {next && passed && (
                   <button type="button" className="cs-cpu-btn" data-variant="primary" onClick={next.go}>
                     {next.label} <I.arrowRight size={16} />
                   </button>
@@ -422,7 +462,7 @@ function LabBody({
         )}
 
         {cpu && (
-          <button type="button" className="cs-cpu-btn" onClick={runOnCpu} disabled={prog.errors.length > 0} title={u("runMineHint")}>
+          <button type="button" className="cs-cpu-btn" onClick={runOnCpu} disabled={!prog.words.length || prog.errors.length > 0} title={u("runMineHint")}>
             <I.chip size={16} /> {u("runMine")}
           </button>
         )}

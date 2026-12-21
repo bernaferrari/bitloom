@@ -7,6 +7,10 @@
   "main": "dist-electron/main.js",
   "scripts": {
     "dev": "electron-vite dev",
+    "build:machine": "pnpm --dir ../forge exec vite build --outDir ../desktop/out/machine/renderer --emptyOutDir && node scripts/build-machine.mjs",
+    "play:machine": "electron out/machine",
+    "smoke:machine": "electron out/machine --machine-smoke",
+    "pack:machine": "pnpm run build:machine && node scripts/pack-machine.mjs",
     "build": "electron-vite build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "tsc -p tsconfig.json --noEmit",

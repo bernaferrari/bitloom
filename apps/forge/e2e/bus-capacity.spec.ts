@@ -14,7 +14,7 @@ const project: Project = { id: "capacity", name: "Wire capacity", main: "c", upd
 
 test("bus capacities stay visually distinct on the real canvas", async ({ page }, info) => {
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open file", exact: true }).click();
   await (await chooser).setFiles({ name: "capacity.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(project)) });

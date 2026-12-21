@@ -56,6 +56,9 @@ export interface CpuCycle {
   /** What the reference did on this cycle. */
   want: { pc: number; out?: number; inrd: boolean; nextPc: number };
   ok: boolean;
+  registers?: Val[];
+  write?: {reg:number; value:number};
+  mismatch?: {reg:number; expected:number; actual:Val};
 }
 
 export interface CpuFailure {
@@ -85,6 +88,8 @@ export interface HarnessOptions {
   comparePc?: boolean;
   /** Keep at most this many cycles in the trace (default 600). */
   keep?: number;
+  /** Optional internal register probes in an editable machine. */
+  registers?: readonly string[];
 }
 
 /** ADD(R3, R3, R3): writes nothing. Fed while RST is high, so the reset cycle can't change any state. */
@@ -216,6 +221,11 @@ export function runCpu(project: Project, rom: number[], inputs: number[], name =
     const out = read(outs.OUT, 8);
     const inrd = outs.INRD ? read(outs.INRD, 1) : 0;
 
+    const readRegisters = () => opts.registers?.map(key => {
+      const q = e.value(e.nodeByKey.get(key)?.outs[0] ?? -1, 8);
+      return q.u ? "X" as const : q.v;
+    });
+    const registers = readRegisters();
     const aVal = ref.regs[decode(word).ra] ?? 0;
     const step = ref.step();
     const want = { pc: step.pc, ...(step.out !== undefined ? { out: step.out } : {}), inrd: step.mem?.kind === "read" && step.mem.addr === IN_ADDR, nextPc: ref.pc };
@@ -225,6 +235,10 @@ export function runCpu(project: Project, rom: number[], inputs: number[], name =
     const nextPc = read(outs.PC, 8);
     set(ins.CLK, 0);
     const cyc: CpuCycle = { n, pc, word, text, ...(input !== undefined ? { input } : {}), outen, out, inrd, nextPc, want, ok: true };
+    if (registers) {
+      cyc.registers = registers;
+      cyc.write = step.wrote;
+    }
     if (run.cycles.length < keep) run.cycles.push(cyc);
     const at = run.cycles.indexOf(cyc);
     if (outen === 1 && out !== "X") run.got.push(out);
@@ -258,7 +272,16 @@ export function runCpu(project: Project, rom: number[], inputs: number[], name =
         else message = `${where}, PC should go on to ${want.nextPc}, but your CPU went to ${to}.`;
         return fail(at, message, cause ?? (nextPc === pc ? "Every clock edge, PC should load PC + 1 (unless a branch is taken)." : undefined));
       }
-      // values that go into registers aren't visible yet: they're checked when they reach OUT or a branch
+      // When the machine exposes its registers, catch bad writes at the
+      // edge itself, even if the value never reaches a branch or output.
+      if (registers) {
+        const after = readRegisters()!;
+        const r = after.findIndex((actual,i) => actual !== ref.regs[i]);
+        if (r >= 0) {
+          cyc.mismatch = {reg:r, expected:ref.regs[r]!, actual:after[r]!};
+          return fail(at, `${where}, R${r} should hold ${ref.regs[r]} but holds ${after[r]}.`, step.wrote?.reg === r ? "Check the write data and enable at the register." : "This register should have kept its value. Check its enable.");
+        }
+      }
       if (step.halted) break;
     } else if (nextPc === pc && isSelfBranch(word, pc)) break;
   }

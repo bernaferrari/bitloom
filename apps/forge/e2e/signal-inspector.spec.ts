@@ -69,14 +69,14 @@ test("the Inspector follows a live four-bit shader without moving the camera or 
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const file = page.waitForEvent("filechooser");
   await activate(page.getByRole("button", { name: "Open file", exact: true }), touch);
   await (await file).setFiles({ name: "shader.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
   await expect(page.getByRole("textbox", { name: "Circuit name", exact: true })).toHaveValue(fixture.name);
   await selectView(page, "Schematic", touch);
 
-  const dialog = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Circuit map", exact: true });
   const components = dialog.getByRole("combobox", { name: "Component", exact: true });
   await openCircuitNavigator(page, touch);
   await components.selectOption("x");
@@ -162,13 +162,13 @@ test("Workshop Properties stays open while a learner follows connected ports", a
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const file = page.waitForEvent("filechooser");
   await activate(page.getByRole("button", { name: "Open file", exact: true }), touch);
   await (await file).setFiles({ name: "workshop-shader.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ ...fixture, workshop: true })) });
   await expect(page.locator(".editor.gm")).toBeVisible();
   await openCircuitNavigator(page, touch);
-  const dialog = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Circuit map", exact: true });
   const components = dialog.getByRole("combobox", { name: "Component", exact: true });
   await components.selectOption("x");
   await dialog.getByRole("spinbutton", { name: "Input value", exact: true }).fill("7");

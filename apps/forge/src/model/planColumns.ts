@@ -1,15 +1,21 @@
-/** Choose a trunk column; overlap counts are nonnegative and equal costs prefer the leftmost. */
+/** Choose a trunk column; overlaps and extra penalties are nonnegative. Ties prefer the leftmost. */
 export function chooseRouteColumn(
   lo: number,
   hi: number,
   target: number,
   overlaps: (column: number) => number,
+  extraPenalty?: (column: number) => number,
 ): number {
   const ideal = Math.min(Math.max(target, lo), hi);
   let pick = ideal;
   let best = Infinity;
   const inspect = (column: number) => {
-    const cost = overlaps(column) * 1000 + Math.abs(column - ideal);
+    const distance = Math.abs(column - ideal);
+    const base = overlaps(column);
+    // A proximity penalty can only increase the score. Skip the expensive
+    // junction checks once the cheaper score alone has lost this column.
+    if (base * 1000 + distance > best) return;
+    const cost = (base + (extraPenalty?.(column) ?? 0)) * 1000 + distance;
     if (cost < best || (cost === best && column < pick)) {
       best = cost;
       pick = column;

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { ViewMode } from "../../model/types";
 import { editor, loadProject } from "../../state/editor";
-import { placeHeld } from "./placing";
+import { cancelPlacing, placeHeld, startPlacing } from "./placing";
 import { finishPlacement } from "./placementMode";
 
 const before = editor.get();
@@ -25,6 +25,24 @@ function setup(view: ViewMode, mode: "lesson" | "free" | "workshop") {
 
 describe("placement to wiring transition", () => {
   for (const view of ["2d", "iso", "3d"] as const) {
+    it(`${view}: a visible repeat choice keeps placing until cancelled and each drop remains undoable`, () => {
+      setup(view, "free");
+      editor.set({ placing: { ...editor.get().placing!, repeat: true } });
+      const first = placeHeld(10, 4);
+      finishPlacement(first);
+      const second = placeHeld(18, 4);
+      finishPlacement(second);
+      expect(editor.get().placing?.repeat).toBe(true);
+      expect(editor.get().selection).toEqual([]);
+      expect(editor.get().project.circuits.main!.parts).toHaveLength(2);
+      expect(editor.get().past).toHaveLength(2);
+      cancelPlacing();
+      startPlacing({ kind: "and" });
+      expect(editor.get().placing?.repeat).toBeFalsy();
+      finishPlacement(placeHeld(26, 4));
+      expect(editor.get().placing).toBeNull();
+    });
+
     it(`${view}: drops one lesson/free-design part and selects it so the next action can wire its ports`, () => {
       for (const mode of ["lesson", "free"] as const) {
         setup(view, mode);

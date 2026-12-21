@@ -44,7 +44,7 @@ const NAND_CHAPTER = 1;
 export const ACHIEVEMENTS: Achievement[] = [
   { id: "first", mark: "1", title: t("First light", "Primeira luz"), detail: t("Solve your first puzzle.", "Resolva seu primeiro desafio.") },
   { id: "par", mark: "★★★", title: t("On par", "No par"), detail: t("Match our best design on any puzzle.", "Iguale nosso melhor projeto em qualquer desafio.") },
-  { id: "beat", mark: "<", title: t("Better than ours", "Melhor que o nosso"), detail: t("Beat our best design on a puzzle.", "Supere nosso melhor projeto em um desafio.") },
+  { id: "beat", mark: "<", title: t("Under par", "Abaixo da meta"), detail: t("Solve a puzzle below its target score.", "Resolva um desafio abaixo da meta.") },
   { id: "improve", mark: "↻", title: t("Back for more", "De volta para melhorar"), detail: t("Improve your own best score on a solved puzzle.", "Melhore sua própria pontuação em um desafio já resolvido.") },
   {
     id: "nandSweep",

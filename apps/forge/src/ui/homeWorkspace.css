@@ -239,6 +239,16 @@
   fill: var(--text);
   font: 600 12px var(--mono);
 }
+.cs-home-board-foot button {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: 6px;
+  min-height: 34px;
+  align-items: center;
+  font-weight: 650;
+  color: var(--accent-2);
+}
+.cs-home-board-foot button:hover { text-decoration: underline; }
 .cs-home-board-foot {
   color: var(--text-3);
   font-size: var(--text-xs);
@@ -864,3 +874,39 @@
 
 .cs-home-logisim-ask { color: var(--text-2); }
 .cs-home-foot-line { max-width: 65ch; }
+@media(max-width:600px) {
+  .cs-home-top .cs-home-brand span { display: none; }
+  .cs-home-top .cs-home-toplink, .cs-home-top .title-link { padding: 0; justify-content: center; min-width: 40px; }
+  .cs-home-top > .cs-home-spacer + [data-destinations] + .cs-home-spacer { display: none; }
+}
+
+/* Returning builders land in their files, with learning available below examples. */
+[data-library-heading], [data-library-learning] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+[data-library-heading] { margin-top: clamp(24px, 4vw, 54px); }
+[data-library-heading] div { margin-right: auto; }
+[data-library-heading] h1 {
+  margin: 0;
+  font: 650 clamp(23px, 2.2vw, 32px)/1.25 var(--font);
+  letter-spacing: -.035em;
+}
+[data-library-heading] p { margin: 6px 0 0; font-size: 14px; color: var(--text-2); }
+[data-library-heading] .btn.primary { gap: 7px; padding: 0 16px; min-height: 40px; border-radius: 9px; }
+[data-library-learning] .cs-home-stats { margin: 0; }
+.cs-home-workspace[data-library] .cs-home-card { border-radius: 12px; }
+.cs-home-workspace[data-library] .cs-home-thumb {
+  border-radius: 11px 11px 0 0;
+  overflow: hidden;
+  background-color: var(--canvas);
+}
+.cs-home-thumb-svg .cs-switch-track, .cs-home-thumb-svg .cs-switch-knob rect { rx: 9px; }
+.cs-home-thumb-svg .cs-switch-knob rect { stroke: none; }
+.cs-home-thumb-svg .cs-switch-track { stroke: transparent; }
+.cs-home-thumb-svg [data-switch-state="on"] .cs-switch-track { fill: var(--sig-high); }
+.cs-home-thumb-svg [data-switch-state="off"] .cs-switch-track { fill: var(--sig-low); }
+.cs-home-thumb-svg [data-track-finish] { display: none; }

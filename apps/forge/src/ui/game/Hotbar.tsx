@@ -1,3 +1,4 @@
+import {useTileDrag} from "./useTileDrag";
 import { useEffect, useMemo } from "react";
 import { CATEGORY_ORDER, LIBRARY } from "../../model/library";
 import { friendlyName } from "../../render/PartBody";
@@ -10,7 +11,7 @@ import { ChipTileArt } from "../PartsBar";
 import { PartPreview, useAvailable, type Available } from "../PartPreview";
 import { usePartText, useT } from "../useT";
 import "../partsBar.css";
-import { cycleHotbarPage, hotbarStore, registerSlots, rotatePlacing, cancelPlacing, seenStore, slotKey, startPlacing } from "./placing";
+import { cycleHotbarPage, hotbarStore, registerSlots, rotatePlacing, cancelPlacing, seenStore, slotKey } from "./placing";
 
 const PAGE_SIZE = 10;
 
@@ -51,6 +52,8 @@ function usePages(): Page[] {
 }
 
 export function Hotbar() {
+  const tileDrag=useTileDrag();
+  const touch=globalThis.matchMedia?.("(pointer: coarse)").matches;
   const t = useT();
   const pt = usePartText();
   const locale = useStore(editor, (s) => s.locale);
@@ -67,6 +70,7 @@ export function Hotbar() {
   useEffect(() => registerSlots(page.items), [page]);
 
   const inLevel = useStore(editor, (s) => !!s.project.levelId);
+  const machine = useStore(editor, s=>s.machineMode === "level");
   const tutorialNand = useStore(editor, (s) => s.project.levelId === "not" && s.active === s.project.main && !s.project.circuits[s.project.main]?.parts.some((p) => p.kind === "nand"));
   const workshopLocked = useWorkshopLocked();
   // a level that needs no parts (just wires) shows no hotbar at all; nor does a Workshop that has not opened yet
@@ -81,12 +85,12 @@ export function Hotbar() {
     <div className="gm-hotbar-wrap cs-hotbar-wrap">
       {placing && (
         <div className="cs-place-hint" role="status">
-          <span className="cs-place-hint-text">{t(inLevel ? "placement.singleHint" : "gm.placeHint")}</span>
+          <span className="cs-place-hint-text">{t(touch && inLevel ? "placement.touchHint" : inLevel ? "placement.singleHint" : "gm.placeHint")}</span>
           <button type="button" className="cs-place-hint-btn" onClick={() => rotatePlacing(1)}>
-            <I.rotate size={14} aria-hidden /> {t("gm.rotate")} <kbd>R</kbd>
+            <I.rotate size={14} aria-hidden /> {t("gm.rotate")} {!touch&&<kbd>R</kbd>}
           </button>
           <button type="button" className="cs-place-hint-btn" onClick={cancelPlacing}>
-            <I.x size={14} aria-hidden /> {t("placement.cancel")} <kbd>Esc</kbd>
+            <I.x size={14} aria-hidden /> {t("placement.cancel")} {!touch&&<kbd>Esc</kbd>}
           </button>
         </div>
       )}
@@ -129,18 +133,19 @@ export function Hotbar() {
             <button
               type="button"
               key={slotKey(a)}
+              data-earned-slot={machine && a.chip && isNew ? "" : undefined}
               className={`cs-slot${on ? " on" : ""}${pulseNand && a.kind === "nand" && !a.chip ? " cs-slot-pulse" : ""}`}
               aria-pressed={on}
               aria-label={`${name}${friendly ? ` · ${friendly}` : ""}${key ? ` (${key})` : ""}`}
               title={`${name}${friendly ? ` · ${friendly}` : ""}${key ? `  ${key}` : ""}`}
-              onClick={() => startPlacing(a)}
+              {...tileDrag(a)}
               draggable
               onDragStart={(e) => {
                 e.dataTransfer.setData(DND_TYPE, JSON.stringify({ kind: a.kind, chip: a.chip?.id }));
                 e.dataTransfer.effectAllowed = "copy";
               }}
             >
-              {key && <kbd className="cs-slot-key" aria-hidden>{key}</kbd>}
+              {key && !touch && <kbd className="cs-slot-key" aria-hidden>{key}</kbd>}
               {isNew && <span className="cs-slot-new" aria-hidden />}
               <span className="cs-slot-art" aria-hidden>
                 {a.chip ? <ChipTileArt chip={a.chip} /> : <PartPreview kind={a.kind} />}

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
-import { openAnalyze } from "./editor-controls";
+import { openAnalyze, visibleParts } from "./editor-controls";
 
 test.use({ actionTimeout: 10_000 });
 
@@ -9,7 +9,7 @@ for (const theme of ["light", "dark"]) test(`Home, teachers, searchable Help and
   test.setTimeout(120_000);
   await page.addInitScript(theme => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); localStorage.setItem("forge:theme", theme); }, theme);
   const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
-  await page.goto("/");
+  await page.goto("/#/");
   const directory = resolve(info.config.rootDir, "../../../docs/release-evidence/images"); await mkdir(directory, { recursive: true });
   await expect(page.getByRole("heading", { name: "Why Forge", exact: true })).toBeVisible();
   await expect(page.locator(".cs-home-top").getByRole("button", { name: "Help", exact: true })).toBeVisible();
@@ -31,8 +31,8 @@ for (const theme of ["light", "dark"]) test(`Home, teachers, searchable Help and
   await page.getByRole("button", { name: "Clear search", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Keyboard reference", exact: true })).toBeVisible();
   await page.screenshot({ path: resolve(directory, `forge-help-${theme}-${info.project.name}.png`), fullPage: true });
-  await page.getByRole("button", { name: "For teachers", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "From the first light to a whole machine.", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Teach", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Create a circuit activity", exact: true })).toBeVisible();
   await expect(page.getByText("This browser is in local mode", { exact: true })).toBeVisible();
   await page.screenshot({ path: resolve(directory, `forge-teachers-${theme}-${info.project.name}.png`), fullPage: true });
   await page.getByRole("button", { name: "Home", exact: true }).click();
@@ -46,8 +46,8 @@ for (const theme of ["light", "dark"]) test(`Home, teachers, searchable Help and
   const chooser = page.waitForEvent("filechooser"); await page.getByRole("button", { name: "Open file", exact: true }).first().click();
   await (await chooser).setFiles({ name: "power-tools.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
   // Core controls must be understandable without hover, and estimates stay opt-in.
-  await expect(page.locator(".cs-parts-all .cs-parts-tile-name")).toBeVisible();
-  await expect(page.locator('.cs-parts-bar button[aria-label="AND"] .cs-parts-tile-name')).toBeVisible();
+  await expect(visibleParts(page).getByText("All parts", { exact: true })).toBeVisible();
+  await expect(visibleParts(page).getByRole("button", { name: "AND", exact: true }).locator("span:not([aria-hidden])").filter({ hasText: /^AND$/ })).toBeVisible();
   await expect(page.locator(".cs-editor-dock .cs-dock-cost")).toHaveCount(0);
   await page.getByRole("button", { name: "All parts", exact: true }).click();
   const catalog = page.getByRole("dialog", { name: "All parts", exact: true });
@@ -77,14 +77,14 @@ for (const theme of ["light", "dark"]) test(`Home, teachers, searchable Help and
   await expect(invertedB).toHaveJSProperty("indeterminate", true);
   await page.screenshot({ path: resolve(directory, `forge-properties-${theme}-${info.project.name}.png`) });
   // On a narrow canvas, dismiss the floating properties card before choosing the part behind it.
-  if (info.project.use.hasTouch) await page.getByRole("button", { name: "Close panel", exact: true }).click();
+  if (await page.locator('.cs-pro-workspace-panels[data-docked="false"]').isVisible()) await page.getByRole("button", { name: "Close panel", exact: true }).click();
   await page.locator('.canvas [data-part="rom"]').click();
   await page.locator(".cs-debug-memory summary").click();
   const word = page.getByRole("textbox", { name: "Address 0", exact: true });
   await word.fill("A5"); await word.press("Enter"); await expect(word).toHaveValue("A5");
   await page.screenshot({ path: resolve(directory, `forge-memory-${theme}-${info.project.name}.png`) });
   // Wires are canvas-painted; their SVG hit path exists only while hovered or selected.
-  if (info.project.use.hasTouch) await page.getByRole("button", { name: "Close panel", exact: true }).click();
+  if (await page.locator('.cs-pro-workspace-panels[data-docked="false"]').isVisible()) await page.getByRole("button", { name: "Close panel", exact: true }).click();
   // This straight 8-bit fixture wire runs from (3,1) to (12,1) in grid units.
   const wirePoint = await page.locator("svg.canvas").evaluate(svg => {
     const world = svg.querySelector("g[transform]") as SVGGElement;

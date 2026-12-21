@@ -58,12 +58,14 @@ function highlight(src: string) {
 
 /** Code editor with a line gutter (errors, the line being executed). Shared by the Beta and Mini-Beta labs. */
 export function Editor({
+  label = "Assembly",
   value,
   onChange,
   errorLines,
   pcLine,
   hl = highlight,
 }: {
+  label?: string;
   value: string;
   onChange: (v: string) => void;
   errorLines: Set<number>;
@@ -97,6 +99,7 @@ export function Editor({
       <div className="bl-code">
         <pre ref={pre} aria-hidden dangerouslySetInnerHTML={{ __html: hl(value) + "\n" }} />
         <textarea
+          aria-label={label}
           ref={ta}
           value={value}
           spellCheck={false}

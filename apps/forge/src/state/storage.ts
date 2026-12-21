@@ -1,5 +1,6 @@
+import { persistentProject } from "./explorationSnapshot";
 import type { Circuit, Project } from "../model/types";
-import { editor, toast } from "./editor";
+import { editor, engine, toast } from "./editor";
 import { repairProject } from "./saves";
 import { translate } from "../i18n";
 import { readCircuitDemo, type CircuitDemo } from "../model/circuitDemo";
@@ -57,6 +58,7 @@ export function loadStored(id: string): Project | null {
 }
 
 export function saveProject(p: Project) {
+  p = persistentProject(p);
   // Reopened exploration drafts are standalone editors, never campaign/factory controllers.
   const { levelId: _level, workshop: _workshop, ...standalone } = p;
   const saved: Project = p.sandbox ? standalone : p;
@@ -129,11 +131,23 @@ export function openWithoutSaving(project: Project) {
 }
 
 const flushProject = (p: Project) => {
-  if (pristine.has(p)) return;
+  if (pristine.has(p)) return true;
   const main = p.circuits[p.main];
-  if (!main || (!main.parts.length && !main.notes.length && !p.levelId)) return;
-  if (saveProject(p)) lastSaved = p;
+  if (!main || (!main.parts.length && !main.notes.length && !p.levelId)) return true;
+  if (!saveProject(p)) return false;
+  lastSaved = p;
+  return true;
 };
+
+/** Finish the pending edit before leaving, without saving untouched examples. */
+export function flushPendingSave() {
+  clearTimeout(timer);
+  if (!queued) return true;
+  if (!flushProject(queued)) return false;
+  queued = null;
+  return true;
+}
+if (typeof window !== "undefined") window.addEventListener("pagehide", flushPendingSave);
 editor.subscribe(() => {
   const s = editor.get();
   const pending = queued;
@@ -146,8 +160,7 @@ editor.subscribe(() => {
   timer = setTimeout(() => {
     // A queued save belongs to this exact version, never to a later project or screen.
     if (queued !== p) return;
-    queued = null;
-    flushProject(p);
+    flushPendingSave();
   }, 400);
 });
 
@@ -174,13 +187,14 @@ async function inflate(b64: string) {
  */
 export async function shareLink(p: Project, demo?: CircuitDemo) {
   if (!demo) {
-    const { makeShareLink, shareUrl } = await import("./share");
+    const { makeShareLink, shareInputs, shareUrl } = await import("./share");
     const { MAX_READ_CHARS } = await import("./shareCodec");
-    const link = await makeShareLink(p);
+    const inputs = !p.levelId && p === editor.get().project ? shareInputs(p, engine) : undefined;
+    const link = await makeShareLink(p, undefined, { inputs });
     if (link.ok) return link.url;
     // Over the comfortable size: still hand it out while it can open; past that, say so.
     const { encodeShare } = await import("./share");
-    const body = await encodeShare({ kind: p.levelId ? "solution" : "circuit", project: p, levelId: p.levelId });
+    const body = await encodeShare({ kind: p.levelId ? "solution" : "circuit", project: p, levelId: p.levelId, inputs });
     if (body.length <= MAX_READ_CHARS) return shareUrl(body);
     const { shareText } = await import("../ui/share/shareCopy");
     toast(shareText(editor.get().locale, "tooBig"), "warn");

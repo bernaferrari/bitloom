@@ -126,7 +126,7 @@
   flex: none;
   font: 500 var(--text-xs)/1 var(--mono);
   font-variant-numeric: tabular-nums;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 .cs-game-title-text {
   overflow: hidden;
@@ -1551,3 +1551,5 @@
     width: min(460px, calc(100% - 2 * var(--game-gap)));
   }
 }
+
+.editor[data-machine-level] { --text-3: var(--text-2); }

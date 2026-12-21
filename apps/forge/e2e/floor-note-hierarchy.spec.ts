@@ -30,7 +30,7 @@ test("floor notes retain their content and anchors while close-up typography rec
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   for (const example of ["GPU: XOR shader", "Half adder"]) {
     if (example.startsWith("GPU")) await openLegacyFlatGpu(page);
     else await page.getByRole("button", { name: `Open ${example}`, exact: true }).click();

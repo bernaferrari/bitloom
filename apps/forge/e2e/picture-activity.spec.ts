@@ -3,7 +3,7 @@ import { openCircuitNavigator } from "./editor-controls";
 
 test("an independent prediction leads to an editable machine and a real complete frame", async ({ page }, info) => {
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   await page.getByRole("button", { name: "Open GPU: XOR shader", exact: true }).click();
   const guide = page.getByRole("region", { name: "Make a picture", exact: true });
   await expect(guide).toBeVisible();
@@ -37,7 +37,7 @@ test("picture guidance tucks away, keeps a draft and returns after reopening the
     if (!sessionStorage.getItem("picture-guide-visit")) { localStorage.clear(); sessionStorage.setItem("picture-guide-visit", "yes"); }
     localStorage.setItem("forge:locale", "en");
   });
-  await page.goto("/");
+  await page.goto("/#/");
   await activate(page.getByRole("button", { name: "Open GPU: XOR shader", exact: true }));
   await activate(page.getByRole("button", { name: "Pause", exact: true }));
   const guide = page.getByRole("region", { name: "Make a picture", exact: true });
@@ -79,7 +79,7 @@ test("picture guidance tucks away, keeps a draft and returns after reopening the
 
 test("a selected pixel captures its real write and pauses on request", async ({ page }, info) => {
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   await page.getByRole("button", { name: "Open GPU: XOR shader", exact: true }).click();
   await page.getByRole("button", { name: "Pause", exact: true }).click();
   const display = await page.evaluate(async () => {
@@ -88,7 +88,7 @@ test("a selected pixel captures its real write and pauses on request", async ({ 
     return editor.get().project.pictureActivity.display as string;
   });
   await openCircuitNavigator(page, !!info.project.use.hasTouch);
-  const navigator = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+  const navigator = page.getByRole("dialog", { name: "Circuit map", exact: true });
   await navigator.getByRole("combobox", { name: "Component", exact: true }).selectOption(display);
   await navigator.getByRole("button", { name: "Back to circuit", exact: true }).click();
   const pixels = page.locator(".cs-pixel-inspector");

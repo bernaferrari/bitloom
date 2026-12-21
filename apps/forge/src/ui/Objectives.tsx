@@ -25,11 +25,13 @@ let known: Set<string> | null = null;
 export function notifyProgress() {
   const st = researchState();
   const doneNow = new Set([...st].filter(([, s]) => s === "done").map(([id]) => id));
-  if (known) {
+  if (known && editor.get().machineMode !== "level") {
     const fresh = [...doneNow].filter((id) => !known!.has(id));
     const { locale, screen, project } = editor.get();
     // A puzzle solved on screen already says so in its goal card, with its own Next button.
-    const onScreen = (n: ResearchNode) => screen === "editor" && n.kind === "level" && n.ref === project.levelId;
+    const onScreen = (n: ResearchNode) =>
+      (screen === "editor" && n.kind === "level" && n.ref === project.levelId) ||
+      (screen === "programs" && n.kind === "program");
     let revealed = false;
     let quiet = true;
     for (const id of fresh) {

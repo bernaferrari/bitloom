@@ -87,7 +87,7 @@ test("real jump geometry, bit flow and picking agree across projections without 
       sessionStorage.setItem("wire-jumps-initialized", "true");
     }
   });
-  await page.goto("/");
+  await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open file", exact: true }).click();
   await (await chooser).setFiles({ name: "crossing.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
@@ -175,7 +175,7 @@ test("real jump geometry, bit flow and picking agree across projections without 
 test("observed zeros and ones ride the actual raised conductor", async ({ page }, info) => {
   test.setTimeout(120_000);
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open file", exact: true }).click();
   await (await chooser).setFiles({ name: "crossing.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });

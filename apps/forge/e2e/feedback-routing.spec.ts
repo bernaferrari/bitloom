@@ -21,7 +21,7 @@ const fixture: Project = { id: "feedback-route", name: "Feedback stays outside",
 for (const mode of ["Schematic", "3D"] as const) test(`${mode}: feedback replacement previews and commits around the body`, async ({ page }, info) => {
   test.setTimeout(120_000);
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open file", exact: true }).click();
   await (await chooser).setFiles({ name: "feedback.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });

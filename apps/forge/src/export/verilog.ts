@@ -136,6 +136,7 @@ function emitModule(c: Circuit, project: Project): string {
         const n = 1 << Number(props.sel);
         let expr = inp(`d${n - 1}`);
         for (let i = n - 2; i >= 0; i--) expr = `(${inp("s")} == ${i}) ? ${inp(`d${i}`)} : ${expr}`;
+        if (props.enable) expr = `${inp("en")} ? (${expr}) : 0`;
         body.push(`  assign ${out("o")} = ${expr};`);
         break;
       }

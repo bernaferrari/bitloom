@@ -139,3 +139,16 @@ span.cs-spread-source {
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
+
+.cs-result [data-performance] summary {
+  padding: 10px 0;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text-2);
+}
+[data-performance] summary span{display:block;color:var(--text);font:500 13px var(--mono);margin-top:6px}
+[data-performance] table{border-collapse:collapse;width:100%;font-size:13px}
+[data-performance] table :is(th,td){text-align:right;padding:5px 4px;font-variant-numeric:tabular-nums}
+[data-performance] th:first-child{text-align:left;font-weight:500}
+[data-performance] tr[data-scored]{background:var(--accent-bg);color:var(--accent-2);font-weight:700}
+[data-performance] p{font-size:13px;line-height:1.45;margin:7px 0;color:var(--text-2)}

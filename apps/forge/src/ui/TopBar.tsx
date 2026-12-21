@@ -1,3 +1,4 @@
+import {isPipelineCpu} from "../game/pipelineCpu";
 import { downloadCirc } from "../interop/logisim/download";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -17,10 +18,11 @@ import {
 import { useStore } from "../state/store";
 import { circuitTiming, formatHz, formatPs } from "../sim/timing";
 import { circuitArea, formatArea } from "../sim/area";
-import { downloadJson } from "../state/storage";
+import { downloadJson, flushPendingSave } from "../state/storage";
 import type { ViewMode } from "../model/types";
-import type { Locale } from "../i18n";
-import { I, Logo } from "./icons";
+import { tx, type Locale } from "../i18n";
+import { isStarter, openStarter } from "../state/starter";
+import { I } from "./icons";
 import { LocalePicker } from "./LocalePicker";
 import { ThemeChoices } from "./ThemePicker";
 import { useT } from "./useT";
@@ -34,6 +36,7 @@ import { cancelPlacing } from "./game/placing";
 import { PartsBar } from "./PartsBar";
 import "./editorChrome.css";
 import "./partsBar.css";
+import { isMips } from "../game/mips";
 import { isFirstPixelProject } from "../game/firstPixel";
 import { startDemoRecording } from "../state/circuitDemo";
 import { ShareButton } from "./share/SharePopover";
@@ -48,6 +51,7 @@ const VIEWS: { id: ViewMode; icon: keyof typeof I; key: string }[] = [
 ];
 
 export function TopBar({
+  focused, onFocusMode,
   panelsOpen,
   onTogglePanels,
   panelsId,
@@ -59,11 +63,23 @@ export function TopBar({
   panelsId: string;
   onShowCircuitDetails?: () => void;
   collaboration?: ReactNode;
+  focused?: boolean;
+  onFocusMode?: () => void;
 }) {
   const t = useT();
+  const locale = useStore(editor, s => s.locale);
+  const focusLabel = tx({en:"Focus mode",pt:"Modo foco",hi:"फ़ोकस मोड",fr:"Mode concentration","zh-TW":"專注模式","zh-CN":"专注模式"}, locale);
   const project = useStore(editor, (s) => s.project);
   const active = useStore(editor, (s) => s.active);
   const trail = useStore(editor, (s) => s.trail);
+  const instances = useStore(editor, (s) => s.instanceTrail);
+  const mips = (isMips(project) || isPipelineCpu(project));
+  const crumbName = (id: string, index: number) => {
+    if (id === project.main) return mips && project.name === "Mini MIPS · 32-bit" ? project.circuits[id]?.name : project.name;
+    const parent = trail[index - 1];
+    const label = mips && parent && project.circuits[parent]?.parts.find(part => part.id === instances[index - 1])?.label;
+    return label || project.circuits[id]?.name;
+  };
   const fromCourse = useStore(editor, (s) => s.fromCourse);
   const [name, setName] = useState(project.name);
   const nameCancelled = useRef(false);
@@ -79,7 +95,12 @@ export function TopBar({
         aria-label={t("top.home")}
         onClick={() => editor.set({ screen: "home" })}
       >
-        <Logo />
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="var(--accent)" />
+          <path d="M8 8v12a4 4 0 0 0 4 4h7M14 8v7a3 3 0 0 0 3 3h7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+          <circle cx="23" cy="9" r="3" fill="currentColor" />
+        </svg>
+        <strong>Logigood</strong>
       </button>
       {fromCourse && (
         <button
@@ -90,11 +111,17 @@ export function TopBar({
           <I.arrowLeft size={13} /> <span className="lbl">{t("top.course")}</span>
         </button>
       )}
-      <div className="crumbs">
-        {trail.map((id) => (
+      <div className="crumbs" data-processor-trail={mips && trail.length ? "" : undefined}>
+        <span aria-hidden>/</span>
+        {trail.map((id, index) => (
           <span key={id} className="forge-layout-display-contents">
-            <button className="crumb" onClick={() => openCircuit(id)}>
-              {id === project.main ? project.name : project.circuits[id]?.name}
+            <button className="crumb" title={crumbName(id, index)} aria-label={crumbName(id, index)} onClick={() => openCircuit(id)}>
+              {mips && id === project.main ? (
+                <>
+                  <I.layers size={17} />
+                  <span>{crumbName(id, index)}</span>
+                </>
+              ) : crumbName(id, index)}
             </button>
             <span className="sep">/</span>
           </span>
@@ -138,13 +165,18 @@ export function TopBar({
               className={`chip-dot forge-layout-margin-right-6px${circuit.color != null ? " forge-layout-background" : ""}`}
               style={{ "--forge-layout-background": circuit.color } as CSSProperties}
             />
-            {circuit.name}
+            {crumbName(active, trail.length)}
           </span>
         )}
       </div>
 
       <div className="forge-right">
         <CanvasViewSwitch />
+        {onFocusMode && <button type="button" className="icon-btn tip" data-focus-mode=""
+          aria-pressed={focused} aria-label={focusLabel} aria-keyshortcuts="Meta+Backslash Control+Backslash"
+          data-tip={focusLabel + " · ⌘/Ctrl + \\"} onClick={onFocusMode}>
+          <I.panel size={18} />
+        </button>}
         <SimControls />
         {collaboration}
         {!learning && <ShareButton />}
@@ -162,6 +194,7 @@ function CanvasViewSwitch() {
     {VIEWS.filter(option => option.id !== "pcb").map(option => <button key={option.id} type="button"
       aria-label={t(`view.${option.id}`)} aria-pressed={view === option.id}
       title={`${t(`view.${option.id}`)} · ⌥${option.key}`} onClick={() => setView(option.id)}>
+      {option.id === "2d" ? <I.schematic size={16}/> : option.id === "iso" ? <I.iso size={16}/> : <I.cube size={16}/>}
       {option.id === "iso" ? "2.5D" : option.id.toUpperCase()}
     </button>)}
   </div>;
@@ -173,6 +206,18 @@ const VIEW_LABEL: Record<ViewMode, (locale: Locale, t: (key: string) => string) 
   "3d": (_, t) => t("view.3d"),
   pcb: (locale) => editorChromeCopy(locale, "board"),
 };
+
+function openRecentProjects() {
+  if (!flushPendingSave()) return;
+  editor.set({ screen: "home" });
+  requestAnimationFrame(() => {
+    const heading = document.getElementById("home-recent-title") ?? document.getElementById("home-recent-empty-title");
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: "center" });
+  });
+}
 
 /** Everything that is not building or running lives behind one "More" button. */
 function MoreMenu({ learning, panelsOpen, panelsId, onTogglePanels, onShowCircuitDetails }: {
@@ -297,8 +342,15 @@ function MoreMenu({ learning, panelsOpen, panelsId, onTogglePanels, onShowCircui
           </div>
           <div className="cs-more-col">
             <h3 className="cs-more-label">{text("file")}</h3>
+            <button type="button" className="cs-chrome-option" onClick={run(openRecentProjects)} aria-describedby={`${id}-autosave`}>
+              <I.home size={18} aria-hidden /><span>{text("recentProjects")}</span>
+            </button>
+            <p className="hint" id={`${id}-autosave`}>{text(isStarter(project) ? "temporaryStarter" : "localAutosave")}</p>
             <button type="button" className="cs-chrome-option" onClick={run(() => loadProject(emptyProject()))}>
               <I.filePlus size={18} aria-hidden /><span>{text("newCircuit")}</span>
+            </button>
+            <button type="button" className="cs-chrome-option" onClick={run(openStarter)}>
+              <I.flask size={18} aria-hidden /><span>{tx({en:"Try the half adder",pt:"Testar o meio somador",hi:"हाफ़ ऐडर आज़माएँ",fr:"Essayer le demi-additionneur","zh-TW":"試用半加器","zh-CN":"试用半加器"},locale)}</span>
             </button>
             <button type="button" className="cs-chrome-option" onClick={run(openForgeFile)}>
               <I.folder size={18} aria-hidden /><span>{text("openFile")}</span>

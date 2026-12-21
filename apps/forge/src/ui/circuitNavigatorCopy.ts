@@ -2,8 +2,8 @@ import { tx, type Locale, type Text } from "../i18n";
 
 const COPY = {
   title: { en: "Circuit map", pt: "Mapa do circuito", fr: "Carte du circuit", hi: "सर्किट मैप", "zh-TW": "電路地圖", "zh-CN": "电路地图" },
-  trigger: { en: "Circuit navigator · parts, values & wiring", pt: "Navegador de circuitos · peças, valores e conexões", fr: "Navigateur de circuits · composants, valeurs et connexions", hi: "सर्किट नेविगेटर · पुर्ज़े, मान और तार", "zh-TW": "電路導覽 · 元件、數值與接線", "zh-CN": "电路导航 · 元件、数值与接线" },
-  close: { en: "Close circuit navigator", pt: "Fechar navegador de circuitos", fr: "Fermer le navigateur de circuits", hi: "सर्किट नेविगेटर बंद करें", "zh-TW": "關閉電路導覽", "zh-CN": "关闭电路导航" },
+  trigger: { en: "Circuit map · parts, values & wiring", pt: "Navegador de circuitos · peças, valores e conexões", fr: "Navigateur de circuits · composants, valeurs et connexions", hi: "सर्किट नेविगेटर · पुर्ज़े, मान और तार", "zh-TW": "電路導覽 · 元件、數值與接線", "zh-CN": "电路导航 · 元件、数值与接线" },
+  close: { en: "Close circuit map", pt: "Fechar navegador de circuitos", fr: "Fermer le navigateur de circuits", hi: "सर्किट नेविगेटर बंद करें", "zh-TW": "關閉電路導覽", "zh-CN": "关闭电路导航" },
   instructions: { en: "Choose a component to inspect it. Start a wire at an output, then choose an input. Tab moves between controls; arrow keys browse components.", pt: "Escolha um componente para inspecioná-lo. Comece um fio em uma saída e depois escolha uma entrada. Tab navega pelos controles; as setas percorrem os componentes.", fr: "Choisissez un composant à inspecter. Commencez un fil à une sortie, puis choisissez une entrée. Tab parcourt les commandes ; les flèches parcourent les composants.", hi: "जाँचने के लिए कोई पुर्ज़ा चुनें। आउटपुट से तार शुरू करें, फिर इनपुट चुनें। Tab से नियंत्रणों और तीर कुंजियों से पुर्ज़ों के बीच जाएँ।", "zh-TW": "選擇要檢查的元件。從輸出開始接線，再選擇輸入。Tab 切換控制項；方向鍵切換元件。", "zh-CN": "选择要检查的元件。从输出开始接线，再选择输入。Tab 切换控件；方向键切换元件。" },
   component: { en: "Component", pt: "Componente", fr: "Composant", hi: "पुर्ज़ा", "zh-TW": "元件", "zh-CN": "元件" },
   chip: { en: "Chip", pt: "Chip", fr: "Puce", hi: "चिप", "zh-TW": "晶片", "zh-CN": "芯片" },

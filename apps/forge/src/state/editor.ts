@@ -1,7 +1,8 @@
 import { liveSessionUndo, liveSessionWritable } from "../multiplayer/active";
+import { restoreLegacyGateSymbols } from "../model/gateCircuit";
 import { sameElectrics } from "../sim/electrics";
 import { LIBRARY, chipBoundary, partGeom } from "../model/library";
-import { partBounds } from "../model/geometry";
+import { partBounds, placedPins } from "../model/geometry";
 import type { Circuit, Part, PinRef, Project, Rot, Vec, ViewMode, Wire } from "../model/types";
 import { Engine } from "../sim/engine";
 import { createStore, uid } from "./store";
@@ -57,7 +58,10 @@ export interface EditorState {
   toasts: Toast[];
   past: Project[];
   future: Project[];
-  screen: "home" | "editor" | "course" | "research" | "journey" | "programs" | "teach" | "help";
+  screen: "home" | "editor" | "course" | "research" | "journey" | "programs" | "teach" | "help" | "repair" | "machine";
+  cartridge?:string;
+  machineMode?: "code" | "loops" | "art" | "level" | "repair" | "play" | "test" | "programs";
+  repairRun?: string;
   courseTopic: string;
   /** Programming puzzle to open on the programs screen (set by the research map). */
   programId?: string;
@@ -82,6 +86,8 @@ export interface EditorState {
 }
 
 export interface Placing {
+  /** Repeat only for the current placement session; cancelling resets it. */
+  repeat?: boolean;
   kind: string;
   chip?: string;
   rot: Rot;
@@ -297,10 +303,19 @@ export function toast(text: string, tone: Toast["tone"] = "info") {
 
 /* ---------- Parts & wires ---------- */
 
+// The control-unit lesson feeds one four-bit opcode into the decoder.
+// Keep this override local to new placements on that board, including previews.
+const opcodeDecoder = { sel: 4 };
+export function placementDefaults(kind: string, state = editor.get()): Part["props"] | undefined {
+  return kind === "decoder" && state.project.levelId === "decode" && state.active === state.project.main
+    ? opcodeDecoder
+    : undefined;
+}
+
 function createPart(kind: string, x: number, y: number, props: Part["props"], rot: Rot, circuit: Circuit): Part {
   const id = uid("n_");
   const def = LIBRARY[kind];
-  const part: Part = { id, kind, x: Math.round(x), y: Math.round(y), rot, props: def ? { ...props } : props };
+  const part: Part = { id, kind, x: Math.round(x), y: Math.round(y), rot, props: def ? { ...placementDefaults(kind), ...props } : props };
   const label = autoLabel(kind, circuit);
   if (label) part.label = label;
   return part;
@@ -480,20 +495,18 @@ function withVia(w: Wire, via: Wire["via"]): Wire {
  * The manual route is dropped (it belonged to the old pins). An input keeps a single driver.
  */
 export function reattachWire(id: string, end: "from" | "to", pin: PinRef) {
-  const s = editor.get();
-  const c = activeCircuit(s);
-  const w = c.wires.find((x) => x.id === id);
-  if (!w) return false;
-  if (samePin(w[end], pin)) return false;
-  const assessment = assessConnection(s.project, c, end === "from" ? pin : w.from, end === "to" ? pin : w.to, { ignoreWireId: id });
+  const w = activeCircuit().wires.find(x => x.id === id);
+  return !!w && reconnectWire(id, end === "from" ? pin : w.from, end === "to" ? pin : w.to);
+}
+
+/** Reconnect either or both ends atomically, retaining the wire's identity and one Undo step. */
+export function reconnectWire(id: string, from: PinRef, to: PinRef) {
+  const s = editor.get(), c = activeCircuit(s), w = c.wires.find(x => x.id === id);
+  if (!w || (samePin(w.from, from) && samePin(w.to, to))) return false;
+  const assessment = assessConnection(s.project, c, from, to, { ignoreWireId: id });
   if (!assessment.ok || !assessment.from || !assessment.to) return false;
   const next: Wire = withVia({ ...w, from: assessment.from.ref, to: assessment.to.ref }, undefined);
-  commit((c) => ({
-    ...c,
-    wires: c.wires
-      .filter((x) => x.id === id || !samePin(x.to, next.to))
-      .map((x) => (x.id === id ? next : x)),
-  }));
+  commit(c => ({ ...c, wires: c.wires.filter(x => x.id === id || !samePin(x.to, next.to)).map(x => x.id === id ? next : x) }));
   return true;
 }
 
@@ -550,10 +563,21 @@ export function rotateSelection(dir: 1 | -1 = 1) {
 }
 
 export function setProp(partId: string, key: string, value: number | string | boolean) {
-  commit((c) => ({
+  commit((c, project) => ({
     ...c,
-    parts: c.parts.map((p) => (p.id === partId ? { ...p, props: { ...p.props, [key]: value } } : p)),
-    // drop wires whose pins disappeared because the shape changed
+    parts: c.parts.map((p) => {
+      if (p.id !== partId) return p;
+      const next = { ...p, props: { ...p.props, [key]: value } };
+      // Resize a switch bank around its contact, keeping the wire and
+      // manual waypoints in place even on a rotated part.
+      if (p.kind === "const" && (key === "display" || key === "bits")) {
+        const before = placedPins(p, project)[0]!.pos;
+        const after = placedPins(next, project)[0]!.pos;
+        next.x += before.x - after.x;
+        next.y += before.y - after.y;
+      }
+      return next;
+    }),
   }));
   pruneDanglingWires();
 }
@@ -765,6 +789,26 @@ export function makeChipFromSelection(name: string) {
       outerWires.push({ id: uid("w_"), from: { part: instId, pin: bp.id }, to: w.to });
     }
   }
+  // A standalone selection has no crossing wires to tell us its interface.
+  // Expose its free ends, leaving internally driven and optional pins alone.
+  if (!outerWires.length) {
+    const occupied = new Set(innerWires.flatMap(w=>[w.from,w.to]).map(ref=>ref.part+":"+ref.pin));
+    for (const part of inside) {
+      for (const pin of partGeom(part,s.project).pins) {
+        if (pin.pull !== undefined || occupied.has(part.id+":"+pin.id)) continue;
+        const input=pin.dir==="in";
+        const row=input?inRow++:outRow++;
+        const id=uid("n_");
+        innerParts.push({
+          id,kind: input?(pin.width>1?"number":"switch"):(pin.width>1?"probe":"led"),
+          label:pin.label || (input?"in":"out")+row,
+          x:input?0:maxX-minX+18, y:2+4*row,rot:0,props:pin.width>1?{bits:pin.width}:{}
+        });
+        const end={part:part.id,pin:pin.id};
+        innerWires.push({id:uid("w_"),from:input?{part:id,pin:"o"}:end,to:input?end:{part:id,pin:"i"}});
+      }
+    }
+  }
   const chip: Circuit = {
     id: chipId,
     name,
@@ -913,17 +957,19 @@ export function stepClock() {
 /** Rising edges since the last reset: the cycle number people see. */
 export const clockCycles = () => Math.ceil(engine.ticks / 2);
 
-export function loadProject(project: Project, opts: { fit?: boolean; view?: ViewMode } = {}) {
+export function loadProject(project: Project, opts: { fit?: boolean; view?: ViewMode; machine?: boolean } = {}) {
+  const restored = restoreLegacyGateSymbols(project);
   const view = opts.view ?? "2d";
   editor.set({
-    project,
+    project: restored,
     active: project.main,
     trail: [],
     instanceTrail: [],
     selection: [],
-    past: [],
+    past: restored === project ? [] : [project],
     future: [],
     screen: "editor",
+    machineMode: opts.machine ? "level" : undefined,
     quickAdd: null,
     view,
     placing: null,

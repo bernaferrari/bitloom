@@ -9,9 +9,9 @@ import type { Project } from "../model/types";
 import { sameElectrics } from "../sim/electrics";
 import { MAX_LINK_CHARS, MAX_READ_CHARS, SHARE_FORMAT, decodeShareBody, encodeShareBody, fromBase64Url, toBase64Url } from "./shareCodec";
 import { deflateRaw, inflateRaw } from "./shareDeflate";
-import { challengeFrom, checkChallenge, decodeShare, encodeShare, makeShareLink, readProject } from "./share";
+import { challengeFrom, checkChallenge, decodeShare, encodeShare, makeShareLink, readProject, shareInputs } from "./share";
 import { repairProject } from "./saves";
-import { commit, editor, emptyProject, loadProject } from "./editor";
+import { commit, editor, emptyProject, engine, loadProject } from "./editor";
 import { listProjects } from "./storage";
 import { openShared, remixShared } from "./shareSession";
 import { shareView } from "./share";
@@ -211,6 +211,32 @@ describe("viewing a shared link", () => {
     expect(listProjects()).toEqual([]);
     expect(Object.keys(localStorage).filter((k) => k.startsWith("forge:project:"))).toEqual([]);
     expect(shareView.get().view).toBeNull();
+  });
+
+  it("shares stable input values and remixes the recipient's current positions", async () => {
+    vi.useRealTimers();
+    const project = emptyProject();
+    project.circuits[project.main]!.parts = ["switch", "number", "button"].map((kind, index) => ({
+      id: kind, kind, x: 0, y: index * 6, rot: 0, props: { bits: 32 },
+    }));
+    loadProject(project);
+    engine.setInput("switch", 1);
+    engine.setInput("number", 0xffffffff);
+    engine.setInput("button", 1);
+    const inputs = shareInputs(project, engine);
+    expect(inputs).toEqual({ switch: 1, number: 0xffffffff });
+    const link = await makeShareLink(project, "circuit", { inputs });
+    if (!link.ok) throw new Error(link.reason);
+    loadProject(emptyProject());
+    expect(await openShared(link.body)).toBe(true);
+    expect(engine.getInput("switch")).toBe(1);
+    expect(engine.getInput("number")).toBe(0xffffffff);
+    expect(engine.getInput("button")).toBe(0);
+    engine.setInput("switch", 0);
+    remixShared();
+    expect(engine.getInput("switch")).toBe(0);
+    expect(engine.getInput("number")).toBe(0xffffffff);
+    editor.set({ screen: "home" });
   });
 
   it("Remix makes an editable copy of your own", async () => {

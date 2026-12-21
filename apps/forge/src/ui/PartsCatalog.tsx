@@ -6,6 +6,7 @@ import { placeAtCenter } from "../canvas/place";
 import { DND_TYPE } from "./LeftPanel";
 import { PartPreview, useAvailable, type Available } from "./PartPreview";
 import { cancelPlacing, startPlacing } from "./game/placing";
+import { ChipLibrary } from "./ChipLibrary";
 import { I } from "./icons";
 import { useModalDialog } from "./useModalDialog";
 import { usePartText, useT } from "./useT";
@@ -209,6 +210,7 @@ function CatalogSheet({ onClose }: { onClose: () => void }) {
               {group === "common" ? text("common") : group === "all" ? text("everything") : shelfName(group)}
             </option>)}
           </select>
+          <ChipLibrary onPick={onClose}/>
           <label className="cs-catalog-estimates"><input type="checkbox" checked={estimates} onChange={event => setEstimates(event.target.checked)} />{text("estimates")}</label>
         </div>
         <div ref={listRef} className="cs-catalog-list scroll" onKeyDown={onListKey}>

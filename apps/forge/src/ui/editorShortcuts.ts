@@ -48,7 +48,7 @@ export function handlesEditorShortcut(e: KeyboardEvent): boolean {
   if (e.defaultPrevented || e.isComposing) return false;
   const target = e.target as Element | null;
   if (
-    target?.closest?.("input, textarea, select, [contenteditable]:not([contenteditable='false'])")
+    target?.closest?.("input:not([type='checkbox']):not([type='radio']), textarea, select, [contenteditable]:not([contenteditable='false'])")
   )
     return false;
   if (target?.closest?.("[role='dialog'], [aria-modal='true']")) return false;
@@ -69,7 +69,7 @@ export function handlesEditorShortcut(e: KeyboardEvent): boolean {
     !e.ctrlKey &&
     nativeNavigation &&
     target?.closest?.(
-      "button, a[href], summary, [role='button'], [role='tab'], [role='menuitem'], [role='listbox'], [role='option']",
+      "input[type='checkbox'], input[type='radio'], button, a[href], summary, [role='button'], [role='tab'], [role='menuitem'], [role='listbox'], [role='option']",
     )
   )
     return false;
@@ -91,7 +91,7 @@ function waitForPaste() {
 
 function onPasteEvent(e: ClipboardEvent) {
   const target = e.target as Element | null;
-  if (target?.closest?.("input, textarea, select, [contenteditable]:not([contenteditable='false']), [role='dialog'], [aria-modal='true']")) return;
+  if (target?.closest?.("input:not([type='checkbox']):not([type='radio']), textarea, select, [contenteditable]:not([contenteditable='false']), [role='dialog'], [aria-modal='true']")) return;
   // Only a ⌘V that the board itself saw counts (not a paste from the browser's menu over a panel).
   if (pasteTimer === undefined) return;
   clearTimeout(pasteTimer);
@@ -164,10 +164,13 @@ export function listenEditorKeys(lastPointer: () => { x: number; y: number }): (
       if (s.selection.length) makeChipNow();
       return;
     }
-    if (mod && (k === "=" || k === "+" || k === "-")) {
+    if ((mod || (s.view === "2d" && !e.altKey)) && (k === "=" || k === "+" || k === "-")) {
       e.preventDefault();
+      // Plain +/- keeps the pad under the pointer. Preserve the centered Cmd/Ctrl shortcut.
+      const p = lastPointer();
+      const pointed = !mod && p.x > 0 && p.y > 0 && p.x < viewport.w && p.y < viewport.h;
       editor.set({
-        camera: zoomAt(s.camera, viewport.w / 2, viewport.h / 2, k === "-" ? 1 / 1.25 : 1.25),
+        camera: zoomAt(s.camera, pointed ? p.x : viewport.w / 2, pointed ? p.y : viewport.h / 2, k === "-" ? 1 / 1.25 : 1.25),
       });
       return;
     }

@@ -1,3 +1,10 @@
+import { levelById } from "../game/levels";
+import { chipIdFor } from "../game/runner";
+import { tx } from "../i18n";
+import { returnPath } from "../state/machineLesson";
+import { saveProject } from "../state/storage";
+import { buildCopy } from "./buildCopy";
+import { startLevel } from "./LevelPanel";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CATEGORY_ORDER, LIBRARY, partName, type Category } from "../model/library";
 import { editor, openCircuit } from "../state/editor";
@@ -94,6 +101,16 @@ function PartsTab() {
     chipDescription: partCatalogCopy(locale, "chip"),
   }), [available, q, pt, t, locale]);
   const filtered = activeCategory === "all" ? matches : matches.filter((item) => item.category === activeCategory);
+  const mission = useStore(editor, s => s.machineMode === "level" ? s.project.levelId : undefined);
+  const level = levelById(mission);
+  const search = q.trim().toLowerCase().replaceAll(" ", "");
+  const missing = level && search && (activeCategory === "all" || activeCategory === "chips")
+    ? level.chips.flatMap(id => {
+        const chip = levelById(id);
+        if (!chip?.unlock || editor.get().project.circuits[chipIdFor(id)]) return [];
+        const names = [id, chip.unlock.name, chip.unlock.glyph, tx(chip.title, locale)];
+        return names.some(name => name.toLowerCase().replaceAll(" ", "").startsWith(search)) ? [chip] : [];
+      }) : [];
   const hiddenMatches = q.trim() && activeCategory !== "all" ? matches.length - filtered.length : 0;
   const groupOrder = available.some((a) => a.chip) ? ["chips" as const, ...CATEGORY_ORDER.filter((cat) => cat !== "chips")] : CATEGORY_ORDER;
   const groups = groupOrder.map((cat) => [cat, filtered.filter((item) => item.category === cat)] as const).filter(([cat, items]) => items.length || (cat === "chips" && !q.trim() && !inLevel && (activeCategory === "all" || activeCategory === "chips")));
@@ -144,6 +161,9 @@ function PartsTab() {
             if (e.key === "Escape" && q) {
               e.preventDefault();
               setQ("");
+            } else if (missing.length && (e.key === "ArrowDown" || e.key === "Enter")) {
+              e.preventDefault();
+              toolsRef.current?.querySelector<HTMLButtonElement>("[data-build-missing]")?.focus();
             } else if (e.key === "ArrowDown") {
               e.preventDefault();
               bodyRef.current?.querySelector<HTMLButtonElement>(".part-card-place")?.focus({ preventScroll: true });
@@ -175,10 +195,19 @@ function PartsTab() {
         <option value="all">{partCatalogCopy(locale, "all")}</option>
         {categories.map((cat) => <option key={cat} value={cat}>{t(`cat.${cat}`)}</option>)}
       </select>}
+      {level && missing.map(chip =>
+        <button type="button" className="btn" data-build-missing={chip.id} key={chip.id}
+          onClick={() => {
+            saveProject(editor.get().project);
+            setQ("");
+            startLevel(chip, true, [...returnPath.get().ids, level.id]);
+          }}>
+          <I.chip size={16}/>{buildCopy(locale)[12]} · {chip.unlock!.name}<I.arrowRight size={14}/>
+        </button>)}
       <p className="cs-part-catalog-count" aria-live="polite" aria-atomic="true">{partCatalogCount(locale, filtered.length)}</p>
       </div>
       {hiddenMatches > 0 && filtered.length > 0 && <button type="button" className="cs-part-catalog-more" onClick={searchAll}>{partCatalogMore(locale, hiddenMatches)}<I.arrowRight size={14} aria-hidden="true" /></button>}
-      {q.trim() && filtered.length === 0 && (
+      {q.trim() && filtered.length === 0 && !missing.length && (
         <div className="empty-chips parts-search-status" role="status">
           <b>{t("quick.none")}</b>
           <p>{partSearchCopy(locale, "searchHint")}</p>

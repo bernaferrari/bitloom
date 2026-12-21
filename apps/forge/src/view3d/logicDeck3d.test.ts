@@ -20,12 +20,16 @@ describe("logic work deck", () => {
   it("prints the board's dot grid as one texture, at any size, and owns its disposable resources", () => {
     const deck = buildLogicDeck({ x0: -10_000, y0: -10_000, x1: 10_000, y1: 10_000 });
     const slab = deck.getObjectByName("deck-slab") as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial[]>;
-    expect(deck.children.length).toBe(1);
+    expect(deck.children.length).toBe(2);
+    const shadow = deck.getObjectByName("deck-contact") as THREE.Mesh;
+    expect(shadow.geometry.getAttribute("position").count).toBe(4);
+    expect(shadow.position.y).toBeGreaterThan(LOGIC_DECK_BOTTOM);
+    expect(shadow.position.y).toBeLessThan(LOGIC_DECK_TOP);
     expect(slab.material[0]!.map).toBe(slab.userData.tex);
     expect(slab.material[0]!.map!.repeat.x).toBeCloseTo(5);
     const other = buildLogicDeck({ x0: 0, y0: 0, x1: 0, y1: 0 });
     expect((deck.children[0] as THREE.Mesh).geometry).not.toBe((other.children[0] as THREE.Mesh).geometry);
-    const empty = new THREE.Box3().setFromObject(other);
+    const empty = new THREE.Box3().setFromObject(other.getObjectByName("deck-slab")!);
     expect(empty.min.x).toBeCloseTo(-0.3, 5);
     expect(empty.max.x).toBeCloseTo(0.3, 5);
     expect(Number.isFinite(empty.max.y)).toBe(true);

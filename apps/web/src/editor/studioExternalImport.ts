@@ -15,6 +15,9 @@ export function externalCircuitToPlacement(circuit: LogisimCircuit): GeneratedPl
   if (!topology.ok) throw new Error(topology.reason);
   const parts = new Map<string, GeneratedPart>();
   for (const component of circuit.components) {
+    if (Object.entries(component.attributes).some(([k, v]) => /^negate\d+$/.test(k) && v === "true")) {
+      throw new Error("Studio cannot represent inverted gate inputs. Open this circuit in Logigood.");
+    }
     if (
       component.mapping.typeId === "C-LED" &&
       ![undefined, "true", "1"].includes(component.attributes.active)

@@ -18,9 +18,37 @@ export function importCirc(xml: string): { project: Project; report: CircReport 
   const parsed = parseLogisimProject(xml);
   if (!parsed.ok) throw new Error(parsed.errors.join("\n"));
   const report: CircReport = { warnings: [...parsed.warnings], errors: [] };
-  const source = { ...parsed.project, circuits: parsed.project.circuits.map(circuit => ({ ...circuit, components: circuit.components.map(component => parsed.project.profile === "classic" && ["register", "d flip-flop", "counter"].includes(component.name.toLowerCase()) && !component.attributes.appearance ? { ...component, attributes: { ...component.attributes, appearance: "classic" } } : component) })) };
+  // Classic files omit attributes that later versions default differently.
+  // Resolve them before looking up terminals or building the electrical nets.
+  const source = parsed.project.profile !== "classic" ? parsed.project : {
+    ...parsed.project,
+    circuits: parsed.project.circuits.map(circuit => {
+      const endpoints = new Set(circuit.wires.flatMap(w => [w.from,w.to]).map(p => p && p.x + "," + p.y));
+      return {...circuit, components: circuit.components.map(component => {
+        const attributes = {...component.attributes};
+        if (["register", "d flip-flop", "counter"].includes(component.name.toLowerCase())) attributes.appearance ??= "classic";
+        if (component.mapping.typeId === "C-MUX2") attributes.enable ??= "true";
+        // Only infer a five-input classic gate if every terminal has a wire.
+        // An ambiguous connection must be reported before the project is graded.
+        if (!attributes.inputs && ["C-AND","C-NAND","C-OR","C-NOR","C-XOR","C-XNOR"].includes(component.mapping.typeId ?? "")) {
+          const pins = externalPortsForComponent({...component, attributes:{...attributes, inputs:"5"}});
+          const wired = pins?.filter(p => p.direction === "in" && endpoints.has(p.point.x + "," + p.point.y));
+          const pair = externalPortsForComponent(component);
+          if (wired?.length === 5) {
+            attributes.inputs = "5";
+            report.warnings.push(`${circuit.name}: preserved five wired inputs on a classic ${component.name}.`);
+          } else if (wired?.some(pin => !pair?.some(p =>
+            p.direction === "in" && pin.point.x === p.point.x && pin.point.y === p.point.y))) {
+            report.errors.push(`${circuit.name}: specify the number of inputs on ${component.name} ${component.id} before importing.`);
+          }
+        }
+        return {...component, attributes};
+      })};
+    }),
+  };
   const project: Project = { id: `circ-${Date.now().toString(36)}`, name: source.mainCircuit, main: "", updatedAt: Date.now(), circuits: {} };
   const acceptedByCircuit = new Map<string, LogisimComponent[]>();
+  const libraries = new Map(source.metadataElements.filter(e => e.tag === "lib").map(e => [e.attributes.name, e.attributes.desc]));
   for (const original of source.circuits) {
     const circuit: Circuit = { id: original.id, name: original.name, isChip: true, parts: [], wires: [], notes: [] };
     project.circuits[circuit.id] = circuit;
@@ -30,6 +58,21 @@ export function importCirc(xml: string): { project: Project; report: CircReport 
     const circuit = project.circuits[original.id]!, accepted: LogisimComponent[] = [];
     acceptedByCircuit.set(original.id, accepted);
     for (const component of original.components) {
+      // Text has no terminals. Never drop an actual subcircuit or a custom library part named Text.
+      if (component.name === "Text" && !component.subcircuitRef &&
+        (!component.library || libraries.get(component.library) === "#Base")) {
+        const text = component.attributes.text ?? "";
+        if (!text.trim()) continue;
+        if (text.length > 4000 || circuit.notes.length >= 2000) {
+          report.errors.push(`${original.name}: annotation exceeds the project note limits.`);
+          continue;
+        }
+        circuit.notes.push({
+          id: component.id, text, color: "#fde68a", compact: true,
+          x: (component.location?.x ?? 0) / 10, y: (component.location?.y ?? 0) / 10,
+        });
+        continue;
+      }
       const type = component.mapping.typeId ?? "";
       let kind = component.subcircuitRef ? "chip" : KINDS[type];
       if (component.name.toLowerCase() === "splitter") kind = "split";
@@ -41,6 +84,10 @@ export function importCirc(xml: string): { project: Project; report: CircReport 
       if (component.name.toLowerCase() === "constant") kind = "const";
       if (component.name.toLowerCase() === "d flip-flop") kind = "dff";
       const fail = (reason: string) => report.errors.push(`${original.name}: ${component.name} ${component.label || component.id}: ${reason}`);
+      if (type === "C-LED" && ![undefined, "true", "1"].includes(component.attributes.active)) {
+        fail("active-low lamps are unsupported. Add a NOT gate before an active-high lamp.");
+        continue;
+      }
       if (bits < 1 || bits > 32 || !Number.isInteger(bits)) { fail(`${bits}-bit data is outside Forge's 1–32-bit range.`); continue; }
       if (type === "C-TUNNEL" && externalPortsForComponent(component)) {
         accepted.push(component); report.warnings.push(`${original.name}: Tunnel ${component.label || component.attributes.label || ""} is resolved as a named net.`); continue;
@@ -54,7 +101,20 @@ export function importCirc(xml: string): { project: Project; report: CircReport 
       const rot = ({ east: 0, south: 1, west: 2, north: 3 } as const)[component.facing as "east"] ?? 0;
       const part: Part = { id: component.id, kind, x: (component.location?.x ?? 0) / 10, y: (component.location?.y ?? 0) / 10, rot, props: { bits, inputs: count }, label: component.label };
       if (kind === "chip") part.props = { circuit: source.circuits.find(child => child.name === component.subcircuitRef)!.id };
-      if (kind === "mux") part.props.sel = Number(component.attributes.select ?? 1);
+      if (logicGates.has(kind) && kind !== "buf" && kind !== "not") {
+        let negate = 0;
+        for (let i = 0; i < count; i++) {
+          if (component.attributes[`negate${i}`] === "true") negate |= 1 << i;
+        }
+        if (negate) part.props.negate = negate;
+      }
+      if (kind === "mux") {
+        part.props.sel = Number(component.attributes.select ?? 1);
+        if (component.attributes.enable === "true") {
+          if ((component.attributes.disabled ?? "0") !== "0") { fail("floating disabled outputs are unsupported."); continue; }
+          part.props.enable = true;
+        }
+      }
       if (kind === "const") {
         const value = component.attributes.value ?? "0x1";
         if (!/^(?:0x)?[0-9a-f]+$/i.test(value)) { fail("invalid constant value."); continue; }
@@ -140,7 +200,9 @@ export function importCirc(xml: string): { project: Project; report: CircReport 
     return project.circuits[id]!.parts.some(part => part.kind === "chip" && visit(String(part.props.circuit), next));
   };
   if (Object.keys(project.circuits).some(id => visit(id, new Set()))) report.errors.push("Recursive subcircuits are unsupported; remove the circular chip dependency before simulation.");
-  report.warnings.push("Forge reroutes wires around its own components; source coordinates and wire bends are not copied exactly.");
+  const notes = Object.values(project.circuits).reduce((n, c) => n + c.notes.length, 0);
+  if (notes) report.warnings.unshift(`Editable text annotations preserved: ${notes}. Fonts and spacing may differ.`);
+  report.warnings.push("Logigood redraws wires around components. Positions and bends may differ.");
   return { project, report };
 }
 

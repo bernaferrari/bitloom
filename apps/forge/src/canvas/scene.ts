@@ -9,7 +9,8 @@ import { G, type Circuit, type Part, type Project, type Side, type Vec, type Wir
 import { partGeom, type PinSpec } from "../model/library";
 import { partBounds, distToPolyline, distToSegment, placedPins, rotatedSize, routeWithVia } from "../model/geometry";
 
-import { wirePath2D } from "./wireHops2D";
+import { roundWirePolyline } from "../model/wireCrossings";
+import { WIRE_BEND, wirePath2D } from "./wireHops2D";
 
 export type Geom = ReturnType<typeof partGeom>;
 
@@ -49,7 +50,7 @@ export interface WireInfo {
   bridges: Vec[][];
   /** Rounded SVG path in world pixels (also used to build a canvas Path2D). */
   d: string;
-  /** Corners (world px) kept square because they sit on a junction node: a clean T, never a brace. */
+  /** Corners (world px) kept square at junctions with ambiguous incoming directions. */
   square: Vec[];
   /** Cumulative pixel length at each route point; last entry = total length. */
   cum: number[];
@@ -75,6 +76,8 @@ export interface WireInfo {
 export interface Scene {
   /** Branch points of fanned-out signals (grid units). */
   junctions: RoutePlan["junctions"];
+  /** Junctions where the paths themselves form a directional fork. */
+  forks: ReadonlySet<string>;
   /** Where two different signals cross (grid units). */
   hops: Hop[];
   circuit: Circuit;
@@ -128,8 +131,36 @@ function longestRunMid(pts: Vec[]): Vec | null {
 
 const samePts = (p: Vec[], q: Vec[]) => p.length === q.length && p.every((v, i) => v.x === q[i]!.x && v.y === q[i]!.y);
 
-/** Junction nodes by grid key, for squaring the corners that meet them. */
+/** Stable across floating-point noise on imported tracks. */
 export const nodeKey = (x: number, y: number) => `${Math.round(x * 100)},${Math.round(y * 100)}`;
+
+// A signal's routes run from driver to sink. Rounding each turn where
+// they part naturally draws either a slip lane or a two-way fork. Keep
+// a conventional dot if there isn't one unambiguous incoming direction.
+function classifyJunctions(plan: RoutePlan) {
+  const square = new Set(plan.junctions.map(({ x, y }) => nodeKey(x, y)));
+  const forks = new Set<string>();
+  if (!square.size) return { square, forks };
+  const arrivals = new Map<string, string>();
+  for (const route of plan.routes.values()) {
+    for (let i = 1; i < route.length - 1; i++) {
+      const a = route[i - 1]!,
+        b = route[i]!,
+        c = route[i + 1]!;
+      const key = nodeKey(b.x, b.y);
+      if (!square.has(key) || a.x === c.x || a.y === c.y) continue;
+      const dir = a.x === b.x ? (a.y < b.y ? "down" : "up") : a.x < b.x ? "right" : "left";
+      const prior = arrivals.get(key);
+      arrivals.set(key, prior === undefined || prior === dir ? dir : "mixed");
+    }
+  }
+  for (const [key, dir] of arrivals)
+    if (dir !== "mixed") {
+      square.delete(key);
+      forks.add(key);
+    }
+  return { square, forks };
+}
 
 function wireInfo(wire: Wire, from: PartInfo, to: PartInfo, prev: WireInfo | undefined, planned: Vec[] | undefined, nodes: Set<string>): WireInfo | null {
   const a = from.pins.find((p) => p.spec.id === wire.from.pin);
@@ -139,9 +170,8 @@ function wireInfo(wire: Wire, from: PartInfo, to: PartInfo, prev: WireInfo | und
   const corners: Vec[] = [];
   if (nodes.size) for (let i = 1; i < pts.length - 1; i++) if (nodes.has(nodeKey(pts[i]!.x, pts[i]!.y))) corners.push({ x: pts[i]!.x * G, y: pts[i]!.y * G });
   if (prev && prev.wire === wire && prev.from === from && prev.to === to && samePts(prev.pts, pts) && samePts(prev.square, corners)) return prev;
-  // Schematic convention (IEEE 315, KiCad, Logisim): wires that are not connected simply cross;
-  // only a junction dot means connected. The crossing points stay known (`hops`) for 3D, where a
-  // cable really does lie over another, but the 2D line is drawn straight through.
+  // Splits follow their driver. Separate signals stay on their route
+  // centerlines and the canvas draws the tunnel at paint time.
   const visual = wirePath2D(pts.map((p) => ({ x: p.x * G, y: p.y * G })), [], corners);
   const px = visual.points;
   const cum = [0];
@@ -280,7 +310,7 @@ function buildSceneNow(circuit: Circuit, project: Project, prev: Scene | null | 
   const fanout = new Map<string, number>();
   const connectedIn = new Set<string>();
   const connectedOut = new Set<string>();
-  const nodes = new Set(plan.junctions.map((j) => nodeKey(j.x, j.y)));
+  const { square: nodes, forks } = classifyJunctions(plan);
   for (let i = 0; i < circuit.wires.length; i++) {
     const w = circuit.wires[i]!;
     const link = links[i];
@@ -301,9 +331,13 @@ function buildSceneNow(circuit: Circuit, project: Project, prev: Scene | null | 
     wires.push(info);
     wireById.set(w.id, info);
   }
-  const scene = { circuit, project, parts, partById, pins, pinByKey, wires, wireById, fanout, connectedIn, connectedOut, junctions: plan.junctions, plan } as Scene;
-  // Crossings are found on first use (the 2D board draws wires straight through them).
-  Object.defineProperty(scene, "hops", { enumerable: false, configurable: true, get: () => plan.hops });
+  const scene: Scene = {
+    circuit, project, parts, partById, pins, pinByKey, wires, wireById,
+    fanout, connectedIn, connectedOut, junctions: plan.junctions, forks, plan,
+    get hops() { return plan.hops; },
+  };
+  // Copying scene metadata shouldn't force a full crossing calculation.
+  Object.defineProperty(scene, "hops", { enumerable: false });
   return scene;
 }
 
@@ -388,6 +422,36 @@ export function visiblePins(parts: PartInfo[]): PinInfo[] {
   return out;
 }
 
+// Hit-test the same curves that the user sees. Keep the orthogonal
+// control points for editing and sample only wires near the pointer.
+const hitPaths = new WeakMap<WireInfo, Vec[]>();
+function hitPath(w: WireInfo) {
+  if (w.px.length < 3 || w.bridges.length) return w.px;
+  let path = hitPaths.get(w);
+  if (!path) {
+    path = roundWirePolyline(w.px, [], WIRE_BEND, 6, (p) =>
+      w.square.some((q) => q.x === p.x && q.y === p.y),
+    );
+    hitPaths.set(w, path);
+  }
+  return path;
+}
+
+// Only a crossing has two runs that continue on both sides. A turn
+// or the end of a branch should still use the usual distance test.
+function upperAtCrossing(a: WireInfo, b: WireInfo, p: Vec) {
+  const i = pickSegment(a, p), j = pickSegment(b, p);
+  if (i < 0 || j < 0) return null;
+  const a0 = a.pts[i]!, a1 = a.pts[i + 1]!;
+  const b0 = b.pts[j]!, b1 = b.pts[j + 1]!;
+  const horizontal = a0.y === a1.y;
+  if (horizontal === (b0.y === b1.y)) return null;
+  const h0 = horizontal ? a0 : b0, h1 = horizontal ? a1 : b1;
+  const v0 = horizontal ? b0 : a0, v1 = horizontal ? b1 : a1;
+  if ((v0.x - h0.x) * (v0.x - h1.x) >= 0 || (h0.y - v0.y) * (h0.y - v1.y) >= 0) return null;
+  return horizontal ? a : b;
+}
+
 /** Nearest wire within `tol` grid units of p (grid units), or null. Bounding boxes reject most wires cheaply. */
 export function pickWire(scene: Scene, p: Vec, tol: number): WireInfo | null {
   let best: WireInfo | null = null;
@@ -396,8 +460,14 @@ export function pickWire(scene: Scene, p: Vec, tol: number): WireInfo | null {
   const pixel = { x: p.x * G, y: p.y * G };
   for (const w of scene.wires) {
     if (p.x < w.x0 - tol || p.x > w.x1 + tol || p.y < w.y0 - tol || p.y > w.y1 + tol) continue;
-    const d = distToPolyline(pixel, w.px) / G;
+    const d = distToPolyline(pixel, hitPath(w)) / G;
     if (d > tol) continue;
+    // Resolve an overlap from the two nearby runs. Scanning every
+    // crossing on each pointer move is expensive on flattened CPUs.
+    if (best && d <= 0.2 && bestD <= 0.2) {
+      const upper = upperAtCrossing(w, best, p);
+      if (upper) return upper;
+    }
     // The bridge is painted above its crossing. Pick that visible stroke in its separator gap.
     const bridge = w.bridges.some((path) => distToPolyline(pixel, path) <= Math.min(tol * G, 3));
     if (!best || (bridge && !bestBridge) || (bridge === bestBridge && d <= bestD)) {

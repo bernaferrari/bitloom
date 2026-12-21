@@ -5,12 +5,13 @@ import { dependsOn } from "../model/chipDependencies";
 import { PartBody } from "../render/PartBody";
 import { levelById } from "../game/levels";
 import { unlockedParts, useResearchVersion } from "../game/research";
-import { editor } from "../state/editor";
+import { editor, placementDefaults } from "../state/editor";
 import { useStore } from "../state/store";
 
 export const PartPreview = memo(function PartPreview({ kind, chip, className, properties }: { kind: string; chip?: Circuit; className?: string; properties?: Part["props"] }) {
   const def = LIBRARY[kind];
-  const props = def ? { ...def.defaults, ...properties } : { circuit: chip?.id ?? "" };
+  const defaults = useStore(editor, (s) => placementDefaults(kind, s));
+  const props = def ? { ...def.defaults, ...defaults, ...properties } : { circuit: chip?.id ?? "" };
   const g = chip ? chipGeom(chip, editor.get().project) : def ? def.geom(props) : { w: 4, h: 2, pins: [] };
   const part: Part = { id: "preview", kind, x: 0, y: 0, rot: 0, props };
   const pad = 6;
@@ -36,7 +37,7 @@ export const PartPreview = memo(function PartPreview({ kind, chip, className, pr
         locale={editor.get().locale}
         input={0}
         preview
-        chip={chip ? { name: chip.name, color: chip.color ?? "#7c8cff", glyph: chip.glyph } : undefined}
+        chip={chip ? { name: chip.name, face:chip.face, color: chip.color ?? "#7c8cff", glyph: chip.glyph } : undefined}
       />
     </svg>
   );

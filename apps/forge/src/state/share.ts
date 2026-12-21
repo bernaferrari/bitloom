@@ -1,9 +1,10 @@
 import type { Circuit, Note, Part, Project, Vec, Wire } from "../model/types";
-import { LIBRARY } from "../model/library";
+import { LIBRARY, mask } from "../model/library";
 import { isWireTag, normalizeWireLabel } from "../model/wireTags";
 import { Engine } from "../sim/engine";
 import { levelById, type Level, type LevelIO } from "../game/levels";
 import { runLevel } from "../game/runner";
+import { matchesArtGoal } from "../game/bitArtCircuit";
 import { repairProject } from "./saves";
 import { createStore, uid } from "./store";
 import { loadIsa } from "../isa/persist";
@@ -29,11 +30,14 @@ export interface ChallengeGoal {
   inputs: LevelIO[];
   outputs: LevelIO[];
   rows: number[][];
+  artCode?: string;
 }
 
 export interface DecodedShare {
   kind: ShareKind;
   project: Project;
+  /** Nonzero switch and number positions on the main board. */
+  inputs?: Record<string, number>;
   levelId?: string;
   goal?: ChallengeGoal;
   /** The project's own instruction set (src/isa), when it is a CPU with one. */
@@ -44,6 +48,7 @@ interface Payload {
   f: "forge";
   k: ShareKind;
   p: unknown;
+  s?: Record<string, number>;
   l?: string;
   g?: ChallengeGoal;
   /** Optional, added later: older links simply don't have it, and older Forges ignore it. */
@@ -145,7 +150,7 @@ function readWire(v: unknown): Wire {
 
 function readNote(v: unknown): Note {
   if (!isObject(v) || !shortString(v.id, 80) || !finite(v.x) || !finite(v.y) || !shortString(v.text, MAX_TEXT)) return fail();
-  return { id: v.id, x: v.x as number, y: v.y as number, text: v.text, color: shortString(v.color, 40) ? v.color : "#fde68a" };
+  return { id: v.id, x: v.x as number, y: v.y as number, text: v.text, color: shortString(v.color, 40) ? v.color : "#fde68a", ...(v.compact === true ? { compact: true } : {}) };
 }
 
 function readCircuit(id: string, v: unknown): Circuit {
@@ -160,6 +165,7 @@ function readCircuit(id: string, v: unknown): Circuit {
   };
   if (shortString(v.color, 40)) circuit.color = v.color;
   if (v.isChip === true) circuit.isChip = true;
+  if(v.face==="code"||v.face==="bank"||v.face==="math"||v.face==="memory") circuit.face=v.face;
   if (shortString(v.glyph, 12)) circuit.glyph = v.glyph;
   if (isObject(v.pinOrder)) {
     const alive = new Set(circuit.parts.map(part => part.id));
@@ -233,10 +239,30 @@ function readGoal(v: unknown): ChallengeGoal | null {
   if (bits > CHALLENGE_MAX_BITS || v.rows.length !== 1 << bits) return null;
   const rows = v.rows as unknown[];
   if (!rows.every((r) => Array.isArray(r) && r.length === outputs.length && r.every((n, i) => Number.isInteger(n) && n >= 0 && n < 1 << (outputs[i]!.bits ?? 1)))) return null;
-  return { inputs: inputs as LevelIO[], outputs: outputs as LevelIO[], rows: rows as number[][] };
+  const goal: ChallengeGoal = { inputs: inputs as LevelIO[], outputs: outputs as LevelIO[], rows: rows as number[][] };
+  if (shortString(v.artCode, 64) && matchesArtGoal(v.artCode, goal)) goal.artCode = v.artCode;
+  return goal;
 }
 
 /* ---------- Encode / decode ---------- */
+
+/** Only persistent input positions travel with a circuit. Momentary buttons start released. */
+function inputPositions(project: Project, read: (id: string) => unknown) {
+  const positions: [string, number][] = [];
+  for (const part of project.circuits[project.main]!.parts) {
+    if (part.kind !== "switch" && part.kind !== "number") continue;
+    const value = read(part.id);
+    if (typeof value !== "number" || !Number.isInteger(value) || value <= 0 || value > 0xffffffff) continue;
+    const position = (value & mask(bitsOf(part))) >>> 0;
+    if (position) positions.push([part.id, position]);
+  }
+  return positions.length ? Object.fromEntries(positions) : undefined;
+}
+
+export function shareInputs(project: Project, engine: Engine) {
+  if (engine.root.circuit.id !== project.main) return;
+  return inputPositions(project, (id) => engine.nodeByKey.get(id)?.state.value);
+}
 
 export function shareUrl(body: string, base: { origin: string; pathname: string } = location) {
   return `${base.origin}${base.pathname}#/s/${body}`;
@@ -246,6 +272,7 @@ export type LinkResult = { ok: true; body: string; url: string } | { ok: false; 
 
 export async function encodeShare(share: Omit<DecodedShare, "project"> & { project: Project }, opts: CodecOptions = {}): Promise<string> {
   const payload: Payload = { f: "forge", k: share.kind, p: packProject(share.project) };
+  if (share.kind === "circuit" && share.inputs) payload.s = share.inputs;
   if (share.kind === "solution" && share.levelId) payload.l = share.levelId;
   if (share.kind === "challenge" && share.goal) payload.g = share.goal;
   if (share.isa) payload.i = share.isa;
@@ -253,7 +280,7 @@ export async function encodeShare(share: Omit<DecodedShare, "project"> & { proje
 }
 
 /** A ready link for the current project. Too big ⇒ the caller offers a file instead. */
-export async function makeShareLink(project: Project, kind: ShareKind = project.levelId ? "solution" : "circuit", opts: CodecOptions = {}): Promise<LinkResult> {
+export async function makeShareLink(project: Project, kind: ShareKind = project.levelId ? "solution" : "circuit", opts: CodecOptions & Pick<DecodedShare, "inputs"> = {}): Promise<LinkResult> {
   let share: DecodedShare = { kind, project, levelId: kind === "solution" ? project.levelId : undefined };
   if (kind === "challenge") {
     const challenge = challengeFrom(project);
@@ -261,6 +288,7 @@ export async function makeShareLink(project: Project, kind: ShareKind = project.
     share = { kind, project: challenge.project, goal: challenge.goal };
   }
   if (kind === "solution" && !share.levelId) share = { kind: "circuit", project };
+  if (share.kind === "circuit" && opts.inputs) share.inputs = opts.inputs;
   const isa = loadIsa(project.id);
   if (isa) share = { ...share, isa };
   const body = await encodeShare(share, opts);
@@ -293,7 +321,9 @@ export async function decodeShare(body: string, opts: CodecOptions = {}): Promis
     if (!goal) return { ok: false, reason: "malformed" };
     return { ok: true, share: withIsa({ kind: "challenge", project, goal }) };
   }
-  return { ok: true, share: withIsa({ kind: "circuit", project }) };
+  const positions = raw.s;
+  const inputs = isObject(positions) ? inputPositions(project, (id) => positions[id]) : undefined;
+  return { ok: true, share: withIsa({ kind: "circuit", project, ...(inputs ? { inputs } : {}) }) };
 }
 
 /* ---------- Challenges ---------- */

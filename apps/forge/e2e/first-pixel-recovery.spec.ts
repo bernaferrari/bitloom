@@ -16,7 +16,7 @@ for (const locale of ["fr", "zh-CN"] as const) {
     }, locale);
     const text = (key: Parameters<typeof firstPixelText>[1], vars?: Record<string, string | number>) => firstPixelText(locale, key, vars);
     const nav = (key: Parameters<typeof navigatorText>[1], vars?: Record<string, string | number>) => navigatorText(locale, key, vars);
-    await page.goto("/");
+    await page.goto("/#/");
     const entry = page.getByRole("button", { name: text("build"), exact: true });
     await expect(entry).toContainText(text("entryBlurb"));
     await entry.click();
@@ -97,13 +97,13 @@ test("the real 32×32 framebuffer preview includes its last pixel and fits its p
     { id: "example-colour", from: { part: ids.signal, pin: "o" }, to: { part: ids.screen, pin: "c" } },
   );
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open file", exact: true }).click();
   await (await chooser).setFiles({ name: "large-pixel.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(project)) });
   const panel = page.getByRole("region", { name: "First pixel", exact: true });
   await panel.getByRole("button", { name: "Connect ports", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Circuit map", exact: true });
   const components = dialog.getByRole("combobox", { name: "Component", exact: true });
   await components.selectOption(ids.signal);
   await dialog.getByRole("button", { name: "Toggle SIGNAL · 0", exact: true }).click();

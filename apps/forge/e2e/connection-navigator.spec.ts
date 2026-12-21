@@ -28,13 +28,13 @@ test("keyboard wiring explains width, replaces deliberately and preserves import
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser");
   await activate(page.getByRole("button", { name: "Open file", exact: true }));
   await (await chooser).setFiles({ name: "connections.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
   await expect(page.getByRole("textbox", { name: "Circuit name", exact: true })).toHaveValue(fixture.name);
   await openCircuitNavigator(page);
-  const dialog = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Circuit map", exact: true });
   const component = dialog.getByRole("combobox", { name: "Component", exact: true });
   await component.selectOption("wide");
   await activate(dialog.getByRole("button", { name: /^Start wire at Wide source / }));

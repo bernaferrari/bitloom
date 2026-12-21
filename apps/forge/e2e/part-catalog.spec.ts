@@ -31,7 +31,7 @@ test("the catalog finds exact parts, exposes every quick-add match, and keeps re
     localStorage.clear();
     localStorage.setItem("forge:locale", "en");
   });
-  await page.goto("/");
+  await page.goto("/#/");
   await page.getByRole("button", { name: "New circuit", exact: true }).click();
   await selectView(page, "Schematic");
   const search = page.getByRole("searchbox", { name: "Search parts…", exact: true });

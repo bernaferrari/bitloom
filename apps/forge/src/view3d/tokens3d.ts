@@ -1,3 +1,4 @@
+import { bankColors, constantBankLayout } from "../render/constantBankLayout";
 import * as THREE from "three";
 import { BLOCK_HUE, SEG_PATHS, TITLES, circ, formatValue, hexSegments, mixHex, rr, type Sig } from "../render/PartBody";
 import { mask, type PinSpec } from "../model/library";
@@ -293,10 +294,10 @@ export function gateDecal(kind: string, W: number, H: number, rot: Rot, on: bool
     // XOR's second curve: a white rib with the same printed stroke as the 2D symbol
     if (kind === "xor" || kind === "xnor") {
       ctx.lineCap = "round";
-      outline(ctx, P(`M0 0.6 Q${W * 0.24} ${H / 2} 0 ${H - 0.6}`));
+      outline(ctx, P(`M0 0.6 Q${W * 0.24} ${H / 2} 0 ${H - 0.6}`), MACHINE_FINISH.edge, .65);
     }
-    outline(ctx, P(d));
-    if (bubble) outline(ctx, P(circ(bubbleX, H / 2, r - 0.4)));
+    outline(ctx, P(d), MACHINE_FINISH.edge, .65);
+    if (bubble) outline(ctx, P(circ(bubbleX, H / 2, r - 0.4)), MACHINE_FINISH.edge, .65);
     if (kind !== "not" && kind !== "buf" && W >= 30) {
       const tx = kind === "xor" || kind === "xnor" ? bw * 0.5 : bw * 0.42;
       upright(ctx, rot, tx, H / 2, () => {
@@ -510,7 +511,30 @@ export function partDecal(t: TopInput): Decal {
       }
       case "const": {
         const bits = Number(props.bits ?? 1);
-        const val = Number(props.value ?? 1) & mask(bits);
+        const val = (Number(props.value ?? 1) & mask(bits)) >>> 0;
+        if (props.display === "bank") {
+          const bank = constantBankLayout(W, bits, val, props.mipsField);
+          outline(ctx, P(rr(.5, .5, W-1, H-1, 5)), MACHINE_FINISH.edge, 1);
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = PAL.text;
+          setFont(ctx, `600 12px ${MONO}`);
+          ctx.textAlign = "left";
+          ctx.fillText(bank.title, 7, 12);
+          ctx.textAlign = "right";
+          ctx.fillText(bank.digits, W-7, 12);
+          ctx.fillStyle = bankColors.face;
+          ctx.fill(P(rr(4, 22, W-8, H-26, 3)));
+          setFont(ctx, `600 8px ${MONO}`);
+          ctx.textAlign = "center";
+          for (const {x,y,w,on} of bank.switches) {
+            ctx.fillStyle = bankColors.recess;
+            ctx.fill(P(rr(x-w/2, y, w, 24, 2)));
+            ctx.fillStyle = bankColors.rocker;
+            ctx.fill(P(rr(x-w/2+1, y+(on?1:12), w-2, 10, 1)));
+            ctx.fillText(String(on), x, y+(on?18:6));
+          }
+          return;
+        }
         outline(ctx, P(rr(1.6, 2.6, W - 3.2, H - 5.2, (H - 5.2) / 2)), MACHINE_FINISH.edge, 1);
         setFont(ctx, `600 9px ${MONO}`);
         ctx.fillStyle = bits === 1 ? (val ? PAL.high : PAL.text2) : PAL.bus;

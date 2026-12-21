@@ -4,8 +4,13 @@ import "../src/i18n-hi";
 import "../src/i18n-zh-TW";
 import "../src/i18n-zh-CN";
 
+/** Desktop shows a shelf. Compact layouts keep the grouped bottom bar. */
+export function visibleParts(page: Page) {
+  return page.locator(".cs-shelf:visible, .cs-parts-bar:visible");
+}
+
 async function activate(target: Locator, touch = false) {
-  await expect(target).toBeEnabled();
+  await expect(target).toBeEnabled({ timeout: 30000 });
   if (touch) await target.tap();
   else { await target.focus(); await target.press("Enter"); }
 }
@@ -45,10 +50,10 @@ export async function openAnalyze(page: Page, touch = false) {
 }
 
 export async function openCircuitNavigator(page: Page, touch = false) {
-  const action = page.getByRole("button", { name: "Circuit navigator", exact: true });
+  const action = page.getByRole("button", { name: "Circuit map", exact: true });
   if (!await action.isVisible()) await openAnalyze(page, touch);
   await activate(action, touch);
-  await expect(page.getByRole("dialog", { name: "Circuit navigator", exact: true })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Circuit map", exact: true })).toBeVisible();
 }
 
 export async function cameraAction(page: Page, name: string, touch = false) {

@@ -1,3 +1,5 @@
+import {isPipelineCpu} from "../game/pipelineCpu";
+import { isMips } from "../game/mips";
 import { MultiplayerPanel } from "../multiplayer/MultiplayerPanel";
 import { MultiplayerOverlay } from "../multiplayer/MultiplayerOverlay";
 import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
@@ -7,12 +9,14 @@ import type { ScreenBox } from "../canvas/signalLayout";
 import { Canvas2D, screenToWorld } from "../canvas/Canvas2D";
 import { openPartPicker, placeAt, placeHeldFree } from "../canvas/place";
 import { PlacementCues2D } from "../canvas/PlacementCues2D";
-import { editor, engine, setView } from "../state/editor";
+import { editor, engine, requestFit, setView } from "../state/editor";
 import { useStore } from "../state/store";
 import { beginCanvasPointer, listenCanvasActivity } from "../state/canvasActivity";
 import { Scene3D, preload3D } from "../view3d/LazyScene3D";
+import { ComponentShelf } from "./ComponentShelf";
 import { BottomPanel } from "./BottomPanel";
 import { DND_TYPE, LeftPanel } from "./LeftPanel";
+import { LiveHandheld } from "./LiveHandheld";
 import { LevelPanel } from "./LevelPanel";
 import { ProfessionalPanels, useProfessionalPanels, useDockedInspector } from "./ProfessionalPanels";
 import { HubPanel, useWorkshopLocked } from "./Hub";
@@ -37,12 +41,14 @@ import { FirstPixelPanel } from "./FirstPixelPanel";
 import { PicturePanel } from "./PicturePanel";
 import { DemoPanel } from "./DemoPanel";
 import { isFirstPixelProject } from "../game/firstPixel";
+import { isFirstControllerProject } from "../state/firstPixelSession";
 import { WorkbenchEmptyState } from "./WorkbenchEmptyState";
 import { PlacementActions } from "./PlacementActions";
 import { Nudges } from "./nudges/Nudges";
 import { shareView } from "../state/share";
 import { SharedBanner } from "./share/SharedBanner";
 import { ChallengeCard } from "./share/ChallengeCard";
+import "./studio.css";
 
 const lastPointer = { x: 0, y: 0 };
 const PhysicalBoardPreview = lazy(() => import("../view3d/PhysicalBoardPreview").then((module) => ({ default: module.PhysicalBoardPreview })));
@@ -55,6 +61,7 @@ export function Editor() {
   const liveCamera = useStore(editor, (s) => s.camera);
   // The Workshop and the levels are the game: full-bleed canvas, hotbar, one goal card.
   // A blank circuit stays a pro editor with panels.
+  const machineLevel=useStore(editor,s=>s.machineMode==="level");
   const game = !!project.workshop || !!project.levelId;
   const workshop = !!project.workshop;
   // Before its first order opens, the Workshop shows what it is instead of an empty floor.
@@ -62,10 +69,30 @@ export function Editor() {
   // A shared link on screen: read-only, so no building chrome, and a banner instead of the top bar.
   const shared = useStore(shareView, (s) => (s.view?.project.id === project.id ? s.view : null));
   const viewing = !!shared;
-  const firstPixel = isFirstPixelProject(project);
+  const firstPixel = isFirstPixelProject(project) || isFirstControllerProject(project);
   const physical = validNandRealization(project.nandRealization) ? project.nandRealization : null;
   const panels = useProfessionalPanels();
-  const dockedInspector = useDockedInspector(!game && !viewing && !firstPixel);
+  const wideStudio = useDockedInspector(!game && !viewing && !firstPixel);
+  const [focusMode, setFocusMode] = useState(false);
+  const focused = wideStudio && focusMode;
+  const dockedInspector = wideStudio && !focused;
+  const previousLayout = useRef(dockedInspector);
+  useEffect(() => {
+    if (previousLayout.current === dockedInspector) return;
+    previousLayout.current = dockedInspector;
+    if (!game && !viewing && !firstPixel) requestFit();
+  }, [dockedInspector, game, viewing, firstPixel]);
+  useEffect(() => {
+    if (!wideStudio) return;
+    const toggle = (event: KeyboardEvent) => {
+      if (event.code !== "Backslash" || !(event.metaKey || event.ctrlKey) || event.repeat ||
+          document.querySelector("dialog[open]") || (event.target instanceof Element && event.target.closest("input, textarea, [contenteditable]"))) return;
+      event.preventDefault();
+      setFocusMode(value => !value);
+    };
+    window.addEventListener("keydown", toggle);
+    return () => window.removeEventListener("keydown", toggle);
+  }, [wideStudio]);
   const [inspectedParts, setInspectedParts] = useState<string[]>([]);
   const [selectionBounds, setSelectionBounds] = useState<ScreenBox | null>(null);
   const report2DSelection = useCallback((bounds: ScreenBox | null) => {
@@ -107,13 +134,17 @@ export function Editor() {
   return (
     <div
       className={`editor${game ? " gm" : ""}${game && placing ? " gm-placing" : ""}${!game && placing ? " ix-placing" : ""}`}
+      data-machine-level={machineLevel||undefined}
+      data-processor={(isMips(project) || isPipelineCpu(project)) || undefined}
+      data-studio={!game && !viewing && !firstPixel || undefined}
+      data-focused={focused || undefined}
       data-docked-inspector={dockedInspector}
       data-pro-panels={game ? undefined : panels.open ? "open" : "closed"}
       data-inspected-parts={game || !inspectedParts.length ? undefined : inspectedParts.join(" ")}
       data-selection-bounds={game || !selectionBounds ? undefined : JSON.stringify(selectionBounds)}
       data-shared={shared?.kind}
     >
-      {game ? <WorkshopTopBar /> : shared ? <SharedBanner view={shared} /> : <TopBar panelsOpen={panels.open} onTogglePanels={panels.toggle} onShowCircuitDetails={panels.showDetails} panelsId={panelsId} collaboration={<MultiplayerPanel project={project} circuitId={active} selection={liveSelection} viewport={liveCamera}
+      {game ? <WorkshopTopBar /> : shared ? <SharedBanner view={shared} /> : <TopBar focused={focused} onFocusMode={wideStudio ? () => setFocusMode(!focused) : undefined} panelsOpen={panels.open} onTogglePanels={panels.toggle} onShowCircuitDetails={panels.showDetails} panelsId={panelsId} collaboration={<MultiplayerPanel project={project} circuitId={active} selection={liveSelection} viewport={liveCamera}
           onProject={next => editor.set(state => ({ project: next, active: next.circuits[state.active] ? state.active : next.main }))}
           onFollow={camera => editor.set({ camera })} />} />}
       {game ? (
@@ -130,6 +161,7 @@ export function Editor() {
           </div>
         )
       ) : null}
+      {dockedInspector && <ComponentShelf key={project.id} onBrowse={panels.show} />}
       <main
         className="stage"
         ref={stageRef}
@@ -196,7 +228,7 @@ export function Editor() {
           placeAt(kind, w.x / G, w.y / G, chip);
         }}
       >
-        {!game && !viewing && <ProfessionalPanels docked={dockedInspector} open={panels.open} detailsOpen={panels.detailsOpen} id={panelsId} onClose={panels.close} onShowParts={panels.show} onInspectorSelectionChange={setInspectedParts} selectionBounds={selectionBounds} />}
+        {!game && !viewing && <ProfessionalPanels focused={focused} docked={dockedInspector} open={panels.open} detailsOpen={panels.detailsOpen} id={panelsId} onClose={panels.close} onShowParts={panels.show} onInspectorSelectionChange={setInspectedParts} selectionBounds={selectionBounds} />}
         {/* One world: the 2D canvas stays mounted (underneath) while the 3D view loads, and mounts early while the
             3D camera flies back to top-down, so a view switch never re-fits or flashes. Same tree slot either way. */}
         {(view === "2d" || leaving2d || (!ready3d && viewFrom === "2d" && view !== "pcb")) && (
@@ -239,6 +271,7 @@ export function Editor() {
         {!game && !viewing && <PlacementActions />}
         {!game && <ChallengeCard />}
         <LevelPanel />
+        {machineLevel && active === project.main && view === "2d" && <LiveHandheld />}
         {!viewing && <Nudges />}
         <FirstPixelPanel />
         <PicturePanel />

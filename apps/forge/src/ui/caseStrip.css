@@ -1,0 +1,103 @@
+[data-cases] {
+  max-width: 460px;
+  margin: 8px auto 0;
+  --case-error: #df7059;
+  font-variant-numeric: tabular-nums;
+}
+[data-unit] [data-cases] [data-row] {
+  font-size: 13px;
+  color: var(--text-2);
+}
+[data-machine] [data-cases] [data-rewind] {
+  gap: 4px;
+  margin: 4px auto 0;
+}
+[data-machine] [data-cases] button {
+  flex: 0 0 44px;
+}
+[data-case-track] {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border-radius: 9px;
+}
+[data-case-track]:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+[data-machine] [data-case-track] input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+}
+[data-case-track] input::-webkit-slider-thumb {
+  appearance: none;
+  width: 2px;
+  height: 44px;
+}
+[data-case-track] input::-moz-range-thumb {
+  width: 2px;
+  height: 44px;
+}
+[data-case-cells] {
+  display: flex;
+  gap: 3px;
+  height: 100%;
+}
+[data-case-cells] span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--text-2);
+  font: 600 13px var(--mono);
+}
+[data-case-cells] b {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+[data-case-cells] span[data-pass="false"] {
+  box-shadow: inset 0 -3px var(--case-error);
+}
+[data-case-cells] span[data-chosen="true"] {
+  background: var(--key);
+  color: white;
+}
+[data-case-track]:has(:disabled) {
+  opacity: 0.65;
+}
+@media (max-width: 420px) {
+  [data-case-cells] span {
+    flex-direction: column;
+    gap: 1px;
+    font-size: 12px;
+  }
+}
+/* Centre each discrete stop over its label, including the outermost stops. */
+[data-case-track][data-count="2"] {
+  --cell: 50%;
+}
+[data-case-track][data-count="3"] {
+  --cell: 33.3333%;
+}
+[data-case-track][data-count="4"] {
+  --cell: 25%;
+}
+[data-case-track] input::-webkit-slider-thumb {
+  width: var(--cell, 2px);
+}
+[data-case-track] input::-moz-range-thumb {
+  width: var(--cell, 2px);
+}

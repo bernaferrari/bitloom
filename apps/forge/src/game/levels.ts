@@ -539,12 +539,12 @@ const BASE: Level[] = [
     chapter: 7,
     title: { en: "Your first shader", pt: "Seu primeiro shader", fr: "Ton premier shader", hi: "तुम्हारा पहला शेडर", "zh-TW": "你的第一個著色器", "zh-CN": "你的第一个着色器" },
     story: {
-      en: "A GPU runs a tiny program — a shader — for every pixel. Given a pixel's X and Y, output C=1 for the white squares of a checkerboard with 4×4-pixel squares.",
-      pt: "Uma GPU roda um pequeno programa — um shader — para cada pixel. Dado X e Y de um pixel, saia C=1 nos quadrados brancos de um tabuleiro com quadrados de 4×4 pixels.",
-      fr: "Un GPU exécute un petit programme, un shader, pour chaque pixel. À partir du X et du Y d’un pixel, sors C=1 sur les cases blanches d’un damier aux cases de 4×4 pixels.",
-      hi: "GPU हर पिक्सेल के लिए एक छोटा प्रोग्राम चलाता है — जिसे शेडर कहते हैं। पिक्सेल का X और Y दिया है; 4×4-पिक्सेल खानों वाले चेकरबोर्ड के सफ़ेद खानों पर C=1 दो।",
-      "zh-TW": "GPU 會替每個像素執行一個小程式——著色器。給定像素的 X 和 Y，在 4×4 像素方格的棋盤白格上輸出 C=1。",
-      "zh-CN": "GPU 会为每个像素运行一个小程序——着色器。给定像素的 X 和 Y，在 4×4 像素方格组成的棋盘的白格上输出 C=1。",
+      en: "A GPU runs a tiny program — a shader — for every pixel. Given a pixel's X and Y, output C=1 for the lit squares of a checkerboard with 4×4-pixel squares.",
+      pt: "Uma GPU roda um pequeno programa — um shader — para cada pixel. Dado X e Y de um pixel, produza C=1 nos quadrados acesos de um tabuleiro com quadrados de 4×4 pixels.",
+      fr: "Un GPU exécute un petit programme, un shader, pour chaque pixel. À partir du X et du Y d’un pixel, sors C=1 sur les cases éclairées d’un damier aux cases de 4×4 pixels.",
+      hi: "GPU हर पिक्सेल के लिए एक छोटा प्रोग्राम चलाता है — जिसे शेडर कहते हैं। पिक्सेल का X और Y दिया है; 4×4-पिक्सेल खानों वाले चेकरबोर्ड के जलते खानों पर C=1 दो।",
+      "zh-TW": "GPU 會替每個像素執行一個小程式——著色器。給定像素的 X 和 Y，在 4×4 像素方格的棋盤亮格上輸出 C=1。",
+      "zh-CN": "GPU 会为每个像素运行一个小程序——着色器。给定像素的 X 和 Y，在 4×4 像素方格组成的棋盘的亮格上输出 C=1。",
     },
     inputs: [
       { label: "X", bits: 4 },

@@ -76,7 +76,7 @@ export function buildLogicDeck(bounds: LogicDeckBounds): THREE.Group {
   const z = padded.y0 * S;
   const width = (padded.x1 - padded.x0) * S;
   const height = (padded.y1 - padded.y0) * S;
-  const radius = Math.min(0.08, width / 5, height / 5);
+  const radius = Math.min(0.115, width / 5, height / 5);
   const bodyGeometry = extrude(roundedRectShape(width - BEVEL * 2, height - BEVEL * 2, radius - BEVEL), THICKNESS, BEVEL);
   bodyGeometry.computeBoundingBox();
   // Cap UVs are shape coordinates in world units: one dot tile per two grid units, aligned to the grid.
@@ -96,5 +96,41 @@ export function buildLogicDeck(bounds: LogicDeckBounds): THREE.Group {
   body.receiveShadow = true;
   body.castShadow = true;
   deck.add(body);
+  // A rounded contact shadow on the desk keeps the slab grounded even on
+  // software renderers without shadow maps. One quad for any circuit size.
+  const spread = 0.22;
+  const contact = new THREE.Mesh(
+    new THREE.PlaneGeometry(width + spread * 2, height + spread * 2),
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: {
+        extent: { value: new THREE.Vector2(width / 2 - radius, height / 2 - radius) },
+        radius: { value: radius },
+      },
+      vertexShader: `
+        varying vec2 local;
+        void main() {
+          local = position.xy;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+        }`,
+      fragmentShader: `
+        uniform vec2 extent;
+        uniform float radius;
+        varying vec2 local;
+        void main() {
+          vec2 delta = abs(local) - extent;
+          float d = length(max(delta, 0.)) + min(max(delta.x, delta.y), 0.) - radius;
+          float close = 1. - smoothstep(-.04, .08, d);
+          float soft = 1. - smoothstep(-.12, .22, d);
+          gl_FragColor = vec4(.006, .011, .036, .20 * close + .18 * soft);
+          #include <colorspace_fragment>
+        }`,
+    }),
+  );
+  contact.name = "deck-contact";
+  contact.rotation.x = -Math.PI / 2;
+  contact.position.set(x + width / 2 + .018, LOGIC_DECK_BOTTOM + .007, z + height / 2 + .045);
+  deck.add(contact);
   return deck;
 }

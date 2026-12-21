@@ -1,6 +1,11 @@
 import { tx, type Locale, type Text } from "../i18n";
 
 const COPY = {
+  partFamilies: { en: "Part groups", pt: "Grupos de peças", fr: "Groupes de composants", hi: "पुर्जों के समूह", "zh-TW": "元件群組", "zh-CN": "元件分组" },
+  basicParts: { en: "Essentials", pt: "Essenciais", fr: "Essentiels", hi: "ज़रूरी", "zh-TW": "基本", "zh-CN": "基础" },
+  logicParts: { en: "Logic", pt: "Lógica", fr: "Logique", hi: "लॉजिक", "zh-TW": "邏輯", "zh-CN": "逻辑" },
+  arithmeticParts: { en: "Arithmetic", pt: "Aritmética", fr: "Arithmétique", hi: "अंकगणित", "zh-TW": "算術", "zh-CN": "算术" },
+  memoryParts: { en: "Memory", pt: "Memória", fr: "Mémoire", hi: "मेमोरी", "zh-TW": "記憶體", "zh-CN": "存储" },
   tools: { en: "Tools", pt: "Ferramentas", fr: "Outils", hi: "उपकरण", "zh-TW": "工具", "zh-CN": "工具" },
   analyze: { en: "Analyze", pt: "Analisar", fr: "Analyser", hi: "विश्लेषण", "zh-TW": "分析", "zh-CN": "分析" },
   circuitDetails: { en: "Circuit details", pt: "Detalhes do circuito", fr: "Détails du circuit", hi: "सर्किट विवरण", "zh-TW": "電路詳細資料", "zh-CN": "电路详情" },
@@ -101,6 +106,8 @@ const COPY = {
     "zh-TW": "正在放置 {part}",
     "zh-CN": "正在放置 {part}",
   },
+  finishPlacing: { en: "Done", pt: "Concluir", fr: "Terminer", hi: "पूर्ण", "zh-TW": "完成", "zh-CN": "完成" },
+  keepPlacing: { en: "Keep placing", pt: "Continuar colocando", fr: "Placer en continu", hi: "रखते रहें", "zh-TW": "連續放置", "zh-CN": "连续放置" },
   placeHint: {
     en: "Click or tap the canvas to place",
     pt: "Clique ou toque na tela para posicionar",
@@ -110,6 +117,23 @@ const COPY = {
     "zh-CN": "点按画布以放置",
   },
   more: { en: "More", pt: "Mais", fr: "Plus", hi: "और", "zh-TW": "更多", "zh-CN": "更多" },
+  recentProjects: { en: "Recent projects", pt: "Projetos recentes", fr: "Projets récents", hi: "हाल के प्रोजेक्ट", "zh-TW": "最近的專案", "zh-CN": "最近的项目" },
+  temporaryStarter: {
+    en: "Temporary example. Edit the circuit to save a copy in this browser.",
+    pt: "Exemplo temporário. Edite o circuito para salvar uma cópia neste navegador.",
+    fr: "Exemple temporaire. Modifiez le circuit pour enregistrer une copie dans ce navigateur.",
+    hi: "अस्थायी उदाहरण। इस ब्राउज़र में कॉपी सहेजने के लिए सर्किट में बदलाव करें।",
+    "zh-TW": "暫存範例。編輯電路即可在此瀏覽器儲存副本。",
+    "zh-CN": "临时示例。编辑电路即可在此浏览器保存副本。",
+  },
+  localAutosave: {
+    en: "Circuit edits autosave in this browser.",
+    pt: "As alterações do circuito são salvas automaticamente neste navegador.",
+    fr: "Vos modifications sont enregistrées automatiquement dans ce navigateur.",
+    hi: "सर्किट के बदलाव इस ब्राउज़र में अपने आप सहेजे जाते हैं।",
+    "zh-TW": "電路變更會自動儲存在此瀏覽器。",
+    "zh-CN": "电路更改会自动保存在此浏览器。",
+  },
   file: { en: "File", pt: "Arquivo", fr: "Fichier", hi: "फ़ाइल", "zh-TW": "檔案", "zh-CN": "文件" },
   settings: { en: "Settings", pt: "Ajustes", fr: "Réglages", hi: "सेटिंग", "zh-TW": "設定", "zh-CN": "设置" },
   newCircuit: { en: "New circuit", pt: "Novo circuito", fr: "Nouveau circuit", hi: "नया सर्किट", "zh-TW": "新增電路", "zh-CN": "新建电路" },

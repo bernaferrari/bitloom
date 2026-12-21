@@ -1,8 +1,17 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import {isPipelineCpu} from "../game/pipelineCpu";
+import { useMemo, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { ScreenBox } from "../canvas/signalLayout";
 import { experimentStore } from "../state/experiments";
-import { editor } from "../state/editor";
+import { signalView, setSignalDetail } from "../state/signalView";
+import { signalDetailCopy } from "./signalDetailCopy";
 import { useStore } from "../state/store";
+import { isMips } from "../game/mips";
+import { ChipPorts, CompactChipPorts } from "./ChipPorts";
+import { MachineLab, labKind } from "./MachineLab";
+import { StarterLab } from "./StarterLab";
+import { LiveTable } from "./LiveTable";
+import { isStarter } from "../state/starter";
+import { editor } from "../state/editor";
 import { ExperimentPanel } from "./ExperimentPanel";
 import { CircuitInspector, Inspector } from "./Inspector";
 import { PartsCatalog } from "./PartsCatalog";
@@ -15,10 +24,10 @@ import "./professionalPanels.css";
 
 /** Reserve a stable properties rail only where the board has enough working room. */
 export function useDockedInspector(enabled: boolean) {
-  const [wide, setWide] = useState(() => typeof matchMedia === "function" && matchMedia("(min-width: 1200px)").matches);
+  const [wide, setWide] = useState(() => typeof matchMedia === "function" && matchMedia("(min-width: 1100px)").matches);
   useEffect(() => {
     if (typeof matchMedia !== "function") return;
-    const query = matchMedia("(min-width: 1200px)");
+    const query = matchMedia("(min-width: 1100px)");
     const update = () => setWide(query.matches);
     update();
     query.addEventListener("change", update);
@@ -38,8 +47,9 @@ export function useProfessionalPanels() {
 }
 
 /** One contextual panel. Hidden children keep search and property drafts; experiments remain recoverable. */
-export function ProfessionalPanels({ open, detailsOpen = false, id, onClose, onInspectorSelectionChange, selectionBounds, docked = false }: {
+export function ProfessionalPanels({ open, detailsOpen = false, id, onClose, onInspectorSelectionChange, selectionBounds, focused = false, docked = false }: {
   open: boolean;
+  focused?: boolean;
   docked?: boolean;
   detailsOpen?: boolean;
   id: string;
@@ -49,6 +59,7 @@ export function ProfessionalPanels({ open, detailsOpen = false, id, onClose, onI
   selectionBounds?: ScreenBox | null;
 }) {
   const t = useT();
+  const valuesVisible = useStore(signalView, s=>s.enabled && s.detail==="all");
   const experimenting = useStore(experimentStore, (state) => !!state.session);
   const locale = useStore(editor, (state) => state.locale);
   const project = useStore(editor, (state) => state.project);
@@ -60,6 +71,7 @@ export function ProfessionalPanels({ open, detailsOpen = false, id, onClose, onI
   const previousSelection = useRef(selection);
   const [dismissedSelection, setDismissedSelection] = useState<readonly string[] | null>(null);
   const circuit = project.circuits[active]!;
+  const lab = useMemo(()=>labKind(project,active),[project,active]);
   const selectedParts = circuit.parts.filter((part) => selection.includes(part.id));
   const selected = selectedParts.length > 0 || circuit.wires.some((wire) => selection.includes(wire.id));
   const propertiesVisible = !open && !detailsOpen && selected && selection !== dismissedSelection && !placing;
@@ -150,10 +162,22 @@ export function ProfessionalPanels({ open, detailsOpen = false, id, onClose, onI
     }
   }}>
     {docked && !activePane && !experimenting && <div className="cs-inspector-idle">
-      <h2>{text("properties")}</h2>
-      <I.select size={24} aria-hidden />
-      <p>{text("selectToInspect")}</p>
-      <p className="hint">{text("wireHint")}</p>
+      {lab?<MachineLab key={project.id} project={project} kind={lab}/>:circuit.isChip ? <ChipPorts circuit={circuit}/> : isStarter(project) ? <StarterLab/> : <section data-board-overview="">
+        <h2>{t("inspector.circuit")}</h2>
+        <div><I.layers size={16}/>{t("inspector.parts")}<b>{circuit.parts.length}</b></div>
+        <div><I.wire size={16}/>{t("cat.wiring")}<b>{circuit.wires.length}</b></div>
+        <p>{text("selectToInspect")}</p>
+      </section>}
+      {!lab&&<LiveTable/>}
+      {circuit.parts.length > 0 && <label>
+        <I.waves size={16}/>
+        {signalDetailCopy(locale, "title")}
+        <input type="checkbox" checked={valuesVisible} onChange={e=>setSignalDetail(e.target.checked ? "all" : "hidden")}/>
+      </label>}
+      {!lab && !isStarter(project) && <section data-board-help="">
+        <p><I.wire size={16}/>{text("wireHint")}</p>
+        <button type="button" onClick={() => editor.set({ shortcuts: true })}><I.keyboard size={16}/>{t("shortcuts.title")}<kbd>?</kbd></button>
+      </section>}
     </div>}
     {activePane === "circuit" && <div className="cs-pro-panel-header">
       <strong>{t("inspector.circuit")}</strong>
@@ -166,5 +190,12 @@ export function ProfessionalPanels({ open, detailsOpen = false, id, onClose, onI
       <div className="cs-pro-properties-panel" id={`${id}-circuit`} role="region" aria-label={t("inspector.circuit")} data-circuit-details hidden={!detailsOpen}><aside className="right-panel scroll"><CircuitInspector /></aside></div>
     </div>
   </div>
+  {!focused && !docked && !visible && !placing && isStarter(project) && <>
+    <div className="cs-compact-table"><LiveTable/></div>
+    <StarterLab/>
+  </>}
+  {!focused && !docked && !visible && !placing && lab && <MachineLab key={lab==="states"?lab:project.id} compact project={project} kind={lab}/>}
+  {!focused && !docked && !visible && !placing && circuit.isChip && (isMips(project) || isPipelineCpu(project)) &&
+    <CompactChipPorts key={circuit.id} circuit={circuit}/>}
   <PartsCatalog open={open} onClose={onClose} /></>;
 }

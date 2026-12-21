@@ -7,7 +7,8 @@ import { PRESETS } from "../isa/spec";
 import { saveIsa } from "../isa/persist";
 import { MiniBetaLab } from "./Lab";
 import { LANGUAGE_PUZZLE } from "./language";
-import { programStates } from "./progress";
+import { programStates, saveProgramStars } from "./progress";
+import { notifyProgress } from "../ui/Objectives";
 import { PUZZLES } from "./puzzles";
 
 describe("programs open one after another", () => {
@@ -64,6 +65,7 @@ describe("Run grades the program", () => {
     expect(solved).toHaveBeenCalledTimes(1);
     expect(solved.mock.calls[0]![1]).toBe(3);
     expect(host.textContent).toContain("Passes every test");
+    expect(host.textContent).toContain("reference solution 3");
   });
 
   it("a Run of a wrong program reports the failing tests and solves nothing", () => {
@@ -74,6 +76,28 @@ describe("Run grades the program", () => {
     runToEnd();
     expect(solved).not.toHaveBeenCalled();
     expect(host.textContent).toContain("3 of 3 tests fail");
+  });
+
+  it("leaves the next step to the lab after completing Echo", () => {
+    editor.set({ screen: "programs", toasts: [] });
+    notifyProgress();
+    saveProgramStars("echo", 3);
+    notifyProgress();
+    vi.advanceTimersByTime(2700);
+    expect(editor.get().toasts).toEqual([]);
+    editor.set({ screen: "home" });
+  });
+
+  it("rejects inline doubling even if an unused helper exists", () => {
+    const puzzle = PUZZLES.find((p) => p.id === "double-call")!;
+    const inline = puzzle.reference.replace("BR(double, R2)", "ADD(R0, R0, R0)");
+    localStorage.setItem(`forge:cpu8:${puzzle.id}`, inline);
+    const solved = vi.fn();
+    act(() => root.render(<MiniBetaLab puzzle={puzzle} onSolved={solved} />));
+    click("Check all tests");
+    expect(solved).not.toHaveBeenCalled();
+    expect(host.textContent).toContain("1 of 2 tests fail");
+    expect(host.textContent).toContain("Double each number in a helper");
   });
 
   it("your own language: passes only once the language is really yours", () => {

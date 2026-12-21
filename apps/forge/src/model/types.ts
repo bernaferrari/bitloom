@@ -46,6 +46,7 @@ export interface Wire {
 }
 
 export interface Note {
+  compact?: boolean;
   id: string;
   x: number;
   y: number;
@@ -65,6 +66,8 @@ export interface Circuit {
   isChip?: boolean;
   /** Short mnemonic printed on the chip body. */
   glyph?: string;
+  /** Larger package with an illustrated face and live output. */
+  face?: "code"|"bank"|"math"|"memory";
   /** Appearance-only boundary order. IDs retain their logical identity in every placed instance. */
   pinOrder?: { inputs: string[]; outputs: string[] };
   /** Purposeful overview artwork; independent of editable names and logic behavior. */

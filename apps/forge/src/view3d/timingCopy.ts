@@ -1,6 +1,9 @@
 import { tx, type Locale, type Text } from "../i18n";
 
 const COPY = {
+  estimate: { en: "Estimated path delay · {t}", pt: "Atraso estimado do caminho · {t}", fr: "Délai estimé du chemin · {t}", hi: "अनुमानित पथ विलंब · {t}", "zh-TW": "預估路徑延遲 · {t}", "zh-CN": "预计路径延迟 · {t}" },
+  contribution: { en: "This part {own} · Before it {upstream}", pt: "Esta peça {own} · Antes dela {upstream}", fr: "Ce composant {own} · En amont {upstream}", hi: "यह भाग {own} · इससे पहले {upstream}", "zh-TW": "此元件 {own} · 上游 {upstream}", "zh-CN": "此元件 {own} · 上游 {upstream}" },
+  model: { en: "Model estimate, not a live countdown. Wire delay is excluded.", pt: "Estimativa do modelo, não uma contagem regressiva. Não inclui atraso dos fios.", fr: "Estimation du modèle, pas un compte à rebours. Délai des fils exclu.", hi: "मॉडल का अनुमान, लाइव उलटी गिनती नहीं। तार का विलंब शामिल नहीं है।", "zh-TW": "模型估計，非即時倒數。不含導線延遲。", "zh-CN": "模型估计，非实时倒数。不含导线延迟。" },
   takes: { en: "Takes {t}", pt: "Leva {t}", fr: "Prend {t}", hi: "{t} लेता है", "zh-TW": "需要 {t}", "zh-CN": "需要 {t}" },
   light: {
     en: "light travels {d} in that time",

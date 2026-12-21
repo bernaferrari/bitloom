@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { G, type Circuit, type Project } from "../model/types";
 import { Engine } from "../sim/engine";
-import { buildScene, computeNets, pickWire, pointAtLength } from "./scene";
+import { buildScene, computeNets, nodeKey, pickWire, pointAtLength } from "./scene";
 import { wirePath2D } from "./wireHops2D";
-import { FlowLayer, underpassGap } from "./flowLayer";
+import { FlowLayer } from "./flowLayer";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -20,7 +20,7 @@ function crossingProject(reverse = false): Project {
   return { id: "crossings", name: "Crossings", main: "main", updatedAt: 0, circuits: { main: circuit } };
 }
 
-describe("2D crossings are underpasses: the vertical wire breaks, only a dot connects", () => {
+describe("2D crossings keep separate signals electrically independent", () => {
   it.each([false, true])("keeps the over-wire straight, still knows the crossing and keeps both wires pickable (%s)", (reverse) => {
     const project = crossingProject(reverse), circuit = project.circuits.main!;
     const engine = new Engine(); engine.compile(project, "main");
@@ -32,6 +32,8 @@ describe("2D crossings are underpasses: the vertical wire breaks, only a dot con
     // Only branches get a dot: a plain crossing never looks connected.
     expect(scene.junctions.some((dot) => dot.x === 12 && dot.y === 5)).toBe(false);
     expect(pickWire(scene, { x: 11, y: 5 }, .1)?.wire.id).toBe("over");
+    expect(pickWire(scene, { x: 12, y: 5 }, .5)?.wire.id).toBe("over");
+    expect(pickWire(scene, { x: 12, y: 5.4 }, .5)?.wire.id).toBe("under");
     expect(pointAtLength(over, over.len / 2).y).toBe(5 * G);
     const nets = computeNets(scene, engine);
     engine.setInput("a", 1);
@@ -63,7 +65,7 @@ describe("2D overpass shapes", () => {
 
 
 describe("2D crossing paint", () => {
-  it("cuts a clean gap of board around the over-wire in the under-wire, then repaints the over-wire through it", () => {
+  it("lays one recessed track beneath a seamless upper cable", () => {
     class FakePath {
       paths: string[];
       rects: number[][] = [];
@@ -99,20 +101,36 @@ describe("2D crossing paint", () => {
       // Centred on the vertical wire at the crossing, taller than the over-wire by a clear gap each side.
       expect(x! + w! / 2).toBeCloseTo(12 * G);
       expect(y! + h! / 2).toBeCloseTo(5 * G);
-      expect(h!).toBeGreaterThan(3 * 1.5);
-      expect(context.clip).toHaveBeenCalledWith(holes);
-    } finally { layer.dispose(); }
-  });
+      expect(h!).toBeGreaterThan(4.5);
+      expect(context.fillRect).toHaveBeenCalledWith(12 * G - 0.5, y!, 1, h!);
+      const clip = context.clip as ReturnType<typeof vi.fn>;
+      const deck = clip.mock.calls[0]![0] as FakePath;
+      expect(deck.rects[0]![0]).toBe(x);
+      expect(deck.rects[0]![2]).toBe(w);
+      expect(deck.rects[0]![3]).toBeLessThan(h!);
 
-  it("keeps the gap readable zoomed out and modest zoomed in", () => {
-    expect(underpassGap(2, 1)).toBeCloseTo(2.5);
-    expect(underpassGap(2, 0.6) * 0.6).toBeGreaterThanOrEqual(1.99);
-    expect(underpassGap(2, 0.05)).toBeLessThanOrEqual(G / 3);
+      // The upper wire also runs under a second signal farther along.
+      // Its repaint must stay confined to the first crossing.
+      const mixed = {
+        ...scene,
+        hops: [...scene.hops, { over: "under", under: "over", x: 18, y: 8 }],
+      };
+      clip.mockClear();
+      layer.setScene(mixed, computeNets(mixed, engine));
+      layer.flush();
+      expect(
+        clip.mock.calls.map(([path]) => (path as FakePath).rects.map(([x, , w]) => x! + w! / 2)),
+      ).toEqual([[12 * G], [18 * G]]);
+      clip.mockClear();
+      layer.setFocusWires(new Set(["over"]), true);
+      layer.flush();
+      expect(clip).not.toHaveBeenCalled();
+    } finally { layer.dispose(); }
   });
 });
 
-describe("2D junctions are clean T's", () => {
-  it("keeps a branch's corner square at its junction node, so a fork never reads as a brace", () => {
+describe("2D directional forks", () => {
+  it("rounds both paths away from the shared input and lets each curve be picked", () => {
     const circuit: Circuit = { id: "main", name: "Fork", notes: [], parts: [
       { id: "b", kind: "switch", x: 0, y: 6, rot: 0, props: {} },
       { id: "u", kind: "led", x: 20, y: 2, rot: 0, props: {} },
@@ -127,10 +145,12 @@ describe("2D junctions are clean T's", () => {
     const node = scene.junctions[0]!;
     for (const id of ["up", "down"]) {
       const w = scene.wireById.get(id)!;
-      expect(w.square).toContainEqual({ x: node.x * G, y: node.y * G });
-      // The path passes straight through the node's corner: a line join there, never a curve.
-      expect(w.d).toContain(`L${node.x * G} ${node.y * G}`);
-      expect(w.d).not.toContain(`Q${node.x * G} ${node.y * G}`);
+      expect(scene.forks.has(nodeKey(node.x,node.y))).toBe(true);
+      expect(w.square).toEqual([]);
+      expect(w.d).toContain(`Q${node.x * G} ${node.y * G}`);
+      // The quadratic corner with radius 12 passes three pixels inside each axis.
+      const point = {x:node.x-.3, y:node.y+(id==="up"?-.3:.3)};
+      expect(pickWire(scene,point,.05)?.wire.id).toBe(id);
     }
   });
 });

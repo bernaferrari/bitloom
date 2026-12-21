@@ -1,10 +1,10 @@
 {
-  "name": "Forge — circuits you can touch",
-  "short_name": "Forge",
+  "name": "Logigood — Build and debug digital circuits",
+  "short_name": "Logigood",
   "description": "Learn how computers work by building them: from bits to a GPU.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f4f2ec",
-  "theme_color": "#f4f2ec",
+  "background_color": "#f7f8fc",
+  "theme_color": "#f7f8fc",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }

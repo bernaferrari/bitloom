@@ -21,7 +21,7 @@ test("two people share a live circuit, comments, view permissions and local undo
   const a = await aContext.newPage(), b = await bContext.newPage();
   for (const page of [a, b]) {
     await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-    await page.goto("/"); console.log("live browser: home loaded");
+    await page.goto("/#/"); console.log("live browser: home loaded");
     const chooser = page.waitForEvent("filechooser"); await page.getByRole("button", { name: "Open file", exact: true }).first().click();
     await (await chooser).setFiles({ name: "shared.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ id: "p", main: "c", name: "Shared lesson", updatedAt: 0, circuits: { c: { id: "c", name: "Main", notes: [], wires: [], parts: [{ id: "a", kind: "and", x: 0, y: 0, rot: 0, props: {} }, { id: "b", kind: "or", x: 12, y: 0, rot: 0, props: {} }] } } })) });
     await page.getByRole("button", { name: "Live room", exact: true }).click(); console.log("live browser: editor ready");

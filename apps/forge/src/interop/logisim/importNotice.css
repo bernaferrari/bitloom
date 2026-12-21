@@ -28,3 +28,6 @@ dialog.scrim.cs-native-modal.cs-circ-scrim > .cs-circ-card {
   max-height: 45vh;
   overflow-y: auto;
 }
+.cs-circ-card summary { cursor: pointer; font-weight: 600; color: var(--accent-2); }
+.cs-circ-card .cs-circ-messages { padding-left: 22px; overflow-wrap: anywhere; }
+.cs-circ-card .cs-circ-messages li + li { margin-top: 8px; }

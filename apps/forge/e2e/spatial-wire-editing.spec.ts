@@ -66,7 +66,7 @@ for (const mode of ["2.5D", "3D"]) test(`${mode} edits real wire routes and endp
   const touch = !!info.project.use.hasTouch;
   const errors: string[] = []; page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("navigation", { name: "Forge", exact: true }).getByRole("button", { name: "Open file", exact: true }).click();
   await (await chooser).setFiles({ name: "spatial.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
@@ -75,7 +75,23 @@ for (const mode of ["2.5D", "3D"]) test(`${mode} edits real wire routes and endp
   await selectView(page, mode);
   await cameraAction(page, "Fit circuit");
   await expect.poll(() => page.evaluate(() => (window as unknown as { __forge3d: { pose(): { anim: boolean } } }).__forge3d.pose().anim)).toBe(false);
-  const original = await observed(page);
+  let original = await observed(page);
+  const switchPart = fixture.circuits.main!.parts[0]!, switchGeom = partGeom(switchPart, fixture);
+  const switchPoint = await projected(page, switchPart.x + switchGeom.w / 2, switchPart.y + switchGeom.h / 2, .08);
+  const releaseSwitch = await startDrag(page, switchPoint, switchPoint, touch);
+  expect((await observed(page)).selection).toEqual(original.selection);
+  await releaseSwitch();
+  expect((await observed(page)).selection).toEqual(original.selection);
+  // Reconnect directly from a filled input pad, without selecting the wire first.
+  const releaseConnection = await startDrag(page, await pin(page, "lamp", "i"), await pin(page, "other", "i"), touch);
+  await expect(page.getByRole("status", { name: "Wire connection", exact: true })).toHaveAttribute("data-wire-mode", "reattach");
+  await page.screenshot({ path: resolve(info.config.rootDir, `../../../docs/release-evidence/images/forge-reconnect-${mode}-${info.project.name}.png`) });
+  await releaseConnection();
+  expect((await observed(page)).project.circuits.main!.wires).toHaveLength(1);
+  expect((await observed(page)).project.circuits.main!.wires[0]!.to.part).toBe("other");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect.poll(async () => (await observed(page)).project).toEqual(original.project);
+  original = await observed(page);
   let middle = await wireMiddle(page);
   const moved = await projected(page, middle.grid.x + 3, middle.grid.y, middle.grid.h);
   let end = await startDrag(page, middle, moved, touch);
@@ -130,7 +146,7 @@ for (const mode of ["2.5D", "3D"]) test(`${mode} branches and attaches lights wi
   const touch = !!info.project.use.hasTouch;
   const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("navigation", { name: "Forge", exact: true }).getByRole("button", { name: "Open file", exact: true }).click();
   await (await chooser).setFiles({ name: "spatial.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });

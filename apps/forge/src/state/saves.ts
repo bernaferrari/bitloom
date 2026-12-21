@@ -1,7 +1,7 @@
 import type { Circuit, Project } from "../model/types";
 
 /**
- * Saves you can never lose. Everything Forge stores lives under "forge:*" keys in localStorage.
+ * Portable saves include Forge projects and local Logigood console progress.
  * - The save format has a version; upgrades run as migrations, and a full snapshot is taken
  *   before any migration touches anything.
  * - Once a day a backup is kept, so "restore yesterday" always works.
@@ -9,13 +9,61 @@ import type { Circuit, Project } from "../model/types";
  * - Projects are repaired on load instead of crashing on old or partial data.
  */
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 const VERSION_KEY = "forge:schema";
 const SNAP_PREFIX = "forge:backup:";
 const DAILY_KEY = "forge:backup:daily";
 const KEEP_SNAPSHOTS = 3;
-/** Never stored in exports or backups: device identity and cloud-sync bookkeeping. */
-const PRIVATE = [/^forge:device$/, /^forge:sync:/, /^forge:backup:/, /^forge:api$/];
+// Both directions use the same allowlist. Device, teacher, cloud, and other apps' data stay local.
+const portableKeys = new Set([
+  VERSION_KEY,
+  "forge:projects",
+  "forge:progress",
+  "forge:course",
+  "forge:achievements",
+  "forge:hub",
+  "forge:hub:records",
+  "forge:factory",
+  "forge:stars",
+  "forge:hints",
+  "forge:assisted",
+  "forge:tried",
+  "forge:insights",
+  "forge:hotbar-seen",
+  "forge:nudges",
+  "forge:map-seen",
+  "forge:playtime",
+  "forge:picture-guides",
+  "forge:first-pixel-complete",
+  "forge:wire-probes",
+  "forge:signal-view-v2",
+  "forge:signal-detail",
+  "forge:theme",
+  "forge:locale",
+  "forge:sound",
+  "forge:volume",
+  "forge:pixel-run:1",
+  "logigood:pixel-run:resume:1",
+  "forge:pixel-run:draft:1",
+  "logigood:machine:v1",
+  "logigood:guided-build:v1",
+  "logigood:lab:v1",
+  "logigood:runner:v1",
+  "logigood:bit-art:v1",
+  "logigood:bit-art:drawing:1",
+  "logigood:bit-art:recent:1",
+  "logigood:signal-crew:v1",
+  "logigood:loops:v1",
+  "logigood:daily-run:v1",
+  "logigood:beat-source:v1",
+]);
+function portable(key: string) {
+  return (
+    portableKeys.has(key) ||
+    /^forge:(project|challenge|watches|beta|cpu8|isa|isa-bench|versions:v1):.+$/.test(key) ||
+    /^logigood:(arcade-program|cpu-win:v1):(main|[0-5]{45}):[0-9]+$/.test(key)
+  );
+}
 
 export type SaveData = Record<string, string>;
 
@@ -36,13 +84,13 @@ function store(): Storage | null {
   }
 }
 
-/** Every Forge key except private ones. */
+/** The same portable payload is used for downloads and daily backups. */
 export function collect(s: Storage | null = store()): SaveData {
   const out: SaveData = {};
   if (!s) return out;
   for (let i = 0; i < s.length; i++) {
     const k = s.key(i);
-    if (!k || !k.startsWith("forge:") || PRIVATE.some((r) => r.test(k))) continue;
+    if (!k || !portable(k)) continue;
     const v = s.getItem(k);
     if (v !== null) out[k] = v;
   }
@@ -57,6 +105,8 @@ export function saveFile(s: Storage | null = store()): SaveFile {
 const MIGRATIONS: Record<number, (d: SaveData) => SaveData> = {
   // 0 → 1: the first versioned format. Nothing changes; it only stamps the version.
   0: (d) => d,
+  // v2 expands the export scope. The individual game formats stay unchanged.
+  1: (d) => ({ ...d, [VERSION_KEY]: "2" }),
 };
 
 export function migrate(data: SaveData, from: number): SaveData {
@@ -78,27 +128,37 @@ function snapshot(s: Storage, tag: string) {
     const k = s.key(i);
     if (k && k.startsWith(SNAP_PREFIX) && k !== DAILY_KEY) snaps.push(k);
   }
-  snaps.sort().slice(0, Math.max(0, snaps.length - KEEP_SNAPSHOTS)).forEach((k) => s.removeItem(k));
+  snaps
+    .sort()
+    .slice(0, Math.max(0, snaps.length - KEEP_SNAPSHOTS))
+    .forEach((k) => s.removeItem(k));
   return true;
 }
 
 /** Run once at startup: snapshot + migrate older saves, and keep a daily backup. */
 export function bootSaves(now = Date.now(), s: Storage | null = store()) {
   if (!s) return { migrated: false };
-  const from = Number(s.getItem(VERSION_KEY) ?? (Object.keys(collect(s)).length ? 0 : SAVE_VERSION));
   let migrated = false;
-  if (from < SAVE_VERSION) {
-    snapshot(s, `v${from}-${now}`);
-    const next = migrate(collect(s), from);
-    for (const [k, v] of Object.entries(next)) s.setItem(k, v);
-    migrated = true;
+  try {
+    const from = Number(
+      s.getItem(VERSION_KEY) ?? (Object.keys(collect(s)).length ? 0 : SAVE_VERSION),
+    );
+    if (!Number.isSafeInteger(from) || from < 0 || from > SAVE_VERSION) return { migrated };
+    if (from < SAVE_VERSION) {
+      snapshot(s, `v${from}-${now}`);
+      const next = migrate(collect(s), from);
+      for (const [k, v] of Object.entries(next)) s.setItem(k, v);
+      migrated = true;
+    }
+    s.setItem(VERSION_KEY, String(SAVE_VERSION));
+  } catch {
+    return { migrated };
   }
-  s.setItem(VERSION_KEY, String(SAVE_VERSION));
   // a daily backup ("restore yesterday")
   try {
     const prev = JSON.parse(s.getItem(DAILY_KEY) ?? "null") as SaveFile | null;
     const day = 24 * 3600 * 1000;
-    if (!prev || now - prev.createdAt > day) {
+    if (!prev || prev.version < SAVE_VERSION || now - prev.createdAt > day) {
       const text = JSON.stringify({ ...saveFile(s), createdAt: now });
       if (text.length < 2_000_000) s.setItem(DAILY_KEY, text);
     }
@@ -110,27 +170,71 @@ export function bootSaves(now = Date.now(), s: Storage | null = store()) {
 
 export function dailyBackup(s: Storage | null = store()): SaveFile | null {
   try {
-    return JSON.parse(s?.getItem(DAILY_KEY) ?? "null");
+    const raw = s?.getItem(DAILY_KEY);
+    if (!raw) return null;
+    const backup = parseSave(raw);
+    return Object.keys(backup.data).some((key) => key !== VERSION_KEY) ? backup : null;
   } catch {
     return null;
   }
 }
 
-/** Replace all Forge data with a save file. The current data is snapshotted first. */
+function checkFile(file: SaveFile) {
+  if (
+    file?.app !== "forge" ||
+    !file.data ||
+    typeof file.data !== "object" ||
+    Array.isArray(file.data) ||
+    !Number.isSafeInteger(file.version) ||
+    file.version < 0 ||
+    !Number.isFinite(file.createdAt) ||
+    !Number.isFinite(new Date(file.createdAt).getTime())
+  )
+    throw new Error("not a Forge save");
+  if (file.version > SAVE_VERSION)
+    throw new Error("this save is from a newer Forge — update first");
+  const entries = Object.entries(file.data).filter(([key]) => portable(key));
+  if (entries.some(([, value]) => typeof value !== "string") || !entries.length)
+    throw new Error("invalid save data");
+  const data = Object.fromEntries(entries);
+  // The project picker needs a sortable list, even before individual boards are repaired.
+  if (data["forge:projects"] !== undefined) {
+    const list = JSON.parse(data["forge:projects"]);
+    if (!Array.isArray(list) || list.some((item) => typeof item?.id !== "string"))
+      throw new Error("invalid project index");
+  }
+  return { ...file, data };
+}
+
+/** Check everything before replacing any data. Fall back to the previous state on quota failure. */
 export function restore(file: SaveFile, s: Storage | null = store()) {
-  if (!s || file?.app !== "forge" || typeof file.data !== "object") throw new Error("not a Forge save");
-  if (file.version > SAVE_VERSION) throw new Error("this save is from a newer Forge — update first");
+  if (!s) throw new Error("storage unavailable");
+  const previous = collect(s);
+  const data = migrate(checkFile(file).data, file.version);
+  // v0 and v1 could never include console games. Don't erase the local console on an old import.
+  if (file.version < 2) {
+    for (const [key, value] of Object.entries(previous))
+      if (key.startsWith("logigood:")) data[key] ??= value;
+  }
+  data[VERSION_KEY] = String(SAVE_VERSION);
   snapshot(s, `restore-${Date.now()}`);
-  for (const k of Object.keys(collect(s))) s.removeItem(k);
-  const data = migrate(file.data, file.version);
-  for (const [k, v] of Object.entries(data)) s.setItem(k, v);
-  s.setItem(VERSION_KEY, String(SAVE_VERSION));
+  const replace = (next: SaveData) => {
+    // Remove changed entries before writing larger ones, including when rolling back.
+    for (const [key, value] of Object.entries(collect(s)))
+      if (next[key] !== value) s.removeItem(key);
+    for (const [key, value] of Object.entries(next))
+      if (s.getItem(key) !== value) s.setItem(key, value);
+  };
+  try {
+    replace(data);
+  } catch (error) {
+    replace(previous);
+    throw error;
+  }
 }
 
 export function parseSave(text: string): SaveFile {
-  const f = JSON.parse(text) as SaveFile;
-  if (f?.app !== "forge" || typeof f.data !== "object") throw new Error("not a Forge save");
-  return f;
+  return checkFile(JSON.parse(text) as SaveFile);
 }
 
 /* ---------- Repairing projects on load ---------- */
@@ -140,14 +244,24 @@ export function repairProject(p: Project): Project {
   const circuits: Record<string, Circuit> = {};
   for (const [id, c] of Object.entries(p.circuits ?? {})) {
     if (!c || typeof c !== "object") continue;
-    const parts = Array.isArray(c.parts) ? c.parts.filter((x) => x && typeof x.id === "string" && typeof x.kind === "string") : [];
+    const parts = Array.isArray(c.parts)
+      ? c.parts.filter((x) => x && typeof x.id === "string" && typeof x.kind === "string")
+      : [];
     const ids = new Set(parts.map((x) => x.id));
-    const wires = Array.isArray(c.wires) ? c.wires.filter((w) => w && w.from && w.to && ids.has(w.from.part) && ids.has(w.to.part)) : [];
+    const wires = Array.isArray(c.wires)
+      ? c.wires.filter((w) => w && w.from && w.to && ids.has(w.from.part) && ids.has(w.to.part))
+      : [];
     circuits[id] = {
       ...c,
       id,
       name: c.name ?? id,
-      parts: parts.map((x) => ({ ...x, x: Number(x.x) || 0, y: Number(x.y) || 0, rot: ([0, 1, 2, 3].includes(x.rot) ? x.rot : 0) as 0 | 1 | 2 | 3, props: x.props ?? {} })),
+      parts: parts.map((x) => ({
+        ...x,
+        x: Number(x.x) || 0,
+        y: Number(x.y) || 0,
+        rot: ([0, 1, 2, 3].includes(x.rot) ? x.rot : 0) as 0 | 1 | 2 | 3,
+        props: x.props ?? {},
+      })),
       wires,
       notes: Array.isArray(c.notes) ? c.notes : [],
     };
@@ -155,7 +269,8 @@ export function repairProject(p: Project): Project {
   let main = p.main;
   if (!circuits[main]) {
     main = Object.keys(circuits)[0] ?? "main";
-    if (!circuits[main]) circuits[main] = { id: main, name: "Main", parts: [], wires: [], notes: [] };
+    if (!circuits[main])
+      circuits[main] = { id: main, name: "Main", parts: [], wires: [], notes: [] };
   }
   return { ...p, name: p.name ?? "Circuit", main, circuits, updatedAt: p.updatedAt ?? Date.now() };
 }

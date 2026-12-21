@@ -31,7 +31,7 @@ test("reads component descriptions and recovers searches without placing unwante
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   await activate(page.getByRole("button", { name: "New circuit", exact: true }), touch);
   await expect(page.locator(".editor")).toBeVisible();
   const search = page.getByRole("searchbox", { name: "Search parts…", exact: true });
@@ -113,7 +113,7 @@ test("reads component descriptions and recovers searches without placing unwante
   await expect(quick).toHaveCount(0);
   await expect(page.locator(".canvas [data-part]")).toHaveCount(0);
   await openCircuitNavigator(page, touch);
-  const navigator = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+  const navigator = page.getByRole("dialog", { name: "Circuit map", exact: true });
   await expect(navigator.getByRole("button", { name: "Undo", exact: true })).toBeDisabled();
   await activate(navigator.getByRole("button", { name: "Back to circuit", exact: true }), touch);
 

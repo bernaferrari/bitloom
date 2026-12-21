@@ -13,6 +13,15 @@ const state = (screen: Parameters<typeof routeFor>[0]["screen"], extra: Partial<
 }) as Parameters<typeof routeFor>[0];
 
 describe("hash routes", () => {
+  it("opens the original calculator when a repair replay is malformed", () => {
+    expect(routeFor(state("repair"))).toBe("#/repair");
+    expect(routeFor(state("repair", { repairRun: "3ac" }))).toBe("#/repair/3ac");
+    expect(parseRoute("#/repair/3ac")).toEqual({ screen: "repair", run: "3ac" });
+    for (const body of ["4ac", "0z", "%", "1" + "a".repeat(65)]) {
+      expect(parseRoute("#/repair/" + body)).toEqual({ screen: "repair" });
+    }
+  });
+
   it("writes and reads back every screen", () => {
     expect(routeFor(state("home"))).toBe("#/");
     expect(parseRoute("#/")).toEqual({ screen: "home" });

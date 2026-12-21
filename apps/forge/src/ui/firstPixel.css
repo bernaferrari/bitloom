@@ -326,3 +326,14 @@
   font-size: var(--text-sm);
   color: var(--text-2);
 }
+
+/* The lesson reuses Share without letting its top-bar popover escape the guide. */
+.cs-first-pixel .cs-share { width: 100%; }
+.cs-first-pixel .cs-share-panel {
+  position: relative;
+  top: auto;
+  right: auto;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 8px;
+}

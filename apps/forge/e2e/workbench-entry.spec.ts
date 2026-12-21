@@ -16,7 +16,7 @@ test("a blank circuit offers a direct first part and a named, undoable starter",
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   await page.getByRole("button", { name: "New circuit", exact: true }).click();
   const welcome = page.getByRole("region", { name: "Start with one part", exact: true });
   await expect(welcome).toBeVisible();

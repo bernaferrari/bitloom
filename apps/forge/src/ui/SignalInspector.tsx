@@ -1,5 +1,5 @@
 import { useContext, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { LIBRARY, partGeom, partName, type PinSpec } from "../model/library";
+import { LIBRARY, negatedInput, partGeom, partName, type PinSpec } from "../model/library";
 import type { Part, PinRef } from "../model/types";
 import { gateEquation, observedPinValue, signalDisplay } from "../render/signalPresentation";
 import { signalValueText, type SignalValueFormat } from "../render/signalValueFormat";
@@ -88,9 +88,9 @@ export function SignalInspector({ part, more, mode = "all" }: { part: Part; more
   const inputs = observed.filter((port) => port.pin.dir === "in");
   const output = observed.find((port) => port.pin.dir === "out");
   const rule = signalRuleKey(part.kind, inputs.length);
-  const equation = rule && output ? gateEquation(part.kind, inputs.map((port) => port.text), output.text) : null;
+  const equation = rule && output ? gateEquation(part.kind, inputs.map((port) => port.text), output.text, part.props.negate) : null;
   const hasBuses = observed.some((port) => port.pin.width > 1);
-  const showsFallback = (format === "hex" || format === "decimal") && observed.some((port) => port.value.u !== 0 && port.pin.width > 1);
+  const showsFallback = (format !== "auto" && format !== "binary") && observed.some((port) => port.value.u !== 0 && port.pin.width > 1);
   const visiblePorts = observed.slice(0, 6);
   if (output && !visiblePorts.includes(output)) visiblePorts[visiblePorts.length - 1] = output;
   const visibleIds = new Set(visiblePorts.map((port) => port.pin.id));
@@ -155,7 +155,6 @@ export function SignalInspector({ part, more, mode = "all" }: { part: Part; more
         {port.connections.length > 3 && <MoreSignals label={text("moreConnections", { n: port.connections.length - 3 })}>{() => <ul className="cs-inspector-connections">{port.connections.slice(3).map((connection, index) => renderConnection(connection, port.pin.dir === "in", String(index)))}</ul>}</MoreSignals>}
       </div>)}
     </MoreSignals>}
-    <SignalHistory key={`${project.id}:${active}:${instancePath.join("/")}:${part.id}`} part={part} />
         {more}
       </div>
     </details>
@@ -165,13 +164,13 @@ export function SignalInspector({ part, more, mode = "all" }: { part: Part; more
     <div className="cs-inspector-signal-header">
       <h4 id={title}>{text("title")}</h4>
       {hasBuses && <select className="field cs-inspector-format" aria-label={text("format")} value={format} onChange={(event) => signalInspectorFormat.set({ format: event.target.value as SignalValueFormat })}>
-        {(["auto", "binary", "hex", "decimal"] as const).map((choice) => <option key={choice} value={choice}>{text(choice)}</option>)}
+        {(["auto", "binary", "hex", "decimal", "signed", "octal", "ascii", "base64"] as const).map((choice) => <option key={choice} value={choice}>{text(choice)}</option>)}
       </select>}
     </div>
-    {rule && <p className="cs-inspector-rule">{text(rule)}{hasBuses && <> {text("bitwise")}</>}</p>}
+    {rule && !Number(part.props.negate) && <p className="cs-inspector-rule">{text(rule)}{hasBuses && <> {text("bitwise")}</>}</p>}
     {equation && output ? <div className="cs-inspector-equation" data-signal-observed-equation={equation} role="group" aria-label={equation}>
       {(inverted || part.kind === "not") && <span className="cs-inspector-operation">{inverted ? "NOT (" : "NOT"}</span>}
-      {inputs.map((port, index) => <span key={port.pin.id} className="cs-inspector-expression">{index > 0 && operation && <span className="cs-inspector-operation">{operation}</span>}{renderOperand(port)}</span>)}
+      {inputs.map((port, index) => <span key={port.pin.id} className="cs-inspector-expression">{index > 0 && operation && <span className="cs-inspector-operation">{operation}</span>}{!!negatedInput(part.props.negate,index) && <span className="cs-inspector-operation">NOT</span>}{renderOperand(port)}</span>)}
       {inverted && <span className="cs-inspector-operation">)</span>}<span className="cs-inspector-operation" aria-hidden="true">→</span>{renderOperand(output)}
     </div> : <>
       <ul className="cs-inspector-ports">{visiblePorts.map(renderPort)}</ul>
@@ -186,6 +185,7 @@ export function SignalInspector({ part, more, mode = "all" }: { part: Part; more
     {[...hiddenIssues].map(([message, issue]) => <div key={message} className="cs-inspector-port-issue"><strong>{issue.labels.join(", ")}</strong><p className={issue.mismatch ? "cs-inspector-width-hint" : "cs-inspector-unconnected"} data-signal-width-mismatch={issue.mismatch ? "" : undefined}>{message}</p></div>)}
     {observed.some((port) => port.value.u !== 0) && <p className="cs-inspector-signal-note">{text("unknown")}</p>}
     {showsFallback && <p className="cs-inspector-signal-note" id={fallbackHint}>{text("unknownFormat")}</p>}
+    <SignalHistory key={`${project.id}:${active}:${instancePath.join("/")}:${part.id}`} part={part} />
     {mode === "all" && moreDetails}
   </section>;
 }

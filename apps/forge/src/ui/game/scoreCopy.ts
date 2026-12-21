@@ -9,7 +9,7 @@ const copy = {
   delay: en6("Delay", "Atraso"),
   product: en6("Gates × delay", "Portas × atraso"),
   scored: en6("Scored", "Pontua"),
-  typical: en6("Typical solutions", "Soluções típicas"),
+  typical: en6("Typical solutions · generated", "Soluções típicas · simuladas"),
   typicalTip: en6(
     "{n} solutions built from our design and the common variations of it (a spare gate, a doubled inverter, a copied gate), each measured like yours. Not real players.",
     "{n} soluções feitas a partir do nosso projeto e das variações comuns dele (uma porta sobrando, um inversor duplo, uma porta copiada), cada uma medida como a sua. Não são jogadores reais.",

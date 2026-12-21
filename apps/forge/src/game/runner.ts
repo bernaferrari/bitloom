@@ -45,7 +45,7 @@ function read(e: Engine, part: Part | undefined, bits: number): number | "X" {
   return u ? "X" : v;
 }
 
-function combos(ios: LevelIO[]): number[][] {
+export function combos(ios: LevelIO[]): number[][] {
   const total = ios.reduce((s, x) => s + (x.bits ?? 1), 0);
   const rows: number[][] = [];
   const decode = (n: number) => {
@@ -199,7 +199,10 @@ export function buildLevelProject(level: Level, layout: LevelLayout = {}): Proje
   const parts: Part[] = [];
   const rows = Math.max(level.inputs.length, level.outputs.length);
   const span = Math.max(6, rows * 5);
-  const gap = layout.gap === undefined ? null : Math.max(6, Math.round(layout.gap));
+  // First reuse lesson fits a five-cell NAND, an eight-cell earned NOT
+  // and three four-cell runs for visibly separate, individually grabbable pins.
+  const requested = layout.gap === undefined ? null : Math.max(6, Math.round(layout.gap));
+  const gap = level.id === "and" ? Math.max(5 + 8 + 3 * 4, requested ?? 0) : requested;
   const inputX = gap === null ? -14 : -Math.ceil(gap / 2) - 4;
   const outputX = gap === null ? 12 : Math.floor(gap / 2);
   level.inputs.forEach((io, i) => {

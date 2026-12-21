@@ -87,3 +87,168 @@
   flex-direction: column;
   gap: 6px;
 }
+[data-chip-mark] {
+  color: var(--ink);
+  width: 32px;
+  flex-shrink: 0;
+}
+[data-chip-library] > div:first-child,
+[data-chip-library] .scroll button,
+[data-chip-tools],
+[data-chip-colors] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+[data-chip-library] > div:first-child h2 {
+  font: 650 18px var(--font);
+  margin: 0;
+}
+[data-chip-library] > p {
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+[data-chip-library] input {
+  padding: 10px;
+  width: 100%;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+}
+[data-chip-library] .scroll {
+  max-height: 46vh;
+  overflow: auto;
+  margin-top: 8px;
+}
+[data-chip-library] .scroll button {
+  width: 100%;
+  text-align: left;
+  padding: 10px 8px;
+  border-radius: 9px;
+  color: var(--text);
+  gap: 12px;
+}
+[data-chip-library] .scroll button:hover {
+  background: var(--panel-2);
+}
+[data-chip-library] .scroll span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+[data-chip-library] small {
+  display: block;
+  color: var(--text-2);
+}
+[data-chip-tools] button.btn {
+  flex: auto;
+  padding: 6px;
+  font-size: 12px;
+  min-height: 34px;
+}
+[data-chip-colors] {
+  padding: 4px;
+}
+[data-chip-colors] button {
+  border-radius: 6px;
+  width: 19px;
+  height: 19px;
+  background: var(--ink);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+[data-chip-colors] button[aria-pressed="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+[data-face-tools] {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+[data-face-tools] button {
+  background: var(--panel-2);
+  flex: 1;
+  display: grid;
+  place-items: center;
+  height: 38px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+[data-face-tools] button svg[viewBox^="-55"] {
+  width: 22px;
+  height: 22px;
+}
+[data-face-tools] button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+[data-face-tools] button:hover {
+  background: var(--accent-bg);
+}
+
+[data-appearance] {
+  padding: 4px 0;
+  border-block: 1px solid var(--line);
+  margin-block: 5px;
+}
+[data-appearance] summary {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  min-height: 30px;
+  font: 550 12px var(--font);
+}
+[data-appearance] summary::-webkit-details-marker {display:none}
+[data-appearance] summary span {
+  background:var(--ink);
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+[data-appearance] summary svg {margin-left:auto}
+[data-appearance]:not([open]) summary svg {transform:rotate(-90deg)}
+[data-appearance] [data-chip-colors] {margin-block:10px 5px}
+.cs-insp-art [data-chip-mark] {padding: 8px}
+@media (pointer: coarse) {
+  [data-appearance] summary, [data-face-tools] button {min-height:44px}
+  [data-chip-colors] {display:grid; grid-template-columns:repeat(4,1fr);justify-items:center}
+  [data-chip-colors] button {width:44px;height:44px}
+}
+[data-chip-ports] button {
+  display:flex;
+  align-items:center;
+  text-align:left;
+  padding:4px 7px;
+  gap:8px;
+  font:500 12px var(--font);
+  min-height:32px;
+  width:calc(100% + 14px);
+  margin-inline:-7px;
+  border-radius:6px;
+  color:var(--text-2);
+}
+[data-chip-ports] button:hover {background:var(--panel-2)}
+[data-chip-ports] button span {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+[data-chip-ports] button code {margin-left:auto;color:var(--text);font:500 12px var(--mono)}
+[data-chip-ports] [data-tone="high"] {color:var(--sig-high-text)}
+[data-chip-ports] [data-tone="unknown"] {color:var(--sig-x-text)}
+[data-chip-ports] h2 {padding-top:10px;overflow-wrap:anywhere}
+[data-chip-ports] [data-chip-mark] {width:21px;height:21px}
+[data-chip-ports] h3 {
+  border-top:1px solid var(--line);
+  font-size:13px;
+  padding-top:15px;
+  margin:16px 0 4px;
+}
+@media(pointer:coarse){[data-chip-ports] button{min-height:44px}}

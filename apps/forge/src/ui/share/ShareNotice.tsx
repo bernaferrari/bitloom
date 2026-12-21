@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { circNotice } from "../../interop/logisim/ImportNotice";
 import { editor, loadProject, toast } from "../../state/editor";
 import { useStore } from "../../state/store";
 import { readProject, shareView } from "../../state/share";
@@ -60,7 +61,7 @@ export function openForgeFile() {
     try {
       const text = await file.text();
       if (file.name.toLowerCase().endsWith(".circ") || text.trimStart().startsWith("<")) {
-        const [{ importCirc }, { circNotice }] = await Promise.all([import("../../interop/logisim/import"), import("../../interop/logisim/ImportNotice")]);
+        const { importCirc } = await import("../../interop/logisim/import");
         const { project, report } = importCirc(text);
         circNotice.set({ project, report });
         return;

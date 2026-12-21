@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 const xml = `<project source="2.7.1" version="1.0"><lib name="0" desc="#Wiring"/><lib name="1" desc="#Gates"/><main name="main"/><circuit name="main"><comp lib="0" name="Pin" loc="(20,30)"><a name="label" val="A"/></comp><comp lib="1" name="NOT Gate" loc="(80,30)"/><comp lib="0" name="Pin" loc="(100,30)"><a name="output" val="true"/><a name="label" val="Y"/></comp><wire from="(20,30)" to="(50,30)"/><wire from="(80,30)" to="(100,30)"/></circuit></project>`;
 test("a Logisim file opens with its report and exports a usable circ file", async ({ page }) => {
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const choose = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open file", exact: true }).first().click();
   await (await choose).setFiles({ name: "inverter.circ", mimeType: "application/xml", buffer: Buffer.from(xml) });

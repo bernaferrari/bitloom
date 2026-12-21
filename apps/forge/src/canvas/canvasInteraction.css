@@ -117,10 +117,12 @@
   pointer-events: all;
 }
 
-/* While a wire is being dragged, pins it cannot plug into step back; compatible ones keep their ring. */
+/* Keep open sockets discoverable without bleeding the part outline through them. */
 .cs-pin-dim {
-  opacity: 0.3;
-  transition: opacity 120ms var(--ease);
+  --pin-idle: var(--line-2);
+}
+.cs-pin-dim .cs-port-count {
+  fill: var(--text-3);
 }
 
 /* A wire landing on a pin: the pad fills with a one-step seat (0.8 → 1), like a plug pushed home. */
@@ -142,4 +144,23 @@
     transform: scale(1);
     fill-opacity: 1;
   }
+}
+
+/* The outline stays legible when a wire jumps from the cursor to a pad on the far edge. */
+.canvas-wrap .canvas .pin-halo.target[data-wire-tone="ready"] {
+  stroke: var(--accent);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  fill: var(--accent-bg);
+}
+.canvas .note[data-annotation] {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 0;
+  padding: 1px 3px;
+  border-radius: 3px;
+  font: 600 11px/1.3 var(--font);
+  color: var(--text);
+  background: var(--panel);
+  overflow-wrap: anywhere;
 }

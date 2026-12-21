@@ -63,7 +63,7 @@
   min-width: 0;
 }
 .cs-programs-list-head b {
-  color: var(--text-3);
+  color: var(--text-2);
   font: 500 11px var(--mono);
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1114,7 +1114,8 @@
   padding: 6px 0;
   line-height: 1.25;
 }
-.cs-programs-tool .cs-programs-name small {
+.cs-programs-name small {
+  display: block;
   color: var(--text-3);
   font-size: var(--text-xs);
   font-weight: 400;
@@ -1128,7 +1129,7 @@
     height: auto;
     margin: 6px 2px;
   }
-  .cs-programs-tool .cs-programs-name small {
+  .cs-programs-name small {
     display: none;
   }
 }
@@ -1139,4 +1140,78 @@
 }
 .cs-cpu-result[data-almost] .cs-cpu-result-head b {
   color: var(--accent-2);
+}
+
+.cs-programs { --text-3: var(--text-2); }
+
+.cs-programs [data-trial-heading] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 14px 8px 6px;
+  color: var(--accent-2);
+  font: 600 12px var(--mono);
+}
+.cs-programs [data-try-trials] {
+  margin-bottom: 16px;
+}
+.cs-programs [data-trial-meter] {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  background: var(--accent-bg);
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  font-size: var(--text-sm);
+}
+[data-trial-meter] strong {
+  flex: 1 1 240px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+[data-trial-meter] [data-trial-cost] {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+[data-trial-cost] s {
+  color: var(--text-2);
+}
+[data-trial-cost] b {
+  color: var(--accent-2);
+}
+[data-trial-meter] details {
+  flex-basis: 100%;
+  min-width: 0;
+}
+[data-trial-meter] summary {
+  cursor: pointer;
+}
+[data-trial-meter] pre {
+  overflow: auto;
+  max-height: 14em;
+  background: var(--panel);
+  padding: 12px;
+  border-radius: var(--radius-sm);
+}
+@media (max-width: 860px) {
+  .cs-programs [data-trial-heading] { padding: 0 8px; }
+}
+@media (max-width: 860px) {
+  /* Keep Run and Check beside the editor instead of below the entire palette. */
+  .cs-cpu-lab:has([data-trial-meter]) {
+    gap: 12px;
+  }
+  .cs-cpu-lab:has([data-trial-meter]) .cs-cpu-code {
+    display: contents;
+  }
+  .cs-cpu-lab:has([data-trial-meter]) .cs-cpu-palette {
+    order: 1;
+  }
 }

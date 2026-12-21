@@ -1,3 +1,4 @@
+import { mipsCode } from "../game/mipsCodes";
 import { LIBRARY } from "../model/library";
 import type { Project } from "../model/types";
 import { formatValue, friendlyName, blockWord } from "../render/PartBody";
@@ -29,6 +30,7 @@ export interface HoverText {
   text: string;
   /** Plain word or short context: "both", "8-bit cable", "not connected". */
   sub?: string;
+  route?: string;
   /** Current value, already formatted: "1", "200 · 0xC8". */
   value?: string;
   tone?: HoverTone;
@@ -75,8 +77,17 @@ export function hoverTip(h: HoverRef | null, scene: Scene, nets: SceneNets, proj
     const val = value(nets.wire[wire.idx] ?? -1, width);
     const kind = width > 1 ? boardText(locale, "cable", { n: width }) : boardText(locale, "wire");
     const label = wire.wire.label;
+    const terminal = (end: typeof wire.wire.from) => {
+      const part = scene.partById.get(end.part)?.part;
+      const pin = scene.pinByKey.get(end.part + ":" + end.pin)?.spec;
+      if (!part) return end.part;
+      const code = part.kind === "const" ? mipsCode(part.props.mipsField, Number(part.props.bits), Number(part.props.value)) : null;
+      const name = part.label || (code ? code.title + " " + part.props.value : nameOf(part, project, locale));
+      return pin?.label && pin.label !== name ? name + "." + pin.label : name;
+    };
     return {
       text: label || kind,
+      route: terminal(wire.wire.from) + " → " + terminal(wire.wire.to),
       sub: label ? kind : undefined,
       value: width > 1 ? undefined : valueText(val.v, val.u, width),
       tone: tone(val.v, val.u, width),
@@ -88,6 +99,10 @@ export function hoverTip(h: HoverRef | null, scene: Scene, nets: SceneNets, proj
   if (!info) return null;
   const part = info.part;
   const name = nameOf(part, project, locale);
+  if (part.kind === "const") {
+    const code = mipsCode(part.props.mipsField, Number(part.props.bits), Number(part.props.value));
+    if (code) return { text: code.title + " · " + code.description, sub: code.detail };
+  }
   const word = friendlyName(part.kind, locale) || blockWord(part.kind, locale);
   const outPin = info.pins.find((x) => x.spec.dir === "out");
   const inPin = part.kind === "led" || part.kind === "probe" ? info.pins.find((x) => x.spec.dir === "in") : undefined;

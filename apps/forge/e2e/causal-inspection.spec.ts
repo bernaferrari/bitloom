@@ -16,7 +16,7 @@ const fixture: Project = { id: "causal-craft", name: "Follow a real change", mai
 
 async function choose(page: Page, id: string, touch: boolean) {
   await openCircuitNavigator(page, touch);
-  const navigator = page.getByRole("dialog", { name: "Circuit navigator", exact: true });
+  const navigator = page.getByRole("dialog", { name: "Circuit map", exact: true });
   await navigator.getByRole("combobox", { name: "Component", exact: true }).selectOption(id);
   await navigator.getByRole("button", { name: "Back to circuit", exact: true }).click();
 }
@@ -34,7 +34,7 @@ test("a captured result follows its real input cause without rewinding the live 
   const touch = !!info.project.use.hasTouch, errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open file", exact: true }).click();
   await (await chooser).setFiles({ name: "a-real-change.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
@@ -53,6 +53,11 @@ test("a captured result follows its real input cause without rewinding the live 
   await expect(capture).toHaveAttribute("data-captured-evaluation", "gate");
   await expect(capture.getByRole("group", { name: "Result", exact: true })).toContainText("1 → 0");
   const before = await observe(page);
+  await capture.getByRole("button", {name: "Play steps"}).click();
+  await expect(capture).toHaveAttribute("data-captured-evaluation", "input");
+  await expect(capture).toHaveAttribute("data-captured-evaluation", "gate");
+  await expect(capture.getByRole("button", {name: "Play steps"})).toBeVisible();
+  expect(await observe(page)).toEqual(before);
   await history.getByRole("button", { name: "Follow input A", exact: true }).click();
   await expect(capture).toHaveAttribute("data-captured-evaluation", "input");
   await expect(capture.getByRole("heading", { name: "Power", exact: true })).toBeFocused();

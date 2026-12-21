@@ -95,7 +95,7 @@ test("selected GPU gate shows only its own three values and one Inspector explan
   test.setTimeout(150_000);
   const errors: string[] = []; page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   await openLegacyFlatGpu(page);
   await page.getByRole("button", { name: "Pause", exact: true }).click();
   const baseline = await observe(page), shader = baseline.project.circuits[baseline.project.main]!.parts.find((part) => part.label === "shader")!;
@@ -161,7 +161,7 @@ test("source selection shows immediate real consequences and wire selection only
   test.setTimeout(150_000);
   const errors: string[] = []; page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser"); await page.getByRole("button", { name: "Open file", exact: true }).click();
   await (await chooser).setFiles({ name: "signal-scope.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
   await expect(page.getByRole("textbox", { name: "Circuit name", exact: true })).toHaveValue(fixture.name);

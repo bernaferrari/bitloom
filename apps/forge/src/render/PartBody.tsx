@@ -1,12 +1,16 @@
-import { WIRE_STROKE, busAppearance } from "./busAppearance";
+import { ConstantBank } from "./ConstantBank";
+import { ChipDisplay, ChipFace, RegisterBank } from "./ChipFace";
+import type { Circuit } from "../model/types";
+import { WIRE_STROKE, busAppearance, leadToken } from "./busAppearance";
 import { layoutLength } from "../layoutStyle";
 import type { CSSProperties } from "react";
-import { memo } from "react";
+import { memo, useContext } from "react";
 import { G, type Part, type Project, type Rot } from "../model/types";
 import { ownDelayTau, formatPs, TAU_PS } from "../sim/timing";
 import type { PinSpec } from "../model/library";
 import { LED_DEFAULT, mask, negatedInput } from "../model/library";
 import { chipCaption, chipCaptionIsSymbol } from "./chipCaption";
+import { decodeWord } from "./word";
 import { drivenInputDisplay, numberStepperBounds } from "./inputControls";
 import { lightAppearance } from "./lightAppearance";
 import { rotateSide } from "../model/geometry";
@@ -30,7 +34,7 @@ export interface BodyProps {
   input?: number;
   /** Connected chip boundaries display their parent net instead of a manual control. */
   inputDriven?: boolean;
-  chip?: { name: string; color: string; glyph?: string; cost?: string };
+  chip?: { face?:Circuit["face"]; name: string; color: string; glyph?: string; cost?: string };
   sigKey: string;
   /** For friendly gate words. */
   locale?: string;
@@ -62,6 +66,10 @@ export function formatValue(v: number, u: number, w: number, fmt = "dec") {
     if (u === mask(w)) return "X";
     return "?";
   }
+  if (fmt === "ascii" || fmt === "base64" || fmt === "octal") {
+    const word = decodeWord(v, u, w);
+    return word.known ? word[fmt] : "X";
+  }
   switch (fmt) {
     case "hex":
       return "0x" + v.toString(16).toUpperCase().padStart(Math.ceil(w / 4), "0");
@@ -77,12 +85,27 @@ export function formatValue(v: number, u: number, w: number, fmt = "dec") {
 /* ---------- Gate outlines (local px, unrotated) ---------- */
 
 function andPath(W: number, H: number) {
-  const r = H / 2;
-  return `M0 0 H${W - r} A${r} ${r} 0 0 1 ${W - r} ${H} H0 Z`;
+  const r = Math.min(H / 2, W * 0.6);
+  return `M2 0 H${W - r} A${r} ${H / 2} 0 0 1 ${W - r} ${H} H2 Q0 ${H} 0 ${H - 2} V2 Q0 0 2 0 Z`;
 }
 
+// Soft corners with horizontal tangents at the shoulders. The nose is
+// symmetric about the output pin and touches the wire exactly at W.
 function orPath(W: number, H: number, inset = 0) {
-  return `M${inset} 0 C${W * 0.45} 0 ${W * 0.8} ${H * 0.12} ${W} ${H / 2} C${W * 0.8} ${H * 0.88} ${W * 0.45} ${H} ${inset} ${H} Q${inset + W * 0.24} ${H / 2} ${inset} 0 Z`;
+  const mid = H / 2;
+  const back = inset + 1;
+  const shoulder = inset + (W - inset) * 0.46;
+  const front = W - (W - inset) * 0.19;
+  const tip = (W - front) * 1.5 / (2 * (mid - H * 0.12) - 1.5);
+  return [
+    `M${back + 1.6} 0`,
+    `C${shoulder} 0 ${front} ${H * 0.12} ${W - tip} ${mid - 1.5}`,
+    `Q${W + tip} ${mid} ${W - tip} ${mid + 1.5}`,
+    `C${front} ${H * 0.88} ${shoulder} ${H} ${back + 1.6} ${H}`,
+    `Q${back - 1} ${H} ${back} ${H - 2}`,
+    `Q${back + W * 0.21} ${mid} ${back} 2`,
+    `Q${back - 1} 0 ${back + 1.6} 0 Z`,
+  ].join(" ");
 }
 
 const GATE_SHAPES = new Set(["and", "nand", "or", "nor", "xor", "xnor", "not", "buf"]);
@@ -280,25 +303,22 @@ function GateBody({ kind, W, H, selected, on, factory, bits, rot, locale, previe
   );
 }
 
-/**
- * The schematic gate: the textbook shape in one neutral style, its formal name inside and one
- * plain word underneath ("both", "flip"), so the symbol and its meaning are learned together.
- * The output wire carries the value; the body never changes colour.
- */
+// The outline is the terminal. Keep the face independent of signal state.
 function ClearGate({ kind, W, H, selected, bits, rot, locale, preview }: { kind: string; W: number; H: number; selected?: boolean; bits: number; rot: Rot; locale?: string; preview?: boolean }) {
   const { d, bw, bubble, r } = gateGeom(kind, W, H);
   const stroke = outline(selected);
   const width = outlineWidth(selected);
   const named = kind !== "not" && kind !== "buf" && W >= 30;
-  const tx = kind === "xor" || kind === "xnor" ? bw * 0.5 : bw * 0.42;
+  const xor = kind === "xor" || kind === "xnor";
+  const tx = kind === "and" || kind === "nand" ? bw * 0.45 : bw * 0.49 + (xor ? 2.5 : 0);
   return (
-    <g className="cs-gate">
-      {(kind === "xor" || kind === "xnor") && <path d={`M0 0 Q${W * 0.24} ${H / 2} 0 ${H}`} fill="none" stroke={stroke} strokeWidth={width} strokeLinecap="round" className="cs-outline" />}
-      <path d={d} fill="var(--gate-fill)" stroke={stroke} strokeWidth={width} strokeLinejoin="round" className="cs-outline" />
+    <g className="cs-gate" data-symbol={kind} data-short-name={bits === 1 && kind.length <= 3 && bw >= 40 || undefined}>
+      {xor && <path d={`M0 1 Q${bw * 0.21} ${H / 2} 0 ${H - 1}`} fill="none" stroke={stroke} strokeWidth={width} strokeLinecap="round" className="cs-outline" />}
+      <path d={d} fill="var(--gate-fill)" stroke={stroke} strokeWidth={width} strokeLinejoin="round" className="cs-outline" data-gate-face="" />
       {bubble && <path d={circ(bw + r + 0.5, H / 2, r)} fill="var(--gate-fill)" stroke={stroke} strokeWidth={width} className="cs-outline" />}
       {named && (
         <Upright rot={rot} cx={tx} cy={H / 2}>
-          <text x={tx} y={H / 2 + 0.5} className="gate-name" textAnchor="middle" dominantBaseline="central" fill="var(--gate-ink)">
+          <text x={tx} y={H / 2} className="gate-name" textAnchor="middle" dominantBaseline="central" fill="var(--gate-ink)">
             {kind.toUpperCase()}
             {bits > 1 ? <tspan className="gate-bits">{bits}</tspan> : null}
           </text>
@@ -392,8 +412,14 @@ function ChipBody({ W, H, selected, color, factory, rot }: { W: number; H: numbe
   const notch = `M${W / 2 - n} 0 A${n} ${n} 0 0 0 ${W / 2 + n} 0`;
   return (
     <g data-chip-package="">
-      <Token d={rr(0, 0, W, H, 3)} hue={hue} rot={rot} selected={selected} factory={factory} tint={0.08} />
-      <path d={notch} fill="var(--canvas)" stroke={outline(selected)} strokeWidth={outlineWidth(selected)} className="cs-outline" />
+      {factory?<Token d={rr(0, 0, W, H, 3)} hue={hue} rot={rot} selected={selected} factory={factory} tint={0.08} />:<g data-chip-skin="">
+        <rect width={W} height={H} rx={6} y={1.5} fill={hue}/>
+        <rect width={W} height={H} rx={6} fill="var(--panel)" />
+        <rect width={W} height={H} rx={6} stroke={selected?"var(--accent)":hue} strokeWidth={1.1} strokeOpacity=".8" fill={hue} fillOpacity=".07"/>
+        <path d={"M"+(W/2-8)+" 0h16l-2 3h-12Z"} fill={hue}/>
+        <rect x={W/2-11} y={H/2-9} width={22} height={18} rx={5} fill={hue} fillOpacity=".12"/>
+      </g>}
+      {factory&&<path d={notch} fill="var(--canvas)" stroke={outline(selected)} strokeWidth={outlineWidth(selected)} className="cs-outline" />}
       <circle cx={5.5} cy={4.6} r={1.7} fill={hue} pointerEvents="none" />
     </g>
   );
@@ -421,21 +447,32 @@ function PartBodyImpl(p: BodyProps) {
     // A chip's boundary input fed from outside: no control to touch, just the value it receives, in mono.
     const display = drivenInputDisplay(out, part.kind === "number" ? Number(props.bits ?? 4) : 1);
     return <g data-driven-input={display.binary}>
-      <rect x={0.75} y={0.75} width={W - 1.5} height={H - 1.5} rx={3} fill="var(--part-bg)" stroke={outline(selected)} strokeWidth={outlineWidth(selected)} className="cs-outline" />
-      <Upright rot={rot} cx={cx} cy={cy}><text x={cx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" className="mono-value" fill={display.tone === "unknown" ? "var(--sig-x-text)" : display.tone === "high" ? "var(--sig-high-text)" : display.tone === "bus" ? "var(--sig-bus)" : "var(--text-3)"}>{display.text}</text></Upright>
+      <rect x={.5} y={.5} width={W-1} height={H-1} rx={4} fill="var(--panel)" stroke={selected?"var(--accent)":"var(--line-2)"} strokeWidth={1.4}/>
+      <path d={"M"+(W-6)+" 5 V"+(H-5)} stroke={sigColor(out)} strokeWidth={2.8} strokeLinecap="round"/>
+      <Upright rot={rot} cx={cx} cy={cy}><text x={cx} y={cy} textAnchor="middle" dominantBaseline="central" textLength={display.text.length>6 ? Math.min(display.text.length*7,W-19) : undefined} lengthAdjust="spacingAndGlyphs" className="mono-value" fill={display.tone === "unknown" ? "var(--sig-x-text)" : display.tone === "high" ? "var(--sig-high-text)" : display.tone === "bus" ? "var(--sig-bus)" : "var(--text-3)"}>{display.text}</text></Upright>
     </g>;
   }
 
   if (GATE_SHAPES.has(part.kind)) {
     const bits = Number(props.bits ?? 1);
     const on = !!out && !out.u && out.v !== 0;
+    const stroke = busAppearance(bits).stroke;
+    const leadWidth = p.factory ? stroke * (bits <= 1 ? 0.55 : 1) : bits > 1 ? `var(${leadToken(bits)}, ${stroke})` : stroke;
+    const leadEnd = part.kind === "not" || part.kind === "buf" ? 3 : Math.min(W / 2 + 2, 22);
     const negated = pins.filter((x) => x.dir === "in" && /^i\d+$/.test(x.id) && negatedInput(props.negate, Number(x.id.slice(1))) && part.kind !== "not" && part.kind !== "buf");
     return (
       <g>
         {pins
           .filter((x) => x.dir === "in")
           .map((x) => (
-            <line key={x.id} x1={0} y1={x.at * G} x2={part.kind === "not" || part.kind === "buf" ? 3 : 12} y2={x.at * G} stroke={sigColor(sig[x.id])} strokeWidth={busAppearance(bits).stroke * (p.factory && bits <= 1 ? 0.55 : 1)} strokeLinecap="butt" className={!p.factory && bits <= 1 ? "cs-wire-stub" : undefined} />
+            <line
+              key={x.id}
+              x1={-0.5} y1={x.at * G} x2={leadEnd} y2={x.at * G}
+              stroke={sigColor(sig[x.id])}
+              strokeWidth={leadWidth}
+              strokeLinecap="butt"
+              className={!p.factory && bits <= 1 ? "cs-wire-stub" : undefined}
+            />
           ))}
         {negated.length ? (
           // Negated inputs: the body steps right to make room for an inversion circle on each such input.
@@ -454,26 +491,29 @@ function PartBodyImpl(p: BodyProps) {
 
   switch (part.kind) {
     case "switch": {
-      // A precise slide toggle (about 28×18): a square block that sits left for 0 and right for 1 in a slot
-      // that fills green for 1, and the value beside it in mono, so the state reads at any zoom.
+      // Keep the value on the moving thumb and join the track to its output terminal.
       const on = (p.input ?? 0) === 1;
-      const body = { x: 0.75, y: 1, w: W - 15, h: H - 2 };
+      const body = { x: 0.75, y: 1, w: W - 5.75, h: H - 2 };
       const block = body.h - 5;
       const travel = body.w - block - 5;
-      const vx = (body.x + body.w + W) / 2 - 0.5;
+      const vx = body.x + 2.5 + block / 2;
       return (
         <g className="interactive" data-switch-state={on ? "on" : "off"}>
+          <path d={`M${body.x + body.w} ${cy}H${W}`} stroke={on ? "var(--sig-high)" : "var(--sig-low)"} strokeWidth={WIRE_STROKE} fill="none" className="cs-wire-stub" />
           {p.factory && <Depth d={rr(body.x, body.y, body.w, body.h, 3)} rot={rot} />}
           <rect x={body.x} y={body.y} width={body.w} height={body.h} rx={3} fill={on ? "var(--switch-on-bg)" : "var(--switch-off-bg)"} stroke={selected ? "var(--accent)" : on ? "var(--btn-rim-on)" : "var(--part-stroke)"} strokeWidth={outlineWidth(selected)} className="cs-switch-track cs-outline" />
+          {!p.factory && (
+            <rect data-track-finish="" x={body.x + 0.35} y={body.y + 0.35} width={body.w - 0.7} height={body.h - 0.7} rx={body.h / 2} fill="url(#cv-inset) none" pointerEvents="none" />
+          )}
           {/* The block travels to its detent in ~90 ms: a real toggle snaps, it does not drift or bounce. */}
           <g className="cs-switch-knob forge-layout-transform" style={({ "--forge-layout-transform": `translateX(${on ? travel : 0}px)` } as CSSProperties)}>
             <rect x={body.x + 2.5} y={body.y + 2.5} width={block} height={block} rx={1.5} fill={on ? "var(--knob-on)" : "var(--knob)"} stroke="var(--knob-rim)" strokeWidth={0.75} />
+            <Upright rot={rot} cx={vx} cy={cy}>
+              <text x={vx} y={cy + 0.5} className="switch-text" textAnchor="middle" dominantBaseline="central" fill={on ? "var(--sig-high-text)" : "var(--switch-off-ink)"}>
+                {on ? "1" : "0"}
+              </text>
+            </Upright>
           </g>
-          <Upright rot={rot} cx={vx} cy={cy}>
-            <text x={vx} y={cy + 0.5} className="switch-text" textAnchor="middle" dominantBaseline="central" fill={on ? "var(--sig-high-text)" : "var(--switch-off-ink)"}>
-              {on ? "1" : "0"}
-            </text>
-          </Upright>
         </g>
       );
     }
@@ -511,7 +551,7 @@ function PartBodyImpl(p: BodyProps) {
       return (
         <BoxBody W={W} H={H} selected={selected} factory={p.factory} rot={rot}>
           <Upright rot={rot} cx={cx} cy={cy}>
-            <text x={rot === 2 ? W - win.x - 4 : win.x + win.w - 4} y={cy + 0.5} className="mono-value" textAnchor={rot === 2 ? "start" : "end"} dominantBaseline="central" fill={bits > 1 ? "var(--sig-bus)" : v ? "var(--sig-high-text)" : "var(--text)"}>
+            <text textLength={bits>16 ? Math.min((2+Math.ceil(bits/4))*7,win.w-8) : undefined} lengthAdjust="spacingAndGlyphs" x={rot === 2 ? W - win.x - 4 : win.x + win.w - 4} y={cy + 0.5} className="mono-value" textAnchor={rot === 2 ? "start" : "end"} dominantBaseline="central" fill={bits > 1 ? "var(--sig-bus)" : v ? "var(--sig-high-text)" : "var(--text)"}>
               {formatValue(v, 0, bits, bits > 4 ? "hex" : "dec")}
             </text>
           </Upright>
@@ -539,23 +579,60 @@ function PartBodyImpl(p: BodyProps) {
       );
     }
     case "const": {
-      // A fixed 0 or 1 (or word): a small tag tied to its value.
+      // A constant is the literal at the head of the wire. Keep its whole
+      // footprint selectable even when only a single digit is printed.
       const bits = Number(props.bits ?? 1);
-      const val = Number(props.value ?? 1) & mask(bits);
+      const val = (Number(props.value ?? 1) & mask(bits)) >>> 0;
+      if (props.display === "bank")
+        return (
+          <ConstantBank
+            width={W}
+            height={H}
+            bits={bits}
+            value={val}
+            field={props.mipsField}
+            selected={selected}
+          />
+        );
+      const digits = bits <= 6 ? String(val) : val.toString(16).toUpperCase();
+      const short = digits.length <= 2;
+      const rows = digits.length > 4 ? [digits.slice(0, -4), digits.slice(-4)] : [digits];
+      const horizontal = rot % 2 === 0;
+      const x = horizontal ? (rot === 0 ? W - 6 : 6) : cx;
+      const anchor = horizontal ? (rot === 0 ? "end" : "start") : "middle";
       return (
-        <g data-const-value={val}>
-          <rect x={1} y={3.5} width={W - 2} height={H - 7} rx={2} fill={bits === 1 && val ? "var(--sig-high-bg)" : "var(--part-bg)"} stroke={selected ? "var(--accent)" : bits === 1 && val ? "var(--sig-high)" : "var(--part-stroke)"} strokeWidth={outlineWidth(selected)} className="cs-outline" />
+        <g data-const-value={val} data-short={short || undefined}>
+          <rect
+            width={W}
+            height={H}
+            rx={3}
+            fill={selected ? "var(--accent)" : "transparent"}
+            fillOpacity={0.08}
+            stroke={selected ? "var(--accent)" : "none"}
+            strokeWidth={1.3}
+          />
           <Upright rot={rot} cx={cx} cy={cy}>
-            <text x={cx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" className="mono-small" fill={bits === 1 ? (val ? "var(--sig-high-text)" : "var(--text-2)") : "var(--sig-bus)"}>
-              {bits > 4 ? val.toString(16).toUpperCase() : val}
-            </text>
+            {rows.map((row, i) => (
+              <text
+                key={i}
+                x={x}
+                y={cy + (i - (rows.length - 1) / 2) * 8}
+                textAnchor={anchor}
+                dominantBaseline="central"
+                className="mono-small"
+                fill={bits === 1 && val ? "var(--sig-high-text)" : "var(--text)"}
+                textLength={row.length > 2 ? 16 : undefined}
+                lengthAdjust="spacingAndGlyphs"
+              >
+                {row}
+              </text>
+            ))}
           </Upright>
         </g>
       );
     }
     case "led": {
-      // An LED: one round lens about a switch's height, lit in its own colour for 1. Every unlit LED is
-      // the same neutral lens (only a hairline of its colour in the rim); amber dashed rim for an unknown.
+      // A backlit keycap with a matte edge and a dashed rim for an unknown bit.
       const unplugged = !sig.i && !p.preview;
       const signal = sig.i;
       const custom = String(props.color ?? LED_DEFAULT);
@@ -570,9 +647,16 @@ function PartBodyImpl(p: BodyProps) {
         <g data-light-state={unplugged ? "unplugged" : light.state}>
           {p.factory && <Depth d={circ(lx, cy, r)} rot={rot} />}
           {/* A short lead seats the conductor in the lens; the fade is presentation, not electrical timing. */}
-          <path data-light-lead="" d={`M0 ${cy} H${lx - r + 0.5}`} fill="none" stroke={signal ? sigColor(signal) : "var(--pin-idle)"} strokeWidth={1.8} strokeLinecap="round" />
-          <circle cx={lx} cy={cy} r={r + 3} fill={custom} opacity={high ? 0.16 : 0} className="cs-bulb-halo" pointerEvents="none" />
-          <circle data-light-lens="" cx={lx} cy={cy} r={r} fill={fill} stroke={rim} strokeWidth={selected ? 1.5 : 1.25} strokeDasharray={light.state === "unknown" && !selected ? "2.4 2" : undefined} className="cs-bulb-lens cs-outline" />
+          <path data-light-lead="" className="cs-wire-stub" d={`M0 ${cy} H${lx - r + 0.5}`} fill="none" stroke={signal ? sigColor(signal) : "var(--pin-idle)"} strokeWidth={1.8} strokeLinecap="round" />
+          <rect x={lx-r-2} y={cy-r-2} width={2*r+4} height={2*r+4} rx={6} fill={custom} opacity={high ? 0.16 : 0} className="cs-bulb-halo" pointerEvents="none" />
+          {!p.factory && <rect data-light-bezel="" x={lx-r-1} y={cy-r-.4} width={2*r+2} height={2*r+2.3} rx={5} fill="var(--plate-edge)" stroke="var(--plate-seam)" strokeWidth={0.5} pointerEvents="none" />}
+          <rect data-light-lens="" x={lx-r} y={cy-r} width={2*r} height={2*r} rx={4} fill={fill} stroke={rim} strokeWidth={selected ? 1.5 : 1.25} strokeDasharray={light.state === "unknown" && !selected ? "2.4 2" : undefined} className="cs-bulb-lens cs-outline" />
+          {!p.factory && (
+            <Upright rot={rot} cx={lx} cy={cy}>
+              <rect data-lens-finish="" x={lx-r+.5} y={cy-r+.5} width={2*r-1} height={2*r-1} rx={3.5} fill="url(#cv-lens-finish) none" pointerEvents="none" />
+              <path data-lens-glint="" d={`M${lx - 5} ${cy - 2.5} q0 -3 3 -3 h5`} fill="none" stroke="var(--forge-paint-white)" strokeLinecap="round" strokeWidth={0.85} pointerEvents="none" />
+            </Upright>
+          )}
           <Upright rot={rot} cx={lx} cy={cy}>
             <text x={lx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" className="mono-small" fill={high ? light.ink : light.state === "unknown" ? "var(--sig-x-text)" : "var(--bulb-ink-off)"}>{unplugged ? "" : light.text}</text>
           </Upright>
@@ -586,13 +670,15 @@ function PartBodyImpl(p: BodyProps) {
       const text = s ? formatValue(s.v, s.u, bits, String(props.format ?? "dec")) : p.preview ? "42" : "—";
       const tone = !s ? "var(--text-3)" : s.u ? "var(--sig-x-text)" : bits > 1 ? "var(--sig-bus)" : s.v ? "var(--sig-high-text)" : "var(--text)";
       return (
-        <BoxBody W={W} H={H} selected={selected} factory={p.factory} rot={rot}>
+        <g data-readout={props.size==="wide" ? "wide" : "compact"}>
+          <rect x={.5} y={.5} width={W-1} height={H-1} rx={4} fill="var(--panel)" stroke={selected?"var(--accent)":"var(--line-2)"} strokeWidth={1.4}/>
+          <path d={"M6 5 V"+(H-5)} stroke={tone} strokeWidth={2.8} strokeLinecap="round"/>
           <Upright rot={rot} cx={cx} cy={cy}>
-            <text x={cx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" className="mono-value" fill={tone}>
+            <text x={cx+(rot===2?-3:3)} y={cy} textAnchor="middle" dominantBaseline="central" xmlSpace="preserve" textLength={text.length>5 ? Math.min(text.length*7,W-15) : undefined} lengthAdjust="spacingAndGlyphs" className="mono-value" fill={tone}>
               {text}
             </text>
           </Upright>
-        </BoxBody>
+        </g>
       );
     }
     case "screen": {
@@ -705,7 +791,7 @@ function PartBodyImpl(p: BodyProps) {
       const inset = Math.min(9, H * 0.2);
       const d = part.kind === "mux" ? `M0 0 L${W} ${inset} L${W} ${H - inset} L0 ${H} Z` : `M0 ${inset} L${W} 0 L${W} ${H} L0 ${H - inset} Z`;
       const hue = BLOCK_HUE[part.kind]!;
-      const select = pins.find((x) => x.side === "b");
+      const controls = pins.filter((x) => x.side === "b");
       // the select pin's name sits just above the slanted bottom edge
       const edge = (x: number) => (part.kind === "mux" ? H - (inset * x) / W : H - inset + (inset * x) / W);
       const body = pins.filter((x) => x.side !== "b");
@@ -713,17 +799,18 @@ function PartBodyImpl(p: BodyProps) {
         <g>
           <Token d={d} hue={hue} rot={rot} selected={selected} factory={p.factory} />
           <PinLabels pins={body} W={W} H={H} rot={rot} />
-          {select?.label && (
-            <Upright rot={rot} cx={select.at * G} cy={edge(select.at * G) - 6}>
+          {controls.map(select => select.label && (
+            <Upright key={select.id} rot={rot} cx={select.at * G} cy={edge(select.at * G) - 6}>
               <text x={select.at * G} y={edge(select.at * G) - 6} className="pin-label" textAnchor="middle" dominantBaseline="central">{select.label}</text>
             </Upright>
-          )}
-          {!p.factory && !p.preview && <Caption text={blockCaption(part.kind, locale)} W={W} H={H} rot={rot} above={!!select} />}
+          ))}
+          {!p.factory && !p.preview && <Caption text={blockCaption(part.kind, locale)} W={W} H={H} rot={rot} above={controls.length > 0} />}
         </g>
       );
     }
     default: {
       const isChip = part.kind === "chip";
+      if(isChip && p.chip?.face && rot===0 && !p.factory)return <ChipFace instance={part.id} face={p.chip.face} color={isHex(p.chip.color)?p.chip.color:"#5267ea"} name={p.chip.name} w={W} h={H} pins={pins} sig={sig} selected={selected}/>;
       const title = isChip ? chipCaption(p.chip?.name ?? "CHIP", p.chip?.glyph, W, H, rot, pins) : (TITLES[part.kind] ?? part.kind.toUpperCase());
       const hue = isChip ? p.chip?.color : BLOCK_HUE[part.kind];
       const stored = (part.kind === "reg" || part.kind === "counter") && out ? formatValue(out.v, out.u, out.w, out.w > 4 ? "hex" : "dec") : null;
@@ -751,6 +838,32 @@ function PartBodyImpl(p: BodyProps) {
           {!p.factory && !p.preview && <Caption text={isChip ? (p.chip?.cost ?? "") : blockCaption(part.kind, locale)} W={W} H={H} rot={rot} above={bottomPins} />}
         </>
       );
+      if (isChip && !p.factory && !p.preview && rot === 0 && W >= 64 && H >= 40) {
+        const name = p.chip?.name.trim() || "Chip";
+        const caption = [...name].length <= Math.floor((W-12)/10) ? name : title || "Chip";
+        const mark = p.chip?.glyph;
+        const art = mark === "ALU" ? "M4 5h7M7.5 1.5v7M14 5h7M4 15l6 6m0-6-6 6m10-2h7m-7-4h7"
+          : mark === "RAM" ? "M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"
+          : mark === "PC" ? "M4 12h16m-7-7 7 7-7 7M4 5v14"
+          : mark === "RGB" ? "M15 4a6 6 0 1 1-6 0 6 6 0 0 1 6 0M10 11a6 6 0 1 1-6 0 6 6 0 0 1 6 0m10 0a6 6 0 1 1-6 0 6 6 0 0 1 6 0"
+          : mark === "SCAN" ? "M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6M3 12h18"
+          : "M3 4h18v6H3zM3 14h18v6H3zM7 7h1M7 17h1";
+        return <RegisterBank instance={part.id} name={part.label || name} width={W} height={H}><g data-chip-package="">
+          <g data-chip-overview="" aria-label={name}>
+            <rect width={W} height={H} rx={11} fill="var(--panel)" stroke={selected?"var(--accent)":"var(--line)"} strokeWidth={2.5}/>
+            <rect width={W} height={H} rx={11} fill={hue} fillOpacity={0.045}/>
+            <g transform={"translate("+cx+" "+(cy-H*.14)+") scale("+Math.min(1.65,H/78)+")"}>
+              <rect x="-19" y="-19" width="38" height="38" rx="10" fill={hue} fillOpacity={0.15}/>
+              <path transform="translate(-12 -12)" d={art} stroke={hue} fill="none" strokeWidth={2.3} strokeLinecap="round" strokeLinejoin="round"/>
+            </g>
+            <text x={cx} y={cy+H*.24} textAnchor="middle" dominantBaseline="central" fontSize={Math.min(16,H*.22,(W-10)/(caption.length*.58))} fill="var(--text)" fontWeight="650">{caption}</text>
+          </g>
+          <g data-chip-detail="">
+            <ChipBody W={W} H={H} selected={selected} color={p.chip?.color} factory={p.factory} rot={rot} />
+            {body}
+          </g>
+        </g></RegisterBank>;
+      }
       if (isChip)
         return (
           <g>
@@ -760,11 +873,29 @@ function PartBodyImpl(p: BodyProps) {
         );
       return (
         <BoxBody W={W} H={H} selected={selected} accent={hue} factory={p.factory} rot={rot}>
-          {body}
+          {part.kind === "reg" && out && rot === 0
+            ? <RegisterWord value={out} width={W} height={H}>{body}</RegisterWord>
+            : body}
         </BoxBody>
       );
     }
   }
+}
+
+// On a focused register sheet the row label already identifies the register.
+// Use the center for its live word. Keep the complete pin view when editing.
+function RegisterWord({ value, width, height, children }: { value: Sig; width: number; height: number; children: React.ReactNode }) {
+  const { pins, registerGroup } = useContext(ChipDisplay);
+  if (registerGroup === undefined || !pins) return children;
+  const word = value.u ? "X" : String(value.v >>> 0);
+  const lines = word.length > 5 ? [word.slice(0, -5), word.slice(-5)] : [word];
+  const size = Math.min(24, (width - 12) / (Math.min(5, word.length) * .62));
+  return (
+    <text data-register-word="" x={width / 2} y={height / 2} textAnchor="middle" dominantBaseline="central"
+      fill={value.u ? "var(--sig-x-text)" : "var(--text)"} fontSize={size} fontWeight={600} fontFamily="var(--mono)">
+      {lines.map((line, i) => <tspan key={i} x={width / 2} y={height / 2 + (i - (lines.length - 1) / 2) * size * 1.2}>{line}</tspan>)}
+    </text>
+  );
 }
 
 /** A little XOR picture for the screen's preview, the same pattern the GPU example paints. */
@@ -835,6 +966,7 @@ export const PartBody = memo(
     a.lite === b.lite &&
     a.w === b.w &&
     a.h === b.h &&
+    a.chip?.face === b.chip?.face &&
     a.chip?.name === b.chip?.name &&
     a.chip?.color === b.chip?.color &&
     a.chip?.glyph === b.chip?.glyph &&
@@ -860,6 +992,27 @@ export function rotTransform(rot: Rot, w: number, h: number) {
 export function SvgDefs() {
   return (
     <defs>
+      <linearGradient id="cv-inset" x2="0" y2="1">
+        <stop stopColor="var(--gate-ink)" stopOpacity="0.24" />
+        <stop offset="0.4" stopColor="var(--gate-ink)" stopOpacity="0.04" />
+        <stop offset="1" stopColor="var(--forge-paint-white)" stopOpacity="0.14" />
+      </linearGradient>
+      <linearGradient id="cv-bezel" x2="0" y2="1">
+        <stop stopColor="var(--plate-edge)" />
+        <stop offset="0.28" stopColor="var(--gate-fill)" />
+        <stop offset="0.8" stopColor="var(--gate-face-edge)" />
+        <stop offset="1" stopColor="var(--plate-edge)" />
+      </linearGradient>
+      <linearGradient id="cv-porcelain" x1="0" y1="0" x2="0" y2="1">
+        <stop stopColor="var(--gate-fill)" />
+        <stop offset="0.53" stopColor="var(--gate-face-base, var(--gate-fill))" />
+        <stop offset="1" stopColor="var(--gate-face-edge, var(--gate-fill))" />
+      </linearGradient>
+      <radialGradient id="cv-lens-finish" cx="50%" cy="50%" r="50%">
+        <stop offset="0.56" stopColor="var(--forge-paint-white)" stopOpacity="0" />
+        <stop offset="0.77" stopColor="var(--forge-paint-white)" stopOpacity="0.11" />
+        <stop offset="1" stopColor="var(--forge-paint-black)" stopOpacity="0.12" />
+      </radialGradient>
       <linearGradient id="gate-sheen" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stopColor="var(--forge-paint-white)" stopOpacity="0.07" />
         <stop offset="0.5" stopColor="var(--forge-paint-white)" stopOpacity="0" />

@@ -1,5 +1,5 @@
 import { externalPortsForComponent, type LogisimCircuit, type LogisimComponent } from "@signal-foundry/logisim-compat";
-import { partGeom, propsOf } from "../../model/library";
+import { negatedInput, partGeom, propsOf } from "../../model/library";
 import type { Project } from "../../model/types";
 import type { CircReport } from "./import";
 
@@ -28,7 +28,12 @@ export function exportCirc(project: Project): { xml: string; report: CircReport 
       const location = anchor(part);
       const attributes: Record<string, string> = { facing, width: String(propsOf(part).bits ?? 1) };
       if (part.label) attributes.label = part.label;
-      if (["and", "or", "xor", "xnor", "nand", "nor"].includes(part.kind)) attributes.inputs = String(part.props.inputs ?? 2);
+      if (["and", "or", "xor", "xnor", "nand", "nor"].includes(part.kind)) {
+        attributes.inputs = String(part.props.inputs ?? 2);
+        for (let input = 0; input < Math.min(8, Number(attributes.inputs)); input++) {
+          if (negatedInput(part.props.negate, input)) attributes[`negate${input}`] = "true";
+        }
+      }
       if (["xor", "xnor"].includes(part.kind) && Number(part.props.inputs ?? 2) > 2) attributes.xor = "odd";
       if (["split", "merge"].includes(part.kind)) { attributes.incoming = String(propsOf(part).bits); attributes.fanout = String(propsOf(part).bits); }
       if (part.kind === "cmp") attributes.mode = "unsigned";
@@ -38,7 +43,7 @@ export function exportCirc(project: Project): { xml: string; report: CircReport 
         if (part.kind === "rom") attributes.contents = `addr/data: ${attributes.addrWidth} ${attributes.dataWidth}\n${propsOf(part).data ?? ""}`;
         else { attributes.asyncread = "true"; attributes.databus = "bibus"; attributes.trigger = "rising"; }
       }
-      if (part.kind === "mux") { attributes.select = String(part.props.sel ?? 1); attributes.enable = "false"; }
+      if (part.kind === "mux") { attributes.select = String(part.props.sel ?? 1); attributes.enable = String(part.props.enable === true); }
       if (["reg", "dff"].includes(part.kind)) { attributes.appearance = "classic"; attributes.trigger = "rising"; }
       if (name === "Pin") attributes.output = String(output);
       if (part.kind === "const") attributes.value = `0x${(Number(part.props.value ?? 0) >>> 0).toString(16)}`;
@@ -52,6 +57,11 @@ export function exportCirc(project: Project): { xml: string; report: CircReport 
       }
       rows.push(`<comp ${part.kind === "chip" ? "" : `lib="${["and", "or", "xor", "xnor", "nand", "nor", "not", "buf"].includes(part.kind) ? 1 : part.kind === "mux" ? 2 : ["add", "cmp"].includes(part.kind) ? 3 : ["reg", "dff", "counter", "rom", "ram"].includes(part.kind) ? 4 : 0}"`} name="${escape(name)}" loc="(${location.x},${location.y})">${Object.entries(attributes).map(([key, value]) => `<a name="${key}" val="${escape(value)}"/>`).join("")}</comp>`);
     }
+    for (const note of circuit.notes) {
+      const { x, y } = anchor(note);
+      const text = escape(note.text).replaceAll("\n", "&#10;").replaceAll("\r", "&#13;").replaceAll("\t", "&#9;");
+      rows.push(`<comp lib="6" name="Text" loc="(${x},${y})"><a name="text" val="${text}"/></comp>`);
+    }
     for (const wire of circuit.wires) {
       const a = pins.get(`${wire.from.part}:${wire.from.pin}`), b = pins.get(`${wire.to.part}:${wire.to.pin}`);
       if (!a || !b) { report.errors.push(`${circuit.name}: wire ${wire.id} has an unsupported terminal.`); continue; }
@@ -62,5 +72,5 @@ export function exportCirc(project: Project): { xml: string; report: CircReport 
     circuits.push(`<circuit name="${escape(circuit.name)}"><a name="appearance" val="classic"/>${rows.join("\n")}</circuit>`);
   }
   if (report.errors.length) return { xml: "", report };
-  return { xml: `<?xml version="1.0" encoding="UTF-8"?>\n<project source="2.7.1" version="1.0"><lib name="0" desc="#Wiring"/><lib name="1" desc="#Gates"/><lib name="2" desc="#Plexers"/><lib name="3" desc="#Arithmetic"/><lib name="4" desc="#Memory"/><main name="${escape(project.circuits[project.main]?.name ?? "main")}"/>\n${circuits.join("\n")}\n</project>`, report };
+  return { xml: `<?xml version="1.0" encoding="UTF-8"?>\n<project source="2.7.1" version="1.0"><lib name="0" desc="#Wiring"/><lib name="1" desc="#Gates"/><lib name="2" desc="#Plexers"/><lib name="3" desc="#Arithmetic"/><lib name="4" desc="#Memory"/><lib name="6" desc="#Base"/><main name="${escape(project.circuits[project.main]?.name ?? "main")}"/>\n${circuits.join("\n")}\n</project>`, report };
 }

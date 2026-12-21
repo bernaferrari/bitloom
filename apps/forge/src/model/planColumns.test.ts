@@ -34,6 +34,20 @@ describe("route column search", () => {
     }
   });
 
+  it("skips proximity checks only when the base score cannot win", () => {
+    const checked: number[] = [];
+    const overlaps = (x: number) => x === 1 ? 1 : 0;
+    const proximity = (x: number) => x === 2 ? 0.003 : 0;
+    const pick = chooseRouteColumn(0, 4, 2, overlaps, (x) => {
+      checked.push(x);
+      return proximity(x);
+    });
+    expect(pick).toBe(exhaustive(0, 4, 2, (x) => overlaps(x) + proximity(x)));
+    expect(checked).toEqual([2, 3]);
+    // A left candidate with a base score tied with the incumbent must still be checked.
+    expect(chooseRouteColumn(0, 2, 1, () => 0, (x) => x === 1 ? 0.001 : 0)).toBe(0);
+  });
+
   it("keeps the leftmost equally good column and the original finite overlap trade-off", () => {
     expect(chooseRouteColumn(1, 5, 3, (column) => column === 3 ? 1 : 0)).toBe(2);
     // A distant conflict-free column can tie the ideal's overlap penalty.

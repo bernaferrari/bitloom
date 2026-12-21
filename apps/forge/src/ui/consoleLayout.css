@@ -1,0 +1,300 @@
+/* Keep the controller anchored while changing lessons, games and tools. */
+[data-machine]:has([data-console-layout]) {
+  background: var(--bg);
+}
+[data-machine] [data-desk]:has(> [data-console-layout]) {
+  display: block;
+  min-height: 0;
+  max-width: 1260px;
+  padding: clamp(20px, 4vh, 48px) clamp(22px, 4vw, 60px) 48px;
+  background: none;
+}
+[data-console-layout] {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: start;
+  gap: clamp(28px, 4vw, 70px);
+  padding: clamp(28px, 3vw, 52px);
+  border-radius: 24px;
+  background:
+    radial-gradient(
+        circle,
+        color-mix(in srgb, var(--accent) 20%, transparent) 0.7px,
+        transparent 1px
+      )
+      right top / 19px 19px,
+    linear-gradient(112deg, var(--panel), color-mix(in srgb, var(--accent) 12%, var(--panel)));
+  position: relative;
+  isolation: isolate;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+[data-console-layout]::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(95deg, var(--panel) 24%, transparent 69%);
+}
+[data-console-layout] > [data-unit] {
+  grid-column: 2;
+  grid-row: 1;
+}
+[data-machine] [data-console-layout] [data-stage-label] {
+  min-height: 22px;
+  margin: 0 1% 18px;
+  font-size: 12px;
+}
+[data-machine] [data-console-layout] [data-stage-label] b {
+  font-size: 15px;
+}
+[data-machine] [data-console-layout] [data-tipline] {
+  margin: 22px auto 0;
+  font-size: 13px;
+}
+[data-machine] [data-console-layout] > [data-missions] {
+  grid-area: 1/1;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+[data-machine] [data-console-view="build"] [data-missions] {
+  align-self: center;
+}
+[data-machine] [data-console-layout] [data-missions]:not(:has([data-arcade-program])) h1 {
+  margin: 12px 0 16px;
+  font: 725 clamp(32px, 3.4vw, 52px)/1.06 var(--font);
+  letter-spacing: -0.048em;
+  text-wrap: balance;
+}
+[data-machine] [data-console-layout] [data-missions] > p {
+  max-width: 40ch;
+  font-size: clamp(16px, 1.28vw, 19px);
+  line-height: 1.55;
+}
+[data-machine] [data-console-layout] [data-row] small {
+  font-size: 14px;
+}
+[data-lesson-actions] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 26px;
+}
+[data-lesson-actions] button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 11px;
+  color: var(--text-2);
+  font: 600 15px var(--font);
+}
+[data-lesson-actions] button:hover {
+  background: var(--accent-bg);
+  color: var(--accent-2);
+}
+[data-lesson-actions] button[data-go] {
+  color: #fff;
+  background: var(--key);
+  padding-inline: 22px;
+  box-shadow:
+    0 2px 3px #2f348629,
+    inset 0 1px 0 #ffffff45;
+}
+[data-lesson-actions] button[data-go]:hover {
+  background: #3749ca;
+}
+[data-lesson-actions] button[data-go]:active {
+  transform: translateY(1px);
+}
+[data-learn-more] h2 {
+  margin: 30px 0 14px;
+  font: 680 22px/1.2 var(--font);
+  letter-spacing: -0.035em;
+}
+[data-learn-more] [data-game-shelf] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  gap: clamp(10px, 1.4vw, 20px);
+}
+[data-learn-more] [data-cart-cover] {
+  border-radius: 15px;
+  box-shadow: 0 2px 4px #11182915;
+  padding: 0;
+}
+[data-learn-more] [data-cart-cover]::after {
+  display: none;
+}
+[data-cart-scenery] {
+  display: none;
+}
+[data-learn-more] [data-cart-label] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: inherit;
+  min-height: clamp(96px, 10cqw, 125px);
+  padding: 16px clamp(12px, 1.8cqw, 25px);
+  background: linear-gradient(110deg, var(--case) 22%, var(--cart-light));
+  box-shadow: inset 0 1px 1px #ffffff27;
+}
+[data-learn-more] [data-cart-label] strong {
+  font-size: clamp(16px, 1.9cqw, 22px);
+}
+[data-learn-more] [data-cart-label] > span {
+  gap: 8px;
+}
+[data-learn-more] [data-cart-label] small {
+  color: #fff;
+  opacity: 0.85;
+}
+[data-learn-more] [data-cart-label] svg[data-cart-scenery] {
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  z-index: -1;
+  inset: 0;
+  fill: currentColor;
+  opacity: 0.24;
+  filter: none;
+}
+[data-machine] [data-learn-more] [data-links] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 0;
+  border: 0;
+  margin: 0;
+  gap: 14px;
+}
+[data-machine] [data-learn-more] [data-links] button {
+  margin: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  min-height: 76px;
+  border-radius: 14px;
+  padding: 12px 18px;
+}
+[data-machine] [data-learn-more] [data-links] button:hover {
+  border-color: var(--accent);
+  color: var(--accent-2);
+}
+[data-machine] [data-learn-more] button[data-destination] span {
+  margin: 0 auto 0 0;
+  font: inherit;
+  color: inherit;
+}
+[data-machine] [data-learn-more] button[data-destination] svg {
+  flex-shrink: 0;
+}
+[data-machine] [data-learn-more] button[data-destination] small {
+  font: 500 12px var(--font);
+  color: var(--text-2);
+}
+@media (max-width: 940px) {
+  [data-machine] [data-desk]:has(> [data-console-layout]) {
+    max-width: 730px;
+    padding: 18px;
+  }
+  [data-console-layout] {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 22px;
+  }
+  [data-machine] [data-console-view="build"] [data-missions] {
+    align-self: stretch;
+  }
+  [data-machine] [data-console-layout] [data-missions] > p {
+    max-width: none;
+  }
+  [data-learn-more] [data-game-shelf] {
+    grid-template-columns: 1fr 1fr;
+  }
+  [data-learn-more] [data-cart-label] strong {
+    font-size: 18px;
+  }
+  [data-machine] [data-learn-more] [data-links] {
+    grid-auto-flow: row;
+    gap: 8px;
+  }
+  [data-machine] [data-learn-more] [data-links] button {
+    min-height: 58px;
+  }
+}
+@media (max-width: 540px) {
+  [data-machine] [data-desk]:has(> [data-console-layout]) {
+    padding: 10px 12px 28px;
+  }
+  [data-console-layout] {
+    border-radius: 18px;
+    padding: 15px;
+    gap: 16px;
+  }
+  [data-console-layout]::before {
+    background: linear-gradient(0deg, var(--panel) 32%, transparent 85%);
+  }
+  [data-machine] [data-console-layout] [data-stage-label] {
+    margin: 0 1% 10px;
+  }
+  [data-machine] [data-console-layout] [data-tipline] {
+    margin-top: 14px;
+    font-size: 12px;
+  }
+  [data-machine] [data-console-layout] [data-missions] h1 {
+    margin: 5px 0 8px;
+    font-size: 26px;
+  }
+  [data-machine] [data-console-layout] [data-missions] > p {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  [data-lesson-actions] {
+    gap: 5px;
+    margin-top: 14px;
+  }
+  [data-lesson-actions] button,
+  [data-lesson-actions] button[data-go] {
+    font-size: 14px;
+    gap: 6px;
+    padding-inline: 10px;
+    min-height: 44px;
+  }
+  [data-lesson-actions] button[data-go] {
+    flex: 1;
+  }
+  [data-learn-more] h2 {
+    margin: 19px 0 10px;
+    font-size: 19px;
+  }
+  [data-learn-more] [data-cart-label] {
+    min-height: 76px;
+    padding: 12px;
+  }
+  [data-learn-more] [data-cart-label] strong {
+    font-size: 15px;
+  }
+  [data-learn-more] [data-cart-cover] {
+    border-radius: 11px;
+  }
+}
+@media (max-width: 540px) and (max-height: 740px) {
+  [data-machine] [data-console-layout] [data-tipline] {
+    display: none;
+  }
+  [data-machine] [data-console-layout] [data-row] small {
+    font-size: 12px;
+  }
+  [data-console-layout] {
+    padding: 12px;
+    gap: 12px;
+  }
+}

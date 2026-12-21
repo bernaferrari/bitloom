@@ -1,4 +1,5 @@
-import { CHAPTERS, levelById } from "../game/levels";
+import { levelById } from "../game/levels";
+import { milestones } from "../game/machineMilestones";
 import { NODES, nodeById, type ResearchNode } from "../game/research";
 import { puzzleNumberOf, puzzleSequence } from "../game/puzzleOrder";
 
@@ -63,23 +64,20 @@ export function anchorOf(nodeId: string): string | undefined {
 
 let cached: Map<string, number> | null = null;
 
-/** The chapter (0-based, as in CHAPTERS) each map node is shown in. */
+/** The chapter (0-based, as in machineChapters) each map node is shown in. */
 export function nodeChapters(): Map<string, number> {
   if (cached) return cached;
   const chapter = new Map<string, number>();
   for (const s of puzzleSequence()) chapter.set(s.id, s.chapter);
   for (const n of NODES) {
-    if (n.kind === "level") {
-      if (!chapter.has(n.id)) chapter.set(n.id, levelById(n.ref)?.chapter ?? 0);
-      continue;
-    }
+    if (n.kind === "level") continue;
     chapter.set(n.id, chapter.get(anchorOf(n.id)!) ?? 0);
   }
   cached = chapter;
   return chapter;
 }
 
-export const chapterCount = () => CHAPTERS.en.length;
+export const chapterCount = () => milestones.length;
 
 /** A puzzle's number, as shown in the editor ("Puzzle 4"), on Home and on the map; 0 for other steps. */
 export function puzzleNumber(n: ResearchNode): number {
@@ -232,7 +230,9 @@ export function layoutMap(
   },
 ): MapLayout {
   const mode: PathMode = width >= BAND_MIN_WIDTH ? "band" : "column";
-  const rows = ROW[mode];
+  // At phone widths the longest translated chapter names wrap onto a
+  // second line. Keep the text and the road on the same row height.
+  const rows = width < 360 ? { ...ROW.column, sign: 164, signCompact: 68 } : ROW[mode];
   const slot = NODE_SLOT[mode];
   const gap = LANE_GAP[mode];
   // The road sits a little left of centre so titles (right) and chips (left) balance around it.

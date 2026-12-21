@@ -30,7 +30,7 @@ test("makes construction, placement recovery, history and secondary project cont
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   await activate(page.getByRole("button", { name: "New circuit", exact: true }), touch);
   const toolbar = page.locator(".cs-pro-toolbar");
   await expect(toolbar).toBeVisible();

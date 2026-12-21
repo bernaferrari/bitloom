@@ -210,7 +210,7 @@ for (const mode of ["Schematic", "2.5D", "3D"] as const) test(`${mode}: directio
   // Override the shared browser context's reduced-motion default before the app reads matchMedia.
   await page.emulateMedia({ reducedMotion: "no-preference" });
   expect(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(false);
-  await page.goto("/");
+  await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open file", exact: true }).click();
   await (await chooser).setFiles({ name: "signal-conveyor.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });

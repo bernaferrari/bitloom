@@ -121,6 +121,7 @@ const RAW: PuzzleWithRef[] = [
   },
   {
     id: "double-call",
+    requiresHelper: true,
     title: "Call a helper",
     story: "Read numbers until a 0. Write each one doubled — using a helper you call with BR(label, R2) and return from with JMP(R2).",
     idea: "A procedure call remembers where to come back to (the Beta keeps it in a register too).",

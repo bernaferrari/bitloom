@@ -34,6 +34,19 @@ export async function expectNoSignalTraffic(page: Page, mode: string) {
 /** Choose the real disclosure's explicit mode; selection never doubles as a binary toggle. */
 export async function chooseSignalMode(page: Page, mode: SignalMode, touch = false) {
   const trigger = page.locator(".cs-signal-toggle");
+  if (!await trigger.count()) {
+    const more = page.getByRole("button", {name:"More",exact:true});
+    if (touch) await more.tap(); else await more.click();
+    const menu = page.getByRole("dialog", {name:"More",exact:true});
+    const radio = menu.getByRole("radio",{name:mode,exact:true});
+    if(touch) await menu.locator("label").filter({has:page.getByRole("radio",{name:mode,exact:true})}).tap();
+    else await radio.check();
+    await expect(radio).toBeChecked();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(more).toBeFocused();
+    return;
+  }
   if (await trigger.getAttribute("aria-expanded") !== "true") {
     if (touch) await trigger.tap(); else await trigger.click();
   }

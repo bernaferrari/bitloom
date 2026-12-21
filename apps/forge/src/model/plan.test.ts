@@ -24,6 +24,28 @@ const halfAdder = [
 ];
 
 describe("route planning", () => {
+  it("moves a bend past a short straight wire without changing the straight route", () => {
+    const a = req("fixed", "A", { x: 4, y: 5 }, { x: 7, y: 5 });
+    const b = req("turn", "B", { x: 0, y: 0 }, { x: 12, y: 10 });
+    for (const order of [[a, b], [b, a]]) {
+      const p = planRoutes(order);
+      expect(p.hops).toEqual([]);
+      expect(p.routes.get(a.id)).toEqual([a.a, a.b]);
+      const lane = p.routes.get(b.id)![1]!.x;
+      expect(lane < 4 || lane > 7).toBe(true);
+    }
+  });
+
+  it("leaves breathing room between parallel turns and keeps manual tracks fixed", () => {
+    const via = [{ x: 6, y: 2 }, { x: 6, y: 10 }];
+    const a = { ...req("manual", "A", { x: 0, y: 2 }, { x: 12, y: 10 }), via };
+    const b = req("auto", "B", { x: 0, y: 0 }, { x: 12, y: 8 });
+    const p = planRoutes([a, b]);
+    expect(p.routes.get(a.id)).toEqual([a.a, ...via, a.b]);
+    expect(p.routes.get(b.id)![1]!.x).toBeGreaterThanOrEqual(8);
+    expect(p.hops).toEqual([]);
+  });
+
   it("fans a signal out from one shared trunk, with a junction dot", () => {
     const p = planRoutes(halfAdder);
     const xa = p.routes.get("a-and")!.find((v) => v.y === 8 && v.x > 0 && v.x < 10)!.x;
@@ -48,6 +70,18 @@ describe("route planning", () => {
     const p = planRoutes(halfAdder);
     expect(p.hops.length).toBeGreaterThanOrEqual(1);
     for (const hop of p.hops) expect(hop.over[0]).not.toBe(hop.under[0]);
+  });
+
+  it("separates adjacent select pins that would otherwise share a turn", () => {
+    const db = { x: 0, y: 1 };
+    const a = { ...req("a", "A", { x: 0, y: 2 }, { x: 11, y: 8 }), db };
+    const b = { ...req("b", "B", { x: 0, y: 4 }, { x: 13, y: 8 }), db };
+    const plan = planRoutes([a, b]);
+    const horizontal = runs(plan.routes);
+    for (const first of horizontal) for (const second of horizontal) {
+      if (first.id !== second.id && first.y === second.y)
+        expect(first.x1 <= second.x0 || second.x1 <= first.x0).toBe(true);
+    }
   });
 
   it("keeps manual waypoints", () => {
@@ -114,6 +148,36 @@ describe("routing around parts", () => {
       if (q.y === p.y) return q.y > b.y && q.y < b.y + b.h && Math.max(q.x, p.x) > b.x && Math.min(q.x, p.x) < b.x + b.w;
       return q.x > b.x && q.x < b.x + b.w && Math.max(q.y, p.y) > b.y && Math.min(q.y, p.y) < b.y + b.h;
     });
+
+  it.each([false, true])(
+    "finds a separate four-turn return track beside a manually routed bus (rotated %s)",
+    (rotated) => {
+      const xy = (x: number, y: number) => (rotated ? { x: y, y: x } : { x, y });
+      const bodies = [0, 33, 66, 99, 132].map((x) => ({
+        ...xy(x, 0),
+        w: rotated ? 22 : 20,
+        h: rotated ? 20 : 22,
+      }));
+      const ends = { da: xy(1, 0), db: xy(-1, 0) };
+      const fixed = {
+        ...req("bus", "D", xy(152, 10), xy(33, 16)),
+        ...ends,
+        via: [xy(153, 10), xy(153, 23), xy(32, 23), xy(32, 16)],
+      };
+      const signal = { ...req("return", "V", xy(152, 14), xy(33, 18)), ...ends };
+      const first = planRoutes([fixed, signal], bodies);
+      const route = first.routes.get(signal.id)!;
+      expect(first.routes.get(fixed.id)).toEqual([fixed.a, ...fixed.via, fixed.b]);
+      expect(route).toHaveLength(6);
+      expect(route[2]).toEqual(xy(154, 24));
+      expect(route[3]).toEqual(xy(31, 24));
+      const blocked = [...bodies, { ...xy(99, 23.5), w: 1, h: 1 }];
+      const moved = planRoutes([fixed, signal], blocked, first);
+      expect(moved.routes).toEqual(planRoutes([fixed, signal], blocked).routes);
+      expect(moved.routes.get(signal.id)).not.toEqual(route);
+      for (const body of blocked) expect(crosses(moved.routes.get(signal.id)!, body)).toBe(false);
+    },
+  );
 
   it("never runs a wire through a part that sits between its pins", () => {
     const body = { x: 8, y: -3, w: 4, h: 6 };

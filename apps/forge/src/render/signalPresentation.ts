@@ -1,4 +1,4 @@
-import type { PinSpec } from "../model/library";
+import { negatedInput, type PinSpec } from "../model/library";
 import type { Engine } from "../sim/engine";
 
 export type SignalTone = "low" | "high" | "bus" | "unknown";
@@ -50,6 +50,7 @@ export function gateEquation(
   kind: string,
   inputs: readonly string[],
   output: string,
+  negate?: unknown,
 ): string | null {
   if (!inputs.length) return null;
   const operations: Record<string, string> = {
@@ -64,7 +65,7 @@ export function gateEquation(
   if (kind === "not") return `NOT ${inputs[0]} → ${output}`;
   if (kind === "buf") return `${inputs[0]} → ${output}`;
   if (!operation) return null;
-  const expression = inputs.join(` ${operation} `);
+  const expression = inputs.map((value,i) => negatedInput(negate,i) ? "NOT " + value : value).join(` ${operation} `);
   return `${["nand", "nor", "xnor"].includes(kind) ? `NOT (${expression})` : expression} → ${output}`;
 }
 

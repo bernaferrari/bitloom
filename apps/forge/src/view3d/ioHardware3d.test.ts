@@ -88,9 +88,10 @@ describe("physical input and indicator hardware", () => {
     hardware.update(signals[1]); const high = knob.position.x;
     expect(slot.material.color.getHexString()).toBe(controlLook(signals[1]).fill.slice(1));
     expect(high).toBeGreaterThan(low);
-    // The slot sits on the left like the 2D toggle; the value is printed on the body to its right.
-    expect(high).toBeLessThan(0.26);
-    expect(value.position.x).toBeGreaterThan(high);
+    // The value rides on the actuator, so it never reads as a separate output.
+    expect(high).toBeLessThan(0.4);
+    expect(value.position.x).toBeCloseTo(high);
+    expect(value.position.y).toBeGreaterThan(knob.position.y);
     hardware.update(signals[2]); expect(knob.position.x).toBeCloseTo((low + high) / 2);
     expect(hardware.group.userData.state).toBe("unknown");
   });

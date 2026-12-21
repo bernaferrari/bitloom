@@ -10,7 +10,7 @@ export type Theme = "light" | "dark";
 
 export const THEME_KEY = "forge:theme";
 /** The browser bar matches the page background of each theme (--bg in theme.css). */
-export const THEME_COLOR: Record<Theme, string> = { light: "#f4f2ec", dark: "#12151c" };
+export const THEME_COLOR: Record<Theme, string> = { light: "#f7f8fc", dark: "#12151c" };
 export const THEME_CHOICES: ThemeChoice[] = ["light", "dark", "system"];
 
 const isChoice = (v: unknown): v is ThemeChoice => v === "light" || v === "dark" || v === "system";

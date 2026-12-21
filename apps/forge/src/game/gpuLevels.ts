@@ -31,10 +31,10 @@ export const checker = (x: number, y: number) => ((x >> 2) ^ (y >> 2)) & 1;
 
 /** Colours of the finale (RGB bits): a green pyramid in front of a yellow sun on a blue checkerboard. */
 export const COLORS = { pyramid: 2, sun: 6, sky: 1, night: 0 } as const;
-export function finalePixel(x: number, y: number) {
-  if (inTriangle(x, y)) return COLORS.pyramid;
-  if (inCircle(x, y)) return COLORS.sun;
-  return checker(x, y) ? COLORS.sky : COLORS.night;
+export function finalePixel(x: number, y: number, layers = 7) {
+  if ((layers & 4) && inTriangle(x, y)) return COLORS.pyramid;
+  if ((layers & 2) && inCircle(x, y)) return COLORS.sun;
+  return (layers & 1) && checker(x, y) ? COLORS.sky : COLORS.night;
 }
 export const FINALE_IMAGE = Array.from({ length: 256 }, (_, i) => finalePixel(i % 16, i >> 4));
 
@@ -166,9 +166,21 @@ export const GPU_LEVELS: Record<string, Omit<Level, "id">> = {
   },
   render: {
     chapter: 7,
-    title: { en: "Your GPU renders a frame" },
+    title: {
+      en: "Your GPU renders a frame",
+      pt: "Sua GPU desenha uma cena",
+      fr: "Votre GPU dessine une image",
+      hi: "आपका GPU एक चित्र बनाता है",
+      "zh-TW": "用你的 GPU 繪製畫面",
+      "zh-CN": "用你的 GPU 绘制画面",
+    },
     story: {
-      en: "The finale. Build a GPU that paints this frame on the Screen: a green pyramid in front of a yellow sun, on a blue checkerboard (colours: 2 green, 6 yellow, 1 blue, 0 black). A scanner visits every pixel, one per clock tick; your shader chips pick its colour; the Screen stores it at each rising edge. Scored on gates × delay.",
+      en: "Scan one pixel (X, Y) per clock tick. Set C to green (2) for the pyramid, yellow (6) for the sun behind it, or blue (1) or black (0) for the checkerboard behind both. The Screen stores C on each rising edge of CLK. Score = gates × delay.",
+      pt: "Percorra um pixel (X, Y) por pulso. Use C = 2 para o verde da pirâmide, 6 para o amarelo do sol atrás dela e 1 ou 0 para o fundo xadrez azul e preto. A tela grava C a cada subida de CLK. Pontuação = portas × atraso.",
+      fr: "Parcourez un pixel (X, Y) par cycle. Réglez C sur 2 pour la pyramide verte, 6 pour le soleil jaune derrière elle, 1 ou 0 pour le damier bleu et noir en arrière-plan. L’écran enregistre C à chaque front montant de CLK. Score = portes × délai.",
+      hi: "हर चक्र में एक पिक्सेल (X, Y) चुनें। हरे पिरामिड के लिए C = 2, उसके पीछे पीले सूरज के लिए 6 और सबसे पीछे नीले और काले खानों के लिए 1 और 0 रखें। जब भी CLK 0 से 1 होता है, स्क्रीन C को सहेजती है। स्कोर = गेटों की संख्या × विलंब।",
+      "zh-TW": "每個時脈週期掃描一個像素 (X, Y)。綠色金字塔的色碼 C 設為 2，後方的黃色太陽設為 6，最底層的藍黑棋盤格分別設為 1 和 0。每當 CLK 從 0 變成 1，螢幕就會記錄 C。分數 = 邏輯閘數量 × 延遲。",
+      "zh-CN": "每个时钟周期扫描一个像素 (X, Y)。绿色金字塔的颜色值 C 设为 2，后方的黄色太阳设为 6，最底层的蓝黑棋盘格分别设为 1 和 0。每当 CLK 从 0 变为 1，屏幕就会记录 C。得分 = 逻辑门数量 × 延迟。",
     },
     inputs: [{ label: "CLK" }],
     outputs: [],

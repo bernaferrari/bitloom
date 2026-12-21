@@ -1,0 +1,82 @@
+nav[data-destinations] {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  background: var(--panel-2);
+  border-radius: 14px;
+  padding: 4px;
+}
+nav[data-destinations] > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--text-2);
+  font: 600 14px var(--font);
+  border-radius: 10px;
+  min-height: 40px;
+  padding: 0 13px;
+}
+nav[data-destinations] > button:hover {
+  background: var(--accent-bg);
+  color: var(--accent-2);
+}
+nav[data-destinations] > button[aria-current] {
+  background: var(--panel);
+  color: var(--accent-2);
+  box-shadow: 0 1px 5px #27396920;
+}
+nav[data-destinations] > button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+@media (max-width: 1150px) {
+  nav[data-destinations] > button {
+    padding-inline: 9px;
+  }
+  nav[data-destinations] > button svg {
+    display: none;
+  }
+}
+@media (max-width: 940px) {
+  [data-machine] > header nav[data-destinations] {
+    width: min(100%, 510px);
+  }
+  .cs-home-top,
+  .cs-app-nav-header:has([data-destinations]) {
+    flex-wrap: wrap;
+    height: auto;
+    padding-block: 6px;
+    row-gap: 4px;
+  }
+  nav[data-destinations] {
+    order: 2;
+    flex-basis: 100%;
+    justify-content: center;
+  }
+  nav[data-destinations] > button {
+    flex: 1;
+    padding-inline: 3px;
+    font-size: 13px;
+  }
+}
+@media (pointer: coarse) {
+  nav[data-destinations] > button {
+    min-height: 44px;
+  }
+}
+@media (min-width: 941px) {
+  .cs-app-nav-header:has([data-destinations]) {
+    height: 72px;
+    padding-inline: clamp(16px, 3vw, 48px);
+  }
+  .cs-app-nav-header:has([data-destinations]) > .cs-app-nav-brand {
+    padding-left: 0;
+    margin-right: auto;
+  }
+  .cs-app-nav-header .cs-app-nav-wordmark {
+    font-size: 19px;
+    letter-spacing: -0.04em;
+    font-weight: 650;
+  }
+}

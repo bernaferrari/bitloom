@@ -10,9 +10,11 @@ import {
 } from "../game/firstPixel";
 import { firstPixelText } from "../game/firstPixelCopy";
 import { pictureText } from "../game/pictureCopy";
-import { editor, engine, undo } from "../state/editor";
+import { editor, engine, enterChip, undo } from "../state/editor";
 import { startPictureActivity } from "../state/pictureActivity";
-import { introduceFirstPixelDisplay, recordFirstPixelCompleted } from "../state/firstPixelSession";
+import { introduceFirstPixelDisplay, recordFirstPixelCompleted, FIRST_CONTROLLER_IDS, isFirstControllerProject, packageFirstController, startFirstController } from "../state/firstPixelSession";
+import { ShareButton } from "./share/SharePopover";
+import { startPlacing } from "./game/placing";
 import { setUserInput } from "../state/inputInteraction";
 import { signalView, toggleSignalView } from "../state/signalView";
 import { useStore } from "../state/store";
@@ -21,21 +23,16 @@ import { rememberModalOpener } from "./useModalDialog";
 import { I } from "./icons";
 import { PinPulse, PressPulse, partWorld, pinWorld } from "./game/TutorialPulse";
 import { useT } from "./useT";
-import { goToNode, useResearch } from "./Objectives";
-import { nextStep } from "./mapLayout";
 import "./game/gameClear.css";
 import "./firstPixel.css";
 
 export function FirstPixelPanel() {
   const project = useStore(editor, (s) => s.project);
-  return isFirstPixelProject(project) ? <FirstPixelGuide key={project.id} /> : null;
+  return isFirstPixelProject(project) ? <FirstPixelGuide key={project.id} /> : isFirstControllerProject(project) ? <FirstControllerGuide key={project.id} /> : null;
 }
 
 function FirstPixelGuide() {
   const t = useT();
-  // After the tour, the puzzles are one click away: the same next step Home and the map show.
-  const { state: research, objectives } = useResearch();
-  const next = nextStep(research, objectives);
   const project = useStore(editor, (s) => s.project);
   const active = useStore(editor, (s) => s.active);
   const locale = useStore(editor, (s) => s.locale);
@@ -237,9 +234,9 @@ function FirstPixelGuide() {
                 <I.arrowRight size={15} aria-hidden="true" />
               </button>
         )}
-        {achieved && next && (
-          <button type="button" className="btn" onClick={() => goToNode(next)}>
-            {text("toPuzzles")}
+        {achieved && (
+          <button type="button" className="btn" onClick={() => setLaunchError(!startFirstController(project.id))}>
+            {text("makeLock")}
           </button>
         )}
         {/* Only while a wire is the task: once you only press or explore, it is noise. */}
@@ -347,4 +344,32 @@ function FirstPixelGuide() {
     </section>
     </>
   );
+}
+
+
+/** The same board, now used to invent a reusable device rather than pass another check. */
+function FirstControllerGuide() {
+  const project = useStore(editor, state => state.project);
+  const active = useStore(editor, state => state.active);
+  const locale = useStore(editor, state => state.locale);
+  useSyncExternalStore(engine.subscribe, engine.getVersion);
+  if (active !== project.main) return null;
+  const text = (key: Parameters<typeof firstPixelText>[1]) => firstPixelText(locale, key);
+  const circuit = project.circuits[active]!;
+  const chip = circuit.parts.find(part => part.kind === "chip" && project.circuits[String(part.props.circuit)]?.parts.some(inner => inner.id === FIRST_CONTROLLER_IDS.gate));
+  const definition = chip ? project.circuits[String(chip.props.circuit)] : undefined;
+  const output = engine.value(engine.netAt(FIRST_CONTROLLER_IDS.output, "i", "in"), 1);
+  const unlocked = !output.u && output.v === 1;
+  return <section className="cs-first-pixel cs-first-pixel-mini" aria-label={text("lockTitle")}>
+    <header><div><span className="cs-first-pixel-eyebrow">{text("lockOptional")}</span><h2>{text("lockTitle")}</h2></div></header>
+    <p className="cs-first-pixel-instruction" role="status">{text(chip ? "lockPackaged" : unlocked ? "lockWorking" : "lockTry")}</p>
+    <div className="cs-first-pixel-actions">
+      {!chip && <button type="button" className="btn primary" disabled={!unlocked} onClick={() => packageFirstController(project.id)}>{text("packageLock")}</button>}
+      {chip && definition && <>
+        <button type="button" className="btn primary" onClick={() => startPlacing({ kind: "chip", chip: definition })}>{text("placeAnother")}</button>
+        <button type="button" className="btn" onClick={() => enterChip(chip.id)}>{text("lookInside")}</button>
+        <ShareButton />
+      </>}
+    </div>
+  </section>;
 }

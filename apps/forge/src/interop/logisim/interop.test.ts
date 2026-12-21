@@ -74,9 +74,18 @@ it("keeps classic subcircuits editable, resolves forward definitions, and export
   const reopened = importCirc(exported.xml); expect(reopened.report.errors).toEqual([]);
   expect(truth(reopened.project)).toEqual([{v:1,u:0},{v:0,u:0}]);
 });
-it("does not silently approximate XOR exactly-one, enable pins or custom chip appearances", () => {
+it("rejects exactly-one XOR and floating disabled multiplexer outputs", () => {
   expect(importCirc(envelope('<comp lib="1" name="XOR Gate" loc="(100,100)"><a name="inputs" val="3"/></comp>')).report.errors.join()).toContain("exactly-one");
-  expect(importCirc(envelope('<comp lib="2" name="Multiplexer" loc="(100,100)"><a name="enable" val="true"/></comp>')).report.errors.length).toBeGreaterThan(0);
+  expect(importCirc(envelope('<comp lib="2" name="Multiplexer" loc="(100,100)"><a name="enable" val="true"/><a name="disabled" val="Z"/></comp>')).report.errors.join()).toContain("floating disabled");
+});
+it("keeps a multiplexer enable distinct from its address on a packed bus", () => {
+  const file = envelope(`<comp lib="2" name="Multiplexer" loc="(200,100)"><a name="width" val="8"/><a name="enable" val="true"/></comp>${pin("A",170,90,false,8)}${pin("B",170,110,false,8)}${pin("S",180,120)}${pin("E",190,120)}${pin("Y",200,100,true,8)}`);
+  const {project}=importCirc(file);
+  for (const p of [project,importCirc(exportCirc(project).xml).project]) {
+    for (const E of [0,1]) for(const S of [0,1]) {
+      expect(runPins(p,{A:0x35,B:0xCA,S,E},"Y",8)).toEqual({v:E?(S?0xCA:0x35):0,u:0});
+    }
+  }
 });
 it("keeps split/merge bit order and ROM contents on packed buses", () => {
   const split = importCirc(envelope(`<comp lib="0" name="Splitter" loc="(100,100)"><a name="incoming" val="4"/><a name="fanout" val="4"/></comp>${pin("A",100,100,false,4)}${[0,1,2,3].map(i=>pin(`Q${i}`,120,60+i*10,true)).join("")}`));
@@ -110,4 +119,45 @@ it("imports measured classic counter controls and counts only on rising edges", 
   const set=(label:string,value:number)=>engine.setInput(main.parts.find(part=>part.label===label)!.id,value);
   const read=()=>engine.value(engine.netAt(main.parts.find(part=>part.label==="Y")!.id,"i","in"),4);
   set("CLK",0);set("EN",1);set("CLR",1);expect(read()).toEqual({v:0,u:0});set("CLR",0);expect(read()).toEqual({v:0,u:0});set("CLK",1);expect(read()).toEqual({v:1,u:0});set("CLK",0);expect(read()).toEqual({v:1,u:0});set("CLK",1);expect(read()).toEqual({v:2,u:0});
+});
+
+it("preserves an inverted input through Logisim and all four AND rows", () => {
+  const source = envelope(
+    pin("A", 140, 80) + pin("B", 150, 120) + pin("Y", 200, 100, true) +
+    '<comp lib="1" name="AND Gate" loc="(200,100)"><a name="inputs" val="2"/><a name="negate0" val="true"/></comp>',
+  );
+  const first = importCirc(source);
+  expect(first.report.errors).toEqual([]);
+  const encoded = exportCirc(first.project);
+  expect(encoded.report.errors).toEqual([]);
+  expect(encoded.xml).toContain('<a name="negate0" val="true"/>');
+  const reopened = importCirc(encoded.xml);
+  expect(reopened.report.errors).toEqual([]);
+  for (const { project } of [first, reopened]) {
+    const actual = [0, 1, 2, 3].map(i => runPins(project, { A: i >> 1, B: i & 1 }, "Y"));
+    expect(actual).toEqual([0, 1, 0, 0].map(v => ({ v, u: 0 })));
+  }
+});
+
+it.each(["half-adder", "full-adder", "comparator-2bit", "multiplexer-8to1"])(
+  "keeps %s lab annotations editable without blocking the logic",
+  (name) => {
+    const base = new URL("../../../../../test-vectors/logisim/real-corpus/nishatrhythm-Digital-Logic-Design-Lab/", import.meta.url);
+    const { project, report } = importCirc(readFileSync(new URL(name + ".circ", base), "utf8"));
+    expect(report.errors).toEqual([]);
+    const notes = project.circuits[project.main]!.notes;
+    expect(notes.length).toBeGreaterThan(0);
+    if (name === "half-adder") expect(notes.map(n => n.text).sort()).toEqual(["A", "B", "Carry", "Sum"]);
+    notes[0]!.text = 'Label <A> & "B"';
+    const exported = exportCirc(project);
+    expect(exported.report.errors).toEqual([]);
+    const reopened = importCirc(exported.xml);
+    expect(reopened.report.errors).toEqual([]);
+    expect(reopened.project.circuits[reopened.project.main]!.notes.map(n => n.text)).toEqual(notes.map(n => n.text));
+  },
+);
+
+it("reports an active-low lamp instead of showing the opposite state", () => {
+  const file = '<project source="2.7.1"><lib name="5" desc="#I/O"/><main name="main"/><circuit name="main"><comp lib="5" name="LED" loc="(100,100)"><a name="active" val="false"/></comp></circuit></project>';
+  expect(importCirc(file).report.errors.join()).toContain("active-low");
 });

@@ -1,0 +1,64 @@
+[data-live-device] {
+  position: absolute;
+  top: var(--game-card-top);
+  right: var(--game-gap);
+  width: clamp(230px, 23vw, 340px);
+  z-index: 2;
+  pointer-events: none;
+}
+[data-live-device] [data-handheld] button:disabled {
+  cursor: default;
+}
+[data-live-device] [data-handheld] button:enabled {
+  pointer-events: auto;
+}
+[data-live-device] [data-handheld-key="b"]:disabled {
+  opacity: 0.45;
+}
+[data-monitor] {
+  text-align: center;
+  font: 600 9cqw/1.3 var(--mono);
+  display: grid;
+  gap: 4cqw;
+}
+[data-monitor] strong {
+  font-size: 19cqw;
+  line-height: 1;
+}
+[data-monitor][data-match="false"] strong {
+  color: #ffba75;
+}
+[data-live-device] [data-powered="false"] [data-monitor] {
+  color: #99b5b5;
+}
+@media (max-width: 760px), (max-height: 580px) {
+  [data-live-device] {
+    display: none;
+  }
+}
+
+[data-live-device] p {
+  margin: 16px auto 0;
+  max-width: 28ch;
+  font: 550 14px/1.4 var(--font);
+  color: var(--text-2);
+  text-align: center;
+  text-wrap: balance;
+}
+@media (max-height: 720px) {
+  [data-live-device] p {
+    display: none;
+  }
+}
+.editor[data-machine-level] .cs-spec-title {
+  font-size: 16px;
+}
+.editor[data-machine-level] .cs-spec-label {
+  display: none;
+}
+.editor[data-machine-level] .cs-spec-id {
+  color: var(--accent-2);
+}
+.editor[data-machine-level] .cs-spec {
+  border-radius: 16px;
+}

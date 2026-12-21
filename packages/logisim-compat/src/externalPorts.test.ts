@@ -40,9 +40,16 @@ describe("external Logisim gate anchors", () => {
       })),
     ).toEqual(row.ports);
   });
-  it("refuses out-of-range inputs and negated-input layouts", () => {
+  it("aligns individual inverted inputs with the measured 4.1.0 terminals", () => {
+    const ports = externalPortsForComponent(component("AND Gate", { facing: "west", negate0: "true" }));
+    expect(ports?.map(p => p.point)).toEqual([{ x: 100, y: 200 }, { x: 160, y: 180 }, { x: 150, y: 220 }]);
+    const south = externalPortsForComponent(component("XOR Gate", { inputs: "3", facing: "south", negate1: "true" }));
+    expect(south?.[2]?.point).toEqual({ x: 100, y: 130 });
+  });
+  it("refuses out-of-range inputs and invalid negation flags", () => {
     expect(externalPortsForComponent(component("AND Gate", { inputs: "9" }))).toBeUndefined();
-    expect(externalPortsForComponent(component("AND Gate", { negate0: "true" }))).toBeUndefined();
+    expect(externalPortsForComponent(component("AND Gate", { negate2: "true" }))).toBeUndefined();
+    expect(externalPortsForComponent(component("AND Gate", { negate0: "maybe" }))).toBeUndefined();
     expect(externalPortsForComponent(component("NOT Gate", { size: "40" }))).toBeUndefined();
   });
   it("rejects conflicting and bidirectional pin roles instead of guessing", () => {
@@ -57,6 +64,8 @@ describe("external Logisim gate anchors", () => {
 
 it.each([
   { name: "AND Gate", attrs: { inputs: "4", size: "70" }, expected: [[0,0, "out"],[-70,-30,"in"],[-70,-10,"in"],[-70,10,"in"],[-70,30,"in"]] },
+  { name: "Multiplexer", attrs: { facing: "west", enable: "true" }, expected: [[30,-10,"in"],[30,10,"in"],[20,20,"in"],[10,20,"in"],[0,0,"out"]] },
+  { name: "Multiplexer", attrs: { facing: "north", selloc:"tr", enable: "true" }, expected: [[-10,30,"in"],[10,30,"in"],[20,20,"in"],[20,10,"in"],[0,0,"out"]] },
   { name: "Multiplexer", attrs: { select: "2", enable: "false" }, expected: [[-40,-20,"in"],[-40,-10,"in"],[-40,0,"in"],[-40,10,"in"],[-20,20,"in"],[0,0,"out"]] },
   { name: "Adder", attrs: {}, expected: [[-40,-10,"in"],[-40,10,"in"],[0,0,"out"],[-20,-20,"in"],[-20,20,"out"]] },
   { name: "Register", attrs: { appearance: "classic" }, expected: [[0,0,"out"],[-30,0,"in"],[-20,20,"in"],[-10,20,"in"],[-30,10,"in"]] },

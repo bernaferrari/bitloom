@@ -1,6 +1,6 @@
 import { afterEach, expect, it } from "vitest";
 import type { Project } from "../model/types";
-import { changeKind, editor, engine, exitChip, loadProject, undo } from "./editor";
+import { changeKind, editor, engine, exitChip, loadProject, openCircuit, undo } from "./editor";
 import { openGateCircuit } from "./gateCircuit";
 const initial = editor.get();
 afterEach(() => editor.set(initial));
@@ -37,4 +37,15 @@ it("puts the plain gate back, with no undo step, when you only looked inside", (
   expect(s.past).toHaveLength(0);
   expect(s.selection).toEqual(["gate"]);
   expect(s.camera).toEqual({ x: 12, y: 34, zoom: 1.2 });
+});
+
+it("unwinds untouched nested circuit exploration when returning directly to the main circuit", () => {
+  const project: Project = { id: "nested", main: "main", name: "Nested", updatedAt: 0, circuits: { main: { id: "main", name: "Main", notes: [], wires: [], parts: [{ id: "gate", kind: "and", x: 8, y: 0, rot: 0, props: {} }] } } };
+  loadProject(project);
+  openGateCircuit("gate");
+  const inner = editor.get().project.circuits[editor.get().active]!;
+  openGateCircuit(inner.parts.find(p => p.kind === "nand")!.id);
+  openCircuit("main");
+  expect(editor.get().project.circuits).toEqual(project.circuits);
+  expect(editor.get().past).toHaveLength(0);
 });

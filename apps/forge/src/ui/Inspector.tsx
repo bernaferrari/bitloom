@@ -1,5 +1,7 @@
-import { canOpenGateCircuit } from "../model/gateCircuit";
-import { openGateCircuit } from "../state/gateCircuit";
+import { mipsCode } from "../game/mipsCodes";
+import { WireCleanup } from "./WireCleanup";
+import { canOpenGateCircuit, wrappedGate } from "../model/gateCircuit";
+import { openGateCircuit, restoreGateSymbol } from "../state/gateCircuit";
 import { relayGateSupported, relayTeaching } from "../render/relayTeaching";
 import type { CSSProperties } from "react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -38,18 +40,24 @@ import { I } from "./icons";
 import { PartPreview, useAvailable } from "./PartPreview";
 import { usePartText, useT } from "./useT";
 import { openChipDialog } from "./Overlays";
+import { ChipMark } from "./ChipLibrary";
 import { ChipLoopPanel } from "./ChipLoopPanel";
 import { makeChipNow } from "../state/chipLoop";
+import { LiveTable } from "./LiveTable";
+import { OutputTrace } from "./OutputTrace";
 import { SignalInspector, requestSignalInspectorFocus } from "./SignalInspector";
 import { PixelInspector } from "./PixelInspector";
 import { PicturePanel } from "./PicturePanel";
 import { signalInspectorText, signalRuleKey } from "./signalInspectorCopy";
 import { workbenchEntryCopy } from "./workbenchEntryCopy";
 import { WireCrossingDetails } from "./WireCrossingDetails";
+import { connectionText } from "./connectionCopy";
+import { WireConnections } from "./WireConnections";
 import { WireTagFields } from "./WireTagFields";
 import { NandPackagePanel } from "./NandPackagePanel";
 import { MemoryInspector } from "./MemoryInspector";
 import { SignalWatchControls, SignalWatchPanel } from "./SignalWatches";
+import { WordInspector } from "./WordInspector";
 import { InputValueEditor } from "./InputValueEditor";
 import { BitWidthSetting, IntegerSetting } from "./IntegerSetting";
 import { inspectorText, settingLabel } from "./inspectorCopy";
@@ -267,7 +275,8 @@ function PartInspector({ part }: { part: Part }) {
   const props = propsOf(part);
   const name =
     part.kind === "chip" ? partName(part, project) : pt.name(part.kind, def?.name ?? part.kind);
-  const blurb = chip
+  const code = part.kind === "const" ? mipsCode(props.mipsField, Number(props.bits), Number(props.value)) : null;
+  const blurb = code ? code.source : chip
     ? `${chipBoundary(chip).inputs.length} in · ${chipBoundary(chip).outputs.length} out`
     : def
       ? pt.blurb(part.kind, def.blurb)
@@ -279,7 +288,8 @@ function PartInspector({ part }: { part: Part }) {
   const view = useStore(editor, s => s.view);
   const relayCopy = (view === "3d" || view === "iso") && part.props.mechanism === "relay" && !Number(part.props.negate ?? 0) && relayGateSupported(part.kind, bits) ? relayTeaching(part.kind, locale) : null;
 
-  const lookInside = !part.locked && (chip || canOpenGateCircuit(part));
+  const originalGate = chip && !part.locked ? wrappedGate(part, project) : null;
+  const lookInside = !part.locked && (chip ? !!(project.levelId || project.workshop) : canOpenGateCircuit(part));
   const text = (key: Parameters<typeof signalInspectorText>[1]) => signalInspectorText(locale, key);
   const specs = part.locked ? [] : def?.props ?? [];
   // Width matters for parts that are multi-bit by nature, or already wide; 1-bit logic keeps it tucked away.
@@ -293,11 +303,11 @@ function PartInspector({ part }: { part: Part }) {
     <div className="insp cs-part-inspector">
       <div className="insp-head cs-insp-head">
         <div className="glyph cs-insp-art">
-          <PartPreview kind={part.kind} chip={chip} className="" />
+          {chip ? <ChipMark chip={chip} /> : <PartPreview kind={part.kind} className="" properties={part.kind === "const" ? part.props : undefined} />}
         </div>
         <div className="cs-inspector-identity">
-          <h3>{part.label || name}</h3>
-          <p>{part.label && part.label !== name ? `${name} · ` : ""}{hasLiveRule ? signalInspectorText(locale, signalRuleKey(part.kind, Number(props.inputs ?? 1))!) : blurb}</p>
+          <h3>{part.label || (code ? code.description : name)}</h3>
+          {Number(props.negate) ? (part.label && <p>{name}</p>) : <p>{parentDriven ? name : <>{part.label && part.label !== name ? `${name} · ` : ""}{hasLiveRule ? signalInspectorText(locale, signalRuleKey(part.kind, Number(props.inputs ?? 1))!) : blurb}</>}</p>}
         </div>
       </div>
 
@@ -305,24 +315,12 @@ function PartInspector({ part }: { part: Part }) {
       {parentDriven && <ParentInputSource part={part} />}
       {/* Name, version and Repeat come first: they are what you reach for right after making a chip. */}
       <ChipLoopPanel part={part} />
-      <SignalInspector part={part} mode="value" />
-      {lookInside && <section className="insp-section cs-insp-inside">
-        <button type="button" className="btn cs-insp-inside-btn" onClick={() => (chip ? enterChip(part.id) : openGateCircuit(part.id))}>
-          <I.chip size={16} />
-          <span><strong>{text("lookInside")}</strong><small>{text("lookInsideHint")}</small></span>
-          {chip && <kbd>↵</kbd>}
-        </button>
-      </section>}
-      {relayCopy && <section className="insp-section" data-relay-explanation="" aria-label={relayCopy.title}>
-        <h4>{relayCopy.title}</h4>
-        <p>{relayCopy.description}</p>
-        <p className="hint">{relayCopy.ideal}</p>
-      </section>}
-      <PicturePanel inline partId={part.id} />
-      <PixelInspector part={part} />
-      <NandPackagePanel partId={part.id} />
-      <MemoryInspector part={part} />
-
+      {!project.levelId && !project.workshop && <WordInspector key={part.id} part={part} />}
+      {part.kind!=="led" && part.kind!=="probe" && !project.levelId && !project.workshop && (project.circuits[active]!.parts.length>=12 || part.kind==="screen" || part.kind==="chip" || instanceTrail.length>0) && <OutputTrace output={part}/>}
+      {(part.kind === "led" || part.kind === "probe") && <>
+        <OutputTrace output={part}/>
+        {!project.levelId && !project.workshop && <LiveTable inspecting />}
+      </>}
       <section className="insp-section cs-component-settings" aria-label={text("settings")}>
         <div className="row cs-insp-field">
           <span>{text("label")}</span>
@@ -359,6 +357,28 @@ function PartInspector({ part }: { part: Part }) {
           </div>
         )}
       </section>
+      <SignalInspector part={part} mode="value" />
+      {originalGate && <section className="insp-section">
+        <button type="button" className="btn primary" onClick={() => restoreGateSymbol(part.id)}>{connectionText(locale, "restoreGate", { gate: originalGate.kind.toUpperCase() })}</button>
+        <p className="hint">{connectionText(locale, "restoreGateHint")}</p>
+      </section>}
+      {lookInside && <section className="insp-section cs-insp-inside">
+        <button type="button" className="btn cs-insp-inside-btn" onClick={() => (chip ? enterChip(part.id) : openGateCircuit(part.id))}>
+          <I.chip size={16} />
+          <span><strong>{text("lookInside")}</strong><small>{text("lookInsideHint")}</small></span>
+          {chip && <kbd>↵</kbd>}
+        </button>
+      </section>}
+      {relayCopy && <section className="insp-section" data-relay-explanation="" aria-label={relayCopy.title}>
+        <h4>{relayCopy.title}</h4>
+        <p>{relayCopy.description}</p>
+        <p className="hint">{relayCopy.ideal}</p>
+      </section>}
+      <PicturePanel inline partId={part.id} />
+      <PixelInspector part={part} />
+      <NandPackagePanel partId={part.id} />
+      <MemoryInspector part={part} />
+
 
       <SignalInspector part={part} mode="details" more={<>
         {part.kind === "led" && <p className="cs-inspector-signal-note">{text("indicatorModel")}</p>}
@@ -613,6 +633,9 @@ function MultiInspector({ parts }: { parts: Part[] }) {
   const locale = useStore(editor, (state) => state.locale);
   const say = (key: Parameters<typeof inspectorText>[1]) => inspectorText(locale, key);
   const project = useStore(editor, (s) => s.project);
+  const active = useStore(editor, state => state.active);
+  const selectedIds = new Set(parts.map(part => part.id));
+  const cleanupIds = project.circuits[active]?.wires.filter(wire => selectedIds.has(wire.from.part) && selectedIds.has(wire.to.part)).map(wire => wire.id) ?? [];
   const level = levelById(project.levelId);
   const movable = parts.filter((p) => !p.locked);
   const align = (mode: "left" | "centerX" | "top" | "centerY" | "distH" | "distV") => {
@@ -669,6 +692,18 @@ function MultiInspector({ parts }: { parts: Part[] }) {
           <p>{[...counts].map(([name, n]) => `${n}× ${name}`).join(", ")}</p>
         </div>
       </div>
+      {!level?.id || level.allowed.length > 0 ? (
+        <div className="insp-section">
+          <button
+            className="btn primary"
+            onClick={() => makeChipNow()}
+            disabled={!movable.length}
+          >
+            <I.chip size={14} /> {t("inspector.makeChip")} <kbd>⌘G</kbd>
+          </button>
+          <p className="hint">{say("makeChipHint")}</p>
+        </div>
+      ) : null}
       {movable.length > 1 && <SharedProperties parts={movable} />}
       {movable.length > 1 && (
         <div className="insp-section">
@@ -705,18 +740,7 @@ function MultiInspector({ parts }: { parts: Part[] }) {
           </div>
         </div>
       )}
-      {!level?.id || level.allowed.length > 0 ? (
-        <div className="insp-section">
-          <button
-            className="btn primary"
-            onClick={() => makeChipNow()}
-            disabled={!movable.length}
-          >
-            <I.chip size={14} /> {t("inspector.makeChip")} <kbd>⌘G</kbd>
-          </button>
-          <p className="hint">{say("makeChipHint")}</p>
-        </div>
-      ) : null}
+      <WireCleanup ids={cleanupIds} />
       <div className="actions">
         <button className="btn" onClick={() => rotateSelection(1)}>
           <I.rotate size={14} /> {t("inspector.rotate")}
@@ -752,10 +776,14 @@ function WireInspector({ id }: { id: string }) {
           </p>
         </div>
       </div>
-      <section className="insp-section">
+      {from && <WordInspector key={w.id} part={from} source={w.from.pin} />}
+      <WireConnections key={JSON.stringify([project.id, c.id, w.id, w.from, w.to])} project={project} circuit={c} wire={w} locale={locale} />
+      <details className="insp-section">
+        <summary>{connectionText(locale, "tags")}</summary>
         <WireTagFields wireId={id} key={id} />
-      </section>
+      </details>
       <WireCrossingDetails wireId={id} />
+      <WireCleanup ids={[id]} />
       <div className="actions">
         <button className="btn danger" onClick={deleteSelection}>
           <I.trash size={14} /> {signalInspectorText(locale, "remove")}

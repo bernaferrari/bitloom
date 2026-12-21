@@ -28,11 +28,18 @@ export function PlacementActions() {
         <strong>{name}</strong>
         <span>{editorChromeCopy(locale, "placeHint")}</span>
       </div>
+      {!project.workshop && <label className="cs-placement-repeat">
+        <input type="checkbox" checked={!!placing.repeat} onChange={(event) => {
+          const current = editor.get().placing;
+          if (current) editor.set({ placing: { ...current, repeat: event.target.checked } });
+        }} />
+        <span>{editorChromeCopy(locale, "keepPlacing")}</span>
+      </label>}
       <button type="button" className="btn" onClick={() => rotatePlacing(1)}>
         <I.rotate size={16} /> {t("gm.rotate")} <kbd>R</kbd>
       </button>
       <button type="button" className="btn" onClick={cancelPlacing}>
-        <I.x size={16} /> {t("placement.cancel")} <kbd>Esc</kbd>
+        {placing.repeat ? <I.check size={16} /> : <I.x size={16} />} {placing.repeat ? editorChromeCopy(locale, "finishPlacing") : t("placement.cancel")} <kbd>Esc</kbd>
       </button>
     </section>
   );

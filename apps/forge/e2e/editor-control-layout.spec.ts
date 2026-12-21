@@ -34,7 +34,7 @@ test("keeps clock and construction controls horizontal, stable and readable acro
   const touch = !!info.project.use.hasTouch, errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const fixture = EXAMPLES.find((example) => example.id === "half-adder")!.build();
   fixture.name = "A clear workbench";
   fixture.circuits[fixture.main]!.parts.push({ id: "layout-clock", kind: "clock", x: 0, y: 20, rot: 0, props: {} });

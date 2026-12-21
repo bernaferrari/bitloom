@@ -120,15 +120,20 @@ export function settleDrop(before: Circuit, after: Circuit, project: Project): {
   const others: Box[] = [];
   for (const part of after.parts) (moved.has(part.id) ? movedBoxes : others).push(partBounds(part, project));
   const room = others.map(withCaption);
-  if (!movedBoxes.some((box) => others.some((other) => centreInside(box, other)))) return null;
-  const { dx, dy } = clearOffset(movedBoxes, room);
+  // Do not let a chip look wired by dropping its pin on another pin.
+  const reuse = project.levelId === "and" && after.id === project.main;
+  if (!reuse && !movedBoxes.some((box) => others.some((other) => centreInside(box, other)))) return null;
+  const { dx, dy } = reuse ? clearOffset(movedBoxes, room.map(pinClearance)) : clearOffset(movedBoxes, room);
   if (!dx && !dy) return null;
   const oldNotes = new Map(before.notes.map((note: Note) => [note.id, note]));
   const notes = new Set(after.notes.filter((note) => { const old = oldNotes.get(note.id); return !!old && (old.x !== note.x || old.y !== note.y); }).map((note) => note.id));
   return { ids: moved, notes, dx, dy };
 }
 
+const pinClearance = (box: Box): Box => ({ ...box, x: box.x - 2, w: box.w + 4 });
+
 /** The room parts already use on a circuit, with the caption row under each body ("both", "5 gates · 69 ps"). */
 export function takenBoxes(parts: readonly Part[], project: Project, skip?: ReadonlySet<string>): Box[] {
-  return parts.filter((part) => !skip?.has(part.id)).map((part) => withCaption(partBounds(part, project)));
+  const taken = parts.filter((part) => !skip?.has(part.id)).map((part) => withCaption(partBounds(part, project)));
+  return project.levelId === "and" && parts === project.circuits[project.main]?.parts ? taken.map(pinClearance) : taken;
 }

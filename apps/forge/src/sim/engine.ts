@@ -294,8 +294,8 @@ export class Engine {
   }
 
   /** Net at a visible part's pin, including the exact instance's parent connections. */
-  netAt(partId: string, pinId: string, dir: "in" | "out"): number {
-    const ctx = this.viewedContext;
+  netAt(partId: string, pinId: string, dir: "in" | "out", scope: "self" | "parent" = "self"): number {
+    const ctx = scope === "parent" ? this.viewedContext?.parent : this.viewedContext;
     if (!ctx) return -1;
     return dir === "out" ? this.resolveOutput(ctx, partId, pinId, 0) : this.resolveSource(ctx, partId, pinId, 0);
   }

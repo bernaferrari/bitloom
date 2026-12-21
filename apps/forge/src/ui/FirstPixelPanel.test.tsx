@@ -6,6 +6,7 @@ import { LOCALES } from "../i18n";
 import { FIRST_PIXEL_IDS as ids, buildFirstPixelProject } from "../game/firstPixel";
 import { firstPixelText } from "../game/firstPixelCopy";
 import { pictureText } from "../game/pictureCopy";
+import { FIRST_CONTROLLER_IDS } from "../state/firstPixelSession";
 import { activeCircuit, commit, editor, engine, loadProject } from "../state/editor";
 import { FirstPixelPanel } from "./FirstPixelPanel";
 import { openCircuitNavigator } from "./CircuitNavigator";
@@ -249,4 +250,28 @@ describe("first pixel guidance stays useful while experimenting", () => {
     expect(host.querySelector('[role="status"]')?.textContent).toBe(firstPixelText("en", "branchInstruction"));
     expect(host.querySelector('[role="group"]')?.getAttribute("aria-label")).toBe(firstPixelText("en", "connection", { from: "SIGNAL", to: "PIXELS · C" }));
   });
+});
+
+
+it("continues from a real pixel into operating, packaging and reusing a code lock", () => {
+  wireSignal();
+  writePixel();
+  const original = editor.get().project.id;
+  act(() => button("Build a code lock").click());
+  expect(editor.get().project.id).not.toBe(original);
+  expect(host.querySelector("h2")?.textContent).toBe("Your code lock");
+  expect(button("Make a component").disabled).toBe(true);
+  act(() => {
+    engine.setInput(FIRST_CONTROLLER_IDS.a, 1);
+    engine.setInput(FIRST_CONTROLLER_IDS.c, 1);
+  });
+  expect(button("Make a component").disabled).toBe(false);
+  act(() => button("Make a component").click());
+  expect(host.textContent).toContain("Your lock is now a component");
+  act(() => button("Place another").click());
+  expect(editor.get().placing?.kind).toBe("chip");
+  expect(button("Share")).toBeDefined();
+  act(() => button("Open component").click());
+  expect(editor.get().active).not.toBe(editor.get().project.main);
+  expect(host.querySelector("section")).toBeNull();
 });

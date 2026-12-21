@@ -1,0 +1,76 @@
+[data-vault] {
+  --vault-feet: #324666;
+  --vault-steel: #577291;
+  --vault-edge: #162339;
+  --vault-inside: #101e32;
+  --vault-rim: #9bb2c9;
+  --vault-star: #ffda62;
+  --vault-gold: #f9a73b;
+  --vault-eyes: #3d2840;
+  --vault-door: #90acc5;
+  --vault-border: #192d47;
+  --vault-bevel: #7895b4;
+  --vault-dial: #354a6b;
+  --vault-glint: #c9deed;
+  --vault-spokes: #adc5da;
+  --vault-knob: #ffcd5a;
+  --vault-knob-edge: #293b56;
+  --vault-hinge: #364768;
+}
+[data-vault] [data-door] {
+  transform-origin: 80px 37px;
+}
+[data-vault="true"] [data-door] {
+  transform: scaleX(-0.24) skewY(8deg);
+}
+[data-vault="false"] [data-prize] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-vault] [data-door] {
+    transition: transform 0.3s ease-in-out;
+  }
+  [data-vault] [data-prize] {
+    transition: opacity 0.16s ease;
+  }
+  [data-vault="true"] [data-prize] {
+    transition-delay: 0.1s;
+  }
+}
+[data-machine] [data-vault-screen] {
+  gap: 3cqw;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+[data-vault-screen] [data-vault] {
+  width: 46%;
+  max-height: 48%;
+}
+[data-machine] [data-vault-screen] strong {
+  font: 650 5.8cqw/1.2 var(--mono);
+  color: inherit;
+}
+[data-vault-screen] > div {
+  display: flex;
+  gap: 3cqw;
+}
+[data-vault-screen] button {
+  color: #f8fbff;
+  background: #304556;
+  border: 1px solid #839bad;
+  border-radius: 3cqw;
+  min-height: clamp(25px, 13cqw, 48px);
+  min-width: 23cqw;
+  font: 650 6cqw var(--mono);
+}
+[data-vault-screen] button[aria-pressed="true"] {
+  color: #0c2430;
+  background: #7bffbc;
+  border-color: #7bffbc;
+}
+[data-vault-screen] button:hover {
+  outline: 2px solid white;
+}

@@ -35,15 +35,15 @@ export interface Stage3D {
 const LIGHT_STAGE: Stage3D = {
   name: "light",
   hemiSky: "#ffffff",
-  hemiGround: "#d9d2c4",
-  hemi: 0.68,
-  sunColor: "#fff6ea",
-  sun: 1.3,
+  hemiGround: "#bdc9ef",
+  hemi: 1.15,
+  sunColor: "#f6f9ff",
+  sun: 2.25,
   rimColor: "#eef3ff",
-  rim: 0.25,
+  rim: 0.58,
   environment: 0.3,
   shadow: 0.16,
-  shadowColor: "#4a4234",
+  shadowColor: "#243056",
   signalGlow: 0,
   ledGlow: 0.9,
 };
@@ -131,9 +131,11 @@ export function readTheme3D(root: HTMLElement | null = typeof document === "unde
   const lcdBg = css("--lcd-bg", d.pal.lcdBg);
 
   // Surfaces that exist only in 3D, derived from the page tokens (optional overrides: --board3d-*).
-  const slab = css("--board3d-slab", dark ? mixHex(canvas, panel, 0.42) : mixHex(canvas, "#ffffff", 0.6));
+  const slab = css("--board3d-slab", dark ? mixHex(canvas, "#71808c", 0.23) : mixHex(canvas, "#ffffff", 0.6));
   const desk = css("--board3d-desk", dark ? mixHex(bg, "#000000", 0.32) : mixHex(bg, "#5a5241", 0.07));
-  const top = css("--board3d-part", dark ? mixHex(panel3, panel, 0.25) : partBg);
+  // Lit geometry needs more separation than flat UI panels: preserve the shell silhouette
+  // against both the inset mechanism and the work surface, even with every signal off.
+  const top = css("--board3d-part", dark ? mixHex(panel3, "#c1ccd3", 0.38) : partBg);
 
   Object.assign(PAL, {
     canvas,
@@ -174,7 +176,7 @@ export function readTheme3D(root: HTMLElement | null = typeof document === "unde
     pinOut: css("--pin-out", d.pal.pinOut),
     desk,
     slab,
-    slabSide: dark ? mixHex(slab, "#000000", 0.38) : mixHex(canvas, "#3a3328", 0.08),
+    slabSide: dark ? mixHex(slab, "#000000", 0.38) : mixHex(canvas, "#50639c", 0.35),
     floorGap: dark ? mixHex(desk, "#000000", 0.2) : d.pal.floorGap,
     floorPlate: dark ? mixHex(slab, "#000000", 0.08) : d.pal.floorPlate,
     floorRivet: dark ? mixHex(slab, "#ffffff", 0.06) : d.pal.floorRivet,
@@ -209,11 +211,11 @@ export function readTheme3D(root: HTMLElement | null = typeof document === "unde
  * Call `onChange` after html[data-theme] (or its class / style) changes and the tokens moved.
  * One observer per caller; returns the disconnect function.
  */
-export function watchTheme3D(onChange: () => void): () => void {
+export function watchTheme3D(onChange: () => void, root?: HTMLElement): () => void {
   if (typeof MutationObserver === "undefined" || typeof document === "undefined") return () => {};
   let seen = version;
   const observer = new MutationObserver(() => {
-    readTheme3D();
+    readTheme3D(root);
     if (seen === version) return;
     seen = version;
     onChange();

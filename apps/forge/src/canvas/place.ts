@@ -1,15 +1,15 @@
 import { buildScene, pickWire, type WireInfo, type Scene } from "./scene";
 import { wireBranchAt, wireBranchVia } from "./wireBranch";
 import { G, type Circuit, type Project, type Rot, type Part } from "../model/types";
-import { LIBRARY, chipGeom, partName } from "../model/library";
+import { LIBRARY, partName } from "../model/library";
 import { partBounds, placedPins } from "../model/geometry";
-import { activeCircuit, addPart, addPartConnected, editor, toast, type QuickAdd } from "../state/editor";
+import { activeCircuit, addPart, addPartConnected, editor, placementDefaults, toast, type QuickAdd } from "../state/editor";
 import { sfx } from "../ui/sound";
 import { resolveConnectionPort } from "../model/connection";
 import { connectionMessage } from "../ui/connectionCopy";
 import { quickConnectionWarning } from "../ui/quickConnectionCopy";
 import { partLabel } from "../i18n";
-import { ghostRect, placeHeld } from "../ui/game/placing";
+import { footprint, ghostRect, placeHeld } from "../ui/game/placing";
 import { nearestFreeSpot, takenBoxes, unionBox } from "./freeSpot";
 
 export const viewport = { w: 800, h: 600 };
@@ -22,15 +22,6 @@ export function openPartPicker() {
     wx: (cam.x + viewport.w / 2 / cam.zoom) / G,
     wy: (cam.y + viewport.h / 2 / cam.zoom) / G,
   } });
-}
-
-function sizeOf(kind: string, chipId?: string) {
-  if (kind === "chip") {
-    const c = chipId ? editor.get().project.circuits[chipId] : undefined;
-    return c ? chipGeom(c, editor.get().project) : { w: 6, h: 4, pins: [] };
-  }
-  const def = LIBRARY[kind]!;
-  return def.geom(def.defaults);
 }
 
 /** Find the closest clear integer top-left on the active circuit, without changing the camera. */
@@ -61,7 +52,7 @@ export function heldLanding(wx: number, wy: number, options?: PlacementTarget) {
   const p = editor.get().placing;
   if (!p) return null;
   const branch = indicatorBranch(wx, wy, options);
-  const props: Part["props"] = branch && p.kind === "probe" ? { bits: branch.width } : {};
+  const props: Part["props"] = branch && p.kind === "probe" ? { bits: branch.width } : { ...placementDefaults(p.kind) };
   const raw = ghostRect(p.kind, p.chip, p.rot, wx, wy);
   // Face the indicator terminal toward the tapped conductor. R rotates relative to this default.
   const rotation = branch ? (((branch.horizontal ? 3 : 0) + p.rot) % 4) as Rot : p.rot;
@@ -95,7 +86,7 @@ export function placeHeldFree(wx: number, wy: number, options?: PlacementTarget)
 
 /** Place a part centred on a world point (grid units). */
 export function placeAt(kind: string, wx: number, wy: number, chipId?: string) {
-  const g = sizeOf(kind, chipId);
+  const g = footprint(kind, chipId);
   // A drop over a part lands beside it instead of on top of it.
   const { x, y } = freeSpotFor(Math.round(wx - g.w / 2), Math.round(wy - g.h / 2), g);
   const id = addPart(kind, x, y, kind === "chip" ? { circuit: chipId! } : {});
@@ -114,7 +105,7 @@ export function placeAtCenter(kind: string, chipId?: string) {
 
 /** Place from the quick-add menu; if it was opened by dragging a wire, connect it too. */
 export function placeFromQuickAdd(q: QuickAdd, kind: string, chipId?: string) {
-  const g = sizeOf(kind, chipId);
+  const g = footprint(kind, chipId);
   let x = Math.round(q.wx - g.w / 2);
   let y = Math.round(q.wy - g.h / 2);
   const before = editor.get();

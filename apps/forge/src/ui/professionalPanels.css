@@ -152,7 +152,7 @@
 .cs-insp-inside-btn > svg { color: var(--accent); }
 .cs-insp-inside-btn > span { display: grid; flex: 1; gap: 1px; min-width: 0; }
 .cs-insp-inside-btn strong { font-size: var(--text-sm); font-weight: 600; }
-.cs-insp-inside-btn small { display: none; color: var(--text-2); font-size: var(--text-xs); font-weight: 400; white-space: normal; }
+.cs-insp-inside-btn small { display: block; color: var(--text-2); font-size: var(--text-xs); font-weight: 400; white-space: normal; }
 .cs-pro-workspace-panels .cs-component-settings { gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
 .cs-insp-field.row { grid-template-columns: 72px minmax(0, 1fr); }
 .cs-insp-field.row > span { color: var(--text-2); font-size: var(--text-xs); font-weight: 600; }

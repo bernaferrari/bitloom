@@ -62,9 +62,12 @@ const same = (a: number, b: number) => Math.abs(a - b) < EPS;
 function nodeRows(t: { a: Vec; reqs: RouteReq[]; y0: number; y1: number }): number[] {
   if (t.reqs.length < 2) return [];
   const out: number[] = [];
-  for (const y of new Set([t.a.y, ...t.reqs.map((r) => r.b.y)])) {
+  const rows = new Set([t.a.y, ...t.reqs.map((r) => r.b.y)]);
+  for (const y of rows) {
     // A point on the trunk is a junction when three or more arms meet there.
-    const arms = (y > t.y0 ? 1 : 0) + (y < t.y1 ? 1 : 0) + (same(y, t.a.y) ? 1 : 0) + (t.reqs.some((r) => same(r.b.y, y)) ? 1 : 0);
+    // Every row except the source row was added by a branch.
+    const hasBranch = y !== t.a.y || t.reqs.some((r) => same(r.b.y, y));
+    const arms = (y > t.y0 ? 1 : 0) + (y < t.y1 ? 1 : 0) + (same(y, t.a.y) ? 1 : 0) + (hasBranch ? 1 : 0);
     if (arms >= 3) out.push(y);
   }
   return out;
@@ -257,6 +260,7 @@ interface Trunk {
   y0: number;
   y1: number;
   memo?: TrunkMemo;
+  nodeRows: number[];
 }
 
 export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = [], prev?: RoutePlan | null, opts: { settle?: boolean } = {}): RoutePlan {
@@ -348,7 +352,7 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
     const lo = dir > 0 ? a.x + 1 : near + 1;
     const hi = dir > 0 ? near - 1 : a.x - 1;
     const x = Math.round((a.x + near) / 2);
-    const t: Trunk = { src, reqs: list, a, dir, x, lo, hi, y0, y1 };
+    const t: Trunk = { src, reqs: list, a, dir, x, lo, hi, y0, y1, nodeRows: nodeRows({ a, reqs: list, y0, y1 }) };
     const m = old?.trunks.get(src);
     if (m && m.reqs.length === list.length && m.reqs.every((q, i) => sameReq(q, list[i]!))) t.memo = m;
     trunks.push(t);
@@ -429,7 +433,7 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
   const nearNodes = (t: Trunk, x: number) => {
     if (t.reqs.length > 32) return 0;
     let n = 0;
-    const own = runs(t, x), mine = nodeRows(t);
+    const own = runs(t, x), mine = t.nodeRows;
     // Another signal's column one step beside this trunk, crossing one of its runs right at the bend
     // or node: no room for the crossing to read (or, in 3D, for its ramps).
     for (const h of own)
@@ -467,8 +471,8 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
         if (column > cmax) cmax = column;
         // Scanning far for a free lane: count with sorted intervals instead of walking every run.
         if (!fast && (++n > 3 || t.reqs.length > 8)) fast = columnCost(t, cols, rows, bodies);
-        return (fast ? fast(column) : overlaps(t, column) + bodyCost(t, column) * 0.4) + nearNodes(t, column) * NEAR_NODE;
-      });
+        return fast ? fast(column) : overlaps(t, column) + bodyCost(t, column) * 0.4;
+      }, (column) => nearNodes(t, column) * NEAR_NODE);
       const f = footOf(t, Number.isFinite(cmin) ? cmin : pick);
       const g = footOf(t, Number.isFinite(cmax) ? cmax : pick);
       queries.set(t, { x0: Math.min(f.x0, g.x0), y0: f.y0, x1: Math.max(f.x1, g.x1), y1: f.y1 });
@@ -480,8 +484,9 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
       }
     }
     t.x = pick;
-    for (const y of nodeRows(t)) {
-      const row = runs(t, pick).filter((h) => same(h.y, y));
+    const branches = t.nodeRows.length ? runs(t, pick) : [];
+    for (const y of t.nodeRows) {
+      const row = branches.filter((h) => same(h.y, y));
       add(nodes, pick, { y, x0: Math.min(...row.map((h) => h.x0)), x1: Math.max(...row.map((h) => h.x1)) });
       add(nodeRowsAt, y, pick);
     }
@@ -490,7 +495,11 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
     for (const r of t.reqs) add(rows, r.b.y, { x0: Math.min(pick, r.b.x), x1: Math.max(pick, r.b.x) });
   }
   // Order neighbouring lanes so they nest instead of crossing (the top signal turns last when going down).
-  if (untangled) untangle(trunks, (t, x) => overlaps(t, x) + bodyCost(t, x), cols, rows, runs);
+  // Keep the indexed sweep on large diagrams. A compact drawing can
+  // also afford a local search around each candidate column.
+  const fixed = reqs.length <= 180 && trunks.length <= 96
+    ? fixedTracks(reqMemo, blocked) : null;
+  if (untangled) untangle(trunks, (t, x) => overlaps(t, x) + bodyCost(t, x), cols, rows, runs, fixed);
   const trunkMemo = new Map<string, TrunkMemo>();
   for (const t of trunks) {
     const pick = t.x;
@@ -500,7 +509,8 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
     t.reqs.forEach((r, i) => routes.set(r.id, pts[i]!));
     // A trunk that had to share a column or row with another signal would look connected to it:
     // send it to the detour search, which keeps lanes apart.
-    const isBlocked = inc && m && !laneDirty.hits(foot) ? m.blocked : bodyCost(t, pick) > 0 || overlaps(t, pick) > countSelf(t, pick);
+    const isBlocked = inc && m && !laneDirty.hits(foot) ? m.blocked : bodyCost(t, pick) > 0 || overlaps(t, pick) > countSelf(t, pick)
+      || (!!fixed && conflictsWithTrack(t, pick, runs(t, pick), fixed));
     const memo: TrunkMemo = { reqs: t.reqs, pick, foot, query: queries.get(t) ?? foot, blocked: isBlocked, junctions: m && !isBlocked ? m.junctions : [], routes: pts };
     trunkMemo.set(t.src, memo);
     t.reqs.forEach((r, i) => reqMemo.set(r.id, { req: r, cat: "trunk", pts: pts[i]!, blocked: isBlocked }));
@@ -509,7 +519,7 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
       continue;
     }
     if (t.reqs.length < 2) continue;
-    if (!m || m.blocked) memo.junctions = nodeRows(t).map((y) => ({ x: pick, y, wire: t.reqs[0]!.id }));
+    if (!m || m.blocked) memo.junctions = t.nodeRows.map((y) => ({ x: pick, y, wire: t.reqs[0]!.id }));
     junctions.push(...memo.junctions);
   }
 
@@ -772,14 +782,106 @@ function trunkCrossings(t: Trunk, x: number, u: Trunk, ux: number, runs: Runs) {
   return n;
 }
 
+interface FixedRun {
+  src: string;
+  horizontal: boolean;
+  at: number;
+  lo: number;
+  hi: number;
+}
+
+function sharesTrack(a: FixedRun, b: FixedRun) {
+  return (
+    a.src !== b.src &&
+    a.horizontal === b.horizontal &&
+    same(a.at, b.at) &&
+    a.lo < b.hi - EPS &&
+    a.hi > b.lo + EPS
+  );
+}
+
+// Reserve user-drawn routes first. When e.g. two adjacent mux controls
+// turn onto the same row, send the second automatic path to the grid search.
+function fixedTracks(requests: Map<string, ReqMemo>, blocked: RouteReq[]) {
+  const fixed: FixedRun[] = [];
+  const entries = [...requests.values()].filter((m) => !m.blocked);
+  if (entries.reduce((n, m) => n + m.pts.length - 1, 0) > 420) return null;
+  for (const cat of ["manual", "body", "single", "plain"]) {
+    for (const m of entries) {
+      if (m.cat !== cat) continue;
+      const runs: FixedRun[] = [];
+      const { pts, req } = m;
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1]!,
+          b = pts[i]!,
+          horizontal = same(a.y, b.y);
+        runs.push({
+          src: req.src,
+          horizontal,
+          at: horizontal ? a.y : a.x,
+          lo: horizontal ? Math.min(a.x, b.x) : Math.min(a.y, b.y),
+          hi: horizontal ? Math.max(a.x, b.x) : Math.max(a.y, b.y),
+        });
+      }
+      if (
+        (cat === "single" || cat === "plain") &&
+        runs.some((r) => fixed.some((f) => sharesTrack(r, f)))
+      )
+        blocked.push(req);
+      else fixed.push(...runs);
+    }
+  }
+  return fixed;
+}
+
+function conflictsWithTrack(t: Trunk, x: number, branches: ReturnType<Runs>, fixed: FixedRun[]) {
+  return fixed.some(
+    (f) =>
+      f.src !== t.src &&
+      (f.horizontal
+        ? branches.some((h) => same(f.at, h.y) && h.x0 < f.hi - EPS && h.x1 > f.lo + EPS)
+        : same(x, f.at) && t.y0 < f.hi - EPS && t.y1 > f.lo + EPS),
+  );
+}
+
+/** Count visible intersections, including false T connections at bends.
+ * A short detour in the column search can move the whole vertical run past
+ * a fixed wire. Trading places with another trunk alone cannot do that. */
+function laneScore(t: Trunk, x: number, horizontal: ReturnType<Runs>, fixed: FixedRun[]) {
+  let cost = 0;
+  const across = (a: number, lo: number, hi: number, b: number, start: number, end: number) => {
+    if (a < lo - EPS || a > hi + EPS || b < start - EPS || b > end + EPS) return 0;
+    const clearance = Math.min(a - lo, hi - a, b - start, end - b);
+    // Leave enough room to distinguish a crossing from a junction, and
+    // to draw both ramps of the 3D overpass before the next bend.
+    return clearance < EPS ? 9 : clearance < 2 - EPS ? 4 : 1;
+  };
+  for (const run of fixed) {
+    if (run.src === t.src) continue;
+    if (run.horizontal) {
+      cost += across(x, run.lo, run.hi, run.at, t.y0, t.y1);
+      for (const h of horizontal)
+        if (same(run.at, h.y) && h.x0 < run.hi - EPS && h.x1 > run.lo + EPS) cost += 100;
+    } else {
+      if (t.y0 < run.hi && t.y1 > run.lo) {
+        if (same(x, run.at)) cost += 100;
+        else if (Math.abs(x - run.at) < 2) cost += 0.16;
+      }
+      for (const h of horizontal) cost += across(run.at, h.x0, h.x1, h.y, run.lo, run.hi);
+    }
+  }
+  return cost;
+}
+
 function untangle(
   trunks: Trunk[],
   cost: (t: Trunk, x: number) => number,
   cols: Map<number, { y0: number; y1: number }[]>,
   rows: Map<number, { x0: number; x1: number }[]>,
   runs: Runs,
+  fixed: FixedRun[] | null,
 ) {
-  const take = <T,>(m: Map<number, T[]>, k: number, match: (v: T) => boolean) => {
+  const take = <T>(m: Map<number, T[]>, k: number, match: (v: T) => boolean) => {
     const list = m.get(k);
     if (!list) return;
     const i = list.findIndex(match);
@@ -825,6 +927,44 @@ function untangle(
       }
     }
     if (!changed) break;
+  }
+  if (!fixed) return;
+  // Compact diagrams can afford a local search over free columns. Preserve
+  // obstacle and lane clearance first, then crossings, then visual spacing.
+  const occupied = trunks.map((t) => runs(t, t.x));
+  for (const [i, t] of trunks.entries()) {
+    if (t.hi <= t.lo || !Number.isInteger(t.x) || t.reqs.length > 24) continue;
+    place(t, t.x, false);
+    const neighbours = fixed.slice();
+    for (const [j, u] of trunks.entries()) {
+      if (i === j || t.y1 < u.y0 || t.y0 > u.y1) continue;
+      neighbours.push({ src: u.src, horizontal: false, at: u.x, lo: u.y0, hi: u.y1 });
+      for (const h of occupied[j]!)
+        neighbours.push({ src: u.src, horizontal: true, at: h.y, lo: h.x0, hi: h.x1 });
+    }
+    const original = t.x;
+    let penalty = cost(t, original);
+    const score = (x: number) =>
+      laneScore(t, x, runs(t, x), neighbours) +
+      Math.abs(x - original) * 0.02 +
+      (Math.min(x - t.lo, t.hi - x) < 1 ? 0.22 : 0);
+    let best = score(original);
+    if (best > 0) {
+      for (let dx = 1; dx <= 10; dx++)
+        for (const x of [original - dx, original + dx]) {
+          if (x < t.lo || x > t.hi) continue;
+          const blocked = cost(t, x);
+          if (blocked > penalty) continue;
+          const value = score(x);
+          if (blocked < penalty || value < best - EPS) {
+            best = value;
+            penalty = blocked;
+            t.x = x;
+          }
+        }
+    }
+    occupied[i] = runs(t, t.x);
+    place(t, t.x, true);
   }
 }
 
@@ -958,6 +1098,20 @@ export class BodyIndex {
     for (let i = 1; i < points.length; i++) if (this.count(points[i - 1]!, points[i]!)) return true;
     return false;
   }
+  /** Keep a half-cell gap along automatic bypasses, including their corners. */
+  blocksBypass(a: Vec, b: Vec) {
+    const x0 = Math.min(a.x, b.x) - 0.5,
+      x1 = Math.max(a.x, b.x) + 0.5;
+    const y0 = Math.min(a.y, b.y) - 0.5,
+      y1 = Math.max(a.y, b.y) + 0.5;
+    return this.each(
+      x0,
+      y0,
+      x1,
+      y1,
+      (i) => x0 < this.bx1[i]! && x1 > this.bx0[i]! && y0 < this.by1[i]! && y1 > this.by0[i]!,
+    );
+  }
   /** Inside a part grown by `pad` on every side. */
   inside(x: number, y: number, pad: number) {
     if (!this.size) return false;
@@ -1057,6 +1211,102 @@ function touches(lanes: Lanes, src: string, x: number, y: number) {
   return false;
 }
 
+function sharesLane(points: Vec[], src: string, lanes: Lanes) {
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1]!,
+      b = points[i]!;
+    if (laneUse(lanes, src, a.x, a.y, b.x, b.y).other) return true;
+  }
+  return false;
+}
+
+// Pins facing away from one another need at least four bends. Look for one
+// clear rail around the bank before a local grid search can zigzag through it.
+// Work in the pins' frame so the same rule covers rotated and mirrored chips.
+function returnRoute(
+  r: RouteReq,
+  bodies: BodyIndex,
+  lanes: Lanes,
+  seen: Box,
+  deadline: number,
+): Vec[] | null | undefined {
+  const { a, b, da, db, src } = r;
+  if (da.x !== -db.x || da.y !== -db.y || (b.x - a.x) * da.x + (b.y - a.y) * da.y > 0) return null;
+  const horizontal = da.y === 0;
+  const u = (p: Vec) => (horizontal ? p.x : p.y);
+  const v = (p: Vec) => (horizontal ? p.y : p.x);
+  const xy = (x: number, y: number) => (horizontal ? { x, y } : { x: y, y: x });
+  // Bound work on very large designs. The ordinary search handles the rest.
+  if (![a.x, a.y, b.x, b.y].every((x) => Number.isInteger(x / STEP))) return null;
+  if (Math.abs(u(a) - u(b)) > 256 || Math.abs(v(a) - v(b)) > 48) return null;
+  const min = Math.min(v(a), v(b)),
+    max = Math.max(v(a), v(b));
+  const radius = 24,
+    escape = 6;
+  const box = boxOf([a, b]);
+  seen.x0 = box.x0 - (horizontal ? escape : radius);
+  seen.x1 = box.x1 + (horizontal ? escape : radius);
+  seen.y0 = box.y0 - (horizontal ? radius : escape);
+  seen.y1 = box.y1 + (horizontal ? radius : escape);
+  const clear = (p: Vec, q: Vec) => !bodies.blocksBypass(p, q);
+  function cost(p: Vec, q: Vec) {
+    let score = 0;
+    rasterize([p, q], (x, y, h) => {
+      const owner = lanes.get(x, y, h);
+      if (owner && owner !== src) score = Infinity;
+      score += owner === src ? STEP * REUSE : STEP;
+      const cross = lanes.get(x, y, !h);
+      if (cross && cross !== src) score += CROSSING;
+    });
+    return score;
+  }
+  // The central run is shared by every candidate at this height. Optimize
+  // the two end turns independently, avoiding a quadratic search over exits.
+  function exit(pin: Vec, dir: Vec, level: number) {
+    let best: { stub: Vec; turn: Vec; score: number } | undefined;
+    for (let d = 1; d <= escape; d++) {
+      const x = u(pin) + d * u(dir);
+      const stub = xy(x, v(pin)),
+        turn = xy(x, level);
+      if (bodies.count(pin, stub)) break;
+      if (!clear(stub, turn) || !clear(turn, xy(u(pin), level))) continue;
+      if (touches(lanes, src, stub.x, stub.y) || touches(lanes, src, turn.x, turn.y)) continue;
+      const score = cost(pin, stub) + cost(stub, turn) + cost(turn, xy(u(pin), level));
+      if (score < (best?.score ?? Infinity)) best = { stub, turn, score };
+    }
+    return best;
+  }
+  let best = Infinity,
+    points: Vec[] | null = null;
+  function consider(level: number) {
+    const p = xy(u(a), level),
+      q = xy(u(b), level);
+    if (!clear(p, q)) return;
+    const middle = cost(p, q);
+    if (middle >= best) return;
+    const first = exit(a, da, level);
+    if (!first) return;
+    const last = exit(b, db, level);
+    if (!last) return;
+    const total = middle + first.score + last.score;
+    if (total < best) {
+      best = total;
+      points = [a, first.stub, first.turn, last.turn, last.stub, b];
+    }
+  }
+  // Start between the pins. Once a free track is found, check two
+  // neighboring rows for a cleaner crossing or shared trunk.
+  for (let level = Math.ceil(min + 1); level <= max - 1; level++) consider(level);
+  let limit = points ? 2 : radius;
+  for (let d = 1; d <= limit; d++) {
+    if (Number.isFinite(deadline) && performance.now() > deadline) return undefined;
+    consider(min - d);
+    consider(max + d);
+    if (points) limit = Math.min(limit, d + 2);
+  }
+  return points;
+}
+
 function detour(
   blocked: RouteReq[],
   routes: Map<string, Vec[]>,
@@ -1118,8 +1368,14 @@ function detour(
       const window: Box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
       const lanes = lanesIn();
       const deadline = t0 + Math.max(0, budget - spent);
-      let pts = search(r, bodies, lanes, 5, window, deadline);
-      if (pts === null) pts = search(r, bodies, lanes, 12, window, deadline);
+      let pts: Vec[] | null | undefined = returnRoute(r, bodies, lanes, window, deadline);
+      if (pts === null) pts = search(r, bodies, lanes, 5, window, deadline);
+      // The closest corridor can be occupied. Widen the search before
+      // accepting a shared track. Retry unfinished searches when idle.
+      if (pts === null || (pts && sharesLane(pts, r.src, lanes))) {
+        const wider = search(r, bodies, lanes, 12, window, deadline);
+        if (wider === undefined || !pts || (wider && !sharesLane(wider, r.src, lanes))) pts = wider;
+      }
       window.x0 -= 1;
       window.y0 -= 1;
       window.x1 += 1;

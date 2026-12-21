@@ -2,6 +2,7 @@ import { tx, type Locale, type Text } from "../i18n";
 import type { Circuit, Part, Project, Rot, ViewMode } from "../model/types";
 import { uid } from "../state/store";
 import { buildGpuProject } from "./gpuExample";
+import { buildMiniAluProject } from "./aluExample";
 
 class Builder {
   parts: Part[] = [];
@@ -41,7 +42,7 @@ const TRY: Record<string, Text> = {
     en: "Try this: turn on A and B. 1 + 1 = 10 in binary, so Sum is 0 and Carry is 1.",
     pt: "Experimente: ligue A e B. 1 + 1 = 10 em binário, então Soma é 0 e Vai-um é 1.",
     fr: "Essaie : allume A et B. 1 + 1 = 10 en binaire, donc Somme vaut 0 et Retenue 1.",
-    hi: "आज़माओ: A और B चालू करो। बाइनरी में 1 + 1 = 10, इसलिए Sum 0 और Carry 1 है।",
+    hi: "आज़माओ: A और B चालू करो। बाइनरी में 1 + 1 = 10, इसलिए योग 0 और कैरी 1 है।",
     "zh-TW": "試試看：打開 A 和 B。二進位 1 + 1 = 10，所以和是 0、進位是 1。",
     "zh-CN": "试试看：打开 A 和 B。二进制 1 + 1 = 10，所以和是 0、进位是 1。",
   },
@@ -69,14 +70,6 @@ const TRY: Record<string, Text> = {
     "zh-TW": "試試看：選取 ROM 改裡面的數字。1 = 綠燈，2 = 黃燈，4 = 紅燈。",
     "zh-CN": "试试看：选中 ROM 改里面的数字。1 = 绿灯，2 = 黄灯，4 = 红灯。",
   },
-  alu: {
-    en: "Try this: click ▲ or ▼ on A and B. The digit shows A + B in hex; the lights compare them.",
-    pt: "Experimente: clique ▲ ou ▼ em A e B. O dígito mostra A + B em hex; as luzes comparam os dois.",
-    fr: "Essaie : clique ▲ ou ▼ sur A et B. Le chiffre montre A + B en hexa ; les lumières les comparent.",
-    hi: "आज़माओ: A और B पर ▲ या ▼ दबाओ। अंक A + B को हेक्स में दिखाता है; लाइटें दोनों की तुलना करती हैं।",
-    "zh-TW": "試試看：按 A 和 B 的 ▲ 或 ▼。數字顯示 A + B 的十六進位；燈號比較兩者大小。",
-    "zh-CN": "试试看：按 A 和 B 的 ▲ 或 ▼。数字显示 A + B 的十六进制；灯比较两者大小。",
-  },
   "relay-lab": {
     en: "Try this: flip the switches and follow +5 V through the contacts to each light.",
     pt: "Experimente: mude as chaves e siga os +5 V pelos contatos até cada luz.",
@@ -101,6 +94,26 @@ export interface Example {
   initialView?: ViewMode;
 }
 
+const HALF_ADDER_NAME: Text = { en: "Half adder", pt: "Meio somador", fr: "Demi-additionneur", hi: "हाफ ऐडर", "zh-TW": "半加法器", "zh-CN": "半加器" };
+
+export function buildHalfAdder(locale: Locale = "en", withNote = false): Project {
+  return project(tx(HALF_ADDER_NAME, locale), (b) => {
+    const a = b.part("switch", 0, 0, {}, "A");
+    const second = b.part("switch", 0, 12, {}, "B");
+    const xor = b.part("xor", 16, 0);
+    const and = b.part("and", 16, 10);
+    const sum = b.part("led", 31, 1, {}, tx({ en: "Sum", pt: "Soma", fr: "Somme", hi: "योग", "zh-TW": "和", "zh-CN": "和" }, locale));
+    const carry = b.part("led", 31, 11, {}, tx({ en: "Carry", pt: "Vai-um", fr: "Retenue", hi: "कैरी", "zh-TW": "進位", "zh-CN": "进位" }, locale));
+    b.wire(a, "o", xor, "i0");
+    b.wire(second, "o", xor, "i1");
+    b.wire(a, "o", and, "i0");
+    b.wire(second, "o", and, "i1");
+    b.wire(xor, "o", sum, "i");
+    b.wire(and, "o", carry, "i");
+    if (withNote) b.note(0, 17, tryNote("half-adder", locale));
+  });
+}
+
 export const EXAMPLES: Example[] = [
   {
     id: "gpu",
@@ -118,24 +131,9 @@ export const EXAMPLES: Example[] = [
     id: "half-adder",
     accent: "#34f5a0",
     speed: 2,
-    name: { en: "Half adder", pt: "Meio somador", fr: "Demi-additionneur", hi: "हाफ ऐडर", "zh-TW": "半加法器", "zh-CN": "半加器" },
+    name: HALF_ADDER_NAME,
     blurb: { en: "XOR and AND add two bits.", pt: "XOR e AND somam dois bits.", fr: "XOR et AND additionnent deux bits.", hi: "XOR और AND मिलकर दो बिट जोड़ते हैं।", "zh-TW": "XOR 和 AND 把兩個位元加起來。", "zh-CN": "XOR 和 AND 把两个位加起来。" },
-    build: (locale) =>
-      project("Half adder", (b) => {
-        const a = b.part("switch", 0, 0, {}, "A");
-        const c = b.part("switch", 0, 6, {}, "B");
-        const x = b.part("xor", 12, 0);
-        const n = b.part("and", 12, 6);
-        const s = b.part("led", 24, 1, {}, "Sum");
-        const k = b.part("led", 24, 7, { color: "#a78bfa" }, "Carry");
-        b.wire(a, "o", x, "i0");
-        b.wire(c, "o", x, "i1");
-        b.wire(a, "o", n, "i0");
-        b.wire(c, "o", n, "i1");
-        b.wire(x, "o", s, "i");
-        b.wire(n, "o", k, "i");
-        b.note(0, 13, tryNote("half-adder", locale));
-      }),
+    build: (locale) => buildHalfAdder(locale, true),
   },
   {
     id: "counter",
@@ -206,29 +204,8 @@ export const EXAMPLES: Example[] = [
     accent: "#a78bfa",
     speed: 2,
     name: { en: "Mini ALU", pt: "Mini ULA", fr: "Mini UAL", hi: "मिनी ALU", "zh-TW": "迷你 ALU", "zh-CN": "迷你 ALU" },
-    blurb: { en: "Add or compare two 4-bit numbers.", pt: "Some ou compare dois números de 4 bits.", fr: "Additionne ou compare deux nombres de 4 bits.", hi: "दो 4-बिट संख्याओं को जोड़ो या उनकी तुलना करो।", "zh-TW": "把兩個 4 位元數字相加或比較大小。", "zh-CN": "把两个 4 位数相加或比较大小。" },
-    build: (locale) =>
-      project("Mini ALU", (b) => {
-        const a = b.part("number", 0, 0, { bits: 4 }, "A");
-        const c = b.part("number", 0, 6, { bits: 4 }, "B");
-        const add = b.part("add", 12, 0, { bits: 4 });
-        const cmp = b.part("cmp", 12, 9, { bits: 4 });
-        const s = b.part("hex", 22, -2);
-        const co = b.part("led", 22, 8, { color: "#a78bfa" }, "carry");
-        const lt = b.part("led", 22, 11, { color: "#22d3ee" }, "A<B");
-        const eq = b.part("led", 22, 14, { color: "#34f5a0" }, "A=B");
-        const gt = b.part("led", 22, 17, { color: "#f472b6" }, "A>B");
-        b.wire(a, "o", add, "a");
-        b.wire(c, "o", add, "b");
-        b.wire(a, "o", cmp, "a");
-        b.wire(c, "o", cmp, "b");
-        b.wire(add, "s", s, "i");
-        b.wire(add, "co", co, "i");
-        b.wire(cmp, "lt", lt, "i");
-        b.wire(cmp, "eq", eq, "i");
-        b.wire(cmp, "gt", gt, "i");
-        b.note(0, 17, tryNote("alu", locale));
-      }),
+    blurb: { en: "Add, compare, then open the four reusable cells that make addition work.", pt: "Some, compare e abra as quatro células reutilizáveis que fazem a soma funcionar.", fr: "Additionne, compare, puis ouvre les quatre cellules réutilisables qui réalisent l’addition.", hi: "जोड़ो, तुलना करो, फिर जोड़ बनाने वाले चार पुनः उपयोग योग्य सेल खोलो।", "zh-TW": "相加、比較，再打開實現加法的四個可重用單元。", "zh-CN": "相加、比较，再打开实现加法的四个可重用单元。" },
+    build: buildMiniAluProject,
   },
   {
     id: "relay-lab",

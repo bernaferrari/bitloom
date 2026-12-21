@@ -1,7 +1,8 @@
+import { decodeWord } from "../render/word";
 import { signalDisplay } from "../render/signalPresentation";
 
-export type ProbeFormat = "hex" | "dec" | "bin" | "signed";
-export const PROBE_FORMATS: readonly ProbeFormat[] = ["hex", "dec", "bin", "signed"];
+export const PROBE_FORMATS = ["hex", "dec", "bin", "signed", "octal", "ascii", "base64"] as const;
+export type ProbeFormat = (typeof PROBE_FORMATS)[number];
 
 const clampBits = (width: number) => Math.max(1, Math.min(32, Math.trunc(width) || 1));
 const maskOf = (bits: number) => (bits === 32 ? 0xffffffff : 2 ** bits - 1);
@@ -16,6 +17,12 @@ export function formatProbe(value: number, unknown: number, width: number, forma
   const known = display.tone !== "unknown";
   const observed = ((value >>> 0) & maskOf(bits)) >>> 0;
   switch (format) {
+    case "ascii":
+    case "base64":
+    case "octal": {
+      const word = decodeWord(observed, unknown, bits);
+      return word.known ? word[format] : display.binary;
+    }
     case "bin":
       return `0b${grouped(display.binary)}`;
     case "hex":

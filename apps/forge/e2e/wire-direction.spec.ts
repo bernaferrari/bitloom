@@ -32,7 +32,8 @@ async function observed(page: Page) {
   });
 }
 async function closeInspector(page: Page, touch: boolean) {
-  const panel = page.locator('.cs-pro-workspace-panels[data-open="true"]');
+  // The persistent desktop rail lives outside the canvas. Only a floating panel can cover a port.
+  const panel = page.locator('.cs-pro-workspace-panels[data-open="true"][data-docked="false"]');
   if (!await panel.isVisible()) return;
   const close = panel.getByRole("button", { name: "Close panel", exact: true });
   if (touch) await close.tap(); else await close.click();
@@ -113,7 +114,7 @@ for (const mode of ["Schematic", "2.5D", "3D"] as const) test(`${mode}: input-or
   const touch = !!info.project.use.hasTouch, errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/");
+  await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open file", exact: true }).click();
   await (await chooser).setFiles({ name: "wire-direction.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
@@ -180,11 +181,17 @@ for (const mode of ["Schematic", "2.5D", "3D"] as const) test(`${mode}: input-or
   try {
     await gesture.move(await pin(page, mode, "spare", "i"));
     await expect(preview).toHaveAttribute("data-wire-status", "connect");
-    await expect(preview).toContainText("Move input end: Light · Input (1 bit)");
-    await expect(preview).toContainText("Source A · Output (1 bit) → Spare · Input (1 bit)");
+    // On a valid drop the preview names the end being moved and its new destination.
+    await expect(preview).toHaveAttribute("data-wire-mode", "reattach");
+    await expect(preview).toHaveAttribute("data-wire-origin", "light:i");
+    await expect(preview).toHaveAttribute("data-wire-target", "spare:i");
+    await expect(preview.locator("strong")).toHaveText("Release to reconnect");
+    await expect(preview.locator(".cs-wire-preview-ports")).toHaveText("Light · Input (1 bit) → Spare · Input (1 bit)");
     await evidence(page, info, `move-input-${suffix}`);
   } finally { await gesture.end(); }
-  await expect.poll(async () => (await observed(page)).project.circuits.main!.wires[0]!.to.part).toBe("spare");
+  await expect.poll(async () => (await observed(page)).project.circuits.main!.wires[0]).toMatchObject({
+    from: { part: "a", pin: "o" }, to: { part: "spare", pin: "i" },
+  });
   expect((await observed(page)).project.circuits.main!.wires).toHaveLength(1);
   expect((await observed(page)).past).toBe(original.past + 1);
   await page.keyboard.press("ControlOrMeta+z");
@@ -201,10 +208,15 @@ for (const mode of ["Schematic", "2.5D", "3D"] as const) test(`${mode}: input-or
     await expect(preview).toContainText("Fixed: Light · Input (1 bit)");
     await gesture.move(await pin(page, mode, "b", "o"));
     await expect(preview).toHaveAttribute("data-wire-status", "connect");
-    await expect(preview).toContainText("Move output end: Source A · Output (1 bit)");
-    await expect(preview).toContainText("Source B · Output (1 bit) → Light · Input (1 bit)");
+    await expect(preview).toHaveAttribute("data-wire-mode", "reattach");
+    await expect(preview).toHaveAttribute("data-wire-origin", "a:o");
+    await expect(preview).toHaveAttribute("data-wire-target", "b:o");
+    await expect(preview.locator("strong")).toHaveText("Release to reconnect");
+    await expect(preview.locator(".cs-wire-preview-ports")).toHaveText("Source A · Output (1 bit) → Source B · Output (1 bit)");
   } finally { await gesture.end(); }
-  await expect.poll(async () => (await observed(page)).project.circuits.main!.wires[0]!.from.part).toBe("b");
+  await expect.poll(async () => (await observed(page)).project.circuits.main!.wires[0]).toMatchObject({
+    from: { part: "b", pin: "o" }, to: { part: "light", pin: "i" },
+  });
   expect((await observed(page)).project.circuits.main!.wires).toHaveLength(1);
   expect((await observed(page)).past).toBe(original.past + 1);
   await page.keyboard.press("ControlOrMeta+z");

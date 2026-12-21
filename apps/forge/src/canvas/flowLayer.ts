@@ -6,17 +6,31 @@
  *
  * The SVG keeps parts, pins and interaction. Wire hit testing is geometric (see scene.pickWire).
  */
-import { busAppearance, busValueText, ribbonPitch, ribbonVisible, RIBBON_SHEATH } from "../render/busAppearance";
+import { manualJunctions } from "../model/manualJunctions";
+import { addClockRuns, clockClearances, crossingCut, fitTunnel, groupTunnels, tunnelLipDepth, type Tunnel, CLOCK_SPACING, CLOCK_TICK_WIDTH } from "./wireTunnels";
+import { WIRE_BEND } from "./wireHops2D";
+import { busAppearance, busValueText, schematicWireWidth, ribbonPitch, ribbonVisible, RIBBON_SHEATH } from "../render/busAppearance";
 import { G } from "../model/types";
 import { mask } from "../model/library";
 import { formatValue } from "../render/PartBody";
 import type { Vec } from "../model/types";
-import { isLod, pointAtLength, viewRect, visibleWires, type Rect, type Scene, type SceneNets, type WireInfo } from "./scene";
+import { nodeKey, isLod, pointAtLength, viewRect, visibleWires, type Rect, type Scene, type SceneNets, type WireInfo } from "./scene";
 import { PacketSystem, packetPos, type Arrival } from "./packets";
 import { emitDelivery, laneOf } from "./flowEvents";
 import { BUS_WIDTH_FONT_SIZE, busWidthBadge } from "./signalLayout";
 import { WIRE_TAGS, WIRE_TAG_HEX, type WireTag } from "../model/wireTags";
 import { MARKER_FONT, MARKER_MIN_ZOOM, sceneMarkers, sleevePath } from "./wireTags2D";
+
+export function focusedJunctions(scene: Scene, active: ReadonlySet<string>) {
+  const routes = new Map<string, Vec[]>();
+  const branches = [];
+  for (const {wire, pts} of scene.wires) {
+    if (!active.has(wire.id)) continue;
+    routes.set(wire.id, pts);
+    branches.push({id:wire.id, src:wire.from.part+":"+wire.from.pin, via:pts});
+  }
+  return manualJunctions(branches, routes);
+}
 
 interface Cam {
   x: number;
@@ -116,9 +130,6 @@ const BELT_RAIL = "#c9c3b4";
 /** Above this zoom a wire stops growing on screen, like the part outlines (clearBoard.css .cs-outline). */
 const WIRE_SCREEN_ZOOM = 1.6;
 
-/** Clock-line ticks stick out a little on both sides of the wire. */
-const CLOCK_TICK_WIDTH = 6.2;
-
 const PULSE_MS = 520;
 const POP_MS = 460;
 const HUB_POP_MS = 700;
@@ -146,6 +157,9 @@ export class FlowLayer {
   private selection: ReadonlySet<string> = new Set();
   private critical: ReadonlySet<string> | null = null;
   private hover: string | null = null;
+  private isolate=false;
+  private focusWires: ReadonlySet<string> | null = null;
+  private hiddenWire: string | null = null;
   private slowmo = false;
   private reduced = false;
   private explaining = false;
@@ -275,6 +289,21 @@ export class FlowLayer {
       this.cam = cam;
       this.wiresDirty = true;
     }
+  }
+
+  setFocusWires(ids: ReadonlySet<string> | null,isolate=false) {
+    if (this.focusWires === ids && this.isolate===isolate) return;
+    this.isolate=isolate;
+    this.focusWires = ids;
+    this.wiresDirty = true;
+    this.assembly = null;
+  }
+
+  setHiddenWire(id: string | null) {
+    if (id === this.hiddenWire) return;
+    this.hiddenWire = id;
+    this.wiresDirty = true;
+    this.assembly = null;
   }
 
   setSelection(sel: ReadonlySet<string>) {
@@ -411,8 +440,7 @@ export class FlowLayer {
   private wireWidth(w: WireInfo, high: boolean) {
     const bus = w.width > 1;
     if (this.factory) return bus ? busAppearance(w.width).stroke * .85 : high ? 2.4 : 1.3;
-    // Framed closer than the working scale (a small puzzle), wires keep their working-scale screen width.
-    return busAppearance(w.width).stroke * Math.min(1, WIRE_SCREEN_ZOOM / this.cam.zoom);
+    return schematicWireWidth(w.width, this.cam.zoom);
   }
 
   /** Offset copies of a small cable's centreline, one per bit (index 0 = least significant). */
@@ -422,7 +450,7 @@ export class FlowLayer {
     const n = w.width;
     const pitch = ribbonPitch(n);
     // Follow the same soft corners as the painted cable, so strands stay inside its sheath.
-    const rounded = roundCorners(w.px, 6, 6, w.square);
+    const rounded = roundCorners(w.px, WIRE_BEND, 6, w.square);
     list = [];
     for (let i = 0; i < n; i++) {
       // The most significant bit runs on the left of travel: on top of a cable that leaves its driver to the right.
@@ -451,10 +479,20 @@ export class FlowLayer {
     const view = viewRect(this.cam, this.w, this.h, 24);
     const tile = 160 / G / 2 ** Math.floor(Math.log2(z));
     const r: Rect = { x0: Math.floor(view.x0 / tile) * tile, y0: Math.floor(view.y0 / tile) * tile, x1: Math.ceil(view.x1 / tile) * tile, y1: Math.ceil(view.y1 / tile) * tile };
-    const vis = visibleWires(scene, r);
+    let vis = visibleWires(scene, r).filter(wire => wire.wire.id !== this.hiddenWire);
     this.worldTransform(ctx);
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
+    const original = this.hiddenWire ? scene.wireById.get(this.hiddenWire) : undefined;
+    if (original) {
+      ctx.save();
+      ctx.globalAlpha = .28;
+      ctx.strokeStyle = this.pal.quiet;
+      ctx.lineWidth = this.wireWidth(original, false);
+      ctx.setLineDash([5 / z, 4 / z]);
+      ctx.stroke(this.path(original));
+      ctx.restore();
+    }
 
     const val = (w: WireInfo) => {
       const net = nets.wire[w.idx]!;
@@ -462,6 +500,23 @@ export class FlowLayer {
     };
     const hoverWire = this.hover ? scene.wireById.get(this.hover) : undefined;
     const hoverNet = this.hoverNet ?? (hoverWire ? nets.wire[hoverWire.idx]! : null);
+
+    // One quiet stroke keeps shared segments from getting darker for every
+    // sink. Full hit testing still works on all of the original routes.
+    if (this.focusWires) {
+      const background = new Path2D();
+      vis = vis.filter(w => {
+        if (this.focusWires!.has(w.wire.id) || w.mismatch) return true;
+        if(!this.isolate)background.addPath(this.path(w));
+        return false;
+      });
+      ctx.save();
+      // Use a solid blended ink so antialiased fan-out never looks active.
+      ctx.strokeStyle = `color-mix(in srgb, ${this.pal.quiet} 36%, ${this.pal.canvas})`;
+      ctx.lineWidth = Math.max(1, 1 / z);
+      ctx.stroke(background);
+      ctx.restore();
+    }
 
     // Halos under the wires: critical path, the pointed-at signal (its whole net), then the selection.
     const halo = (pick: (w: WireInfo) => boolean, color: string, alpha: number, extra: number) => {
@@ -484,7 +539,7 @@ export class FlowLayer {
       ctx.globalAlpha = 1;
     };
     if (this.critical) halo((w) => this.critical!.has(w.wire.from.part) && this.critical!.has(w.wire.to.part), this.pal.heat, 0.3, this.factory ? 11 : 4);
-    if (hoverNet !== null && hoverNet >= 0 && !lod) halo((w) => nets.wire[w.idx] === hoverNet && !this.selection.has(w.wire.id), this.pal.accent, 0.16, 6);
+    if (hoverNet !== null && hoverNet >= 0 && !lod) halo((w) => nets.wire[w.idx] === hoverNet && !this.selection.has(w.wire.id), this.pal.accent, 0.16, 6 / z);
     if (this.selection.size) halo((w) => this.selection.has(w.wire.id), this.pal.accent, this.factory ? 0.6 : 0.3, this.factory ? 10 : 6);
 
     const belts = this.factory && !lod;
@@ -521,6 +576,7 @@ export class FlowLayer {
       cores = new Map<number, Path2D>();
       strandPaths = new Map<string, { color: string; width: number; path: Path2D }>();
       clockLines = new Map<string, Path2D>();
+      let clearances: ReturnType<typeof clockClearances> | undefined;
       pills = [];
       badges = new Map<string, { w: WireInfo; color: string }>();
       const px = 1 / z; // one screen pixel in world units
@@ -553,7 +609,8 @@ export class FlowLayer {
         if (w.clock && !lod && !belts && !bus && !dash) {
           let ticks = clockLines.get(color);
           if (!ticks) clockLines.set(color, (ticks = new Path2D()));
-          ticks.addPath(this.path(w));
+          clearances ??= clockClearances(scene.junctions, scene.hops);
+          addClockRuns(ticks, w.px, clearances);
         }
         if (!lod && this.flowCount < FLOW_CAP && !w.mismatch && (high || (belts && bus && !u && v !== 0))) {
           if (belts) this.flowWires.push(w);
@@ -563,7 +620,7 @@ export class FlowLayer {
         if (!lod && w.mid && (w.mismatch || (this.selection.has(w.wire.id) && bus && z >= 0.5))) pills.push({ w, v, u, color });
         // One width mark per cable, next to its driver (fan-out branches share it).
         const src = `${w.wire.from.part}:${w.wire.from.pin}`;
-        if (!lod && bus && z * BUS_WIDTH_FONT_SIZE >= 9.5 && w.len > 30 && !w.mismatch && !badges.has(src)) badges.set(src, { w, color });
+        if (!lod && bus && z * BUS_WIDTH_FONT_SIZE >= 9.5 && w.len > 30 && !w.mismatch && w.from.part.props.display !== "bank" && !badges.has(src)) badges.set(src, { w, color });
       }
       this.assembly = { key: asmKey, scene, nets, selection: this.selection, pal: this.pal, explaining: this.explaining, buckets, sheaths, cores, strandPaths, clockLines, pills, badges, flowWires: this.flowWires, flowCount: this.flowCount };
     }
@@ -581,9 +638,8 @@ export class FlowLayer {
       ctx.save();
       ctx.lineCap = "butt";
       ctx.lineJoin = "miter";
-      ctx.lineWidth = CLOCK_TICK_WIDTH;
-      ctx.setLineDash([1, 9]);
-      ctx.lineDashOffset = -6;
+      ctx.lineWidth = Math.min(CLOCK_TICK_WIDTH, 9 / z);
+      ctx.setLineDash([1, CLOCK_SPACING - 1]);
       for (const [color, ticks] of clockLines) {
         ctx.strokeStyle = color;
         ctx.stroke(ticks);
@@ -632,7 +688,13 @@ export class FlowLayer {
         const th = size * 1.6;
         const cx = m.x * G;
         const cy = m.y * G;
-        roundRect(ctx, cx - tw / 2, cy - th / 2, tw, th, th / 2);
+        // Never hide the socket or a neighbouring pin behind a clipped value.
+        // Short runs have the full value in the signal inspector.
+        if (!w.mismatch && (w.wire.label || !w.pts.some((a,i) => {
+          const b = w.pts[i+1];
+          return b && a.y === m.y && b.y === m.y && Math.min(a.x,b.x)*G < cx-tw/2-9/z && Math.max(a.x,b.x)*G > cx+tw/2+9/z;
+        }))) continue;
+        roundRect(ctx, cx - tw / 2, cy - th / 2, tw, th, th / 4);
         ctx.fillStyle = this.pal.paper;
         ctx.fill();
         ctx.lineWidth = Math.max(1, 1.2 / z);
@@ -667,7 +729,9 @@ export class FlowLayer {
     const font = `500 ${MARKER_FONT}px JetBrains Mono, ui-monospace, Menlo, monospace`;
     ctx.save();
     ctx.font = font;
-    const markers = sceneMarkers(scene, (text) => ctx.measureText(text).width);
+    const overview=this.cam.zoom<1.25;
+    const markers = sceneMarkers(scene, (text) => ctx.measureText(text).width,overview);
+    if(overview)ctx.font=font.replace(MARKER_FONT+"px",MARKER_FONT*2+"px");
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const z = this.cam.zoom;
@@ -676,14 +740,34 @@ export class FlowLayer {
       if (!m) continue;
       const rim = w.wire.tag ? this.pal.tags[w.wire.tag] : this.pal.markerRim;
       for (const spot of m.spots) {
-        roundRect(ctx, spot.x - m.w / 2, spot.y - m.h / 2, m.w, m.h, 3);
+        roundRect(ctx, spot.x - m.w / 2, spot.y - m.h / 2, m.w, m.h, overview?8:3);
         ctx.fillStyle = this.pal.paper;
         ctx.fill();
         ctx.lineWidth = Math.max(1, 1 / z);
         ctx.strokeStyle = rim;
+        ctx.globalAlpha = w.wire.tag ? 1 : .48;
         ctx.stroke();
+        ctx.globalAlpha = 1;
+        // Place the flow cue inside a named marker. Feedback wires often run
+        // right to left even when both terminal stubs point to the right.
+        if (overview) {
+          const i = w.cum.findIndex(distance => distance >= spot.s);
+          const a = w.px[i-1], b = w.px[i];
+          if (a && b) {
+            ctx.save();
+            ctx.translate(spot.x - m.w/2 + m.h*.58,spot.y);
+            ctx.rotate(Math.atan2(b.y-a.y,b.x-a.x));
+            ctx.beginPath();
+            ctx.moveTo(-6,0);ctx.lineTo(6,0);
+            ctx.moveTo(1,-5);ctx.lineTo(6,0);ctx.lineTo(1,5);
+            ctx.lineWidth=1.9;
+            ctx.strokeStyle=w.width>1?this.pal.bus:this.pal.text;
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
         ctx.fillStyle = this.pal.text;
-        ctx.fillText(m.text, spot.x, spot.y + 0.4);
+        ctx.fillText(m.text, spot.x + (overview ? m.h/2 : 0), spot.y + 0.4);
       }
     }
     ctx.restore();
@@ -694,7 +778,7 @@ export class FlowLayer {
     const inside = (x: number, y: number) => x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1;
     const look = (id: string) => {
       const w = scene.wireById.get(id);
-      if (!w) return null;
+      if (!w || id === this.hiddenWire || (this.focusWires && !this.focusWires.has(id) && !w.mismatch)) return null;
       const { v, u } = val(w);
       const bus = w.width > 1;
       const high = !bus && !u && v === 1;
@@ -703,12 +787,14 @@ export class FlowLayer {
     ctx.save();
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    // A crossing reads as an underpass (modern schematics, a road overpass seen from above): the
-    // horizontal wire stays whole and the vertical one breaks for a clean gap of board on each side.
-    // The same rule lifts the horizontal cable over the vertical one in 3D. Only a dot connects.
+    // Horizontal stays level. Vertical passes underneath and returns on the far side.
+    // The same rule lifts the horizontal cable over the vertical one in 3D.
     if (!this.factory) this.drawUnderpasses(ctx, scene, look, inside);
-    for (const j of scene.junctions) {
-      if (!inside(j.x, j.y)) continue;
+    // A fan-out's original junction may belong to a now-muted branch.
+    // Only draw dots where the highlighted branches actually meet.
+    const joins = this.focusWires ? focusedJunctions(scene, this.focusWires) : scene.junctions;
+    for (const j of joins) {
+      if (!inside(j.x, j.y) || scene.forks.has(nodeKey(j.x, j.y))) continue;
       const l = look(j.wire);
       if (!l) continue;
       ctx.fillStyle = l.color;
@@ -720,57 +806,127 @@ export class FlowLayer {
     ctx.restore();
   }
 
-  /** Cut a gap in each under-wire at its crossings, then repaint the over-wire through the gap. */
+  /** Cut the lower track once, then lay each upper wire across it. */
   private drawUnderpasses(
     ctx: CanvasRenderingContext2D,
     scene: Scene,
     look: (id: string) => { color: string; width: number; bus: boolean } | null,
     inside: (x: number, y: number) => boolean,
   ) {
+    if (!scene.hops.length) return;
     const z = this.cam.zoom;
-    const cuts: { x: number; y: number; w: number; h: number }[] = [];
-    const over = new Set<WireInfo>();
+    const holes = new Path2D();
+    const decks = new Map<WireInfo, Path2D>();
+    const seen = new Set<string>();
+    const spans: Tunnel[] = [];
     for (const hop of scene.hops) {
       if (!inside(hop.x, hop.y)) continue;
-      const top = scene.wireById.get(hop.over), under = look(hop.under), l = top && look(hop.over);
+      const key = hop.x + "," + hop.y;
+      if (seen.has(key)) continue;
+      const top = scene.wireById.get(hop.over),
+        under = look(hop.under),
+        l = top && look(hop.over);
       if (!top || !under || !l) continue;
-      const g = underpassGap(l.width, z);
-      const half = under.width / 2 + 0.6;
-      cuts.push({ x: hop.x * G - half, y: hop.y * G - l.width / 2 - g, w: half * 2, h: l.width + g * 2 });
-      over.add(top);
-      // A busy screen of crossings reads as texture: keep the cost bounded.
-      if (cuts.length > 4000) break;
+      seen.add(key);
+      const x = hop.x * G,
+        y = hop.y * G;
+      const bottom = scene.wireById.get(hop.under)!;
+      const { left, width, depth: core } = crossingCut(x, l.width, under.width, bottom.clock, this.cam, this.dpr);
+      const active = hop.under === this.hover || this.selection.has(hop.under);
+      // Leave space for a lip on either side. On dense overview maps keep
+      // just the separation between signals instead of a row of tiny icons.
+      const span = z >= 0.64 || (active && z >= 0.48)
+        ? fitTunnel(bottom.px, x, y, core, z, scene.junctions)
+        : null;
+      if (span) {
+        spans.push({
+          x,
+          left,
+          width,
+          ...span,
+          radius: under.width / 2,
+          color: under.color,
+          wire: hop.under,
+          active,
+        });
+      } else holes.rect(left, y - core, width, core * 2);
+      const deck = decks.get(top) ?? new Path2D();
+      deck.rect(left, y - core, width, core * 2);
+      decks.set(top, deck);
+      if (seen.size >= 4000) break;
     }
-    if (!cuts.length) return;
-    const holes = new Path2D();
-    for (const c of cuts) holes.rect(c.x, c.y, c.w, c.h);
+    if (!decks.size) return;
+    const tunnels = groupTunnels(spans, z, scene.wireById, scene.junctions);
+    for (const t of tunnels) {
+      holes.rect(t.left, t.top, t.width, t.bottom - t.top);
+    }
     ctx.save();
     ctx.globalCompositeOperation = "destination-out";
     ctx.fillStyle = "#000";
     ctx.fill(holes);
     ctx.restore();
+    // Draw a single continuous recessed track beneath all the surface
+    // wires. Multiplying the opacity per crossing creates visible bands.
     ctx.save();
-    ctx.clip(holes);
-    const ribbons = ribbonVisible(2, z);
-    for (const w of over) {
+    for (const t of tunnels) {
+      ctx.globalAlpha = t.active ? 0.32 : 0.23;
+      ctx.fillStyle = t.color;
+      ctx.fillRect(t.x - t.radius, t.top, t.radius * 2, t.bottom - t.top);
+    }
+    ctx.restore();
+
+    // A wire can be over one signal and under the next. Clipping to the
+    // union of all gaps would bring its vertical sections back to the surface.
+    for (const [w, deck] of decks) {
+      ctx.save();
+      ctx.clip(deck);
       const l = look(w.wire.id)!;
       const path = this.path(w);
       ctx.strokeStyle = l.color;
       ctx.lineWidth = l.width;
       ctx.stroke(path);
-      if (!l.bus || !ribbons || !ribbonVisible(w.width, z) || l.color !== this.pal.bus) continue;
-      ctx.strokeStyle = RIBBON_CORE;
-      ctx.lineWidth = l.width - RIBBON_SHEATH * 2;
-      ctx.stroke(path);
-      const nets = this.nets, net = nets ? nets.wire[w.idx]! : -1;
-      const v = net >= 0 && net < this.engine.v.length ? this.engine.v[net]! : 0, u = net >= 0 && net < this.engine.u.length ? this.engine.u[net]! : 0;
-      ctx.lineWidth = ribbonPitch(w.width) * 0.64;
-      this.strands(w).forEach((strand, i) => {
-        ctx.strokeStyle = (u >>> i) & 1 ? this.pal.x : (v >>> i) & 1 ? this.pal.high : this.pal.low;
-        ctx.stroke(strand);
-      });
+      if (l.bus && ribbonVisible(w.width, z) && l.color === this.pal.bus) {
+        ctx.strokeStyle = RIBBON_CORE;
+        ctx.lineWidth = l.width - RIBBON_SHEATH * 2;
+        ctx.stroke(path);
+        const nets = this.nets,
+          net = nets ? nets.wire[w.idx]! : -1;
+        const v = net >= 0 && net < this.engine.v.length ? this.engine.v[net]! : 0,
+          u = net >= 0 && net < this.engine.u.length ? this.engine.u[net]! : 0;
+        ctx.lineWidth = ribbonPitch(w.width) * 0.64;
+        this.strands(w).forEach((strand, i) => {
+          ctx.strokeStyle =
+            (u >>> i) & 1 ? this.pal.x : (v >>> i) & 1 ? this.pal.high : this.pal.low;
+          ctx.stroke(strand);
+        });
+      }
+      ctx.restore();
     }
-    ctx.restore();
+    // The cable covers the near rim and ends just inside the opening.
+    // The far rim stays visible on the recessed side of each mouth.
+    const depth = tunnelLipDepth(z);
+    for (const t of tunnels) {
+      const r = t.radius;
+      for (const side of [-1, 1]) {
+        const y = side < 0 ? t.top : t.bottom;
+        ctx.beginPath();
+        ctx.ellipse(t.x, y, r + depth * 0.9, depth, 0, 0, Math.PI * 2);
+        ctx.fillStyle = this.pal.markerRim;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(t.x, y, r + depth * 0.58, depth * 0.7, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#202e46";
+        ctx.fill();
+
+        ctx.fillStyle = t.color;
+        ctx.beginPath();
+        ctx.moveTo(t.x - r, y + side * depth);
+        ctx.lineTo(t.x - r, y);
+        ctx.quadraticCurveTo(t.x, y - side * depth * 0.5, t.x + r, y);
+        ctx.lineTo(t.x + r, y + side * depth);
+        ctx.fill();
+      }
+    }
   }
 
   /** Conveyor belt beds under the value strokes: rails, dark bed, static slats and a tint on busy belts. */
@@ -1253,14 +1409,6 @@ export function offsetPolyline(pts: readonly Vec[], o: number): Vec[] {
 /** A junction node: clearly wider than the wires that meet in it (bus included), the only dot on the board. */
 export function junctionDotRadius(wireWidth: number, zoom: number) {
   return Math.max(3 * Math.min(1, WIRE_SCREEN_ZOOM / zoom), wireWidth * 0.75 + 1.4);
-}
-
-/**
- * Board left clear on each side of the over-wire where another wire passes under it: about 1.25 wire
- * widths, never under 2 screen px (readable zoomed out) and never more than a grid cell's third.
- */
-export function underpassGap(overWidth: number, zoom: number) {
-  return Math.min(G / 3, Math.max(overWidth * 1.25, 2 / zoom));
 }
 
 /** Sample every sharp corner of a polyline as a quarter arc of radius `r` (like roundedPath). */

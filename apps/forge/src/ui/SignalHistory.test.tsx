@@ -101,3 +101,23 @@ it("keeps a stopped recording and frozen capture when recording details are togg
   expect(engine.explanation.events.map((event) => event.id)).toEqual(recorded);
   expect(host.querySelector("[data-captured-evaluation]")!.textContent).toBe(capture);
 });
+
+it("scrubs captured causes without changing live inputs or moving focus off the slider", () => {
+  mountHistory();
+  const details = host.querySelector("details")!;
+  act(() => { details.open = true; details.dispatchEvent(new Event("toggle")); });
+  act(() => engine.setInput("input", 1));
+  act(() => [...host.querySelectorAll("button")].find(button => button.textContent === "Explain latest change")!.click());
+  const slider = host.querySelector<HTMLInputElement>('input[type="range"]')!;
+  expect(Number(slider.max)).toBeGreaterThan(0);
+  const before = editor.get();
+  slider.focus();
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(slider, "0");
+    slider.dispatchEvent(new Event("input", { bubbles: true }));
+    slider.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  expect(host.querySelector("[data-captured-evaluation]")!.getAttribute("data-captured-evaluation")).toBe("input");
+  expect(document.activeElement).toBe(slider);
+  expect(editor.get()).toBe(before);
+});

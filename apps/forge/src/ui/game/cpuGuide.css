@@ -1,0 +1,290 @@
+[data-open-scope] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  width: 100%;
+  border-radius: 9px;
+  padding: 0 11px;
+  background: var(--accent-bg);
+  color: var(--accent-2);
+  font: 620 14px var(--font);
+  text-align: start;
+}
+[data-open-scope] > svg:last-child {
+  margin-left: auto;
+}
+[data-open-scope]:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+[data-cpu-guide] {
+  margin: auto;
+  padding: 20px 24px;
+  width: min(750px, 100% - 32px);
+  max-height: calc(100% - 32px);
+  border: none;
+  border-radius: 22px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 22px 80px #0f1a3930;
+  font: 510 15px/1.45 var(--font);
+  overscroll-behavior: contain;
+}
+[data-cpu-guide]::backdrop {
+  background: #09153480;
+  backdrop-filter: blur(4px);
+}
+[data-cpu-guide]
+  :is(
+    header,
+    button,
+    [data-scope-strip],
+    [data-scope-top],
+    [data-scope-flow],
+    [data-scope-bottom]
+  ) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+[data-cpu-guide] button,
+[data-cpu-guide] select {
+  min-height: 39px;
+  border-radius: 9px;
+  color: var(--text);
+  background: var(--panel-2);
+  font: 600 14px var(--font);
+  padding: 0 12px;
+  border: 1px solid var(--line);
+}
+[data-cpu-guide] button:enabled:hover {
+  background: var(--accent-bg);
+  color: var(--accent-2);
+}
+[data-cpu-guide] button:disabled {
+  opacity: 0.45;
+}
+[data-cpu-guide] button[data-scope-step] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+[data-cpu-guide] :is(select, input, button):focus-visible,
+[data-open-scope]:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+[data-cpu-guide] header h2 {
+  margin: 3px 0;
+  font: 700 26px/1.12 var(--font);
+  letter-spacing: -0.04em;
+}
+[data-cpu-guide] header small {
+  color: var(--accent-2);
+  font: 600 13px var(--mono);
+}
+[data-cpu-guide] button[data-scope-close] {
+  padding: 0 10px;
+  border-radius: 50%;
+}
+[data-scope-intro] {
+  margin: 10px 0 16px;
+  color: var(--text-2);
+}
+[data-scope-strip] {
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+[data-scope-strip] input {
+  flex: 1;
+  width: 70px;
+  accent-color: var(--accent);
+}
+[data-scope-strip] select {
+  font-family: var(--mono);
+}
+[data-scope-screen] {
+  background: radial-gradient(ellipse at top left, #233656, transparent 75%), #111c32;
+  color: #e0ebff;
+  border-radius: 15px;
+  padding: 14px 20px;
+  font: 550 15px/1.4 var(--mono);
+}
+[data-scope-top] code {
+  font: 650 19px var(--mono);
+  color: white;
+}
+[data-scope-top] span {
+  color: #cfdbed;
+  font-size: 13px;
+}
+[data-scope-fields] {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 5px;
+  margin: 14px 0;
+}
+[data-scope-fields] > div {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 7px 0;
+  background: #ffffff10;
+  color: #c1d1ea;
+  border-radius: 8px;
+  grid-column: span 2;
+}
+[data-scope-fields] [data-scope-field="OP"] {
+  grid-column: span 4;
+  color: #ffd677;
+}
+[data-scope-fields] [data-scope-field="Rc"] {
+  color: #72f2d2;
+}
+[data-scope-fields] [data-scope-field="Ra"] {
+  color: #c0b6ff;
+}
+[data-scope-fields] [data-scope-field="—"] {
+  grid-column: span 6;
+  color: #99a9c3;
+}
+[data-scope-fields] [data-scope-field="LIT"] {
+  grid-column: span 8;
+  color: #8dd4ff;
+}
+[data-scope-fields] b {
+  font: 650 clamp(16px, 2.4vw, 26px) var(--mono);
+  letter-spacing: 0.13em;
+}
+[data-scope-fields] span {
+  font-size: 13px;
+}
+[data-scope-flow] {
+  padding: 0 0 12px;
+  flex-wrap: wrap;
+}
+[data-scope-flow] b {
+  color: #ffdb82;
+}
+[data-scope-registers] {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+[data-scope-registers] span {
+  background: #ffffff0d;
+  border-radius: 7px;
+  padding: 6px;
+  text-align: center;
+}
+[data-scope-registers] [data-scope-write="true"] {
+  background: #73e8ca;
+  color: #111c32;
+}
+[data-scope-screen] p {
+  margin: 10px 0 0;
+  text-align: center;
+  font: 570 14px var(--font);
+}
+[data-scope-bottom] {
+  min-height: 48px;
+  margin-top: 6px;
+}
+[data-cpu-guide] button[data-scope-apply] {
+  color: var(--accent-2);
+  border: none;
+  background: var(--accent-bg);
+}
+[data-scope-pins] {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+[data-scope-pins] > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 8px;
+  background: var(--panel-2);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+[data-scope-pins] span {
+  font: 600 13px var(--mono);
+}
+[data-scope-pins] strong {
+  font-weight: 660;
+}
+[data-scope-pins] [data-on="true"] {
+  background: var(--accent-bg);
+}
+[data-scope-pins] [data-on="true"] span {
+  color: var(--accent-2);
+}
+[data-scope-pins] small {
+  font-size: 12px;
+  color: var(--text-2);
+}
+@media (max-width: 620px) {
+  [data-cpu-guide] {
+    width: calc(100% - 12px);
+    max-height: calc(100% - 12px);
+    padding: 14px 12px;
+    font-size: 14px;
+    border-radius: 15px;
+  }
+  [data-cpu-guide] header h2 {
+    font-size: 22px;
+  }
+  [data-cpu-guide] [data-scope-strip] {
+    gap: 7px;
+    font-size: 13px;
+  }
+  [data-scope-strip] input {
+    flex-basis: 100%;
+    order: 5;
+  }
+  [data-cpu-guide] [data-scope-strip] :is(button, select) {
+    font-size: 12px;
+    padding: 0 7px;
+    gap: 4px;
+  }
+  [data-scope-screen] {
+    padding: 12px 8px;
+    font-size: 13px;
+  }
+  [data-scope-top] code {
+    font-size: 14px;
+  }
+  [data-scope-top] span {
+    font-size: 11px;
+  }
+  [data-scope-fields] {
+    gap: 3px;
+  }
+  [data-scope-fields] b {
+    letter-spacing: 0;
+  }
+  [data-scope-fields] span {
+    font-size: 11px;
+  }
+  [data-scope-pins] > div {
+    padding: 6px;
+    align-content: start;
+  }
+  [data-scope-pins] small {
+    font-size: 11px;
+  }
+  [data-scope-pins] span {
+    font-size: 12px;
+  }
+  [data-cpu-guide] button[data-scope-apply] {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  [data-scope-bottom] {
+    font-size: 13px;
+  }
+}

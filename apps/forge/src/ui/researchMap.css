@@ -46,6 +46,7 @@
 }
 .cs-map-overall {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   color: var(--text-2);
@@ -815,8 +816,8 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 36px;
-  padding: 0 16px;
+  min-height: 36px;
+  padding: 8px 12px;
   border-radius: var(--radius-sm);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -1058,9 +1059,26 @@
 }
 .cs-map-primary-text {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+.cs-map-console-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  font-size: var(--text-sm);
+  color: var(--accent);
+  text-decoration: none;
+}
+.cs-map-console-link:hover {
+  text-decoration: underline;
+}
+.cs-map-console-link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
 }
 /* Stars (ui/game/Stars.tsx) where other screens still show them; the map itself shows scores in mono. */
 .cs-map-stars {
