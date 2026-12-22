@@ -1,12 +1,14 @@
 # Bitloom
 
-**From a single bit to your own GPU.**
+**Build a computer. See inside every pixel.**
 
-Bitloom is a digital circuit editor and simulator that runs in your browser. Wire up gates, turn a circuit into a reusable chip, then step through a processor one clock cycle at a time. You can follow a missing pixel all the way back to the instruction that wrote it.
+Bitloom is a circuit editor and simulator that runs in your browser. Start with a pair of switches, turn your circuit into a reusable chip, or take apart a working computer.
 
-[![Bitloom in motion. Fix a calculator, flip a switch, rotate the circuit in 3D and follow an instruction to a GPU pixel.](docs/media/preview.gif)](docs/media/bitloom.mp4?raw=true)
+One pink square is missing. Click it to find the circuit that controls it. Change a single bit and watch the picture come back together.
 
-[Watch the 30-second film with sound](docs/media/bitloom.mp4?raw=true) · [Run locally](#run-locally) · [Try the processor labs](#why-did-the-pipeline-stop) · [Use it offline](#take-it-to-class)
+[![The missing pixel. Zoom out from a pixel art character to the whole computer, then follow one dark square into its circuit.](docs/media/preview.gif)](docs/media/bitloom.mp4?raw=true)
+
+[Watch The Missing Pixel with sound · 36 seconds](docs/media/bitloom.mp4?raw=true) · [Try the repair](#find-the-missing-pixel) · [Run locally](#run-locally) · [Use it offline](#take-it-to-class)
 
 ## Run locally
 
@@ -72,9 +74,13 @@ Curious why B waited for RAM? Open **Hardware → Bus arbiter → Choose core**.
 
 ## Find the missing pixel
 
-Connect a processor to a vector GPU. In the [MIPS version](http://127.0.0.1:5180/#/computer/256), pixel **(7, 8)** is missing. The shader computed the right color. Follow the mask wire back through the cache to the CPU store, fix bit 7 and render again.
+Open [the computer from the film](http://127.0.0.1:5180/#/computer/256) on your local server. Click the gap in the pink stripe at **(7, 8)**. Select **AND gate** in the pixel trace. The color reaches the gate, but a zero on the mask wire blocks it.
 
-![A RISC-V CPU drives shared memory, a 64-lane GPU and a display. The pixel debugger traces the selected sprite pixel to a CPU instruction.](docs/media/gpu.png)
+| The whole computer | Inside the missing pixel |
+| --- | --- |
+| ![The MIPS computer and its 256-lane GPU. The pixel debugger has found one wrong pixel.](docs/media/gpu.png) | ![Inside lane 135 the selected AND gate receives color 5 and mask 0, so its output is black.](docs/media/pixel-circuit.png) |
+
+Click **← Pixel (7, 8)** above the circuit to return. Choose **Fix bit 7 in the CPU program**. The zero becomes a one, the gap fills in, and the debugger reports **256 match**.
 
 [Switch to RISC-V](http://127.0.0.1:5180/#/rvgpu/64) and compare 16, 64 and 256 lanes. Or [write a four-instruction shader](apps/forge/docs/pixel-computer.md) and see which pixels change.
 
