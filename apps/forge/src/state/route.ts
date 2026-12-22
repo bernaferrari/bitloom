@@ -1,3 +1,4 @@
+import { EXAMPLES, type Example } from "../game/examples";
 import { editor, emptyProject, loadProject, type EditorState } from "./editor";
 import { listProjects, loadStored } from "./storage";
 import {lanes,type Lanes} from "../model/vectorLanes";
@@ -9,7 +10,7 @@ import { mipsExamples } from "../game/mips";
 import { processors } from "../game/processor";
 import { junctionExamples, type StateCount } from "../game/junction";
 import {duoExamples} from "../game/duoPrograms";
-import {openDuo,rvExamples,openRV,openRVGraphics,openDesign, starExamples, openStarCatch, isStarter, openComputer, openCoreArray, openStarter, openMips, openPipeline, openProcessor, openGraphics, graphicsExamples, openJunction } from "./starter";
+import {openWorkspaceExample, workspaceExamples, openDuo,rvExamples,openRV,openRVGraphics,openDesign, starExamples, openStarCatch, isStarter, openComputer, openCoreArray, openStarter, openMips, openPipeline, openProcessor, openGraphics, graphicsExamples, openJunction } from "./starter";
 import { WORKSHOP_ID, openWorkshop } from "../ui/Objectives";
 import { startLevel } from "../ui/LevelPanel";
 import { levelById } from "../game/levels";
@@ -64,6 +65,7 @@ export function routeFor(s: RouteState): string {
       if (s.machineMode === "level" && s.project.levelId) return "#/machine/" + s.project.levelId;
       if (s.project.levelId) return `#/level/${encodeURIComponent(s.project.levelId)}`;
       if (s.project.workshop) return "#/workshop";
+      if (workspaceExamples.has(s.project)) return "#/example/" + workspaceExamples.get(s.project);
       if (starExamples.has(s.project)) return "#/catch";
       if(duoExamples.has(s.project))return "#/duo";
       if(rvExamples.has(s.project))return s.project.main==="computer"?"#/rvgpu/"+lanes(s.project):"#/"+rvExamples.get(s.project);
@@ -84,6 +86,7 @@ export function routeFor(s: RouteState): string {
 
 export type Route =
   | { screen: "home" | "research" | "journey" | "teach" | "help" }
+  | { screen: "example"; example: Example }
   | { screen: "course"; topic?: string }
   | { screen: "programs"; program?: string }
   | { screen: "level"; level: string }
@@ -110,6 +113,10 @@ export function parseRoute(hash: string): Route | null {
   switch (head) {
     case "":
       return { screen: "home" };
+    case "example": {
+      const example = EXAMPLES.find(item => item.id === arg);
+      return example ? { screen: "example", example } : null;
+    }
     case "map":
       return { screen: "research" };
     case "progress":
@@ -162,6 +169,9 @@ export function parseRoute(hash: string): Route | null {
 function applyRoute(route: Route) {
   const s = editor.get();
   switch (route.screen) {
+    case "example":
+      openWorkspaceExample(route.example);
+      return;
     case "machine": {
       if (route.task?.startsWith("play/"))
         editor.set({
@@ -275,7 +285,7 @@ function applyRoute(route: Route) {
       return;
     case "build": {
       if (
-        !isStarter(s.project) &&
+        !isStarter(s.project) && !workspaceExamples.has(s.project) &&
         !s.project.levelId &&
         !s.project.workshop &&
         s.project.circuits[s.project.main]?.parts.length

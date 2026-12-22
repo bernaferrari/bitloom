@@ -132,6 +132,14 @@
   padding-block: 10px;
   border-top: 1px solid var(--line);
 }
+[data-gate-suggestion] summary {
+  cursor: pointer;
+  color: var(--text-2);
+  font: 550 12px/1.5 var(--font);
+}
+[data-gate-suggestion][open] summary {
+  margin-bottom: 8px;
+}
 [data-gate-suggestion] [data-gate-actions] {
   display: flex;
   flex-wrap: wrap;

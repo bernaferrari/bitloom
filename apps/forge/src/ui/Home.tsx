@@ -1,11 +1,20 @@
 import { ProcessorExamples } from "./ProcessorExamples";
-import { openDuo,openRV,openRVGraphics,openStarCatch, openComputer, openJunction,openPipeline,openMips,openProcessor,openGraphics } from "../state/starter";
+import {
+  openWorkspaceExample,
+  openRV,
+  openRVGraphics,
+  openStarCatch,
+  openJunction,
+  openMips,
+  openProcessor,
+  openGraphics,
+} from "../state/starter";
 import { LiveBoard } from "./LiveBoard";
 import { Destinations } from "./Destinations";
 import { tx } from "../i18n";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { PUZZLES } from "../cpu8/puzzles";
-import { G, type Project, type ViewMode } from "../model/types";
+import { G, type Project } from "../model/types";
 import { partGeom, propsOf } from "../model/library";
 import { partBounds, roundedPath, routeCircuit } from "../model/geometry";
 import { PartBody, SvgDefs, rotTransform, sigColor } from "../render/PartBody";
@@ -16,11 +25,10 @@ import {
   getProgress,
   listProjects,
   loadStored,
-  openWithoutSaving,
   saveProject,
   type ProjectMeta,
 } from "../state/storage";
-import { EXAMPLES } from "../game/examples";
+import { EXAMPLES, type Example } from "../game/examples";
 import { Engine } from "../sim/engine";
 import { I } from "./icons";
 import { useT } from "./useT";
@@ -44,7 +52,7 @@ import { readProgramStars } from "../cpu8/progress";
 import { firstPixelText } from "../game/firstPixelCopy";
 import { firstPixelCompleted, openFirstPixel } from "../state/firstPixelSession";
 import { homeText, kindLabel } from "./homeCopy";
-import { Glyph, PathArt, SectionHead, type ArtKind, type GlyphKind } from "./screenKit";
+import { PathArt, SectionHead, type ArtKind } from "./screenKit";
 import type { Locale } from "../i18n";
 import "./firstPixel.css";
 import "./homeWorkspace.css";
@@ -85,7 +93,6 @@ export function Home() {
     [],
   );
   const { objectives: objs, state: researchState } = useResearch();
-  // Continue a learning journey before offering the separate production mode.
   const next: ResearchNode | undefined = nextStep(researchState, objs);
   const research = researchProgress();
   // The same count as Progress: real puzzles, not every step on the map.
@@ -99,7 +106,7 @@ export function Home() {
   }, []);
 
   // The first-pixel tour is for newcomers; anyone already playing continues where they are.
-  const primary =
+  const lesson =
     !pixelDone && research.done === 0
       ? {
           label: firstPixelText(locale, "build"),
@@ -122,15 +129,14 @@ export function Home() {
 
   const learningAction = (
     <button
-      className="cs-home-primary"
-      onClick={primary.run}
-      aria-label={
-        primary.run === openFirstPixel ? primary.label : `${primary.label} · ${primary.sub}`
-      }
+      className="cs-home-secondary"
+      data-learning-action=""
+      onClick={lesson.run}
+      aria-label={lesson.run === openFirstPixel ? lesson.label : `${lesson.label} · ${lesson.sub}`}
     >
       <span className="cs-home-primary-text">
-        <b>{primary.label}</b>
-        <small>{primary.sub}</small>
+        <b>{lesson.label}</b>
+        <small>{lesson.sub}</small>
       </span>
       <I.arrowRight size={16} aria-hidden="true" />
     </button>
@@ -150,8 +156,13 @@ export function Home() {
       </span>
     </button>
   );
+  const exampleSection = useRef<HTMLElement>(null);
   const examples = (
-    <section data-home-section="examples" aria-labelledby="home-examples-title">
+    <section
+      ref={exampleSection}
+      data-home-section="examples"
+      aria-labelledby="home-examples-title"
+    >
       <div id="home-examples">
         <SectionHead
           id="home-examples-title"
@@ -159,29 +170,46 @@ export function Home() {
           sub={copy("examplesSub")}
         />
       </div>
-      <div data-machine-links="">
-        <button className="cs-home-textlink" onClick={openMips}><I.chip size={16}/>Mini MIPS</button>
-        <button className="cs-home-textlink" onClick={()=>openRV()}><I.layers size={16}/>RISC-V cache lab</button>
-        <button className="cs-home-textlink" onClick={openDuo}><I.chip size={16}/>Dual-core RV32I</button>
-        <button className="cs-home-textlink" onClick={()=>openRVGraphics()}><I.chip size={16}/>RISC-V + GPU</button>
-        <button className="cs-home-textlink" onClick={openPipeline}><I.layers size={16}/>Pipelined MIPS</button>
-        <button className="cs-home-textlink" onClick={()=>openJunction()}><I.route size={16}/>20 states</button>
-        <button className="cs-home-textlink" onClick={openProcessor}><I.chip size={16}/>Mini-Beta CPU</button>
-        <button className="cs-home-textlink" onClick={openGraphics}><I.layers size={16}/>GPU</button>
-        <button className="cs-home-textlink" onClick={() => openComputer()}><I.chip size={16}/>MIPS + vector GPU</button>
-        <button className="cs-home-textlink" onClick={openStarCatch}><I.play size={16}/>Star Catch</button>
-      </div>
       <div className="cs-home-cards">
         {EXAMPLES.map((ex) => (
           <ExampleCard
             key={ex.id}
             name={tx(ex.name, locale)}
             blurb={tx(ex.blurb, locale)}
-            build={ex.build}
-            speed={ex.speed}
-            initialView={ex.initialView}
+            example={ex}
           />
         ))}
+      </div>
+      <ProcessorExamples />
+      <div data-machine-links="">
+        <button className="cs-home-textlink" onClick={openMips}>
+          <I.chip size={16} />
+          Mini MIPS
+        </button>
+        <button className="cs-home-textlink" onClick={() => openRV()}>
+          <I.layers size={16} />
+          RISC-V cache lab
+        </button>
+        <button className="cs-home-textlink" onClick={() => openRVGraphics()}>
+          <I.chip size={16} />
+          RISC-V + GPU
+        </button>
+        <button className="cs-home-textlink" onClick={() => openJunction()}>
+          <I.route size={16} />
+          20 states
+        </button>
+        <button className="cs-home-textlink" onClick={openProcessor}>
+          <I.chip size={16} />
+          Mini-Beta CPU
+        </button>
+        <button className="cs-home-textlink" onClick={openGraphics}>
+          <I.layers size={16} />
+          GPU
+        </button>
+        <button className="cs-home-textlink" onClick={openStarCatch}>
+          <I.play size={16} />
+          Star Catch
+        </button>
       </div>
     </section>
   );
@@ -242,85 +270,41 @@ export function Home() {
         )}
 
         {projects.length === 0 && (
-          <>
-            <section className="cs-home-hero" aria-labelledby="home-hero-title">
-              <div className="cs-home-hero-copy">
-                <p className="cs-home-eyebrow">{copy("eyebrow")}</p>
-                <h1 id="home-hero-title" className="cs-home-title">
-                  {copy("heroTitle")}
-                </h1>
-                <p className="cs-home-sub">{copy("heroSub")}</p>
-                <div className="cs-home-start-actions">
-                  {learningAction}
-                  <button className="cs-home-secondary" onClick={() => loadProject(emptyProject())}>
-                    <I.plus size={17} aria-hidden="true" /> {copy("new")}
-                  </button>
-                </div>
-                {progressAction}
+          <section className="cs-home-hero" aria-labelledby="home-hero-title">
+            <div className="cs-home-hero-copy">
+              <p className="cs-home-eyebrow">{copy("eyebrow")}</p>
+              <h1 id="home-hero-title" className="cs-home-title">
+                {copy("heroTitle")}
+              </h1>
+              <p className="cs-home-sub">{copy("heroSub")}</p>
+              <div className="cs-home-start-actions">
+                <button className="cs-home-primary" onClick={() => loadProject(emptyProject())}>
+                  <I.plus size={17} aria-hidden="true" /> {copy("new")}
+                </button>
                 <button
-                  className="cs-home-logisim"
-                  onClick={openForgeFile}
-                  aria-label={copy("logisimLabel")}
+                  className="cs-home-secondary"
+                  onClick={() => {
+                    const first = exampleSection.current?.querySelector("button");
+                    first?.focus({ preventScroll: true });
+                    exampleSection.current?.scrollIntoView({ block: "start" });
+                  }}
                 >
-                  <span className="cs-home-logisim-ask">{copy("logisimAsk")}</span>
-                  <span className="cs-home-logisim-open">
-                    {copy("logisimOpen")}
-                    <I.arrowRight size={13} aria-hidden="true" />
-                  </span>
+                  <I.layers size={16} aria-hidden="true" /> {t("home.examples")}
                 </button>
               </div>
-              <LiveBoard locale={locale} />
-            </section>
-            <ProcessorExamples />
-
-            <section className="cs-home-audiences" aria-label={copy("eyebrow")}>
-              <Audience
-                n="01"
-                glyph="nodes"
-                label={copy("audLearn")}
-                title={copy("audLearnTitle")}
-                body={copy("audLearnBody", { n: LEVELS.length })}
-                link={copy("openMap")}
-                onOpen={() => editor.set({ screen: "research" })}
-              />
-              <Audience
-                n="02"
-                glyph="fanout"
-                label={copy("audTeach")}
-                title={copy("audTeachTitle")}
-                body={copy("audTeachBody")}
-                link={copy("audTeachLink")}
-                onOpen={() => editor.set({ screen: "teach" })}
-              />
-              <Audience
-                n="03"
-                glyph="chip"
-                label={copy("audBuild")}
-                title={copy("audBuildTitle")}
-                body={copy("audBuildBody")}
-                link={copy("audBuildLink")}
-                onOpen={() => {
-                  const latest = projects[0] && loadStored(projects[0].id);
-                  loadProject(latest || emptyProject());
-                }}
-              />
-            </section>
-          </>
-        )}
-
-        {projects.length > 0 && (
-          <>
-            <div data-library-learning="">
-              {learningAction}
-              {progressAction}
             </div>
-            <ProcessorExamples />
-            {examples}
-          </>
+            <LiveBoard locale={locale} />
+          </section>
         )}
+
+        {examples}
 
         <section className="cs-home-paths" aria-labelledby="home-paths-title">
           <SectionHead id="home-paths-title" title={copy("pathsTitle")} sub={copy("pathsSub")} />
+          <div data-library-learning="">
+            {learningAction}
+            {puzzlesDone > 0 && progressAction}
+          </div>
           <div className="cs-home-path-grid">
             <PathCard
               art="map"
@@ -377,23 +361,6 @@ export function Home() {
           )}
         </section>
 
-        {projects.length === 0 && examples}
-
-        {projects.length === 0 && (
-          <section className="cs-home-recents-empty" aria-labelledby="home-recent-empty-title">
-            <SectionHead id="home-recent-empty-title" title={t("home.recent")} />
-            <div className="cs-home-empty">
-              <EmptyBoard />
-              <div className="cs-home-empty-copy">
-                <b>{copy("recentEmptyTitle")}</b>
-                <p>{copy("recentEmptyBody")}</p>
-              </div>
-            </div>
-          </section>
-        )}
-
-        <WhyForge locale={locale} />
-
         <footer className="cs-home-foot">
           <span className="cs-home-foot-line">{copy("footLine")}</span>
           <span className="cs-home-spacer" />
@@ -409,116 +376,6 @@ export function Home() {
     </div>
   );
 }
-
-/* ---------- Three audiences, one tool ---------- */
-
-function Audience({
-  n,
-  glyph,
-  label,
-  title,
-  body,
-  link,
-  onOpen,
-}: {
-  n: string;
-  glyph: GlyphKind;
-  label: string;
-  title: string;
-  body: string;
-  link: string;
-  onOpen: () => void;
-}) {
-  return (
-    <article className="cs-home-audience">
-      <header className="cs-home-audience-head">
-        <Glyph kind={glyph} lit />
-        <span className="cs-home-audience-label">
-          <span className="mono">{n}</span> {label}
-        </span>
-      </header>
-      <h2 className="cs-home-audience-title">{title}</h2>
-      <p className="cs-home-audience-body">{body}</p>
-      <button className="cs-home-audience-link" onClick={onOpen}>
-        {link}
-        <I.arrowRight size={14} aria-hidden="true" />
-      </button>
-    </article>
-  );
-}
-
-/* ---------- Why Forge: a plain comparison, row by row ---------- */
-
-const WHY_ROWS = [
-  ["whyRuns", "whyRunsForge", "whyRunsOld"],
-  ["whyTiming", "whyTimingForge", "whyTimingOld"],
-  ["whyArea", "whyAreaForge", "whyAreaOld"],
-  ["whyChips", "whyChipsForge", "whyChipsOld"],
-  ["whyViews", "whyViewsForge", "whyViewsOld"],
-  ["whyShare", "whyShareForge", "whyShareOld"],
-  ["whyCollab", "whyCollabForge", "whyCollabOld"],
-  ["whyGrade", "whyGradeForge", "whyGradeOld"],
-] as const satisfies readonly (readonly [HomeKey, HomeKey, HomeKey])[];
-
-function WhyForge({ locale }: { locale: Locale }) {
-  const say = (key: HomeKey) => homeText(locale, key);
-  return (
-    <section className="cs-home-why" aria-labelledby="home-why-title">
-      <SectionHead id="home-why-title" title={say("whyTitle")} sub={say("whySub")} />
-      <table className="cs-home-why-table">
-        <thead>
-          <tr>
-            <th scope="col">
-              <span className="cs-home-sr">{say("whyTitle")}</span>
-            </th>
-            <th scope="col">Forge</th>
-            <th scope="col">{say("whyLogisim")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {WHY_ROWS.map(([what, forge, old]) => (
-            <tr key={what}>
-              <th scope="row">{say(what)}</th>
-              <td className="cs-home-why-forge">{say(forge)}</td>
-              <td className="cs-home-why-old" data-label={say("whyLogisim")}>
-                {say(old)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div className="cs-home-why-foot">
-        <span>{say("whyFoot")}</span>
-        <button className="cs-home-chip" onClick={openForgeFile}>
-          <I.upload size={14} aria-hidden="true" /> {say("logisimOpen")}
-        </button>
-      </div>
-    </section>
-  );
-}
-
-/** "Your circuits" before there are any: an open pad and a dark light, nothing wired yet. */
-function EmptyBoard() {
-  return (
-    <svg
-      className="cs-home-empty-art"
-      viewBox="0 0 96 40"
-      width={96}
-      height={40}
-      aria-hidden="true"
-      focusable="false"
-    >
-      <rect className="cs-home-empty-switch" x={6} y={13} width={22} height={14} rx={2} />
-      <rect className="cs-home-empty-knob" x={8} y={15} width={9} height={10} rx={1.5} />
-      <rect className="cs-home-empty-pad" x={28} y={17} width={7} height={6} rx={1} />
-      <path className="cs-home-empty-lead" d="M42 20h20" />
-      <rect className="cs-home-empty-pad" x={68} y={17} width={7} height={6} rx={1} />
-      <circle className="cs-home-empty-led" cx={84} cy={20} r={7} />
-    </svg>
-  );
-}
-
-/* ---------- Ways in ---------- */
 
 function PathCard({
   art,
@@ -559,23 +416,11 @@ function PathCard({
 
 /* ---------- Cards ---------- */
 
-function ExampleCard({
-  name,
-  blurb,
-  build,
-  speed,
-  initialView,
-}: {
-  name: string;
-  blurb: string;
-  build: (locale?: Locale) => Project;
-  speed: number;
-  initialView?: ViewMode;
-}) {
+function ExampleCard({ name, blurb, example }: { name: string; blurb: string; example: Example }) {
   const t = useT();
   const locale = useStore(editor, (s) => s.locale);
   const descriptionId = useId();
-  const project = useMemo(() => build(locale), [build, locale]);
+  const project = useMemo(() => example.build(locale, false), [example, locale]);
   const count = project.circuits[project.main]?.parts.length ?? 0;
   const summary = homeText(locale, count === 1 ? "onePart" : "parts", {
     n: count.toLocaleString(locale),
@@ -585,11 +430,7 @@ function ExampleCard({
       className="cs-kit-card cs-home-card"
       aria-label={`${t("home.open")} ${name}`}
       aria-describedby={descriptionId}
-      onClick={() => {
-        // Looking at an example is not making a circuit: it joins "Your circuits" only once you change it.
-        loadProject(openWithoutSaving(build(locale)), { view: initialView });
-        editor.set({ running: true, speed });
-      }}
+      onClick={() => openWorkspaceExample(example)}
     >
       <div className="cs-kit-card-art cs-home-thumb">
         <CircuitThumb project={project} />

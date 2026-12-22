@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { useT } from "./useT";
 import { tx } from "../i18n";
 import { editor } from "../state/editor";
 import { openComputer, openDuo, openPipeline } from "../state/starter";
@@ -18,43 +20,50 @@ const examples = [
     name: "MIPS",
     open: openPipeline,
     text: {
-      en: "Why did the pipeline stall?",
-      pt: "Por que o pipeline parou?",
-      fr: "Pourquoi le pipeline attend-il ?",
-      hi: "पाइपलाइन क्यों रुकी?",
-      "zh-TW": "管線為何暫停？",
-      "zh-CN": "流水线为何暂停？",
+      en: "Five-stage pipeline",
+      pt: "Pipeline de cinco estágios",
+      fr: "Pipeline à cinq étages",
+      hi: "पाँच चरणों की पाइपलाइन",
+      "zh-TW": "五級管線",
+      "zh-CN": "五级流水线",
     },
   },
   {
     name: "RV32I × 2",
     open: openDuo,
     text: {
-      en: "Where did one increment go?",
-      pt: "Onde foi parar um incremento?",
-      fr: "Où est passé un incrément ?",
-      hi: "एक वृद्धि कहाँ गई?",
-      "zh-TW": "為何少加了一次？",
-      "zh-CN": "为何少加了一次？",
+      en: "Shared memory",
+      pt: "Memória compartilhada",
+      fr: "Mémoire partagée",
+      hi: "साझा मेमोरी",
+      "zh-TW": "共享記憶體",
+      "zh-CN": "共享内存",
     },
   },
   {
     name: "GPU",
     open: () => openComputer(),
     text: {
-      en: "What drew this pixel?",
-      pt: "O que desenhou este pixel?",
-      fr: "Qui a tracé ce pixel ?",
-      hi: "यह पिक्सेल कैसे बना?",
-      "zh-TW": "這個像素是怎麼畫的？",
-      "zh-CN": "这个像素是怎么画的？",
+      en: "Vector graphics processor",
+      pt: "Processador gráfico vetorial",
+      fr: "Processeur graphique vectoriel",
+      hi: "वेक्टर ग्राफ़िक्स प्रोसेसर",
+      "zh-TW": "向量圖形處理器",
+      "zh-CN": "向量图形处理器",
     },
   },
 ];
 
-export function ProcessorExamples({ compact = false }: { compact?: boolean }) {
+export function ProcessorExamples({
+  compact = false,
+  children,
+}: {
+  compact?: boolean;
+  children?: ReactNode;
+}) {
+  const t = useT();
   const locale = useStore(editor, (s) => s.locale);
-  const label = tx(title, locale);
+  const label = compact ? t("home.examples") : tx(title, locale);
   const links = (
     <nav data-processor-examples="" aria-label={label}>
       {examples.map(({ name, open, text }) => (
@@ -66,6 +75,7 @@ export function ProcessorExamples({ compact = false }: { compact?: boolean }) {
           <I.arrowRight size={15} aria-hidden="true" />
         </button>
       ))}
+      {children}
     </nav>
   );
   return compact ? (
@@ -80,7 +90,8 @@ export function ProcessorExamples({ compact = false }: { compact?: boolean }) {
         }
       }}
       onBlur={(e) => {
-        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false;
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
+          e.currentTarget.open = false;
       }}
     >
       <summary>

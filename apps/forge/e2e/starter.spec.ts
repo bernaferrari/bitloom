@@ -65,6 +65,8 @@ test("the truth table changes the circuit and leads to a playable wiring exercis
   ) {
     await table.locator("button").first().click();
   }
+  await expect(page.getByRole("button", { name: "Try a wiring puzzle" })).toBeHidden();
+  await page.locator("[data-processor-menu] summary").click();
   await page.getByRole("button", { name: "Try a wiring puzzle" }).click();
   await expect(page).toHaveURL(/#\/level\/wire$/);
   await expect(page.locator("svg.canvas .kind-switch")).toBeVisible();

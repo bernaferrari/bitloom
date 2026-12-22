@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 test("repair a wrong sum, rewind, share and open the actual gates", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/#/starter");
+  await expect(page.getByRole("button", { name: "Fix the calculator" })).toBeHidden();
+  await page.locator("[data-processor-menu] summary").click();
   await page.getByRole("button", { name: "Fix the calculator" }).click();
   await expect(page).toHaveURL(/#\/repair$/);
   const display = page.locator("[data-display]");

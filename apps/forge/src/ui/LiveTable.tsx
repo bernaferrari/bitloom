@@ -111,7 +111,7 @@ export function LiveTable({ inspecting = false }: { inspecting?: boolean }) {
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody title={tx(tryRow, locale)}>
               {data.rows.map(({ ins, outs }, index) => {
                 const values = [...ins, ...outs.map((o) => (o.u ? "X" : o.v))];
                 return (
@@ -163,7 +163,6 @@ export function LiveTable({ inspecting = false }: { inspecting?: boolean }) {
             )}
           {!inspecting && (
             <>
-              <p>{tx(tryRow, locale)}</p>
               <CaseScope
                 key={project.id}
                 labels={labels}

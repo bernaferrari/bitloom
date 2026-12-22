@@ -319,11 +319,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.cs-starter-lab h2 {
-  font: 650 14px/1.35 var(--font);
-  letter-spacing: -0.02em;
-  color: var(--text);
-}
 @media (pointer: coarse) {
   .cs-shelf :is(header, section, footer) button,
   .cs-shelf summary {
@@ -361,13 +356,13 @@
   letter-spacing: -0.055em;
 }
 .cs-starter-lab output b {
+  margin-inline-start: 0.25em;
+  padding-inline-start: 0.7em;
+  border-inline-start: 1px solid var(--line);
   color: var(--accent-2);
 }
 .cs-starter-lab sub {
   font-size: 12px;
-}
-.cs-starter-lab[data-done="true"] {
-  background: color-mix(in srgb, #20bd84 12%, var(--panel));
 }
 .cs-compact-table {
   position: absolute;
@@ -483,23 +478,6 @@
 .cs-starter-lab button:hover {
   text-decoration: underline;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .cs-starter-lab {
-    transition: background-color 180ms ease-out;
-  }
-  .cs-starter-lab[data-done="true"] h2 svg {
-    animation: carry-check 320ms ease-out;
-  }
-  @keyframes carry-check {
-    from {
-      transform: scale(0.5);
-      opacity: 0.2;
-    }
-    60% {
-      transform: scale(1.18);
-    }
-  }
-}
 .stage > .cs-starter-lab {
   position: absolute;
   top: 12px;
@@ -513,17 +491,6 @@
   border: 1px solid var(--line);
   box-shadow: var(--studio-shadow);
 }
-.stage > .cs-starter-lab h2 {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-}
-.stage > .cs-starter-lab[data-done="false"] > button:not([data-repair-entry]),
-.stage > .cs-starter-lab p {
-  display: none;
-}
 .stage > .cs-starter-lab output,
 .stage > .cs-starter-lab button {
   margin: 0;
@@ -532,9 +499,6 @@
 .stage > .cs-starter-lab button {
   font-size: 12px;
   min-height: 30px;
-}
-.stage > .cs-starter-lab[data-done="true"] output {
-  display: none;
 }
 @media (max-width: 600px) {
   .stage > .cs-starter-lab {
@@ -694,33 +658,11 @@
   }
 }
 
-.stage > .cs-starter-lab [data-repair-entry] {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--accent-2);
-}
 @media (max-width: 600px) {
   .stage > .cs-starter-lab {
     flex-wrap: wrap;
     justify-content: center;
     gap: 4px 10px;
-  }
-  .stage > .cs-starter-lab [data-repair-entry] {
-    min-height: 36px;
-  }
-}
-@media (max-width: 600px) and (min-height: 740px) {
-  .stage > .cs-starter-lab p:first-of-type {
-    order: 1;
-    display: block;
-    flex-basis: 100%;
-    text-align: center;
-    font-size: 12px;
-    color: var(--text-2);
-    margin: 0;
-    line-height: 1.4;
-    text-wrap: balance;
   }
 }
 
@@ -754,17 +696,6 @@
 }
 .cs-inspector-idle .cs-starter-lab > * {
   grid-column: 1 / -1;
-}
-.cs-inspector-idle .cs-starter-lab h2 {
-  font-weight: 650;
-}
-.cs-inspector-idle .cs-starter-lab[data-done="true"] h2,
-.cs-inspector-idle .cs-starter-lab[data-done="true"] h2 svg {
-  color: var(--sig-high-text);
-}
-.cs-inspector-idle .cs-starter-lab p {
-  font-size: 13px;
-  line-height: 1.5;
 }
 .cs-inspector-idle .cs-starter-lab output {
   margin: 12px 0;
@@ -839,10 +770,6 @@
 }
 .cs-inspector-idle .cs-starter-lab > button[data-make-chip] svg {
   color: inherit;
-}
-.cs-inspector-idle .cs-starter-lab > button[data-repair-entry] {
-  color: var(--text);
-  margin-top: 10px;
 }
 .cs-inspector-idle [data-live-table] table {
   border-radius: 7px;

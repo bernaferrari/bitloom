@@ -119,6 +119,20 @@ describe("Home starts with actual work", () => {
     expect(button(firstPixelText("en", "build"))).toBeDefined();
   });
 
+  it("puts editable circuits before lessons and opens the light chaser without a task", () => {
+    render();
+    const chaser = button("Open Light chaser");
+    const lesson = button(firstPixelText("en", "build"));
+    expect(chaser.compareDocumentPosition(lesson) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(host.querySelector(".cs-home-primary")).toBe(button("New circuit"));
+    act(() => chaser.click());
+    const { project, running } = editor.get();
+    const circuit = project.circuits[project.main]!;
+    expect(running).toBe(true);
+    expect(circuit.parts.filter((part) => part.kind === "led")).toHaveLength(8);
+    expect(circuit.notes).toEqual([]);
+  });
+
   it("keeps first-pixel learning explicit for a fresh visitor", () => {
     render();
     expect(host.querySelector(".cs-home-recents")).toBeNull();
@@ -156,7 +170,7 @@ describe("Home starts with actual work", () => {
     localStorage.setItem("forge:first-pixel-complete", "yes");
     render();
     expect(button("Resume saved circuit")).toBeDefined();
-    const primary = host.querySelector<HTMLButtonElement>(".cs-home-primary")!;
+    const primary = host.querySelector<HTMLButtonElement>("[data-learning-action]")!;
     expect(primary.getAttribute("aria-label")).toMatch(/^Continue · Puzzle 01\.01 · /);
     act(() => primary.click());
     expect(editor.get().project.levelId).toBeTruthy();

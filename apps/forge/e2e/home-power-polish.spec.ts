@@ -11,7 +11,7 @@ for (const theme of ["light", "dark"]) test(`Home, teachers, searchable Help and
   const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
   await page.goto("/#/");
   const directory = resolve(info.config.rootDir, "../../../docs/release-evidence/images"); await mkdir(directory, { recursive: true });
-  await expect(page.getByRole("heading", { name: "Why Forge", exact: true })).toBeVisible();
+  await expect(page.locator(".cs-home-hero").getByRole("button", { name: "New circuit", exact: true })).toBeVisible();
   await expect(page.locator(".cs-home-top").getByRole("button", { name: "Help", exact: true })).toBeVisible();
   const a = page.getByRole("switch", { name: "A", exact: true });
   const before = await a.getAttribute("aria-checked"); await a.click();

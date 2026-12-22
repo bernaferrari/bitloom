@@ -85,8 +85,8 @@ export interface Example {
   id: string;
   name: Text;
   blurb: Text;
-  /** Builds a fresh copy; notes on the board are written in `locale`. */
-  build: (locale?: Locale) => Project;
+  /** Workspace copies omit lesson prompts and keep the circuit labels. */
+  build: (locale?: Locale, withPrompt?: boolean) => Project;
   accent: string;
   /** Clock speed in Hz the example opens at (each sets its own, so one never inherits another's). */
   speed: number;
@@ -121,9 +121,9 @@ export const EXAMPLES: Example[] = [
     speed: 32,
     name: { en: "GPU: XOR shader", pt: "GPU: shader XOR", fr: "GPU : shader XOR", hi: "GPU: XOR शेडर", "zh-TW": "GPU：XOR 著色器", "zh-CN": "GPU：XOR 着色器" },
     blurb: { en: "A raster scanner and a pixel shader paint a screen.", pt: "Um varredor e um shader de pixel pintam a tela.", fr: "Un balayage et un shader de pixels peignent un écran.", hi: "एक रास्टर स्कैनर और एक पिक्सेल शेडर मिलकर स्क्रीन रंगते हैं।", "zh-TW": "光柵掃描器和像素著色器一起把畫面畫出來。", "zh-CN": "光栅扫描器和像素着色器一起把屏幕画出来。" },
-    build: (locale) => {
+    build: (locale, withPrompt = true) => {
       const p = buildGpuProject();
-      p.circuits[p.main]!.notes.push({ id: uid("t_"), x: 0, y: 15, text: tryNote("gpu", locale), color: "#fde68a" });
+      if (withPrompt) p.circuits[p.main]!.notes.push({ id: uid("t_"), x: 0, y: 15, text: tryNote("gpu", locale), color: "#fde68a" });
       return p;
     },
   },
@@ -133,7 +133,7 @@ export const EXAMPLES: Example[] = [
     speed: 2,
     name: HALF_ADDER_NAME,
     blurb: { en: "XOR and AND add two bits.", pt: "XOR e AND somam dois bits.", fr: "XOR et AND additionnent deux bits.", hi: "XOR और AND मिलकर दो बिट जोड़ते हैं।", "zh-TW": "XOR 和 AND 把兩個位元加起來。", "zh-CN": "XOR 和 AND 把两个位加起来。" },
-    build: (locale) => buildHalfAdder(locale, true),
+    build: (locale, withPrompt = true) => buildHalfAdder(locale, withPrompt),
   },
   {
     id: "counter",
@@ -141,7 +141,7 @@ export const EXAMPLES: Example[] = [
     speed: 2,
     name: { en: "Hex counter", pt: "Contador hex", fr: "Compteur hexa", hi: "हेक्स काउंटर", "zh-TW": "十六進位計數器", "zh-CN": "十六进制计数器" },
     blurb: { en: "A clock drives a counter into a glowing digit.", pt: "Um clock alimenta um contador e um dígito brilhante.", fr: "Une horloge fait avancer un compteur jusqu’à un chiffre lumineux.", hi: "क्लॉक एक काउंटर चलाती है, जो एक चमकते अंक पर दिखता है।", "zh-TW": "時脈驅動計數器，點亮一個發光的數字。", "zh-CN": "时钟驱动计数器，点亮一个发光的数字。" },
-    build: (locale) =>
+    build: (locale, withPrompt = true) =>
       project("Hex counter", (b) => {
         const clk = b.part("clock", 0, 2, {}, "clk");
         const ctr = b.part("counter", 9, 0, { bits: 4 });
@@ -150,7 +150,7 @@ export const EXAMPLES: Example[] = [
         b.wire(clk, "o", ctr, "clk");
         b.wire(ctr, "q", hex, "i");
         b.wire(ctr, "q", disp, "i");
-        b.note(0, 14, tryNote("counter", locale));
+        if (withPrompt) b.note(0, 14, tryNote("counter", locale));
       }),
   },
   {
@@ -159,7 +159,7 @@ export const EXAMPLES: Example[] = [
     speed: 5,
     name: { en: "Light chaser", pt: "Luz corrente", fr: "Chenillard", hi: "दौड़ती रोशनी", "zh-TW": "跑馬燈", "zh-CN": "跑马灯" },
     blurb: { en: "A counter and a decoder sweep eight lights.", pt: "Contador e decodificador varrem oito luzes.", fr: "Un compteur et un décodeur balaient huit lumières.", hi: "एक काउंटर और एक डिकोडर आठ लाइटों पर बारी-बारी से घूमते हैं।", "zh-TW": "計數器和解碼器依序掃過八顆燈。", "zh-CN": "计数器和译码器依次扫过八盏灯。" },
-    build: (locale) =>
+    build: (locale, withPrompt = true) =>
       project("Light chaser", (b) => {
         const clk = b.part("clock", 0, 4, {}, "clk");
         const ctr = b.part("counter", 8, 2, { bits: 3 });
@@ -172,7 +172,7 @@ export const EXAMPLES: Example[] = [
         }
         b.wire(clk, "o", ctr, "clk");
         b.wire(ctr, "q", dec, "s");
-        b.note(0, 11, tryNote("scanner", locale));
+        if (withPrompt) b.note(0, 11, tryNote("scanner", locale));
       }),
   },
   {
@@ -181,7 +181,7 @@ export const EXAMPLES: Example[] = [
     speed: 1,
     name: { en: "Traffic light", pt: "Semáforo", fr: "Feu de circulation", hi: "ट्रैफ़िक लाइट", "zh-TW": "紅綠燈", "zh-CN": "红绿灯" },
     blurb: { en: "A tiny state machine from a ROM lookup table.", pt: "Uma pequena máquina de estados com ROM.", fr: "Une petite machine à états tirée d’une table en ROM.", hi: "ROM लुकअप टेबल से बनी एक छोटी स्टेट मशीन।", "zh-TW": "用 ROM 查找表做成的小型狀態機。", "zh-CN": "用 ROM 查找表做成的小小状态机。" },
-    build: (locale) =>
+    build: (locale, withPrompt = true) =>
       project("Traffic light", (b) => {
         const clk = b.part("clock", 0, 2, {}, "clk");
         const ctr = b.part("counter", 8, 0, { bits: 3 });
@@ -196,7 +196,7 @@ export const EXAMPLES: Example[] = [
         b.wire(sp, "b0", g, "i");
         b.wire(sp, "b1", y, "i");
         b.wire(sp, "b2", r, "i");
-        b.note(0, 9, tryNote("traffic", locale));
+        if (withPrompt) b.note(0, 9, tryNote("traffic", locale));
       }),
   },
   {
@@ -214,7 +214,7 @@ export const EXAMPLES: Example[] = [
     initialView: "3d",
     name: { en: "Relay lab", pt: "Laboratório de relés", fr: "Atelier de relais", hi: "रिले प्रयोगशाला", "zh-TW": "繼電器實驗室", "zh-CN": "继电器实验室" },
     blurb: { en: "Move real contacts to understand AND, OR and NOT.", pt: "Mova contatos para entender AND, OR e NOT.", fr: "Manipulez des contacts pour comprendre AND, OR et NOT.", hi: "संपर्क चलाकर AND, OR और NOT को समझें।", "zh-TW": "操作接點，理解 AND、OR 與 NOT。", "zh-CN": "操作触点，理解 AND、OR 和 NOT。" },
-    build: (locale) => project("Relay lab", b => {
+    build: (locale, withPrompt = true) => project("Relay lab", b => {
       for (const [kind, y, outputName] of [["and", 0, "Both"], ["or", 8, "Either"], ["not", 16, "Opposite"]] as const) {
         const a = b.part("switch", 0, y, {}, "A");
         const gate = b.part(kind, 8, y, { bits: 1, mechanism: "relay" });
@@ -226,7 +226,7 @@ export const EXAMPLES: Example[] = [
         }
         b.wire(gate, "o", lamp, "i");
       }
-      b.note(0, 21, tryNote("relay-lab", locale));
+      if (withPrompt) b.note(0, 21, tryNote("relay-lab", locale));
     }),
   },
 ];

@@ -12,12 +12,12 @@ const COPY: Record<"try" | "carry" | "cell", Text> = {
     "zh-CN": "试试看：将 A 设为 15、B 设为 1。数字回到 0，Carry 亮起。打开 ADD4，追踪进位如何通过四个可重用单元。",
   },
   carry: {
-    en: "Each cell adds one bit. Carry goes from bit 0 to bit 3. Open a cell to see its five gates. Optional: try a different design in a copy; keep the same answers.",
-    pt: "Cada célula soma um bit. O vai-um segue do bit 0 ao bit 3. Abra uma célula para ver suas cinco portas. Opcional: experimente outro projeto em uma cópia, mantendo as respostas.",
-    fr: "Chaque cellule additionne un bit. La retenue va du bit 0 au bit 3. Ouvre une cellule pour voir ses cinq portes. En option : essaie une autre conception dans une copie, avec les mêmes réponses.",
-    hi: "हर सेल एक बिट जोड़ता है। कैरी बिट 0 से बिट 3 तक जाता है। पाँच गेट देखने के लिए सेल खोलो। चाहो तो एक कॉपी में दूसरा डिज़ाइन आज़माओ; उत्तर वही रखें।",
-    "zh-TW": "每個單元相加一個位元，進位由位元 0 傳到位元 3。打開單元查看五個邏輯閘。可選挑戰：在副本中嘗試不同設計，保持答案相同。",
-    "zh-CN": "每个单元相加一个位，进位由位 0 传到位 3。打开单元查看五个逻辑门。可选挑战：在副本中尝试不同设计，保持答案相同。",
+    en: "Each cell adds one bit. Carry travels from bit 0 to bit 3.",
+    pt: "Cada célula soma um bit. O vai-um segue do bit 0 ao bit 3.",
+    fr: "Chaque cellule additionne un bit. La retenue va du bit 0 au bit 3.",
+    hi: "हर सेल एक बिट जोड़ता है। कैरी बिट 0 से बिट 3 तक जाता है।",
+    "zh-TW": "每個單元相加一個位元，進位由位元 0 傳到位元 3。",
+    "zh-CN": "每个单元相加一个位，进位由位 0 传到位 3。",
   },
   cell: {
     en: "Sum is A XOR B XOR Cin. Carry is 1 when at least two inputs are 1. All four cells share this design; editing it updates all four.",
@@ -39,7 +39,7 @@ function stage(id: string, name: string, glyph?: string) {
 }
 
 /** Same friendly 4-bit controls, now backed by a real reusable ripple-carry hierarchy. */
-export function buildMiniAluProject(locale: Locale = "en"): Project {
+export function buildMiniAluProject(locale: Locale = "en", withPrompt = true): Project {
   const cell = stage(uid("c_"), "Full adder", "FA");
   cell.part("a", "switch", 0, 0, "A"); cell.part("b", "switch", 0, 8, "B"); cell.part("cin", "switch", 0, 18, "Cin");
   cell.part("different", "xor", 10, 1, "A XOR B"); cell.part("both", "and", 10, 10, "A AND B");
@@ -78,7 +78,7 @@ export function buildMiniAluProject(locale: Locale = "en"): Project {
   }
   for (const id of ["add", "compare"]) { main.wire("a", "o", id, "a"); main.wire("b", "o", id, "b"); }
   main.wire("add", "sum", "sum", "i"); main.wire("add", "carry", "carry", "i");
-  main.circuit.notes.push({ id: "alu-guide", x: 0, y: 27, text: tx(COPY.try, locale), color: "#fde68a" });
+  if (withPrompt) main.circuit.notes.push({ id: "alu-guide", x: 0, y: 27, text: tx(COPY.try, locale), color: "#fde68a" });
   const circuits = [main.circuit, add.circuit, cell.circuit];
   return { id: uid("p_"), name: "Mini ALU", main: main.circuit.id, updatedAt: Date.now(), circuits: Object.fromEntries(circuits.map(c => [c.id, c])) };
 }

@@ -8,6 +8,14 @@ import { useStore } from "../state/store";
 import { findGateChange, hasEditableGate, replaceGate, type Suggestion } from "./findGateChange";
 
 const copy = {
+  compare: {
+    en: "Compare gates",
+    pt: "Comparar portas",
+    fr: "Comparer les portes",
+    hi: "गेट की तुलना करें",
+    "zh-CN": "比较逻辑门",
+    "zh-TW": "比較邏輯閘",
+  },
   try: { en: "Try", pt: "Testar", fr: "Essayer", hi: "आज़माएँ", "zh-CN": "尝试", "zh-TW": "試試" },
   same: {
     en: "All other results stay the same.",
@@ -84,7 +92,13 @@ export function GateSuggestion({ project, locale, row, readRow, labels, outputs 
   }
 
   return (
-    <div data-gate-suggestion="">
+    <details
+      data-gate-suggestion=""
+      onToggle={(e) => {
+        if (!e.currentTarget.open) setPreview(undefined);
+      }}
+    >
+      <summary>{tx(copy.compare, locale)}</summary>
       <div data-gate-actions="">
         {outputs.map((value, i) => (
           <button
@@ -120,6 +134,6 @@ export function GateSuggestion({ project, locale, row, readRow, labels, outputs 
           )}
         </div>
       )}
-    </div>
+    </details>
   );
 }

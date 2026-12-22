@@ -122,7 +122,7 @@ test("take the teacher's half adder inputs into the editor", async ({ page }) =>
   await page.getByRole("switch", { name: "B", exact: true }).click();
   await page.getByRole("button", { name: "Edit this circuit" }).click();
   await expect(page).toHaveURL(/#\/starter$/);
-  await expect(page.locator(".cs-starter-lab")).toContainText("Carry is on!");
+  await expect(page.locator(".cs-starter-lab output")).toContainText("1 + 1 = 2");
   await expect(
     page.locator(".kind-led").filter({ hasText: "Carry" }).locator("[data-light-state]"),
   ).toHaveAttribute("data-light-state", "high");

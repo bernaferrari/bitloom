@@ -74,6 +74,8 @@
   right: 0;
   z-index: 2;
   width: 240px;
+  max-height: min(55vh, 400px);
+  overflow-y: auto;
   background: var(--panel);
   box-shadow: var(--studio-shadow);
   padding: 4px 12px;

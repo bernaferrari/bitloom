@@ -3,7 +3,6 @@ import { resolve } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { LOCALES } from "../src/i18n";
-import { firstPixelText } from "../src/game/firstPixelCopy";
 import { homeText } from "../src/ui/homeCopy";
 
 async function evidence(page: Page, info: TestInfo, name: string) {
@@ -44,13 +43,15 @@ test("Home starts or resumes real work before examples and recovers from deletin
 }, info) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await expect(
-    page.getByRole("button", { name: "Build your first pixel", exact: true }),
-  ).toBeInViewport({ ratio: 1 });
+  const gallery = page.getByRole("button", { name: "Examples", exact: true });
+  await expect(gallery).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole("button", { name: "New circuit", exact: true })).toBeInViewport({
     ratio: 1,
   });
   await evidence(page, info, "home-workspace-fresh");
+  await gallery.click();
+  await expect(page.locator(".cs-home-card").first()).toBeFocused();
+  await expect(page.getByRole("button", { name: "Open Light chaser" })).toBeInViewport();
   await newDraft(page, "Signal lab", "Switch");
   await newDraft(page, "Clock study", "Clock");
   const resume = page.getByRole("button", { name: "Resume Clock study", exact: true });
@@ -58,9 +59,9 @@ test("Home starts or resumes real work before examples and recovers from deletin
   await expect(page.getByRole("button", { name: "Open Signal lab", exact: true })).toBeInViewport({
     ratio: 1,
   });
-  await expect(
-    page.getByRole("button", { name: "Build your first pixel", exact: true }),
-  ).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "New circuit", exact: true })).toBeInViewport({
+    ratio: 1,
+  });
   const recent = (await page.locator(".cs-home-recents").boundingBox())!;
   const examples = (await page.locator('[data-home-section="examples"]').boundingBox())!;
   expect(recent.y + recent.height).toBeLessThanOrEqual(examples.y);
@@ -118,9 +119,7 @@ test("fresh and returning actions remain readable in six locales on a narrow scr
       expect(box.height).toBeGreaterThanOrEqual(48);
       expect(box.width).toBeGreaterThanOrEqual(48);
     }
-    await expect(
-      page.getByRole("button", { name: firstPixelText(locale, "build"), exact: true }),
-    ).toBeInViewport({ ratio: 1 });
+
     expect(
       await page
         .locator(".home")
@@ -148,11 +147,25 @@ test("fresh and returning actions remain readable in six locales on a narrow scr
   await page.getByRole("button", { name: "Delete Signal lab", exact: true }).click();
   for (const { id: locale } of LOCALES) {
     await page.locator(".cs-home-top .locale-picker select").selectOption(locale);
-    await expect(
-      page.getByRole("button", { name: firstPixelText(locale, "build"), exact: true }),
-    ).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(".cs-home-start-actions .cs-home-secondary")).toBeInViewport({
+      ratio: 1,
+    });
     await expect(
       page.getByRole("button", { name: homeText(locale, "new"), exact: true }),
     ).toBeInViewport({ ratio: 1 });
   }
+});
+
+test("the light chaser can be reopened from its link without creating a draft", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Open Light chaser" }).click();
+  await expect(page).toHaveURL(/#\/example\/scanner$/);
+  await page.reload();
+  await expect(page.locator("svg.canvas .kind-led")).toHaveCount(8);
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect(page.locator('svg.canvas .kind-led [data-light-state="high"]')).toHaveCount(1);
+  await page.getByRole("button", { name: "Home", exact: true }).click();
+  await expect(page.locator(".cs-home-hero")).toBeVisible();
+  await expect(page.locator(".cs-home-recents")).toHaveCount(0);
 });

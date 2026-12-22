@@ -56,6 +56,8 @@ describe("interactive truth table", () => {
       [...host.querySelectorAll("button")].find((b) => b.textContent === name)!;
     act(() => rows[3]!.click());
     const version = engine.getVersion();
+    expect(host.querySelector("details[data-gate-suggestion]")?.hasAttribute("open")).toBe(false);
+    act(() => host.querySelector<HTMLElement>("[data-gate-suggestion] summary")!.click());
     act(() => action("Try Sum = 0").click());
     expect(action("Apply OR → XOR")).toBeDefined();
     expect(editor.get().project).toBe(project);
@@ -63,6 +65,8 @@ describe("interactive truth table", () => {
     act(() => rows[1]!.click());
     expect(action("Apply OR → XOR")).toBeUndefined();
     act(() => rows[3]!.click());
+    expect(host.querySelector("details[data-gate-suggestion]")?.hasAttribute("open")).toBe(false);
+    act(() => host.querySelector<HTMLElement>("[data-gate-suggestion] summary")!.click());
     act(() => action("Try Sum = 0").click());
     act(() => action("Apply OR → XOR").click());
     expect(host.querySelector("tr[data-current]")?.textContent).toBe("1101");
@@ -102,7 +106,7 @@ describe("interactive truth table", () => {
     act(() => host.querySelector("button")!.click());
     expect(host.querySelector("table")?.getAttribute("aria-label")).toBe("Tabela verdade");
     act(() => editor.set({ locale: "hi" }));
-    expect(host.textContent).toContain("स्विच");
+    expect(host.querySelector("tbody")?.title).toContain("स्विच");
   });
 
   it("recomputes when a gate changes and hides on a feedback loop", () => {

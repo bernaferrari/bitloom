@@ -2,7 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { activeCircuit, commit, editor, emptyProject, engine } from "./editor";
 import { parseRoute, routeFor } from "./route";
-import { isStarter, openStarter, startFirstVisit } from "./starter";
+import { EXAMPLES } from "../game/examples";
+import { isStarter, openStarter, openWorkspaceExample, startFirstVisit } from "./starter";
 import { flushPendingSave, listProjects, saveProject } from "./storage";
 
 beforeEach(() => {
@@ -63,17 +64,22 @@ describe("first visit", () => {
     openStarter();
     expect(editor.get().project.id).not.toBe(saved.id);
     expect(editor.get().project.name).toBe("Meio somador");
-    expect(activeCircuit().parts.map((p) => p.label)).toEqual(expect.arrayContaining(["Soma", "Vai-um"]));
+    expect(activeCircuit().parts.map((p) => p.label)).toEqual(
+      expect.arrayContaining(["Soma", "Vai-um"]),
+    );
     flushPendingSave();
     expect(listProjects().map((p) => p.id)).toEqual([saved.id]);
   });
 
-  it.each(["#/", "#/build", "#/s/abc", "#c=abc", "#liveInvite=abc", "#/level/wire"])("respects %s", (hash) => {
-    history.replaceState(null, "", `/${hash}`);
-    startFirstVisit();
-    expect(location.hash).toBe(hash);
-    expect(editor.get().screen).toBe("home");
-  });
+  it.each(["#/", "#/build", "#/s/abc", "#c=abc", "#liveInvite=abc", "#/level/wire"])(
+    "respects %s",
+    (hash) => {
+      history.replaceState(null, "", `/${hash}`);
+      startFirstVisit();
+      expect(location.hash).toBe(hash);
+      expect(editor.get().screen).toBe("home");
+    },
+  );
 
   it("leaves existing projects and campaign progress on the home screen", () => {
     saveProject(emptyProject());
@@ -83,5 +89,36 @@ describe("first visit", () => {
     localStorage.setItem("forge:progress", JSON.stringify({ wire: { solvedAt: 100 } }));
     startFirstVisit();
     expect(editor.get().screen).toBe("home");
+  });
+});
+
+describe("editable example links", () => {
+  it.each(EXAMPLES)("opens $id at its own speed and keeps the first edit", (example) => {
+    const hash = "#/example/" + example.id;
+    expect(parseRoute(hash)).toEqual({ screen: "example", example });
+    openWorkspaceExample(example);
+    expect(routeFor(editor.get())).toBe(hash);
+    expect(editor.get()).toMatchObject({ screen: "editor", running: true, speed: example.speed });
+    const lesson = example.build();
+    expect(activeCircuit().notes.map((note) => note.text)).toEqual(
+      lesson.circuits[lesson.main]!.notes.slice(0, -1).map((note) => note.text),
+    );
+    flushPendingSave();
+    expect(listProjects()).toEqual([]);
+    commit((circuit) => ({ ...circuit, name: "New design" }));
+    expect(routeFor(editor.get())).toBe("#/build");
+    flushPendingSave();
+    expect(listProjects()).toHaveLength(1);
+    expect(lesson.circuits[lesson.main]!.name).not.toBe("New design");
+  });
+
+  it("keeps hardware labels and leaves lesson templates intact", () => {
+    const gpu = EXAMPLES.find((example) => example.id === "gpu")!;
+    openWorkspaceExample(gpu);
+    const lesson = gpu.build();
+    const labels = activeCircuit().notes.map((note) => note.text);
+    expect(labels).toContain("1 · Scan positions");
+    expect(lesson.circuits[lesson.main]!.notes).toHaveLength(labels.length + 1);
+    expect(parseRoute("#/example/unknown")).toBeNull();
   });
 });

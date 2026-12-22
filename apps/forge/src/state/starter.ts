@@ -22,7 +22,7 @@ import { buildMips } from "../game/mips";
 import { buildProcessor } from "../game/processor";
 import { buildGpuProject } from "../game/gpuExample";
 import { openMachine, readConsole } from "./consoleSession";
-import { buildHalfAdder } from "../game/examples";
+import { buildHalfAdder, type Example } from "../game/examples";
 import type { Project } from "../model/types";
 import { editor, engine, loadProject, stepClock } from "./editor";
 import { getProgress, listProjects, openWithoutSaving } from "./storage";
@@ -43,6 +43,16 @@ export function openHalfAdder(a: number, b: number) {
   for (const part of project.circuits[project.main]!.parts) {
     if (part.kind === "switch") engine.setInput(part.id, part.label === "A" ? a : b);
   }
+}
+
+// As with the starter, the first edit turns an example into a saved project.
+export const workspaceExamples = new WeakMap<Project, string>();
+
+export function openWorkspaceExample(example: Example) {
+  const project = example.build(editor.get().locale, false);
+  workspaceExamples.set(project, example.id);
+  loadProject(openWithoutSaving(project), { view: example.initialView });
+  editor.set({ running: true, speed: example.speed });
 }
 
 export function startFirstVisit() {

@@ -41,7 +41,7 @@ test("layers find parts and share the canvas selection", async ({ page }) => {
   const shelf = page.locator(".cs-shelf");
   test.skip(!(await page.evaluate(() => matchMedia("(min-width: 1100px)").matches)));
   await page.getByRole("switch", { name: "B", exact: true }).click();
-  await expect(page.locator(".cs-starter-lab")).toContainText("Carry is on!");
+  await expect(page.locator(".cs-starter-lab output")).toContainText("1 + 1 = 2");
   await shelf.getByRole("button", { name: "Layers" }).click();
   const carry = shelf.locator("[data-layers] button").filter({ hasText: "Carry" }).locator("svg");
   await expect(carry).toHaveAttribute("data-layer-bit", "1");
