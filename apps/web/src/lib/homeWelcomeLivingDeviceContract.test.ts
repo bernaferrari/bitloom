@@ -8,13 +8,13 @@ describe("home + welcome copy orients first contact", () => {
     for (const k of KEYS) {
       const en = t(k, "en");
       const pt = t(k, "pt-BR");
-      expect(en, k).toMatch(/Living Device|Signal Foundry/i);
-      expect(pt, k).toMatch(/Dispositivo Vivo|Signal Foundry/i);
+      expect(en, k).toMatch(/Living Device|Bitloom/i);
+      expect(pt, k).toMatch(/Dispositivo Vivo|Bitloom/i);
     }
     expect(t("home.hero2", "en")).toMatch(/Build.+observe.+demand.+redesign.+Make Chip.+scale/i);
     expect(t("home.hero2", "pt-BR")).toMatch(/Monte.+observe.+demanda.+redesenhe.+Make Chip.+escalar/i);
-    expect(t("home.how3", "en")).toMatch(/redesign.+Make Chip.+stamp.+scale/i);
-    expect(t("home.how3", "pt-BR")).toMatch(/Redesenhe.+Make Chip.+carimbe.+escalar/i);
+    expect(t("home.how3", "en")).toMatch(/working circuit.+reusable chip/i);
+    expect(t("home.how3", "pt-BR")).toMatch(/circuito funcionando.+chip reutilizável/i);
     expect(t("home.lede", "en")).toMatch(/Predict|stamp|Living Device/i);
     expect(t("home.welcomeTipBlurb", "en")).toMatch(/Build.+observe.+demand.+redesign.+Make Chip.+scale/i);
     expect(t("welcome.startCert", "en")).toBe("Start your first build");

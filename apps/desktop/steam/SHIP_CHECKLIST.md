@@ -1,4 +1,4 @@
-# Signal Foundry — ship checklist (honest)
+# Bitloom — ship checklist (honest)
 
 One page. Automation cannot claim Steam 90%+.
 

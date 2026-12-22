@@ -30,6 +30,6 @@
     "vite": "^7.3.6",
     "vitest": "^4.1.10"
   },
-  "description": "Signal Foundry desktop shell (Electron) — Steam/offline entry",
-  "author": "Signal Foundry contributors"
+  "description": "Bitloom desktop shell (Electron) — Steam/offline entry",
+  "author": "Bitloom contributors"
 }

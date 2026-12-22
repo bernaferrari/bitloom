@@ -1,6 +1,6 @@
 appId: com.signalfoundry.app
-productName: Signal Foundry
-copyright: Copyright © Signal Foundry contributors
+productName: Bitloom
+copyright: Copyright © Bitloom contributors
 directories:
   output: release
   buildResources: build

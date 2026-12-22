@@ -65,6 +65,6 @@ describe("infra platform blueprint living labs + achievement mapping", () => {
       expect(achievementsForMission(id).length, id).toBeGreaterThan(0);
     }
 
-    expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device/i);
+    expect(t("welcome.body", "en")).toMatch(/Bitloom|Living Device/i);
   });
 });

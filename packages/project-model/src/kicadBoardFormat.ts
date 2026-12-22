@@ -153,7 +153,7 @@ function sourceSnapshot(board: BoardDocument): BoardDocument {
 export function formatKiCadRules(board: BoardDocument): string {
   return [
     "(version 1)",
-    '(rule "Signal Foundry source rules"',
+    '(rule "Bitloom source rules"',
     `  (constraint clearance (min ${n(board.rules.clearanceMm)}mm))`,
     `  (constraint edge_clearance (min ${n(board.rules.edgeClearanceMm)}mm))`,
     `  (constraint track_width (min ${n(board.rules.minTrackWidthMm)}mm)))`,

@@ -2,7 +2,7 @@
 >
 > Link profundo no app web/desktop: abra Início com `#support` para expandir o FAQ no app.
 
-# Signal Foundry — FAQ de suporte (Steam)
+# Bitloom — FAQ de suporte (Steam)
 
 ## Como Play, Studio e Classroom se encaixam?
 
@@ -61,7 +61,7 @@ As conquistas são registradas localmente a partir do seu trabalho. A sincroniza
 
 ## Este projeto tem vínculo com o MIT?
 
-Não. Signal Foundry é um projeto independente que usa ideias públicas de design digital. Não é software, material de curso, problem sets nem endosso do MIT.
+Não. Bitloom é um projeto independente que usa ideias públicas de design digital. Não é software, material de curso, problem sets nem endosso do MIT.
 
 ## Como mudo o idioma?
 

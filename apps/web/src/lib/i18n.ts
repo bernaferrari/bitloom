@@ -1148,7 +1148,7 @@ const en = {
   "share.panelAria":
     "Law: share/export is Living Device proof off-device. Share and export · Living Device proof.",
   "share.cardLine":
-    "Law: share card is Living Device lab proof. {project} · {circuit} — {parts} parts, {wires} wires · Living Device lab · Signal Foundry.",
+    "Law: share card is Living Device lab proof. {project} · {circuit} — {parts} parts, {wires} wires · Living Device lab · Bitloom.",
   "share.quick": "Law: quick share is Living Device lab proof. Quick share · Living Device lab.",
   "share.copyCard":
     "Law: lab card is local proof, not a cloud post. Copy lab card · Living Device proof.",
@@ -2076,7 +2076,7 @@ const en = {
     "Law: prediction before test. Prediction before test — Living Device mirrors after you lock.",
   "mission.teachingNotesPh": "Teaching notes… · Living Device",
   "home.whyCs":
-    "Law: honesty is lamp proof, not a lecture. Why Signal Foundry · Living Device honesty.",
+    "Law: honesty is lamp proof, not a lecture. Why Bitloom · Living Device honesty.",
   "home.fourWeek":
     "Law: four-week syllabus rides the Living Device spine. Four-week syllabus · Living Device spine.",
   "home.campaign": "Certification paths",
@@ -4653,7 +4653,7 @@ const ptBR: Record<MessageKey, string> = {
   "share.panelAria":
     "Lei: compartilhar/exportar é prova do Dispositivo Vivo fora do aparelho. Compartilhar e exportar · prova do Dispositivo Vivo.",
   "share.cardLine":
-    "Lei: cartão de compartilhar é prova de lab do Dispositivo Vivo. {project} · {circuit} — {parts} partes, {wires} fios · lab do Dispositivo Vivo · Signal Foundry.",
+    "Lei: cartão de compartilhar é prova de lab do Dispositivo Vivo. {project} · {circuit} — {parts} partes, {wires} fios · lab do Dispositivo Vivo · Bitloom.",
   "share.quick":
     "Lei: compartilhar rápido é prova de lab do Dispositivo Vivo. Compartilhar rápido · lab do Dispositivo Vivo.",
   "share.copyCard":
@@ -5605,7 +5605,7 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: previsão antes do teste. Previsão antes do teste — o Dispositivo Vivo espelha depois que você trava.",
   "mission.teachingNotesPh": "Notas de ensino… · Dispositivo Vivo",
   "home.whyCs":
-    "Lei: honestidade é prova nas lâmpadas, não aula. Por que Signal Foundry · honestidade do Dispositivo Vivo.",
+    "Lei: honestidade é prova nas lâmpadas, não aula. Por que Bitloom · honestidade do Dispositivo Vivo.",
   "home.fourWeek":
     "Lei: sílabo de quatro semanas anda no eixo do Dispositivo Vivo. Sílabo de quatro semanas · eixo do Dispositivo Vivo.",
   "home.campaign": "Caminhos de certificação",

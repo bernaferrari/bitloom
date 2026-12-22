@@ -160,7 +160,7 @@
         >Which editors have you used before?<select required id="previous">
           <option value="">Choose one</option>
           <option>Neither</option>
-          <option>Logigood</option>
+          <option>Bitloom</option>
           <option>Logisim</option>
           <option>Both</option>
         </select></label
@@ -220,9 +220,9 @@
       const second = i >= 3;
       const order = orders[Math.floor((id - 1) / 4) % orders.length];
       task = { b: "build", u: "understand", d: "debug" }[order[i % 3]];
-      tool = ((id - 1) % 2 === 0) !== second ? "Logigood" : "Logisim";
+      tool = ((id - 1) % 2 === 0) !== second ? "Bitloom" : "Logisim";
       variant = (id - 1) % 4 < 2 !== second ? "A" : "B";
-      ext = tool === "Logigood" ? ".forge.json" : ".circ";
+      ext = tool === "Bitloom" ? ".forge.json" : ".circ";
       render(
         "<h1>" +
           tool +

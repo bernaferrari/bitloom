@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 
 describe("foundry brand pt-BR", () => {
-  it("unifies Signal Foundry brand across mission, quiz, and readiness chrome", () => {
-    expect(t("mission.signalFoundry", "en")).toMatch(/Signal Foundry/);
-    expect(t("mission.signalFoundry", "pt-BR")).toMatch(/Signal Foundry/);
-    expect(t("quiz.foundry", "en")).toMatch(/Signal Foundry/);
-    expect(t("quiz.foundry", "pt-BR")).toMatch(/Signal Foundry/);
-    expect(t("home.foundryBasics", "pt-BR")).toMatch(/Signal Foundry|Fundamentos/i);
-    expect(t("readiness.productName", "pt-BR")).toBe("Signal Foundry");
-    expect(t("home.brand", "pt-BR")).toMatch(/Signal Foundry/);
-    expect(t("home.brand", "en")).toMatch(/Signal Foundry/);
+  it("unifies Bitloom brand across mission, quiz, and readiness chrome", () => {
+    expect(t("mission.signalFoundry", "en")).toMatch(/Bitloom/);
+    expect(t("mission.signalFoundry", "pt-BR")).toMatch(/Bitloom/);
+    expect(t("quiz.foundry", "en")).toMatch(/Bitloom/);
+    expect(t("quiz.foundry", "pt-BR")).toMatch(/Bitloom/);
+    expect(t("home.foundryBasics", "pt-BR")).toMatch(/Bitloom|Fundamentos/i);
+    expect(t("readiness.productName", "pt-BR")).toBe("Bitloom");
+    expect(t("home.brand", "pt-BR")).toMatch(/Bitloom/);
+    expect(t("home.brand", "en")).toMatch(/Bitloom/);
   });
 });

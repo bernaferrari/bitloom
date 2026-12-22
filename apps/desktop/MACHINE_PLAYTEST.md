@@ -1,4 +1,4 @@
-# Logigood offline desktop playtest
+# Bitloom offline desktop playtest
 
 With workspace dependencies installed, run these commands from `apps/desktop`.
 
@@ -22,7 +22,7 @@ when playing. On Apple silicon, check the packaged app without showing a window
 with the following command.
 
 ```sh
-"out/machine-unpacked/mac-arm64/Logigood Playtest.app/Contents/MacOS/Logigood Playtest" --machine-smoke
+"out/machine-unpacked/mac-arm64/Bitloom Playtest.app/Contents/MacOS/Bitloom Playtest" --machine-smoke
 ```
 
 The offline application blocks remote requests and uses system fonts.

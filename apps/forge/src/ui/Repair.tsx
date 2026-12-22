@@ -200,7 +200,7 @@ function Bench({ run }: { run?: string }) {
             {machine ? machineTitle[locale] : t.back}
           </button>
         )}
-        <b>Logigood</b>
+        <b>Bitloom</b>
         <button type="button" popoverTarget="repair-tools" aria-label={t.tools} title={t.tools}>
           <I.more size={22} />
         </button>
@@ -248,7 +248,7 @@ function Bench({ run }: { run?: string }) {
         <div data-bench="">
           <section data-calc="" aria-label={t.cases}>
             <div data-brand="">
-              <b>Logigood</b>
+              <b>Bitloom</b>
               <span aria-hidden="true" />
             </div>
             <button

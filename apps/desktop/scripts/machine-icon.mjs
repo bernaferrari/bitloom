@@ -5,12 +5,12 @@ import { resolve } from "node:path";
 // Build the playtest icon with macOS tools, keeping the web SVG as the source of truth.
 export function machineIcon() {
   const output = resolve(import.meta.dirname, "../out/machine-icons");
-  const iconset = resolve(output, "Logigood.iconset");
-  const icon = resolve(output, "Logigood.icns");
+  const iconset = resolve(output, "Bitloom.iconset");
+  const icon = resolve(output, "Bitloom.icns");
   mkdirSync(iconset, { recursive: true });
 
   const mark = readFileSync(resolve(import.meta.dirname, "../../forge/public/icon.svg"), "utf8");
-  const source = resolve(output, "Logigood.svg");
+  const source = resolve(output, "Bitloom.svg");
   // Leave the transparent margin used by macOS Dock icons.
   writeFileSync(
     source,

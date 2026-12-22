@@ -14,7 +14,7 @@ See [`steam/SETUP_APPID.md`](./steam/SETUP_APPID.md) before upload.
 1. Run `pnpm pack:steam` (builds + prints depot notes).
 2. Point SteamPipe content root at the unpacked directory.
 3. Map `apps/web/src/lib/achievements.ts` ids in Steamworks.
-4. Launch target: the packaged `Signal Foundry` binary.
+4. Launch target: the packaged `Bitloom` binary.
 
 ## Dev shell
 

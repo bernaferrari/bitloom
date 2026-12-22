@@ -203,7 +203,7 @@ export function importCirc(xml: string): { project: Project; report: CircReport 
   if (Object.keys(project.circuits).some(id => visit(id, new Set()))) report.errors.push("Recursive subcircuits are unsupported; remove the circular chip dependency before simulation.");
   const notes = Object.values(project.circuits).reduce((n, c) => n + c.notes.length, 0);
   if (notes) report.warnings.unshift(`Editable text annotations preserved: ${notes}. Fonts and spacing may differ.`);
-  report.warnings.push("Logigood redraws wires around components. Positions and bends may differ.");
+  report.warnings.push("Bitloom redraws wires around components. Positions and bends may differ.");
   return { project, report };
 }
 

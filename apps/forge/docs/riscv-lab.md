@@ -1,10 +1,10 @@
 # Inside an RV32I processor
 
-Open any of the four HTML files directly in a browser. They work offline. In Forge, start from **RISC-V cache lab** and choose **Design**. On a narrow screen, open the machine panel first. Each program and every CPU component is editable.
+Start [Bitloom locally](../../../README.md#run-locally) and open the [RISC-V cache lab](http://127.0.0.1:5180/#/riscv). Choose **Design** to change the hardware. On a narrow screen, open the machine panel first. Each program and every CPU component is editable.
 
 ## Follow one recursive call
 
-Open `RISC-V-Stack.html` or select **Trace a recursive sum**. The eight-stage CPU is about to enter the same function for the third time. It sums four signed bytes stored in one little-endian word.
+Open [the stack lab](http://127.0.0.1:5180/#/rvstack) or select **Trace a recursive sum**. The eight-stage CPU is about to enter the same function for the third time. It sums four signed bytes stored in one little-endian word.
 
 1. Find the highlighted call from PC 76 to PC 36. The return address is 80, and the stack pointer is 992. Why does another call have exactly the same two program addresses and a different stack pointer?
 2. Select the return at the right of the highlighted row. The timing view follows the matching instruction. Select the outermost return. Where does execution resume?
@@ -15,7 +15,7 @@ The four input bytes pass through seven calls, three levels deep. With 16 cache 
 
 ## Watch a cache miss resolve
 
-Open `RISC-V-Cache-Lab.html`. At cycle 32, byte 0 needs the line occupied by byte 16. Click a segment of the wait indicator or **Response at 38**. On the response edge, the pipeline can advance and the new word can enter the cache. Use **Timing** to see which instructions waited.
+Open [the cache lab](http://127.0.0.1:5180/#/riscv). At cycle 32, byte 0 needs the line occupied by byte 16. Click a segment of the wait indicator or **Response at 38**. On the response edge, the pipeline can advance and the new word can enter the cache. Use **Timing** to see which instructions waited.
 
 | Memory timing | Fetch miss | Load miss | Store | Four lines | Sixteen lines |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -30,13 +30,13 @@ The first three numbers are additional cycles per request. The final two columns
 
 ## Find the first wrong operand
 
-Open `RISC-V-Debugger.html`. Register x2 receives 19 at cycle 37. Choose **Rewind to cycle 35**. Execute used 14 from x1 while Memory already had 28. Inspect **Forward A**, then enable **Forward from Memory** in Design. The last store should write 89 to byte 0.
+Open [the forwarding debugger](http://127.0.0.1:5180/#/rvdebug). Register x2 receives 19 at cycle 37. Choose **Rewind to cycle 35**. Execute used 14 from x1 while Memory already had 28. Inspect **Forward A**, then enable **Forward from Memory** in Design. The last store should write 89 to byte 0.
 
 For a harder case choose **Cache conflicts**, five stages and four lines. Disable forwarding. Try sixteen lines. Explain how fetching more slowly could hide the fault.
 
 ## Work backwards from a pixel
 
-Choose **Use this CPU with a GPU** to make a separate project. The copy keeps your pipeline and instruction cache, replaces private memory with the shared port and loads a sprite program. The standalone `RISC-V-GPU.html` example also offers 16, 64 and 256 lanes.
+Choose **Use this CPU with a GPU** to make a separate project. The copy keeps your pipeline and instruction cache, replaces private memory with the shared port and loads a sprite program. The [RISC-V GPU example](http://127.0.0.1:5180/#/rvgpu/64) also offers 16, 64 and 256 lanes.
 
 1. Check that all 256 pixels match. Choose **Code** and select the CPU program.
 2. In the first row, change `addi x8, x0, 0` to `addi x8, x0, 1`. Choose **Assemble and render**.

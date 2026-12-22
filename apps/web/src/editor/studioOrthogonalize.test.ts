@@ -36,7 +36,7 @@ describe("studio orthogonalize / starlark / minispec", () => {
         [{ points: [0, 0, 10, 0] }],
       ),
     ).toBe(
-      'comment("exported from Signal Foundry")\nplace("C-AND", 8, 16, name = "A")\nwire([0,0,10,0])\n',
+      'comment("exported from Bitloom")\nplace("C-AND", 8, 16, name = "A")\nwire([0,0,10,0])\n',
     );
     expect(minispecKindFromTypeId("C-NOT")).toBe("not");
     expect(minispecKindFromTypeId("C-XOR")).toBe("xor");

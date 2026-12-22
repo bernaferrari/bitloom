@@ -34,7 +34,7 @@ describe("intro-spine fundamentals path depth", () => {
     const draw = generatePathQuiz(11, 6);
     expect(new Set(draw.map((i) => i.domainId)).size).toBeGreaterThanOrEqual(4);
 
-    expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device/i);
+    expect(t("welcome.body", "en")).toMatch(/Bitloom|Living Device/i);
 
     const sample = pathQuizItemByBankId("path.i2c_start_ack");
     expect(sample).toBeTruthy();

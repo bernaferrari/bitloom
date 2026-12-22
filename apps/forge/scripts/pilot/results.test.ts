@@ -57,8 +57,8 @@ it("rejects misassigned, incomplete, late, missing or out-of-scale observations"
 it("never counts a timeout, an unresolved file or a one-sided success as a timed pair", () => {
   const records: Result[] = [];
   for (const id of [1, 2, 3, 4]) {
-    for (const tool of ["Logigood", "Logisim"] as const) {
-      const a = tool === "Logigood";
+    for (const tool of ["Bitloom", "Logisim"] as const) {
+      const a = tool === "Bitloom";
       const passed = a || id === 1 ? true : id === 2 ? null : false;
       records.push({
         id,
@@ -82,11 +82,26 @@ it("never counts a timeout, an unresolved file or a one-sided success as a timed
     paired: 3,
     needsReview: 1,
     bothPassed: 1,
-    onlyLogigood: 2,
+    onlyBitloom: 2,
     logisim: { timeouts: 2 },
-    secondsSavedWithLogigoodWhenBothPass: 17,
-    logigoodMinusLogisimEase: 1,
+    secondsSavedWithBitloomWhenBothPass: 17,
+    bitloomMinusLogisimEase: 1,
   });
-  expect(read!.secondsSavedWithLogigoodWhenBothPass).toBeNull();
+  expect(read!.secondsSavedWithBitloomWhenBothPass).toBeNull();
   expect(() => report("pipeline", records.slice(1))).toThrow();
+});
+
+it("scores sessions from kits distributed before the Bitloom rename", () => {
+  const sample = make(1);
+  const input = {
+    ...sample,
+    previous: "Logigood",
+    rows: sample.rows.map((row) => ({
+      ...row,
+      tool: row.tool === "Bitloom" ? "Logigood" : row.tool,
+    })),
+  };
+  const session = validateSession(input, sample.study, "participant-1.json");
+  expect(session.previous).toBe("Bitloom");
+  expect(session.rows).toEqual(sample.rows);
 });

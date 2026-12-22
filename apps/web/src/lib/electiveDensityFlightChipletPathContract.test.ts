@@ -55,7 +55,7 @@ describe("elective density + flight/CDR/chiplet path depth", () => {
       specialtyElectivesForWeakDomains(["boolean_algebra", "cmos", "microarchitecture"], 2).length,
     ).toBeGreaterThanOrEqual(5);
 
-    expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device/i);
+    expect(t("welcome.body", "en")).toMatch(/Bitloom|Living Device/i);
 
     const sample = pathQuizItemByBankId("path.flight_time_ddr");
     expect(sample).toBeTruthy();

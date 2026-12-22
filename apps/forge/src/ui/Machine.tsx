@@ -491,7 +491,7 @@ function ConsoleSession() {
           aria-label={t.home}
         >
           <img src="./icon.svg" width="30" height="30" alt="" />
-          Logigood
+          Bitloom
         </button>
         <Destinations current={play || painting || loops ? "play" : "learn"} switchMode={switchMode} />
         <div data-tools="">

@@ -11,7 +11,7 @@ describe("share import classes + held-out quiz name board", () => {
     expect(t("share.classSummary", "en")).toMatch(/Living Device|summary/i);
     expect(t("share.placeCount", "en")).toMatch(/Living Device|place/i);
     expect(t("quiz.heldoutTitle", "en")).toBe("Independent review");
-    expect(t("quiz.foundry", "en")).toMatch(/board|Signal Foundry/i);
+    expect(t("quiz.foundry", "en")).toMatch(/board|Bitloom/i);
     expect(t("share.classUnsupported", "pt-BR")).toMatch(/Dispositivo Vivo|incompatível/i);
     expect(t("quiz.heldoutTitle", "pt-BR")).toBe("Revisão independente");
     // honesty: unsupported never silent-dropped

@@ -1,12 +1,12 @@
-# Signal Foundry — Steam store draft
+# Bitloom — Steam store draft
 
 ## Short description (300 chars)
 
-Make a machine work. Observe its real workload, raise Demand, redesign, Make Chip, and scale. Signal Foundry is a hands-on digital-systems studio where the simulator tells the truth—one artifact, three ways to learn: Play, Studio, and Classroom.
+Make a machine work. Observe its real workload, raise Demand, redesign, Make Chip, and scale. Bitloom is a hands-on digital-systems studio where the simulator tells the truth—one artifact, three ways to learn: Play, Studio, and Classroom.
 
 ## About this game
 
-Signal Foundry is a digital-systems sandbox built around one simple loop:
+Bitloom is a digital-systems sandbox built around one simple loop:
 
 **Make a machine work → observe a real workload → raise Demand → redesign → Make Chip → scale.**
 
@@ -24,9 +24,9 @@ Demand is optional pressure, never a FOMO timer. A hungry display is an invitati
 
 Local-first progress supports offline play and JSON backup/restore. Logisim `.circ` import is a classified, secure shell (exact, equivalent, approximated, opaque, or unsupported), not a promise of full Logisim-evolution parity; nothing is silently discarded.
 
-Signal Foundry is in an early pre-release state. Features, balance, content, and platform readiness may change, and Steam AppID, signing, and final store assets are still pending. Please treat the current build as an evolving demo/early-access experience.
+Bitloom is in an early pre-release state. Features, balance, content, and platform readiness may change, and Steam AppID, signing, and final store assets are still pending. Please treat the current build as an evolving demo/early-access experience.
 
-Topics may be familiar to digital-design courses, including MIT course material, but Signal Foundry is independent and not affiliated with, endorsed by, or a provider of MIT courses or problem sets.
+Topics may be familiar to digital-design courses, including MIT course material, but Bitloom is independent and not affiliated with, endorsed by, or a provider of MIT courses or problem sets.
 
 ## Capsule trailer script (30–45s)
 
@@ -34,7 +34,7 @@ Topics may be familiar to digital-design courses, including MIT course material,
 2. A workload runs. Signals pulse, Demand rises, and a bottleneck appears. VO: “Observe what it really does.”
 3. The player redesigns, predicts, tests, and opens a working slice. VO: “Redesign. Make Chip. Scale.”
 4. The same artifact moves through Play, Studio, and Classroom. VO: “One studio. One truth.”
-5. End card: Signal Foundry · Wishlist · “Build machines. Prove them.”
+5. End card: Bitloom · Wishlist · “Build machines. Prove them.”
 
 ## Tags
 

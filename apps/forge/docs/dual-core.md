@@ -1,6 +1,6 @@
 # Why did two increments leave a counter at one?
 
-Open **Dual-Core.html** offline, or select **Dual-core RV32I** in Forge. On a compact screen, open **Concurrency**. Both processors run their own program. They start with empty caches and share a zeroed 1 KiB RAM.
+Start [Bitloom locally](../../../README.md#run-locally) and open [Dual-core RV32I](http://127.0.0.1:5180/#/duo). On a compact screen, open **Concurrency**. Both processors run their own program. They start with empty caches and share a zeroed 1 KiB RAM.
 
 On a phone, choose **Core A**, **L1 A**, **Core B**, **L1 B** or **RAM** to zoom in. **Fit all** restores the overview without changing the cycle.
 

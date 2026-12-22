@@ -3,7 +3,7 @@ import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
 
-const file = pathToFileURL(resolve(import.meta.dirname, "../dist-portable/Logigood.html")).href;
+const file = pathToFileURL(resolve(import.meta.dirname, "../dist-portable/Bitloom.html")).href;
 const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
 try {
   const context = await browser.newContext({

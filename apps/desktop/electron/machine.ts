@@ -3,8 +3,9 @@ import { join } from "node:path";
 import { desktopWebPreferences } from "./security";
 
 const smoke = process.argv.includes("--machine-smoke");
-app.setName("Logigood Playtest");
-app.setPath("userData", join(app.getPath("appData"), app.getName()));
+app.setName("Bitloom Playtest");
+// Keep existing offline profiles available after the rename.
+app.setPath("userData", join(app.getPath("appData"), "Logigood Playtest"));
 if (smoke && process.platform === "darwin") app.setActivationPolicy("prohibited");
 
 async function launch() {
@@ -66,13 +67,13 @@ async function launch() {
         (await find('[data-repair][data-solved="true"] footer button')).click();
         (await find("[data-cart-cover=art]")).click();
         await find("[data-art-studio] [data-art-ops]");
-        (await find("[data-machine] nav button:first-child")).click();
+        (await find("[data-destination=learn]")).click();
         (await find("[data-cart-cover=crew]")).click();
         (await find("[data-crew] [data-crew-close]")).click();
         (await find("[data-cart-cover=loops]")).click();
         (await find("[data-loop-title] div button:last-child")).click();
         await find("[data-beat-workbench] textarea");
-        (await find("[data-machine] nav button:last-child")).click();
+        (await find("[data-destination=play]")).click();
         await find("[data-pixel-run]");
         await find("[data-daily-start]");
         (await find('[data-handheld-key="right"]')).click();
@@ -84,7 +85,7 @@ async function launch() {
         await find("[data-arcade-program] textarea");
       })()
     `);
-    console.log("Logigood offline smoke passed at #/machine");
+    console.log("Bitloom offline smoke passed at #/machine");
     app.exit(0);
   }
 }

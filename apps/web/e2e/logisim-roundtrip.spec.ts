@@ -267,7 +267,7 @@ test("shows unsupported constructs and places nothing when an import cannot be p
   );
   await expect(report.locator("[data-logisim-error]")).toHaveCount(0);
   // Valid XML is classified and shown, but an unmapped component/invalid wire
-  // cannot silently become a different Signal Foundry circuit.
+  // cannot silently become a different Bitloom circuit.
   await expect(studio).toHaveAttribute("data-component-count", "0");
   await expect(studio).toHaveAttribute("data-wire-count", "0");
 });

@@ -1,6 +1,6 @@
 {
-  "name": "Logigood — Build and debug digital circuits",
-  "short_name": "Logigood",
+  "name": "Bitloom — Build and debug digital circuits",
+  "short_name": "Bitloom",
   "description": "Learn how computers work by building them: from bits to a GPU.",
   "start_url": "./",
   "display": "standalone",

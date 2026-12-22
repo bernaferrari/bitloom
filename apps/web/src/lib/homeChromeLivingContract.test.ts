@@ -5,7 +5,7 @@ describe("home chrome stays concise around repeated product context", () => {
   it("uses task-shaped labels while preserving contextual names where needed", () => {
     expect(t("home.support", "en")).toBe("Support FAQ");
     expect(t("home.recent", "en")).toBe("Recent projects");
-    expect(t("home.welcomeAria", "en")).toMatch(/Signal Foundry/i);
+    expect(t("home.welcomeAria", "en")).toMatch(/Bitloom/i);
     expect(t("home.untitledProject", "en")).toBe("Untitled project");
     expect(t("home.campaign", "en")).toBe("Certification paths");
     expect(t("home.recovery", "en")).toBe("Recovery tools");

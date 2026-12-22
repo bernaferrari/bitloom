@@ -1,12 +1,12 @@
-# Signal Foundry — rascunho da loja Steam (pt-BR)
+# Bitloom — rascunho da loja Steam (pt-BR)
 
 ## Descrição curta (300 caracteres)
 
-Faça uma máquina funcionar. Observe sua carga real, aumente a Demanda, redesenhe, faça Make Chip e escale. Signal Foundry é um estúdio prático de sistemas digitais em que o simulador diz a verdade — um artefato, três formas de aprender: Play, Studio e Classroom.
+Faça uma máquina funcionar. Observe sua carga real, aumente a Demanda, redesenhe, faça Make Chip e escale. Bitloom é um estúdio prático de sistemas digitais em que o simulador diz a verdade — um artefato, três formas de aprender: Play, Studio e Classroom.
 
 ## Sobre este jogo
 
-Signal Foundry é um sandbox de sistemas digitais construído em torno de um ciclo simples:
+Bitloom é um sandbox de sistemas digitais construído em torno de um ciclo simples:
 
 **Faça uma máquina funcionar → observe uma carga real → aumente a Demanda → redesenhe → faça Make Chip → escale.**
 
@@ -24,9 +24,9 @@ Demanda é pressão opcional, nunca um timer de FOMO. Um display faminto é conv
 
 O progresso é local-first, com jogo offline e backup/restauração em JSON. A importação de `.circ` do Logisim é uma casca segura classificada (exata, equivalente, aproximada, opaca ou não suportada), não uma promessa de paridade total com o Logisim-evolution; nada é descartado em silêncio.
 
-Signal Foundry está em estado inicial de pré-lançamento. Recursos, equilíbrio, conteúdo e prontidão para plataformas podem mudar, e AppID Steam, assinatura e artes finais da loja ainda estão pendentes. Trate a versão atual como uma experiência em evolução, de demo/early access.
+Bitloom está em estado inicial de pré-lançamento. Recursos, equilíbrio, conteúdo e prontidão para plataformas podem mudar, e AppID Steam, assinatura e artes finais da loja ainda estão pendentes. Trate a versão atual como uma experiência em evolução, de demo/early access.
 
-Os temas podem lembrar cursos de projeto digital, inclusive materiais de cursos do MIT, mas Signal Foundry é independente e não é afiliado, endossado pelo MIT nem oferece cursos ou problem sets do MIT.
+Os temas podem lembrar cursos de projeto digital, inclusive materiais de cursos do MIT, mas Bitloom é independente e não é afiliado, endossado pelo MIT nem oferece cursos ou problem sets do MIT.
 
 ## Roteiro do trailer cápsula (30–45s)
 
@@ -34,7 +34,7 @@ Os temas podem lembrar cursos de projeto digital, inclusive materiais de cursos 
 2. Uma carga roda. Sinais pulsam, a Demanda sobe e um gargalo aparece. VO: “Observe o que ela realmente faz.”
 3. O jogador redesenha, prevê, testa e abre uma fatia que funciona. VO: “Redesenhe. Faça Make Chip. Escale.”
 4. O mesmo artefato passa por Play, Studio e Classroom. VO: “Um estúdio. Uma verdade.”
-5. Card final: Signal Foundry · Wishlist · “Construa máquinas. Prove-as.”
+5. Card final: Bitloom · Wishlist · “Construa máquinas. Prove-as.”
 
 ## Tags
 

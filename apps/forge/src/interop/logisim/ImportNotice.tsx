@@ -39,7 +39,7 @@ export function ImportNotice() {
             ? "Couldn’t export to Logisim"
             : report.errors.length
               ? "Incomplete Logisim circuit"
-              : "Ready to open in Logigood"}
+              : "Ready to open in Bitloom"}
         </h3>
         <p>
           {!project

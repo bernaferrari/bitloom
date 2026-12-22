@@ -23,6 +23,10 @@ import {
   rendererContentSecurityPolicy,
 } from "./security";
 
+// Keep the original Chromium profile for existing desktop installations.
+const previousProfile = join(app.getPath("appData"), "Signal Foundry");
+if (app.isPackaged && existsSync(previousProfile)) app.setPath("userData", previousProfile);
+
 const isDev = isDesktopDevMode(app.isPackaged);
 const isSmoke = process.argv.includes("--signal-foundry-smoke");
 let steamClient: SteamworksClient = createSteamworksClient();
@@ -64,7 +68,7 @@ function createWindow(): BrowserWindow {
     height: 840,
     minWidth: 900,
     minHeight: 600,
-    title: "Signal Foundry",
+    title: "Bitloom",
     backgroundColor: "#0c0e12",
     show: !isSmoke,
     webPreferences: {
@@ -136,7 +140,7 @@ app.whenReady().then(() => {
     if (!owner) return { ok: false, error: "Window unavailable" };
     try {
       const result = await dialog.showSaveDialog(owner, {
-        title: "Save Signal Foundry file",
+        title: "Save Bitloom file",
         defaultPath: valid.name,
         buttonLabel: "Save",
       });
@@ -160,9 +164,9 @@ app.whenReady().then(() => {
     if (!owner) return { ok: false, error: "Window unavailable" };
     try {
       const result = await dialog.showOpenDialog(owner, {
-        title: "Open Signal Foundry file",
+        title: "Open Bitloom file",
         properties: ["openFile"],
-        filters: [{ name: "Signal Foundry circuits", extensions: ["json", "circ"] }],
+        filters: [{ name: "Bitloom circuits", extensions: ["json", "circ"] }],
       });
       if (result.canceled || !result.filePaths[0]) return null;
       const filePath = result.filePaths[0];

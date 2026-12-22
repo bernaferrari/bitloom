@@ -226,9 +226,9 @@ if (mode === "score") {
     "participants. Automatic checks only. Review submitted circuits and explanations.",
   );
   console.table(
-    summary.tasks.map(({ logigood, logisim, ...row }) => ({
+    summary.tasks.map(({ bitloom, logisim, ...row }) => ({
       ...row,
-      passedLogigood: logigood.passed,
+      passedBitloom: bitloom.passed,
       passedLogisim: logisim.passed,
     })),
   );

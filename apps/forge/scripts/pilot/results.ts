@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 
 export const tasks = ["build", "understand", "debug"] as const;
 export type Task = (typeof tasks)[number];
-type Tool = "Logigood" | "Logisim";
+type Tool = "Bitloom" | "Logisim";
 
 export function assignment(id: number, index: number, legacy = false) {
   const second = index >= 3;
@@ -11,7 +11,7 @@ export function assignment(id: number, index: number, legacy = false) {
   return {
     task: tasks["bud".indexOf(order[index % 3]!)]!,
     variant: (id - 1) % 4 < 2 !== second ? "A" : "B",
-    tool: ((id - 1) % 2 === 0) !== second ? "Logigood" : "Logisim",
+    tool: ((id - 1) % 2 === 0) !== second ? "Bitloom" : "Logisim",
   };
 }
 export type Result = {
@@ -34,7 +34,7 @@ export function validateSession(input: unknown, study: string, file: string) {
   // JSON comes from an offline session. Check the entire schedule before
   // opening a single attachment or using any ratings.
   assert(input && typeof input === "object" && "rows" in input && "id" in input, file);
-  const { rows, id } = input;
+  const { rows: rawRows, id } = input;
   assert(
     typeof id === "number" &&
       Number.isSafeInteger(id) &&
@@ -43,7 +43,11 @@ export function validateSession(input: unknown, study: string, file: string) {
       file === "participant-" + id + ".json",
     file,
   );
-  assert(Array.isArray(rows) && rows.length === 6, file);
+  assert(Array.isArray(rawRows) && rawRows.length === 6, file);
+  // Earlier kits recorded the old editor name. Keep task order and all ratings intact.
+  const rows = rawRows.map((row) => (row?.tool === "Logigood" ? { ...row, tool: "Bitloom" } : row));
+  const previous =
+    "previous" in input ? (input.previous === "Logigood" ? "Bitloom" : input.previous) : undefined;
   const legacy = !("format" in input) && !("study" in input) && study === "pipeline";
   if (!legacy) {
     assert(
@@ -55,8 +59,7 @@ export function validateSession(input: unknown, study: string, file: string) {
       file,
     );
     assert(
-      "previous" in input &&
-        ["Logigood", "Logisim", "Both", "Neither"].some((v) => input.previous === v),
+      "previous" in input && ["Bitloom", "Logisim", "Both", "Neither"].some((v) => previous === v),
       file,
     );
   }
@@ -94,7 +97,7 @@ export function validateSession(input: unknown, study: string, file: string) {
     rows,
     legacy,
     experience: !legacy && "experience" in input ? String(input.experience) : "unknown",
-    previous: !legacy && "previous" in input ? String(input.previous) : "unknown",
+    previous: !legacy && "previous" in input ? String(previous) : "unknown",
   };
 }
 
@@ -115,7 +118,7 @@ function summarize(records: Result[]) {
       pair[r.tool] = r;
       byId.set(r.id, pair);
     }
-    const pairs = [...byId.values()].map(({ Logigood: a, Logisim: b }) => {
+    const pairs = [...byId.values()].map(({ Bitloom: a, Logisim: b }) => {
       assert(a && b, "Incomplete pair");
       return { a, b };
     });
@@ -138,17 +141,17 @@ function summarize(records: Result[]) {
     }
     return {
       task,
-      logigood: toolCounts("Logigood"),
+      bitloom: toolCounts("Bitloom"),
       logisim: toolCounts("Logisim"),
       needsReview: pairs.length - reviewed.length,
       paired: reviewed.length,
       bothPassed: both.length,
-      onlyLogigood: reviewed.filter(({ a, b }) => a.passed && !b.passed).length,
+      onlyBitloom: reviewed.filter(({ a, b }) => a.passed && !b.passed).length,
       onlyLogisim: reviewed.filter(({ a, b }) => b.passed && !a.passed).length,
       neither: reviewed.filter(({ a, b }) => !a.passed && !b.passed).length,
-      secondsSavedWithLogigoodWhenBothPass: median(both.map(({ a, b }) => b.seconds - a.seconds)),
-      logigoodMinusLogisimEase: median(pairs.map(({ a, b }) => a.ease - b.ease)),
-      logigoodMinusLogisimEnjoyment: median(pairs.map(({ a, b }) => a.fun - b.fun)),
+      secondsSavedWithBitloomWhenBothPass: median(both.map(({ a, b }) => b.seconds - a.seconds)),
+      bitloomMinusLogisimEase: median(pairs.map(({ a, b }) => a.ease - b.ease)),
+      bitloomMinusLogisimEnjoyment: median(pairs.map(({ a, b }) => a.fun - b.fun)),
       unassistedPairs: ratings.filter(({ a, b }) => a.assistance === 0 && b.assistance === 0)
         .length,
     };

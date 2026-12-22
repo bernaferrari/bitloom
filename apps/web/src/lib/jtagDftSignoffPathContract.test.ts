@@ -31,7 +31,7 @@ describe("JTAG/DFT/signoff path depth", () => {
       );
     }
 
-    expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device/i);
+    expect(t("welcome.body", "en")).toMatch(/Bitloom|Living Device/i);
 
     const sample = pathQuizItemByBankId("path.jtag_idcode_bypass");
     expect(sample).toBeTruthy();

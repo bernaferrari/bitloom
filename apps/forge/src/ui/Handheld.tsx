@@ -105,7 +105,7 @@ export function Handheld({
               <path d="M3 4v12q0 5 5 5h8M10 4v6q0 4 4 4h7" />
               <circle cx="20" cy="5" r="2" fill="currentColor" stroke="none" />
             </svg>
-            Logigood
+            Bitloom
           </div>
         </div>
         <span data-handheld-led="" aria-hidden="true" />

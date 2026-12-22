@@ -29,13 +29,13 @@ await writeFile(
   resolve(dir, "package.json"),
   JSON.stringify(
     {
-      name: "logigood-playtest",
-      productName: "Logigood Playtest",
+      name: "bitloom-playtest",
+      productName: "Bitloom Playtest",
       private: true,
       version,
       main: "main.cjs",
       description: "Offline circuit playground",
-      author: "Logigood contributors",
+      author: "Bitloom contributors",
     },
     null,
     2,

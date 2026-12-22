@@ -40,8 +40,8 @@ describe("tournament/VLIW/prefetch/victim coverage + living-lab pref density", (
     }
 
 
-    expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device/i);
-    expect(t("welcome.body", "pt-BR")).toMatch(/Signal Foundry|Dispositivo Vivo/i);
+    expect(t("welcome.body", "en")).toMatch(/Bitloom|Living Device/i);
+    expect(t("welcome.body", "pt-BR")).toMatch(/Bitloom|Dispositivo Vivo/i);
 
     for (const key of [
       "computer_org",

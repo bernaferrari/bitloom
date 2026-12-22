@@ -32,7 +32,7 @@ describe("systems/reliability path depth + FAQ SRT/Amdahl tokens", () => {
       );
     }
 
-    expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device/i);
+    expect(t("welcome.body", "en")).toMatch(/Bitloom|Living Device/i);
 
     const sample = pathQuizItemByBankId("path.amdahl_speedup");
     expect(sample).toBeTruthy();

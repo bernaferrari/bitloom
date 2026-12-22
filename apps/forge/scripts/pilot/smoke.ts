@@ -28,7 +28,7 @@ try {
           editor.setDefaultTimeout(5000);
           const pageErrors: string[] = [];
           editor.on("pageerror", (e) => pageErrors.push(e.message));
-          await editor.goto(pathToFileURL(join(dir, "Logigood.html")).href + "#/");
+          await editor.goto(pathToFileURL(join(dir, "Bitloom.html")).href + "#/");
           const [picker] = await Promise.all([
             editor.waitForEvent("filechooser"),
             editor.getByRole("button", { name: "Open file", exact: true }).first().click(),
@@ -92,7 +92,7 @@ try {
                   name,
                   mimeType: "application/octet-stream",
                   buffer:
-                    dual && task === "debug" && tool === "Logigood"
+                    dual && task === "debug" && tool === "Bitloom"
                       ? repaired.get(variant)!
                       : Buffer.from(board),
                 });
@@ -126,12 +126,12 @@ try {
         assert.equal(item.bothPassed, 1, JSON.stringify(item));
         assert.equal(item.neither, 1);
         assert.equal(item.needsReview, 0);
-        assert(item.secondsSavedWithLogigoodWhenBothPass != null);
+        assert(item.secondsSavedWithBitloomWhenBothPass != null);
       }
       assert.equal(
         report.tasks.reduce(
-          (n: number, r: { logigood: { timeouts: number }; logisim: { timeouts: number } }) =>
-            n + r.logigood.timeouts + r.logisim.timeouts,
+          (n: number, r: { bitloom: { timeouts: number }; logisim: { timeouts: number } }) =>
+            n + r.bitloom.timeouts + r.logisim.timeouts,
           0,
         ),
         1,

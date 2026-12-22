@@ -6,7 +6,7 @@ import { strict as assert } from "node:assert";
 const base = resolve(import.meta.dirname, "../..");
 assert(process.argv[2], "Provide a new study directory");
 const dest = resolve(process.argv[2]);
-const app = resolve(process.argv[3] ?? join(base, "dist-portable/Logigood.html"));
+const app = resolve(process.argv[3] ?? join(base, "dist-portable/Bitloom.html"));
 assert(
   readFileSync(app, "utf8").includes("Invalidate peer copies"),
   "Rebuild the portable editor first",
@@ -22,7 +22,7 @@ for (const name of ["Pipeline", "Shared"]) {
     ...(name === "Shared" ? ["--duo"] : []),
   );
 }
-copyFileSync(app, join(dest, "Logigood.html"));
+copyFileSync(app, join(dest, "Bitloom.html"));
 for (const name of ["README.md", "index.html"])
   copyFileSync(
     join(import.meta.dirname, name === "index.html" ? "start.html" : name),

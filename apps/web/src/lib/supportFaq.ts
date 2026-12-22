@@ -54,7 +54,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "mit",
     q: "Is this affiliated with MIT?",
-    a: "No. Signal Foundry is an independent project. It uses public digital-design ideas, but it is not MIT software, coursework, or an endorsement.",
+    a: "No. Bitloom is an independent project. It uses public digital-design ideas, but it is not MIT software, coursework, or an endorsement.",
   },
   {
     id: "emptyEndgame",
@@ -125,7 +125,7 @@ const PT: Record<SupportFaqId, Pick<SupportFaqItem, "q" | "a">> = {
   },
   mit: {
     q: "Este projeto tem vínculo com o MIT?",
-    a: "Não. O Signal Foundry é um projeto independente. Ele usa ideias públicas de design digital, mas não é software, material de curso ou endosso do MIT.",
+    a: "Não. O Bitloom é um projeto independente. Ele usa ideias públicas de design digital, mas não é software, material de curso ou endosso do MIT.",
   },
   emptyEndgame: {
     q: "Terminou a tarefa ou o projeto atual?",

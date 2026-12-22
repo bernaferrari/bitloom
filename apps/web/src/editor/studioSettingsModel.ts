@@ -171,7 +171,7 @@ export function studioVersionLine(
   } | null,
   webSuffix: string,
 ): string {
-  const base = "Signal Foundry v0.1.0";
+  const base = "Bitloom v0.1.0";
   if (!desktopInfo) return `${base}${webSuffix}`;
   return `${base} · ${desktopInfo.name ?? "desktop"} ${desktopInfo.version ?? ""} (${desktopInfo.platform ?? ""})`;
 }

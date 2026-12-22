@@ -5,8 +5,8 @@ describe("player brand source", () => {
   it("keeps localized player copy together without changing the active name", () => {
     const locales: BrandLocale[] = ["en", "pt-BR"];
 
-    expect(PLAYER_BRAND.name).toBe("Signal Foundry");
-    expect(PLAYER_BRAND.monogram).toBe("SF");
+    expect(PLAYER_BRAND.name).toBe("Bitloom");
+    expect(PLAYER_BRAND.monogram).toBe("BL");
     for (const locale of locales) {
       const brand = playerBrand(locale);
       expect(brand.name).toBe(PLAYER_BRAND.name);

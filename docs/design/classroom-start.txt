@@ -1,9 +1,9 @@
-LOGIGOOD  /  01
+BITLOOM  /  01
 English  ·  Português  ·  हिन्दी
 
 ENGLISH
 
-Unzip the folder and open Logigood.html in a desktop browser. You can play offline.
+Unzip the folder and open Bitloom.html in a desktop browser. You can play offline.
 Use the globe to change languages. Try the puzzle before watching the video.
 
 01   One gate is wrong
@@ -36,7 +36,7 @@ computers or moving the game. A shared computer may also share browser saves.
 
 PORTUGUÊS
 
-Extraia a pasta e abra Logigood.html no navegador do computador. Funciona sem internet.
+Extraia a pasta e abra Bitloom.html no navegador do computador. Funciona sem internet.
 Use o globo para escolher o idioma. Tente resolver o desafio antes de ver o vídeo.
 
 01   Uma porta está errada
@@ -70,7 +70,7 @@ pode ter acesso às mesmas partidas.
 
 हिन्दी
 
-फ़ोल्डर को अनज़िप करो और कंप्यूटर के ब्राउज़र में Logigood.html खोलो। इंटरनेट की ज़रूरत नहीं है।
+फ़ोल्डर को अनज़िप करो और कंप्यूटर के ब्राउज़र में Bitloom.html खोलो। इंटरनेट की ज़रूरत नहीं है।
 भाषा बदलने के लिए ग्लोब चुनो। वीडियो देखने से पहले खुद पहेली हल करने की कोशिश करो।
 
 01   एक गेट गलत है

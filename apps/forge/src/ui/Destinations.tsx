@@ -73,11 +73,12 @@ export function Destinations({
     ],
   ] as const;
   return (
-    <nav data-destinations="" aria-label="Logigood">
+    <nav data-destinations="" aria-label="Bitloom">
       {items.map(([key, label, Icon, action]) => (
         <button
           type="button"
           key={key}
+          data-destination={key}
           onClick={action}
           aria-current={current === key ? "page" : undefined}
         >

@@ -4,7 +4,7 @@ test("go from the console to an editable pixel and keep its evidence while traci
   page,
 }) => {
   await page.goto("/#/machine");
-  const nav = page.getByRole("navigation", { name: "Logigood" });
+  const nav = page.getByRole("navigation", { name: "Bitloom" });
   await expect(nav.getByRole("button")).toHaveText(["Play", "Learn", "Build", "Teach"]);
   await expect(page.getByRole("button", { name: "Open file", exact: true })).toBeVisible();
   await page.locator("[data-cart-cover=art]").click();
@@ -112,7 +112,7 @@ test("explain the exact nested output of the second copy of a chip", async ({ pa
   await page.locator('[data-part="B"] .interactive').click();
   await page.locator('[data-part="Y"] [data-light-state]').click({ force: true });
   const trace = page.locator("[data-output-trace]");
-  await trace.getByRole("button", { name: /second · result/ }).click();
+  await trace.getByRole("button", { name: /second\.result/ }).click();
   await expect(trace).toContainText("NOT 1 → 0");
   await expect(trace.locator("h4")).toBeFocused();
 });

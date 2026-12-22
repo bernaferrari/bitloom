@@ -2,7 +2,7 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const release = join(process.cwd(), "release");
-console.log("Signal Foundry · Steam pack stub");
+console.log("Bitloom · Steam pack stub");
 console.log("1) Build output:", release, existsSync(release) ? "OK" : "MISSING");
 if (existsSync(release)) {
   for (const name of readdirSync(release)) {
@@ -13,7 +13,7 @@ if (existsSync(release)) {
 }
 console.log("2) Upload the unpacked dir to SteamPipe (depot content root).");
 console.log("3) Map achievement ids from apps/web/src/lib/achievements.ts → Steamworks.");
-console.log("4) Set launch option to Signal Foundry binary inside the depot.");
+console.log("4) Set launch option to Bitloom binary inside the depot.");
 console.log("Signing/notarization still required for public Mac/Windows store builds.");
 
 // Runtime paths (desktop):

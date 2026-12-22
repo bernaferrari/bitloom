@@ -9,7 +9,7 @@ import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const require = createRequire("/Users/bernardoferrari/Downloads/logigood/apps/forge/package.json");
+const require = createRequire(import.meta.url);
 const { chromium } = require("@playwright/test");
 
 const arg = (name, fallback) => {
@@ -17,7 +17,7 @@ const arg = (name, fallback) => {
   return i >= 0 ? process.argv[i + 1] : fallback;
 };
 const URL_ = arg("--url", "http://localhost:5180/");
-const OUT = arg("--out", "/Users/bernardoferrari/Downloads/logigood/.local/perf");
+const OUT = arg("--out", join(import.meta.dirname, "../../../../.local/perf"));
 const ONLY = arg("--only", "");
 const LABEL = arg("--label", "after");
 const TRACE = process.argv.includes("--trace");

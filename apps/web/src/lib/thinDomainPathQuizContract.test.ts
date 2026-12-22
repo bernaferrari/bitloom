@@ -46,7 +46,7 @@ describe("thin-domain path quiz fill + progress/hierarchy/store graft", () => {
     ).toBe(true);
 
 
-    expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device/i);
-    expect(t("welcome.body", "pt-BR")).toMatch(/Signal Foundry|Dispositivo Vivo/i);
+    expect(t("welcome.body", "en")).toMatch(/Bitloom|Living Device/i);
+    expect(t("welcome.body", "pt-BR")).toMatch(/Bitloom|Dispositivo Vivo/i);
   });
 });

@@ -63,7 +63,7 @@ export function circuitToStarlarkSource(
   comps: readonly { typeId: string; x: number; y: number; label?: string }[],
   wires: readonly { points: number[] }[],
 ): string {
-  const lines: string[] = ['comment("exported from Signal Foundry")'];
+  const lines: string[] = ['comment("exported from Bitloom")'];
   for (const c of comps) {
     const name = c.label ? `, name = ${JSON.stringify(c.label)}` : "";
     lines.push(`place(${JSON.stringify(c.typeId)}, ${c.x}, ${c.y}${name})`);

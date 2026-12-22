@@ -1,7 +1,7 @@
 import type { Circuit, Project } from "../model/types";
 
 /**
- * Portable saves include Forge projects and local Logigood console progress.
+ * Portable saves include Forge projects and local Bitloom console progress.
  * - The save format has a version; upgrades run as migrations, and a full snapshot is taken
  *   before any migration touches anything.
  * - Once a day a backup is kept, so "restore yesterday" always works.

@@ -170,7 +170,7 @@ export function ConsoleMap({
         <div data-pcb="">
           <Traces />
           <div data-silkscreen="">
-            LG–01 <span>LOGIGOOD</span> REV. 1
+            BL–01 <span>BITLOOM</span> REV. 1
           </div>
           <div data-packages="">
             {catalog.map((c, i) => {

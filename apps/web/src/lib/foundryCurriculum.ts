@@ -1,5 +1,5 @@
 /**
- * Signal Foundry — MIT 6.1910–aligned readiness blueprint (Gate 1 / Signal Foundry).
+ * Bitloom — MIT 6.1910–aligned readiness blueprint (Gate 1 / Bitloom).
  * This is an internal competency model, not MIT credit or endorsement.
  */
 import signalFoundryCapsuleRecords from "./content-data/signal-foundry-capsules.json" with { type: "json" };
@@ -661,7 +661,7 @@ export type ChallengeCapsule = {
   relatedIds?: string[];
 };
 
-/** Signal Foundry campaign capsules (Gate 1 vertical slice). */
+/** Bitloom campaign capsules (Gate 1 vertical slice). */
 export const SIGNAL_FOUNDRY: ChallengeCapsule[] = signalFoundryCapsuleRecords as ChallengeCapsule[];
 
 export function domainById(id: string): Domain | undefined {

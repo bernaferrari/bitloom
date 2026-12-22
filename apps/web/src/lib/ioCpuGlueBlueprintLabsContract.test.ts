@@ -61,6 +61,6 @@ describe("I/O + CPU-glue blueprint living labs", () => {
     const fsmLive = livingLabsForWeakDomains(["fsm"], 5).map((l) => l.missionId);
     expect(fsmLive.some((id) => /mutex|edge|gray|traffic|seq|toggle/.test(id))).toBe(true);
 
-    expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device/i);
+    expect(t("welcome.body", "en")).toMatch(/Bitloom|Living Device/i);
   });
 });

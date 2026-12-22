@@ -544,7 +544,7 @@ const outDir = join(root, ".local");
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "steam-readiness.json"), JSON.stringify(report, null, 2));
 
-console.log("Signal Foundry · Steam readiness");
+console.log("Bitloom · Steam readiness");
 for (const x of ok) console.log("  OK   ", x);
 for (const x of warnings) console.log("  WARN ", x);
 for (const x of blockers) console.log("  BLOCK", x);

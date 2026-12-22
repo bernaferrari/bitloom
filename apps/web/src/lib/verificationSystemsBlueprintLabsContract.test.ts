@@ -57,6 +57,6 @@ describe("verification/systems blueprint living labs", () => {
       memLive.some((id) => /tag-hit|cache-hit|mem-bit|regfile|rom|ready-valid|handshake/.test(id)),
     ).toBe(true);
 
-    expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device|Make Chip/i);
+    expect(t("welcome.body", "en")).toMatch(/Bitloom|Living Device|Make Chip/i);
   });
 });

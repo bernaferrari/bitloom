@@ -12,10 +12,10 @@
  *
  * That writes unpacked applications under apps/desktop/release/ (host arch only;
  * the dmg/AppImage/nsis artifacts are plain files in release/ and are ignored):
- *   macOS (dir, arm64 build): mac-arm64/Signal Foundry.app/Contents/MacOS/Signal Foundry
- *   macOS (dir, x64 build):   mac/Signal Foundry.app/Contents/MacOS/Signal Foundry
- *   Linux (dir, x64):         linux-unpacked/signal-foundry  (or "Signal Foundry")
- *   Windows (dir, x64):       win-unpacked/Signal Foundry.exe
+ *   macOS (dir, arm64 build): mac-arm64/Bitloom.app/Contents/MacOS/Bitloom
+ *   macOS (dir, x64 build):   mac/Bitloom.app/Contents/MacOS/Bitloom
+ *   Linux (dir, x64):         linux-unpacked/bitloom  (or "Bitloom")
+ *   Windows (dir, x64):       win-unpacked/Bitloom.exe
  *
  * Runtime contract (apps/desktop/electron/main.ts): the executable is spawned
  * with `--signal-foundry-smoke --no-sandbox` and must print
@@ -36,11 +36,11 @@ const release = join(root, "apps/desktop/release");
 
 /** Canonical electron-builder `dir` layouts this smoke accepts, per platform. */
 const CANONICAL_DIR_LAYOUTS = [
-  "mac-arm64/Signal Foundry.app/Contents/MacOS/Signal Foundry",
-  "mac/Signal Foundry.app/Contents/MacOS/Signal Foundry",
-  "linux-unpacked/signal-foundry",
-  "linux-unpacked/Signal Foundry",
-  "win-unpacked/Signal Foundry.exe",
+  "mac-arm64/Bitloom.app/Contents/MacOS/Bitloom",
+  "mac/Bitloom.app/Contents/MacOS/Bitloom",
+  "linux-unpacked/bitloom",
+  "linux-unpacked/Bitloom",
+  "win-unpacked/Bitloom.exe",
 ];
 
 // Prefer the canonical layouts, then fall back to scanning release/
@@ -51,10 +51,10 @@ if (existsSync(release)) {
     if (!directory.isDirectory()) continue;
     const folder = join(release, directory.name);
     candidates.push(
-      join(folder, "signal-foundry"),
-      join(folder, "Signal Foundry"),
-      join(folder, "Signal Foundry.app", "Contents", "MacOS", "Signal Foundry"),
-      join(folder, "Signal Foundry.exe"),
+      join(folder, "bitloom"),
+      join(folder, "Bitloom"),
+      join(folder, "Bitloom.app", "Contents", "MacOS", "Bitloom"),
+      join(folder, "Bitloom.exe"),
     );
   }
 }

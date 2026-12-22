@@ -342,7 +342,7 @@ describe("HomePage destinations", () => {
     expect(recovery?.querySelector("[data-home-backup-import]")).not.toBeNull();
     expect(recovery?.querySelector<HTMLDetailsElement>(".cs-recovery-danger")?.open).toBe(false);
     expect(recovery?.textContent).toContain(
-      "Choose a Signal Foundry backup to bring your saved work back.",
+      "Choose a Bitloom backup to bring your saved work back.",
     );
     expect(recovery?.textContent).not.toMatch(/JSON file|validates projects|destructive/i);
   });

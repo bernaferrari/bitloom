@@ -19,7 +19,7 @@ describe("shell chrome i18n", () => {
     }
     expect(t("shell.commandPaletteAria", "en")).toBe("Command palette");
     expect(t("shell.commandPaletteAria", "pt-BR")).toBe("Paleta de comandos");
-    expect(t("shell.homeAria", "en")).toMatch(/Signal Foundry|home/i);
+    expect(t("shell.homeAria", "en")).toMatch(/Bitloom|home/i);
     expect(t("shell.analytics", "pt-BR")).toMatch(/Análises|analises/i);
   });
 });

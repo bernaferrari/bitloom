@@ -1,7 +1,7 @@
 "AppBuild"
 {
   "AppID" "0"
-  "Desc" "Signal Foundry depot build — set AppID after Steamworks partner setup"
+  "Desc" "Bitloom depot build — set AppID after Steamworks partner setup"
   "ContentRoot" "..\\release"
   "BuildOutput" ".\\output\\"
   "Depots"

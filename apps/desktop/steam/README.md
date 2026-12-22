@@ -85,10 +85,10 @@ files in `release/` are ignored by the smoke):
 
 | Platform            | Executable the smoke accepts                                 |
 | ------------------- | ------------------------------------------------------------ |
-| macOS (arm64 build) | `mac-arm64/Signal Foundry.app/Contents/MacOS/Signal Foundry` |
-| macOS (x64 build)   | `mac/Signal Foundry.app/Contents/MacOS/Signal Foundry`       |
-| Linux (x64)         | `linux-unpacked/signal-foundry` (or `Signal Foundry`)        |
-| Windows (x64)       | `win-unpacked/Signal Foundry.exe`                            |
+| macOS (arm64 build) | `mac-arm64/Bitloom.app/Contents/MacOS/Bitloom` |
+| macOS (x64 build)   | `mac/Bitloom.app/Contents/MacOS/Bitloom`       |
+| Linux (x64)         | `linux-unpacked/bitloom` (or `Bitloom`)        |
+| Windows (x64)       | `win-unpacked/Bitloom.exe`                            |
 
 Runtime contract: the executable is spawned with `--signal-foundry-smoke
 --no-sandbox` and must print `desktop launch smoke: renderer loaded` on stdout

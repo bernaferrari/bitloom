@@ -105,12 +105,8 @@ export function TopBar({
         aria-label={t("top.home")}
         onClick={() => editor.set({ screen: "home" })}
       >
-        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-          <rect width="32" height="32" rx="9" fill="var(--accent)" />
-          <path d="M8 8v12a4 4 0 0 0 4 4h7M14 8v7a3 3 0 0 0 3 3h7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" fill="none" />
-          <circle cx="23" cy="9" r="3" fill="currentColor" />
-        </svg>
-        <strong>Logigood</strong>
+        <img src="./icon.svg" alt="" width="26" height="26" />
+        <strong>Bitloom</strong>
       </button>
       {fromCourse && (
         <button

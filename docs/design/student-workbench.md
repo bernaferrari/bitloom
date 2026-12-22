@@ -1,4 +1,4 @@
-# Logigood student workbench
+# Bitloom student workbench
 
 A student should be able to explain why a circuit works, change it, and prove it still works. The most useful design test is watching a student fix a mistake without help.
 

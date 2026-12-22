@@ -28,8 +28,8 @@ describe("extended ILP/SIMD/predictor/cache path depth + store/FAQ coverage", ()
 
     const pipe = CURRICULUM_STAGES.find((s) => s.id === "pipeline")!;
     expect(pipe.blurb + " " + pipe.narrative).toMatch(/ILP|SIMD|tournament|Gate-2/i);
-    expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device/i);
-    expect(t("welcome.body", "pt-BR")).toMatch(/Signal Foundry|Dispositivo Vivo/i);
+    expect(t("welcome.body", "en")).toMatch(/Bitloom|Living Device/i);
+    expect(t("welcome.body", "pt-BR")).toMatch(/Bitloom|Dispositivo Vivo/i);
 
     const sample = pathQuizItemByBankId("path.vliw_bundle");
     expect(sample).toBeTruthy();

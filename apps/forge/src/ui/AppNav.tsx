@@ -26,7 +26,7 @@ export function AppNav({ current }: { current: Page }) {
         title={t("top.home")}
       >
         <img src="./icon.svg" alt="" width={26} height={26} />
-        <span className="cs-app-nav-wordmark">Logigood</span>
+        <span className="cs-app-nav-wordmark">Bitloom</span>
       </button>
       <Destinations
         current={

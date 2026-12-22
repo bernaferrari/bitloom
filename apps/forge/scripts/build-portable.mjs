@@ -43,5 +43,5 @@ if (page.includes('src="/src/main.tsx"') || page.length < scripts[0].code.length
   throw new Error("Missing entry script");
 const folder = resolve(root, "dist-portable");
 await mkdir(folder, { recursive: true });
-await writeFile(resolve(folder, "Logigood.html"), page);
-console.log("Portable game saved in dist-portable/Logigood.html");
+await writeFile(resolve(folder, "Bitloom.html"), page);
+console.log("Portable game saved in dist-portable/Bitloom.html");

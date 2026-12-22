@@ -63,6 +63,6 @@ describe("host-fabric/SoC blueprint living labs", () => {
     expect(t("chrome.controllerTipSupport", "pt-BR")).toMatch(/^Lei:/);
 
     expect(t("welcome.title", "en")).toMatch(/Build.+working circuit/i);
-    expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device|Make Chip/i);
+    expect(t("welcome.body", "en")).toMatch(/Bitloom|Living Device|Make Chip/i);
   });
 });

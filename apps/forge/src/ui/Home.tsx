@@ -192,7 +192,7 @@ export function Home() {
         <header className="cs-home-top">
           <span className="cs-home-brand">
             <img src="./icon.svg" alt="" width={28} height={28} />
-            <span>Logigood</span>
+            <span>Bitloom</span>
           </span>
           <span className="cs-home-spacer" />
           <Destinations />

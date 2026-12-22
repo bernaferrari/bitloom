@@ -38,7 +38,7 @@ jobs:
           export LOGISIM_JAR="$RUNNER_TEMP/logisim-evolution-4.1.0-all.jar"
           curl --fail --location --retry 3 --output "$LOGISIM_JAR" https://github.com/logisim-evolution/logisim-evolution/releases/download/v4.1.0/logisim-evolution-4.1.0-all.jar
           pnpm --dir apps/forge exec vitest run src/interop/logisim
-      - name: Build Logigood and verify the console, repair, sharing and recovery
+      - name: Build Bitloom and verify the console, repair, sharing and recovery
         run: |
           pnpm build:forge
           pnpm --filter @signal-foundry/forge exec playwright install chromium

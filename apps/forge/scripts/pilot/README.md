@@ -4,16 +4,16 @@ This is an offline pilot for comparing the same circuit tasks in two editors. Th
 
 ## Before a session
 
-- Use one computer, viewport, input device and language. Install Logisim Evolution 4.1.0 separately. Logigood is the included HTML file. Give both editors equal practice on a separate circuit, including open, step, reset, undo and saving a new copy.
+- Use one computer, viewport, input device and language. Install Logisim Evolution 4.1.0 separately. Bitloom is the included HTML file. Give both editors equal practice on a separate circuit, including open, step, reset, undo and saving a new copy.
 - Explain the data collected, who can see it, the deletion date and how to withdraw. Obtain informed consent. Use only assigned numbers and study projects. Keep names, identifying details and personal circuits out of the files. Allow breaks and withdrawal. The timer makes no uploads. The downloaded JSON includes full circuit files and free text.
 - Choose one track per person. Use separate private response folders and fresh participants for each track. Randomly assign numbers within consecutive blocks of four within a track. Each block balances first editor and first variant. Over 24 numbers the six possible task orders each occur four times. This is an assignment scheme, not a sample size calculation.
 - Give all participants the same introduction. Record interruptions or assistance separately. No solution hints. Allow built-in help, alternate valid solutions and Undo. If asked for help, start by asking what they are trying to do.
 
 ## During a session
 
-The participant enters the assigned number on the track page. Have the facilitator prepare each file out of view so neither editor gives the participant clues before timing. Use Open file on the Logigood home page and File → Open in Logisim. Dismiss any legacy format warning. Pause and reset to cycle zero in both editors before starting each timer. Logigood may initially seek to a diagnostic event. Its built-in trace remains available after reset.
+The participant enters the assigned number on the track page. Have the facilitator prepare each file out of view so neither editor gives the participant clues before timing. Use Open file on the Bitloom home page and File → Open in Logisim. Dismiss any legacy format warning. Pause and reset to cycle zero in both editors before starting each timer. Bitloom may initially seek to a diagnostic event. Its built-in trace remains available after reset.
 
-Reveal the prepared editor when the participant starts the timer. Save a fresh circuit before selecting Finish task. Use Download file in Logigood or Save As in Logisim. Understanding tasks use three numbers instead of a file. Allow up to ten minutes per task. Attachments, help ratings, ease, enjoyment and optional explanations follow the timer. Close without downloading to abandon the session. Only transfer the downloaded file after confirming permission. Store files securely and clear the test browser and downloads between sessions.
+Reveal the prepared editor when the participant starts the timer. Save a fresh circuit before selecting Finish task. Use Download file in Bitloom or Save As in Logisim. Understanding tasks use three numbers instead of a file. Allow up to ten minutes per task. Attachments, help ratings, ease, enjoyment and optional explanations follow the timer. Close without downloading to abandon the session. Only transfer the downloaded file after confirming permission. Store files securely and clear the test browser and downloads between sessions.
 
 ## Scoring
 
@@ -27,7 +27,7 @@ node Review/score.mjs score /absolute/path/to/shared-responses --duo
 
 The scorer writes `scored.json` and `summary.json` into the selected folder. Keep these private. It rejects incomplete, misordered or mixed-protocol submissions. Version 1 pipeline data can be scored separately. A response that cannot be simulated needs manual review. It is excluded from paired success and timing. Early stops and timeouts are failures. Report these separately.
 
-Primary outcome is paired success for each task. Review all circuits and explanations against the rubric below before interpreting the automatic checks. Keep adjudicated outcomes separate. Timing uses only pairs that passed in both editors. Positive seconds saved means Logigood was faster. Positive paired rating differences favor Logigood. Ratings include stopped tasks. Check the first-editor groups, prior use, experience, unassisted success and missing data. Avoid publishing identifiable subgroups. Report raw counts and uncertainty before drawing conclusions.
+Primary outcome is paired success for each task. Review all circuits and explanations against the rubric below before interpreting the automatic checks. Keep adjudicated outcomes separate. Timing uses only pairs that passed in both editors. Positive seconds saved means Bitloom was faster. Positive paired rating differences favor Bitloom. Ratings include stopped tasks. Check the first-editor groups, prior use, experience, unassisted success and missing data. Avoid publishing identifiable subgroups. Report raw counts and uncertainty before drawing conclusions.
 
 ## Manual review rubric
 
@@ -39,7 +39,7 @@ Primary outcome is paired success for each task. Review all circuits and explana
 
 Grade explanations separately. Use 0 for an incorrect explanation, 1 for a correct observation, 2 for a causal explanation with supporting signal evidence. Leave unanswered items missing. Have two reviewers score independently with editor identity hidden where possible. Resolve disagreements before unblinding.
 
-The automatic checks sample five existing signals over 96 edges on the pipeline or eight over 160 edges on shared memory, plus reset and the requested new output on build tasks. Finite trace agreement cannot establish that the specified design was used. Compare the workflows as presented, including built-in guidance and the different layouts. These projects originated in Logigood. Repeat with independently authored circuits and fresh participants before making broader claims.
+The automatic checks sample five existing signals over 96 edges on the pipeline or eight over 160 edges on shared memory, plus reset and the requested new output on build tasks. Finite trace agreement cannot establish that the specified design was used. Compare the workflows as presented, including built-in guidance and the different layouts. These projects originated in Bitloom. Repeat with independently authored circuits and fresh participants before making broader claims.
 
 ## Rebuild from the repository
 

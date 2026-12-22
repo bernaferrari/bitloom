@@ -46,7 +46,7 @@ describe("GALS/HBM/chiplet path depth (no FAQ wall growth)", () => {
 
     // Store positioning is intentionally concise; advanced topic coverage belongs
     // to the path bank and curriculum assertions above, not the welcome/store copy.
-    expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device|Make Chip/i);
+    expect(t("welcome.body", "en")).toMatch(/Bitloom|Living Device|Make Chip/i);
 
 
     for (const sid of ["boolean", "pipeline", "structure"] as const) {

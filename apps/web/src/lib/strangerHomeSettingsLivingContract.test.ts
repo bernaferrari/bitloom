@@ -25,8 +25,8 @@ describe("stranger home/settings/share chrome names board", () => {
         expect(t(k, "pt-BR")).toMatch(/intervalo|12 horas|praticar/i);
         continue;
       }
-      expect(t(k, "en"), k).toMatch(/Living Device|Signal Foundry/i);
-      expect(t(k, "pt-BR"), k).toMatch(/Dispositivo Vivo|Signal Foundry/i);
+      expect(t(k, "en"), k).toMatch(/Living Device|Bitloom/i);
+      expect(t(k, "pt-BR"), k).toMatch(/Dispositivo Vivo|Bitloom/i);
     }
     expect(t("home.crashBody", "en")).toMatch(/local circuits.+saved.+\{msg\}/i);
     expect(t("home.crashBody", "pt-BR")).toMatch(/circuitos locais.+salvos.+\{msg\}/i);

@@ -415,7 +415,7 @@
 .editor[data-studio] .cs-editor-topbar .cs-share-trigger svg {
   color: inherit;
 }
-.cs-editor-topbar > button.brand svg {
+.cs-editor-topbar > button.brand img {
   width: 26px;
   height: 26px;
   color: white;

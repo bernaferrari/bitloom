@@ -52,19 +52,19 @@ describe("desktop security boundaries", () => {
   });
 
   it("accepts packaged files and only the configured development origin", () => {
-    expect(isTrustedRendererUrl("file:///Applications/Signal Foundry.app/index.html")).toBe(true);
+    expect(isTrustedRendererUrl("file:///Applications/Bitloom.app/index.html")).toBe(true);
     expect(
       isTrustedRendererUrl(
-        "file:///Applications/Signal Foundry.app/dist-renderer/index.html",
+        "file:///Applications/Bitloom.app/dist-renderer/index.html",
         "http://localhost:5173",
-        "/Applications/Signal Foundry.app/dist-renderer",
+        "/Applications/Bitloom.app/dist-renderer",
       ),
     ).toBe(true);
     expect(
       isTrustedRendererUrl(
         "file:///tmp/escape.html",
         "http://localhost:5173",
-        "/Applications/Signal Foundry.app/dist-renderer",
+        "/Applications/Bitloom.app/dist-renderer",
       ),
     ).toBe(false);
     expect(isTrustedRendererUrl("http://localhost:5173/studio", "http://localhost:5173")).toBe(

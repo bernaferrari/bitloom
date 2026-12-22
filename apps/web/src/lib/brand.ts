@@ -1,9 +1,7 @@
 /**
  * Player-facing brand copy for the web runtime.
  *
- * The active label remains provisional while product-name review is open. Keep
- * package scopes, storage identifiers, schemas, and release identity outside
- * this module so a future rename does not silently migrate durable data.
+ * Keep package scopes, storage keys and schemas independent of the display name.
  */
 export type BrandLocale = "en" | "pt-BR";
 
@@ -16,22 +14,22 @@ export type PlayerBrand = Readonly<{
 
 const BRANDS = {
   en: {
-    name: "Signal Foundry",
-    monogram: "SF",
+    name: "Bitloom",
+    monogram: "BL",
     tagline: "Build machines. Prove them.",
     storeDescription:
-      "Make a machine work. Observe its real workload, raise Demand, redesign, Make Chip, and scale. Signal Foundry is a hands-on digital-systems studio where the simulator tells the truth—one artifact, three ways to learn: Play, Studio, and Classroom.",
+      "Make a machine work. Observe its real workload, raise Demand, redesign, Make Chip, and scale. Bitloom is a hands-on digital-systems studio where the simulator tells the truth—one artifact, three ways to learn: Play, Studio, and Classroom.",
   },
   "pt-BR": {
-    name: "Signal Foundry",
-    monogram: "SF",
+    name: "Bitloom",
+    monogram: "BL",
     tagline: "Construa máquinas. Prove-as.",
     storeDescription:
-      "Faça uma máquina funcionar. Observe sua carga real, aumente a Demanda, redesenhe, faça Make Chip e escale. Signal Foundry é um estúdio prático de sistemas digitais em que o simulador diz a verdade — um artefato, três formas de aprender: Play, Studio e Classroom.",
+      "Faça uma máquina funcionar. Observe sua carga real, aumente a Demanda, redesenhe, faça Make Chip e escale. Bitloom é um estúdio prático de sistemas digitais em que o simulador diz a verdade — um artefato, três formas de aprender: Play, Studio e Classroom.",
   },
 } as const satisfies Record<BrandLocale, PlayerBrand>;
 
-/** The current English player-facing copy, retained until the name review resolves. */
+/** Default English player-facing copy. */
 export const PLAYER_BRAND: PlayerBrand = BRANDS.en;
 
 export function playerBrand(locale: BrandLocale): PlayerBrand {

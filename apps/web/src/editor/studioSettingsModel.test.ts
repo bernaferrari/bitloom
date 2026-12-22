@@ -14,11 +14,11 @@ import {
 
 describe("studioSettingsModel", () => {
   it("formats the version line for web and desktop", () => {
-    expect(studioVersionLine(null, " · web")).toBe("Signal Foundry v0.1.0 · web");
+    expect(studioVersionLine(null, " · web")).toBe("Bitloom v0.1.0 · web");
     expect(
       studioVersionLine({ name: "Steam", version: "1.2.3", platform: "darwin" }, " · web"),
-    ).toBe("Signal Foundry v0.1.0 · Steam 1.2.3 (darwin)");
-    expect(studioVersionLine({}, " · web")).toBe("Signal Foundry v0.1.0 · desktop  ()");
+    ).toBe("Bitloom v0.1.0 · Steam 1.2.3 (darwin)");
+    expect(studioVersionLine({}, " · web")).toBe("Bitloom v0.1.0 · desktop  ()");
   });
 
   it("exposes preference, keymap, tip, and scale catalogs", () => {

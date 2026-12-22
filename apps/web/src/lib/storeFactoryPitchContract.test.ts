@@ -3,7 +3,7 @@ import { t } from "./i18n";
 import { supportFaqItems } from "./supportFaq";
 
 describe("Steam store + FAQ factory pitch", () => {
-  it("sells Signal Foundry factory loop, not bare Logisim clone", () => {
+  it("sells Bitloom factory loop, not bare Logisim clone", () => {
     expect(t("home.loopFactory", "en")).toMatch(/Make Chip/);
     expect(t("status.foundryFloorFail", "en")).toMatch(/chip floor/i);
     expect(t("welcome.body", "en")).toMatch(/Make Chip|Living Device|Demand/i);
