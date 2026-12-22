@@ -127,3 +127,31 @@
 @media (pointer: coarse) {
   [data-live-table][data-inspecting] td { height: 44px; }
 }
+
+[data-gate-suggestion] {
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+}
+[data-gate-suggestion] [data-gate-actions] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+[data-gate-suggestion] .btn {
+  flex: auto;
+  min-height: 34px;
+  height: auto;
+  padding: 6px 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+[data-gate-suggestion] .btn[aria-pressed="true"] {
+  background: var(--row-tint);
+  border-color: var(--accent);
+  color: var(--accent-2);
+}
+[data-gate-suggestion] p {
+  border: none;
+  padding: 9px 0;
+}

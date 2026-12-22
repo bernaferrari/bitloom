@@ -101,6 +101,14 @@ export function importCirc(xml: string): { project: Project; report: CircReport 
       if (logicGates.has(kind) && ![undefined, "01"].includes(component.attributes.out)) { fail("open-collector/high-impedance output mode is not supported."); continue; }
       const rot = ({ east: 0, south: 1, west: 2, north: 3 } as const)[component.facing as "east"] ?? 0;
       const part: Part = { id: component.id, kind, x: (component.location?.x ?? 0) / 10, y: (component.location?.y ?? 0) / 10, rot, props: { bits, inputs: count }, label: component.label };
+      // Logisim output pins face the incoming wire. Our unrotated lamp already
+      // accepts that wire on its west side. Omitted facing keeps that default.
+      if (type === "C-OUTPUT" && component.facing) part.rot = ((rot + 2) % 4) as Part["rot"];
+      // Horizontal gate locations denote the output centre in Logisim. Keep
+      // that centre on the same grid line as the native one-bit pins.
+      if (logicGates.has(kind) && rot % 2 === 0) {
+        part.y += 1 - Math.floor(partGeom(part, project).h / 2);
+      }
       if (kind === "chip") part.props = { circuit: source.circuits.find(child => child.name === component.subcircuitRef)!.id };
       if (logicGates.has(kind) && kind !== "buf" && kind !== "not") {
         let negate = 0;

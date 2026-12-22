@@ -1,12 +1,12 @@
 # Bitloom
 
-**From two switches to 32 processors.**
+**Build and debug digital circuits in your browser.**
 
-Bitloom is a digital circuit editor and simulator that runs in your browser. Wire up a circuit, turn it into a chip, then reuse it in a bigger design. Double-click any copy to see what its wires are carrying.
+Open a Logisim file or start with a blank canvas. Flip a switch and follow the signal. If a result looks wrong, tell Bitloom what you expected. On small circuits it can suggest a gate swap and check every other result before you apply it.
 
-[![A 3D board becomes a live schematic. Two gates become a reusable chip. Bitloom then compares 32 processors and locates a difference in memory.](docs/media/preview.gif)](docs/media/bitloom.mp4?raw=true)
+[![One circuit stays in view as Bitloom tests both switches, suggests a replacement gate, and exports a working Logisim file.](docs/media/preview.gif)](docs/media/bitloom.mp4?raw=true)
 
-[Watch Inside the Chip with sound · 36 seconds](docs/media/bitloom.mp4?raw=true) · [Run locally](#run-locally) · [Build your first chip](#build-your-first-chip) · [Compare 32 processors](#compare-32-processors) · [Use it offline](#take-it-to-class)
+[Watch the 29-second demo with sound](docs/media/bitloom.mp4?raw=true) · [Try the same file](#try-the-same-file) · [Build a chip](#build-your-first-chip) · [Explore a processor](#why-did-the-pipeline-stop) · [Use it offline](#take-it-to-class)
 
 ## Run locally
 
@@ -18,6 +18,19 @@ pnpm dev:forge
 ```
 
 Open [Bitloom](http://127.0.0.1:5180/). The experiment links below open real, editable circuits on your local server.
+
+## Try the same file
+
+In [light.circ](docs/examples/light.circ), either switch turns the light on. Turn both on and it goes dark. We want the light to stay on whenever at least one switch is on.
+
+1. From [Home](http://127.0.0.1:5180/#/), choose **Open file** and select `docs/examples/light.circ`. Review the conversion notes and choose **Open circuit**.
+2. In **Truth table**, select the last row. Both switches are 1 and **Light** is 0.
+3. Choose **Try Light = 1**. Bitloom checks every row before suggesting **XOR → OR**. XOR needs exactly one switch on. OR allows both.
+4. Choose **Apply XOR → OR**, then **Play all rows**. Only the last result changes. Use **Undo** to go back or **⋯ → Export Logisim .circ** to save a copy.
+
+![The imported circuit with both switches on. Bitloom previews a gate replacement and confirms the other results stay the same.](docs/media/gate-preview.png)
+
+Gate suggestions work on small combinational circuits with up to three switches and two single-bit outputs. Bitloom tries one unlocked gate on the main sheet at a time. It offers a change only when every other output value stays the same across all input combinations.
 
 ## Build your first chip
 

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0">
+  <lib desc="#Wiring" name="0"/>
+  <lib desc="#Gates" name="1"/>
+  <main name="Light"/>
+  <circuit name="Light">
+    <comp lib="0" name="Pin" loc="(80,80)">
+      <a name="label" val="Left"/>
+    </comp>
+    <comp lib="0" name="Pin" loc="(80,240)">
+      <a name="label" val="Right"/>
+    </comp>
+    <comp lib="1" name="XOR Gate" loc="(320,160)">
+      <a name="inputs" val="2"/>
+    </comp>
+    <comp lib="0" name="Pin" loc="(500,160)">
+      <a name="facing" val="west"/>
+      <a name="output" val="true"/>
+      <a name="label" val="Light"/>
+    </comp>
+    <wire from="(80,80)" to="(180,80)"/>
+    <wire from="(180,80)" to="(180,140)"/>
+    <wire from="(180,140)" to="(260,140)"/>
+    <wire from="(80,240)" to="(180,240)"/>
+    <wire from="(180,240)" to="(180,180)"/>
+    <wire from="(180,180)" to="(260,180)"/>
+    <wire from="(320,160)" to="(500,160)"/>
+  </circuit>
+</project>

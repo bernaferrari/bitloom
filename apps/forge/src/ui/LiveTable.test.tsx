@@ -3,7 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildHalfAdder } from "../game/examples";
-import { commit, editor, engine, loadProject } from "../state/editor";
+import { commit, editor, engine, loadProject, undo } from "../state/editor";
 import { LiveTable } from "./LiveTable";
 
 let host: HTMLDivElement, root: Root;
@@ -43,6 +43,31 @@ describe("interactive truth table", () => {
     expect(editor.get().past).toBe(history);
     act(() => engine.setInput(a!.id, 1));
     expect(active()).toBe("A 1, B 1, Sum 0, Carry 1");
+  });
+
+  it("previews without editing, invalidates on input changes, and applies in one undo step", () => {
+    const project = buildHalfAdder();
+    const parts = project.circuits[project.main]!.parts;
+    for (const p of parts) if (p.kind === "xor") p.kind = "or";
+    loadProject(project);
+    act(() => root.render(<LiveTable />));
+    const rows = host.querySelectorAll<HTMLButtonElement>("tbody tr button");
+    const action = (name: string) =>
+      [...host.querySelectorAll("button")].find((b) => b.textContent === name)!;
+    act(() => rows[3]!.click());
+    const version = engine.getVersion();
+    act(() => action("Try Sum = 0").click());
+    expect(action("Apply OR → XOR")).toBeDefined();
+    expect(editor.get().project).toBe(project);
+    expect(engine.getVersion()).toBe(version);
+    act(() => rows[1]!.click());
+    expect(action("Apply OR → XOR")).toBeUndefined();
+    act(() => rows[3]!.click());
+    act(() => action("Try Sum = 0").click());
+    act(() => action("Apply OR → XOR").click());
+    expect(host.querySelector("tr[data-current]")?.textContent).toBe("1101");
+    act(() => undo());
+    expect(host.querySelector("tr[data-current]")?.textContent).toBe("1111");
   });
 
   it("plays each test case once and lets the keyboard take over without an edit", () => {

@@ -1,3 +1,4 @@
+import { GateSuggestion } from "./GateSuggestion";
 import { CaseScope } from "./CaseScope";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { tx } from "../i18n";
@@ -51,9 +52,8 @@ export function LiveTable({ inspecting = false }: { inspecting?: boolean }) {
     () => !globalThis.matchMedia?.("(max-width: 1099px)").matches,
   );
   const data = useMemo(() => smallTable(project, active), [project, active]);
-  const current = useSyncExternalStore(engine.subscribe, () =>
-    data?.inputs.reduce((row, part) => row * 2 + engine.getInput(part.id), 0),
-  );
+  const readRow = () => data?.inputs.reduce((row, part) => row * 2 + engine.getInput(part.id), 0);
+  const current = useSyncExternalStore(engine.subscribe, readRow);
   const choose = useCallback(
     (index: number) => {
       if (!data || editor.get().project !== project || editor.get().active !== active) return;
@@ -148,6 +148,19 @@ export function LiveTable({ inspecting = false }: { inspecting?: boolean }) {
               })}
             </tbody>
           </table>
+          {current !== undefined &&
+            data.rows[current] &&
+            data.rows.every((r) => r.outs.every((o) => !o.u && o.w === 1)) && (
+              <GateSuggestion
+                key={current}
+                locale={locale}
+                project={project}
+                row={current}
+                readRow={readRow}
+                labels={labels.slice(data.inputs.length)}
+                outputs={data.rows[current].outs.map((o) => o.v)}
+              />
+            )}
           {!inspecting && (
             <>
               <p>{tx(tryRow, locale)}</p>
