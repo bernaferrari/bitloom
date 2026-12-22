@@ -271,7 +271,7 @@ export function Home() {
               </div>
               <LiveBoard locale={locale} />
             </section>
-            <ProcessorExamples/>
+            <ProcessorExamples />
 
             <section className="cs-home-audiences" aria-label={copy("eyebrow")}>
               <Audience
@@ -308,16 +308,19 @@ export function Home() {
           </>
         )}
 
-        {projects.length > 0 && examples}
-
-        <section className="cs-home-paths" aria-labelledby="home-paths-title">
-          <SectionHead id="home-paths-title" title={copy("pathsTitle")} sub={copy("pathsSub")} />
-          {projects.length > 0 && (
+        {projects.length > 0 && (
+          <>
             <div data-library-learning="">
               {learningAction}
               {progressAction}
             </div>
-          )}
+            <ProcessorExamples />
+            {examples}
+          </>
+        )}
+
+        <section className="cs-home-paths" aria-labelledby="home-paths-title">
+          <SectionHead id="home-paths-title" title={copy("pathsTitle")} sub={copy("pathsSub")} />
           <div className="cs-home-path-grid">
             <PathCard
               art="map"

@@ -22,7 +22,7 @@ async function newDraft(page: Page, name: string, kind: "Switch" | "Clock") {
   const title = page.getByRole("textbox", { name: "Circuit name", exact: true });
   await title.fill(name);
   await title.press("Enter");
-  await page.locator(".toolbar").getByRole("button", { name: "Add part", exact: true }).click();
+  await page.getByRole("button", { name: "Add part", exact: true }).click();
   const search = page.locator(".cs-part-quick").getByRole("combobox");
   await search.fill(kind);
   await page.getByRole("option", { name: kind, exact: true }).click();
@@ -55,11 +55,11 @@ test("Home starts or resumes real work before examples and recovers from deletin
   await newDraft(page, "Clock study", "Clock");
   const resume = page.getByRole("button", { name: "Resume Clock study", exact: true });
   await expect(resume).toBeInViewport({ ratio: 1 });
-  await expect(page.getByRole("button", { name: "Open Clock study", exact: true })).toBeInViewport({
+  await expect(page.getByRole("button", { name: "Open Signal lab", exact: true })).toBeInViewport({
     ratio: 1,
   });
   await expect(
-    page.getByRole("button", { name: "Learn with your first pixel", exact: true }),
+    page.getByRole("button", { name: "Build your first pixel", exact: true }),
   ).toBeInViewport({ ratio: 1 });
   const recent = (await page.locator(".cs-home-recents").boundingBox())!;
   const examples = (await page.locator('[data-home-section="examples"]').boundingBox())!;
@@ -79,19 +79,22 @@ test("Home starts or resumes real work before examples and recovers from deletin
   );
   await expect(page.locator(".canvas [data-part].kind-clock")).toHaveCount(1);
   await page.getByRole("button", { name: "Home", exact: true }).click();
-  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "More for Clock study", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
   await page.getByRole("button", { name: "Delete Clock study", exact: true }).click();
   await expect(page.getByRole("button", { name: "Resume Signal lab", exact: true })).toBeInViewport(
     { ratio: 1 },
   );
-  await expect(page.getByRole("button", { name: "Open Clock study", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "More for Clock study", exact: true })).toHaveCount(
+    0,
+  );
   await page.getByRole("button", { name: "Resume Signal lab", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Circuit name", exact: true })).toHaveValue(
     "Signal lab",
   );
   await expect(page.locator(".canvas [data-part].kind-switch")).toHaveCount(1);
   await page.getByRole("button", { name: "Home", exact: true }).click();
-  await page.getByRole("button", { name: "Learn with your first pixel", exact: true }).click();
+  await page.getByRole("button", { name: "Build your first pixel", exact: true }).click();
   await expect(page.getByRole("region", { name: "First pixel", exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -103,7 +106,7 @@ test("fresh and returning actions remain readable in six locales on a narrow scr
   await page.setViewportSize({ width: 390, height: 844 });
   const measurements = [];
   for (const { id: locale } of LOCALES) {
-    await page.locator(".title-top .locale-picker select").selectOption(locale);
+    await page.locator(".cs-home-top .locale-picker select").selectOption(locale);
     const resume = page.getByRole("button", {
       name: homeText(locale, "resumeNamed", { name: "Signal lab" }),
       exact: true,
@@ -116,7 +119,7 @@ test("fresh and returning actions remain readable in six locales on a narrow scr
       expect(box.width).toBeGreaterThanOrEqual(48);
     }
     await expect(
-      page.getByRole("button", { name: homeText(locale, "learn"), exact: true }),
+      page.getByRole("button", { name: firstPixelText(locale, "build"), exact: true }),
     ).toBeInViewport({ ratio: 1 });
     expect(
       await page
@@ -124,7 +127,7 @@ test("fresh and returning actions remain readable in six locales on a narrow scr
         .evaluate((element) =>
           [
             element,
-            ...element.querySelectorAll(".title-top,.title-col,.cs-home-start-actions"),
+            ...element.querySelectorAll(".cs-home-top,.cs-home-hero-copy,.cs-home-start-actions"),
           ].every((node) => node.scrollWidth <= node.clientWidth + 1),
         ),
     ).toBe(true);
@@ -139,11 +142,12 @@ test("fresh and returning actions remain readable in six locales on a narrow scr
   const path = info.outputPath("localized-home-layout.json");
   await writeFile(path, JSON.stringify(measurements, null, 2));
   await info.attach("localized-home-layout", { path, contentType: "application/json" });
-  await page.locator(".title-top .locale-picker select").selectOption("en");
-  page.once("dialog", (dialog) => dialog.accept());
+  await page.locator(".cs-home-top .locale-picker select").selectOption("en");
+  await page.getByRole("button", { name: "More for Signal lab", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
   await page.getByRole("button", { name: "Delete Signal lab", exact: true }).click();
   for (const { id: locale } of LOCALES) {
-    await page.locator(".title-top .locale-picker select").selectOption(locale);
+    await page.locator(".cs-home-top .locale-picker select").selectOption(locale);
     await expect(
       page.getByRole("button", { name: firstPixelText(locale, "build"), exact: true }),
     ).toBeInViewport({ ratio: 1 });

@@ -206,7 +206,7 @@
   font: 600 var(--text-sm) var(--mono);
 }
 .cs-home-board-sum small {
-  color: var(--text-3);
+  color: var(--text-2);
   font: 500 var(--text-xs) var(--font);
 }
 .cs-home-board-svg {
@@ -250,7 +250,7 @@
 }
 .cs-home-board-foot button:hover { text-decoration: underline; }
 .cs-home-board-foot {
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: var(--text-xs);
   line-height: 1.45;
 }
@@ -337,7 +337,7 @@
   opacity: 1;
 }
 .cs-home-card .cs-kit-card-text {
-  color: var(--text-3);
+  color: var(--text-2);
 }
 .cs-home-recent {
   cursor: default;
@@ -556,7 +556,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: var(--text-sm);
   text-align: start;
   cursor: pointer;
@@ -604,7 +604,7 @@
   margin-bottom: 4px;
 }
 .cs-home-audience-label {
-  color: var(--text-3);
+  color: var(--text-2);
   font: 500 11px var(--mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -655,7 +655,7 @@
   margin-top: auto;
   padding-top: 6px;
   overflow: hidden;
-  color: var(--text-3);
+  color: var(--text-2);
   font: 500 11px var(--mono);
   letter-spacing: 0.01em;
   white-space: nowrap;
@@ -747,7 +747,7 @@
 }
 .cs-home-why-table thead th {
   border-top: 0;
-  color: var(--text-3);
+  color: var(--text-2);
   font: 500 11px var(--mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -757,7 +757,7 @@
 }
 .cs-home-why-table tbody th {
   width: 16%;
-  color: var(--text-3);
+  color: var(--text-2);
   font: 500 11px/20px var(--mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -767,7 +767,7 @@
   color: var(--text);
 }
 .cs-home-why-old {
-  color: var(--text-3);
+  color: var(--text-2);
 }
 .cs-home-why-foot {
   display: flex;
@@ -796,7 +796,7 @@
   gap: 4px 8px;
   padding-top: 20px;
   border-top: 1px solid var(--line);
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: var(--text-sm);
 }
 .cs-home-foot-free {
@@ -896,7 +896,7 @@
   letter-spacing: -.035em;
 }
 [data-library-heading] p { margin: 6px 0 0; font-size: 14px; color: var(--text-2); }
-[data-library-heading] .btn.primary { gap: 7px; padding: 0 16px; min-height: 40px; border-radius: 9px; }
+[data-library-heading] .btn.primary { gap: 7px; padding: 0 16px; min-height: 48px; border-radius: 9px; }
 [data-library-learning] .cs-home-stats { margin: 0; }
 .cs-home-workspace[data-library] .cs-home-card { border-radius: 12px; }
 .cs-home-workspace[data-library] .cs-home-thumb {
@@ -910,3 +910,5 @@
 .cs-home-thumb-svg [data-switch-state="on"] .cs-switch-track { fill: var(--sig-high); }
 .cs-home-thumb-svg [data-switch-state="off"] .cs-switch-track { fill: var(--sig-low); }
 .cs-home-thumb-svg [data-track-finish] { display: none; }
+
+.cs-home-workspace .cs-kit-head p { color: var(--text-2); }
