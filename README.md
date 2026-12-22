@@ -1,14 +1,12 @@
 # Bitloom
 
-**Build a computer. See inside every pixel.**
+**From two switches to 32 processors.**
 
-Bitloom is a circuit editor and simulator that runs in your browser. Start with a pair of switches, turn your circuit into a reusable chip, or take apart a working computer.
+Bitloom is a digital circuit editor and simulator that runs in your browser. Wire up a circuit, turn it into a chip, then reuse it in a bigger design. Double-click any copy to see what its wires are carrying.
 
-One pink square is missing. Click it to find the circuit that controls it. Change a single bit and watch the picture come back together.
+[![A 3D board becomes a live schematic. Two gates become a reusable chip. Bitloom then compares 32 processors and locates a difference in memory.](docs/media/preview.gif)](docs/media/bitloom.mp4?raw=true)
 
-[![The missing pixel. Zoom out from a pixel art character to the whole computer, then follow one dark square into its circuit.](docs/media/preview.gif)](docs/media/bitloom.mp4?raw=true)
-
-[Watch The Missing Pixel with sound · 36 seconds](docs/media/bitloom.mp4?raw=true) · [Try the repair](#find-the-missing-pixel) · [Run locally](#run-locally) · [Use it offline](#take-it-to-class)
+[Watch Inside the Chip with sound · 36 seconds](docs/media/bitloom.mp4?raw=true) · [Run locally](#run-locally) · [Build your first chip](#build-your-first-chip) · [Compare 32 processors](#compare-32-processors) · [Use it offline](#take-it-to-class)
 
 ## Run locally
 
@@ -21,19 +19,33 @@ pnpm dev:forge
 
 Open [Bitloom](http://127.0.0.1:5180/). The experiment links below open real, editable circuits on your local server.
 
-## Can you fix 1 + 1 = 3?
+## Build your first chip
 
-The [broken calculator](http://127.0.0.1:5180/#/repair) gets three of its four sums right. Try each input pair. Which gate should light up when exactly one input is on?
-
-![The calculator shows 1 + 1 = 3. The live Sum and Carry wires explain where the extra one came from.](docs/media/calculator.png)
-
-Now open the [half adder](http://127.0.0.1:5180/#/starter) and flip **B**. Follow the green wire from the switch to **Carry**. Change to **3D** and rotate the board. Your inputs stay put.
+Open the [half adder](http://127.0.0.1:5180/#/starter) and flip **B**. Both switches are on. Why does **Sum** turn off? The circuit writes two in binary as `10`. **Carry** holds the 1 and **Sum** holds the 0. Switch to **3D** and rotate the board to follow the same wires.
 
 | Trace the signal | Rotate the same circuit |
 | --- | --- |
 | ![A and B are on. The XOR output is zero and the AND output is one.](docs/media/half-adder.png) | ![The same two switches, gates and outputs on the interactive 3D board.](docs/media/board.png) |
 
-Choose **Make chip** to reuse the adder. Each copy has its own signals. Edit the shared definition to change every copy.
+Back in **2D**, choose **Make chip** and name it `ADD`. Choose **Repeat ×4** to place three more copies. Double-click the wired copy to open it. Each copy has its own signals, and editing the design updates all four.
+
+| One reusable chip | Inside the wired copy |
+| --- | --- |
+| ![The ADD chip connected to the original switches and lights.](docs/media/adder-chip.png) | ![Inside ADD, both inputs are high, Sum is zero and Carry is one.](docs/media/inside-adder.png) |
+
+## Compare 32 processors
+
+The [32-core example](http://127.0.0.1:5180/#/cores/32) uses the same idea on a larger scale. Each copy of the processor runs the same program with its own memory. The example flips one bit in the last copy’s memory.
+
+Choose **Find first difference**. Bitloom rewinds to cycle 53, when Core 32 read **9** from memory while the other cores read **8**. Choose **Restore RAM[0] to 8 and retry** to see the results agree.
+
+![All 32 cores at cycle 53. The highlighted memory output on Core 32 is 9, and the comparison panel shows the expected 8.](docs/media/compare-cores.png)
+
+## Can you fix 1 + 1 = 3?
+
+The [broken calculator](http://127.0.0.1:5180/#/repair) gets three of its four sums right. Try each input pair. Which gate should light up when exactly one input is on?
+
+![The calculator shows 1 + 1 = 3. The live Sum and Carry wires explain where the extra one came from.](docs/media/calculator.png)
 
 ## Why did the pipeline stop?
 
@@ -72,11 +84,11 @@ Curious why B waited for RAM? Open **Hardware → Bus arbiter → Choose core**.
 
 [Try a stale cache, a lock or a shared word →](apps/forge/docs/dual-core.md)
 
-## Find the missing pixel
+## Trace a GPU output
 
-Open [the computer from the film](http://127.0.0.1:5180/#/computer/256) on your local server. Click the gap in the pink stripe at **(7, 8)**. Select **AND gate** in the pixel trace. The color reaches the gate, but a zero on the mask wire blocks it.
+Open [MIPS with a vector GPU](http://127.0.0.1:5180/#/computer/256) and select **(7, 8)** in the recorded frame. Select **AND gate** in the pixel trace. The color reaches the gate, but a zero on the mask wire blocks it.
 
-| The whole computer | Inside the missing pixel |
+| The whole computer | Inside the selected lane |
 | --- | --- |
 | ![The MIPS computer and its 256-lane GPU. The pixel debugger has found one wrong pixel.](docs/media/gpu.png) | ![Inside lane 135 the selected AND gate receives color 5 and mask 0, so its output is black.](docs/media/pixel-circuit.png) |
 
