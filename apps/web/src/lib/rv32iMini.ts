@@ -188,21 +188,6 @@ function readsRs(op: MiniOp): number[] {
   }
 }
 
-function writesRd(op: MiniOp): number | null {
-  switch (op.kind) {
-    case "addi":
-    case "add":
-    case "sub":
-    case "and":
-    case "or":
-    case "xor":
-    case "lw":
-      return op.rd;
-    default:
-      return null;
-  }
-}
-
 /**
  * Execute program.
  * single: 1 cycle / instruction
