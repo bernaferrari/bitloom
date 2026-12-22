@@ -6,6 +6,7 @@ import { drawPicture, openPictureShader, openSavedPicture, predictPicture, start
 import { useStore } from "../state/store";
 import { experimentStore } from "../state/experiments";
 import { loadStored } from "../state/storage";
+import { workspaceExamples } from "../state/starter";
 import { DEFAULT_PICTURE_GUIDE, pictureGuidePreferences, setPictureGuidePreference } from "../state/pictureGuide";
 import { I } from "./icons";
 import "./picturePanel.css";
@@ -19,6 +20,10 @@ export function PicturePanel({ inline = false, partId }: { inline?: boolean; par
   const experiment = useStore(experimentStore, (s) => s.session?.projectId);
   const activity = project.pictureActivity;
   if (!activity || activity.version !== 1 || experiment === project.id) return null;
+  // The optional prediction starts from XOR. A different gate is already an exploration.
+  if (activity.stage === "predict" && project.circuits[activity.compute]?.parts.find(
+    part => part.id === activity.shader
+  )?.kind !== "xor") return null;
   // Contextual inspection owns the space. Shader guidance joins that inspector instead of covering it.
   if (inline ? active !== activity.compute || partId !== activity.shader || !selection.includes(partId) : selection.length > 0) return null;
   return <PictureGuide key={project.id} inline={inline} />;
@@ -81,7 +86,12 @@ function PictureGuide({ inline }: { inline: boolean }) {
             <div>
               {(["fewer", "same", "more"] as const).map((choice) => (
                 <label key={choice} data-checked={guess === choice}>
-                  <input type="radio" name="picture-prediction" value={choice} checked={guess === choice} onChange={() => setPictureGuidePreference(project.id, { draft: choice })} />
+                  <input type="radio" name="picture-prediction" value={choice} checked={guess === choice} onChange={() => {
+                    setPictureGuidePreference(project.id, { draft: choice });
+                    // A draft needs a stable project ID across reloads. Graduate the
+                    // untouched example to a saved document without adding an edit.
+                    if (workspaceExamples.has(project)) editor.set({ project: { ...project } });
+                  }} />
                   {t(choice)}
                 </label>
               ))}

@@ -1,8 +1,10 @@
+import { liveSessionWritable } from "../multiplayer/active";
+import { shareView } from "./share";
 import { buildGpuProject } from "../game/gpuExample";
 import { comparePictureFrame, runPictureFrame, type PicturePrediction } from "../game/pictureActivity";
 import { pictureText } from "../game/pictureCopy";
 import type { Project } from "../model/types";
-import { editor, engine, enterChip, loadProject, openCircuit } from "./editor";
+import { commit, editor, engine, enterChip, loadProject, openCircuit } from "./editor";
 import { uid } from "./store";
 import { loadStored, saveProject } from "./storage";
 import { startExperiment, type ExperimentGoal } from "./experiments";
@@ -79,4 +81,32 @@ export function startPictureExperiment(goal: Extract<ExperimentGoal, "smaller" |
   });
   if (!result.ok) return false;
   return true;
+}
+
+export const colourGates = ["and", "or", "xor"] as const;
+
+export function pictureGate(project: Project) {
+  const activity = project.pictureActivity;
+  if (!activity || !project.circuits[project.main]?.parts.some(
+    part => part.kind === "chip" && part.props.circuit === activity.compute
+  )) return;
+  const gate = project.circuits[activity.compute]?.parts.find(part => part.id === activity.shader);
+  if (gate && colourGates.some(kind => gate.kind === kind)) return gate;
+}
+
+/** These three gates share pins and properties. Keep the chip instance, wiring and camera intact. */
+export function setPictureGate(kind: typeof colourGates[number]) {
+  const { project, active } = editor.get();
+  const gate = pictureGate(project);
+  if (!gate || gate.locked || gate.kind === kind || active !== project.main ||
+      !liveSessionWritable() || shareView.get().view || engine.slowmo || engine.busy) return;
+  const { compute } = project.pictureActivity!;
+  const chip = project.circuits[compute]!;
+  const parts = chip.parts.map(part => part === gate ? { ...part, kind } : part);
+  const templateName = "GPU: " + gate.kind.toUpperCase() + " shader";
+  commit(() => ({
+    ...project,
+    name: project.name === templateName ? "GPU: " + kind.toUpperCase() + " shader" : project.name,
+    circuits: { ...project.circuits, [compute]: { ...chip, parts } },
+  }));
 }

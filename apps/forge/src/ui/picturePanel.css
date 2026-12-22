@@ -87,3 +87,21 @@
   .cs-picture-body { padding: 14px; }
   .cs-picture-panel h2 { font-size: 18px; }
 }
+
+/* Keep the guide and the pixel inspector independently reachable on a phone. */
+@media (max-width: 560px) {
+  .editor:has([data-machine-popup="pixels"]) .cs-picture-panel[data-picture-guide="compact"]:not(.cs-picture-inline) {
+    width: min(164px, calc(100% - 188px));
+  }
+  .cs-picture-panel:not(.cs-picture-inline) .cs-picture-restore {
+    min-height: 46px;
+    gap: 6px;
+    padding: 6px 10px;
+  }
+  .cs-picture-panel:not(.cs-picture-inline) .cs-picture-restore :is(strong, svg:last-child) {
+    display: none;
+  }
+  .editor:has([data-machine-popup="pixels"][data-open="true"]) .cs-picture-panel:not(.cs-picture-inline) {
+    display: none;
+  }
+}

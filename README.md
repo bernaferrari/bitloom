@@ -2,11 +2,11 @@
 
 **A digital circuit editor that runs in your browser.**
 
-One clock, a counter and a decoder send a pulse down a row of eight lights. You can open the circuit from the film, change the wiring, or turn part of it into a chip for your next project.
+Connect a switch to a light. Add a counter and a decoder to chase a signal across eight lights. Swap one gate and redraw a picture. Or build the computer that runs a game.
 
-[![A clock, a counter and a decoder connect to eight lights. A pulse travels down the row, then the same circuit turns in 3D.](docs/media/preview.gif)](docs/media/bitloom.mp4?raw=true)
+[![A switch lights up, eight lights chase one another, logic gates paint a pattern, and a player catches stars on a simulated MIPS computer.](docs/media/preview.gif)](docs/media/bitloom.mp4?raw=true)
 
-[Watch Light chaser with sound · 16 seconds](docs/media/bitloom.mp4?raw=true) · [Run locally](#run-locally) · [Offline edition](#offline-edition)
+[Watch *From one wire to a game* with sound · 22 seconds](docs/media/bitloom.mp4?raw=true) · [Run locally](#run-locally) · [Offline edition](#offline-edition)
 
 ## Run locally
 
@@ -17,7 +17,13 @@ pnpm install --frozen-lockfile
 pnpm dev:forge
 ```
 
-[Open Bitloom](http://127.0.0.1:5180/#/) or [open the light chaser from the film](http://127.0.0.1:5180/#/example/scanner). The circuit links below use this local server. Home opens a fresh copy of each example and saves it in this browser when you start editing.
+[Open Bitloom](http://127.0.0.1:5180/#/). The links below use your local server. Each example opens a fresh copy that saves in this browser when you start editing.
+
+| In the film | In the editor |
+| --- | --- |
+| [Light chaser](http://127.0.0.1:5180/#/example/scanner) | One tick lights the next lamp. **Step** advances the counter by one. |
+| [Pixel patterns](http://127.0.0.1:5180/#/example/gpu) | **Colour gate** in the pixel inspector switches between AND, OR and XOR. Each gate combines the same coordinates into a different pattern. |
+| [Star Catch](http://127.0.0.1:5180/#/catch) | The arrow keys steer the ship. A MIPS processor reads each move and a vector GPU draws the next frame. |
 
 ## One circuit, two views
 

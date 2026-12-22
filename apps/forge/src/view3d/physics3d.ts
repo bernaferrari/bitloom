@@ -185,6 +185,13 @@ export class PhysicsOverlay3D {
     }
   }
 
+  clearPulses() {
+    this.pulseGroup.clear();
+    for (const pulse of this.pulses) pulse.mesh.material.dispose();
+    this.pulses = [];
+    this.lastEdge = -Infinity;
+  }
+
   /** Advance pulses and sparks; returns true while something is still moving. */
   frame(now: number, reduced: boolean): boolean {
     for (let i = this.pulses.length - 1; i >= 0; i--) {
@@ -215,8 +222,7 @@ export class PhysicsOverlay3D {
     this.setSparks([]);
     this.setPlugs([]);
     this.setHeat([], new Map());
-    for (const p of this.pulses) p.mesh.material.dispose();
-    this.pulses = [];
+    this.clearPulses();
     this.plane.dispose();
     this.ring.dispose();
     this.stub.dispose();

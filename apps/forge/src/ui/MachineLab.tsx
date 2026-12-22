@@ -1,3 +1,4 @@
+import { ColourGatePicker } from "./ColourGatePicker";
 import {DuoLab} from "./DuoLab";
 import {isDuo} from "../game/duoPrograms";
 import { ComputerLab } from "./PixelComputer";
@@ -569,7 +570,7 @@ function Pixels({ project }: { project: Project }) {
           />
         ))}
       </div>
-      <p>Pick a pixel to advance the scanner to its address.</p>
+      <ColourGatePicker project={project} size={size} />
       <div data-controls="">
         <button type="button" onClick={() => go(1)}>
           Next pixel <I.step size={14} />

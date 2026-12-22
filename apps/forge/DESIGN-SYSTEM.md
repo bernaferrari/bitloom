@@ -78,7 +78,7 @@ imply a delay that wire length does not cause, so values never travel).
 | Hierarchy | A chip is a box with a lid; open it and it keeps running inside | Chips are circuits |
 | Time | Each part takes real time (hover card, Timing skyline) | Logical-effort delay model |
 | **Heat** | In the Timing view, parts whose output flips often get a faint warm edge that cools when idle | Switching activity is what burns dynamic power (P ∝ α·C·V²·f) |
-| **Clock** | One heartbeat: on each rising edge a single pulse rings every clock and memory part at the same instant | Synchronous logic updates on one shared edge |
+| **Clock** | In Timing view, each rising edge briefly outlines clocks and memory together | Synchronous logic updates on one shared edge |
 | **Conflict** | Two drivers that disagree on one wire spark where they meet | Contention is a real short circuit |
 | **Loose plug** | An unconnected pin is a hollow (2D) or bare metal (3D) contact pad | A floating input has no defined value |
 | Cost (next) | A part's footprint grows with its real silicon area | Area is cost |

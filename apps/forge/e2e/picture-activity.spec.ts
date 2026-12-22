@@ -64,7 +64,10 @@ test("picture guidance tucks away, keeps a draft and returns after reopening the
   await expect(guide.getByRole("button", { name: "Open picture guide", exact: true })).toBeFocused();
   expect(await observe()).toEqual(before);
   await expect.poll(() => page.evaluate((id) => !!localStorage.getItem(`forge:project:${id}`), before.id)).toBe(true);
+  await expect(page).toHaveURL(/#\/build$/);
   await page.reload();
+  await expect(guide).toHaveAttribute("data-picture-guide", "compact");
+  await activate(page.getByRole("button", { name: "Home", exact: true }));
   await activate(page.getByRole("button", { name: "Resume GPU: XOR shader", exact: true }));
   await expect(guide).toHaveAttribute("data-picture-guide", "compact");
   await activate(guide.getByRole("button", { name: "Open picture guide", exact: true }));
@@ -102,4 +105,21 @@ test("a selected pixel captures its real write and pauses on request", async ({ 
   const path = info.outputPath("pixel-explanation.png");
   await page.screenshot({ path });
   await info.attach("pixel-explanation", { path, contentType: "image/png" });
+});
+
+test("the phone inspector changes the colour gate without opening a lesson", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#/example/gpu");
+  const inspector = page.locator('[data-machine-popup="pixels"]');
+  const guide = page.getByRole("button", { name: "Open picture guide" });
+  await expect(guide).toBeVisible();
+  await inspector.getByRole("button", { name: "Pixel inspector" }).click();
+  const gates = inspector.getByRole("group", { name: "Colour gate" });
+  await expect(gates.getByRole("button", { name: "XOR" })).toHaveAttribute("aria-pressed", "true");
+  await gates.getByRole("button", { name: "AND", exact: true }).click();
+  await expect(inspector).toContainText("256 / 256 written");
+  await expect(gates.getByRole("button", { name: "AND", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await gates.getByRole("button", { name: "XOR" }).click();
+  await inspector.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(guide).toBeVisible();
 });

@@ -92,7 +92,7 @@ test("the three-stage GPU stays live and editable through every view and a round
   await expect(panel.locator(".bits-editor button, .bits-editor input")).toHaveCount(0);
   await choosePart(page, shader.id, touch);
   const beforeEdit = await observed(page);
-  await panel.locator(".cs-component-settings > summary").click();
+  await panel.getByText("More about this part", { exact: true }).click();
   await panel.getByRole("combobox", { name: "Type", exact: true }).selectOption("and");
   const edited = await observed(page);
   expect(edited.project.circuits[inside.id]!.parts.find((part) => part.id === shader.id)!.kind).toBe("and");

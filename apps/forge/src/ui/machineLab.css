@@ -247,6 +247,36 @@
 [data-lights] i[data-lit="1"] {
   background: var(--lamp);
 }
+[data-colour-gates] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+[data-colour-gates] > span {
+  grid-column: 1 / -1;
+  color: var(--text);
+  font-weight: 600;
+}
+[data-machine-lab] [data-colour-gates] button {
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 0;
+  border: 1px solid var(--line);
+  font: 600 11px/1.4 var(--mono);
+}
+[data-colour-gates] svg text {
+  display: none;
+}
+[data-colour-gates] svg {
+  display: block;
+  width: 42px;
+  height: 28px;
+}
+[data-machine-lab] [data-colour-gates] button[aria-pressed="true"] {
+  background: var(--wash);
+  border-color: var(--accent);
+  color: var(--accent-2);
+}
 [data-machine-lab] [data-pixel-map] {
   aspect-ratio: 1;
   display: grid;

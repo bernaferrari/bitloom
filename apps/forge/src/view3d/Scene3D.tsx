@@ -896,6 +896,7 @@ export function Scene3D({
     const physicsOn = () => interactive && currentMode !== "pcb" && !workshop;
     const syncPhysics = () => {
       physics.group.visible = physicsOn();
+      if (!editor.get().timingView || !physics.group.visible) physics.clearPulses();
       // An open pin is its bare metal pad (pinPad3d): no dangling plug beside it.
       physics.setPlugs([]);
       observePhysics();
@@ -905,8 +906,9 @@ export function Scene3D({
       if (!circuit || !physicsOn()) return;
       const now = performance.now();
       heatMeter.observe(circuit, live.current.project, engine, now);
-      physics.setHeat(dyn.rects, editor.get().timingView ? heatMeter.read(now) : NO_HEAT);
-      if (clockEdges.rose(engine) && !reducedMotion) physics.pulse(dyn.rects, new Set(clockedParts(circuit)), now);
+      const timing = editor.get().timingView;
+      physics.setHeat(dyn.rects, timing ? heatMeter.read(now) : NO_HEAT);
+      if (clockEdges.rose(engine) && timing && !reducedMotion) physics.pulse(dyn.rects, new Set(clockedParts(circuit)), now);
       physics.setSparks(conflicts(circuit, live.current.project, engine));
     };
 

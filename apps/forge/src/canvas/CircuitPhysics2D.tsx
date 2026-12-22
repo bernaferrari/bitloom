@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { G, type Circuit, type Project } from "../model/types";
 import { editor, engine } from "../state/editor";
-import { ClockEdges, HeatMeter, PULSE_MS, pulseShape, clockedParts, conflicts, loosePlugs, type PinSpot } from "../sim/physics";
+import { ClockEdges, HeatMeter, pulseShape, clockedParts, conflicts, loosePlugs, type PinSpot } from "../sim/physics";
 import type { PartInfo } from "./scene";
 import { guideTargets, nearGuideTarget } from "./guideTargets";
 import { useStore } from "../state/store";
@@ -19,12 +19,12 @@ export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, projec
   const meter = useRef(new HeatMeter());
   const edges = useRef(new ClockEdges(engine));
   const [heat, setHeat] = useState<ReadonlyMap<string, number>>(EMPTY_HEAT);
-  const [pulse, setPulse] = useState<{ n: number; life: number; peak: number }>({ n: 0, life: PULSE_MS, peak: 0.7 });
+  const [pulse, setPulse] = useState<{ n: number; life: number; peak: number }>();
   const lastEdge = useRef(-Infinity);
   const [sparks, setSparks] = useState<PinSpot[]>([]);
   const targets = useStore(guideTargets, (s) => s.points);
-  // Heat is an info view (Timing), not ambient decoration: the default board carries no halos.
-  const heatView = useStore(editor, (s) => s.timingView);
+  // Timing overlays stay off the normal editing canvas.
+  const timingView = useStore(editor, (s) => s.timingView);
   // A pin a tutorial is pointing at shows only the dashed "drop here" ring, not a loose plug as well.
   const plugs = useMemo(() => loosePlugs(circuit, project).filter((spot) => !nearGuideTarget(targets, spot.pos.x * G, spot.pos.y * G)), [circuit, project, targets]);
   const clocked = useMemo(() => new Set(clockedParts(circuit)), [circuit]);
@@ -33,16 +33,20 @@ export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, projec
     // The engine can tick hundreds of times a second on a big design. A tick only does cheap work
     // (an incremental heat scan, a clock-edge check); React hears about heat at most ten times a
     // second, and about sparks only when they change.
+    if (!timingView) {
+      setPulse(undefined);
+      lastEdge.current = -Infinity;
+    }
     let shown = -1;
-    let sparkKey = "";
+    let sparkKey: string | undefined;
     const look = () => {
       const now = performance.now();
       meter.current.observe(circuit, project, engine, now);
-      if (edges.current.rose(engine) && !reducedMotion()) {
+      if (edges.current.rose(engine) && timingView && !reducedMotion()) {
         // Same rule as 3D: every edge rings, but a fast clock's ring is shorter and fainter, so rings never stack.
         const shape = pulseShape(now - lastEdge.current);
         lastEdge.current = now;
-        setPulse((previous) => ({ n: previous.n + 1, ...shape }));
+        setPulse((previous) => ({ n: (previous?.n ?? 0) + 1, ...shape }));
       }
       const next = conflicts(circuit, project, engine);
       const key = next.map((spot) => `${spot.part}:${spot.pin}`).join(",");
@@ -58,18 +62,18 @@ export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, projec
       setHeat(m.warm ? new Map(m.read(performance.now())) : EMPTY_HEAT);
     };
     look();
-    publish();
+    if (timingView) publish();
     const stop = engine.subscribe(look);
     // Heat builds and cools between changes; ten frames a second is plenty for a slow glow.
-    const timer = setInterval(publish, 100);
+    const timer = timingView ? setInterval(publish, 100) : undefined;
     return () => {
       stop();
       clearInterval(timer);
     };
-  }, [circuit, project]);
+  }, [circuit, project, timingView]);
   const ringing = useMemo(() => parts.filter((info) => clocked.has(info.part.id)), [parts, clocked]);
   const byId = useMemo(() => new Map(parts.map((info) => [info.part.id, info])), [parts]);
-  const warm = !heatView ? [] : [...heat].flatMap(([id, h]) => {
+  const warm = !timingView ? [] : [...heat].flatMap(([id, h]) => {
     const info = byId.get(id);
     return info ? [{ info, h }] : [];
   });
@@ -90,7 +94,7 @@ export const CircuitPhysics2D = memo(function CircuitPhysics2D({ circuit, projec
           />
         );
       })}
-      {pulse.n > 0 &&
+      {timingView && pulse &&
         ringing.map((info) => (
             <rect
               key={`pulse-${info.part.id}-${pulse.n}`}
