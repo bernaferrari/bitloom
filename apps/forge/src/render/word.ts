@@ -18,7 +18,22 @@ export function asciiBytes(bytes: number[]) {
     .join("");
 }
 
-export function decodeWord(v: number, u: number, bits: number, little = false) {
+export function decodeWord(v: number, u: number, bits: number, little = false, high=0,highU=0,z=0) {
+  if(bits>32||z){
+    bits=Math.min(64,bits);
+    const word=BigInt.asUintN(bits,(BigInt(high)<<32n)|BigInt(v>>>0));
+    const unknown=(BigInt(highU)<<32n)|BigInt(u>>>0);
+    const binary=Array.from({length:bits},(_,i)=>{
+      const bit=1n<<BigInt(bits-1-i);
+      return BigInt(z)&bit?"Z":unknown&bit?"X":word&bit?"1":"0";
+    }).join("");
+    if(unknown||z)return {binary,known:false as const};
+    const bytes=Array.from({length:Math.ceil(bits/8)},(_,i)=>Number((word>>BigInt(8*(little?i:Math.ceil(bits/8)-i-1)))&255n));
+    const view=new DataView(new ArrayBuffer(8));
+    view.setBigUint64(0,word);
+    return {binary,known:true as const,unsigned:word.toString(),signed:BigInt.asIntN(bits,word).toString(),
+      hex:"0x"+word.toString(16).toUpperCase().padStart(Math.ceil(bits/4),"0"),octal:"0o"+word.toString(8),float:bits===64?String(view.getFloat64(0)):null,ascii:asciiBytes(bytes),base64:btoa(String.fromCharCode(...bytes))};
+  }
   bits = Math.max(1, Math.min(32, Math.trunc(bits) || 1));
   const mask = 2 ** bits - 1;
   const word = (v & mask) >>> 0;

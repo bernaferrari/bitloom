@@ -47,7 +47,7 @@ export function IntegerSetting({ label, value, min, max, onCommit }: { label: st
   </div>;
 }
 
-const WIDTH_PRESETS = [1, 4, 8, 16, 32];
+const WIDTH_PRESETS = [1, 4, 8, 16, 32, 64];
 
 /** Bit width as one obvious control: common widths in one tap, "Custom" for the rest, and a plain sentence. */
 export function BitWidthSetting({ value, min, max, note, onCommit }: { value: number; min: number; max: number; note?: string; onCommit: (value: number) => void }) {

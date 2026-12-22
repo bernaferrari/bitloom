@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en" data-study="pipeline">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Processor lab · Paired study</title>
+  <style>
+    body {
+      font:
+        17px/1.5 system-ui,
+        sans-serif;
+      color: #20232b;
+      margin: clamp(16px, 6vh, 72px) auto;
+      max-width: 590px;
+      padding: 0 24px;
+    }
+    h1 {
+      font-size: 1.85rem;
+      letter-spacing: -0.04em;
+      line-height: 1.2;
+    }
+    header {
+      color: #48556b;
+      border-bottom: 1px solid #d6dce5;
+      padding-bottom: 14px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      border: 1px solid #abb2c1;
+      border-radius: 5px;
+      padding: 8px 12px;
+      background: white;
+      color: inherit;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    button {
+      cursor: pointer;
+      margin: 18px 8px 0 0;
+    }
+    button:first-of-type,
+    a {
+      background: #214ccd;
+      color: white;
+      border-color: transparent;
+    }
+    a {
+      display: inline-block;
+      padding: 10px;
+      border-radius: 5px;
+    }
+    input,
+    select {
+      display: block;
+      margin: 5px 0 15px;
+    }
+    code {
+      font-size: 16px;
+    }
+    h1:focus {
+      outline: none;
+    }
+    h1 {
+      margin-top: 1.2em;
+    }
+    label {
+      display: block;
+      font-weight: 530;
+      margin: 14px 0;
+    }
+    input,
+    select,
+    textarea {
+      font: inherit;
+      font-weight: 400;
+    }
+    input:not([type="checkbox"]),
+    select,
+    textarea {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    textarea {
+      border: 1px solid #abb2c1;
+      border-radius: 5px;
+      resize: vertical;
+      padding: 10px;
+    }
+    [type="checkbox"] {
+      display: inline;
+      margin-right: 8px;
+      accent-color: #214ccd;
+    }
+    button:hover,
+    a:hover {
+      filter: brightness(0.93);
+    }
+    button:focus-visible,
+    a:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid #1456db;
+      outline-offset: 3px;
+    }
+    code {
+      font-size: 0.94em;
+      overflow-wrap: anywhere;
+      font-weight: bold;
+    }
+    output {
+      font-variant-numeric: tabular-nums;
+    }
+    progress {
+      display: block;
+      width: 100%;
+      height: 6px;
+      margin-top: 12px;
+      accent-color: #214ccd;
+    }
+    header span {
+      float: right;
+      font-variant-numeric: tabular-nums;
+    }
+    [role="alert"] {
+      color: #a32e13;
+    }
+    small {
+      color: #515e70;
+    }
+  </style>
+  <header>
+    Processor lab <span id="step">Before you start</span
+    ><progress max="6" value="0" aria-label="Recorded tasks"></progress>
+  </header>
+  <main>
+    <h1>One circuit, two editors</h1>
+    <p>
+      Each editor has three tasks. Open the assigned file before starting each timer. You can stop
+      any task early. All data stays on this device until you share the results.
+    </p>
+    <form>
+      <label
+        >Participant number from the facilitator<input required type="number" min="1" max="999999"
+      /></label>
+      <p>
+        Use only your assigned number and the supplied circuits. The results include your edited
+        circuit files, answers, elapsed times and ratings.
+      </p>
+      <label
+        >Previous circuit experience<select required id="experience">
+          <option value="">Choose one</option>
+          <option value="new">New to digital circuits</option>
+          <option value="course">Some coursework</option>
+          <option value="regular">Build circuits regularly</option>
+        </select></label
+      >
+      <label
+        >Which editors have you used before?<select required id="previous">
+          <option value="">Choose one</option>
+          <option>Neither</option>
+          <option>Logigood</option>
+          <option>Logisim</option>
+          <option>Both</option>
+        </select></label
+      >
+      <label
+        ><input type="checkbox" required />I agree to record these tasks, including my explanations
+        and circuits. I can withdraw by closing the page without sharing the file.</label
+      >
+      <button>Get first file</button>
+    </form>
+  </main>
+  <script>
+    const main = document.querySelector("main"),
+      rows = [];
+    const study = document.documentElement.dataset.study,
+      dual = study === "shared-memory";
+    const orders = ["bud", "bdu", "ubd", "udb", "dbu", "dub"];
+    let id, started, task, tool, variant, ext, timer, experience, previous;
+    const step = document.getElementById("step");
+    const progress = document.querySelector("progress");
+    const warn = (e) => {
+      e.preventDefault();
+      e.returnValue = true;
+    };
+    if (dual) main.querySelector("h1").textContent = "Shared memory in two editors";
+    document.querySelector("form").onsubmit = (e) => {
+      e.preventDefault();
+      id = Number(document.querySelector("input").value);
+      experience = document.getElementById("experience").value;
+      previous = document.getElementById("previous").value;
+      window.addEventListener("beforeunload", warn);
+      next();
+    };
+    function render(html) {
+      main.innerHTML = html;
+      main.querySelector("h1").tabIndex = -1;
+      main.querySelector("h1").focus();
+    }
+    function next() {
+      const i = rows.length;
+      step.textContent = i === 6 ? "Complete" : "Task " + (i + 1) + " of 6";
+      progress.value = i;
+      if (i === 6) {
+        render(
+          "<h1>All six tasks recorded</h1><p>Download the results and give them to the facilitator. Closing this tab clears the session.</p><a>Download results</a>",
+        );
+        const link = main.querySelector("a");
+        link.href = URL.createObjectURL(
+          new Blob([JSON.stringify({ format: 2, study, id, experience, previous, rows })], {
+            type: "application/json",
+          }),
+        );
+        link.onclick = () => window.removeEventListener("beforeunload", warn);
+        link.download = "participant-" + id + ".json";
+        return;
+      }
+      const second = i >= 3;
+      const order = orders[Math.floor((id - 1) / 4) % orders.length];
+      task = { b: "build", u: "understand", d: "debug" }[order[i % 3]];
+      tool = ((id - 1) % 2 === 0) !== second ? "Logigood" : "Logisim";
+      variant = (id - 1) % 4 < 2 !== second ? "A" : "B";
+      ext = tool === "Logigood" ? ".forge.json" : ".circ";
+      render(
+        "<h1>" +
+          tool +
+          (i === 3 ? " · Switch editors" : "") +
+          "</h1><p>Ask the facilitator to open <code>" +
+          task +
+          "-" +
+          variant +
+          ext +
+          "</code> in " +
+          tool +
+          ". Start at reset. Keep this timer tab open.</p><p><a download href='./" +
+          task +
+          "-" +
+          variant +
+          ext +
+          "'>Get a fresh copy</a></p><p><small>The timer starts when you select Start task. You have ten minutes.</small></p><button>Start task</button>",
+      );
+      main.querySelector("button").onclick = begin;
+    }
+    function begin() {
+      const b = variant === "B";
+      const prompt = (
+        dual
+          ? {
+              build:
+                "Add a 32-bit register on the top sheet. On each rising edge of Tick, capture Data only when Ack" +
+                (b ? "B" : "A") +
+                " is high. Otherwise keep the previous word. Connect Q to a new 32-bit output named LastWord. Preserve all existing outputs.",
+              understand:
+                "Both cores try to increase the same counter once. Find its byte address, its actual final value and the value if one core had finished before the other started. At each rising edge with AckA or AckB high, Data carries the selected RAM word. Request bits 0–9 give the byte address, bit 13 means load and bit 14 means store.",
+              debug:
+                "Core A should copy Core B’s update from byte " +
+                (b ? 16 : 0) +
+                " to byte " +
+                (b ? 24 : 8) +
+                ". The copy should be " +
+                (b ? 57 : 42) +
+                ". Repair the hardware without changing either ROM, replacing the caches or removing any outputs. Data is the RAM word at each acknowledgement. ReadA is the word returned to A.",
+            }
+          : {
+              build:
+                "Add a 32-bit register on the top sheet. It must sample " +
+                (b ? "Result" : "Execute") +
+                " on every rising edge of Tick. Connect Q to a new 32-bit output called Delayed. Keep all existing outputs working.",
+              understand:
+                "Where does the loop store its answer? Find the byte address, the stored value and the number of taken branches before that store. Exclude the final self-loop.",
+              debug:
+                "A taken branch should skip four stores. The program should write " +
+                (b ? "13 to byte 20" : "7 to byte 0") +
+                " exactly once. Repair the hardware so no earlier store escapes. Keep six stages, the same ROM and all existing outputs.",
+            }
+      )[task];
+      const explain = task === "understand";
+      render(
+        "<h1>" +
+          tool +
+          " · " +
+          task +
+          "</h1><p>" +
+          prompt +
+          "</p><form>" +
+          (explain
+            ? (dual
+                ? ["Byte address", "Actual final value", "Value with one core finishing first"]
+                : ["Byte address", "Stored value", "Taken branches"]
+              )
+                .map((text) => "<label>" + text + '<input type="number" min="0" required></label>')
+                .join("")
+            : "<p>Save your changed circuit as a new " +
+              ext +
+              " file before finishing. You will attach it after the timer stops.</p>") +
+          '<button>Finish task</button><button type="button">Stop early</button></form><p><small>10 minute limit · <output>10:00</output> remaining</small></p>',
+      );
+      started = performance.now();
+      const buttons = main.querySelectorAll("button");
+      main.querySelector("form").onsubmit = (e) => {
+        e.preventDefault();
+        finish(true);
+      };
+      buttons[1].onclick = () => finish(false);
+      timer = setInterval(() => {
+        const left = Math.ceil(600 - (performance.now() - started) / 1000);
+        if (left <= 0) return finish(false);
+        main.querySelector("output").textContent =
+          Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+      }, 250);
+    }
+    function finish(done) {
+      clearInterval(timer);
+      const seconds = Math.min(600, (performance.now() - started) / 1000);
+      const answer = Array.from(main.querySelectorAll("input"), (i) => i.valueAsNumber).join(" ");
+      const row = {
+        task,
+        variant,
+        tool,
+        seconds,
+        done: done && seconds < 600,
+        answer: done && seconds < 600 ? answer : "",
+        outcome: seconds >= 600 ? "timeout" : done ? "finished" : "stopped",
+      };
+      const attach = row.done && task !== "understand";
+      const ratings = ["How easy was this task?", "How enjoyable was it?"]
+        .map(
+          (q) =>
+            "<label>" +
+            q +
+            '<select required><option value="">Choose from 1 (least) to 7 (most)</option>' +
+            [1, 2, 3, 4, 5, 6, 7].map((n) => "<option>" + n + "</option>").join("") +
+            "</select></label>",
+        )
+        .join("");
+      render(
+        "<h1>" +
+          (row.outcome === "timeout" ? "Time limit reached" : "Timer stopped") +
+          "</h1><p>" +
+          Math.round(seconds) +
+          " seconds · " +
+          tool +
+          " · " +
+          task +
+          "</p><form>" +
+          (attach
+            ? "<label>Attach your saved " +
+              ext +
+              ' circuit<input type="file" required accept="' +
+              (ext === ".circ" ? ext : ".json") +
+              '"></label>'
+            : "") +
+          ratings +
+          '<label>How much help did you receive?<select required><option value="">Choose one</option><option value="0">None</option><option value="1">Goal repeated</option><option value="2">Control pointed out</option><option value="3">Circuit explained</option><option value="4">Someone performed an action</option></select></label>' +
+          "<label>" +
+          {
+            build: "What makes your added circuit update?",
+            understand: "What determined the final value?",
+            debug: "What caused the fault and how does your repair prevent it?",
+          }[task] +
+          '<textarea rows="3" maxlength="1000" placeholder="Optional · avoid names and personal details"></textarea></label>' +
+          '<p role="alert"></p><button>Continue</button></form>',
+      );
+      main.querySelector("form").onsubmit = async (e) => {
+        e.preventDefault();
+        const [ease, fun, assistance] = Array.from(main.querySelectorAll("select"), (s) =>
+          Number(s.value),
+        );
+        if (attach) {
+          const file = main.querySelector("input").files[0];
+          if (file.size > 5000000) return alert("Choose a circuit smaller than 5 MB.");
+          main.querySelector("button").disabled = true;
+          try {
+            const board = await file.text();
+            if (ext === ".circ") {
+              if (!/<project[ >]/.test(board) || !board.includes("<circuit ")) throw Error();
+            } else {
+              const p = JSON.parse(board);
+              if (!p.circuits?.[p.main]) throw Error();
+            }
+            row.board = board;
+          } catch {
+            main.querySelector("button").disabled = false;
+            main.querySelector("[role=alert]").textContent =
+              "Choose the edited " + ext + " circuit from " + tool + ".";
+            return;
+          }
+        }
+        rows.push({
+          ...row,
+          ease,
+          fun,
+          assistance,
+          explanation: main.querySelector("textarea").value,
+        });
+        next();
+      };
+    }
+  </script>
+</html>

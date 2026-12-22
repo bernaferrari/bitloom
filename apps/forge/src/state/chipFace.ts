@@ -6,12 +6,15 @@ import { commit, editor, requestFit } from "./editor";
 // Resizing a shared definition affects every instance. Preserve their centres
 // where possible and make room without moving unrelated components.
 export function setChipFace(id: string, face: Circuit["face"]) {
+  setPackage(id,face,undefined);
+}
+export function setPackage(id:string,face:Circuit["face"],design:Circuit["design"]){
   const project = editor.get().project;
   const chip = project.circuits[id];
-  if (!chip || chip.face === face) return;
-  const resized = !!chip.face !== !!face;
+  if (!chip || (chip.face === face && chip.design===design)) return;
+  const resized = !!chip.face !== !!face || !!chip.design || !!design;
   commit((_c, prev) => {
-    const next = { ...prev, circuits: { ...prev.circuits, [id]: { ...chip, face } } };
+    const next = { ...prev, circuits: { ...prev.circuits, [id]: { ...chip, face, design } } };
     if (!resized) return next;
     for (const circuit of Object.values(prev.circuits)) {
       const affected = circuit.parts.filter((p) => p.kind === "chip" && p.props.circuit === id);

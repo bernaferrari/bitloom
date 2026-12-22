@@ -1,3 +1,4 @@
+import {wordText} from "../render/wordSignal";
 import { useContext, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { LIBRARY, negatedInput, partGeom, partName, type PinSpec } from "../model/library";
 import type { Part, PinRef } from "../model/types";
@@ -83,14 +84,16 @@ export function SignalInspector({ part, more, mode = "all" }: { part: Part; more
 
   const observed = ports.map((port) => {
     const value = observedPinValue(engine, part.id, port.pin);
-    return { ...port, value, display: signalDisplay(value.v, value.u, port.pin.width), text: signalValueText(value.v, value.u, port.pin.width, format) };
+    const word=value;
+    const text=port.pin.width>32||word.z ? wordText(word,port.pin.width,format) : signalValueText(value.v, value.u, port.pin.width, format);
+    return { ...port, value, display: signalDisplay(value.v, value.u, port.pin.width,word), text };
   });
   const inputs = observed.filter((port) => port.pin.dir === "in");
   const output = observed.find((port) => port.pin.dir === "out");
   const rule = signalRuleKey(part.kind, inputs.length);
   const equation = rule && output ? gateEquation(part.kind, inputs.map((port) => port.text), output.text, part.props.negate) : null;
   const hasBuses = observed.some((port) => port.pin.width > 1);
-  const showsFallback = (format !== "auto" && format !== "binary") && observed.some((port) => port.value.u !== 0 && port.pin.width > 1);
+  const showsFallback = (format !== "auto" && format !== "binary") && observed.some((port) => (port.value.u !== 0 || !!port.value.highU) && port.pin.width > 1);
   const visiblePorts = observed.slice(0, 6);
   if (output && !visiblePorts.includes(output)) visiblePorts[visiblePorts.length - 1] = output;
   const visibleIds = new Set(visiblePorts.map((port) => port.pin.id));
@@ -124,7 +127,7 @@ export function SignalInspector({ part, more, mode = "all" }: { part: Part; more
       <div className={`cs-inspector-port-heading${port.text.length > 16 ? " cs-inspector-port-wide" : ""}`}><span><strong>{label}</strong><small>{portDescription(port, label !== text(port.pin.dir === "in" ? "input" : "output"))}</small></span>{renderValue(port)}</div>
     </li>;
   };
-  const renderValue = (port: typeof observed[number]) => <output aria-live="off" aria-label={text("value", { part: nameOf(part), port: pinName(part, port.pin, port.pin.id) })} aria-describedby={showsFallback && port.value.u !== 0 && port.pin.width > 1 ? fallbackHint : undefined} data-signal-port-value={port.pin.id} data-tone={port.display.tone} title={port.display.binary}>{port.text}</output>;
+  const renderValue = (port: typeof observed[number]) => <output aria-live="off" aria-label={text("value", { part: nameOf(part), port: pinName(part, port.pin, port.pin.id) })} aria-describedby={showsFallback && (port.value.u !== 0 || !!port.value.highU) && port.pin.width > 1 ? fallbackHint : undefined} data-signal-port-value={port.pin.id} data-tone={port.display.tone} title={port.display.binary}>{port.text}</output>;
   const renderOperand = (port: typeof observed[number]) => <span key={port.pin.id} className="cs-inspector-operand"><small>{pinName(part, port.pin, port.pin.id)}</small>{renderValue(port)}</span>;
   const operation = ["not", "buf"].includes(part.kind) ? null : part.kind.replace(/^n(and|or)$/, "$1").replace("xnor", "xor").toUpperCase();
   const inverted = ["nand", "nor", "xnor"].includes(part.kind);

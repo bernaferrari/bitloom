@@ -1,0 +1,51 @@
+# Inside an RV32I processor
+
+Open any of the four HTML files directly in a browser. They work offline. In Forge, start from **RISC-V cache lab** and choose **Design**. On a narrow screen, open the machine panel first. Each program and every CPU component is editable.
+
+## Follow one recursive call
+
+Open `RISC-V-Stack.html` or select **Trace a recursive sum**. The eight-stage CPU is about to enter the same function for the third time. It sums four signed bytes stored in one little-endian word.
+
+1. Find the highlighted call from PC 76 to PC 36. The return address is 80, and the stack pointer is 992. Why does another call have exactly the same two program addresses and a different stack pointer?
+2. Select the return at the right of the highlighted row. The timing view follows the matching instruction. Select the outermost return. Where does execution resume?
+3. Check the last store. The bytes 5, 3, −4 and 7 add up to 11. In **Edit**, change `lb` to `lbu`, then choose **Assemble and run**. Which byte changed meaning?
+4. Restore the original program. Remove `sw ra, 12(sp)` and run again. Look for a return to an unexpected address. Use Undo to recover the working circuit.
+
+The four input bytes pass through seven calls, three levels deep. With 16 cache lines and Local RAM the original program takes 329 cycles. Try all three timing options. The result should remain 11. A return is paired with its call using the x1 and x5 link register conventions. Handwritten jumps using other link registers remain visible in **Program**.
+
+## Watch a cache miss resolve
+
+Open `RISC-V-Cache-Lab.html`. At cycle 32, byte 0 needs the line occupied by byte 16. Click a segment of the wait indicator or **Response at 38**. On the response edge, the pipeline can advance and the new word can enter the cache. Use **Timing** to see which instructions waited.
+
+| Memory timing | Fetch miss | Load miss | Store | Four lines | Sixteen lines |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ideal | +1 | +0 | +0 | 68 cycles | 55 cycles |
+| Local RAM | +4 | +6 | +2 | 181 cycles | 95 cycles |
+| Slow RAM | +8 | +16 | +5 | 341 cycles | 147 cycles |
+
+The first three numbers are additional cycles per request. The final two columns measure the five-stage **Cache conflicts** program. All six runs store 40 at byte 32.
+
+- With four lines, change both occurrences of `16(x0)` to `4(x0)`. Can you eliminate all eight load misses without adding cache space?
+- Select **Byte checksum** to follow a subroutine and a halfword store. **Packed pixels** unpacks RGB565 and pauses at a breakpoint. Inspect x11 in hexadecimal. The low three bytes are the red, green and blue channels.
+
+## Find the first wrong operand
+
+Open `RISC-V-Debugger.html`. Register x2 receives 19 at cycle 37. Choose **Rewind to cycle 35**. Execute used 14 from x1 while Memory already had 28. Inspect **Forward A**, then enable **Forward from Memory** in Design. The last store should write 89 to byte 0.
+
+For a harder case choose **Cache conflicts**, five stages and four lines. Disable forwarding. Try sixteen lines. Explain how fetching more slowly could hide the fault.
+
+## Work backwards from a pixel
+
+Choose **Use this CPU with a GPU** to make a separate project. The copy keeps your pipeline and instruction cache, replaces private memory with the shared port and loads a sprite program. The standalone `RISC-V-GPU.html` example also offers 16, 64 and 256 lanes.
+
+1. Check that all 256 pixels match. Choose **Code** and select the CPU program.
+2. In the first row, change `addi x8, x0, 0` to `addi x8, x0, 1`. Choose **Assemble and render**.
+3. Select **Pixel** and pixel (0, 0). Follow the row mask back through the shared bus to the store and its producer. Restore the instruction to repair the image.
+
+## Board and debugging limits
+
+- The board implements the [40 base RV32I instructions](https://docs.riscv.org/reference/isa/v20260120/unpriv/rv32.html). Use x0–x31 or ABI names, signed immediates, byte offsets, labels and # comments. The assembler also accepts `j`, `ret`, `nop` and `halt`. The lab treats the self-branch `beq x0, x0, 0` as a trace end marker.
+- Program ROM and data RAM each hold 1 KiB. Instructions must be four-byte aligned. Data addresses range from 0 to 1023. Halfword and word accesses require natural alignment. Invalid instructions, bad addresses, ECALL and EBREAK stop execution after older instructions drain. There is no OS, privileged trap handler or optional ISA extension.
+- Each direct-mapped cache holds 4, 16 or 64 single-word lines. Loads hit in the memory stage. Stores write through and allocate on completion. A pending data operation holds the pipeline, and the separate instruction port can fill concurrently. A redirected fetch can be discarded. The miss counter counts requests, including speculative ones. The in-order, blocking data port satisfies FENCE by completing earlier requests before later ones issue. Timings are configurable teaching examples. They do not model DRAM banks, refresh, multicore coherence or a particular commercial CPU.
+- Five to eight stages are available by adding fetch buffers. A sequential interpreter checks the instruction path, register writes, stores and stop reason for the selected program. The debugger records up to 2,048 cycles. It assumes cleared registers and RAM. A matching run checks the exercised paths only.
+- Saved projects from the earlier ten-instruction lab retain their original hardware. Open a fresh RV32I board for the expanded instruction set. The kit includes editable Forge projects and Logisim circuit exports. Logisim redraws wire routes. The GPU export exposes five display pins for coordinates, RGB, write and clock. Open the Forge version for the live framebuffer.

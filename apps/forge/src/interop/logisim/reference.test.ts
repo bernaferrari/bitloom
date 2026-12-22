@@ -1,3 +1,10 @@
+import { fileURLToPath } from "node:url";
+import { buildDuo } from "../../game/duo";
+import { buildRV } from "../../game/rvHardware";
+import { changeDepth } from "../../game/depth";
+import { programPipeline, mixedLoop } from "../../game/isaBridge";
+import { buildMips } from "../../game/mips";
+import { buildPipelineCpu } from "../../game/pipelineCpu";
 import { Engine } from "../../sim/engine";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -9,6 +16,10 @@ import { computeTruthTable } from "../../ui/truthTable";
 import { exportCirc } from "./export";
 import { importCirc } from "./import";
 import { loadSubmission } from "../../grading/submission";
+
+function hybridCpu() {
+  return programPipeline(changeDepth(buildPipelineCpu(), 8), mixedLoop);
+}
 
 const jar = process.env.LOGISIM_JAR;
 const base = new URL("../../../../../test-vectors/logisim/", import.meta.url);
@@ -139,3 +150,118 @@ it("selects the right bit in both 8-to-1 designs for every data word, address an
     }
   }
 });
+
+function wideMemory(): import("../../model/types").Project {
+  const parts: import("../../model/types").Part[] = [];
+  const add = (
+    kind: string,
+    id: string,
+    x: number,
+    y: number,
+    bits: number,
+    props: Record<string, string | number> = {},
+  ) => parts.push({ id, kind, label: id, x, y, rot: 0, props: { bits, ...props } });
+  add("const", "address", 0, 0, 4, { value: 0 });
+  add("rom", "program", 24, 0, 64, { addr: 4, data: "FEDCBA9876543211" });
+  add("const", "write", 0, 14, 1, { value: 1 });
+  add("clock", "clock", 0, 28, 1);
+  add("ram", "bank", 52, 0, 64, { addr: 4 });
+  add("probe", "result", 84, 0, 64);
+  const wires = [
+    "address.o.program.a",
+    "address.o.bank.a",
+    "write.o.bank.we",
+    "clock.o.bank.clk",
+    "program.q.bank.d",
+    "bank.q.result.i",
+  ].map((line, i) => {
+    const [a, b, c, d] = line.split(".");
+    return { id: "w" + i, from: { part: a!, pin: b! }, to: { part: c!, pin: d! } };
+  });
+  return {
+    name: "Memory",
+    main: "main",
+    id: "memory",
+    updatedAt: 0,
+    circuits: { main: { id: "main", name: "Main", parts, wires, notes: [] } },
+  };
+}
+it("retains all bits through wide ROM and RAM export and import", () => {
+  const { xml, report } = exportCirc(wideMemory());
+  expect(report.errors).toEqual([]);
+  const imported = importCirc(xml);
+  expect(imported.report.errors).toEqual([]);
+  const sim = new Engine();
+  sim.compile(imported.project, imported.project.main);
+  sim.tick();
+  const net = sim.nodes.find((n) => n.part.kind === "ram")!.outs[0]!;
+  expect([sim.high[net], sim.v[net]]).toEqual([0xfedcba98, 0x76543211]);
+});
+
+// Import/export can agree with each other while disagreeing with Logisim
+// about XML whitespace, pin order or physical component geometry.
+it.skipIf(!jar).each([buildMips, buildPipelineCpu, hybridCpu, buildRV, buildDuo, wideMemory])(
+  "matches the reference simulator on every top-level net for %s",
+  (build) => {
+    const reference = JSON.parse(readFileSync(new URL("reference-ports.json", base), "utf8"));
+    expect(createHash("sha256").update(readFileSync(jar!)).digest("hex")).toBe(reference.sha256);
+    const dir = mkdtempSync(join(tmpdir(), "forge-cpu-"));
+    try {
+      const project = build();
+      const sim = new Engine();
+      sim.compile(project, project.main);
+      const circuit = project.circuits[project.main]!;
+      const nets = new Map(
+        circuit.wires.map(({ from }) => [
+          "forge_" + from.part + "_" + from.pin,
+          sim.netAt(from.part, from.pin, "out"),
+        ]),
+      );
+      const path = join(dir, "cpu.circ");
+      writeFileSync(path, exportCirc(project).xml);
+      const probe = fileURLToPath(new URL("../../scripts/logisim-reference/CpuProbe.java", base));
+      const edges = 233;
+      const output = execFileSync(
+        process.env.JAVA ?? "java",
+        ["-Djava.awt.headless=true", "-cp", jar!, probe, path, String(edges)],
+        { encoding: "utf8", timeout: 25000 },
+      );
+      const rows = output.trim().split(/\r?\n/);
+      const names = rows.shift()!.split("\t");
+      expect(names).toEqual([...nets.keys()].sort());
+      expect(rows).toHaveLength(edges);
+      for (const [edge, row] of rows.entries()) {
+        const values = row.split("\t");
+        expect(values).toHaveLength(names.length);
+        names.forEach((name, i) => {
+          const net = nets.get(name)!;
+          const { v, u } = sim.value(net, sim.netWidth[net]!);
+          const expected = (BigInt(sim.high[net] ?? 0) << 32n) | BigInt(v);
+          if (
+            u ||
+            sim.highUnknown[net] ||
+            !/^[0-9a-f]+$/i.test(values[i]!) ||
+            BigInt("0x" + values[i]) !== expected
+          ) {
+            throw Error(
+              name +
+                " at edge " +
+                edge +
+                ": " +
+                values[i] +
+                " vs " +
+                expected.toString(16) +
+                " (unknown mask " +
+                u +
+                ")",
+            );
+          }
+        });
+        sim.tick();
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  },
+  30000,
+);

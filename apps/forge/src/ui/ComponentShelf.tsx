@@ -1,10 +1,14 @@
+import {isDuo} from "../game/duoPrograms";
+import { isPixelComputer } from "../game/pixelComputer";
+import { isCoreArray } from "../game/coreArray";
 import {isPipelineCpu} from "../game/pipelineCpu";
 import { memo, useState, useSyncExternalStore } from "react";
 import { tx } from "../i18n";
 import { editor, emptyProject, engine, loadProject } from "../state/editor";
 import { selectLayer } from "../canvas/reveal";
 import { isMips } from "../game/mips";
-import { CircuitTree, findChips, visitChipPath } from "./CircuitTree";
+import { findChips } from "../model/findChips";
+import { CircuitTree, visitChipPath } from "./CircuitTree";
 import { partName } from "../model/library";
 import type { Part } from "../model/types";
 import { openForgeFile } from "./share/ShareNotice";
@@ -32,7 +36,7 @@ export const ComponentShelf = memo(function ComponentShelf({ onBrowse }: { onBro
   const available = useAvailable();
   const [query, setQuery] = useState("");
   const projectId = useStore(editor, (s) => s.project.id);
-  const processor = useStore(editor, (s) => (isMips(s.project) || isPipelineCpu(s.project)));
+  const processor = useStore(editor, (s) => (isMips(s.project) || isPipelineCpu(s.project) || isDuo(s.project) || isCoreArray(s.project) || isPixelComputer(s.project)));
   const [tab, setTab] = useState<{ projectId: string; layers: boolean }>();
   const layers = tab?.projectId === projectId ? tab.layers : processor;
   const setLayers = (next: boolean) => setTab({ projectId, layers: next });
@@ -204,12 +208,12 @@ function CircuitLayers({ title }: { title: string }) {
   const project = useStore(editor, (s) => s.project);
   const parts = useStore(editor, (s) => s.project.circuits[s.active]!.parts);
   const selection = useStore(editor, (s) => s.selection);
-  const hierarchy = (isMips(project) || isPipelineCpu(project));
+  const hierarchy = project.circuits[project.main]!.parts.some((part) => part.kind === "chip");
   const [listOpen, setListOpen] = useState(false);
   const t = useT();
   const pt = usePartText();
   const needle = filter.trim().toLowerCase();
-  const matches = hierarchy ? findChips(project, needle) : [];
+  const matches = hierarchy ? findChips(project, needle, limit + 1) : [];
   const visit = (path: Part[]) => {
     setFilter("");
     visitChipPath(path);
@@ -255,7 +259,7 @@ function CircuitLayers({ title }: { title: string }) {
         {hierarchy && !needle && <CircuitTree />}
         {matches.length > 0 && (
           <nav data-circuit-tree="" aria-label="Matching chips">
-            {matches.map(({ name, chip, path, context }) => (
+            {matches.slice(0, limit).map(({ name, chip, path, context }) => (
               <button
                 type="button"
                 key={JSON.stringify(path.map((p) => p.id))}
@@ -269,6 +273,11 @@ function CircuitLayers({ title }: { title: string }) {
                 </span>
               </button>
             ))}
+            {matches.length > limit && (
+              <button type="button" onClick={() => setLimit((n) => n + 80)}>
+                {more} · {limit}+
+              </button>
+            )}
           </nav>
         )}
         {hierarchy && !needle && rows.length > 0 && (

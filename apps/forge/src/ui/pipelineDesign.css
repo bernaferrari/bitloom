@@ -1,0 +1,165 @@
+[data-pipeline-design] section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 6px 0 14px;
+}
+[data-pipeline-design] section + section {
+  border-top: 1px solid var(--line);
+}
+[data-machine-lab] [data-pipeline-design] h3 {
+  padding: 5px 0 1px;
+}
+[data-pipeline-design] p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-2);
+  margin: 0;
+}
+[data-stage-count] {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  background: var(--panel-2);
+  padding: 3px;
+  border-radius: 6px;
+}
+[data-machine-lab] [data-stage-count] button {
+  justify-content: center;
+  min-height: 32px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+[data-machine-lab] [data-stage-count] button[aria-pressed="true"],
+[data-machine-lab] button[data-assemble] {
+  background: var(--text);
+  color: var(--panel);
+  border-radius: 4px;
+  justify-content: center;
+}
+[data-machine-lab] button[data-assemble] {
+  min-height: 36px;
+}
+[data-pipeline-design] :is(button[data-design-link], [data-flush-control]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  text-align: left;
+  font-size: 12px;
+  min-height: 28px;
+  cursor: pointer;
+}
+[data-machine-lab] button[data-design-link] {
+  justify-content: space-between;
+  color: var(--accent-2);
+}
+[data-flush-control] input {
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+  margin: 0;
+}
+[data-design-bar] {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 56px 1fr 32px;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+[data-design-bar] i {
+  background: var(--text-3);
+  width: var(--length);
+  height: 7px;
+}
+[data-design-bar] + [data-design-bar] i {
+  background: var(--accent);
+}
+[data-design-bar] b {
+  text-align: right;
+  font: 500 12px var(--mono);
+}
+[data-pipeline-design] strong {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text);
+  margin-top: 4px;
+}
+[data-pipeline-design] textarea.field {
+  height: auto;
+  resize: vertical;
+  font: 12px/1.65 var(--mono);
+  padding: 8px;
+}
+[data-pipeline-design] summary {
+  font-size: 12px;
+  cursor: pointer;
+}
+[data-pipeline-design] details p {
+  margin-top: 6px;
+}
+[data-pipeline-design] [role="alert"] {
+  position: sticky;
+  bottom: 0;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  padding-block: 10px;
+  color: var(--text);
+  font-weight: 600;
+}
+[data-compare-effects] {
+  display: grid;
+  grid-template-columns: minmax(70px, auto) 1fr;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+[data-compare-effects] code {
+  justify-self: end;
+  color: var(--text);
+  font: 12px var(--mono);
+}
+[data-source-op] {
+  font: 12px var(--mono);
+}
+[data-execute-passes] {
+  max-height: 152px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+[data-machine-lab] [data-execute-passes] button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: baseline;
+  min-height: 30px;
+  font-size: 12px;
+  color: var(--text-2);
+  padding: 5px;
+}
+[data-execute-passes] span {
+  white-space: nowrap;
+}
+[data-execute-passes] code {
+  text-align: right;
+  color: var(--text);
+  font: 12px var(--mono);
+}
+[data-machine-lab] [data-execute-passes] [aria-current="step"] {
+  background: var(--accent-bg);
+  color: var(--accent-2);
+}
+[data-program-chooser] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin: 12px 0 6px;
+}
+[data-machine-lab] [data-program-chooser] button[data-design-link] {
+  gap: 2px;
+}
+[data-pipeline-design] h3 select.field {
+  width: auto;
+}

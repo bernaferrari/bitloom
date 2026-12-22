@@ -51,13 +51,20 @@ export interface Trace {
   kind: string;
 }
 
+import {Timeline} from "./timeline";
 export class Engine {
+  constructor(readonly timeline?:Timeline){}
   nodes: SimNode[] = [];
   nodeByKey = new Map<string, SimNode>();
   netWidth: number[] = [];
   v = new Uint32Array(0);
   u = new Uint32Array(0);
+  high = new Uint32Array(0);
+  highUnknown = new Uint32Array(0);
+  z = new Uint32Array(0);
   readers: number[][] = [];
+  private drivers:SimNode[]=[];
+  producer(net:number){return this.drivers[net];}
   root!: Ctx;
   oscillating = false;
   slowmo = false;
@@ -77,6 +84,13 @@ export class Engine {
   private action = 0;
   private delta = 0;
   private dirty: number[] = [];
+  // The compiled graph owns its scratch space. A net has a single producer,
+  // so at most one change per net can be queued in a delta cycle.
+  private pendingNet = new Uint32Array(0);
+  private pendingV = new Uint32Array(0);
+  private pendingU = new Uint32Array(0);
+  private clocks: number[] = [];
+  private narrowIO: EvalIO[] = [];
   private dirtyFlag = new Uint8Array(0);
   private listeners = new Set<() => void>();
   private outNet = new Map<string, number>();
@@ -115,6 +129,7 @@ export class Engine {
     }
     const rootCircuit = project.circuits[rootId];
     this.nodes = [];
+    this.drivers=[];
     this.nodeByKey = new Map();
     this.netWidth = [];
     this.outNet = new Map();
@@ -172,6 +187,7 @@ export class Engine {
           outs,
           state,
         };
+        for(const net of outs)this.drivers[net]=node;
         this.nodes.push(node);
         this.nodeByKey.set(key, node);
       }
@@ -192,7 +208,18 @@ export class Engine {
 
     const nNets = this.netWidth.length;
     const oldV = this.v;
+    const oldHigh=this.high,oldHighUnknown=this.highUnknown,oldZ=this.z;
     const oldU = this.u;
+    const wide = this.netWidth.some(w=>w>32) || this.nodes.some(node=>node.inWidths.some(w=>w>32));
+    const tristate = this.nodes.some(n=>n.part.kind==="tri" || n.part.kind==="shared");
+    this.high = new Uint32Array(wide?nNets:0);
+    this.highUnknown = new Uint32Array(wide?nNets:0);
+    this.z = new Uint32Array(tristate?nNets:0);
+    this.io = { iv:[],iu:[],ov:[],ou:[],
+      ...(wide?{highIn:[],highUnknown:[],highOut:[],highOutUnknown:[]}:{}),
+      ...(tristate?{iz:[],oz:[]}:{}),
+    };
+    if(wide) this.netWidth.forEach((w,i)=>{if(w>32)this.highUnknown[i]=mask(w-32);});
     this.v = new Uint32Array(nNets);
     this.u = new Uint32Array(nNets);
     for (let i = 0; i < nNets; i++) this.u[i] = mask(this.netWidth[i]!);
@@ -205,18 +232,45 @@ export class Engine {
         if (o < oldV.length && this.netWidth[node.outs[i]!] === this.netWidth[o]) {
           this.v[node.outs[i]!] = oldV[o]!;
           this.u[node.outs[i]!] = oldU[o]!;
+          if(this.high.length&&oldHigh.length){
+            this.high[node.outs[i]!] = oldHigh[o]!;
+            this.highUnknown[node.outs[i]!] = oldHighUnknown[o]!;
+          }
+          if(this.z.length)this.z[node.outs[i]!]=oldZ[o]??0;
         }
       }
     }
+    this.pendingNet = new Uint32Array(nNets);
+    this.pendingV = new Uint32Array(nNets);
+    this.pendingU = new Uint32Array(nNets);
+    this.clocks = [];
+    // Gates of equal arity can reuse their input and output buffers. Wide
+    // words and tri-state nets still use the extended evaluator below.
+    const buffers = new Map<string, EvalIO>();
+    this.narrowIO = wide || tristate ? [] : this.nodes.map(({ ins, outs }) => {
+      const shape = ins.length + "/" + outs.length;
+      let io = buffers.get(shape);
+      if (!io) {
+        io = {
+          iv: Array<number>(ins.length).fill(0), iu: Array<number>(ins.length).fill(0),
+          ov: Array<number>(outs.length).fill(0), ou: Array<number>(outs.length).fill(0),
+        };
+        buffers.set(shape, io);
+      }
+      return io;
+    });
     this.readers = Array.from({ length: nNets }, () => []);
     this.nodes.forEach((node, idx) => {
+      if (node.part.kind === "clock") this.clocks.push(idx);
       for (const n of node.ins) if (n >= 0) this.readers[n]!.push(idx);
     });
     this.dirtyFlag = new Uint8Array(this.nodes.length);
     this.dirty = [];
     for (let i = 0; i < this.nodes.length; i++) this.mark(i);
     this.setViewPath(this.viewedPath);
+    this.timeline?.clear(this);
     this.initializeNets();
+    this.timeline?.capture(this);
   }
 
   /** Establish net values without treating synthetic all-X nets as real clock edges. */
@@ -293,6 +347,13 @@ export class Engine {
     return this.outNet.get(`${ctx.path}${partId}:${pinId}`) ?? -1;
   }
 
+  /** Resolve a nested output without moving the editor into that instance. */
+  instanceOutput(path: string[], part: string, pin: string, relative = false): number {
+    let ctx: Ctx | undefined = relative ? this.viewedContext ?? undefined : this.root;
+    for (const id of path) ctx = ctx?.children.get(id);
+    return ctx ? this.resolveOutput(ctx, part, pin, 0) : -1;
+  }
+
   /** Net at a visible part's pin, including the exact instance's parent connections. */
   netAt(partId: string, pinId: string, dir: "in" | "out", scope: "self" | "parent" = "self"): number {
     const ctx = scope === "parent" ? this.viewedContext?.parent : this.viewedContext;
@@ -300,8 +361,10 @@ export class Engine {
     return dir === "out" ? this.resolveOutput(ctx, partId, pinId, 0) : this.resolveSource(ctx, partId, pinId, 0);
   }
 
-  value(net: number, width: number) {
+  value(net: number, width: number): {v:number;u:number;high?:number;highU?:number;z?:number} {
+    if(width>32)return {v:this.v[net]??0,u:this.u[net]??mask(width),high:this.high[net]??0,highU:this.highUnknown[net]??mask(width-32)};
     if (net < 0) return { v: 0, u: mask(width) };
+    if(this.z[net])return {v:this.v[net]!,u:this.u[net]!,z:this.z[net]};
     return { v: this.v[net]!, u: this.u[net]! };
   }
 
@@ -313,22 +376,29 @@ export class Engine {
   }
 
   /** Process one delta cycle (one gate delay). Returns true if anything changed. */
-  wave(): boolean {
-    const io = this.io;
-    const pendingNet: number[] = [];
-    const pendingV: number[] = [];
-    const pendingU: number[] = [];
-    const evaluations: { event: Omit<EvaluationEvent, "id">; nets: number[] }[] = [];
-    const wave = this.dirty;
+  wave(highlight = true): boolean {
+    const { pendingNet, pendingV, pendingU } = this;
+    let count = 0;
+    const extra = this.io.highIn || this.io.iz ? new Map<number,[number,number,number]>() : null;
+    const capture = this.explanation.enabled && !this.io.initializing;
+    const evaluations: { event: Omit<EvaluationEvent, "id">; nets: number[] }[] | null = capture ? [] : null;
     this.delta++;
-    this.dirty = [];
-    for (const i of wave) this.dirtyFlag[i] = 0;
-    for (const i of wave) {
+    for (const i of this.dirty) {
+      this.dirtyFlag[i] = 0;
       const node = this.nodes[i]!;
       const n = node.ins.length;
-      io.iv.length = io.iu.length = n;
+      const io = this.narrowIO[i] ?? this.io;
+      if (extra) {
+        io.iv.length = io.iu.length = n;
+        io.ov.length = io.ou.length = node.outs.length;
+      } else io.initializing = this.io.initializing;
       for (let k = 0; k < n; k++) {
         const net = node.ins[k]!;
+        if (io.highIn) {
+          io.highIn[k] = this.high[net] ?? 0;
+          io.highUnknown![k] = this.highUnknown[net] ?? (node.inWidths[k]!>32 ? mask(node.inWidths[k]!-32) : 0);
+        }
+        if(io.iz) io.iz[k]=net<0 ? mask(node.inWidths[k]!) : this.z[net]!;
         if (net >= 0) {
           io.iv[k] = this.v[net]!;
           io.iu[k] = this.u[net]!;
@@ -338,8 +408,6 @@ export class Engine {
           io.iu[k] = pull === undefined ? mask(node.inWidths[k]!) : 0;
         }
       }
-      io.ov.length = io.ou.length = node.outs.length;
-      const capture = this.explanation.enabled && !io.initializing;
       const pinGeometry = capture ? node.def.geom(node.props).pins : undefined;
       const capturedInputs: CapturedSignal[] | undefined = pinGeometry?.filter((pin) => pin.dir === "in").map((pin, index) => ({
         pin: pin.label || pin.id, width: pin.width, v: io.iv[index]!, u: io.iu[index]!,
@@ -347,7 +415,15 @@ export class Engine {
       }));
       const beforeStored = node.state.ver;
       const beforeWrite = node.state.fbWriteVersion;
+      if (io.highOut) io.highOut.length = io.highOutUnknown!.length = 0;
+      if (io.oz) io.oz.length = 0;
       node.def.evaluate!(io, node.props, node.state);
+      if(node.state.floating && (node.def.boundary==="input"||node.part.kind==="clock")){
+        io.ou[0]=mask(this.netWidth[node.outs[0]!]!);
+        const width=this.netWidth[node.outs[0]!]!;
+        if(io.highOutUnknown && width>32)io.highOutUnknown[0]=mask(width-32);
+        if(io.oz)io.oz[0]=io.ou[0];
+      }
       const capturedOutputs: CapturedOutput[] | undefined = capture ? [] : undefined;
       const changedNets: number[] | undefined = capture ? [] : undefined;
       const outputPins = pinGeometry?.filter((pin) => pin.dir === "out");
@@ -356,10 +432,19 @@ export class Engine {
         const m = mask(this.netWidth[net]!);
         const nv = (io.ov[k]! & m) >>> 0;
         const nu = (io.ou[k]! & m) >>> 0;
-        if (nv !== this.v[net] || nu !== this.u[net]) {
-          pendingNet.push(net);
-          pendingV.push(nv);
-          pendingU.push(nu);
+        let extensionChanged=false;
+        if(extra) {
+          const hiMask=this.netWidth[net]!>32?mask(this.netWidth[net]!-32):0;
+          const high=((io.highOut?.[k]??0)&hiMask)>>>0;
+          const highU=((io.highOutUnknown?.[k]??0)&hiMask)>>>0;
+          const z=((io.oz?.[k]??0)&m)>>>0;
+          extensionChanged=high!==(this.high[net]??0)||highU!==(this.highUnknown[net]??0)||z!==(this.z[net]??0);
+          if(extensionChanged)extra.set(net,[high,highU,z]);
+        }
+        if (extensionChanged || nv !== this.v[net] || nu !== this.u[net]) {
+          pendingNet[count] = net;
+          pendingV[count] = nv;
+          pendingU[count++] = nu;
           if (capture) {
             const pin = outputPins![k]!;
             capturedOutputs!.push({ pin: pin.label || pin.id, width: pin.width, v: nv, u: nu,
@@ -376,7 +461,7 @@ export class Engine {
           context = context.parent;
         }
         path.unshift(context.circuit.name);
-        evaluations.push({ event: { tick: this.ticks, delta: this.delta, action: this.action,
+        evaluations!.push({ event: { tick: this.ticks, delta: this.delta, action: this.action,
           key: node.key, circuit: node.ctx.circuit.id, part: node.part.id, kind: node.part.kind,
           label: node.part.label || node.def.name, path, inputs: capturedInputs!, outputs: capturedOutputs!,
           stored: beforeStored !== node.state.ver || beforeWrite !== node.state.fbWriteVersion || undefined,
@@ -385,15 +470,23 @@ export class Engine {
       }
     }
     // A delta evaluates every gate against the previous wave. Publish causes only afterwards.
-    for (const evaluation of evaluations) this.explanation.append(evaluation.event, evaluation.nets);
-    this.lastWave = new Set(pendingNet);
-    for (let k = 0; k < pendingNet.length; k++) {
+    // Preserve the queue backing store for single-gate propagation chains.
+    if (this.dirty.length === 1) this.dirty.pop();
+    else this.dirty.length = 0;
+    if (evaluations) for (const evaluation of evaluations) this.explanation.append(evaluation.event, evaluation.nets);
+    if (highlight) this.lastWave = new Set(pendingNet.subarray(0, count));
+    for (let k = 0; k < count; k++) {
       const net = pendingNet[k]!;
+      const extended=extra?.get(net);
+      if(extended) {
+        if(this.high.length){this.high[net]=extended[0];this.highUnknown[net]=extended[1];}
+        if(this.z.length)this.z[net]=extended[2];
+      }
       this.v[net] = pendingV[k]!;
       this.u[net] = pendingU[k]!;
       for (const r of this.readers[net]!) this.mark(r);
     }
-    return pendingNet.length > 0;
+    return count > 0;
   }
 
   /** Run delta cycles until stable. In slow motion this is deferred to stepWave(). */
@@ -402,7 +495,7 @@ export class Engine {
     let cycles = 0;
     let changed = false;
     while (this.dirty.length && cycles < MAX_DELTA) {
-      if (this.wave()) changed = true;
+      if (this.wave(false)) changed = true;
       cycles++;
     }
     this.lastWave = new Set();
@@ -441,20 +534,58 @@ export class Engine {
   }
 
   /** Change an editable input in the visible workbench (switch, button, number). */
+  setWord(key:string, value:bigint) {
+    const node=this.nodeAt(key);
+    if(!node || this.inputIsDriven(key) || node.part.kind!=="number")return;
+    const word=BigInt.asUintN(Math.min(64,Number(node.props.bits)),value);
+    node.state.high=Number(word>>32n);
+    this.updateInput(node,Number(word&0xffffffffn));
+  }
+
+  driveInputs(values:ReadonlyMap<string,number|bigint|null>){
+    this.action++;
+    this.delta=0;
+    for(const [key,value] of values) {
+      const node=this.nodeAt(key);
+      if(!node || (node.def.boundary!=="input"&&node.part.kind!=="clock")) continue;
+      node.state.floating=value===null;
+      node.state.high=typeof value==="bigint"?Number(value>>32n):0;
+      node.state.value=typeof value==="bigint"?Number(value&0xffffffffn):(value??0)>>>0;
+      this.mark(this.nodes.indexOf(node));
+    }
+    this.settle(true);
+    this.emit();
+  }
+
   setInput(key: string, value: number) {
     if (this.inputIsDriven(key)) return;
     this.updateInput(this.nodeAt(key), value);
   }
 
   /** Write one word of a RAM occurrence's live contents (Logisim's poke), then re-evaluate it. */
-  pokeMemory(key: string, address: number, value: number) {
+  pokeMemory(key: string, address: number, value: number | bigint) {
+    return this.pokeWords(key,address,[value]);
+  }
+
+  /** A pasted block is one edit. Validate first, then settle once for the whole block. */
+  pokeWords(key:string,address:number,values:readonly (number|bigint)[]){
     const node = this.nodeByKey.get(key);
     const mem = node?.state.mem;
-    if (!node || node.part.kind !== "ram" || !mem || !Number.isInteger(address) || address < 0 || address >= mem.length || !Number.isSafeInteger(value) || value < 0 || value > mask(Number(node.props.bits))) return false;
+    if (!node || node.part.kind !== "ram" || !mem || !Number.isInteger(address) || address < 0 || !values.length || address + values.length > mem.length) return false;
+    const limit = 1n << BigInt(Number(node.props.bits));
+    if (values.some(v => (typeof v === "number" && !Number.isSafeInteger(v)) || v < 0 || v >= limit)) return false;
+    const {upper,memu}=node.state;
+    if (limit > 0x100000000n && !upper?.mem) return false;
     this.action++;
     this.delta = 0;
-    mem[address] = value >>> 0;
-    if (node.state.memu) node.state.memu[address] = 0;
+    values.forEach((v,i)=>{
+      const word=BigInt(v);
+      const at=address+i;
+      mem[at]=Number(word & 0xffffffffn);
+      if(memu)memu[at]=0;
+      if(upper?.mem)upper.mem[at]=Number(word>>32n);
+      if(upper?.memu)upper.memu[at]=0;
+    });
     this.mark(this.nodes.indexOf(node));
     this.settle();
     if (!this.slowmo) this.record();
@@ -471,6 +602,7 @@ export class Engine {
     if (!node) return;
     this.action++;
     this.delta = 0;
+    node.state.floating=false;
     node.state.value = value >>> 0;
     this.mark(this.nodes.indexOf(node));
     this.settle();
@@ -484,27 +616,45 @@ export class Engine {
   }
 
   hasClock() {
-    return this.nodes.some((n) => n.part.kind === "clock");
+    return this.clocks.length > 0;
   }
 
   /** Half a clock period: every clock flips. */
-  tick() {
+  private clockEdge() {
     this.action++;
     this.delta = 0;
-    this.nodes.forEach((n, i) => {
-      if (n.part.kind === "clock") {
-        n.state.value = (n.state.value ?? 0) ^ 1;
-        this.mark(i);
-      }
-    });
+    for (const i of this.clocks) {
+      const n = this.nodes[i]!;
+      n.state.value = (n.state.value ?? 0) ^ 1;
+      this.mark(i);
+    }
     this.ticks++;
     this.settle();
+  }
+
+  tick() {
+    this.clockEdge();
     if (!this.slowmo) this.record();
+    this.emit();
+  }
+
+  // Replay a bounded run without publishing hundreds of intermediate React
+  // updates. Observers see each settled edge. Keep periodic rewind points.
+  runEdges(count: number, after?: () => boolean, samples = 200) {
+    if (this.slowmo || this.busy || !Number.isSafeInteger(count) || count <= 0) return;
+    const interval = Math.max(1, Math.ceil(count / Math.max(1,samples)));
+    for (let i = 1; i <= count; i++) {
+      this.clockEdge();
+      if (this.oscillating || after?.()) break;
+      if (i < count && i % interval === 0) this.record();
+    }
+    this.record();
     this.emit();
   }
 
   /** Reset all memory (flip-flops, registers, RAM) and clocks; keep switch positions. */
   reset() {
+    this.timeline?.clear(this);
     this.explanation.clear();
     this.action++;
     this.delta = 0;
@@ -513,7 +663,11 @@ export class Engine {
       if (n.part.kind !== "switch" && n.part.kind !== "number") n.state = n.def.initState?.(n.props) ?? {};
       this.mark(i);
     });
+    this.z.fill(0);
+    this.high.fill(0);
+    this.highUnknown.fill(0);
     for (let i = 0; i < this.u.length; i++) {
+      if(this.netWidth[i]!>32)this.highUnknown[i]=mask(this.netWidth[i]!-32);
       this.u[i] = mask(this.netWidth[i]!);
       this.v[i] = 0;
     }
@@ -555,7 +709,8 @@ export class Engine {
     if (!sameTraces) this.history = [];
   }
 
-  record() {
+  record(capture=true) {
+    if(capture)this.timeline?.capture(this);
     if (!this.history.length) this.historyOrigin = this.recorded;
     this.recorded++;
     const s: Sample = { v: [], u: [] };

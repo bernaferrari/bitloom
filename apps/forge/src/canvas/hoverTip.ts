@@ -40,11 +40,11 @@ export interface HoverText {
   bases?: string[];
 }
 
-type Value = (net: number, width: number) => { v: number; u: number };
+type Value = (net: number, width: number) => import("../render/wordSignal").WordSignal;
 
 const tone = (v: number, u: number, width: number): HoverTone => (u ? "unknown" : width > 1 ? "bus" : v ? "high" : "low");
 const valueText = (v: number, u: number, width: number) => (width > 1 ? busValueText(v, u, width) : formatValue(v, u, width));
-const basesOf = (v: number, u: number, width: number) => (width > 1 ? valueBases(v, u, width) : undefined);
+const basesOf = (val:ReturnType<Value>, width: number) => (width > 1 ? valueBases(val.v, val.u, width,val) : undefined);
 
 /**
  * Hover card text, computed from the *current* scene and signal values — never a snapshot taken when the pointer
@@ -68,7 +68,7 @@ export function hoverTip(h: HoverRef | null, scene: Scene, nets: SceneNets, proj
       return { text, sub: size ? `${size} · ${floating}` : floating, value: pp.spec.pull !== undefined ? `= ${pp.spec.pull}` : undefined, tone: pp.spec.pull !== undefined ? "low" : "unknown" };
     }
     const val = value(net, width);
-    return { text, sub: size, value: width > 1 ? undefined : `= ${valueText(val.v, val.u, width)}`, tone: tone(val.v, val.u, width), bases: basesOf(val.v, val.u, width) };
+    return { text, sub: size, value: width > 1 ? undefined : `= ${val.z?"Z":valueText(val.v, val.u, width)}`, tone: tone(val.v, val.u||val.highU||0, width), bases: basesOf(val,width) };
   }
   if (h.kind === "wire") {
     const wire = scene.wireById.get(h.id);
@@ -89,9 +89,9 @@ export function hoverTip(h: HoverRef | null, scene: Scene, nets: SceneNets, proj
       text: label || kind,
       route: terminal(wire.wire.from) + " → " + terminal(wire.wire.to),
       sub: label ? kind : undefined,
-      value: width > 1 ? undefined : valueText(val.v, val.u, width),
-      tone: tone(val.v, val.u, width),
-      bases: basesOf(val.v, val.u, width),
+      value: width > 1 ? undefined : val.z?"Z":valueText(val.v, val.u, width),
+      tone: tone(val.v, val.u||val.highU||0, width),
+      bases: basesOf(val,width),
     };
   }
   if (!bodyExplanationVisible(h.id, explainedParts)) return null;
@@ -121,8 +121,9 @@ export function hoverTip(h: HoverRef | null, scene: Scene, nets: SceneNets, proj
   return {
     text: `${name}${part.label ? ` · ${part.label}` : ""}`,
     sub: word || undefined,
-    value: val && shown ? valueText(val.v, val.u, shown.spec.width) : undefined,
-    tone: val && shown ? tone(val.v, val.u, shown.spec.width) : undefined,
+    value: val && shown ? shown.spec.width>32?undefined:val.z?"Z":valueText(val.v, val.u, shown.spec.width) : undefined,
+    bases:val&&shown&&shown.spec.width>32?basesOf(val,shown.spec.width):undefined,
+    tone: val && shown ? tone(val.v, val.u||val.highU||0, shown.spec.width) : undefined,
     cost,
   };
 }

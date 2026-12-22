@@ -10,6 +10,8 @@ export interface Pattern {
   v: number;
   /** Bits that must match; 0 = don't care. */
   care: number;
+  high?: number;
+  highCare?: number;
 }
 
 export class ValueError extends Error {
@@ -22,34 +24,46 @@ const BASES: Record<string, { base: number; bits: number; digits: RegExp }> = {
   "0b": { base: 2, bits: 1, digits: /^[01x]+$/ },
 };
 
-function fit(v: number, width: number, text: string): number {
-  if (v > mask(width)) throw new ValueError(`${text} does not fit in ${width} bit${width === 1 ? "" : "s"}`);
-  return v >>> 0;
+function pack(value: bigint, care: bigint, width: number, text: string): Pattern {
+  if (value >= 1n << BigInt(width))
+    throw new ValueError(text + " does not fit in " + width + " bit" + (width === 1 ? "" : "s"));
+  const lo = {
+    v: Number(value & 0xffffffffn),
+    care: Number(BigInt.asUintN(Math.min(width, 32), care)),
+  };
+  if (width <= 32) return lo;
+  return {
+    ...lo,
+    high: Number(value >> 32n),
+    highCare: Number(BigInt.asUintN(width - 32, care >> 32n)),
+  };
 }
-
-function decimal(n: number, width: number, text: string): Pattern {
-  if (!Number.isSafeInteger(n)) throw new ValueError(`${text} is not a whole number`);
-  if (n < 0) {
-    if (n < -(2 ** (width - 1))) throw new ValueError(`${text} does not fit in ${width} signed bits`);
-    return { v: (n + 2 ** width) >>> 0, care: mask(width) };
-  }
-  return { v: fit(n, width, text), care: mask(width) };
+function decimal(n: number | string, width: number, text: string): Pattern {
+  if (typeof n === "number" && !Number.isSafeInteger(n))
+    throw new ValueError(
+      text + " is not a safe whole number. Use a quoted 0d decimal or 0x hex word.",
+    );
+  if (typeof n === "string" && n.length > 128) throw new ValueError("Decimal token too long");
+  const value = BigInt(n);
+  if (value < -(1n << BigInt(width - 1)))
+    throw new ValueError(text + " does not fit in " + width + " signed bits");
+  return pack(value < 0n ? BigInt.asUintN(width, value) : value, -1n, width, text);
 }
-
-/** Digits in a power-of-two base, each `x` a group of don't-care bits. */
+/** An omitted leading digit is zero. Only explicit x digits are wildcards. */
 function digits(body: string, bits: number, width: number, text: string): Pattern {
-  let v = 0;
-  let care = 0;
-  const all = 2 ** bits;
+  if (body.length > 128) throw new ValueError("Vector token too long");
+  let value = 0n,
+    care = -1n;
+  const shift = BigInt(bits);
   for (const ch of body) {
-    v *= all;
-    care *= all;
+    value <<= shift;
+    care <<= shift;
     if (ch !== "x") {
-      v += parseInt(ch, all);
-      care += all - 1;
+      value |= BigInt(parseInt(ch, 2 ** bits));
+      care |= (1n << shift) - 1n;
     }
   }
-  return { v: fit(v, width, text), care: ((care >>> 0) & mask(width)) >>> 0 };
+  return pack(value, care, width, text);
 }
 
 export function parseValue(raw: RawValue, width: number): Pattern {
@@ -57,25 +71,57 @@ export function parseValue(raw: RawValue, width: number): Pattern {
   const text = raw.trim();
   const t = text.toLowerCase().replaceAll("_", "");
   if (!t) throw new ValueError("empty value");
-  if (t === "x" || t === "-") return { v: 0, care: 0 };
+  if (t === "x" || t === "-") return pack(0n, 0n, width, text);
   const prefix = BASES[t.slice(0, 2)];
   if (prefix && t.length > 2) {
     const body = t.slice(2);
     if (!prefix.digits.test(body)) throw new ValueError(`"${text}" is not a valid number`);
     return digits(body, prefix.bits, width, `"${text}"`);
   }
-  if (t.startsWith("0d") && /^\d+$/.test(t.slice(2))) return decimal(Number(t.slice(2)), width, `"${text}"`);
-  if (/^-\d+$/.test(t)) return decimal(Number(t), width, `"${text}"`);
+  if (t.startsWith("0d") && /^\d+$/.test(t.slice(2)))
+    return decimal(t.slice(2), width, `"${text}"`);
+  if (/^-\d+$/.test(t)) return decimal(t, width, `"${text}"`);
   if (/^[01x]+$/.test(t)) {
-    if (t.length > width) throw new ValueError(`"${text}" has ${t.length} binary digits, but the pin is ${width} bit${width === 1 ? "" : "s"} wide`);
+    if (t.length > width)
+      throw new ValueError(
+        `"${text}" has ${t.length} binary digits, but the pin is ${width} bit${width === 1 ? "" : "s"} wide`,
+      );
     return digits(t, 1, width, `"${text}"`);
   }
-  if (/^\d+$/.test(t)) throw new ValueError(`"${text}" is read as binary (Logisim's rule); write 0d${t} for decimal or 0x… for hex`);
+  if (/^\d+$/.test(t))
+    throw new ValueError(
+      `"${text}" is read as binary (Logisim's rule); write 0d${t} for decimal or 0x… for hex`,
+    );
   throw new ValueError(`"${text}" is not a value (use binary, 0x hex, 0d decimal or x)`);
 }
 
 /** A value for people: `1`, `5 (0101)`, `300 (0x12C)`, `X`, `1x0x`. `known` marks the bits that are meaningful. */
-export function formatValue(v: number, known: number, width: number): string {
+export function formatValue(
+  v: number,
+  known: number,
+  width: number,
+  high = 0,
+  highKnown = 0,
+): string {
+  if (width > 32) {
+    const word = (BigInt(high >>> 0) << 32n) | BigInt(v >>> 0);
+    const care = BigInt.asUintN(width, (BigInt(highKnown >>> 0) << 32n) | BigInt(known >>> 0));
+    if (!care) return "X";
+    if (care !== (1n << BigInt(width)) - 1n)
+      return Array.from({ length: width }, (_, i) => {
+        const bit = 1n << BigInt(width - 1 - i);
+        return !(bit & care) ? "x" : bit & word ? "1" : "0";
+      }).join("");
+    return (
+      word +
+      " (0x" +
+      word
+        .toString(16)
+        .toUpperCase()
+        .padStart(Math.ceil(width / 4), "0") +
+      ")"
+    );
+  }
   const m = mask(width);
   known = (known & m) >>> 0;
   if (known === 0) return "X";
@@ -87,7 +133,10 @@ export function formatValue(v: number, known: number, width: number): string {
   v = (v & m) >>> 0;
   if (width === 1) return String(v);
   if (width <= 8) return `${v} (${v.toString(2).padStart(width, "0")})`;
-  return `${v} (0x${v.toString(16).toUpperCase().padStart(Math.ceil(width / 4), "0")})`;
+  return `${v} (0x${v
+    .toString(16)
+    .toUpperCase()
+    .padStart(Math.ceil(width / 4), "0")})`;
 }
 
 /** Inputs in a row label: plain and short (`A=1 B=0`, `X=5`). */

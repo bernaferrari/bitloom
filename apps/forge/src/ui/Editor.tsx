@@ -1,3 +1,6 @@
+import {isDuo} from "../game/duoPrograms";
+import { isPixelComputer } from "../game/pixelComputer";
+import { isCoreArray } from "../game/coreArray";
 import {isPipelineCpu} from "../game/pipelineCpu";
 import { isMips } from "../game/mips";
 import { MultiplayerPanel } from "../multiplayer/MultiplayerPanel";
@@ -135,7 +138,7 @@ export function Editor() {
     <div
       className={`editor${game ? " gm" : ""}${game && placing ? " gm-placing" : ""}${!game && placing ? " ix-placing" : ""}`}
       data-machine-level={machineLevel||undefined}
-      data-processor={(isMips(project) || isPipelineCpu(project)) || undefined}
+      data-processor={(isMips(project) || isPipelineCpu(project) || isDuo(project) || isCoreArray(project) || isPixelComputer(project)) || undefined}
       data-studio={!game && !viewing && !firstPixel || undefined}
       data-focused={focused || undefined}
       data-docked-inspector={dockedInspector}

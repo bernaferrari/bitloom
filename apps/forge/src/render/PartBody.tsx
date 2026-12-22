@@ -17,7 +17,11 @@ import { rotateSide } from "../model/geometry";
 import "./clearBoard.css";
 import "./partMotion.css";
 
+import {wordText} from "./wordSignal";
+import {iOps,rOps} from "../game/mipsCodes";
+import {busFields} from "../model/datapath";
 export interface Sig {
+  high?:number;highU?:number;z?:number;
   v: number;
   u: number;
   w: number;
@@ -34,7 +38,7 @@ export interface BodyProps {
   input?: number;
   /** Connected chip boundaries display their parent net instead of a manual control. */
   inputDriven?: boolean;
-  chip?: { face?:Circuit["face"]; name: string; color: string; glyph?: string; cost?: string };
+  chip?: { design?:Circuit["design"]; face?:Circuit["face"]; name: string; color: string; glyph?: string; cost?: string };
   sigKey: string;
   /** For friendly gate words. */
   locale?: string;
@@ -552,7 +556,7 @@ function PartBodyImpl(p: BodyProps) {
         <BoxBody W={W} H={H} selected={selected} factory={p.factory} rot={rot}>
           <Upright rot={rot} cx={cx} cy={cy}>
             <text textLength={bits>16 ? Math.min((2+Math.ceil(bits/4))*7,win.w-8) : undefined} lengthAdjust="spacingAndGlyphs" x={rot === 2 ? W - win.x - 4 : win.x + win.w - 4} y={cy + 0.5} className="mono-value" textAnchor={rot === 2 ? "start" : "end"} dominantBaseline="central" fill={bits > 1 ? "var(--sig-bus)" : v ? "var(--sig-high-text)" : "var(--text)"}>
-              {formatValue(v, 0, bits, bits > 4 ? "hex" : "dec")}
+              {bits>32 && sig.o ? wordText(sig.o,bits) : formatValue(v, 0, bits, bits > 4 ? "hex" : "dec")}
             </text>
           </Upright>
           <g>
@@ -667,7 +671,7 @@ function PartBodyImpl(p: BodyProps) {
       // A probe: the value in mono on a quiet field, coloured like the wire it reads.
       const s = sig.i;
       const bits = Number(props.bits ?? 4);
-      const text = s ? formatValue(s.v, s.u, bits, String(props.format ?? "dec")) : p.preview ? "42" : "—";
+      const text = s ? bits>32 || s.z ? wordText(s,bits,String(props.format)) : formatValue(s.v, s.u, bits, String(props.format ?? "dec")) : p.preview ? "42" : "—";
       const tone = !s ? "var(--text-3)" : s.u ? "var(--sig-x-text)" : bits > 1 ? "var(--sig-bus)" : s.v ? "var(--sig-high-text)" : "var(--text)";
       return (
         <g data-readout={props.size==="wide" ? "wide" : "compact"}>
@@ -734,6 +738,30 @@ function PartBodyImpl(p: BodyProps) {
           <Segments on={on} color={col} x={(W - scale * 10) / 2} y={11} s={scale} />
         </BoxBody>
       );
+    }
+    case "fields": {
+      const rows=busFields(props);
+      return <g data-bus-fields="">
+        <rect width={W} height={H} rx="5" fill="var(--panel)" stroke={selected?"var(--accent)":"var(--line-2)"} strokeWidth="1.5"/>
+        <text x="10" y="23" fontWeight="650" fontSize="11" fill="var(--text)">Fields</text>
+        <text x={W-10} y="23" textAnchor="end" fontSize="10" fill="var(--text-2)">{String(props.bits)} bits</text>
+        {rows.map((f,i)=>{
+          const s=sig[f.name], y=40+i*30;
+          const op=sig.OP?.u ? undefined : sig.OP?.v;
+          const meaning=!props.mips||!s||s.u||op===undefined ? undefined :
+            f.name==="OP" ? op===0?"R-type":iOps[op] :
+            f.name==="FN" ? op===0?rOps[s.v]:"immediate" :
+            (f.name==="RD"||f.name==="SH") && op!==0 ? "immediate" :
+            f.name==="SH" ? "shift "+s.v : s.v>=8 && s.v<=15?"$t"+(s.v-8):"$"+s.v;
+          const number=s && !s.u&&!s.highU ? wordText(s,f.bits,f.bits<=10?"dec":"hex"):"X";
+          return <g key={f.name} transform={"translate(0 "+y+")"}>
+            <path d={"M7 "+(i===0?-10:-15)+"H"+(W-7)} stroke="var(--line)"/>
+            <text x="10" y="4" fontSize="10" fill="var(--text-2)" fontFamily="monospace">{f.hi===f.lo?f.hi:f.hi+"…"+f.lo}</text>
+            <text x="54" y="4" fontSize={Math.min(11,75/f.name.length)} fontWeight="600" fill="var(--text)">{f.name}</text>
+            <text data-field-value="" x={W-9} y="4" textAnchor="end" fontSize={meaning||number.length<=9?11:Math.min(10,120/number.length)} fontFamily="monospace" fill="var(--sig-bus)">{s?meaning??number:""}</text>
+          </g>
+        })}
+      </g>
     }
     case "split":
     case "merge": {
@@ -810,10 +838,39 @@ function PartBodyImpl(p: BodyProps) {
     }
     default: {
       const isChip = part.kind === "chip";
+      if(isChip && p.chip?.design){
+        const design=p.chip.design;
+        const marked=design.symbol.includes("1");
+        const overview=marked && rot===0 && H>=90 && !p.factory && !p.preview;
+        return <BoxBody W={W} H={H} rot={rot} selected={selected} accent={p.chip.color} tint={0.035}>
+          {overview && <g data-chip-overview="" aria-label={p.chip.name}>
+            <g transform={`translate(${cx-24} ${cy-40}) scale(6)`} fill={p.chip.color}>
+              {[...design.symbol].map((pixel,i)=>pixel==="1"?<rect key={i} x={i%8} y={Math.floor(i/8)} width={1.01} height={1.01}/>:null)}
+            </g>
+            <text x={cx} y={cy+H*.24} textAnchor="middle" fontSize={Math.min(17,(W-10)/(p.chip.name.length*.58))} fontWeight={600} fill="var(--text)">{p.chip.name}</text>
+          </g>}
+          <g data-chip-detail={overview?"":undefined}>
+          <Upright rot={rot} cx={cx} cy={cy}>
+            {marked && <g transform={"translate("+(cx-16)+" "+(cy-23)+")"} fill={p.chip.color}>
+              {[...design.symbol].map((pixel,i)=>pixel==="1"?<rect key={i} x={i%8*4} y={Math.floor(i/8)*4} width="4" height="4"/>:null)}
+            </g>}
+            <text x={cx} y={cy+(marked?23:4)} fill="var(--text)" textAnchor="middle" fontSize="11" fontWeight="650">{p.chip.glyph||p.chip.name.slice(0,10)}</text>
+          </Upright>
+          <PinLabels pins={pins} W={W} H={H} rot={rot}/>
+          </g>
+          {pins.map(pin=>{
+            const group=design.ports[pin.id]?.group;
+            if(!group)return null;
+            const x=pin.side==="l"?0:pin.side==="r"?W:pin.at*G;
+            const y=pin.side==="t"?0:pin.side==="b"?H:pin.at*G;
+            return <g key={pin.id}><title>{group+" · "+pin.label}</title><circle cx={x} cy={y} r="3" fill={p.chip!.color}/></g>
+          })}
+        </BoxBody>
+      }
       if(isChip && p.chip?.face && rot===0 && !p.factory)return <ChipFace instance={part.id} face={p.chip.face} color={isHex(p.chip.color)?p.chip.color:"#5267ea"} name={p.chip.name} w={W} h={H} pins={pins} sig={sig} selected={selected}/>;
       const title = isChip ? chipCaption(p.chip?.name ?? "CHIP", p.chip?.glyph, W, H, rot, pins) : (TITLES[part.kind] ?? part.kind.toUpperCase());
       const hue = isChip ? p.chip?.color : BLOCK_HUE[part.kind];
-      const stored = (part.kind === "reg" || part.kind === "counter") && out ? formatValue(out.v, out.u, out.w, out.w > 4 ? "hex" : "dec") : null;
+      const stored = (part.kind === "reg" || part.kind === "counter") && out ? out.w>32 ? wordText(out,out.w) : formatValue(out.v, out.u, out.w, out.w > 4 ? "hex" : "dec") : null;
       const symbol = title !== null && (isChip ? chipCaptionIsSymbol(title) : title.length <= 2);
       const bottomPins = pins.some((x) => x.side === "b");
       // Title and stored word sit in the rows between the pin names, never on top of them.
@@ -908,6 +965,7 @@ function previewPicture(n: number) {
 export const RGB = ["#05060a", "#3b82f6", "#22c55e", "#22d3ee", "#ef4444", "#d946ef", "#facc15", "#f8fafc"];
 
 export const TITLES: Record<string, string> = {
+  multiply:"×", divide:"÷", encoder:"ENC", shift:"SHIFT", extend:"EXT", concat:"JOIN", tri:"Z", shared:"BUS", "word-op":"ALU",
   decoder: "DEC",
   add: "+",
   cmp: "=?",

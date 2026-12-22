@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanVia, moveSegment, routeVia, routeWire, routeWithVia, viaOf } from "./geometry";
+import { routeCircuit, distToPolyline, cleanVia, moveSegment, routeVia, routeWire, routeWithVia, viaOf } from "./geometry";
 import { buildScene } from "../canvas/scene";
 import type { Project, Vec } from "./types";
 
@@ -117,4 +117,23 @@ describe("manual wire routes (waypoints)", () => {
     delete back.circuits.c!.wires[0]!.via;
     expect(buildScene(back.circuits.c!, back).wireById.get("w")!.pts).toEqual(auto);
   });
+});
+
+it("keeps the same automatic lane clear of a register caption in the editor and previews", () => {
+  const project: Project = {
+    id: "p", name: "test", main: "c", updatedAt: 0,
+    circuits: { c: {
+      id: "c", name: "Main", notes: [],
+      parts: [
+        { id: "s", kind: "switch", x: 0, y: 7, rot: 0, props: {} },
+        { id: "l", kind: "led", x: 40, y: 7, rot: 0, props: {} },
+        { id: "r", kind: "reg", label: "Locked", x: 18, y: 10, rot: 0, props: {} },
+      ],
+      wires: [{ id: "w", from: { part: "s", pin: "o" }, to: { part: "l", pin: "i" } }],
+    } },
+  };
+  const circuit = project.circuits.c!;
+  const path = routeCircuit(circuit, project).get("w")!;
+  expect(buildScene(circuit, project).wireById.get("w")!.pts).toEqual(path);
+  expect(distToPolyline({ x: 21, y: 8.5 }, path)).toBeGreaterThanOrEqual(1.5);
 });

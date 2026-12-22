@@ -1,3 +1,4 @@
+import {busFields} from "../model/datapath";
 import { LIBRARY, chipBoundary, negatedInput, partGeom, propsOf } from "../model/library";
 import { resolveConnectionPort } from "../model/connection";
 import type { Circuit, Part, Project } from "../model/types";
@@ -126,6 +127,18 @@ function emitModule(c: Circuit, project: Project): string {
       case "const":
         body.push(`  assign ${out("o")} = ${props.bits}'d${props.value};`);
         break;
+      case "fields":
+        for(const field of busFields(props))body.push("  assign "+out(field.name)+" = "+inp("i")+" >> "+field.lo+";");
+        break;
+      case "concat":
+        body.push("  assign "+out("o")+" = {"+inp("hi")+", "+inp("lo")+"};");
+        break;
+      case "multiply":
+        body.push("  assign {"+out("hi")+", "+out("o")+"} = "+inp("a")+" * "+inp("b")+";");
+        break;
+      case "divide":
+        body.push("  assign "+out("o")+" = "+inp("a")+" / "+inp("b")+";","  assign "+out("hi")+" = "+inp("a")+" % "+inp("b")+";");
+        break;
       case "split":
         for (let i = 0; i < Number(props.bits); i++) body.push(`  assign ${out(`b${i}`)} = ${inp("i")} >> ${i};`);
         break;
@@ -239,7 +252,7 @@ export interface VerilogExport {
   coverage: { circuits: number; components: number; supportedComponents: number };
 }
 
-const SUPPORTED = new Set(["switch", "button", "number", "clock", "led", "probe", "seg7", "hex", "const", "not", "buf", "and", "or", "xor", "nand", "nor", "xnor", "split", "merge", "mux", "demux", "decoder", "add", "cmp", "dff", "reg", "counter", "ram", "rom", "chip"]);
+const SUPPORTED = new Set(["switch", "button", "number", "clock", "led", "probe", "seg7", "hex", "const", "not", "buf", "and", "or", "xor", "nand", "nor", "xnor", "fields", "concat", "multiply", "divide", "split", "merge", "mux", "demux", "decoder", "add", "cmp", "dff", "reg", "counter", "ram", "rom", "chip"]);
 
 /** Exports only fully covered hierarchies; diagnostics explain every rejected component. */
 export function exportVerilog(project: Project, rootId: string): VerilogExport {

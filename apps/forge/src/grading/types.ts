@@ -24,6 +24,8 @@ export interface PinDecl {
  * comes from the test's pin list, or from the circuit. `line` points back into the source.
  */
 export interface Row {
+  sequence?: number;
+  setId?: number;
   values: Record<string, RawValue>;
   line?: number;
 }

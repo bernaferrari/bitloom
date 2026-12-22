@@ -1,0 +1,218 @@
+[
+  {
+    "cpu": "Apple M2 Max",
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "27.3.0",
+    "node": "v24.22.3",
+    "java": "openjdk 25.0.5.1 2026-11-17\nOpenJDK Runtime Environment Homebrew (build 25.0.5.1)\nOpenJDK 64-Bit Server VM Homebrew (build 25.0.5.1, mixed mode, sharing)",
+    "evolution": "4.1.0",
+    "jarSha256": "fe6386a3217a591bcc311a4eda49e1f43a389b499dd3d0f6f40f344fc85f2577",
+    "warmup": 3,
+    "measured": 7,
+    "results": [
+      {
+        "name": "eight-stage-loop",
+        "sha256": "a7687321e35095f75fdf53f9936ae910c859308961399f76bb69b11999fecb68",
+        "edges": 90,
+        "pins": 31,
+        "values": 2821,
+        "traceSha256": "1fc2906eb23102fbec0bc11406c3fa35288827ccaf6fac6e75e1ea53ae5f7822",
+        "logigoodMs": [
+          2.6335840000001554,
+          4.2997919999997976,
+          2.0372499999994034,
+          1.7610830000003261,
+          2.676292000000103,
+          1.3334169999998267,
+          1.3574590000007447
+        ],
+        "evolutionMs": [
+          54.731375,
+          68.241875,
+          51.725834,
+          44.110584,
+          60.268791,
+          69.00275,
+          83.729208
+        ],
+        "logigoodMedianMs": 2.0372499999994034,
+        "evolutionMedianMs": 60.268791,
+        "ratio": 29.58340458952885
+      },
+      {
+        "name": "eight-stage-prefix",
+        "sha256": "2e81a37e788b2d18fbca9757f2ef01b24ffc3494bdb896c776c8a354d0adc9c4",
+        "edges": 322,
+        "pins": 31,
+        "values": 10013,
+        "traceSha256": "0f4951c48668ac8489dc184d583c931ca248a2cbb7d00ced63d089d5be4cee24",
+        "logigoodMs": [
+          5.275290999999925,
+          6.769791999999143,
+          5.302625000000262,
+          5.472875000001295,
+          5.287749999999505,
+          4.850915999999415,
+          5.536417000001165
+        ],
+        "evolutionMs": [
+          116.845541,
+          108.670667,
+          109.767125,
+          110.053416,
+          110.049875,
+          105.0375,
+          105.97575
+        ],
+        "logigoodMedianMs": 5.302625000000262,
+        "evolutionMedianMs": 109.767125,
+        "ratio": 20.700525683033323
+      }
+    ]
+  },
+  {
+    "cpu": "Apple M2 Max",
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "27.3.0",
+    "node": "v24.22.3",
+    "java": "openjdk 25.0.5.1 2026-11-17\nOpenJDK Runtime Environment Homebrew (build 25.0.5.1)\nOpenJDK 64-Bit Server VM Homebrew (build 25.0.5.1, mixed mode, sharing)",
+    "evolution": "4.1.0",
+    "jarSha256": "fe6386a3217a591bcc311a4eda49e1f43a389b499dd3d0f6f40f344fc85f2577",
+    "warmup": 3,
+    "measured": 7,
+    "results": [
+      {
+        "name": "eight-stage-loop",
+        "sha256": "a7687321e35095f75fdf53f9936ae910c859308961399f76bb69b11999fecb68",
+        "edges": 90,
+        "pins": 31,
+        "values": 2821,
+        "traceSha256": "1fc2906eb23102fbec0bc11406c3fa35288827ccaf6fac6e75e1ea53ae5f7822",
+        "logigoodMs": [
+          1.3922910000001139,
+          1.5162920000000213,
+          1.3056659999999738,
+          1.3239580000001752,
+          1.2761249999998654,
+          1.9299580000001697,
+          1.527749999999969
+        ],
+        "evolutionMs": [
+          25.605708,
+          26.667458,
+          25.403167,
+          26.816167,
+          26.980291,
+          27.013084,
+          24.51525
+        ],
+        "logigoodMedianMs": 1.3922910000001139,
+        "evolutionMedianMs": 26.667458,
+        "ratio": 19.153652505114103
+      },
+      {
+        "name": "eight-stage-prefix",
+        "sha256": "2e81a37e788b2d18fbca9757f2ef01b24ffc3494bdb896c776c8a354d0adc9c4",
+        "edges": 322,
+        "pins": 31,
+        "values": 10013,
+        "traceSha256": "0f4951c48668ac8489dc184d583c931ca248a2cbb7d00ced63d089d5be4cee24",
+        "logigoodMs": [
+          5.527415999999903,
+          5.271958999999697,
+          5.259749999999258,
+          5.548124999999345,
+          6.370832999999948,
+          5.287667000000511,
+          5.387208000000101
+        ],
+        "evolutionMs": [
+          102.574625,
+          106.428417,
+          108.809375,
+          107.169458,
+          108.411459,
+          105.642583,
+          142.186333
+        ],
+        "logigoodMedianMs": 5.387208000000101,
+        "evolutionMedianMs": 107.169458,
+        "ratio": 19.893320992988947
+      }
+    ]
+  },
+  {
+    "cpu": "Apple M2 Max",
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "27.3.0",
+    "node": "v24.22.3",
+    "java": "openjdk 25.0.5.1 2026-11-17\nOpenJDK Runtime Environment Homebrew (build 25.0.5.1)\nOpenJDK 64-Bit Server VM Homebrew (build 25.0.5.1, mixed mode, sharing)",
+    "evolution": "4.1.0",
+    "jarSha256": "fe6386a3217a591bcc311a4eda49e1f43a389b499dd3d0f6f40f344fc85f2577",
+    "warmup": 3,
+    "measured": 7,
+    "results": [
+      {
+        "name": "eight-stage-loop",
+        "sha256": "a7687321e35095f75fdf53f9936ae910c859308961399f76bb69b11999fecb68",
+        "edges": 90,
+        "pins": 31,
+        "values": 2821,
+        "traceSha256": "1fc2906eb23102fbec0bc11406c3fa35288827ccaf6fac6e75e1ea53ae5f7822",
+        "logigoodMs": [
+          1.413082999999915,
+          1.4169160000001284,
+          1.4022499999998672,
+          1.7607500000001437,
+          1.7846250000000055,
+          1.429792000000134,
+          1.5671250000000327
+        ],
+        "evolutionMs": [
+          26.210334,
+          24.767792,
+          33.816959,
+          23.83075,
+          24.718,
+          24.161584,
+          23.712375
+        ],
+        "logigoodMedianMs": 1.429792000000134,
+        "evolutionMedianMs": 24.718,
+        "ratio": 17.287829278662688
+      },
+      {
+        "name": "eight-stage-prefix",
+        "sha256": "2e81a37e788b2d18fbca9757f2ef01b24ffc3494bdb896c776c8a354d0adc9c4",
+        "edges": 322,
+        "pins": 31,
+        "values": 10013,
+        "traceSha256": "0f4951c48668ac8489dc184d583c931ca248a2cbb7d00ced63d089d5be4cee24",
+        "logigoodMs": [
+          5.2352920000003,
+          5.428624999999556,
+          5.567208999999821,
+          5.772209000000657,
+          5.7919590000001335,
+          4.838375000000269,
+          5.332374999999956
+        ],
+        "evolutionMs": [
+          97.316875,
+          98.13575,
+          98.181375,
+          97.028875,
+          98.345916,
+          100.592333,
+          100.398875
+        ],
+        "logigoodMedianMs": 5.428624999999556,
+        "evolutionMedianMs": 98.181375,
+        "ratio": 18.085864284235516
+      }
+    ]
+  }
+]

@@ -1,10 +1,15 @@
 import { editor, emptyProject, loadProject, type EditorState } from "./editor";
 import { listProjects, loadStored } from "./storage";
+import {lanes,type Lanes} from "../model/vectorLanes";
+import { computerExamples } from "../game/pixelComputer";
+import { arrayExamples, coreCounts, type CoreCount } from "../game/coreArray";
+import {designExamples} from "../game/architecture";
 import {pipelineExamples} from "../game/pipelineCpu";
 import { mipsExamples } from "../game/mips";
 import { processors } from "../game/processor";
 import { junctionExamples, type StateCount } from "../game/junction";
-import { isStarter, openStarter, openMips, openPipeline, openProcessor, openGraphics, graphicsExamples, openJunction } from "./starter";
+import {duoExamples} from "../game/duoPrograms";
+import {openDuo,rvExamples,openRV,openRVGraphics,openDesign, starExamples, openStarCatch, isStarter, openComputer, openCoreArray, openStarter, openMips, openPipeline, openProcessor, openGraphics, graphicsExamples, openJunction } from "./starter";
 import { WORKSHOP_ID, openWorkshop } from "../ui/Objectives";
 import { startLevel } from "../ui/LevelPanel";
 import { levelById } from "../game/levels";
@@ -59,6 +64,12 @@ export function routeFor(s: RouteState): string {
       if (s.machineMode === "level" && s.project.levelId) return "#/machine/" + s.project.levelId;
       if (s.project.levelId) return `#/level/${encodeURIComponent(s.project.levelId)}`;
       if (s.project.workshop) return "#/workshop";
+      if (starExamples.has(s.project)) return "#/catch";
+      if(duoExamples.has(s.project))return "#/duo";
+      if(rvExamples.has(s.project))return s.project.main==="computer"?"#/rvgpu/"+lanes(s.project):"#/"+rvExamples.get(s.project);
+      if (computerExamples.has(s.project)) return lanes(s.project)===16?"#/computer":"#/computer/"+lanes(s.project);
+      if (arrayExamples.has(s.project)) return "#/cores/" + arrayExamples.get(s.project);
+      if(designExamples.has(s.project))return "#/"+designExamples.get(s.project);
       if(pipelineExamples.has(s.project))return "#/pipeline";
       if (mipsExamples.has(s.project))return "#/mips";
       if (processors.has(s.project)) return "#/processor";
@@ -79,7 +90,9 @@ export type Route =
   | { screen: "machine"; task?: string }
   | { screen: "repair"; run?: string }
   | { screen: "workshop" }
-  | { screen: "build" | "starter" | "pipeline" | "mips" | "processor" | "graphics" }
+  | { screen: "build" | "duo" | "rvstack" | "rvdebug" | "riscv" | "design" | "hybrid" | "catch" | "starter" | "pipeline" | "mips" | "processor" | "graphics" }
+  | { screen:"computer"|"rvgpu"; width:Lanes }
+  | { screen: "cores"; count: CoreCount }
   | { screen: "junction"; count: StateCount; flat: boolean }
   | { screen: "shared"; body: string };
 
@@ -113,10 +126,26 @@ export function parseRoute(hash: string): Route | null {
       return arg ? { screen: "level", level: arg } : { screen: "research" };
     case "workshop":
       return { screen: "workshop" };
+    case "cores": {
+      const count = coreCounts.find(n => String(n) === (arg ?? "8"));
+      return count ? { screen: "cores", count } : null;
+    }
     case "junction": {
       const [size, mode] = (arg || "20").split("/");
       if (size !== "5" && size !== "10" && size !== "20") return null;
       return { screen: "junction", count: Number(size) as StateCount, flat: mode === "gates" };
+    }
+    case "hybrid":return {screen:"hybrid"};
+    case "design": return {screen:"design"};
+    case "catch": return {screen:"catch"};
+    case "duo": return {screen:head};
+    case "rvstack":
+    case "rvdebug":
+    case "riscv":return {screen:head};
+    case "rvgpu":
+    case "computer": {
+      if(arg && !["16","64","256"].includes(arg))return null;
+      return {screen:head,width:Number(arg??16) as Lanes};
     }
     case "pipeline":
     case "mips":
@@ -206,6 +235,24 @@ function applyRoute(route: Route) {
     }
     case "shared":
       void openShared(route.body);
+      return;
+    case "cores":
+      openCoreArray(route.count);
+      return;
+    case "hybrid":
+    case "design":
+      openDesign(route.screen);
+      return;
+    case "catch":
+      openStarCatch();
+      return;
+    case "duo":openDuo();return;
+    case "rvstack":
+    case "rvdebug":
+    case "riscv":openRV(route.screen);return;
+    case "rvgpu":openRVGraphics(route.width);return;
+    case "computer":
+      openComputer(route.width);
       return;
     case "pipeline":
       openPipeline();

@@ -1,3 +1,4 @@
+import {isDuo} from "../game/duoPrograms";
 import {isPipelineCpu} from "../game/pipelineCpu";
 import { useMemo, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { ScreenBox } from "../canvas/signalLayout";
@@ -195,7 +196,7 @@ export function ProfessionalPanels({ open, detailsOpen = false, id, onClose, onI
     <StarterLab/>
   </>}
   {!focused && !docked && !visible && !placing && lab && <MachineLab key={lab==="states"?lab:project.id} compact project={project} kind={lab}/>}
-  {!focused && !docked && !visible && !placing && circuit.isChip && (isMips(project) || isPipelineCpu(project)) &&
+  {!focused && !docked && !visible && !placing && circuit.isChip && (isMips(project) || isPipelineCpu(project) || isDuo(project)) &&
     <CompactChipPorts key={circuit.id} circuit={circuit}/>}
   <PartsCatalog open={open} onClose={onClose} /></>;
 }

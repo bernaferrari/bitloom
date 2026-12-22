@@ -1,5 +1,20 @@
+import {rvLessons} from "../game/rvProgram";
+import {rvExperiment} from "../game/rvExperiment";
+import {buildRV,configureRV} from "../game/rvHardware";
+import {buildRVGraphics} from "../game/rvGpu";
+import {buildStarCatch} from "../game/starCatch";
+import {startGame} from "../game/starSession";
+import type {Lanes} from "../model/vectorLanes";
+import { buildPixelComputer } from "../game/pixelComputer";
+import { renderFrame } from "../game/pixelTrace";
+import { buildCoreArray, runCoreExperiment, type CoreCount } from "../game/coreArray";
 import { buildJunction, type StateCount } from "../game/junction";
 import { debugCpu, replayInstruction } from "../cpu8/debugger";
+import {buildDuo} from "../game/duo";
+import {duoExamples} from "../game/duoPrograms";
+import {changeDepth} from "../game/depth";
+import {mixedLoop,programPipeline} from "../game/isaBridge";
+import {designExamples,hybridCycle} from "../game/architecture";
 import {buildPipelineCpu} from "../game/pipelineCpu";
 import {hardwareTrace} from "../game/pipelineSignals";
 
@@ -51,6 +66,52 @@ export const graphicsExamples = new WeakSet<Project>();
 function openLab(project: Project) {
   editor.set({running:false, slowmo:false, speed:1});
   loadProject(openWithoutSaving(project));
+}
+export const starExamples = new WeakSet<Project>();
+export function openStarCatch(){
+  const p=buildStarCatch();
+  starExamples.add(p);
+  openLab(p);
+  startGame(p,engine);
+}
+export function openDuo(){
+ const p=buildDuo();
+ duoExamples.add(p);
+ openLab(p);
+}
+export const rvExamples=new WeakMap<Project,"riscv"|"rvdebug"|"rvstack"|"rvgpu">();
+export function openRV(mode:"riscv"|"rvdebug"|"rvstack"="riscv"){
+ const p=mode==="rvstack"?changeDepth(buildRV(rvLessons[5]!.source),8):mode==="rvdebug"?configureRV(buildRV(rvLessons[1]!.source),{forward:false}):buildRV(undefined,4);
+ rvExamples.set(p,mode);
+ openLab(p);
+ const {live}=rvExperiment(p);
+ const first=live.error?.cycle??live.calls[2]?.cycle??live.trace.findIndex(f=>f.data?.miss);
+ for(let i=0;i<first;i++)stepClock();
+}
+export function openRVGraphics(width:Lanes=16){
+ const p=buildRVGraphics(width);
+ rvExamples.set(p,"rvgpu");
+ openLab(p);
+ renderFrame(p,engine);
+}
+export function openComputer(width:Lanes=16){
+  const p=buildPixelComputer(true,undefined,width);
+  openLab(p);
+  renderFrame(p,engine);
+}
+export function openCoreArray(count: CoreCount) {
+  const project = buildCoreArray(count);
+  openLab(project);
+  runCoreExperiment(engine, count);
+}
+export function openDesign(mode:"design"|"hybrid"){
+ const base=buildPipelineCpu();
+ const p=mode==="hybrid"?programPipeline(changeDepth(base,8),mixedLoop):base;
+ designExamples.set(p,mode);
+ openLab(p);
+ const trace=hardwareTrace(p);
+ const first=mode==="hybrid"?hybridCycle(p):trace.findIndex(f=>f.events.includes("redirect"));
+ for(let i=0;i<first;i++)stepClock();
 }
 export function openPipeline(){
  const project=buildPipelineCpu();

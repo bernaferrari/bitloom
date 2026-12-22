@@ -1,0 +1,51 @@
+[data-core-lab] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+[data-scale-cores],
+[data-compare-head] {
+  display: flex;
+  justify-content: space-between;
+}
+[data-core-lab] [data-scale-cores] button {
+  flex: 1;
+}
+[data-core-lab] [aria-pressed="true"],
+[data-core-lab] [data-mismatch] {
+  color: var(--accent-2);
+  background: var(--wash);
+}
+[data-compare-head] {
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+}
+[data-machine-lab] [data-core-lab] [data-compare-table] > * {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr 13px;
+  width: 100%;
+  gap: 4px;
+  align-items: center;
+  text-align: end;
+  border-radius: 0;
+  min-height: 33px;
+  border-bottom: 1px solid var(--line);
+}
+[data-compare-table] > * > :first-child {
+  text-align: start;
+}
+[data-compare-table] code {
+  padding: 2px 3px;
+  overflow-wrap: anywhere;
+}
+[data-machine-lab] [data-find-difference] {
+  background: var(--text);
+  color: var(--panel);
+  min-height: 34px;
+  margin-top: 4px;
+}
+[data-machine-lab] [data-find-difference]:hover:not(:disabled) {
+  background: var(--text-2);
+  color: var(--panel);
+}

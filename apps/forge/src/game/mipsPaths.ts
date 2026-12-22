@@ -1,3 +1,4 @@
+import { operandSource } from "./pipelineSignals";
 import { signalCone } from "./outputPaths";
 import type { Circuit, Wire } from "../model/types";
 import type { Engine } from "../sim/engine";
@@ -125,11 +126,44 @@ export function mipsPaths(c: Circuit, e: Engine) {
       break;
     case "alu":
       for (const key of ["A", "B"]) {
-        follow(
+        const id = "forward" + key;
+        const source = operandSource(e, [id]);
+        const value = read(id, "VALUE", true);
+        const register = read(id, "SRC");
+        const label = register === null ? "the operand" : registerName(register);
+        const from =
+          source === "MV" ? "Memory" : source === "WV" ? "Write back" : "the register file";
+        const caption =
+          source === null
+            ? "Check the source and destination registers to resolve operand " + key + "."
+            : "Operand " +
+              key +
+              " reads " +
+              (value ?? "X") +
+              " for " +
+              label +
+              " from " +
+              from +
+              ".";
+        // Only the winning data input passes the mux. Keep the destination
+        // comparisons that determine the priority, and show the result at the ALU.
+        const cone = signalCone(
+          c,
+          e,
+          [id],
+          (w) =>
+            w.to.part !== id ||
+            !source ||
+            w.to.pin === source ||
+            w.to.pin === "SRC" ||
+            w.to.pin === "MD" ||
+            (source !== "MV" && w.to.pin === "WD"),
+        );
+        add(
           key,
           "Forward " + key,
-          "Select the newest available value for operand " + key + ".",
-          ["forward" + key],
+          caption,
+          (w) => cone.wires.has(w.id) || (w.from.part === id && w.to.part === "core"),
         );
       }
       follow(

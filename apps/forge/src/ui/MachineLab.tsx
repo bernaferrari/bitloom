@@ -1,3 +1,9 @@
+import {DuoLab} from "./DuoLab";
+import {isDuo} from "../game/duoPrograms";
+import { ComputerLab } from "./PixelComputer";
+import { isPixelComputer } from "../game/pixelComputer";
+import { CoreLab } from "./CoreLab";
+import { isCoreArray } from "../game/coreArray";
 import { isPipelineCpu } from "../game/pipelineCpu";
 import { PipelineLab } from "./PipelineLab";
 import { isMips } from "../game/mips";
@@ -30,6 +36,9 @@ import "./machineLab.css";
 
 export function labKind(project: Project, active: string) {
   if (project.levelId || project.workshop || project.main !== active) return null;
+  if (isDuo(project)) return "duo";
+  if (isPixelComputer(project)) return "computer";
+  if (isCoreArray(project)) return "cores";
   if (isPipelineCpu(project)) return "pipeline";
   if (isMips(project)) return "mips";
   if (cpuPins(project)) return "cpu";
@@ -45,6 +54,9 @@ export function labKind(project: Project, active: string) {
 
 const pause = () => editor.set({ running: false, slowmo: false });
 const titles = {
+  duo: "Concurrency",
+  computer: "Pixel debugger",
+  cores: "Compare cores",
   pipeline: "Pipeline",
   mips: "Mini MIPS",
   cpu: "CPU debugger",
@@ -64,7 +76,7 @@ export function MachineLab({
   const [open, setOpen] = useState(false);
   const previousView = useRef<Camera | null>(null);
   function showLab() {
-    if ((kind === "mips" || kind === "pipeline") && editor.get().view === "2d") {
+    if ((kind === "duo" || kind === "mips" || kind === "computer" || kind === "pipeline") && editor.get().view === "2d") {
       previousView.current = editor.get().camera;
       requestFit();
     }
@@ -82,13 +94,17 @@ export function MachineLab({
           <I.route size={17} />
           {titles[kind]}
           {compact && (
-            <button type="button" aria-label="Close" onClick={() => setOpen(false)}>
+            <button type="button" aria-label="Close" onClick={kind==="duo"?hideLab:()=>setOpen(false)}>
               <I.x size={16} />
             </button>
           )}
         </h2>
       )}
-      {kind === "pipeline" ? (
+      {kind==="duo"?<DuoLab project={project} close={compact?hideLab:undefined}/>:kind === "computer" ? (
+        <ComputerLab project={project}/>
+      ) : kind === "cores" ? (
+        <CoreLab project={project}/>
+      ) : kind === "pipeline" ? (
         <PipelineLab project={project} close={compact ? hideLab : undefined} />
       ) : kind === "mips" ? (
         <MipsLab project={project} close={compact ? hideLab : undefined} />

@@ -430,7 +430,9 @@ test("a connected gate reveals the contact when you point at its input", async (
   await expect(pad).toBeHidden();
 });
 
-test("tracing DST keeps other contacts flush, readable and available on hover", async ({ page }) => {
+test("tracing DST keeps other contacts flush, readable and available on hover", async ({
+  page,
+}) => {
   test.skip(page.viewportSize()!.width < 1100, "desktop pointer");
   await page.goto("/#/pipeline");
   for (const name of ["Decode", "Operands"]) {
@@ -452,4 +454,383 @@ test("tracing DST keeps other contacts flush, readable and available on hover", 
   await expect(pad).toBeHidden();
   await page.locator("[data-path-picker]").getByText("All wires").click();
   await expect(pad).toBeVisible();
+});
+
+test("follow the held instruction through forwarding and write back", async ({ page }) => {
+  const lab = await open(page, "pipeline");
+  const path = lab.locator("[data-instruction-track]");
+  await path.locator("summary").click();
+  await expect(path.locator('[aria-current="step"]')).toContainText("Held for load");
+  await path.getByRole("button", { name: /Forwarded B from WB/ }).click();
+  await expect(lab.locator("[data-hw-controls]")).toContainText("Cycle 54");
+  await path.getByRole("button", { name: /56 · WB/ }).click();
+  await expect(lab.locator("[data-hw-controls]")).toContainText("Cycle 56");
+});
+
+test("restore a clock edge, edit the Execute symbol and reopen its ports", async ({ page }) => {
+  test.skip(page.viewportSize()!.width < 1100, "docked inspector");
+  await page.goto("/#/pipeline");
+  const cycle = page.locator(".cs-time-button");
+  await expect(cycle).toContainText("Cycle 52");
+  await cycle.click();
+  await page.getByRole("slider", { name: "Recorded state" }).press("Home");
+  await expect(cycle).toContainText("Cycle 0");
+  await page.getByRole("button", { name: "Latest", exact: true }).click();
+  await expect(cycle).toContainText("Cycle 52");
+  await page.getByRole("button", { name: "Close history" }).click();
+  await page.locator("[data-part=alu]").first().click();
+  const design = page.getByText("Design symbol & ports", { exact: true }).first();
+  await design.click();
+  const dialog = page.getByRole("dialog", { name: "Design symbol and ports" });
+  const edge = dialog.getByRole("combobox", { name: "Edge" });
+  const pixel = dialog.getByRole("button", { name: "Pixel 1", exact: true });
+  await edge.selectOption("t");
+  await pixel.click();
+  await dialog.getByRole("button", { name: "Apply to all instances" }).click();
+  await design.click();
+  await expect(edge).toHaveValue("t");
+  await expect(pixel).toHaveAttribute("aria-pressed", "true");
+});
+
+test("run a vector against the register field decoder", async ({ page }) => {
+  test.skip(page.viewportSize()!.width < 1100, "docked circuit tree");
+  await page.goto("/#/pipeline");
+  const tree = page.locator("[data-circuit-tree]");
+  for (const name of ["Decode", "Operands", "Register fields"]) {
+    await tree.getByRole("button", { name, exact: true }).click();
+  }
+  await page.locator(".cs-more-trigger").click();
+  await page.getByText("Test vectors", { exact: true }).click();
+  const vector = page.getByRole("textbox", { name: "Logisim vectors" });
+  const header = (await vector.inputValue()).trim();
+  await page.getByRole("button", { name: "Capture live row" }).click();
+  await expect(vector).toHaveValue(/0x016A5821\s+0x00\s+0x0B\s+0x0A\s+0x0B\s+0x21/);
+  await vector.press("Control+Enter");
+  await expect(page.getByRole("dialog")).toContainText("Passed 1 row.");
+  await vector.fill(header + "\n0x8c220004 0d35 0d1 0d2 0d0 0d4");
+  await page.getByRole("button", { name: "Run tests" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Passed 1 row.");
+});
+
+test("the timing grid follows a fetched instruction across a hold and a forwarded operand", async ({
+  page,
+}) => {
+  await page.goto("/#/pipeline");
+  await page.getByRole("button", { name: "Timing", exact: true }).click();
+  const grid = page.getByRole("region", { name: "Instruction timing" });
+  await expect(grid.locator("[data-current] [data-cycle-cell=held]")).toHaveText("Hold");
+  await expect(page.locator("[data-instruction-focus]")).toHaveAttribute(
+    "data-live-stage",
+    "decode",
+  );
+  await grid.getByRole("button", { name: /addu.*cycle 54.*Execute.*B from WB/ }).click();
+  await expect(page.locator("[data-instruction-focus]")).toHaveAttribute("data-live-stage", "alu");
+  await grid.getByRole("button", { name: "Signals", exact: true }).click();
+  await expect(page.getByRole("slider", { name: "Inspect hardware cycle" })).toHaveValue("54");
+});
+
+test("find and repair a single divergent MIPS core", async ({ page }) => {
+  const lab = await open(page, "cores/32");
+  await expect(lab).toContainText("Cycle 54");
+  const mismatch = page.locator("[data-core-readout][data-different]");
+  if (page.viewportSize()!.width >= 1100)
+    await expect(mismatch).toHaveAttribute("data-core-readout", "cpu32");
+  await lab.getByRole("button", { name: "Find first difference" }).click();
+  await expect(lab.getByRole("status")).toContainText("cycle 53 in Memory");
+  await lab.getByRole("button", { name: /Restore RAM/ }).click();
+  await expect(lab).toContainText("Outputs match");
+  await expect(lab).toContainText("Cycle 54");
+  await expect(mismatch).toHaveCount(0);
+  if (page.viewportSize()!.width < 1100) return;
+  const search = page.getByRole("searchbox", { name: "Layers" });
+  await search.fill("Core 32 / Execute / Forward B");
+  await search.press("Enter");
+  await expect(page.locator(".crumb.current")).toContainText("Forward B");
+  await expect(page.locator(".crumbs")).toContainText("Core 32");
+});
+
+test("pixel computer explains contention, repairs a CPU mask and runs new shader code", async ({
+  page,
+}) => {
+  const lab = await open(page, "computer");
+  await expect(lab.locator("[data-point]")).toContainText("Expected 5 · got 0");
+  await lab.getByRole("button", { name: "Bus", exact: true }).click();
+  await expect(lab).toContainText("GPU waited 4 CPU cycles");
+  await lab.getByRole("button", { name: "Pixel", exact: true }).click();
+  await lab.getByRole("button", { name: /Fix bit/ }).click();
+  await expect(lab).toContainText("256 match");
+  await lab.getByRole("button", { name: "Code", exact: true }).click();
+  const code = lab.getByRole("textbox", { name: "Shader assembly" });
+  await code.fill("mov x");
+  await lab.getByRole("button", { name: "Assemble and render" }).click();
+  await expect(lab.getByRole("alert")).toContainText("four");
+  await code.fill("mov x\nxor y\nand 3\nadd 4");
+  await lab.getByRole("button", { name: "Assemble and render" }).click();
+  await expect(lab).toContainText("256 match");
+  await expect(page.locator("[data-vector-line]").first()).toContainText("mov x");
+});
+
+test("pixel computer opens the exact SIMD instance and returns to the same pixel", async ({
+  page,
+}) => {
+  test.skip(page.viewportSize()!.width < 1100);
+  const lab = await open(page, "computer/256");
+  await lab.getByRole("button", { name: /Lane 135/ }).click();
+  await expect(page.locator(".crumb.current")).toContainText("Lane 135");
+  await page
+    .getByRole("combobox", { name: "Open parent circuit" })
+    .selectOption({ label: "Row 8" });
+  await expect(page.locator(".crumb.current")).toContainText("Row 8");
+  await page.locator("[data-return-pixel]").click();
+  await lab.getByRole("button", { name: /AND gate/ }).click();
+  await expect(page.locator('[data-part="ink"].selected')).toHaveCount(1);
+  await page.locator("[data-return-pixel]").click();
+  const glass = page.locator('[data-part="display"].part rect').first();
+  const box = (await glass.boundingBox())!;
+  await page.mouse.click(
+    box.x + (box.width * (2 + (3.5 * 132) / 16)) / 136,
+    box.y + (box.height * (2 + (6.5 * 132) / 16)) / 136,
+  );
+  await expect(lab.locator("[data-point]")).toContainText("Pixel (3, 6)");
+});
+
+test("Star Catch plays on the CPU, rewinds keyboard input and traces a live pixel", async ({
+  page,
+}) => {
+  const lab = await open(page, "catch");
+  const game = lab.locator("[data-star-catch]");
+  await expect(game).toContainText("0 / 5 caught");
+  await game.getByRole("button", { name: "Move right" }).click();
+  await expect(game).toContainText("lw @68 = 2");
+  await game.getByRole("button", { name: "Step", exact: true }).click();
+  await expect(game).toContainText("Frame 3");
+  await game.getByRole("button", { name: "Rewind" }).click();
+  await expect(game).toContainText("Frame 2");
+  await expect(game).toContainText("lw @68 = 2");
+  await lab.getByRole("button", { name: "Pixel 9, 2", exact: true }).click();
+  await expect(lab.locator("[data-point]")).toContainText("Matches");
+  await lab.getByRole("button", { name: "Game", exact: true }).click();
+  await game.getByRole("button", { name: "Play", exact: true }).click();
+  await expect(game).toContainText("1 / 5 caught", { timeout: 10000 });
+  await game.getByRole("button", { name: "Pause", exact: true }).click();
+  if (page.viewportSize()!.width >= 1100) {
+    await page.getByRole("button", { name: "Replay frame 10", exact: true }).click();
+    await expect(game).toContainText("Frame 10");
+    await page.keyboard.press("ArrowLeft");
+    await expect(game).toContainText("lw @68 = 1");
+    await expect(page.locator("[data-game-strip] button")).toHaveCount(11);
+    await game.getByRole("button", { name: /Frame interrupt/ }).click();
+    await expect(page.locator(".crumb.current")).toContainText("Frame interrupt");
+    await page.locator("[data-return-pixel]").click();
+    await expect(game).toContainText("Frame 11");
+  }
+  await lab.getByRole("button", { name: "Restart game" }).click();
+  await expect(game).toContainText("Frame 1");
+  await expect(game).toContainText("0 / 5 caught");
+});
+
+test("architecture lab rewinds an escaped store, repairs the buffer and executes an A32 loop", async ({
+  page,
+}) => {
+  const lab = await open(page, "design");
+  const experiment = lab.getByLabel("Experiment", { exact: true });
+  const assemble = lab.getByRole("button", { name: "Assemble and run" });
+  await lab.getByRole("button", { name: "6 stages" }).click();
+  await expect(lab).toContainText("+15 cycles");
+  await experiment.selectOption({ label: "Skip four stores" });
+  await assemble.click();
+  const flush = lab.getByLabel("Flush buffers on branch");
+  await flush.uncheck();
+  await expect(lab).toContainText("First difference · cycle 8");
+  await expect(lab).toContainText("RAM[12] ← 7");
+  await lab.getByText("Rewind to the missed flush").click();
+  await expect(lab).toContainText("Cycle 4");
+  await flush.check();
+  await expect(lab).toContainText("RAM[0] ← 7");
+  await lab.getByRole("button", { name: "8 stages" }).click();
+  await experiment.selectOption({ label: "MIPS + Arm" });
+  await assemble.click();
+  await expect(lab).toContainText("RAM[0] ← 15");
+  await lab.getByText("14 + 1 = 15").click();
+  await expect(page.locator("[data-time-row][data-current]")).toContainText("arm.add");
+  const code = lab.getByLabel("Pipeline assembly");
+  await code.fill((await code.inputValue()).replace("arm.add", "arm.sub"));
+  await assemble.click();
+  await expect(lab).toContainText("RAM[0] ← 4294967281");
+  await lab.getByText("Inspect A32 adapter").click();
+  await expect(page.locator("[data-live-stage]")).toHaveCount(0);
+  await expect(page.getByText("A32 adapter", { exact: true }).first()).toBeVisible();
+});
+
+test("RISC-V compares cache placements, changes depth and assembles a custom program", async ({
+  page,
+}) => {
+  const lab = await open(page, "riscv");
+  await expect(lab).toContainText("181 cycles");
+  await lab.getByText("Response at 38", { exact: false }).click();
+  await expect(lab).toContainText("Read 7");
+  await lab.getByLabel("Memory timing").selectOption({ label: "Slow RAM" });
+  await expect(lab).toContainText("341 cycles");
+  await lab.getByLabel("Memory timing").selectOption({ label: "Ideal" });
+  await expect(lab).toContainText("68 cycles");
+  await expect(lab.getByRole("button", { name: "4 cache lines", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator("[data-rv-note]")).toContainText("replaces byte 16");
+  await lab.getByRole("button", { name: "16 cache lines" }).click();
+  await expect(lab).toContainText("55 cycles");
+  await expect(lab).toContainText("RAM[32] ← 40");
+  await lab.getByRole("button", { name: "8 stages" }).click();
+  await expect(lab).toContainText("Writes match reference");
+  await lab.getByRole("button", { name: "Edit", exact: true }).click();
+  const source = lab.getByLabel("RISC-V assembly");
+  await source.fill("addi x41, x0, 8");
+  const run = lab.getByText("Assemble and run", { exact: true });
+  await run.click();
+  await expect(lab.getByRole("alert")).toContainText("Line 1");
+  await source.fill("addi x1, x0, 24\nsw x1, 12(x0)\nhalt");
+  await run.click();
+  await expect(lab).toContainText("RAM[12] ← 24");
+});
+test("RISC-V traces the consumer back to the forwarding error and recovers", async ({ page }) => {
+  const lab = await open(page, "rvdebug");
+  await expect(lab).toContainText("x2 ← 19");
+  await lab.getByText("Rewind to cycle 35").click();
+  await expect(page.locator("[data-time-row][data-current]")).toContainText("addi x2, x1, 5");
+  await lab.getByLabel("Forward from Memory").check();
+  await expect(lab).toContainText("RAM[0] ← 89");
+  await expect(lab).toContainText("Writes match reference");
+});
+test("RISC-V launches the vector GPU, then edits the CPU input to the display", async ({
+  page,
+}) => {
+  const lab = await open(page, "rvgpu/64");
+  await expect(lab).toContainText("256 match");
+  await lab.getByRole("button", { name: "Code", exact: true }).click();
+  await lab.getByLabel("Program", { exact: true }).selectOption("cpu");
+  const code = lab.getByLabel("RISC-V assembly");
+  await code.fill((await code.inputValue()).replace("addi x8, x0, 0", "addi x8, x0, 1"));
+  await lab.getByText("Assemble and render").click();
+  await expect(lab).not.toContainText("256 match");
+  await lab.getByRole("button", { name: "Pixel", exact: true }).click();
+  await lab.getByRole("button", { name: "Pixel 0, 0", exact: true }).click();
+  await expect(lab).toContainText("addi x8, x0, 1");
+});
+
+test("RISC-V copies the edited pipeline into a GPU project", async ({ page }) => {
+  const lab = await open(page, "riscv");
+  await lab.getByRole("button", { name: "8 stages" }).click();
+  await lab.getByRole("button", { name: "Use this CPU with a GPU" }).click();
+  if (page.viewportSize()!.width < 1100)
+    await page.locator("[data-machine-popup] > button").click();
+  await expect(lab).toContainText("256 match");
+  await expect(page).toHaveURL(/#\/build$/);
+});
+
+test("RISC-V follows a nested call to the correct return and catches a bad address", async ({
+  page,
+}) => {
+  const lab = await open(page, "rvstack");
+  await expect(lab).toContainText("7 calls · 3 deep");
+  await expect(lab).toContainText("sp was 992");
+  await lab.getByRole("button", { name: "Return 3 at cycle 134" }).click();
+  await expect(page.locator("[data-time-row][data-current]")).toContainText("jalr x0, 0(x1)");
+  await lab.getByRole("button", { name: "Edit", exact: true }).click();
+  await lab.getByLabel("RISC-V assembly").fill("lw x1, 3(x0)\nsw x1, 0(x0)\nhalt");
+  await lab.getByText("Assemble and run", { exact: true }).click();
+  await expect(lab).toContainText("Invalid data address");
+  await expect(lab).toContainText("Byte 3 is outside RAM or misaligned");
+  await expect(lab).not.toContainText("Last store");
+});
+
+test("dual-core debugger follows both writers, a fix and an incoherent cache", async ({ page }) => {
+  const lab = await open(page, "duo");
+  const button = (name: string) => lab.getByRole("button", { name, exact: true });
+  await expect(page.locator("[data-duo-face]")).toHaveCount(5);
+  await expect(lab.locator("[data-duo-result] b")).toHaveText(["1", "2"]);
+  await button("Follow x5 · cycle 22").click();
+  await expect(lab).toContainText("Core B computes x5 = 1");
+  await button("Return to store · cycle 30").click();
+  await button("View Core B code").click();
+  const input = lab.getByLabel("Core B assembly");
+  expect(
+    await input.evaluate((el: HTMLTextAreaElement) =>
+      el.value.slice(el.selectionStart, el.selectionEnd),
+    ),
+  ).toBe("sw t0, 0(zero)");
+  await input.fill("bad");
+  await button("Run both cores").click();
+  await expect(lab.getByRole("alert")).toContainText("Core B");
+  await button("Discard draft").click();
+  await button("Trace").click();
+  await button("Take turns").click();
+  await expect(lab.locator("[data-duo-result] b")).toHaveText(["2", "2"]);
+  await page.keyboard.press("Control+z");
+  await expect(lab.locator("[data-duo-controls]")).toContainText("Cycle 30");
+  await expect(page.locator('[data-duo-face="ram"]')).toContainText("Core B");
+  await page.keyboard.press("Control+Shift+z");
+  await expect(lab.locator("[data-duo-controls]")).toContainText("Cycle 33");
+  await expect(page.locator('[data-duo-face="ram"]')).toContainText("Core A");
+  await lab.getByLabel("Experiment").selectOption("Stale copy");
+  await lab.getByLabel("Invalidate peer copies").uncheck();
+  await expect(lab).toContainText("Stale cache line");
+  await expect(lab.locator("[data-duo-result] b")).toHaveText(["0", "42"]);
+  await button("Enable invalidation").click();
+  await expect(lab.locator("[data-duo-result] b")).toHaveText(["42", "42"]);
+  await button("Hardware").click();
+  await button("Core B").click();
+  await lab.getByLabel("Memory timing").selectOption("Slow RAM");
+  await expect(button("Core B")).toHaveAttribute("aria-pressed", "true");
+  await button("Trace").click();
+  await expect(lab.locator("[data-duo-result] b")).toHaveText(["42", "42"]);
+  await button("Inspect cache line 0").click();
+  await expect(page.locator("[data-duo-face]")).toHaveCount(0);
+  if (page.viewportSize()!.width < 1100)
+    await page.locator('[data-machine-popup="inside"] > button').click();
+  await expect(page.getByText(/A fill saves a word/)).toBeVisible();
+});
+
+test("dual-core simultaneous memory accesses can be inspected independently", async ({ page }) => {
+  const lab = await open(page, "duo");
+  await lab.getByText("Code", { exact: true }).click();
+  await lab.getByLabel("Core A assembly").fill("lw t0,0(zero)\nlw t1,0(zero)\nebreak");
+  await lab.getByText("Core B", { exact: true }).click();
+  await lab.getByLabel("Core B assembly").fill("addi t0,zero,42\nsw t0,0(zero)\nebreak");
+  await lab.getByText("Run both cores").click();
+  const rows = lab.locator("[data-duo-scroll] button");
+  await rows.nth(2).click();
+  await expect(lab).toContainText("Core B · PC 4");
+  await expect(lab).toContainText("Core A drops line 0");
+  await rows.nth(1).click();
+  await expect(lab).toContainText("Core A · PC 4");
+  await expect(lab).toContainText("L1 line 0 supplied the value");
+  await lab.getByRole("button", { name: "Step", exact: true }).click();
+  await expect(lab).toContainText("Cycle 17");
+  await lab.getByLabel("Back one cycle").click();
+  await expect(lab).toContainText("Cycle 16");
+  await page.keyboard.press("Control+z");
+  await expect(lab.getByLabel("Experiment")).toBeEnabled();
+  await expect(lab.getByLabel("Experiment")).toHaveValue("Lost update");
+});
+
+test("dual-core timeline separates bus contention and unpacks a shared word", async ({ page }) => {
+  const lab = await open(page, "duo");
+  await lab.locator("[data-duo-scroll] button").nth(1).click();
+  await lab.getByText("7 cycles in queue · grant at 14").click();
+  await expect(lab).toContainText("Cycle 14");
+  await expect(page.locator('[data-duo-face="ram"]')).toContainText("Core B");
+  await lab.getByLabel("Experiment").selectOption("Shared bytes");
+  await lab.locator("[data-duo-word] summary").click();
+  await expect(lab.locator("[data-duo-word]")).toContainText("0x00004241");
+  await expect(lab.locator("[data-lane-active]")).toHaveText(["00", "42"]);
+  await expect(lab.locator("[data-duo-word] dd").nth(2)).toHaveText("AB\\x00\\x00");
+  if (page.viewportSize()!.width < 1100) await lab.getByLabel("Close").click();
+  const track = page.locator("[data-duo-track]");
+  await track.getByRole("button", { name: "Cycle 17", exact: true }).focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(track.getByRole("button", { name: "Cycle 16", exact: true })).toBeFocused();
+  await expect(page.locator('[data-duo-face="ram"]')).toContainText("In progress");
+  await page.getByRole("button", { name: "Next access" }).click();
+  await expect(page.locator('[data-duo-face="ram"]')).toContainText("Response");
 });

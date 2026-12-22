@@ -60,14 +60,14 @@ function readPin(v: unknown, path: string, dir: "in" | "out"): PinDecl {
 
 function width(v: unknown, path: string): number {
   const w = positive(v, path);
-  if (w > 32) bad(path, "pins are at most 32 bits wide");
+  if (w > 64) bad(path, "pins are at most 64 bits wide");
   return w;
 }
 
 function readValue(v: unknown, path: string, pin: PinDecl | undefined): RawValue {
   if (typeof v !== "number" && typeof v !== "string") bad(path, "expected a number or a string such as \"0x1F\" or \"x\"");
   try {
-    parseValue(v, pin?.width ?? 32);
+    parseValue(v, pin?.width ?? 64);
   } catch (error) {
     if (error instanceof ValueError) bad(path, error.message);
     throw error;
@@ -165,7 +165,7 @@ function readTest(v: unknown, index: number, sources: SpecSources): GradeTest {
       }
     }
     // Line numbers help in a file; inside a JSON string they would point nowhere a student can see.
-    test.rows = v.vectorsFile !== undefined ? table.rows : table.rows.map((r) => ({ values: r.values }));
+    test.rows = v.vectorsFile !== undefined ? table.rows : table.rows.map(({line: _line,...r}) => r);
   } else if (v.rows !== undefined) {
     if (!Array.isArray(v.rows) || !v.rows.length) bad(`${at}.rows`, "expected a non-empty list");
     test.rows = v.rows.map((row, i): Row => {

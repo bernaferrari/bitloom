@@ -1,3 +1,4 @@
+import {wordText,type WordSignal} from "./wordSignal";
 import { negatedInput, type PinSpec } from "../model/library";
 import type { Engine } from "../sim/engine";
 
@@ -10,7 +11,7 @@ export interface SignalDisplay {
 }
 
 /** Explicit pulls are real defaults; a genuinely floating input remains X. */
-export function observedPinValue(engine: Engine, partId: string, pin: PinSpec) {
+export function observedPinValue(engine: Engine, partId: string, pin: PinSpec):WordSignal {
   const net = engine.netAt(partId, pin.id, pin.dir);
   return net < 0 && pin.dir === "in" && pin.pull !== undefined
     ? { v: pin.pull, u: 0 }
@@ -18,7 +19,8 @@ export function observedPinValue(engine: Engine, partId: string, pin: PinSpec) {
 }
 
 /** Display unknown bits explicitly; an undriven input never becomes a zero. */
-export function signalDisplay(value: number, unknown: number, width: number): SignalDisplay {
+export function signalDisplay(value: number, unknown: number, width: number, word?:WordSignal): SignalDisplay {
+  if(word && (width>32 || word.z))return {tone:word.u||word.highU||word.z?"unknown":"bus",text:wordText(word,width),binary:wordText(word,width,"bin")};
   const bits = Math.max(1, Math.min(32, Math.trunc(width) || 1));
   const mask = bits === 32 ? 0xffffffff : 2 ** bits - 1;
   const observed = ((value >>> 0) & mask) >>> 0;

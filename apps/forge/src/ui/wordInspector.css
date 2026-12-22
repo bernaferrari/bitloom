@@ -117,3 +117,10 @@
 [data-word] [data-binary] button:hover {
   outline: 1px solid var(--accent);
 }
+[data-origin] summary {font-size:12px;font-weight:600;color:var(--accent-2);cursor:pointer;margin:8px 0}
+[data-origin-step] {display:grid;gap:3px;min-width:0;border-top:1px solid var(--line);padding:5px 0}
+[data-origin-step] button {width:100%;display:flex;justify-content:space-between;align-items:center;padding:5px 3px;text-align:left;font:inherit;gap:6px;color:var(--text);white-space:normal}
+[data-origin-step] button:not(:disabled):hover {background:var(--panel-2)}
+[data-origin-step] button[aria-expanded=true] {color:var(--accent-2)}
+[data-origin-step] code {font:11px var(--mono);overflow-wrap:anywhere}
+[data-origin-step] small {font-size:11px;line-height:1.4;color:var(--text-2)}

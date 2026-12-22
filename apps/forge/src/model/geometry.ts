@@ -278,9 +278,23 @@ export function distToPolyline(p: Vec, pts: Vec[]) {
   return d;
 }
 
-/** Every part body in a circuit: automatic routes go around them (see planRoutes). */
+// Keep automatic lanes clear of register names and constant labels.
+// A separate rectangle leaves the pin approaches at the body edges free.
+// Work in grid units so changing zoom never changes a route.
+export function labelObstacle(part:Part, body:{x:number;y:number;w:number;h:number}) {
+  if(!part.label||part.rot!==0||(part.kind!=="reg"&&part.kind!=="const"))return;
+  const w=Math.min(16,Math.max(4,Math.ceil(part.label.length*1.3)));
+  if(part.kind==="const")return {x:body.x-w-1,y:body.y-1,w:w+1,h:body.h+2};
+  return {x:body.x+Math.floor((body.w-w)/2),y:body.y-3,w,h:3};
+}
+
 export function routeObstacles(circuit: Circuit, project: Project) {
-  return circuit.parts.map((p) => partBounds(p, project));
+  const bodies = circuit.parts.map((p) => partBounds(p, project));
+  circuit.parts.forEach((p,i)=>{
+    const label=labelObstacle(p,bodies[i]!);
+    if(label)bodies.push(label);
+  });
+  return bodies;
 }
 
 /** Route every wire in a circuit. Parallel wires that share a driver get the same lane. */

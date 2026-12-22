@@ -1,9 +1,16 @@
+import {isDuo} from "../game/duoPrograms";
+import {instanceLabel} from "../model/vectorLanes";
+import {HistoryControl} from "./HistoryControl";
+import {VectorRunner} from "./VectorRunner";
+import { isPixelComputer } from "../game/pixelComputer";
+import { isCoreArray } from "../game/coreArray";
 import {isPipelineCpu} from "../game/pipelineCpu";
+import { withDisplayPins } from "../interop/logisim/displayBus";
 import { downloadCirc } from "../interop/logisim/download";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
-  clockCycles,
+  clockCycles, timeline,
   editor,
   emptyProject,
   engine,
@@ -73,11 +80,14 @@ export function TopBar({
   const active = useStore(editor, (s) => s.active);
   const trail = useStore(editor, (s) => s.trail);
   const instances = useStore(editor, (s) => s.instanceTrail);
-  const mips = (isMips(project) || isPipelineCpu(project));
+  const mips = (isMips(project) || isPipelineCpu(project) || isDuo(project) || isCoreArray(project) || isPixelComputer(project));
+  const foldTrail = mips && trail.length > 3;
   const crumbName = (id: string, index: number) => {
     if (id === project.main) return mips && project.name === "Mini MIPS · 32-bit" ? project.circuits[id]?.name : project.name;
     const parent = trail[index - 1];
-    const label = mips && parent && project.circuits[parent]?.parts.find(part => part.id === instances[index - 1])?.label;
+    const lane=isPixelComputer(project) && instanceLabel(instances.slice(0,index));
+    if(lane) return lane;
+    const label = parent && project.circuits[parent]?.parts.find(part => part.id === instances[index - 1])?.label;
     return label || project.circuits[id]?.name;
   };
   const fromCourse = useStore(editor, (s) => s.fromCourse);
@@ -113,7 +123,25 @@ export function TopBar({
       )}
       <div className="crumbs" data-processor-trail={mips && trail.length ? "" : undefined}>
         <span aria-hidden>/</span>
-        {trail.map((id, index) => (
+        {trail.map((id, index) => foldTrail && index > 0 && index < trail.length - 1 ? (
+          index === 1 && (
+            <span key="ancestors" className="forge-layout-display-contents">
+              <select
+                data-ancestors=""
+                aria-label="Open parent circuit"
+                title="Open parent circuit"
+                value=""
+                onChange={(event) => openCircuit(event.target.value)}
+              >
+                <option value="" disabled>…</option>
+                {trail.slice(1, -1).map((parent, i) => (
+                  <option key={parent} value={parent}>{crumbName(parent, i + 1)}</option>
+                ))}
+              </select>
+              <span className="sep">/</span>
+            </span>
+          )
+        ) : (
           <span key={id} className="forge-layout-display-contents">
             <button className="crumb" title={crumbName(id, index)} aria-label={crumbName(id, index)} onClick={() => openCircuit(id)}>
               {mips && id === project.main ? (
@@ -235,6 +263,7 @@ function MoreMenu({ learning, panelsOpen, panelsId, onTogglePanels, onShowCircui
   const slowmo = useStore(editor, (s) => s.slowmo);
   const project = useStore(editor, (s) => s.project);
   const [open, setOpen] = useState(false);
+  const [vectors,showVectors]=useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
@@ -278,6 +307,7 @@ function MoreMenu({ learning, panelsOpen, panelsId, onTogglePanels, onShowCircui
         }
       }}
     >
+      {vectors&&<VectorRunner project={project} close={()=>showVectors(false)}/>}
       <button
         ref={trigger}
         type="button"
@@ -358,8 +388,9 @@ function MoreMenu({ learning, panelsOpen, panelsId, onTogglePanels, onShowCircui
             <button type="button" className="cs-chrome-option" onClick={run(() => downloadJson(project))}>
               <I.download size={18} aria-hidden /><span>{text("download")}</span>
             </button>
-            <button type="button" className="cs-chrome-option" onClick={run(() => downloadCirc(project))}>
-              <I.download size={18} aria-hidden /><span>Export Logisim .circ</span>
+            <button type="button" className="cs-chrome-option" onClick={run(()=>showVectors(true))}><I.flask size={18}/><span>Test vectors</span></button>
+            <button type="button" className="cs-chrome-option" onClick={run(() => downloadCirc(isPixelComputer(project) ? withDisplayPins(project) : project))}>
+              <I.download size={18} aria-hidden /><span>Export Logisim .circ{isPixelComputer(project) && " · display as pins"}</span>
             </button>
             <button type="button" className="cs-chrome-option" onClick={run(startDemoRecording)}>
               <I.play size={18} aria-hidden /><span>{text("recordDemo")}</span>
@@ -452,6 +483,7 @@ function SimControls() {
   const runLabel = running ? t("sim.pause") : t("sim.run");
   const clockHelp = hasClock || slowmo ? undefined : editorChromeCopy(locale, "liveHint");
   const speedId = useId();
+
   return (
     <div className="sim-controls cs-sim-cluster" role="group" aria-label={t("sim.controls")} data-running={running || undefined} data-simulation-mode={slowmo ? "propagation" : hasClock ? "clock" : "live"}>
       {hasClock || slowmo ? (
@@ -502,11 +534,10 @@ function SimControls() {
               </option>
             ))}
           </select>
-          <output className="cs-sim-cycle" title={editorChromeCopy(locale, "stepHint")} aria-live="off">
-            {editorChromeCopy(locale, "cycle", { n: String(clockCycles()) })}
-          </output>
+          <HistoryControl label={editorChromeCopy(locale,"cycle",{n:String(clockCycles())})} />
         </>
       )}
+      {!hasClock && timeline.length>1 && <HistoryControl label="History" />}
       {slowmo && (
         <>
           <button

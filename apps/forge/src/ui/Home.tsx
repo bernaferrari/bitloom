@@ -1,4 +1,5 @@
-import { openJunction,openPipeline,openMips,openProcessor,openGraphics } from "../state/starter";
+import { ProcessorExamples } from "./ProcessorExamples";
+import { openDuo,openRV,openRVGraphics,openStarCatch, openComputer, openJunction,openPipeline,openMips,openProcessor,openGraphics } from "../state/starter";
 import { LiveBoard } from "./LiveBoard";
 import { Destinations } from "./Destinations";
 import { tx } from "../i18n";
@@ -160,10 +161,15 @@ export function Home() {
       </div>
       <div data-machine-links="">
         <button className="cs-home-textlink" onClick={openMips}><I.chip size={16}/>Mini MIPS</button>
+        <button className="cs-home-textlink" onClick={()=>openRV()}><I.layers size={16}/>RISC-V cache lab</button>
+        <button className="cs-home-textlink" onClick={openDuo}><I.chip size={16}/>Dual-core RV32I</button>
+        <button className="cs-home-textlink" onClick={()=>openRVGraphics()}><I.chip size={16}/>RISC-V + GPU</button>
         <button className="cs-home-textlink" onClick={openPipeline}><I.layers size={16}/>Pipelined MIPS</button>
         <button className="cs-home-textlink" onClick={()=>openJunction()}><I.route size={16}/>20 states</button>
         <button className="cs-home-textlink" onClick={openProcessor}><I.chip size={16}/>Mini-Beta CPU</button>
         <button className="cs-home-textlink" onClick={openGraphics}><I.layers size={16}/>GPU</button>
+        <button className="cs-home-textlink" onClick={() => openComputer()}><I.chip size={16}/>MIPS + vector GPU</button>
+        <button className="cs-home-textlink" onClick={openStarCatch}><I.play size={16}/>Star Catch</button>
       </div>
       <div className="cs-home-cards">
         {EXAMPLES.map((ex) => (
@@ -265,6 +271,7 @@ export function Home() {
               </div>
               <LiveBoard locale={locale} />
             </section>
+            <ProcessorExamples/>
 
             <section className="cs-home-audiences" aria-label={copy("eyebrow")}>
               <Audience

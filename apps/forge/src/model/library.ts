@@ -1,3 +1,5 @@
+import {designGeometry} from "./portLayout";
+import { datapathParts } from "./datapath";
 import { G, type Circuit, type Part, type Project, type Side } from "./types";
 
 /** A lit light's default colour: mint, like a 1. Never red or amber, which mean error and unknown. */
@@ -29,6 +31,12 @@ export type Category = "io" | "gates" | "wiring" | "plexers" | "arith" | "memory
 export interface EvalIO {
   /** Compile/reset propagation establishes inputs without inventing clock edges. */
   initializing?: boolean;
+  highIn?: number[];
+  highUnknown?: number[];
+  highOut?: number[];
+  highOutUnknown?: number[];
+  iz?: number[];
+  oz?: number[];
   iv: number[];
   iu: number[];
   ov: number[];
@@ -71,6 +79,7 @@ export type NodeState = Record<string, unknown> & {
   qu?: number;
   mem?: Uint32Array;
   memu?: Uint32Array;
+  upper?: NodeState;
 };
 
 export const mask = (w: number) => (w >= 32 ? 0xffffffff : ((1 << w) - 1) >>> 0);
@@ -246,18 +255,19 @@ const defs: PartDef[] = [
     blurb: "A multi-bit input. Use the ▲ / ▼ controls to count. Click the value to select, or type an exact value in the inspector.",
     keywords: "input number bus value constant multi bit word",
     defaults: { bits: 4 },
-    props: [BITS],
+    props: [{ ...BITS, max: 64 }],
     boundary: "input",
     geom: (p) => {
       const bits = num(p.bits, 4);
       // Reserve the complete word and stepper area. Size by width, never by the live value.
-      const characters = bits > 4 ? Math.ceil(Math.min(bits, 32) / 4) + 2 : 2;
+      const characters = bits > 4 ? Math.ceil(Math.min(bits, 64) / 4) + 2 : 2;
       const w = Math.max(6, Math.ceil((characters * 7 + 26) / G));
       return { w, h: 2, pins: [{ id: "o", dir: "out", side: "r", at: 1, width: bits }] };
     },
     initState: () => ({ value: 0 }),
     evaluate(io, p, s) {
       io.ov[0] = ((s.value ?? 0) & mask(num(p.bits, 4))) >>> 0;
+      if (io.highOut) io.highOut[0] = Number(s.high ?? 0);
       io.ou[0] = 0;
     },
     transistors: () => 0,
@@ -336,7 +346,7 @@ const defs: PartDef[] = [
     keywords: "output probe display number word value readout hex decimal binary ASCII Base64",
     defaults: { bits: 4, format: "dec", size:"compact" },
     props: [
-      BITS,
+      { ...BITS, max:64 },
       {
         key: "format",
         label: "Format",
@@ -359,7 +369,7 @@ const defs: PartDef[] = [
       // Reserve the widest value in the chosen format. A live change must
       // never move a terminal or shift the display between clock edges.
       const chars = p.format === "bin" ? bits : p.format === "ascii" ? 4 * Math.ceil(bits / 8) : 11;
-      const w = p.size === "wide" ? Math.max(10, Math.ceil((chars * 7 + 16) / G)) : 6;
+      const w = bits>32 ? Math.ceil((Math.max(22,chars)*7+16)/G) : p.size === "wide" ? Math.max(10, Math.ceil((chars * 7 + 16) / G)) : 6;
       return { w, h: 2, pins: [{ id: "i", dir: "in", side: "l", at: 1, width: bits }] };
     },
     transistors: () => 0,
@@ -555,8 +565,9 @@ const defs: PartDef[] = [
     evaluate(io, p) {
       const n = num(p.bits, 4);
       for (let i = 0; i < n; i++) {
-        io.ov[i] = (io.iv[0]! >>> i) & 1;
-        io.ou[i] = (io.iu[0]! >>> i) & 1;
+        io.ov[i] = ((i<32?io.iv[0]!:io.highIn?.[0]??0) >>> (i%32)) & 1;
+        io.ou[i] = ((i<32?io.iu[0]!:io.highUnknown?.[0]??0) >>> (i%32)) & 1;
+        if(io.oz)io.oz[i]=i<32?((io.iz?.[0]??0)>>>i)&1:0;
       }
     },
     transistors: () => 0,
@@ -580,10 +591,19 @@ const defs: PartDef[] = [
       const n = num(p.bits, 4);
       let v = 0;
       let u = 0;
+      let high=0,highU=0,z=0;
       for (let i = 0; i < n; i++) {
-        v |= (io.iv[i]! & 1) << i;
-        u |= (io.iu[i]! & 1) << i;
+        if(i<32){
+          v |= (io.iv[i]! & 1) << i;
+          u |= (io.iu[i]! & 1) << i;
+          z |= ((io.iz?.[i]??0)&1)<<i;
+        }else{
+          high|=(io.iv[i]!&1)<<(i-32);
+          highU|=(io.iu[i]!&1)<<(i-32);
+        }
       }
+      if(io.oz)io.oz[0]=z>>>0;
+      if(io.highOut){ io.highOut[0]=(high&~highU)>>>0;io.highOutUnknown![0]=highU>>>0; }
       io.ov[0] = (v & ~u) >>> 0;
       io.ou[0] = u >>> 0;
     },
@@ -896,7 +916,7 @@ const defs: PartDef[] = [
     blurb: "Read and write words by address. Writes on the clock edge when WE is 1.",
     keywords: "ram memory sram storage address data write",
     defaults: { bits: 8, addr: 4 },
-    props: [BITS, { key: "addr", label: "Address bits", type: "int", min: 1, max: 12 }],
+    props: [{...BITS,max:64}, { key: "addr", label: "Address bits", type: "int", min: 1, max: 12 }],
     geom: (p) => ({
       w: 6,
       h: 8,
@@ -951,7 +971,7 @@ const defs: PartDef[] = [
     keywords: "rom memory lookup table program data eeprom",
     defaults: { bits: 8, addr: 4, data: "00 01 02 03" },
     props: [
-      BITS,
+      {...BITS,max:64},
       { key: "addr", label: "Address bits", type: "int", min: 1, max: 12 },
       { key: "data", label: "Contents (hex)", type: "text" },
     ],
@@ -964,15 +984,17 @@ const defs: PartDef[] = [
       ],
     }),
     evaluate(io, p) {
-      const m = mask(num(p.bits, 8));
+      const bits = num(p.bits, 8);
       if (io.iu[0]) {
         io.ov[0] = 0;
-        io.ou[0] = m;
+        io.ou[0] = mask(bits);
+        if (bits > 32 && io.highOutUnknown) io.highOutUnknown[0] = mask(bits - 32);
         return;
       }
       const words = String(p.data ?? "").trim().split(/[\s,]+/);
-      const w = words[io.iv[0]!];
-      io.ov[0] = w ? (parseInt(w, 16) & m) >>> 0 || 0 : 0;
+      const word = (words[io.iv[0]!] ?? "0").replace(/^0x/i, "");
+      io.ov[0] = (parseInt(word.slice(-8), 16) & mask(bits)) >>> 0;
+      if (bits > 32 && io.highOut) io.highOut[0] = (parseInt(word.slice(-16,-8),16) & mask(bits-32)) >>> 0;
       io.ou[0] = 0;
     },
     transistors: (p) => num(p.bits, 8) * (1 << num(p.addr, 4)),
@@ -980,7 +1002,40 @@ const defs: PartDef[] = [
   },
 ];
 
+// Components whose upper word is an independent lane share the same gate
+// and register semantics. Selector and clock pins stay in the low lane.
+const laneKinds=new Set(["mux","demux","reg","ram","tag-send","tag-recv","split","merge","add"]);
+for(const def of defs){
+  if(!def.isGate&&!laneKinds.has(def.kind))continue;
+  def.props=def.props.map(spec=>spec.type==="int"&&spec.key==="bits"?{...spec,max:64}:spec);
+  const evaluate=def.evaluate;
+  if(!evaluate||["split","merge"].includes(def.kind))continue;
+  def.evaluate=(io,p,s)=>{
+    const bits=Number(p.bits);
+    if(bits<=32||!io.highOut)return evaluate(io,p,s);
+    const lower={...p,bits:32};
+    evaluate(io,lower,s);
+    const pins=def.geom(p).pins.filter(pin=>pin.dir==="in");
+    const lane:EvalIO={
+      initializing:io.initializing,
+      iv:pins.map((pin,i)=>pin.width>32?io.highIn![i]!:io.iv[i]!),
+      iu:pins.map((pin,i)=>pin.width>32?io.highUnknown![i]!:io.iu[i]!),
+      ov:io.highOut,ou:io.highOutUnknown!,
+    };
+    if(def.kind==="add"){lane.iv[2]=io.ov[1]!;lane.iu[2]=io.ou[1]!;}
+    const upper:NodeState=def.kind==="reg" || def.kind==="ram" ? (s.upper??=def.initState!(p)) : s;
+    evaluate(lane,{...p,bits:bits-32},upper);
+    if(def.kind==="add"){io.ov[1]=lane.ov[1]!;io.ou[1]=lane.ou[1]!;}
+  };
+}
+defs.push(...datapathParts);
 export const LIBRARY: Record<string, PartDef> = Object.fromEntries(defs.map((d) => [d.kind, d]));
+
+export function supportsWordWidth(kind:string, bits:number) {
+  if (!Number.isInteger(bits) || bits<1 || bits>64) return false;
+  if(bits<=32)return true;
+  return !!LIBRARY[kind]?.props.some(p=>p.key==="bits"&&p.type==="int"&&p.max===64);
+}
 
 export const CATEGORY_ORDER: Category[] = ["io", "gates", "wiring", "plexers", "arith", "memory", "chips"];
 
@@ -1077,7 +1132,7 @@ export function chipGeom(c: Circuit, project?: Pick<Project, "circuits">) {
     ...inputs.map((p, i) => ({ id: p.partId, dir: "in" as const, side: "l" as const, at: top(inputs.length) + 1 + i * 2, width: p.width, label: p.label })),
     ...outputs.map((p, i) => ({ id: p.partId, dir: "out" as const, side: "r" as const, at: top(outputs.length) + 1 + i * 2, width: p.width, label: p.label })),
   ];
-  const geom = { w, h, pins, platform: tier.size };
+  const geom = { ...(c.design?designGeometry(pins,c.design,w,h):{ w, h, pins }), platform: tier.size };
   chipGeomCache.set(c, { circuits, geom });
   return geom;
 }

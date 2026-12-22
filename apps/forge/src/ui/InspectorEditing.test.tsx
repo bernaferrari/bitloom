@@ -63,7 +63,7 @@ describe("complete numeric drafts", () => {
     const bits = field("Bits"), before = editor.get();
     type(bits, "0"); blur(bits);
     expect(bits.value).toBe("0"); expect(bits.getAttribute("aria-invalid")).toBe("true");
-    expect(host.querySelector('[role="alert"]')?.textContent).toContain("1 to 32");
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain("1 to 64");
     expect(editor.get().project).toBe(before.project);
     key(bits, "Escape"); expect(bits.value).toBe("8");
     expect(host.querySelector('[role="alert"]')).toBeNull();

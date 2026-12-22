@@ -1,3 +1,4 @@
+import type {WordSignal} from "../render/wordSignal";
 import { decodeWord } from "../render/word";
 import { signalDisplay } from "../render/signalPresentation";
 
@@ -10,7 +11,14 @@ const maskOf = (bits: number) => (bits === 32 ? 0xffffffff : 2 ** bits - 1);
 const grouped = (binary: string) => binary.replace(/(?=(?:.{4})+$)(?!^)/g, "_");
 
 /** One value in one base. Unknown bits stay visible in binary; numeric bases cannot express them, so they say X. */
-export function formatProbe(value: number, unknown: number, width: number, format: ProbeFormat): string {
+export function formatProbe(value: number, unknown: number, width: number, format: ProbeFormat, extra?:WordSignal): string {
+  if(width>32 || extra?.z){
+    const word=decodeWord(value,unknown,width,false,extra?.high,extra?.highU,extra?.z);
+    if(!word.known && /^Z+$/.test(word.binary))return "Z";
+    if(format==="bin" || !word.known)return "0b"+grouped(word.binary);
+    if(format==="signed")return word.signed.startsWith("-")?"−"+word.signed.slice(1):"+"+word.signed;
+    return format==="dec"?word.unsigned:word[format];
+  }
   const bits = clampBits(width);
   const display = signalDisplay(value, unknown, bits);
   if (bits === 1) return display.binary;
@@ -42,7 +50,15 @@ export function formatProbe(value: number, unknown: number, width: number, forma
  * The same value in every base, like a logic analyser's readout: `0b0110 · 0x6 · 6` (and the signed reading
  * when it differs). A 1-bit signal is just its bit. Partly unknown words show only the binary, where X is exact.
  */
-export function valueBases(value: number, unknown: number, width: number): string[] {
+export function valueBases(value: number, unknown: number, width: number, extra?:WordSignal): string[] {
+  if(width>32 || extra?.z){
+    const word=decodeWord(value,unknown,width,false,extra?.high,extra?.highU,extra?.z);
+    const bin=formatProbe(value,unknown,width,"bin",extra);
+    if(!word.known)return [bin];
+    const out=[bin,word.hex,word.unsigned];
+    if(word.signed.startsWith("-"))out.push("−"+word.signed.slice(1));
+    return out;
+  }
   const bits = clampBits(width);
   if (bits === 1) return [formatProbe(value, unknown, 1, "bin")];
   if (signalDisplay(value, unknown, bits).tone === "unknown") return [formatProbe(value, unknown, bits, "bin")];

@@ -1,3 +1,6 @@
+import {useFollowedStage} from "../ui/pipelineSelection";
+import { isPixelComputer } from "../game/pixelComputer";
+import { pickPixel, VectorScope, ReturnToPixel } from "../ui/PixelComputer";
 import {HardwareScope} from "../ui/PipelineLab";
 import {isPipelineCpu} from "../game/pipelineCpu";
 import {samplePipeline} from "../game/pipelineSignals";
@@ -5,6 +8,11 @@ import {usePathFocus} from "./pathFocus";
 import {PathPicker} from "./PathPicker";
 import {isMips,mipsDetails,sampleMips,registerName} from "../game/mips";
 import {stageDrawings} from "../render/StageDrawing";
+import { isCoreArray } from "../game/coreArray";
+import {DuoFace,DuoScope,DuoFlow,DuoNavigator} from "../ui/DuoLab";
+import {isDuo} from "../game/duoPrograms";
+import { CoreReadout } from "./CoreReadout";
+import {ChipInset} from "./ChipInset";
 import {ChipDisplay} from "../render/ChipFace";
 import { canOpenGateCircuit } from "../model/gateCircuit";
 import { openGateCircuit } from "../state/gateCircuit";
@@ -604,11 +612,13 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
         const scope=canvasControlBox(el, "[data-scope]");
         if(scope && scope.h>0)padB=Math.max(padB,H-scope.y+24);
         padT = (isMips(s.project)||isPipelineCpu(s.project)) && H>420 ? (W <= 600 ? 156 : 98) : 56;
+        const navigator = canvasControlBox(el, "[data-duo-nav]");
+        if (navigator?.h) padT = navigator.y + navigator.h + 12;
         // A phone has no width to spare: an 80 px margin each side left examples at 60% of the screen.
         if (W < 600) padL = padR = 16;
         else if (c.parts.some(p=>p.kind==="chip")) padL=padR=40;
         if (H - padT - padB < 160) padT = padB = 24;
-        const debuggerBox = canvasControlBox(el, '[data-machine-popup="pipeline"][data-open="true"],[data-machine-popup="mips"][data-open="true"],[data-machine-popup="inside"][data-open="true"]');
+        const debuggerBox = canvasControlBox(el, '[data-machine-popup="duo"][data-open="true"],[data-machine-popup="computer"][data-open="true"],[data-machine-popup="pipeline"][data-open="true"],[data-machine-popup="mips"][data-open="true"],[data-machine-popup="inside"][data-open="true"]');
         if (debuggerBox) {
           if (debuggerBox.w < W * .46) padR = W - debuggerBox.x + 16;
           else if (H - padB - debuggerBox.y - debuggerBox.h > 140) padT = debuggerBox.y + debuggerBox.h + 8;
@@ -1109,6 +1119,12 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
       endGesture();
       if (!d.moved && d.clicked) {
         const part = partOf(d.clicked);
+        if (part?.kind === "screen" && part.id === "display" && part.rot===0 && active === project.main && isPixelComputer(project) && !inputSelectionModifier(e)) {
+          const hit=toWorld(e);
+          const x=Math.floor((hit.x-part.x*G-22)*16/132);
+          const y=Math.floor((hit.y-part.y*G-14)*16/132);
+          if (x>=0 && x<16 && y>=0 && y<16) pickPixel(project,y*16+x);
+        }
         if (d.shiftToggle) editor.set((s) => ({ selection: s.selection.filter((x) => x !== d.shiftToggle) }));
         if (
           part?.kind === "const" &&
@@ -1137,7 +1153,8 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
           const step = inputActionAt(part, editor.get().project, { x: w.x / G, y: w.y / G }, e);
           if (step !== d.inputAction) return;
           const bits = Number(propsOf(part).bits ?? 4);
-          setUserInput(part.id, (engine.getInput(part.id) + step + 2 ** bits) % 2 ** bits);
+          if (bits>32) engine.setWord(part.id,(BigInt(Number(engine.nodeAt(part.id)?.state.high??0))<<32n)+BigInt(engine.getInput(part.id)+step));
+          else setUserInput(part.id, (engine.getInput(part.id) + step + 2 ** bits) % 2 ** bits);
           sfx("click");
           editor.set({ selection: d.before });
         }
@@ -1258,7 +1275,10 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
       const net = nets.pin[pin.idx] ?? -1;
       if (net < 0) continue;
       const val = netVal(net, pin.spec.width);
-      sig[pin.spec.id] = { v: val.v, u: val.u, w: pin.spec.width };
+      const wide=pin.spec.width>32;
+      const z=engine.z[net];
+      sig[pin.spec.id] = { ...val, w: pin.spec.width };
+      if(wide||z)key += [engine.high[net],engine.highUnknown[net],z].join(".")+"|";
       key += `${pin.spec.id}${val.v}.${val.u};`;
     }
     return { sig, key };
@@ -1277,6 +1297,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
   const z = cam.zoom;
   const lod = isLod(z);
   const detail = z >= DETAIL_ZOOM;
+  const peek=z>=2.8&&!factory;
   const gridStep = G * 2 ** Math.max(0, Math.ceil(Math.log2(18 / (G * z))));
   const view = { x: cam.x, y: cam.y, w: size.w / z, h: size.h / z };
   // Parts live in square tiles (bigger when zoomed out). The board draws the tiles the view touches:
@@ -1332,6 +1353,8 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
   // panning reuses them as they are (only the world transform moves).
   // Parts render in chunks that only re-render when one of their parts, its signals, or the drawing
   // style changed: dragging one part of a 4,000-part CPU re-renders one chunk, not the whole board.
+  const coreReference = active === project.main && isCoreArray(project)
+    ? circuit.parts.find(part => part.kind === "chip" && part.props.circuit === "main")?.id : undefined;
   const renderPart = (info: PartInfo) => {
             const part = info.part;
             const sel = selSet.has(part.id);
@@ -1361,10 +1384,14 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
                 inputDriven={isInput && engine.inputIsDriven(part.id)}
                 fb={st?.fb}
                 fbVer={st ? (st.ver ?? 0) + (st.fb?.length ?? 0) * 1e6 : undefined}
+                peek={peek&&chipC?.parts.length&&chipC.parts.length<=256&&!part.rot&&info.geom.w>=8&&info.geom.h>=7?project:undefined}
+                chipDesign={chipC?.design}
                 chipFace={chipC?.face}
                 chipName={chipC?.name}
                 chipColor={chipC ? (chipC.color ?? "#7c5cff") : undefined}
                 chipGlyph={chipC?.glyph}
+                duo={active==="duo"&&isDuo(project)&&["A","B","L1A","L1B","ram"].includes(part.id)&&!part.rot}
+                coreReference={chipC?.id === "main" && !part.rot ? coreReference : undefined}
                 chipCost={chipC ? platformCostText(locale, circuitGates(chipC, project), circuitTiming(chipC, project).slowestPs, partArea(part, project)) : undefined}
                 detail={detail}
                 factory={factory}
@@ -1396,7 +1423,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
     [chunks, lod, nets, simVersion],
   );
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const chunkStyle = useMemo(() => ({}), [focus, lod, glyphZoom, detail, selSet, critical, locale, factory, lite]);
+  const chunkStyle = useMemo(() => ({}), [peek, focus, lod, glyphZoom, detail, selSet, critical, locale, factory, lite]);
   // A chunk re-renders only when these change, so the element list itself is kept too (a pan builds nothing).
   const partsLayer = useMemo(
     () =>
@@ -1480,9 +1507,12 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
     editor.set({running:false,slowmo:false});
     enterChip(id);
   },[]);
+  const followedStage=useFollowedStage(active===project.main && isPipelineCpu(project)?project:null, Math.ceil(engine.ticks/2));
   const chipDisplay = useMemo(() => {
     if(isPipelineCpu(project))return {
       miniature:z*200<78,
+      followedStage,
+      compact: 200*z<128,
       pipeline:active===project.main && path?.id==="flow"?samplePipeline(engine):undefined,
       open: tool==="select" && !placing && !wireDraft ? openPackage : undefined,
       pins:focus?.pins
@@ -1497,13 +1527,15 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
       compact: 200*z < 116,
       registerGroup: group && !group.u ? group.v : undefined,
     };
-  }, [active, project, instancePath, simVersion, stageView, tool, placing, wireDraft, openPackage, focus, path, z]);
+  }, [active, project, instancePath, simVersion, stageView, tool, placing, wireDraft, openPackage, focus, path, z, followedStage]);
   const worldTransform = `scale(${z}) translate(${-cam.x} ${-cam.y})`;
   const tip = hoverTip(hover, scene, nets, project, locale, netVal, explainedParts);
   const floor = factory ? floorStyle(cam) : undefined;
 
   return (
     <div className={`canvas-wrap cs-clear-board${factory ? " cv-factory" : ""}`}>
+      {isDuo(project)&&active===project.main&&<><DuoNavigator project={project}/><DuoScope project={project}/></>}
+      {isPixelComputer(project) && (active===project.main ? <VectorScope project={project}/> : <ReturnToPixel project={project}/>)}
       {!!showGuide && active===project.main && isPipelineCpu(project) && <HardwareScope project={project}/>}
       {!!showGuide && <PathPicker hardware={active===project.main && isPipelineCpu(project)?samplePipeline(engine):undefined} outputs={outputs} paths={pathGuide.paths} current={path} frame={stageView?.frame} effect={stageView?.effect} onChange={choose} />}
       {/* Background: grid (or the factory floor), hub buildings, dies (never interactive) */}
@@ -1601,6 +1633,7 @@ export function Canvas2D({ explainedParts, onSelectionBoundsChange }: { explaine
           {traced && !dragView && <g data-output-path="" pointerEvents="none" fill="none" stroke="var(--accent)" strokeWidth={11/z} strokeLinecap="round" opacity={0.19}>
             {traced.wires.map(wire => <path key={wire.id} d={scene.wireById.get(wire.id)?.d}/>)}
           </g>}
+          {active==="duo"&&isDuo(project)&&!dragView&&!explaining&&z>=0.42&&<DuoFlow scene={scene} zoom={z}/>}
           {directions.length > 0 && (
             <g pointerEvents="none" fill="none" strokeLinejoin="round" strokeLinecap="round">
               {directions.map(({ wire, x, y, angle, active: inspecting }, i) => {
@@ -1807,10 +1840,14 @@ interface PartViewProps {
   inputDriven?: boolean;
   fb?: Uint8Array;
   fbVer?: number;
+  peek?:Project;
   chipName?: string;
+  chipDesign?: Circuit["design"];
   chipFace?: Circuit["face"];
   chipColor?: string;
   chipGlyph?: string;
+  duo?:boolean;
+  coreReference?: string;
   chipCost?: string;
   detail: boolean;
   factory?: boolean;
@@ -1818,11 +1855,11 @@ interface PartViewProps {
 }
 
 const PartView = memo(
-  function PartView({ info, sig, sigKey, selected, critical, locale, input, inputDriven, fb, fbVer, chipFace, chipName, chipColor, chipGlyph, chipCost, detail, factory, lite }: PartViewProps) {
+  function PartView({ info, sig, sigKey, selected, critical, locale, input, inputDriven, fb, fbVer, peek, chipDesign, chipFace, chipName, chipColor, chipGlyph, duo,coreReference, chipCost, detail, factory, lite }: PartViewProps) {
     const { part, geom: g } = info;
     const bw = info.x1 - info.x0;
     const bh = info.y1 - info.y0;
-    const chip = chipName !== undefined ? { name: chipName, face:chipFace, color: chipColor ?? "#7c5cff", glyph: chipGlyph, cost: chipCost } : undefined;
+    const chip = chipName !== undefined ? { name: chipName, design:chipDesign, face:chipFace, color: chipColor ?? "#7c5cff", glyph: chipGlyph, cost: chipCost } : undefined;
     const round = factory && !part.id.startsWith("hub_") ? machineRound(part.kind, bw * G, bh * G) : null;
     return (
       <g data-part={part.id} data-critical={critical || undefined} className={`part kind-${part.kind}${selected ? " selected" : ""}${part.locked ? " locked" : ""}`} transform={`translate(${part.x * G} ${part.y * G})`}>
@@ -1831,7 +1868,7 @@ const PartView = memo(
         {round !== null && <MachineBase W={bw * G} H={bh * G} round={round} hue={partHue(part.kind, part.props, chip?.color)} />}
         <g className="cv-lift">
           <g transform={rotTransform(part.rot, g.w, g.h)}>
-            <PartBody part={part} props={propsOf(part)} w={g.w} h={g.h} pins={g.pins} sig={sig} sigKey={sigKey} locale={locale} input={input} inputDriven={inputDriven} fb={fb} fbVer={fbVer} selected={selected} chip={chip} detail={detail} factory={factory} lite={lite} />
+            {peek ? <ChipInset circuit={peek.circuits[String(part.props.circuit)]!} project={peek} w={g.w*G} h={g.h*G}/> : duo ? <DuoFace id={part.id} w={g.w*G} h={g.h*G}/> : coreReference ? <CoreReadout id={part.id} reference={coreReference} width={g.w*G} height={g.h*G}/> : <PartBody part={part} props={propsOf(part)} w={g.w} h={g.h} pins={g.pins} sig={sig} sigKey={sigKey} locale={locale} input={input} inputDriven={inputDriven} fb={fb} fbVer={fbVer} selected={selected} chip={chip} detail={detail} factory={factory} lite={lite} />}
           </g>
         </g>
         {(part.label || chip) && !part.kind.startsWith("tag-") && <PartLabel part={part} w={bw} h={bh} text={part.label || ""} />}
@@ -1854,10 +1891,11 @@ const PartView = memo(
     a.inputDriven === b.inputDriven &&
     a.fbVer === b.fbVer &&
     a.fb === b.fb &&
-    a.chipFace===b.chipFace &&
+    a.peek===b.peek && a.chipDesign===b.chipDesign && a.chipFace===b.chipFace &&
     a.chipName === b.chipName &&
     a.chipColor === b.chipColor &&
     a.chipGlyph === b.chipGlyph &&
+    a.duo === b.duo && a.coreReference === b.coreReference &&
     a.chipCost === b.chipCost &&
     a.detail === b.detail &&
     a.factory === b.factory &&

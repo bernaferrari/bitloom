@@ -167,6 +167,15 @@ function readCircuit(id: string, v: unknown): Circuit {
   if (v.isChip === true) circuit.isChip = true;
   if(v.face==="code"||v.face==="bank"||v.face==="math"||v.face==="memory") circuit.face=v.face;
   if (shortString(v.glyph, 12)) circuit.glyph = v.glyph;
+  if(isObject(v.design)&&isObject(v.design.ports)&&shortString(v.design.symbol,64)&&/^[01]{0,64}$/.test(v.design.symbol)){
+    const ports:NonNullable<Circuit["design"]>["ports"]=Object.create(null);
+    for(const p of circuit.parts){
+      const item=v.design.ports[p.id];
+      if(isObject(item)&&["l","r","t","b"].includes(String(item.side))&&Number.isInteger(item.at)&&Number(item.at)>0&&Number(item.at)<=512)
+        ports[p.id]={side:item.side as "l"|"r"|"t"|"b",at:Number(item.at),...(shortString(item.group,30)?{group:item.group}:{})};
+    }
+    circuit.design={ports,symbol:v.design.symbol};
+  }
   if (isObject(v.pinOrder)) {
     const alive = new Set(circuit.parts.map(part => part.id));
     const order = (value: unknown): string[] => Array.isArray(value) ? [...new Set(value.filter((id): id is string => typeof id === "string" && alive.has(id)))].slice(0, circuit.parts.length) : [];

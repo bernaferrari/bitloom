@@ -35,3 +35,9 @@
 .cs-debug-memory > summary { min-height: 44px; align-content: center; cursor: pointer; }
 
 .cs-shared-property input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); }
+[data-follow-address]{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2)}
+[data-follow-address] input{accent-color:var(--accent)}
+.cs-debug-memory-table:has(.cs-memory-word){table-layout:fixed}
+.cs-debug-memory-table:has(.cs-memory-word) th:first-child{width:70px;padding-inline:3px}
+.cs-debug-memory-table:has(.cs-memory-word) td{padding:3px 0}
+.cs-debug-memory-table .cs-memory-word{font:12px/1.5 var(--mono);padding:5px}

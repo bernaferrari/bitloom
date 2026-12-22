@@ -413,3 +413,271 @@
 [data-hw-program] [data-active] code {
   font-weight: 600;
 }
+[data-instruction-track] {
+  padding-block: 10px;
+  border-block: 1px solid var(--line);
+  font-size: 12px;
+}
+[data-instruction-track] summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+[data-instruction-track] select {
+  width: 100%;
+  margin: 8px 0;
+}
+[data-machine-lab="pipeline"] [data-instruction-track] button {
+  display: grid;
+  justify-content: stretch;
+  grid-template-columns: 62px minmax(0, 1fr);
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  min-height: 28px;
+  font-size: 11px;
+  color: var(--text-2);
+}
+[data-instruction-track] small {
+  display: block;
+  font-size: 11px;
+  color: var(--accent-2);
+  line-height: 1.45;
+}
+[data-instruction-track] b {
+  font-family: var(--mono);
+}
+[data-instruction-track] button:is(:hover, [aria-current]),
+[data-hw-stages] [data-followed] button {
+  background: var(--accent-bg);
+  color: var(--accent-2);
+}
+[data-stage-line] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30px;
+  align-items: center;
+}
+[data-machine-lab] [data-hw-stages] [data-follow-stage] {
+  justify-content: center;
+  color: var(--text-3);
+  padding: 0;
+}
+[data-hw-stages] [data-stage-line] button:first-child {
+  min-width: 0;
+}
+[data-hw-stages] [data-stage-line] code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-machine-lab] [data-stage-line] [data-follow-stage]:is(:hover, [aria-pressed="true"]) svg {
+  color: var(--accent-2);
+}
+[data-machine-lab] [data-stage-line] [data-follow-stage][aria-pressed="true"] {
+  background: var(--accent-bg);
+}
+[data-instruction-track] summary {
+  color: var(--text);
+}
+[data-instruction-track][open] summary {
+  color: var(--accent-2);
+}
+[data-machine-lab="pipeline"] [data-instruction-track] button {
+  position: relative;
+  border-radius: 0;
+  min-height: 30px;
+  padding-block: 4px;
+  padding-left: 19px;
+  gap: 5px;
+}
+[data-instruction-track] button::before,
+[data-instruction-track] button::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 0;
+  height: 100%;
+  width: 1px;
+  background: var(--line-2);
+}
+[data-instruction-track] button:first-of-type::before {
+  top: 50%;
+  height: 50%;
+}
+[data-instruction-track] button:last-child::before {
+  height: 50%;
+}
+[data-instruction-track] button::after {
+  left: 5px;
+  top: calc(50% - 3.5px);
+  height: 7px;
+  width: 7px;
+  border: 1px solid var(--text-3);
+  background: var(--panel);
+  border-radius: 50%;
+}
+[data-instruction-track] button[aria-current]::after {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+[data-instruction-track] button span {
+  line-height: 1.45;
+}
+[data-scope] [data-show-timing] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  font-weight: 600;
+}
+[data-scope] :is([data-show-timing], [data-time-head]) svg {
+  width: 14px;
+  height: 14px;
+  color: inherit;
+}
+[data-scale] [data-cycle-number] {
+  position: absolute;
+  left: calc(100% * var(--at));
+  transform: translate(-50%, -50%);
+  padding: 2px 6px;
+  background: var(--accent);
+  color: white;
+  border-radius: 4px;
+  font: 600 11px/1.35 var(--mono);
+}
+[data-scope][data-instruction-timing] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 34px auto;
+  gap: 3px;
+  padding: 3px 0 9px;
+  container-type: inline-size;
+}
+[data-time-head] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+[data-time-head] strong {
+  font-weight: 580;
+}
+[data-time-head] span {
+  margin-left: auto;
+  font: 12px var(--mono);
+}
+@media (hover: hover) {
+  [data-hw-stages] [data-stage-line]:not(:hover, :focus-within) button:first-child svg {
+    visibility: hidden;
+  }
+  [data-hw-stages] [data-stage-line] [data-follow-stage] svg {
+    color: var(--text-3);
+  }
+}
+[data-scope] [data-time-head] button {
+  display: flex;
+  gap: 5px;
+  min-width: 22px;
+  justify-content: center;
+  align-items: center;
+}
+[data-scope] [data-time-head] button:disabled {
+  cursor: default;
+  color: var(--line-2);
+}
+[data-scope] [data-time-head] [data-back-signals] {
+  padding-right: 12px;
+  border-right: 1px solid var(--line);
+  min-height: 17px;
+}
+[data-time-row] button {
+  grid-row: var(--row);
+  grid-column: var(--col, 1);
+}
+[data-time-grid] {
+  display: grid;
+  grid-template-columns: minmax(164px, 3fr) repeat(var(--columns), minmax(34px, 1fr));
+  gap: 2px;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  grid-auto-rows: 24px;
+  font: 11px var(--mono);
+  color: var(--text-2);
+  align-items: center;
+}
+[data-time-row] {
+  display: contents;
+}
+[data-time-grid] [data-time-pc],
+[data-scope] [data-time-grid] [data-time-name] {
+  position:sticky;
+  left:0;
+  z-index:1;
+  background:var(--panel);
+}
+[data-time-grid] [data-time-pc],
+[data-scope] [data-time-grid] [data-time-name] {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  text-align: left;
+  align-items: center;
+  gap: 4px;
+}
+[data-time-pc] {
+  font: 11px var(--font);
+  color: var(--text-2);
+}
+[data-time-name] span {
+  color: var(--text-3);
+}
+[data-time-name] code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+[data-scope] [data-time-grid] button {
+  font: 11px var(--mono);
+  width: 100%;
+  min-height: 24px;
+  text-align: center;
+  border-radius: 2px;
+}
+[data-time-grid] [data-cycle-cell] {
+  background: var(--panel-2);
+  color: var(--text-2);
+}
+[data-time-grid] [data-current] [data-cycle-cell] {
+  background: var(--accent-bg);
+  color: var(--accent-2);
+}
+[data-time-grid] [data-current] [data-time-name],
+[data-time-grid] [data-cycle-heading][aria-current] {
+  color: var(--accent-2);
+  font-weight: 650;
+}
+[data-scope] [data-time-grid] [data-cycle-cell="held"] {
+  background: color-mix(in srgb, #e4a338 18%, var(--panel));
+  color: var(--text);
+}
+[data-time-grid] [data-cycle-cell="flushed"] {
+  text-decoration: line-through;
+  color: var(--text-3);
+}
+[data-scope] [data-time-grid] button:is([data-cycle-cell][aria-current], :hover:not(:disabled)) {
+  box-shadow: inset 0 0 0 1px var(--accent);
+  text-decoration: none;
+  color: var(--accent-2);
+}
+[data-scope] [data-time-grid] [data-current] [data-cycle-cell][aria-current] {
+  background: var(--accent);
+  color: white;
+}
+@container (max-width:560px) {
+  [data-time-head] strong {
+    display: none;
+  }
+  [data-time-grid] [data-time-name],
+  [data-time-grid] [data-time-pc] {
+    position: sticky;
+    left: 0;
+    background: var(--canvas);
+    z-index: 1;
+  }
+}

@@ -1,3 +1,4 @@
+import {ValueOrigin} from "./ValueOrigin";
 import { useState, useSyncExternalStore } from "react";
 import type { Part } from "../model/types";
 import { partGeom } from "../model/library";
@@ -19,9 +20,10 @@ export function WordInspector({ part, source }: { part: Part; source?: string })
   const pin = pins.find((p) => key(p) === chosen) ?? pins.find((p) => p.dir === "out") ?? pins[0];
   if (!pin) return null;
   const bank = part.kind === "const" && part.props.display === "bank" && !source && !part.locked;
-  const { v, u } = observedPinValue(engine, part.id, pin);
+  const { v, u,high,highU,z } = observedPinValue(engine, part.id, pin);
   const bits = pin.width;
-  const word = decodeWord(v, u, bits, little);
+  const net=engine.netAt(part.id,pin.id,pin.dir);
+  const word = decodeWord(v, u, bits, little, high,highU,z);
   const groups = word.binary.match(/.{1,4}(?=(?:.{4})*$)/g);
   return (
     <section data-word="" aria-label="Live signal">
@@ -61,8 +63,9 @@ export function WordInspector({ part, source }: { part: Part; source?: string })
             })
           : groups?.map((group, i) => <code key={i}>{group}</code>)}
       </div>
+      <ValueOrigin key={net} net={net}/>
       {!word.known ? (
-        <p>X marks an unknown bit. Check the driver before reading this value.</p>
+        <p>{engine.z[net]?"Z means no driver is enabled. Check the enable pins.":part.kind==="shared"?"X marks conflicting or unknown signals. Check ERR and each driver.":"X marks an unknown bit. Check the driver before reading this value."}</p>
       ) : bits === 1 ? (
         <p>{v ? "High" : "Low"}</p>
       ) : (
@@ -78,7 +81,7 @@ export function WordInspector({ part, source }: { part: Part; source?: string })
             <dd>{word.octal}</dd>
             {word.float !== null && (
               <>
-                <dt>Float32</dt>
+                <dt>Float{bits}</dt>
                 <dd title={word.float}>
                   {word.float.length > 14 ? Number(word.float).toPrecision(9) : word.float}
                 </dd>

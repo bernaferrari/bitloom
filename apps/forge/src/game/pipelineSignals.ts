@@ -1,13 +1,50 @@
 import type { Project } from "../model/types";
+import { rvDecode, nativeRV } from "./rvProgram";
 import { Engine } from "../sim/engine";
 import { instruction, registerName } from "./mips";
-import { stageIds } from "./pipelineCpu";
+import { stageLayout } from "./depth";
 import type { SignalPath } from "./mipsPaths";
 
-export const stageLabels = ["IF", "ID", "EX", "MEM", "WB"];
-export const stageNames = ["Fetch", "Decode", "Execute", "Memory", "Write back"];
-export const eventNames = { wait: "Load wait", redirect: "Branch taken", store: "Store" };
+export function issued(word: number, rv: boolean, native = false) {
+  if (native) return rvDecode(word) ?? { ...instruction(word), mnemonic: "Illegal", args: "" };
+  const op = instruction(word);
+  if (!rv) return op;
+  const { rs, rt, rd, imm } = op;
+  const mnemonic =
+    ({ addu: "add", subu: "sub", addiu: "addi" } as Record<string, string>)[op.mnemonic] ??
+    op.mnemonic;
+  if (word === 0x1000ffff) return { ...op, mnemonic: "halt", args: "" };
+  const args =
+    op.op === 0
+      ? "x" + rd + ", x" + rs + ", x" + rt
+      : op.op === 4 || op.op === 5
+        ? "x" + rs + ", x" + rt + ", " + (imm + 1) * 4
+        : op.op === 9
+          ? "x" + rt + ", x" + rs + ", " + imm
+          : "x" + rt + ", " + imm + "(x" + rs + ")";
+  return { ...op, mnemonic, args };
+}
+export const eventNames = {
+  memoryWait: "RAM wait",
+  miss: "Fetch miss",
+  dataMiss: "Data miss",
+  wait: "Load wait",
+  redirect: "Branch taken",
+  store: "Store",
+};
 export type CpuEvent = keyof typeof eventNames;
+
+export function operandSource(sim: Engine, path: string[]) {
+  const hit = (name: string) => {
+    const value = sim.value(sim.instanceOutput(path, name, "HIT", true), 1);
+    return value.u ? null : value.v;
+  };
+  const recent = hit("recent");
+  if (recent === null) return null;
+  if (recent) return "MV";
+  const older = hit("older");
+  return older === null ? null : older ? "WV" : "RAW";
+}
 
 export function samplePipeline(sim: Engine) {
   const read = (net: number, width: number) => {
@@ -16,7 +53,15 @@ export function samplePipeline(sim: Engine) {
   };
   const pin = (id: string, port: string, width = 32) => read(sim.netAt(id, port, "out"), width);
   const latched = (key: string, width = 32) => read(sim.nodeByKey.get(key)?.outs[0] ?? -1, width);
-  const words = stageIds.map((id) => pin(id, "IR"));
+  const layout = stageLayout(sim.root.circuit);
+  const { ex } = layout;
+  const clearBuffers = latched("fetchBuffer1/flush", 1) !== 0;
+  const rv = sim.nodeByKey.has("ifetch/cache/mask");
+  const native = sim.nodeByKey.has("ifetch/timer/Elapsed");
+  const stopped = native && latched("alu/Stopped", 1) === 1;
+  const blocked = native && pin("memory", "RUN", 1) === 0;
+  const words = layout.ids.map((id) => pin(id, "IR"));
+  if (native) words[ex] = latched("alu/IDEX");
   const pc = pin("ifetch", "PC", 8);
   const executing = latched("alu/Address", 8);
   const hold = pin("decode", "STALL", 1);
@@ -26,36 +71,144 @@ export function samplePipeline(sim: Engine) {
   const target = pin("alu", "TARGET", 8);
   const address = pin("memory", "ADDR");
   const store = pin("memory", "STORE", 1);
-  const value = latched("memory/Store");
+  const rawValue = latched("memory/Store");
   const loaded = pin("memory", "VALUE");
-  const reg = pin("commit", "WD", 5);
+  const reg = blocked ? 0 : pin("commit", "WD", 5);
   const write = pin("commit", "WV");
-  const mem = words[3] ? instruction(words[3]) : null;
-  const exe = words[2] ? instruction(words[2]) : null;
-  const halt = !!take && exe?.imm === -1 && (exe.op === 4 || exe.op === 5);
+  const mem = words[ex + 1] ? issued(words[ex + 1]!, rv, native) : null;
+  const exe = words[ex] ? issued(words[ex]!, rv, native) : null;
+  const value =
+    rawValue == null || !native || mem?.op !== 35
+      ? rawValue
+      : mem.fn === 0
+        ? rawValue & 255
+        : mem.fn === 1
+          ? rawValue & 65535
+          : rawValue;
+  const reading = mem?.op === (native ? 3 : 35);
+  const storing = mem?.op === (native ? 35 : 43);
+  const fetchAge = latched("ifetch/timer/Elapsed", 5) ?? 0;
+  const dataAge = latched("memory/mem/timer/Elapsed", 5) ?? 0;
+  const dataDelay = latched("memory/mem/timing/" + (storing ? "store" : "load"), 5) ?? 0;
+  const fetchDelay = (latched("ifetch/timing/fetch", 5) ?? 0) + 1;
+  const trapped =
+    native && !blocked && read(sim.instanceOutput(["alu"], "core", "TRAP", true), 1) === 1;
+  const trap = trapped
+    ? words[ex] === 0xfffffffe
+      ? "End of ROM"
+      : exe?.mnemonic === "ecall"
+        ? "Environment call"
+        : exe?.mnemonic === "ebreak"
+          ? "Breakpoint"
+          : exe?.mnemonic === "Illegal"
+            ? "Illegal instruction"
+            : exe?.op === 3 || exe?.op === 35
+              ? "Invalid data address"
+              : "Invalid jump target"
+    : undefined;
+  // Read the actual bypass selectors. The newer memory result wins if
+  // both destinations happen to match the same source register.
+  const forwarding: string[] = [];
+  const direct = (side: string) => sim.nodeByKey.get("alu/forward" + side + "/forward")?.outs[0];
+  const register = (index: number) => (rv ? "x" + index : registerName(index));
+  if (exe) {
+    for (const lane of ["A", "B"]) {
+      const source = operandSource(sim, ["alu", "forward" + lane]);
+      if (source === "MV" && (!rv || read(direct(lane) ?? -1, 1) === 1))
+        forwarding.push(lane + " from MEM");
+      if (source === "WV") forwarding.push(lane + " from WB");
+    }
+  }
+  const halt = native
+    ? !!take && words[ex] === 99
+    : !!take && exe?.imm === -1 && (exe.op === 4 || exe.op === 5);
   const fault = words.includes(null) || [pc, take, hold, store, reg].includes(null);
   const events: CpuEvent[] = [];
-  if (hold) events.push("wait");
-  if (take && !halt) events.push("redirect");
+  if (blocked) events.push("memoryWait");
+  else if (hold) events.push("wait");
+  if (take && !halt && !trap) events.push("redirect");
   if (store) events.push("store");
   const byte = (at: number | null) => (at === null ? "X" : 4 * at);
+  function access(path: string[], unit: string, at: number | null) {
+    const out = (id: string, bits: number) => read(sim.instanceOutput(path, unit, id), bits);
+    const line = out("LINE", 6);
+    if (line === null || at === null) return;
+    const key = [...path, unit].join("/");
+    const valid = sim.nodeByKey.get(key + "/valid")?.state.mem?.[line];
+    const tag = sim.nodeByKey.get(key + "/tag")?.state.mem?.[line];
+    return {
+      address: at,
+      line,
+      hit: out("HIT", 1),
+      miss: out("MISS", 1),
+      resident: valid && tag != null ? tag * 4 : null,
+    };
+  }
+  const fetch =
+    rv && !stopped && (native || !hold) && !take && pc != null
+      ? access(["ifetch"], "cache", pc * 4)
+      : undefined;
+  const data = rv && (storing || reading) ? access(["memory", "mem"], "cache", address) : undefined;
+  if (fetch?.miss && !fetchAge) events.push("miss");
+  if (data?.miss && !dataAge) events.push("dataMiss");
   const detail = [
-    "PC " + byte(pc),
-    hold ? "Wait for " + registerName(load ?? 0) : take ? "Flush" : "Read",
-    take
-      ? "PC → " + byte(target)
-      : exe?.op === 4 || exe?.op === 5
-        ? "Continue"
-        : exe?.op === 43 || exe?.op === 35
-          ? "Byte " + (result ?? "X")
-          : "= " + (result ?? "X"),
-    store ? "RAM[" + address + "] ← " + value : mem?.op === 35 ? "Load " + loaded : "Pass through",
-    reg ? registerName(reg) + " ← " + write : "No write",
+    fetch?.miss
+      ? "Fill " + fetch.line + " · " + (fetchAge + 1) + "/" + fetchDelay
+      : "PC " + byte(pc),
+    ...layout.ids
+      .slice(1, ex - 1)
+      .map((id, i) =>
+        take
+          ? clearBuffers || i + 1 === ex - 2
+            ? "Flush"
+            : "Advance"
+          : hold
+            ? "Hold"
+            : "PC " + byte(pin(id, "PC", 8)),
+      ),
+    blocked ? "Held" : hold ? "Wait for " + register(load ?? 0) : take ? "Flush" : "Read",
+    trap ??
+      (blocked
+        ? "Held"
+        : take
+          ? "PC → " + byte(target)
+          : (native ? exe?.op === 99 : exe?.op === 4 || exe?.op === 5)
+            ? "Continue"
+            : (native ? exe?.op === 3 || exe?.op === 35 : exe?.op === 43 || exe?.op === 35)
+              ? "Byte " + (result ?? "X")
+              : "= " + (result ?? "X")),
+    blocked
+      ? "RAM · " + (dataAge + 1) + "/" + dataDelay
+      : store
+        ? "RAM[" + address + "] ← " + value
+        : reading
+          ? "Load " + loaded
+          : "Pass through",
+    blocked ? "Held" : reg ? register(reg) + " ← " + write : "No write",
   ];
   return {
+    native,
+    stopped,
+    blocked,
+    trap,
+    fetchAge,
+    dataAge,
+    fetchDelay,
+    dataDelay,
+    storing,
     words,
+    layout,
+    clearBuffers,
+    rv,
+    fetch,
+    data,
     pc,
     executing,
+    loaded,
+    left: read(sim.instanceOutput(["alu"], "forwardA", "VALUE", true), 32),
+    right: read(sim.instanceOutput(["alu"], "forwardB", "VALUE", true), 32),
+    result,
+    forwarding,
     hold,
     take,
     load,
@@ -73,30 +226,151 @@ export function samplePipeline(sim: Engine) {
 }
 export type PipelineFrame = ReturnType<typeof samplePipeline>;
 
+const operators: Record<string, string> = {
+  add: "+",
+  sub: "−",
+  sll: "≪",
+  srl: "≫",
+  sra: "≫",
+  addu: "+",
+  subu: "−",
+  and: "&",
+  or: "|",
+  xor: "⊕",
+};
+export function calculation(frame: PipelineFrame) {
+  const word = frame.words[frame.layout.ex];
+  if (!word) return;
+  const op = issued(word, frame.rv, frame.native);
+  const symbol = operators[op.mnemonic];
+  if (!symbol) return;
+  return {
+    op,
+    expression:
+      (frame.left ?? "X") +
+      " " +
+      symbol +
+      " " +
+      (frame.right ?? "X") +
+      " = " +
+      (frame.result ?? "X"),
+  };
+}
 export function headline(frame: PipelineFrame) {
   if (frame.fault) return ["Unknown signal", "Check the stage connections."];
+  if (frame.trap)
+    return [
+      frame.trap,
+      "Execute stopped at PC " + 4 * frame.executing! + ". Older instructions can finish.",
+    ];
+  if (frame.stopped) return ["CPU stopped", "Fetch is disabled. Reset to run again."];
+  if (frame.blocked)
+    return [
+      "Waiting for RAM",
+      (frame.storing ? "Store" : "Load") +
+        " at byte " +
+        frame.address +
+        " holds the pipeline for " +
+        (frame.dataDelay - frame.dataAge) +
+        (frame.dataDelay - frame.dataAge === 1 ? " more cycle." : " more cycles."),
+    ];
   if (frame.halt) return ["End of program", "The last branch loops back to itself."];
   if (frame.hold)
     return [
       "Load wait",
       "Decode needs " +
-        registerName(frame.load ?? 0) +
-        " from the load in Execute. Fetch and Decode pause for one cycle.",
+        (frame.rv ? "x" + frame.load : registerName(frame.load ?? 0)) +
+        " from the load in Execute. Earlier stages pause for one cycle.",
     ];
+  if (frame.take && !frame.clearBuffers)
+    return [
+      "Branch taken",
+      "The buffers keep younger instructions. Watch for an unexpected store.",
+    ];
+  if (frame.native) {
+    const op = rvDecode(frame.words[frame.layout.ex] ?? 0);
+    if (op && (op.op === 111 || op.op === 103) && frame.take) {
+      const target = 4 * frame.target!;
+      if (op.rd === 1 || op.rd === 5)
+        return [
+          "Function call",
+          "Jump to PC " +
+            target +
+            " and save the return address " +
+            frame.result +
+            " in x" +
+            op.rd +
+            ".",
+        ];
+      if (op.op === 103 && !op.rd && (op.rs === 1 || op.rs === 5))
+        return ["Function return", "Use x" + op.rs + " to return to PC " + target + "."];
+      return ["Jump", "Continue at PC " + target + "."];
+    }
+    if (op?.op === 99 && frame.left != null && frame.right != null) {
+      const signed = op.fn === 4 || op.fn === 5;
+      const show = (x: number) => (signed ? x | 0 : x);
+      const test = ["=", "≠", "", "", "<", "≥", "<", "≥"][op.fn];
+      return [
+        frame.take ? "Branch taken" : "Branch skipped",
+        show(frame.left) +
+          " " +
+          test +
+          " " +
+          show(frame.right) +
+          " is " +
+          (frame.take ? "true" : "false") +
+          ". Continue at PC " +
+          4 * (frame.take ? frame.target! : frame.executing! + 1) +
+          ".",
+      ];
+    }
+    if (op?.op === 15)
+      return [
+        "Memory fence",
+        "All earlier memory operations have finished. Later requests can proceed in order.",
+      ];
+  }
   if (frame.take)
     return [
       "Branch taken",
-      "Discard the two younger instructions and fetch PC " + 4 * frame.target! + ".",
+      "Clear " + frame.layout.ex + " earlier stages and fetch PC " + 4 * frame.target! + ".",
     ];
   if (frame.store)
     return [
       "Memory write",
       "Store " + frame.value + " at byte " + frame.address + " on the next clock edge.",
     ];
+  if (frame.fetch?.miss)
+    return [
+      "Instruction cache miss",
+      "Fetch holds PC " + frame.fetch.address + " to fill line " + frame.fetch.line + ".",
+    ];
+  if (frame.forwarding.length)
+    return [
+      "Operand forwarding",
+      frame.forwarding
+        .map((lane) =>
+          lane.replace(" from WB", " from Write back").replace(" from MEM", " from Memory"),
+        )
+        .join(" and ") + ". Execute uses the result before the register changes.",
+    ];
   if (frame.reg)
     return [
       "Write back",
-      "Write " + frame.write + " to " + registerName(frame.reg) + " on the next clock edge.",
+      "Write " +
+        frame.write +
+        " to " +
+        (frame.rv ? "x" + frame.reg : registerName(frame.reg)) +
+        " on the next clock edge.",
+    ];
+  const calc = calculation(frame);
+  if (calc)
+    return [
+      "Execute · " + issued(frame.words[frame.layout.ex]!, frame.rv, frame.native).mnemonic,
+      calc.expression +
+        ". The result goes to " +
+        (frame.rv ? "x" + calc.op.rd : registerName(calc.op.rd)) +
+        ".",
     ];
   return ["Instruction flow", "Each clock edge advances the pipeline."];
 }
@@ -110,12 +384,12 @@ export function hardwareTrace(p: Project) {
   const sim = new Engine();
   sim.compile(p, p.main);
   const frames: PipelineFrame[] = [];
-  let end = 255;
+  let end = nativeRV(p) ? 2048 : 255;
   for (let t = 0; t <= end; t++) {
     const frame = samplePipeline(sim);
     frames.push(frame);
     if (frame.fault) break;
-    if (frame.halt) end = Math.min(end, t + 2);
+    if (frame.halt || frame.trap) end = Math.min(end, t + 2);
     sim.tick();
     sim.tick();
   }
@@ -138,12 +412,14 @@ export function pipelinePaths(p: Project, sim: Engine) {
     });
   };
   add("flow", "Instructions", headline(frame)[1]!, ["IR"]);
-  add(
-    "control",
-    "Control",
-    "A load can hold Fetch. A taken branch clears the next two instructions.",
-    ["LD", "STALL", "TAKE", "TARGET"],
-  );
+  add("control", "Control", "A load can hold Fetch. A taken branch clears all earlier stages.", [
+    "LD",
+    "STALL",
+    "STOP",
+    "RUN",
+    "TAKE",
+    "TARGET",
+  ]);
   add(
     "values",
     "Data",

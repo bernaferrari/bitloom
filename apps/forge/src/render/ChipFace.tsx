@@ -2,13 +2,15 @@ import { type Drawing, StageDrawing } from "./StageDrawing";
 import { createContext, useContext } from "react";
 import { G, type Circuit } from "../model/types";
 import type { PinSpec } from "../model/library";
-import { stageIds } from "../game/pipelineCpu";
+
 import type { PipelineFrame } from "../game/pipelineSignals";
-import { instruction, registerName } from "../game/mips";
+import {issued} from "../game/pipelineSignals";
+import { registerName } from "../game/mips";
 import type { Sig } from "./PartBody";
 
 export const ChipDisplay = createContext<{
   miniature?: boolean;
+  followedStage?:number;
   pipeline?: PipelineFrame;
   open?: (id: string) => void;
   pins?: ReadonlySet<string>;
@@ -83,19 +85,22 @@ export function ChipFace({
     compact = false,
     pipeline,
     miniature,
+    followedStage,
   } = useContext(ChipDisplay);
-  const stage = stageIds.findIndex((id) => id === instance);
+  const stage = pipeline?.layout.ids.findIndex((id) => id === instance)??-1;
   if (pipeline && stage >= 0 && w === 200 && h === 220) {
     const ir = pipeline.words[stage];
-    const op = ir ? instruction(ir) : null;
+    const op = ir ? issued(ir,pipeline.rv,pipeline.native) : null;
+    const followed = followedStage === stage;
     const active =
-      (pipeline.hold && stage === 1) ||
-      (pipeline.take && stage === 2) ||
-      (pipeline.store && stage === 3);
+      (pipeline.blocked ? stage===pipeline.layout.ex+1 : pipeline.hold && stage < pipeline.layout.ex) ||
+      (pipeline.take && stage === pipeline.layout.ex) ||
+      (pipeline.store && stage === pipeline.layout.ex+1);
     const detail = pipeline.detail[stage] ?? "";
     return (
       <g
         data-live-stage={instance}
+        data-instruction-focus={followed||undefined}
         data-chip-package=""
         fontFamily="var(--mono)"
         fill="var(--stage-ink)"
@@ -105,15 +110,15 @@ export function ChipFace({
           width={200}
           height={126}
           y={57}
-          fill="var(--panel)"
-          stroke={active ? "var(--accent)" : "var(--stage-ink)"}
-          strokeWidth={2.2}
+          fill={followed ? "var(--accent)" : active ? "var(--accent-bg)" : "var(--panel)"}
+          stroke={active || followed ? "var(--accent)" : "var(--stage-ink)"}
+          strokeWidth={followed?3:2.2}
           strokeDasharray={ir === 0 ? "8 6" : undefined}
         />
         {stage > 0 && (
           <path
             d="M14 57V183 M0 111L13 120L0 129"
-            stroke={active ? "var(--accent)" : "var(--stage-ink)"}
+            stroke={followed?"white":active ? "var(--accent)" : "var(--stage-ink)"}
             strokeWidth="2.2"
             fill="none"
           />
@@ -122,46 +127,46 @@ export function ChipFace({
           x={94}
           y={32}
           fontFamily="var(--font)"
-          fontSize={miniature ? 40 : 25}
+          fontSize={miniature ? 33 : 25}
           fontWeight={550}
           fill="var(--text)"
         >
-          {miniature ? ["IF", "ID", "EX", "MEM", "WB"][stage] : name}
+          {pipeline.layout.names[stage]}
         </text>
         <text
           x={106}
           y={miniature ? 134 : 113}
-          fontSize={miniature ? (op?.mnemonic.length === 5 ? 48 : 52) : op ? 34 : 29}
+          fontSize={miniature ? Math.min(52,245/(op?.mnemonic.length||1)) : op ? Math.min(34,270/op.mnemonic.length) : 29}
           fontWeight={560}
-          fill={active ? "var(--accent-2)" : "var(--text)"}
+          fill={followed?"white":active ? "var(--accent-2)" : "var(--text)"}
         >
-          {op?.mnemonic ?? (ir === 0 ? (miniature ? "—" : "Bubble") : "X")}
+          {op?.mnemonic ?? (stage===0&&pipeline.fetch?.miss?"Miss":ir === 0 ? (miniature ? "—" : "Bubble") : "X")}
         </text>
         {!miniature && (
-          <text x={106} y={152} fontSize={Math.min(23, 268 / (op?.args.length || 1))}>
+          <text x={106} y={152} fill={followed?"white":undefined} fontSize={Math.min(23, 268 / (op?.args.length || 1))}>
             {op?.args}
           </text>
         )}
-        {!miniature && ir !== 0 && (
+        {ir !== 0 && (!miniature || detail.length<=12) && (
           <text
             x={100}
-            y={224}
-            fontSize={Math.min(24, 312 / detail.length)}
+            y={miniature ? 237 : 224}
+            fontSize={miniature ? Math.min(32, 370 / detail.length) : Math.min(24, 312 / detail.length)}
             fontWeight={520}
-            fill={active ? "var(--accent-2)" : "var(--text-2)"}
+            fill={followed||active ? "var(--accent-2)" : "var(--text-2)"}
           >
             {detail}
           </text>
         )}
         {open && (
           <OpenChip
-            name={name}
+            name={pipeline.layout.names[stage] ?? name}
             instance={instance}
             x={0}
             y={0}
             width={200}
             height={miniature ? 180 : 55}
-            arrowX={184}
+            arrowX={miniature ? 202 : 184}
             arrowY={15}
           />
         )}
@@ -216,6 +221,11 @@ export function ChipFace({
         stroke={selected ? "var(--accent)" : "var(--line-2)"}
         strokeWidth={1.5}
       />
+      {!drawing && focused && !pins.some(visible) && header && h>125 && (
+        <g transform={"translate("+w/2+" "+(h+44)/2+") scale("+Math.min(0.68,w/180,(h-62)/150)+")"}>
+          <Illustration face={face} color="var(--text-3)"/>
+        </g>
+      )}
       {drawing && <StageDrawing drawing={drawing} compact={compact} />}
       {!drawing && header && <path d={"M0 44H" + w} stroke="var(--line)" strokeWidth={1.3} />}
       {!drawing && (

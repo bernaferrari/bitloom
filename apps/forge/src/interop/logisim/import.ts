@@ -1,5 +1,5 @@
 import { externalCircuitTopology, externalPortsForComponent, parseLogisimProject, type LogisimComponent } from "@signal-foundry/logisim-compat";
-import { partGeom } from "../../model/library";
+import { supportsWordWidth, partGeom } from "../../model/library";
 import type { Circuit, Part, Project } from "../../model/types";
 
 export interface CircReport { warnings: string[]; errors: string[] }
@@ -75,6 +75,7 @@ export function importCirc(xml: string): { project: Project; report: CircReport 
       }
       const type = component.mapping.typeId ?? "";
       let kind = component.subcircuitRef ? "chip" : KINDS[type];
+      if (component.name === "Demultiplexer" && !component.subcircuitRef) kind = "demux";
       if (component.name.toLowerCase() === "splitter") kind = "split";
       if (component.name.toLowerCase() === "comparator") kind = "cmp";
       if (component.name.toLowerCase() === "counter") kind = "counter";
@@ -88,7 +89,9 @@ export function importCirc(xml: string): { project: Project; report: CircReport 
         fail("active-low lamps are unsupported. Add a NOT gate before an active-high lamp.");
         continue;
       }
-      if (bits < 1 || bits > 32 || !Number.isInteger(bits)) { fail(`${bits}-bit data is outside Forge's 1–32-bit range.`); continue; }
+      if(bits>1 && kind==="switch") kind="number";
+      if(bits>1 && kind==="led") kind="probe";
+      if (!supportsWordWidth(type==="C-TUNNEL"?"number":kind??"",bits)) { fail(`${bits}-bit data is unsupported for this component.`); continue; }
       if (type === "C-TUNNEL" && externalPortsForComponent(component)) {
         accepted.push(component); report.warnings.push(`${original.name}: Tunnel ${component.label || component.attributes.label || ""} is resolved as a named net.`); continue;
       }
@@ -96,8 +99,6 @@ export function importCirc(xml: string): { project: Project; report: CircReport 
       const count = Number(component.attributes.inputs ?? 2);
       if (["xor", "xnor"].includes(kind) && count > 2 && component.attributes.xor !== "odd") { fail("multi-input exactly-one XOR differs from parity; use a two-input XOR network or odd-parity mode."); continue; }
       if (logicGates.has(kind) && ![undefined, "01"].includes(component.attributes.out)) { fail("open-collector/high-impedance output mode is not supported."); continue; }
-      if (bits > 1 && kind === "switch") kind = "number";
-      if (bits > 1 && kind === "led") kind = "probe";
       const rot = ({ east: 0, south: 1, west: 2, north: 3 } as const)[component.facing as "east"] ?? 0;
       const part: Part = { id: component.id, kind, x: (component.location?.x ?? 0) / 10, y: (component.location?.y ?? 0) / 10, rot, props: { bits, inputs: count }, label: component.label };
       if (kind === "chip") part.props = { circuit: source.circuits.find(child => child.name === component.subcircuitRef)!.id };
@@ -108,7 +109,7 @@ export function importCirc(xml: string): { project: Project; report: CircReport 
         }
         if (negate) part.props.negate = negate;
       }
-      if (kind === "mux") {
+      if (kind === "mux" || kind === "demux") {
         part.props.sel = Number(component.attributes.select ?? 1);
         if (component.attributes.enable === "true") {
           if ((component.attributes.disabled ?? "0") !== "0") { fail("floating disabled outputs are unsupported."); continue; }
@@ -132,7 +133,7 @@ export function importCirc(xml: string): { project: Project; report: CircReport 
           for (const token of body ? body.split(/\s+/) : []) {
             const match = /^(?:(\d+)\*)?([0-9a-f]+)$/i.exec(token);
             const count = Number(match?.[1] ?? 1);
-            if (!match || !Number.isSafeInteger(count) || count < 1 || words.length + count > 2 ** addr || Number.parseInt(match[2]!, 16) > (bits === 32 ? 0xffffffff : 2 ** bits - 1)) { invalid = true; break; }
+            if (!match || !Number.isSafeInteger(count) || count < 1 || words.length + count > 2 ** addr || match[2]!.length>64 || BigInt("0x"+match[2]) >= (1n<<BigInt(bits))) { invalid = true; break; }
             words.push(...Array(count).fill(match[2]!));
           }
           if (invalid) { fail("ROM contents use unsupported addressing, out-of-range words or exceed memory capacity."); continue; }

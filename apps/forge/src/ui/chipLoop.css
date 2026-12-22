@@ -234,6 +234,10 @@
   border-radius:6px;
   color:var(--text-2);
 }
+[data-inside-chips] summary {display:flex;align-items:center;gap:6px;cursor:pointer;min-height:36px;font:600 13px var(--font);color:var(--text)}
+[data-inside-chips] summary small,[data-inside-chips] button svg:last-child{margin-left:auto}
+[data-inside-chips] summary::-webkit-details-marker{display:none}
+[data-inside-chips]:not([open]) summary svg{transform:rotate(-90deg)}
 [data-chip-ports] button:hover {background:var(--panel-2)}
 [data-chip-ports] button span {
   overflow:hidden;

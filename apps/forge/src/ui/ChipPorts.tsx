@@ -1,6 +1,7 @@
 import { usePathFocus } from "../canvas/pathFocus";
 import { CircuitTree } from "./CircuitTree";
 import { useState, useSyncExternalStore } from "react";
+import { isRV, nativeRV } from "../game/rvProgram";
 import { isPipelineCpu } from "../game/pipelineCpu";
 import { isMips, registerName } from "../game/mips";
 import { selectLayer } from "../canvas/reveal";
@@ -8,12 +9,91 @@ import { usePartPreview } from "../canvas/partPreview";
 import { chipBoundary, partGeom } from "../model/library";
 import type { Circuit } from "../model/types";
 import { observedPinValue, signalDisplay } from "../render/signalPresentation";
-import { editor, engine, exitChip, requestFit } from "../state/editor";
+import { editor, engine, enterChip, exitChip, requestFit } from "../state/editor";
 import { useStore } from "../state/store";
 import { ChipMark } from "./ChipLibrary";
 import { I } from "./icons";
 import { partCatalogCopy } from "./partCatalogCopy";
 
+const nativeGuide: Record<string, string> = {
+  sharedBus:
+    "One port serves both cores. ACK completes one request. A store also sends the word address to the other cache.",
+  busGrant:
+    "Choose core breaks ties. Hold grant keeps the winner connected until RAM responds. OWNER is 0 for A and 1 for B.",
+  busPick:
+    "PICK is 1 when B wins. If both cores request RAM, Next favors the core that did not win the last transfer.",
+  busHold:
+    "While RAM is busy, Locked makes the selector reuse Selected. When READY rises, the next grant can start.",
+  busAccess: "Address bits 2–9 select a word. The low two bits choose the byte lanes to replace.",
+  localCache:
+    "Address bits 2 and 3 select a line. A matching read bypasses RAM. A store always waits for a response.",
+  duoLine:
+    "A fill saves a word and its address. A matching write from the other core clears Valid on the next rising edge.",
+  main: "Core A fetches its own program. CMD carries the byte address, access size and request to its cache.",
+  coreB: "Core B has its own program and registers. Only its data memory is shared with Core A.",
+  fetchB: "Core B starts at byte 0 of its own ROM. Its clock comes from the shared memory circuit.",
+  ifetch:
+    "The PC holds a word index. A miss starts the fetch timer. The instruction enters Decode only when the line is resident.",
+  rvDecode:
+    "Check the encoding before issue. Valid instructions keep all 32 bits through the pipeline. An invalid word triggers a trap in Execute.",
+  rvCheck:
+    "The opcode and funct3 select a rule. Rule 0 rejects, 1 accepts, 2 requires funct7 = 0, 3 also accepts 32, and 4 checks the exact system instruction.",
+  rvCache:
+    "The low word address bits select a line. A valid matching tag gives a hit. READY allows a fill or write at the next edge.",
+  rvInteger:
+    "The three function bits choose the result. Bit 30 selects subtraction or an arithmetic right shift for the relevant operations.",
+  rvCompare:
+    "Flipping the sign bits before comparing changes unsigned ordering into signed ordering.",
+  rvShift:
+    "Five conditional shifts add up to the low five bits of B. Arithmetic right shifts copy the sign bit.",
+  rvImmediate:
+    "Follow one format at a time. I and S encode signed offsets, B and J encode control flow, and U supplies the upper 20 bits.",
+  rvFlow:
+    "Branches compare A and B. JAL uses PC as its base. JALR uses A and clears bit zero. The link address is PC + 4.",
+  rvControl:
+    "The seven opcode bits select source registers, destination and execution path. Unused register indices become zero.",
+  rvGuard:
+    "Misaligned accesses, invalid targets and system calls stop here. Older instructions finish and the faulting instruction cannot write.",
+  rvB: "Reassemble the signed branch displacement in bytes. Only a taken branch checks the target alignment.",
+  rvJ: "Assemble the signed 21-bit jump displacement with a zero low bit.",
+  rvTiming:
+    "Fetch counts extra cycles after the initial miss. Load and store count cycles before the response.",
+  rvDelay:
+    "Elapsed advances on each waiting edge. READY releases the pipeline and clears the counter for the next request.",
+  rvRead:
+    "The low address bits select a byte or halfword. LB and LH copy the sign bit. LBU and LHU fill the high bits with zero.",
+  rvWrite:
+    "Replace only the selected bytes of the old word. The low address selects the least significant byte.",
+  data: "A hit returns the selected bytes. A miss waits for the backing memory. Stores complete once when READY rises.",
+  memory:
+    "When RUN is low, the other stage registers hold their values. Only the response edge can commit a store.",
+  execute:
+    "The opcode selects an integer result, an address or the return PC. Inspect Branch and link to follow a redirect.",
+  dependencies:
+    "Unused sources are masked so immediate fields cannot trigger false load dependencies.",
+};
+const rvGuide: Record<string, string> = {
+  ifetch:
+    "A cache miss holds the PC for one cycle. The decoder converts a RISC-V word to a command for the shared execution unit.",
+  rvDecode:
+    "Follow WORD from the instruction cache. Fields extracts registers and offsets. The opcode table selects the command sent to Decode.",
+  rvCache:
+    "INDEX is a word address. The mask selects a line. A valid line hits when its saved address matches. A miss fills the line on the next clock.",
+  rvPack:
+    "Choose the immediate or register format. Branches use PC as their base, so subtract one word for the shared PC + 4 adder.",
+  rvFields:
+    "The same bits play different roles in different formats. Inspect I for loads, S for stores or B for branches.",
+  rvRegisters: "Read rs1 from bits 19–15, rs2 from 24–20 and rd from 11–7.",
+  rvI: "Sign-extend bits 31–20 for addi and lw.",
+  rvS: "Join bits 31–25 and 11–7 to form the signed store offset.",
+  rvB: "Reassemble the signed branch displacement in words. Only four-byte aligned targets are supported.",
+  rvControl:
+    "A small ROM maps the opcode and function bits to a format, execution command and validity bit.",
+  rvFormat: "Check the encoding and gather the seven bits that select the opcode table entry.",
+  bypass:
+    "The newest result in Memory takes priority. The Forward switch enables that path for both operands.",
+  access: "Choose the two source rows and destination. Writes to x0 are ignored.",
+};
 const guide: Record<string, string> = {
   ifetch: "The program counter holds a word index. The main sheet displays its byte address.",
   decode:
@@ -80,13 +160,24 @@ export function ChipPorts({ circuit }: { circuit: Circuit }) {
   const locale = useStore(editor, (s) => s.locale);
   const parent = useStore(editor, (s) => s.trail.at(-1));
   useSyncExternalStore(engine.subscribe, engine.getVersion);
-  const description = isMips(project) || isPipelineCpu(project) ? guide[circuit.id] : undefined;
+  const rv = isRV(project);
+  const regName = rv ? (i: number) => "x" + i : registerName;
+  const description = rv
+    ? ((nativeRV(project) ? nativeGuide[circuit.id] : undefined) ??
+      rvGuide[circuit.id] ??
+      guide[circuit.id])
+    : isMips(project) || isPipelineCpu(project)
+      ? guide[circuit.id]
+      : undefined;
   const idValue =
     description && circuit.id === "slice" ? engine.value(engine.netAt("ID", "o", "out"), 2) : null;
   const parentGroup =
     description && circuit.id === "reads"
       ? engine.value(engine.netAt("ID", "o", "out", "parent"), 2)
       : null;
+  const children = circuit.parts.filter(
+    (part) => part.kind === "chip" && project.circuits[String(part.props.circuit)],
+  );
   const ports = chipBoundary(circuit);
   const parts = new Map(circuit.parts.map((p) => [p.id, p]));
   const other = [...ports.inputs, ...ports.outputs].filter(
@@ -101,7 +192,7 @@ export function ChipPorts({ circuit }: { circuit: Circuit }) {
     const value = signalDisplay(signal.v, signal.u, pin.width);
     const role =
       parentGroup && !parentGroup.u && /^R[0-7]$/.test(port.partId)
-        ? registerName(parentGroup.v * 8 + Number(port.partId[1]))
+        ? regName(parentGroup.v * 8 + Number(port.partId[1]))
         : isPipelineCpu(project) &&
             ["ifetch", "decode", "alu", "commit", "bypass", "bankCmd", "memory"].includes(
               circuit.id,
@@ -117,14 +208,17 @@ export function ChipPorts({ circuit }: { circuit: Circuit }) {
                 IR: "Instruction",
                 CLK: "Clock",
                 STALL: "Hold",
+                RUN: "Advance",
                 TAKE: "Redirect",
                 PC: "Word index",
               } as Record<string, string>
             )[port.partId]
           : description
-            ? port.partId === "WORD" && circuit.id !== "wordIndex"
-              ? "Instruction"
-              : signalRoles[port.partId]
+            ? port.partId === "WORD" && circuit.id === "localCache"
+              ? "RAM word"
+              : port.partId === "WORD" && circuit.id !== "wordIndex"
+                ? "Instruction"
+                : signalRoles[port.partId]
             : undefined;
     return (
       <button
@@ -156,6 +250,33 @@ export function ChipPorts({ circuit }: { circuit: Circuit }) {
         {circuit.name}
       </h2>
       {description && <p>{description}</p>}
+      {children.length > 0 && !path && (
+        <details key={"inside-" + circuit.id} data-inside-chips="" open={children.length <= 3}>
+          <summary>
+            <I.chevronDown size={14} />
+            Inside this chip <small>{children.length}</small>
+          </summary>
+          {children.map((part) => {
+            const child = project.circuits[String(part.props.circuit)]!;
+            const repeated = children.some((q) => q !== part && q.props.circuit === child.id);
+            return (
+              <button
+                type="button"
+                key={part.id}
+                {...preview(part)}
+                onClick={() => enterChip(part.id)}
+              >
+                <ChipMark chip={child} />
+                <span>
+                  {part.label || child.name}
+                  {repeated && !part.label ? " · " + part.id : ""}
+                </span>
+                <I.chevron size={13} />
+              </button>
+            );
+          })}
+        </details>
+      )}
       {idValue && !idValue.u && (
         <div>
           <h3>Stored words</h3>
@@ -176,7 +297,7 @@ export function ChipPorts({ circuit }: { circuit: Circuit }) {
                 onClick={() => selectLayer(reg)}
               >
                 <span>
-                  {reg.label} · {registerName(index)}
+                  {reg.label} · {regName(index)}
                 </span>
                 <code>
                   {word.u ? "X" : String(word.v >>> 0)}

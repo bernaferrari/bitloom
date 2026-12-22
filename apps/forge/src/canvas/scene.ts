@@ -7,7 +7,7 @@
 import { planRoutes, type Hop, type RoutePlan, type RouteReq } from "../model/plan";
 import { G, type Circuit, type Part, type Project, type Side, type Vec, type Wire } from "../model/types";
 import { partGeom, type PinSpec } from "../model/library";
-import { partBounds, distToPolyline, distToSegment, placedPins, rotatedSize, routeWithVia } from "../model/geometry";
+import { labelObstacle, partBounds, distToPolyline, distToSegment, placedPins, rotatedSize, routeWithVia } from "../model/geometry";
 
 import { roundWirePolyline } from "../model/wireCrossings";
 import { WIRE_BEND, wirePath2D } from "./wireHops2D";
@@ -129,7 +129,7 @@ function longestRunMid(pts: Vec[]): Vec | null {
   return best >= 3 ? mid : null;
 }
 
-const samePts = (p: Vec[], q: Vec[]) => p.length === q.length && p.every((v, i) => v.x === q[i]!.x && v.y === q[i]!.y);
+const samePts = (p: Vec[], q: Vec[]) => p === q || (p.length === q.length && p.every((v, i) => v.x === q[i]!.x && v.y === q[i]!.y));
 
 /** Stable across floating-point noise on imported tracks. */
 export const nodeKey = (x: number, y: number) => `${Math.round(x * 100)},${Math.round(y * 100)}`;
@@ -163,6 +163,7 @@ function classifyJunctions(plan: RoutePlan) {
 }
 
 function wireInfo(wire: Wire, from: PartInfo, to: PartInfo, prev: WireInfo | undefined, planned: Vec[] | undefined, nodes: Set<string>): WireInfo | null {
+  if (prev && planned === prev.pts && prev.wire === wire && prev.from === from && prev.to === to && !prev.square.length && !nodes.size) return prev;
   const a = from.pins.find((p) => p.spec.id === wire.from.pin);
   const b = to.pins.find((p) => p.spec.id === wire.to.pin);
   if (!a || !b) return null;
@@ -217,12 +218,16 @@ interface WireLink {
   to: PartInfo;
   outKey: string;
   inKey: string;
+  clock: boolean;
   req: RouteReq | null;
   via: Wire["via"];
   /** The ends it was made for (a wire object edited in place gets a new link). */
   ends: readonly [string, string, string, string];
 }
 const wireLinks = new WeakMap<Wire, WireLink>();
+// Keep endpoint snapshots separate from mutable document wires. A drag can
+// reuse the connectivity index even when it moves both ends of a branch.
+const sceneLinks = new WeakMap<Scene, (WireLink | null)[]>();
 
 function linkOf(w: Wire, from: PartInfo | undefined, to: PartInfo | undefined, project: Project): WireLink | null {
   if (!from || !to) return null;
@@ -232,7 +237,8 @@ function linkOf(w: Wire, from: PartInfo | undefined, to: PartInfo | undefined, p
   const b = to.pins.find((p) => p.spec.id === w.to.pin);
   const outKey = `${w.from.part}:${w.from.pin}`;
   const req: RouteReq | null = a && b ? { id: w.id, src: outKey, a: a.pos, da: a.dir, b: b.pos, db: b.dir, via: w.via, ...(w.from.part === w.to.part ? { body: partBounds(from.part, project) } : {}) } : null;
-  const link = { from, to, outKey, inKey: `${w.to.part}:${w.to.pin}`, req, via: w.via, ends: [w.from.part, w.from.pin, w.to.part, w.to.pin] as const };
+  const clock = from.part.kind === "clock" || !!b?.spec.clock;
+  const link = { from, to, clock, outKey, inKey: `${w.to.part}:${w.to.pin}`, req, via: w.via, ends: [w.from.part, w.from.pin, w.to.part, w.to.pin] as const };
   wireLinks.set(w, link);
   return link;
 }
@@ -253,13 +259,13 @@ export function buildScene(circuit: Circuit, project: Project, prev?: Scene | nu
   // React's development double render asks for the same scene twice in a row: hand back the first.
   const last = lastBuild;
   const stamp = stampOf(circuit);
-  if (last && last.circuit === circuit && last.project === project && last.prev === (prev ?? null) && sameStamp(last.stamp, stamp)) return last.scene;
+  if (last && last.circuit === circuit && last.project === project && last.settle === settle && last.prev === (prev ?? null) && sameStamp(last.stamp, stamp)) return last.scene;
   const scene = buildSceneNow(circuit, project, prev, settle);
-  lastBuild = { circuit, project, prev: prev ?? null, scene, stamp };
+  lastBuild = { circuit, project, prev: prev ?? null, scene, stamp, settle };
   return scene;
 }
 
-let lastBuild: { circuit: Circuit; project: Project; prev: Scene | null; scene: Scene; stamp: unknown[] } | null = null;
+let lastBuild: { circuit: Circuit; project: Project; prev: Scene | null; scene: Scene; settle: boolean; stamp: unknown[] } | null = null;
 
 /** Everything a scene reads from the circuit, so a document edited in place is never served stale. */
 function stampOf(circuit: Circuit): unknown[] {
@@ -290,39 +296,45 @@ function buildSceneNow(circuit: Circuit, project: Project, prev: Scene | null | 
   // Route every wire together: shared trunks, separate lanes, junction dots and crossing hops.
   const reqs: RouteReq[] = [];
   const links: (WireLink | null)[] = [];
+  const before = reuse && sceneLinks.get(reuse);
+  let connected = before?.length === circuit.wires.length ? reuse : null;
+  const clockSources = new Set<string>();
   for (const w of circuit.wires) {
     const link = linkOf(w, partById.get(w.from.part), partById.get(w.to.part), project);
+    const old = before?.[links.length];
+    if (!link || (old !== link && (old?.outKey !== link.outKey || old.inKey !== link.inKey))) connected = null;
     links.push(link);
     if (link?.req) reqs.push(link.req);
+    if (link?.clock) clockSources.add(link.outKey);
+    else if (!link && (partById.get(w.from.part)?.part.kind === "clock" || pinByKey.get(`${w.to.part}:${w.to.pin}`)?.spec.clock)) {
+      clockSources.add(`${w.from.part}:${w.from.pin}`);
+    }
   }
   // Automatic routes go around part bodies (the same obstacles routeCircuit uses for thumbnails and 3D).
   // `settle`: an idle re-plan finishes the detours an edit's frame budget left undone.
-  const plan = planRoutes(reqs, parts.map(obstacleOf), reuse?.plan, { settle });
-  // Clock lines: every branch of a signal that comes from a clock or reaches a clock input.
-  const clockSources = new Set<string>();
-  circuit.wires.forEach((w, i) => {
-    const link = links[i];
-    const outKey = link ? link.outKey : `${w.from.part}:${w.from.pin}`;
-    if (partById.get(w.from.part)?.part.kind === "clock" || pinByKey.get(link ? link.inKey : `${w.to.part}:${w.to.pin}`)?.spec.clock) clockSources.add(outKey);
-  });
+  const bodies=parts.map(obstacleOf);
+  for(const [i,info] of parts.entries()){
+    const label=labelObstacle(info.part,bodies[i]!);
+    if(label)bodies.push(label);
+  }
+  const plan = planRoutes(reqs, bodies, reuse?.plan, { settle });
   const wires: WireInfo[] = [];
   const wireById = new Map<string, WireInfo>();
-  const fanout = new Map<string, number>();
-  const connectedIn = new Set<string>();
-  const connectedOut = new Set<string>();
+  const fanout = connected?.fanout ?? new Map<string, number>();
+  const connectedIn = connected?.connectedIn ?? new Set<string>();
+  const connectedOut = connected?.connectedOut ?? new Set<string>();
   const { square: nodes, forks } = classifyJunctions(plan);
   for (let i = 0; i < circuit.wires.length; i++) {
     const w = circuit.wires[i]!;
     const link = links[i];
     const outKey = link ? link.outKey : `${w.from.part}:${w.from.pin}`;
-    const inKey = link ? link.inKey : `${w.to.part}:${w.to.pin}`;
-    fanout.set(outKey, (fanout.get(outKey) ?? 0) + 1);
-    connectedOut.add(outKey);
-    connectedIn.add(inKey);
-    const from = partById.get(w.from.part);
-    const to = partById.get(w.to.part);
-    if (!from || !to) continue;
-    let info = wireInfo(w, from, to, reuse?.wireById.get(w.id), plan.routes.get(w.id), nodes);
+    if (!connected) {
+      fanout.set(outKey, (fanout.get(outKey) ?? 0) + 1);
+      connectedOut.add(outKey);
+      connectedIn.add(link ? link.inKey : `${w.to.part}:${w.to.pin}`);
+    }
+    if (!link) continue;
+    let info = wireInfo(w, link.from, link.to, reuse?.wireById.get(w.id), plan.routes.get(w.id), nodes);
     if (!info) continue;
     const clock = clockSources.has(outKey);
     if ((info.idx !== wires.length && info.idx !== -1) || (info.clock ?? false) !== clock) info = { ...info };
@@ -336,6 +348,7 @@ function buildSceneNow(circuit: Circuit, project: Project, prev: Scene | null | 
     fanout, connectedIn, connectedOut, junctions: plan.junctions, forks, plan,
     get hops() { return plan.hops; },
   };
+  sceneLinks.set(scene, links);
   // Copying scene metadata shouldn't force a full crossing calculation.
   Object.defineProperty(scene, "hops", { enumerable: false });
   return scene;

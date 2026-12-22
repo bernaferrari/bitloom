@@ -1,11 +1,12 @@
 import { partGeom } from "../model/library";
 import { rotateLocal, rotatedSize } from "../model/geometry";
 import { G, type Part, type Project, type Rot, type Vec } from "../model/types";
+import type {WordSignal} from "./wordSignal";
 import { signalDisplay } from "./signalPresentation";
 
 /** A connected chip boundary observes its parent net; absent or unknown inputs stay X. */
-export function drivenInputDisplay(value: { v: number; u: number } | undefined, width: number) {
-  return signalDisplay(value?.v ?? 0, value?.u ?? (width >= 32 ? 0xffffffff : 2 ** width - 1), width);
+export function drivenInputDisplay(value: WordSignal | undefined, width: number) {
+  return signalDisplay(value?.v ?? 0, value?.u ?? (width >= 32 ? 0xffffffff : 2 ** width - 1), width,value);
 }
 
 export interface InputModifiers {

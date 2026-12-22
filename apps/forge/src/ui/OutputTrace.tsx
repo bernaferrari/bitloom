@@ -116,7 +116,7 @@ export function OutputTrace({ output }: { output: Part }) {
         if (!pin) return null;
         const read = (p: typeof pin) => {
           const v = observedPinValue(engine, part.id, p);
-          return signalDisplay(v.v, v.u, p.width).text;
+          return signalDisplay(v.v, v.u, p.width,v).text;
         };
         const dest = trace.wires.find(
           (w) => w.from.part === part.id && w.from.pin === source && w.to.part === output.id,

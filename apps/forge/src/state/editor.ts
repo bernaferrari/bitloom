@@ -1,5 +1,7 @@
 import { liveSessionUndo, liveSessionWritable } from "../multiplayer/active";
 import { restoreLegacyGateSymbols } from "../model/gateCircuit";
+import { isDuo } from "../game/duoPrograms";
+import { duoTrace } from "../game/duoTrace";
 import { sameElectrics } from "../sim/electrics";
 import { LIBRARY, chipBoundary, partGeom } from "../model/library";
 import { partBounds, placedPins } from "../model/geometry";
@@ -149,7 +151,9 @@ editor.subscribe(() => {
   namingLocale = editor.get().locale;
 });
 
-export const engine = new Engine();
+import {Timeline} from "../sim/timeline";
+export const timeline=new Timeline();
+export const engine = new Engine(timeline);
 
 /* ---------- Engine sync ---------- */
 
@@ -163,6 +167,12 @@ editor.subscribe(() => {
     compiledFor = { project: s.project, active: s.active, root: context.root, instances: s.instanceTrail };
     if (!same) {
       engine.compile(s.project, context.root);
+      // The concurrency trace is a replay from reset. Retaining RAM or
+      // registers across ROM edits (including undo) mixes two different runs.
+      if (context.root === s.project.main && isDuo(s.project)) {
+        engine.reset();
+        engine.runEdges(duoTrace(s.project).first * 2 - 1);
+      }
     }
     engine.setViewPath(context.path);
     engine.notify();

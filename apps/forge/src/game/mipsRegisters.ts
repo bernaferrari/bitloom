@@ -1,3 +1,4 @@
+import { MIPS_FIELDS } from "../model/datapath";
 import type { Project } from "../model/types";
 import type { Words } from "./cpuSolutions";
 import { buildUnit } from "./processor";
@@ -88,37 +89,16 @@ export function buildWordParts(project: Project) {
 }
 
 export function buildRegisterSlice(project: Project) {
-  // Place the mergers opposite their source bits. These short parallel
-  // traces are the actual bit order, including the unused shift amount.
   const indices = unit(
-    project,
-    "indices",
-    "Register fields",
-    "code",
-    { IR: 32 },
-    { FN: 6, RD: 5, RT: 5, RS: 5, OP: 6 },
-    { IR: [0, 1] },
+    project, "indices", "Register fields", "code",
+    { IR: 32 }, { FN: 6, RD: 5, RT: 5, RS: 5, OP: 6 },
+    { IR: [0, 1], OP:[47,3], RS:[47,6], RT:[47,9], RD:[47,12], FN:[47,18] },
     (n, at) => {
-      const b = n.split("IR.o", 32);
-      at(b[0]!, 18, 1);
-      function field(name: string, start: number, width: number) {
-        at(name, 55, 1 + start);
-        return at(
-          n.merge(b.slice(start, start + width)),
-          start === 16 || start === 26 ? 39 : 30,
-          1 + start,
-        );
-      }
-      return {
-        FN: field("FN", 0, 6),
-        RD: field("RD", 11, 5),
-        RT: field("RT", 16, 5),
-        RS: field("RS", 21, 5),
-        OP: field("OP", 26, 6),
-      };
+      const f=at(n.add("fields",{bits:32,fields:MIPS_FIELDS,mips:true},"ranges"),19,0);
+      n.wire("IR.o",f+".i");
+      return { FN:f+".FN",RD:f+".RD",RT:f+".RT",RS:f+".RS",OP:f+".OP" };
     },
   );
-
   indices.pinOrder!.outputs = ["FN", "OP", "RT", "RD", "RS"];
   unit(
     project,

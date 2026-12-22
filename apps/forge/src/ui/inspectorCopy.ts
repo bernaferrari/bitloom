@@ -83,5 +83,5 @@ export function settingLabel(locale: Locale, key: string, fallback: string) {
 /** Plain sentence for a bit width, e.g. "Carries 8 bits, a number from 0 to 255." */
 export function bitWidthSentence(locale: Locale, bits: number) {
   if (bits <= 1) return inspectorText(locale, "oneBit");
-  return inspectorText(locale, "manyBits", { n: bits, max: (2 ** bits - 1).toLocaleString(locale) });
+  return inspectorText(locale, "manyBits", { n: bits, max: ((1n << BigInt(bits)) - 1n).toLocaleString(locale) });
 }

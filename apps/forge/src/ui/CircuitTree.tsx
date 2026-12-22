@@ -1,31 +1,10 @@
+import {instanceLabel} from "../model/vectorLanes";
 import { usePartPreview } from "../canvas/partPreview";
-import type { Circuit, Part, Project } from "../model/types";
+import type { Circuit, Part } from "../model/types";
 import { editor, enterChip, openCircuit } from "../state/editor";
 import { useStore } from "../state/store";
 import { ChipMark } from "./ChipLibrary";
 import { I } from "./icons";
-
-export function findChips(project: Project, needle: string) {
-  const matches: { name: string; chip: Circuit; path: Part[]; context: string }[] = [];
-  let remaining = 500;
-  function visit(circuit: Circuit, path: Part[], parents: string[]) {
-    if (remaining-- <= 0 || parents.includes(circuit.id)) return;
-    for (const part of circuit.parts) {
-      if (part.kind !== "chip" || remaining <= 0) continue;
-      const chip = project.circuits[String(part.props.circuit)];
-      if (!chip) continue;
-      const name = part.label || chip.name;
-      const context = path
-        .map((p) => p.label || project.circuits[String(p.props.circuit)]!.name)
-        .join(" / ");
-      if ((name + " " + chip.name).toLowerCase().includes(needle))
-        matches.push({ name, chip, path: [...path, part], context });
-      visit(chip, [...path, part], [...parents, circuit.id]);
-    }
-  }
-  if (needle) visit(project.circuits[project.main]!, [], []);
-  return matches;
-}
 
 export function visitChipPath(target: Part[]) {
   const { project, trail, instanceTrail, active } = editor.get();
@@ -56,7 +35,7 @@ export function CircuitTree() {
           if (!child) return null;
           const expanded = path[depth] === part.id;
           const current = expanded && path.length === depth + 1;
-          const name = part.label || child.name;
+          const name = (project.main==="computer" && instanceLabel([...ancestors.map(a=>a.id),part.id])) || part.label || (child.id==="instructionBuffer" && /^fetchBuffer[1-3]$/.test(part.id) ? "Buffer "+part.id.slice(-1) : child.name);
           return (
             <li key={part.id}>
               <button

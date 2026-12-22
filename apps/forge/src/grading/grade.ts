@@ -1,3 +1,4 @@
+import {mask} from "../model/library";
 import type { Circuit, Project } from "../model/types";
 import { circuitArea } from "../sim/area";
 import { Engine } from "../sim/engine";
@@ -110,17 +111,19 @@ function runTest(project: Project, circuit: Circuit, spec: GradeSpec, test: Grad
   let ticks = 0;
   let clock: Clock | string | null = null;
   const checks: Check[] = [];
-  const current = new Map<string, number>();
-  for (const pin of bound.values()) if (pin.dir === "in") current.set(pin.name, 0);
+  const current = new Map<string, string>();
+  for (const pin of bound.values()) if (pin.dir === "in") current.set(pin.name, "0");
 
-  const inputsLabel = () => [...bound.values()].filter((p) => p.dir === "in").map((p) => `${p.name}=${shortValue(current.get(p.name) ?? 0, p.width)}`).join(" ");
+  const inputsLabel = () => [...bound.values()].filter((p) => p.dir === "in").map((p) => `${p.name}=${current.get(p.name) ?? "0"}`).join(" ");
   const budget = () => {
     if (now() - started > limits.maxMs) throw new Stop(`Stopped after ${limits.maxMs} ms: the test ran out of time. A very large circuit or a long clock run can cause this.`);
   };
   const set = (values: Record<string, RawValue>, where: string) => {
+    const drives=new Map<string,number|bigint|null>();
     for (const [name, raw] of Object.entries(values)) {
       const pin = bound.get(name)!;
       if (pin.dir !== "in") continue;
+      if(String(raw).toLowerCase()==="<float>"){current.set(name,"Z");drives.set(pin.part.id,null);continue;}
       let p: Pattern;
       try {
         p = pattern(raw, pin, test);
@@ -128,11 +131,13 @@ function runTest(project: Project, circuit: Circuit, spec: GradeSpec, test: Grad
         if (error instanceof ValueError) throw new Stop(error.message);
         throw error;
       }
-      if (p.care !== ((2 ** pin.width - 1) >>> 0)) throw new SpecError(`test "${test.name}"${where}: input ${name} can't be "don't care"`);
-      current.set(name, p.v);
-      e.setInput(pin.part.id, p.v);
-      if (e.oscillating) throw new Stop(`After setting ${inputsLabel()}: ${OSCILLATION}`);
+      if (p.care !== mask(pin.width) || (pin.width>32 && p.highCare!==mask(pin.width-32))) throw new SpecError(`test "${test.name}"${where}: input ${name} can't be "don't care"`);
+      const value=pin.width<=32 ? p.v : (BigInt(p.high!)<<32n)|BigInt(p.v);
+      current.set(name,typeof value==="number"?shortValue(value,pin.width):value.toString());
+      drives.set(pin.part.id,value);
     }
+    e.driveInputs(drives);
+    if (e.oscillating) throw new Stop(`After setting ${inputsLabel()}: ${OSCILLATION}`);
   };
   const tick = (n: number) => {
     if (n <= 0) return;
@@ -153,6 +158,15 @@ function runTest(project: Project, circuit: Circuit, spec: GradeSpec, test: Grad
     for (const [name, raw] of Object.entries(values)) {
       const pin = bound.get(name)!;
       if (pin.dir !== "out") continue;
+      if(String(raw).toLowerCase()==="<float>"){
+        const net=e.netAt(pin.part.id,"i","in");
+        const driver=e.producer(net);
+        const released=net<0 || e.z[net]===2**pin.width-1 || driver?.state.floating===true;
+        expected[name]="Z";
+        got[name]=released?"Z":formatValue(e.v[net]!,~e.u[net]!,pin.width,e.high[net],~(e.highUnknown[net]??0));
+        if(!released)wrong.push(name);
+        continue;
+      }
       let want: Pattern;
       try {
         want = pattern(raw, pin, test);
@@ -160,13 +174,15 @@ function runTest(project: Project, circuit: Circuit, spec: GradeSpec, test: Grad
         if (error instanceof ValueError) throw new Stop(error.message);
         throw error;
       }
-      const { v, u } = e.value(e.netAt(pin.part.id, "i", "in"), pin.width);
-      expected[name] = formatValue(want.v, want.care, pin.width);
-      got[name] = formatValue(v, ~u, pin.width);
-      const ok = ((u & want.care) >>> 0) === 0 && (((v ^ want.v) & want.care) >>> 0) === 0;
+      const net=e.netAt(pin.part.id,"i","in");
+      const { v, u } = e.value(net, pin.width);
+      const high=e.high[net]??0, highU=e.highUnknown[net]??-1;
+      expected[name] = formatValue(want.v, want.care, pin.width,want.high,want.highCare);
+      got[name] = formatValue(v, ~u, pin.width,high,~highU);
+      const ok = !(((v ^ want.v) | u) & want.care) && !(((high ^ (want.high??0))|highU) & (want.highCare??0));
       if (!ok) {
         wrong.push(name);
-        if ((u & want.care) >>> 0) floating = true;
+        if ((u & want.care) || (highU & (want.highCare??0))) floating = true;
       }
     }
     let failure: string | null = null;
@@ -182,8 +198,14 @@ function runTest(project: Project, circuit: Circuit, spec: GradeSpec, test: Grad
   let stopped: string | null = null;
   try {
     if (test.rows) {
+      let previousSet:number|undefined;
       for (const row of test.rows) {
         budget();
+        if(row.sequence!==undefined && (!row.sequence||row.setId!==previousSet)){
+          e.reset();
+          e.driveInputs(new Map([...bound.values()].filter(p=>p.dir==="in").map(p=>[p.part.id,0])));
+        }
+        previousSet=row.sequence?row.setId:undefined;
         set(row.values, row.line ? ` line ${row.line}` : "");
         const at = row.line ? ` (line ${row.line})` : "";
         check(row.values, `Row ${inputsLabel() || "(no inputs)"}${at}`);

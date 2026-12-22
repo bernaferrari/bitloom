@@ -1,3 +1,6 @@
+import {arrangeCircuit} from "../model/arrange";
+import {PackageDesigner} from "./PackageDesigner";
+import {WideInput,FieldEditor} from "./BusTools";
 import { mipsCode } from "../game/mipsCodes";
 import { WireCleanup } from "./WireCleanup";
 import { canOpenGateCircuit, wrappedGate } from "../model/gateCircuit";
@@ -18,6 +21,7 @@ import { observedPinValue } from "../render/signalPresentation";
 import type { Part } from "../model/types";
 import {
   CHIP_COLORS,
+  requestFit,
   activeCircuit,
   changeKind,
   commit,
@@ -149,6 +153,10 @@ export function CircuitInspector() {
         </div>
       </div>
 
+      {!level && !project.workshop && circuit.parts.length>1 && <section className="insp-section">
+        <button className="btn" onClick={()=>{commit(arrangeCircuit);requestFit()}}>Arrange by signal flow</button>
+        <p className="hint">Align logic from left to right and reroute wires. Undo restores the layout.</p>
+      </section>}
       <details className="insp-section cs-circuit-stats" open>
         <summary>{workbenchEntryCopy(locale, "stats")}</summary>
         <div className="stats">
@@ -250,6 +258,7 @@ export function CircuitInspector() {
         </>
       )}
 
+      {isChip&&!level&&<section className="insp-section"><PackageDesigner chip={circuit}/></section>}
       {!isChip && !level && (
         <div className="insp-section">
           <button className="btn" onClick={() => openChipDialog("save")}>
@@ -291,7 +300,7 @@ function PartInspector({ part }: { part: Part }) {
   const originalGate = chip && !part.locked ? wrappedGate(part, project) : null;
   const lookInside = !part.locked && (chip ? !!(project.levelId || project.workshop) : canOpenGateCircuit(part));
   const text = (key: Parameters<typeof signalInspectorText>[1]) => signalInspectorText(locale, key);
-  const specs = part.locked ? [] : def?.props ?? [];
+  const specs = part.locked || part.kind==="fields" ? [] : def?.props ?? [];
   // Width matters for parts that are multi-bit by nature, or already wide; 1-bit logic keeps it tucked away.
   const widthUpFront = (spec: PropSpec) => spec.key !== "bits" || bits > 1 || Number(def?.defaults.bits ?? 1) > 1;
   const isAppearance = (spec: PropSpec) => spec.type === "color" || spec.key === "size";
@@ -311,10 +320,13 @@ function PartInspector({ part }: { part: Part }) {
         </div>
       </div>
 
-      {isInput && !parentDriven && <InputValueEditor key={`${project.id}:${active}:${instanceTrail.join("/")}:${part.id}`} id={part.id} bits={part.kind === "number" ? bits : 1} />}
+      {part.kind==="fields"&&!part.locked&&<FieldEditor key={JSON.stringify([part.id,part.props])} part={part}/>}
+      {isInput && !parentDriven && bits>32 && <WideInput key={part.id} part={part} bits={bits}/>}
+      {isInput && !parentDriven && bits<=32 && <InputValueEditor key={`${project.id}:${active}:${instanceTrail.join("/")}:${part.id}`} id={part.id} bits={part.kind === "number" ? bits : 1} />}
       {parentDriven && <ParentInputSource part={part} />}
       {/* Name, version and Repeat come first: they are what you reach for right after making a chip. */}
       <ChipLoopPanel part={part} />
+      {chip&&!part.locked&&!project.levelId&&<section className="insp-section"><PackageDesigner chip={chip} instance={part.id}/></section>}
       {!project.levelId && !project.workshop && <WordInspector key={part.id} part={part} />}
       {part.kind!=="led" && part.kind!=="probe" && !project.levelId && !project.workshop && (project.circuits[active]!.parts.length>=12 || part.kind==="screen" || part.kind==="chip" || instanceTrail.length>0) && <OutputTrace output={part}/>}
       {(part.kind === "led" || part.kind === "probe") && <>
@@ -740,6 +752,9 @@ function MultiInspector({ parts }: { parts: Part[] }) {
           </div>
         </div>
       )}
+      {!project.levelId && !project.workshop && parts.length>1 && <section className="insp-section">
+        <button className="btn" onClick={()=>{commit((c,p)=>arrangeCircuit(c,p,selectedIds));requestFit()}}>Arrange selected parts</button>
+      </section>}
       <WireCleanup ids={cleanupIds} />
       <div className="actions">
         <button className="btn" onClick={() => rotateSelection(1)}>

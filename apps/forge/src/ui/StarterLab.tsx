@@ -1,3 +1,4 @@
+import { ProcessorExamples } from "./ProcessorExamples";
 import { useSyncExternalStore } from "react";
 import { tx } from "../i18n";
 import { setUserInput } from "../state/inputInteraction";
@@ -138,6 +139,7 @@ export function StarterLab() {
         <I.route size={16} />
         {repairCopy(locale).title}
       </button>
+      <ProcessorExamples compact/>
       {!done && (view === "3d" || view === "iso") && <p>{tx(inspect, locale)}</p>}
       {done && (
         <button type="button" onClick={() => startLevel(levelById("wire")!)}>

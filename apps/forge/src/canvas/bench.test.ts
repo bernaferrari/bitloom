@@ -24,12 +24,26 @@ describe("canvas bench", () => {
     expect(r.moveMs).toBeLessThan(budget(150, k));
   });
 
+  it("refreshes fanout after an in-place reconnection", () => {
+    const project = buildBenchProject(60);
+    const c = project.circuits[project.main]!;
+    const a = buildScene(c, project);
+    const w = c.wires.find((w) => w.from.part === "L0_a")!;
+    w.from = { part: "L0_x3", pin: "o" };
+    const b = buildScene(c, project, a);
+    expect(b.fanout.get("L0_x3:o")).toBe(a.fanout.get("L0_x3:o")! + 1);
+    expect(b.fanout.get("L0_a:o")).toBe(a.fanout.get("L0_a:o")! - 1);
+  });
+
   it("incremental rebuild reuses untouched parts and routes", () => {
     const project = buildBenchProject(200);
     const c = project.circuits[project.main]!;
     const a = buildScene(c, project);
     const moved = { ...c, parts: c.parts.map((p) => (p.id === "L0_x3" ? { ...p, x: p.x + 2 } : p)) };
     const b = buildScene(moved, { ...project, circuits: { [moved.id]: moved } }, a);
+    expect(b.fanout).toBe(a.fanout);
+    expect(b.connectedIn).toBe(a.connectedIn);
+    expect(b.connectedOut).toBe(a.connectedOut);
     expect(b.partById.get("L0_x5")).toBe(a.partById.get("L0_x5"));
     const touching = b.wires.filter((w) => w.wire.from.part === "L0_x3" || w.wire.to.part === "L0_x3");
     const other = b.wires.find((w) => w.wire.from.part === "L1_x5")!;

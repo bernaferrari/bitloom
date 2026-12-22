@@ -51,10 +51,10 @@ export const WireProbes2D = memo(function WireProbes2D({ scene, nets, cam }: { s
     if (!info || info.px.length < 2) continue;
     const width = info.width;
     const value = engine.value(nets.wire[info.idx] ?? -1, width);
-    const tone = signalDisplay(value.v, value.u, width).tone;
-    const text = formatProbe(value.v, value.u, width, width > 1 ? format : "bin");
+    const tone = signalDisplay(value.v, value.u, width,value).tone;
+    const text = formatProbe(value.v, value.u, width, width > 1 ? format : "bin",value);
     const at = anchorOf(info);
-    const all = valueBases(value.v, value.u, width).join(" · ");
+    const all = valueBases(value.v, value.u, width,value).join(" · ");
     badges.push(
       <button
         key={id}
