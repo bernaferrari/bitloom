@@ -378,8 +378,13 @@ export interface TopInput {
   sig: Record<string, Sig>;
   input?: number;
   inputDriven?: boolean;
-  chip?: { name: string; color?: string; glyph?: string; machineRole?: "scan" | "color"; cost?: string };
+  chip?: { name: string; color?: string; glyph?: string; symbol?: string; overview?: boolean; machineRole?: "scan" | "color"; cost?: string };
   factory?: boolean;
+}
+
+/** Keep the same print while a zoom gesture hovers near the pin-readability threshold. */
+export function showPackageOverview(pixelsPerGrid: number, wasOverview: boolean) {
+  return wasOverview ? pixelsPerGrid <= 19 : pixelsPerGrid < 17;
 }
 
 /** A key that changes exactly when the drawn top face changes. */
@@ -388,7 +393,7 @@ export function topKey(t: TopInput) {
     .filter(([k]) => sigShown(t, k))
     .map(([k, v]) => `${k}${v.v}.${v.u}`)
     .join(",");
-  return `${t.part.kind}|${t.w}|${t.h}|${t.part.rot}|${JSON.stringify(t.props)}|${t.inputDriven ? "driven" : t.input ?? ""}|${s}|${t.chip?.name ?? ""}|${t.chip?.color ?? ""}|${t.chip?.glyph ?? ""}|${t.chip?.machineRole ?? ""}|${t.chip?.cost ?? ""}|${t.factory ? 1 : 0}`;
+  return `${t.part.kind}|${t.w}|${t.h}|${t.part.rot}|${JSON.stringify(t.props)}|${t.inputDriven ? "driven" : t.input ?? ""}|${s}|${t.chip?.name ?? ""}|${t.chip?.color ?? ""}|${t.chip?.glyph ?? ""}|${t.chip?.overview ? t.chip.symbol || "overview" : "detail"}|${t.chip?.machineRole ?? ""}|${t.chip?.cost ?? ""}|${t.factory ? 1 : 0}`;
 }
 
 /** Only the signals a top face actually shows (so busy internal pins never force a redraw). */
@@ -654,6 +659,30 @@ export function partDecal(t: TopInput): Decal {
           ctx.fill(P(`M${cx - 3.2} 0 A3.2 3.2 0 0 0 ${cx + 3.2} 0 Z`));
           if (MACHINE_FINISH.packageEdge) outline(ctx, P(rr(0.6, 0.6, W - 1.2, H - 1.2, 3.5)), MACHINE_FINISH.packageEdge, 0.9);
         } else outline(ctx, P(rr(0.7, 0.7, W - 1.4, H - 1.4, 4.5)));
+        if (pkg && t.chip?.overview) {
+          // At board scale the package identity takes the place of the tiny pin legend.
+          const { symbol = "", name, color } = t.chip;
+          const marked = symbol.includes("1");
+          const size = Math.min(W, H) * 0.047;
+          ctx.fillStyle = mixHex(blockHue(part, color), "#ffffff", 0.49);
+          if (marked) {
+            for (let i = 0; i < 64; i++) {
+              if (symbol[i] === "1") ctx.fillRect(cx + (i % 8 - 4) * size, cy + (Math.floor(i / 8) - 5.5) * size, size + 0.06, size + 0.06);
+            }
+          } else {
+            ctx.fillRect(cx - W * 0.1, cy - H * 0.21, W * 0.2, H * 0.04);
+          }
+          ctx.fillStyle = ink;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          const room = W - 14;
+          const label = name.trim() || title || "Chip";
+          const font = "Inter, sans-serif";
+          fitFont(ctx, label, room, 650, Math.min(22, H * 0.25), 10, 0, font);
+          const caption = ctx.measureText(label).width > room && title ? title : label;
+          ctx.fillText(caption, cx, cy + H * (marked ? 0.26 : 0.065), room);
+          return;
+        }
         upright(ctx, rot, cx, cy, () => {
           ctx.fillStyle = ink;
           ctx.textAlign = "center";
@@ -661,11 +690,17 @@ export function partDecal(t: TopInput): Decal {
           const costLine = isChip && t.chip?.cost && H >= 30 ? t.chip.cost : "";
           const titleY = stored !== null ? cy - (part.kind === "counter" ? 8 : 6) : costLine ? cy - 3 : cy + 0.5;
           if (title) {
-            // Shrink a long name before it reaches the pin names printed beside it.
-            if (symbol) setFont(ctx, `500 14px ${MONO}`, 0);
-            else fitFont(ctx, title, centredRoom(ctx, pins, W, titleY, rot), 600, 8, 5.5, 0.16);
+            const room = centredRoom(ctx, pins, W, titleY, rot);
+            // Keep the board name on a large package when the pins leave enough space.
+            const name = pkg && rot === 0 && H >= 90 && t.chip?.name.trim();
+            if (name) fitFont(ctx, name, room, 650, 12, 8, 0, "Inter, sans-serif");
+            const useName = name && ctx.measureText(name).width <= room;
+            if (!useName) {
+              if (symbol) setFont(ctx, `500 14px ${MONO}`, 0);
+              else fitFont(ctx, title, room, 600, 8, 5.5, 0.16);
+            }
             ctx.fillStyle = ink;
-            ctx.fillText(title, cx, titleY);
+            ctx.fillText(useName ? name : title, cx, titleY);
           }
           if (costLine) {
             // The platform's three costs, printed small under its name, clear of the side pin names.

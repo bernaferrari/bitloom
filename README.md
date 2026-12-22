@@ -2,11 +2,11 @@
 
 **A digital circuit editor that runs in your browser.**
 
-Connect a switch to a light. Add a counter and a decoder to chase a signal across eight lights. Swap one gate and redraw a picture. Or build the computer that runs a game.
+Play *Star Catch*, then open the computer running it. Turn the board in 3D, look inside the MIPS CPU and see how the vector GPU draws the game. Miss a star? Rewind the whole machine and try another move.
 
-[![A switch lights up, eight lights chase one another, logic gates paint a pattern, and a player catches stars on a simulated MIPS computer.](docs/media/preview.gif)](docs/media/bitloom.mp4?raw=true)
+[![Inside Star Catch. The board turns in 3D, the MIPS processor compares two positions, and a replay turns a miss into a catch.](docs/media/preview.gif)](docs/media/bitloom.mp4?raw=true)
 
-[Watch *From one wire to a game* with sound · 22 seconds](docs/media/bitloom.mp4?raw=true) · [Run locally](#run-locally) · [Offline edition](#offline-edition)
+[Watch *Inside Star Catch* with sound · 30 seconds](docs/media/bitloom.mp4?raw=true) · [Run locally](#run-locally) · [Offline edition](#offline-edition)
 
 ## Run locally
 
@@ -19,7 +19,11 @@ pnpm dev:forge
 
 [Open Bitloom](http://127.0.0.1:5180/#/). The links below use your local server. Each example opens a fresh copy that saves in this browser when you start editing.
 
-| In the film | In the editor |
+### Try the replay
+
+Open [Star Catch](http://127.0.0.1:5180/#/catch) on a desktop. Use **Step** beside the game until frame 12 without steering. Select **Miss** to see the MIPS comparison. Choose **Back to game**, click frame **7** in the history, press **→** once and step to frame 12 again.
+
+| Examples | In the editor |
 | --- | --- |
 | [Light chaser](http://127.0.0.1:5180/#/example/scanner) | One tick lights the next lamp. **Step** advances the counter by one. |
 | [Pixel patterns](http://127.0.0.1:5180/#/example/gpu) | **Colour gate** in the pixel inspector switches between AND, OR and XOR. Each gate combines the same coordinates into a different pattern. |

@@ -92,6 +92,7 @@ import {
   wireMarkerDecal,
   plateFloorTexture,
   sigShown,
+  showPackageOverview,
   type TopInput,
 } from "./tokens3d";
 import {
@@ -2485,7 +2486,7 @@ export function Scene3D({
         plane,
         pins,
         shown,
-        chip: chipC ? { name: chipC.name, color: chipC.color, glyph: chipC.glyph, machineRole: chipC.machineRole,
+        chip: chipC ? { name: chipC.name, color: chipC.color, glyph: chipC.glyph, symbol: chipC.design?.symbol, machineRole: chipC.machineRole,
           cost: platformCostText(editor.get().locale, circuitGates(chipC, live.current.project), circuitTiming(chipC, live.current.project).slowestPs, partArea(part, live.current.project)) } : undefined,
         key: "\u0000",
       });
@@ -2837,6 +2838,7 @@ export function Scene3D({
     };
     const PIN_IDLE = new THREE.Color(PAL.pinIn);
     let decalCursor = 0;
+    let packageOverview = true;
     const refreshInstanced = () => {
       for (const gt of dyn.gates) {
         if (!gt.dOff || !gt.dOn) continue;
@@ -2921,6 +2923,8 @@ export function Scene3D({
           const { v, u } = engine.value(pn.net, pn.w);
           dynKey += `|${v}.${u}`;
         }
+        const overview = packageOverview && !!d.chip && !workshop && d.part.rot === 0 && d.geom.w * G >= 64 && d.geom.h * G >= 40;
+        if (overview) dynKey += "|overview";
         if (dynKey === d.key) continue;
         d.key = dynKey;
         budget--;
@@ -2937,7 +2941,7 @@ export function Scene3D({
           sig,
           input: inp,
           inputDriven,
-          chip: d.chip,
+          chip: overview && d.chip ? { ...d.chip, overview } : d.chip,
           factory: workshop,
         };
         const dec = partDecal(input);
@@ -5037,9 +5041,6 @@ export function Scene3D({
         signalViewMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
         if (!observedSignalView.equals(signalViewMatrix)) dirty = true;
       }
-      if (dirty) refresh();
-      for (const relay of dyn.relays) if (relay.view.advance(dt, reducedMotion)) drawRequested = true;
-      for (const hardware of dyn.hardware) if (hardware.view.advance(dt)) drawRequested = true;
       const pixelsPerGrid =
         camera === ortho
           ? (el.clientHeight * ortho.zoom * S) / (ortho.top - ortho.bottom)
@@ -5047,6 +5048,14 @@ export function Scene3D({
             (2 *
               Math.max(0.01, camera.position.distanceTo(controls.target)) *
               Math.tan(THREE.MathUtils.degToRad(persp.fov / 2)));
+      const overview = showPackageOverview(pixelsPerGrid, packageOverview);
+      if (overview !== packageOverview) {
+        packageOverview = overview;
+        dirty = true;
+      }
+      if (dirty) refresh();
+      for (const relay of dyn.relays) if (relay.view.advance(dt, reducedMotion)) drawRequested = true;
+      for (const hardware of dyn.hardware) if (hardware.view.advance(dt)) drawRequested = true;
       syncInstrumentDetail();
       // Geometry detail follows projected size: tiny gates and cable cross-sections do not need
       // thousands of invisible bores/bevels. Restore the same detailed meshes when zooming in.
