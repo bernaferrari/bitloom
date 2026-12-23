@@ -5,6 +5,23 @@ import { Engine } from "../sim/engine";
 const LOCALES = ["en", "pt", "fr", "hi", "zh-TW", "zh-CN"] as const;
 
 describe("examples", () => {
+  it("remembers the last press with both one-bit inputs released", () => {
+    const project = EXAMPLES.find((ex) => ex.id === "one-bit")!.build("en", false);
+    const circuit = project.circuits[project.main]!;
+    const engine = new Engine();
+    engine.compile(project, project.main);
+    const output = circuit.parts.find((p) => p.kind === "led")!;
+    const q = engine.netAt(output.id, "i", "in");
+    expect(engine.value(q, 1).u).toBe(1);
+    for (const [name, value] of [["Set", 1], ["Clear", 0], ["Set", 1]] as const) {
+      const button = circuit.parts.find((p) => p.kind === "button" && p.label === name)!;
+      engine.setInput(button.id, 1);
+      expect(engine.value(q, 1)).toEqual({ v: value, u: 0 });
+      engine.setInput(button.id, 0);
+      expect(engine.value(q, 1)).toEqual({ v: value, u: 0 });
+    }
+  });
+
   it("each opens at its own clock speed, so none inherits the last one's", () => {
     for (const ex of EXAMPLES) expect(ex.speed, ex.id).toBeGreaterThan(0);
     // a clocked example that you watch should tick slowly enough to follow

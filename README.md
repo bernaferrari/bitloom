@@ -1,23 +1,22 @@
 # Bitloom
 
-**Build a CPU. See where the cycles go.**
+**Build a circuit and see how it works.**
 
-Bitloom is a digital circuit editor and simulator that runs in your browser. Wire up gates, turn them into reusable chips, and follow an instruction through a processor you can take apart.
+Bitloom is a digital circuit editor and simulator that runs in your browser. Draw a wire, press a button, and follow the signal. Turn a working circuit into a reusable chip. Open it again to see what the gates are doing.
 
-How many cycles does it take to add five numbers? The Mini MIPS example takes **44 cycles** in a five-stage pipeline with forwarding off. Turn forwarding on and the same program takes **32**. The timing diagram shows which instructions were waiting and where their inputs came from.
+**Why does the light stay on after you let go?** Two gates feed their outputs back into each other. That loop holds one bit of memory.
 
-[![A MIPS loop sums five numbers. Forwarding moves the first dependent add from cycle 7 to cycle 5. The full program saves 12 cycles, and the circuit shows the final sum of 15 before rotating into 3D.](docs/media/preview.gif)](docs/media/bitloom.mp4?raw=true)
+[![Pressing Set lights the lamp. It stays on after release. The view widens to reveal two NOR gates holding the bit, then the same circuit turns into a 3D board.](docs/media/preview.gif)](docs/media/bitloom.mp4?raw=true)
 
 [Watch with sound · 40 seconds](docs/media/bitloom.mp4?raw=true) · [Run locally](#run-locally) · [Offline edition](#offline-edition)
 
-## Reproduce the 12-cycle difference
+## Try the circuit in the film
 
-1. [Run Bitloom locally](#run-locally), open [Mini MIPS](http://127.0.0.1:5180/#/mips), and select **Pipeline**.
-2. Turn **Forwarding** off. Select a **Wait** cell on instruction **#3**. The add needs `$t1` from instruction **#2**. It waits for the register write in cycle 6 and executes in cycle 7.
-3. Turn **Forwarding** on. The CPU can send the result directly to the next instruction, so the add executes in cycle 5. Across the program, all 12 stall cycles disappear.
-4. Select instruction **#15**, then **Inspect in circuit**. Look for `14 + 1 = 15` in Execute. Switch to **3D** to rotate the board.
+1. [Run Bitloom locally](#run-locally) and open [One bit of memory](http://127.0.0.1:5180/#/example/one-bit). The light marked **Q** starts at **X**, meaning its value is unknown. Press **Clear** to start at 0 as in the film.
+2. Press **Set** and let go. Both buttons read 0, but Q stays at 1.
+3. Press **Clear** and let go. Both buttons read 0 again. This time Q stays at 0.
 
-**Pipeline** models timing for the program. **Inspect in circuit** replays the selected instruction on the single-cycle Mini MIPS circuit. To edit the pipeline hardware itself, open [Pipelined MIPS](http://127.0.0.1:5180/#/pipeline).
+This circuit is a **set–reset latch**. Each NOR gate turns on only when both its inputs are 0. Follow the green wire from the gate that’s on. It keeps the other gate off, which sends a 0 back around the loop.
 
 ## Run locally
 
@@ -63,6 +62,8 @@ The [XOR shader](http://127.0.0.1:5180/#/example/gpu) turns two coordinates into
 | ![Coordinate signals feed an XOR circuit that draws a multicolor pattern.](docs/media/shader.png) | ![Bitloom handheld with Pixel Run, Bit Art, Logic Loops and Signal Crew cartridges.](docs/media/console.png) |
 
 ## Pipelines and memory
+
+Open [Mini MIPS](http://127.0.0.1:5180/#/mips) and select **Pipeline**. Run the same loop with **Forwarding** off and on. The five-stage timing model goes from 44 cycles to 32. Select a **Wait** cell on instruction **#3** with forwarding off to see which register holds up the add. **Inspect in circuit** replays the instruction on the single-cycle CPU.
 
 The [MIPS pipeline](http://127.0.0.1:5180/#/pipeline) shows which instruction occupies each stage. At cycle 52, an addition is waiting for a load to finish. The timing trace marks the wait and the register involved.
 

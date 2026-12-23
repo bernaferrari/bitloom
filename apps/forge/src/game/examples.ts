@@ -1,5 +1,5 @@
 import { tx, type Locale, type Text } from "../i18n";
-import type { Circuit, Part, Project, Rot, ViewMode } from "../model/types";
+import type { Circuit, Part, Project, Rot, Vec, ViewMode } from "../model/types";
 import { uid } from "../state/store";
 import { buildGpuProject } from "./gpuExample";
 import { buildMiniAluProject } from "./aluExample";
@@ -13,8 +13,8 @@ class Builder {
     this.parts.push({ id, kind, x, y, rot, props, label });
     return id;
   }
-  wire(from: string, fp: string, to: string, tp: string) {
-    this.wires.push({ id: uid("w_"), from: { part: from, pin: fp }, to: { part: to, pin: tp } });
+  wire(from: string, fp: string, to: string, tp: string, via?: Vec[]) {
+    this.wires.push({ id: uid("w_"), from: { part: from, pin: fp }, to: { part: to, pin: tp }, ...(via && { via }) });
   }
   note(x: number, y: number, text: string, color = "#fde68a") {
     this.notes.push({ id: uid("t_"), x, y, text, color });
@@ -30,6 +30,14 @@ function project(name: string, fn: (b: Builder) => void): Project {
 
 /** One line on the board that says what to try first, in the learner's language. */
 const TRY: Record<string, Text> = {
+  "one-bit": {
+    en: "Try this: press Set and let go. The light stays on until you press Clear.",
+    pt: "Experimente: pressione Ligar e solte. A luz fica acesa até você pressionar Apagar.",
+    fr: "Essaie : appuie sur Allumer puis relâche. La lampe reste allumée jusqu’à ce que tu appuies sur Éteindre.",
+    hi: "आज़माओ: जलाएँ दबाकर छोड़ो। बुझाएँ दबाने तक बत्ती जलती रहेगी।",
+    "zh-TW": "試試看：按下「設定」再放開。燈會一直亮到你按下「清除」。",
+    "zh-CN": "试试看：按下“置位”再松开。灯会一直亮到你按下“清零”。",
+  },
   gpu: {
     en: "Try this: double-click SCAN or RGB to open the chip and watch it work inside.",
     pt: "Experimente: clique duas vezes em SCAN ou RGB para abrir o chip e ver ele funcionar por dentro.",
@@ -95,6 +103,23 @@ export interface Example {
 }
 
 const HALF_ADDER_NAME: Text = { en: "Half adder", pt: "Meio somador", fr: "Demi-additionneur", hi: "हाफ ऐडर", "zh-TW": "半加法器", "zh-CN": "半加器" };
+const ONE_BIT_NAME: Text = { en: "One bit of memory", pt: "Um bit de memória", fr: "Un bit de mémoire", hi: "एक बिट की मेमोरी", "zh-TW": "一位元記憶體", "zh-CN": "一位存储器" };
+
+function buildOneBit(locale: Locale = "en", withPrompt = true) {
+  return project(tx(ONE_BIT_NAME, locale), (b) => {
+    const clear = b.part("button", 0, 0, {}, tx({ en: "Clear", pt: "Apagar", fr: "Éteindre", hi: "बुझाएँ", "zh-TW": "清除", "zh-CN": "清零" }, locale));
+    const set = b.part("button", 27, 12, {}, tx({ en: "Set", pt: "Ligar", fr: "Allumer", hi: "जलाएँ", "zh-TW": "設定", "zh-CN": "置位" }, locale), 2);
+    const q = b.part("nor", 13, 0);
+    const qBar = b.part("nor", 13, 10, {}, undefined, 2);
+    const light = b.part("led", 28, 1, {}, "Q");
+    b.wire(clear, "o", q, "i0");
+    b.wire(set, "o", qBar, "i0");
+    b.wire(q, "o", qBar, "i1", [{ x: 23, y: 2 }, { x: 23, y: 11 }]);
+    b.wire(qBar, "o", q, "i1", [{ x: 8, y: 12 }, { x: 8, y: 3 }]);
+    b.wire(q, "o", light, "i");
+    if (withPrompt) b.note(0, 17, tryNote("one-bit", locale));
+  });
+}
 
 export function buildHalfAdder(locale: Locale = "en", withNote = false): Project {
   return project(tx(HALF_ADDER_NAME, locale), (b) => {
@@ -134,6 +159,21 @@ export const EXAMPLES: Example[] = [
     name: HALF_ADDER_NAME,
     blurb: { en: "XOR and AND add two bits.", pt: "XOR e AND somam dois bits.", fr: "XOR et AND additionnent deux bits.", hi: "XOR और AND मिलकर दो बिट जोड़ते हैं।", "zh-TW": "XOR 和 AND 把兩個位元加起來。", "zh-CN": "XOR 和 AND 把两个位加起来。" },
     build: (locale, withPrompt = true) => buildHalfAdder(locale, withPrompt),
+  },
+  {
+    id: "one-bit",
+    accent: "#0d9488",
+    speed: 1,
+    name: ONE_BIT_NAME,
+    blurb: {
+      en: "Two NOR gates remember which button you pressed last.",
+      pt: "Duas portas NOR lembram qual botão você pressionou por último.",
+      fr: "Deux portes NOR mémorisent le dernier bouton actionné.",
+      hi: "दो NOR गेट याद रखते हैं कि आपने आखिरी बार कौन सा बटन दबाया।",
+      "zh-TW": "兩個反或閘記住你最後按下的按鈕。",
+      "zh-CN": "两个或非门记住你最后按下的按钮。",
+    },
+    build: buildOneBit,
   },
   {
     id: "counter",

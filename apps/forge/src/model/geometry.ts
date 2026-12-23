@@ -1,6 +1,15 @@
-import { partGeom, type PinSpec } from "./library";
+import { LIBRARY, partGeom, type PinSpec } from "./library";
 import type { Circuit, Part, Project, Rot, Side, Vec } from "./types";
 import { planRoutes, type RouteReq } from "./plan";
+
+/** Keep the name on the unwired side of a horizontal input or output. */
+export function labelSide(part: Pick<Part, "kind" | "rot">): "left" | "right" | "top" {
+  if (part.rot === 1 || part.rot === 3) return "top";
+  const boundary = LIBRARY[part.kind]?.boundary;
+  if (boundary === "input" || part.kind === "clock" || part.kind === "const") return part.rot === 0 ? "left" : "right";
+  if (boundary === "output") return part.rot === 0 ? "right" : "left";
+  return "top";
+}
 
 export function rotatedSize(w: number, h: number, rot: Rot) {
   return rot % 2 === 0 ? { w, h } : { w: h, h: w };

@@ -20,7 +20,7 @@ import { memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, use
 import { G, type Circuit, type Note, type Project, type Part, type Vec } from "../model/types";
 import { LIBRARY, partGeom, propsOf } from "../model/library";
 import { traceOutput } from "../ui/traceLogic";
-import { partBounds, placedPins, roundedPath, routeWire, segmentIsHorizontal } from "../model/geometry";
+import { labelSide, partBounds, placedPins, roundedPath, routeWire, segmentIsHorizontal } from "../model/geometry";
 import { applyIndicatorAttachment, planIndicatorAttachment, type IndicatorAttachment } from "./moveIndicator";
 import { wireBranchAt, wireBranchVia, wireBranchLeg } from "./wireBranch";
 import { freePortOnBody } from "./wireDrop";
@@ -103,7 +103,7 @@ import { snapStraight, straightAnchors, type SmartGuide, type StraightAnchor } f
 import { wireTagEdit, startWireTagEdit, stopWireTagEdit } from "../state/wireTagEdit";
 import { TagSwatches, WireTagFields } from "../ui/WireTagFields";
 import { copyToClipboard, cutToClipboard, pasteFromSystem } from "../ui/systemClipboard";
-import { boardRename, labelSide, renamesOnDoubleClick, startBoardRename, stopBoardRename } from "./boardRename";
+import { boardRename, renamesOnDoubleClick, startBoardRename, stopBoardRename } from "./boardRename";
 
 /** Zoom tiers keep every word on the board at 10 px or more on screen (DESIGN-SYSTEM.md). */
 export function zoomTier(zoom: number): "near" | "mid" | "far" | "overview" {

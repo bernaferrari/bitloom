@@ -38,6 +38,7 @@ import { BUS_SLEEVE_INSET, WIRE_TAG_HEX, markerSpots, midSleeves, sleeveRanges, 
 import { LIBRARY, mask, partGeom, propsOf } from "../model/library";
 import {
   partBounds,
+  labelSide,
   distToSegment,
   segmentIsHorizontal,
   placedPins,
@@ -1320,12 +1321,12 @@ export function Scene3D({
       }));
       // Names on the outer pins should remain on the deck, including translated labels.
       for (const part of circuit.parts) {
-        if (!part.label || part.rot !== 0) continue;
-        const boundary = LIBRARY[part.kind]?.boundary;
-        if (!boundary && part.kind !== "clock") continue;
+        if (!part.label) continue;
+        const side = labelSide(part);
+        if (side === "top") continue;
         const width = (6 + floorLabel(part.label, PAL.text, 650).w) / G;
         const extra = Math.max(0, width - 1.6);
-        if (boundary === "output") bounds.x1 = Math.max(bounds.x1, part.x + partBounds(part, p).w + extra);
+        if (side === "right") bounds.x1 = Math.max(bounds.x1, part.x + partBounds(part, p).w + extra);
         else bounds.x0 = Math.min(bounds.x0, part.x - extra);
       }
       const key = JSON.stringify(bounds);
@@ -2117,9 +2118,9 @@ export function Scene3D({
         // (a tag carries its name on its own face, like the 2D flag)
         if (part.label && part.kind !== "tag-send" && part.kind !== "tag-recv") {
           const d = floorLabel(part.label, PAL.text, 650);
-          const def = LIBRARY[part.kind];
-          const left = (def?.boundary === "input" || part.kind === "clock") && part.rot === 0;
-          const right = def?.boundary === "output" && part.rot === 0;
+          const side = labelSide(part);
+          const left = side === "left";
+          const right = side === "right";
           const bw = b.w * G;
           const bh = b.h * G;
           const lx = left ? -6 - d.w / 2 : right ? bw + 6 + d.w / 2 : bw / 2;
@@ -3634,10 +3635,8 @@ export function Scene3D({
       const parts = new Map(project.circuits[live.current.circuitId]?.parts.map((part) => [part.id, part]));
       const points = dyn.rects.filter((r) => !ids || ids.has(r.id)).flatMap((r) => {
         const part = parts.get(r.id);
-        const def = part ? LIBRARY[part.kind] : undefined;
-        const side = !part || part.rot !== 0 || part.id.startsWith("hub_") ? null
-          : def?.boundary === "input" || part.kind === "clock" || part.kind === "const" ? "left" : def?.boundary === "output" ? "right" : null;
-        return [...componentCameraPoints(r, part ? placedPins(part, project) : []), ...sideLabelCameraPoints(r, part?.label, side)];
+        const side = part && !part.id.startsWith("hub_") ? labelSide(part) : "top";
+        return [...componentCameraPoints(r, part ? placedPins(part, project) : []), ...sideLabelCameraPoints(r, part?.label, side === "top" ? null : side)];
       });
       // Workshop: the supply and delivery buildings (and the order sign) are part of the picture, not
       // just the terminals on them, so Fit never cuts a building off at the screen edge.
