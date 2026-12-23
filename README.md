@@ -1,22 +1,12 @@
 # Bitloom
 
-**Build a circuit and see how it works.**
+**Digital circuit editor and simulator for the browser.**
 
-Bitloom is a digital circuit editor and simulator that runs in your browser. Draw a wire, press a button, and follow the signal. Turn a working circuit into a reusable chip. Open it again to see what the gates are doing.
+Bitloom simulates your circuit as you wire it. Test input combinations with a live truth table, turn selected gates into reusable chips, and inspect the same circuit in 2D or 3D.
 
-**Why does the light stay on after you let go?** Two gates feed their outputs back into each other. That loop holds one bit of memory.
+[![Bitloom’s editor showing a half adder being wired, tested with all four input combinations, and packaged as a reusable ADD chip. Switching an input on the 3D board changes the outputs.](docs/media/preview.gif)](docs/media/bitloom.mp4?raw=true)
 
-[![Pressing Set lights the lamp. It stays on after release. The view widens to reveal two NOR gates holding the bit, then the same circuit turns into a 3D board.](docs/media/preview.gif)](docs/media/bitloom.mp4?raw=true)
-
-[Watch with sound · 40 seconds](docs/media/bitloom.mp4?raw=true) · [Run locally](#run-locally) · [Offline edition](#offline-edition)
-
-## Try the circuit in the film
-
-1. [Run Bitloom locally](#run-locally) and open [One bit of memory](http://127.0.0.1:5180/#/example/one-bit). The light marked **Q** starts at **X**, meaning its value is unknown. Press **Clear** to start at 0 as in the film.
-2. Press **Set** and let go. Both buttons read 0, but Q stays at 1.
-3. Press **Clear** and let go. Both buttons read 0 again. This time Q stays at 0.
-
-This circuit is a **set–reset latch**. Each NOR gate turns on only when both its inputs are 0. Follow the green wire from the gate that’s on. It keeps the other gate off, which sends a 0 back around the loop.
+[Watch the product demo · 40 seconds](docs/media/bitloom.mp4?raw=true) · [Run locally](#run-locally) · [Offline edition](#offline-edition)
 
 ## Run locally
 
@@ -31,13 +21,15 @@ pnpm dev:forge
 
 | Examples | In the editor |
 | --- | --- |
+| [Half adder](http://127.0.0.1:5180/#/example/half-adder) | The completed circuit from the demo. **Play all rows** runs all four input combinations. |
+| [One bit of memory](http://127.0.0.1:5180/#/example/one-bit) | Two NOR gates form a latch. **Set** stores 1 and **Clear** stores 0. The initial X means the value is unknown. |
 | [Light chaser](http://127.0.0.1:5180/#/example/scanner) | One tick lights the next lamp. **Step** advances the counter by one. |
 | [Pixel patterns](http://127.0.0.1:5180/#/example/gpu) | **Colour gate** in the pixel inspector switches between AND, OR and XOR. Each gate combines the same coordinates into a different pattern. |
 | [Star Catch](http://127.0.0.1:5180/#/catch) | The arrow keys steer the ship. A MIPS processor reads each move and a vector GPU draws the next frame. |
 
 ## One circuit, two views
 
-With both switches on, the [half adder](http://127.0.0.1:5180/#/starter) adds one and one. The two lights show the same number in binary. Switch between the schematic and the 3D board and the inputs stay where you left them.
+With both inputs on, the [half adder](http://127.0.0.1:5180/#/example/half-adder) computes 1 + 1. **Carry** is 1 and **Sum** is 0, giving 10 in binary. The schematic and the 3D board share the same inputs and outputs.
 
 | Trace the signal | Rotate the same circuit |
 | --- | --- |

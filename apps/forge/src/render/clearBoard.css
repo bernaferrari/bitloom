@@ -161,7 +161,8 @@ svg.cs-clear-board {
   }
 }
 .cs-clear-board .marquee {
-  fill: var(--accent-bg);
+  fill: var(--accent);
+  fill-opacity: 0.09;
   stroke: var(--accent);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
