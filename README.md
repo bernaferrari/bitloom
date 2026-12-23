@@ -1,21 +1,21 @@
 # Bitloom
 
-**A browser-based alternative to Logisim for building and debugging digital circuits.**
+**Build a computer you can play.**
 
-Open a Logisim `.circ` file or start with a blank canvas. Draw a wire, play every row of the truth table and watch the signals change. Switch to 3D and keep working on the same circuit.
+Bitloom is a digital circuit editor that runs in your browser. Wire up gates, turn them into reusable chips, and open any chip to see what’s happening inside.
 
-[![In Bitloom, a wire connects AND to Carry in a Logisim half adder. The truth table runs all four cases and the circuit tilts into 3D.](docs/media/preview.gif)](docs/media/bitloom.mp4?raw=true)
+In *Star Catch*, the computer you’re editing runs the game. Miss a star and you can follow that decision down to the gates in the MIPS processor. Rewind the whole machine, change one move, and watch the score change.
 
-[Watch with sound · 17 seconds](docs/media/bitloom.mp4?raw=true) · [Run locally](#run-locally) · [Offline edition](#offline-edition)
+[![A wire connects a GPU to a display. A missed star reveals the CPU’s logic. Rewinding and steering right scores a point, then the circuit turns into a 3D board.](docs/media/preview.gif)](docs/media/bitloom.mp4?raw=true)
 
-## Try the circuit in the film
+[Watch with sound · 40 seconds](docs/media/bitloom.mp4?raw=true) · [Run locally](#run-locally) · [Offline edition](#offline-edition)
 
-1. Download [half-adder.circ](docs/examples/half-adder.circ?raw=true) and choose **Open file** in Bitloom.
-2. Connect the output of **AND** to **Carry**. That wire is missing on purpose.
-3. Click **Play all rows**. Only the last row, with both inputs on, should light up Carry.
-4. Select **3D** to turn the board, or choose **More → Export Logisim .circ** to take the circuit back to Logisim.
+## Try the move from the film
 
-Bitloom redraws the wiring and reports unsupported components before import. For this example, the exported file gave the same Sum and Carry values in Bitloom and Logisim-evolution 4.1.0 for all four input combinations.
+1. [Run Bitloom locally](#run-locally) and open [Star Catch](http://127.0.0.1:5180/#/catch) on a desktop. The display is already connected.
+2. Click **Step** until frame **12** without steering. Select **Miss** to see the two numbers the CPU compared. Your ship was in lane 1 and the star was in lane 2.
+3. Choose **Back to game** and click frame **7** in the history. Press **→** once, then step to frame **12** again. This time you catch the star.
+4. Switch to **3D** to turn the board and see how the processor, memory, GPU, and display connect.
 
 ## Run locally
 
@@ -94,12 +94,6 @@ A [MIPS](http://127.0.0.1:5180/#/computer/256) or [RISC-V](http://127.0.0.1:5180
 | --- | --- |
 | ![The MIPS computer and its 256-lane GPU. The pixel debugger has found one wrong pixel.](docs/media/gpu.png) | ![Inside lane 135 the selected AND gate receives color 5 and mask 0, so its output is black.](docs/media/pixel-circuit.png) |
 
-[Watch *Meet the machine* · 14 seconds](docs/media/meet-the-machine.mp4?raw=true) to see the computer behind *Star Catch*.
-
-### Rewind a missed catch
-
-Open [Star Catch](http://127.0.0.1:5180/#/catch) on a desktop. Use **Step** beside the game until frame 12 without steering. Select **Miss** to see the MIPS comparison. Choose **Back to game**, click frame **7** in the history, press **→** once and step to frame 12 again.
-
 ## Offline edition
 
 Run `pnpm --dir apps/forge build:portable` to create **`apps/forge/dist-portable/Bitloom.html`**. Open it directly in a desktop browser. Use **Saves → Export all progress** before moving the file or changing browsers. Online collaboration requires a server.
@@ -111,6 +105,8 @@ Run `pnpm --dir apps/forge build:portable` to create **`apps/forge/dist-portable
 ## Files
 
 Bitloom saves projects locally. **Open file** can also import [`.circ` files](docs/examples/light.circ). The importer redraws wires and lists unsupported components for review. Export is available from the editor menu.
+
+Try [half-adder.circ](docs/examples/half-adder.circ?raw=true). Connect **AND** to **Carry**, then click **Play all rows**. Carry lights only when both inputs are on. Choose **More → Export Logisim .circ** to take the circuit back to Logisim. In a round-trip test, Bitloom and Logisim-evolution 4.1.0 produced the same Sum and Carry values for all four inputs.
 
 ## Development
 
