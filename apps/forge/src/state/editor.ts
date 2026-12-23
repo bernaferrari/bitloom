@@ -933,21 +933,23 @@ export function requestFit() {
   editor.set({});
 }
 
+let viewFallback: ReturnType<typeof setTimeout> | undefined;
+
 export function setView(view: ViewMode) {
   const s = editor.get();
-  if (s.viewLeaving) return;
-  if (view === s.view) return;
+  if (view === (s.viewLeaving ?? s.view)) return;
+  clearTimeout(viewFallback);
   // 3D → 2D: let the 3D view fly to a top-down frame first, then swap (see finishView)
   const animated = typeof matchMedia === "function" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (view === "2d" && (s.view === "iso" || s.view === "3d") && animated && s.view3dReady) {
     editor.set({ viewLeaving: view, quickAdd: null });
     // safety net: if no 3D view answers, switch anyway
-    setTimeout(() => {
+    viewFallback = setTimeout(() => {
       if (editor.get().viewLeaving === view) finishView();
     }, 1600);
     return;
   }
-  editor.set({ view, viewFrom: s.view, quickAdd: null, ...(view === "pcb" ? { placing: null } : {}), ...(view !== "2d" && view !== s.view ? { view3dReady: false } : {}) });
+  editor.set({ view, viewLeaving: null, viewFrom: s.view, quickAdd: null, ...(view === "pcb" ? { placing: null } : {}), ...(view !== "2d" && view !== s.view ? { view3dReady: false } : {}) });
 }
 
 /** Complete a pending view switch (called by the 3D view once its camera reached the top-down frame). */
@@ -955,6 +957,7 @@ export function finishView(camera?: Camera) {
   const s = editor.get();
   const to = s.viewLeaving;
   if (!to) return;
+  clearTimeout(viewFallback);
   editor.set({ view: to, viewFrom: s.view, viewLeaving: null, quickAdd: null, view3dReady: false, ...(camera ? { camera } : {}) });
 }
 

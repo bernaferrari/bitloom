@@ -9,7 +9,7 @@ import { G, type Part, type Project, type Rot } from "../model/types";
 import { ownDelayTau, formatPs, TAU_PS } from "../sim/timing";
 import type { PinSpec } from "../model/library";
 import { LED_DEFAULT, mask, negatedInput } from "../model/library";
-import { chipCaption, chipCaptionIsSymbol } from "./chipCaption";
+import { chipCaption, chipCaptionIsSymbol, packagePrint } from "./chipCaption";
 import { decodeWord } from "./word";
 import { drivenInputDisplay, numberStepperBounds } from "./inputControls";
 import { lightAppearance } from "./lightAppearance";
@@ -841,13 +841,14 @@ function PartBodyImpl(p: BodyProps) {
       if(isChip && p.chip?.design){
         const design=p.chip.design;
         const marked=design.symbol.includes("1");
+        const print = packagePrint(W, H, p.chip.name);
         const overview=marked && rot===0 && H>=90 && !p.factory && !p.preview;
         return <BoxBody W={W} H={H} rot={rot} selected={selected} accent={p.chip.color} tint={0.035}>
           {overview && <g data-chip-overview="" aria-label={p.chip.name}>
-            <g transform={`translate(${cx-24} ${cy-40}) scale(6)`} fill={p.chip.color}>
+            <g transform={`translate(${print.left} ${print.top}) scale(${print.pixel})`} fill={p.chip.color}>
               {[...design.symbol].map((pixel,i)=>pixel==="1"?<rect key={i} x={i%8} y={Math.floor(i/8)} width={1.01} height={1.01}/>:null)}
             </g>
-            <text x={cx} y={cy+H*.24} textAnchor="middle" fontSize={Math.min(17,(W-10)/(p.chip.name.length*.58))} fontWeight={600} fill="var(--text)">{p.chip.name}</text>
+            <text x={cx} y={print.baseline} textAnchor="middle" fontSize={print.fontSize} fontWeight={600} fill="var(--text)">{p.chip.name}</text>
           </g>}
           <g data-chip-detail={overview?"":undefined}>
           <Upright rot={rot} cx={cx} cy={cy}>

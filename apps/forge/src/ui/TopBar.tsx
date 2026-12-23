@@ -213,8 +213,8 @@ export function TopBar({
 /** The spatial view is a core editing choice, not an advanced preference. */
 function CanvasViewSwitch() {
   const t = useT();
-  const view = useStore(editor, state => state.view);
-  return <div className="cs-canvas-view-switch" role="group" aria-label={t("gm.view")}>
+  const view = useStore(editor, state => state.viewLeaving ?? state.view);
+  return <div className="cs-canvas-view-switch" data-view={view} role="group" aria-label={t("gm.view")}>
     {VIEWS.filter(option => option.id !== "pcb").map(option => <button key={option.id} type="button"
       aria-label={t(`view.${option.id}`)} aria-pressed={view === option.id}
       title={`${t(`view.${option.id}`)} · ⌥${option.key}`} onClick={() => setView(option.id)}>

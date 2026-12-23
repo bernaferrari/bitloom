@@ -1025,3 +1025,44 @@
 [data-circuit-tree] ul ul ul ul ul button [data-chip-mark] {
   display: none;
 }
+
+/* The selected surface travels with the camera, including when the user reverses it. */
+:where(.cs-editor-topbar) .cs-canvas-view-switch {
+  position: relative;
+  isolation: isolate;
+}
+@media (min-width: 601px) {
+  .cs-editor-topbar .cs-canvas-view-switch {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.editor[data-studio] .cs-editor-topbar .cs-canvas-view-switch {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.cs-canvas-view-switch[data-view]::before {
+  content: "";
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc((100% - 10px) / 3);
+  z-index: -1;
+  background: var(--panel);
+  border-radius: 6px;
+  box-shadow: 0 1px 3px #1c2d5421;
+  pointer-events: none;
+  transition: transform 240ms cubic-bezier(.22,.8,.26,1);
+}
+.cs-canvas-view-switch[data-view="iso"]::before { transform: translateX(calc(100% + 2px)); }
+.cs-canvas-view-switch[data-view="3d"]::before { transform: translateX(calc(200% + 4px)); }
+.cs-canvas-view-switch[data-view="pcb"]::before { display: none; }
+.editor .cs-editor-topbar .cs-canvas-view-switch[data-view] button[aria-pressed="true"] {
+  background: transparent;
+  box-shadow: none;
+}
+@media (max-width: 600px) {
+  .cs-canvas-view-switch[data-view]::before { background: var(--accent-bg); box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-canvas-view-switch[data-view]::before { transition: none; }
+}

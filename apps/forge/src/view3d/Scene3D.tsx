@@ -1,3 +1,4 @@
+import { boardTransition, SCHEMATIC_DIRECTION } from "./viewTransition";
 import { instrumentDetail } from "./instrumentDetail";
 import { overviewExtrusion } from "./geometryDetail3d";
 import { canOpenGateCircuit } from "../model/gateCircuit";
@@ -66,6 +67,7 @@ import {
   live as liveEdit,
   reattachWire,
   setWireViaLive,
+  type Camera,
   type Placing,
 } from "../state/editor";
 import { cancelPlacing, footprint, ghostRect, placeHeld, rotatePlacing } from "../ui/game/placing";
@@ -3280,9 +3282,16 @@ export function Scene3D({
       rim.intensity = daylight ? STAGE.rim : 1.1;
       scene.environmentIntensity = daylight ? STAGE.environment : 0.65;
     };
+    // An automatic 3D fit must not overwrite the user's 2D framing on a round trip.
+    let returnCamera: Camera | undefined;
+    const forgetFraming = () => { returnCamera = undefined; };
+    controls.addEventListener("start", forgetFraming);
     const setMode = (m: Mode3D, animate: boolean, how: How = animate ? "frame" : "none", focus?: string) => {
       chipTaps.cancel();
       const before = how === "keep" ? currentPose() : null;
+      if (how !== "keep") forgetFraming();
+      if (how === "from2d") returnCamera = editor.get().camera;
+      cancelCameraFlight();
       currentMode = m;
       const pose = poseFor(m);
       const useOrtho = m === "iso";
@@ -3336,7 +3345,7 @@ export function Scene3D({
       controls.maxZoom = orthoBase() / 0.2;
       if (before) {
         anim = null;
-        startPose(before, modePose(m, before), 700);
+        startPose(before, modePose(m, before), 360);
       } else if (how === "from2d") {
         anim = null;
         const top = topPoseFrom2D();
@@ -3345,7 +3354,7 @@ export function Scene3D({
         const fit = isFirstPixelProject(live.current.project) ? null : fittedPose(m);
         // The perspective tilt and the camera dock leave less room than the flat board, so "showed the
         // whole circuit" is measured on the 2D view itself, not only by comparing scales.
-        startPose(top, fit && (top.vh >= fit.vh * 0.85 || showed2DWhole()) ? fit : modePose(m, top), 750);
+        startPose(top, fit && (top.vh >= fit.vh * 0.85 || showed2DWhole()) ? fit : modePose(m, top), 480, undefined, "enter");
       } else if (how === "frame" && animate && interactive) {
         // First open: fly in from above onto exactly what Fit shows, clear of the order card and dock.
         const fit = fittedPose(m);
@@ -3516,23 +3525,24 @@ export function Scene3D({
       const points = cameraPoints();
       return points.length > 0 && points.every((p) => p.x >= x0 && p.x <= x1 && p.z >= z0 && p.z <= z1);
     };
-    const topPoseFrom2D = (): Pose => {
-      const c = editor.get().camera;
+    const topPoseFrom2D = (c = editor.get().camera): Pose => {
       const w = Math.max(1, el.clientWidth);
       const h = Math.max(1, el.clientHeight);
       const k = S / G;
       return {
         target: new THREE.Vector3((c.x + w / (2 * c.zoom)) * k, 0, (c.y + h / (2 * c.zoom)) * k),
-        dir: TOP_DIR.clone(),
+        dir: SCHEMATIC_DIRECTION.clone(),
         vh: (h / c.zoom) * k,
-        fov: currentMode === "3d" ? NEAR_ORTHO : 0,
+        fov: 0,
       };
     };
-    let poseAnim: { t0: number; dur: number; a: Pose; b: Pose; done?: () => void } | null = null;
+    type Handoff = "enter" | "exit";
+    let poseAnim: { t0: number; dur: number; a: Pose; b: Pose; done?: () => void; handoff?: Handoff; progress: number } | null = null;
     let savedFog: THREE.Fog | null = null;
-    const startPose = (a: Pose, b: Pose, dur: number, done?: () => void) => {
+    const startPose = (a: Pose, b: Pose, dur: number, done?: () => void, handoff?: Handoff) => {
       chipTaps.cancel();
       anim = null;
+      el.style.opacity = handoff === "enter" && !reducedMotion ? "0" : "";
       if (reducedMotion || dur <= 0) {
         applyPose(b);
         poseAnim = null;
@@ -3544,10 +3554,11 @@ export function Scene3D({
       // a long, narrow lens is far away: fog would swallow the scene mid-flight
       if (scene.fog) savedFog = scene.fog as THREE.Fog;
       scene.fog = null;
-      poseAnim = { t0: performance.now(), dur, a, b, done };
+      poseAnim = { t0: performance.now(), dur, a, b, done, handoff, progress: 0 };
       applyPose(a, !(a.fov <= 0 && b.fov <= 0));
     };
     const cancelCameraFlight = () => {
+      el.style.opacity = "";
       anim = null;
       poseAnim = null;
       if (savedFog) scene.fog = savedFog;
@@ -3559,23 +3570,27 @@ export function Scene3D({
       // dev/e2e: hold the transition at its first frame to compare it with the 2D canvas
       if (import.meta.env.DEV && (window as unknown as { __v3hold?: boolean }).__v3hold)
         pa.t0 = now;
-      const t = Math.min(1, (now - pa.t0) / pa.dur);
+      const t = reducedMotion ? 1 : THREE.MathUtils.clamp((now - pa.t0) / pa.dur, 0, 1);
+      pa.progress = t;
       if (t >= 1) {
         poseAnim = null;
+        el.style.opacity = pa.handoff === "exit" ? "0" : "";
         applyPose(pa.b);
         if (savedFog) scene.fog = savedFog;
         savedFog = null;
         pa.done?.();
         return;
       }
-      const k = easeIO(t);
+      const bridge = pa.handoff && boardTransition(pa.a.dir, pa.b.dir, t, pa.handoff === "exit");
+      if (bridge) el.style.opacity = bridge.opacity < 1 ? String(bridge.opacity) : "";
+      const k = bridge?.amount ?? easeIO(t);
       const ortho2 = pa.a.fov <= 0 && pa.b.fov <= 0;
       const fa = pa.a.fov > 0 ? pa.a.fov : NEAR_ORTHO;
       const fb = pa.b.fov > 0 ? pa.b.fov : NEAR_ORTHO;
       applyPose(
         {
           target: pa.a.target.clone().lerp(pa.b.target, k),
-          dir: pa.a.dir.clone().lerp(pa.b.dir, k).normalize(),
+          dir: bridge?.direction ?? pa.a.dir.clone().lerp(pa.b.dir, k).normalize(),
           vh: pa.a.vh * Math.pow(pa.b.vh / pa.a.vh, k),
           fov: ortho2 ? 0 : fa + (fb - fa) * k,
         },
@@ -3585,20 +3600,31 @@ export function Scene3D({
 
     /** 3D → 2D: fly to the top-down frame, then hand the same view over to the 2D canvas. */
     let leaving = false;
+    // Reuse the same endpoints and the last painted frame when a click reverses the tilt.
+    const reverseHandoff = (handoff: Handoff, done?: () => void) => {
+      const flight = poseAnim;
+      if (!flight?.handoff || reducedMotion) return false;
+      const progress = 1 - flight.progress;
+      poseAnim = {
+        a: flight.b, b: flight.a, handoff, done, progress, dur: flight.dur,
+        t0: performance.now() - progress * flight.dur,
+      };
+      return true;
+    };
     const leaveTo2D = () => {
       if (leaving) return;
       leaving = true;
+      if (reverseHandoff("exit", () => finishView(returnCamera))) return;
       const from = currentPose();
       const w = Math.max(1, el.clientWidth);
       const h = Math.max(1, el.clientHeight);
       const k = S / G;
       const zoom = Math.min(MAX_ZOOM_2D, Math.max(MIN_ZOOM_2D, h / (from.vh / k)));
-      const vh = (h / zoom) * k;
       const target = onFloor(from);
-      const to: Pose = { target, dir: TOP_DIR.clone(), vh, fov: from.fov > 0 ? NEAR_ORTHO : 0 };
-      startPose(from, to, 650, () => {
-        finishView({ zoom, x: target.x / k - w / (2 * zoom), y: target.z / k - h / (2 * zoom) });
-      });
+      const flat = returnCamera ?? { zoom, x: target.x / k - w / (2 * zoom), y: target.z / k - h / (2 * zoom) };
+      // Prepare the underlying SVG before the last few frames expose it.
+      if (editor.get().camera !== flat) editor.set({ camera: flat });
+      startPose(from, topPoseFrom2D(flat), 400, () => finishView(flat), "exit");
     };
 
     /** Camera commands share the view-transition pose path; no edit or engine state is touched. */
@@ -3774,6 +3800,7 @@ export function Scene3D({
         // A focused port word can be about100px wide. Leave it outside the body with room to read.
         to = frameCameraPose(seed, points, el.clientWidth, el.clientHeight, cameraRegion(), action === "selection" ? { x: 112, y: 48 } : undefined);
       }
+      forgetFraming();
       startPose(from, to, action === "reset" || action === "top" || action === "iso" ? 450 : 280);
       markDirty();
     };
@@ -4221,6 +4248,14 @@ export function Scene3D({
         markDirty();
       }
       if (s.viewLeaving === "2d" && interactive && currentMode !== "pcb") leaveTo2D();
+      else if (leaving && s.view !== "2d" && !s.viewLeaving) {
+        leaving = false;
+        // A different mode is handled by the React effect. A second click on the
+        // current mode needs to reverse the flight even though the mode didn't change.
+        if (s.view === currentMode && !reverseHandoff("enter")) {
+          startPose(currentPose(), fittedPose(currentMode) ?? modePose(currentMode, currentPose()), 320);
+        }
+      }
       if (s.timingView !== skylineOn) syncSkyline();
       const pl = s.placing ?? null;
       if (pl !== placing) {
@@ -4323,6 +4358,10 @@ export function Scene3D({
     const onDownCapture = (e: PointerEvent) => {
       setFitOffer(null);
       if (!interactive) return;
+      if (leaving) {
+        e.stopPropagation();
+        return;
+      }
       // Keep the first touch registered with OrbitControls, even when it is editing a part or pin.
       // The second finger then joins the same gesture instead of starting another edit.
       if (e.pointerType === "touch") {
@@ -5248,7 +5287,7 @@ export function Scene3D({
       if (!perf.draws) perf.firstDrawAt = performance.now();
       perf.draws++;
       // the first frame is on screen: the 2D canvas kept underneath can go
-      if (interactive && frame > 1 && !editor.get().view3dReady && !editor.get().viewLeaving)
+      if (interactive && frame > 1 && !el.style.opacity && !editor.get().view3dReady && !editor.get().viewLeaving)
         editor.set({ view3dReady: true });
     };
     raf = requestAnimationFrame(loop);
@@ -5433,7 +5472,7 @@ export function Scene3D({
 
     return () => {
       restoreLiftedWire();
-      if (interactive && !leaving && !poseAnim && !anim && currentMode !== "pcb" && editor.get().view === "2d" && editor.get().project.id === live.current.project.id) {
+      if (interactive && !returnCamera && !leaving && !poseAnim && !anim && currentMode !== "pcb" && editor.get().view === "2d" && editor.get().project.id === live.current.project.id) {
         const p = currentPose();
         const t = onFloor(p);
         const k = S / G;
@@ -5472,6 +5511,7 @@ export function Scene3D({
       unsubGhost();
       cancelAnimationFrame(raf);
       ro.disconnect();
+      controls.removeEventListener("start", forgetFraming);
       controls.removeEventListener("change", requestCameraDraw);
       controls.dispose();
       disposeGroup(root);

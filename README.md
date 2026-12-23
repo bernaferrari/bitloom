@@ -2,11 +2,11 @@
 
 **A digital circuit editor that runs in your browser.**
 
-Play *Star Catch*, then open the computer running it. Turn the board in 3D, look inside the MIPS CPU and see how the vector GPU draws the game. Miss a star? Rewind the whole machine and try another move.
+Play *Star Catch*. Tilt the circuit into 3D to see the MIPS CPU, shared memory and vector GPU that run the game. Double-click a chip to open it.
 
-[![Inside Star Catch. The board turns in 3D, the MIPS processor compares two positions, and a replay turns a miss into a catch.](docs/media/preview.gif)](docs/media/bitloom.mp4?raw=true)
+[![A ship catches a star. The view pulls back to reveal the computer running the game, then the same board tilts into 3D.](docs/media/preview.gif)](docs/media/bitloom.mp4?raw=true)
 
-[Watch *Inside Star Catch* with sound · 30 seconds](docs/media/bitloom.mp4?raw=true) · [Run locally](#run-locally) · [Offline edition](#offline-edition)
+[Watch *Meet the machine* with sound · 14 seconds](docs/media/bitloom.mp4?raw=true) · [Run locally](#run-locally) · [Offline edition](#offline-edition)
 
 ## Run locally
 
@@ -19,7 +19,7 @@ pnpm dev:forge
 
 [Open Bitloom](http://127.0.0.1:5180/#/). The links below use your local server. Each example opens a fresh copy that saves in this browser when you start editing.
 
-### Try the replay
+### Rewind a missed catch
 
 Open [Star Catch](http://127.0.0.1:5180/#/catch) on a desktop. Use **Step** beside the game until frame 12 without steering. Select **Miss** to see the MIPS comparison. Choose **Back to game**, click frame **7** in the history, press **→** once and step to frame 12 again.
 

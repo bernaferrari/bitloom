@@ -706,6 +706,11 @@ kbd {
   position: absolute;
   inset: 0;
 }
+/* Keep schematic overlays under the WebGL surface during the handoff. */
+.canvas-wrap:has(~ .scene3d) {
+  isolation: isolate;
+  pointer-events: none;
+}
 .canvas {
   width: 100%;
   height: 100%;

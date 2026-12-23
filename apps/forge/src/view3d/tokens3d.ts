@@ -4,7 +4,7 @@ import { BLOCK_HUE, SEG_PATHS, TITLES, circ, formatValue, hexSegments, mixHex, r
 import { mask, type PinSpec } from "../model/library";
 import { G, type Part, type Rot } from "../model/types";
 import { drivenInputDisplay, numberStepperBounds } from "../render/inputControls";
-import { chipCaption, chipCaptionIsSymbol } from "../render/chipCaption";
+import { chipCaption, chipCaptionIsSymbol, packagePrint } from "../render/chipCaption";
 
 /*
  * One circuit across views: the 3D board is the 2D "clear board" lifted into space. White parts
@@ -663,24 +663,25 @@ export function partDecal(t: TopInput): Decal {
           // At board scale the package identity takes the place of the tiny pin legend.
           const { symbol = "", name, color } = t.chip;
           const marked = symbol.includes("1");
-          const size = Math.min(W, H) * 0.047;
+          const print = packagePrint(W, H, name);
+          const size = print.pixel;
           ctx.fillStyle = mixHex(blockHue(part, color), "#ffffff", 0.49);
           if (marked) {
             for (let i = 0; i < 64; i++) {
-              if (symbol[i] === "1") ctx.fillRect(cx + (i % 8 - 4) * size, cy + (Math.floor(i / 8) - 5.5) * size, size + 0.06, size + 0.06);
+              if (symbol[i] === "1") ctx.fillRect(print.left + (i % 8) * size, print.top + Math.floor(i / 8) * size, size + 0.06, size + 0.06);
             }
           } else {
             ctx.fillRect(cx - W * 0.1, cy - H * 0.21, W * 0.2, H * 0.04);
           }
           ctx.fillStyle = ink;
           ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          const room = W - 14;
+          ctx.textBaseline = marked ? "alphabetic" : "middle";
+          const room = W - 12;
           const label = name.trim() || title || "Chip";
           const font = "Inter, sans-serif";
-          fitFont(ctx, label, room, 650, Math.min(22, H * 0.25), 10, 0, font);
+          fitFont(ctx, label, room, marked ? 600 : 650, marked ? print.fontSize : Math.min(22, H * 0.25), 10, 0, font);
           const caption = ctx.measureText(label).width > room && title ? title : label;
-          ctx.fillText(caption, cx, cy + H * (marked ? 0.26 : 0.065), room);
+          ctx.fillText(caption, cx, marked ? print.baseline : cy + H * 0.065, room);
           return;
         }
         upright(ctx, rot, cx, cy, () => {
