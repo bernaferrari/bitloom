@@ -161,3 +161,28 @@ it("reports an active-low lamp instead of showing the opposite state", () => {
   const file = '<project source="2.7.1"><lib name="5" desc="#I/O"/><main name="main"/><circuit name="main"><comp lib="5" name="LED" loc="(100,100)"><a name="active" val="false"/></comp></circuit></project>';
   expect(importCirc(file).report.errors.join()).toContain("active-low");
 });
+
+it("lets the reader finish the README half adder and take all four cases back to .circ", () => {
+  const file = new URL("../../../../../docs/examples/half-adder.circ", import.meta.url);
+  const { project, report } = importCirc(readFileSync(file, "utf8"));
+  expect(report.errors).toEqual([]);
+  const circuit = project.circuits[project.main]!;
+  const gate = circuit.parts.find((p) => p.kind === "and")!;
+  const carry = circuit.parts.find((p) => p.label === "Carry")!;
+  expect(circuit.wires.some((w) => w.to.part === carry.id)).toBe(false);
+  circuit.wires.push({
+    id: "finish-carry",
+    from: { part: gate.id, pin: "o" },
+    to: { part: carry.id, pin: "i" },
+  });
+  const saved = exportCirc(project);
+  expect(saved.report.errors).toEqual([]);
+  const reopened = importCirc(saved.xml);
+  expect(reopened.report.errors).toEqual([]);
+  for (const design of [project, reopened.project]) {
+    for (const A of [0, 1]) for (const B of [0, 1]) {
+      expect(runPins(design, { A, B }, "Sum")).toEqual({ v: A ^ B, u: 0 });
+      expect(runPins(design, { A, B }, "Carry")).toEqual({ v: A & B, u: 0 });
+    }
+  }
+});

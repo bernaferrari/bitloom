@@ -292,6 +292,9 @@ export function Home() {
                   <I.layers size={16} aria-hidden="true" /> {t("home.examples")}
                 </button>
               </div>
+              <button type="button" className="cs-home-textlink" onClick={openForgeFile}>
+                <I.upload size={15} aria-hidden="true" /> {copy("openLogisim")}
+              </button>
             </div>
             <LiveBoard locale={locale} />
           </section>

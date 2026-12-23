@@ -282,6 +282,10 @@
   outline: none;
   box-shadow: var(--focus);
 }
+.cs-home-hero-copy > .cs-home-textlink {
+  margin: 10px 0 0 -8px;
+  color: var(--accent-2);
+}
 .cs-home-paths > .cs-home-textlink {
   margin-top: 12px;
 }

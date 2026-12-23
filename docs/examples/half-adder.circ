@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0">
+  <lib desc="#Wiring" name="0"/>
+  <lib desc="#Gates" name="1"/>
+  <main name="Half adder"/>
+  <circuit name="Half adder">
+    <comp lib="0" name="Pin" loc="(100,100)">
+      <a name="label" val="A"/>
+    </comp>
+    <comp lib="0" name="Pin" loc="(100,340)">
+      <a name="label" val="B"/>
+    </comp>
+    <comp lib="1" name="XOR Gate" loc="(400,120)">
+      <a name="inputs" val="2"/>
+    </comp>
+    <comp lib="1" name="AND Gate" loc="(400,320)">
+      <a name="inputs" val="2"/>
+    </comp>
+    <comp lib="0" name="Pin" loc="(680,120)">
+      <a name="facing" val="west"/>
+      <a name="output" val="true"/>
+      <a name="label" val="Sum"/>
+    </comp>
+    <comp lib="0" name="Pin" loc="(680,320)">
+      <a name="facing" val="west"/>
+      <a name="output" val="true"/>
+      <a name="label" val="Carry"/>
+    </comp>
+    <wire from="(100,100)" to="(200,100)"/>
+    <wire from="(200,100)" to="(340,100)"/>
+    <wire from="(200,100)" to="(200,300)"/>
+    <wire from="(200,300)" to="(350,300)"/>
+    <wire from="(100,340)" to="(260,340)"/>
+    <wire from="(260,340)" to="(350,340)"/>
+    <wire from="(260,140)" to="(260,340)"/>
+    <wire from="(260,140)" to="(340,140)"/>
+    <wire from="(400,120)" to="(680,120)"/>
+    <!-- Finish the half adder by connecting AND to Carry. -->
+  </circuit>
+</project>

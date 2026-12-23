@@ -1,12 +1,21 @@
 # Bitloom
 
-**A digital circuit editor that runs in your browser.**
+**A browser-based alternative to Logisim for building and debugging digital circuits.**
 
-Play *Star Catch*. Tilt the circuit into 3D to see the MIPS CPU, shared memory and vector GPU that run the game. Double-click a chip to open it.
+Open a Logisim `.circ` file or start with a blank canvas. Draw a wire, play every row of the truth table and watch the signals change. Switch to 3D and keep working on the same circuit.
 
-[![A ship catches a star. The view pulls back to reveal the computer running the game, then the same board tilts into 3D.](docs/media/preview.gif)](docs/media/bitloom.mp4?raw=true)
+[![In Bitloom, a wire connects AND to Carry in a Logisim half adder. The truth table runs all four cases and the circuit tilts into 3D.](docs/media/preview.gif)](docs/media/bitloom.mp4?raw=true)
 
-[Watch *Meet the machine* with sound · 14 seconds](docs/media/bitloom.mp4?raw=true) · [Run locally](#run-locally) · [Offline edition](#offline-edition)
+[Watch with sound · 17 seconds](docs/media/bitloom.mp4?raw=true) · [Run locally](#run-locally) · [Offline edition](#offline-edition)
+
+## Try the circuit in the film
+
+1. Download [half-adder.circ](docs/examples/half-adder.circ?raw=true) and choose **Open file** in Bitloom.
+2. Connect the output of **AND** to **Carry**. That wire is missing on purpose.
+3. Click **Play all rows**. Only the last row, with both inputs on, should light up Carry.
+4. Select **3D** to turn the board, or choose **More → Export Logisim .circ** to take the circuit back to Logisim.
+
+Bitloom redraws the wiring and reports unsupported components before import. For this example, the exported file gave the same Sum and Carry values in Bitloom and Logisim-evolution 4.1.0 for all four input combinations.
 
 ## Run locally
 
@@ -18,10 +27,6 @@ pnpm dev:forge
 ```
 
 [Open Bitloom](http://127.0.0.1:5180/#/). The links below use your local server. Each example opens a fresh copy that saves in this browser when you start editing.
-
-### Rewind a missed catch
-
-Open [Star Catch](http://127.0.0.1:5180/#/catch) on a desktop. Use **Step** beside the game until frame 12 without steering. Select **Miss** to see the MIPS comparison. Choose **Back to game**, click frame **7** in the history, press **→** once and step to frame 12 again.
 
 | Examples | In the editor |
 | --- | --- |
@@ -88,6 +93,12 @@ A [MIPS](http://127.0.0.1:5180/#/computer/256) or [RISC-V](http://127.0.0.1:5180
 | The whole computer | Inside the selected lane |
 | --- | --- |
 | ![The MIPS computer and its 256-lane GPU. The pixel debugger has found one wrong pixel.](docs/media/gpu.png) | ![Inside lane 135 the selected AND gate receives color 5 and mask 0, so its output is black.](docs/media/pixel-circuit.png) |
+
+[Watch *Meet the machine* · 14 seconds](docs/media/meet-the-machine.mp4?raw=true) to see the computer behind *Star Catch*.
+
+### Rewind a missed catch
+
+Open [Star Catch](http://127.0.0.1:5180/#/catch) on a desktop. Use **Step** beside the game until frame 12 without steering. Select **Miss** to see the MIPS comparison. Choose **Back to game**, click frame **7** in the history, press **→** once and step to frame 12 again.
 
 ## Offline edition
 
