@@ -1,21 +1,23 @@
 # Bitloom
 
-**Build a computer you can play.**
+**Build a CPU. See where the cycles go.**
 
-Bitloom is a digital circuit editor that runs in your browser. Wire up gates, turn them into reusable chips, and open any chip to see what’s happening inside.
+Bitloom is a digital circuit editor and simulator that runs in your browser. Wire up gates, turn them into reusable chips, and follow an instruction through a processor you can take apart.
 
-In *Star Catch*, the computer you’re editing runs the game. Miss a star and you can follow that decision down to the gates in the MIPS processor. Rewind the whole machine, change one move, and watch the score change.
+How many cycles does it take to add five numbers? The Mini MIPS example takes **44 cycles** in a five-stage pipeline with forwarding off. Turn forwarding on and the same program takes **32**. The timing diagram shows which instructions were waiting and where their inputs came from.
 
-[![A wire connects a GPU to a display. A missed star reveals the CPU’s logic. Rewinding and steering right scores a point, then the circuit turns into a 3D board.](docs/media/preview.gif)](docs/media/bitloom.mp4?raw=true)
+[![A MIPS loop sums five numbers. Forwarding moves the first dependent add from cycle 7 to cycle 5. The full program saves 12 cycles, and the circuit shows the final sum of 15 before rotating into 3D.](docs/media/preview.gif)](docs/media/bitloom.mp4?raw=true)
 
 [Watch with sound · 40 seconds](docs/media/bitloom.mp4?raw=true) · [Run locally](#run-locally) · [Offline edition](#offline-edition)
 
-## Try the move from the film
+## Reproduce the 12-cycle difference
 
-1. [Run Bitloom locally](#run-locally) and open [Star Catch](http://127.0.0.1:5180/#/catch) on a desktop. The display is already connected.
-2. Click **Step** until frame **12** without steering. Select **Miss** to see the two numbers the CPU compared. Your ship was in lane 1 and the star was in lane 2.
-3. Choose **Back to game** and click frame **7** in the history. Press **→** once, then step to frame **12** again. This time you catch the star.
-4. Switch to **3D** to turn the board and see how the processor, memory, GPU, and display connect.
+1. [Run Bitloom locally](#run-locally), open [Mini MIPS](http://127.0.0.1:5180/#/mips), and select **Pipeline**.
+2. Turn **Forwarding** off. Select a **Wait** cell on instruction **#3**. The add needs `$t1` from instruction **#2**. It waits for the register write in cycle 6 and executes in cycle 7.
+3. Turn **Forwarding** on. The CPU can send the result directly to the next instruction, so the add executes in cycle 5. Across the program, all 12 stall cycles disappear.
+4. Select instruction **#15**, then **Inspect in circuit**. Look for `14 + 1 = 15` in Execute. Switch to **3D** to rotate the board.
+
+**Pipeline** models timing for the program. **Inspect in circuit** replays the selected instruction on the single-cycle Mini MIPS circuit. To edit the pipeline hardware itself, open [Pipelined MIPS](http://127.0.0.1:5180/#/pipeline).
 
 ## Run locally
 
