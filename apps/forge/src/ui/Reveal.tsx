@@ -51,9 +51,8 @@ export function RevealCard() {
         {/* One quiet line: what you finished, and what it gave you. */}
         <p className="cs-unlock-line">
           <I.check size={14} aria-hidden className="cs-unlock-check" />
-          <span>
-            {parts.length > 0 ? `${tx(n.title, locale)} · ${mapText(locale, "newWorkshopParts")}` : `${translate(locale, "game.unlocked")} · ${tx(n.title, locale)}`}
-          </span>
+          <strong>{tx(n.title, locale)}</strong>
+          <span>{parts.length > 0 ? mapText(locale, "newWorkshopParts") : translate(locale, "game.unlocked")}</span>
         </p>
         <button className="icon-btn cs-unlock-close" type="button" aria-label={translate(locale, "gm.close")} onClick={next}><I.x size={14} aria-hidden /></button>
         {parts.length > 0 && (

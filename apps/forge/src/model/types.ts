@@ -88,6 +88,7 @@ export interface ChipVersion {
 }
 
 export interface Project {
+  computerPath?: import("../campaign/path").Journal;
   id: string;
   name: string;
   main: string;

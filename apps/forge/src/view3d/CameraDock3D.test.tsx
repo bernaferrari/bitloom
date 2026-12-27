@@ -40,11 +40,22 @@ describe("discoverable camera dock", () => {
     expect(editor.get().camera).toBe(before.camera);
   });
 
+  it("turns the view in steps without closing the menu, and offers no turn on the board camera", () => {
+    render(ready);
+    act(() => button("Camera").click());
+    act(() => button("Turn left").click());
+    act(() => button("Turn right").click());
+    act(() => button("Turn right").click());
+    expect(onAction.mock.calls.map(([action]) => action)).toEqual(["left", "right", "right"]);
+    act(() => root.render(<CameraDock3D mode="pcb" availability={ready} onAction={onAction} />));
+    expect(button("Turn left")).toBeNull();
+  });
+
   it("disables unavailable actions and explains selection instead of offering a dead command", () => {
     render(EMPTY_CAMERA_AVAILABILITY);
     expect(button("Fit circuit").disabled).toBe(true);
     act(() => button("Camera").click());
-    expect(["Fit selection", "Zoom out", "Zoom in", "Reset view angle"].every((name) => button(name).disabled)).toBe(true);
+    expect(["Fit selection", "Zoom out", "Zoom in", "Turn left", "Turn right", "Reset view angle"].every((name) => button(name).disabled)).toBe(true);
     render({ ...ready, selection: false, zoomIn: false });
     expect(button("Fit selection").disabled).toBe(true);
     expect(button("Fit selection").title).toBe("Select a part or wire to focus");

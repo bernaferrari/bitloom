@@ -17,7 +17,7 @@ dialog.scrim.cs-native-modal .dialog .hint { color: var(--text-2); font-size: va
 dialog.scrim.cs-native-modal .dialog .field { min-height: 36px; padding-inline: 10px; border-radius: var(--radius-sm); font-size: var(--text-sm); }
 dialog.scrim.cs-native-modal .dialog .actions { gap: 8px; }
 dialog.scrim.cs-native-modal .dialog .actions .btn { min-height: 36px; padding-inline: 14px; }
-dialog.scrim.cs-native-modal .cs-modal-label { color: var(--text-3); font: 500 11px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+dialog.scrim.cs-native-modal .cs-modal-label { color: var(--text-3); font: 500 12px var(--font); }
 
 dialog.scrim.cs-native-modal .palette {
   width: min(600px, 100%);
@@ -29,7 +29,7 @@ dialog.scrim.cs-native-modal .palette {
   color: var(--text);
 }
 dialog.scrim.cs-native-modal .palette > .cs-modal-header { padding: 12px 12px 0 20px; }
-dialog.scrim.cs-native-modal .palette > .cs-modal-header label { color: var(--text-3); font: 500 11px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+dialog.scrim.cs-native-modal .palette > .cs-modal-header label { color: var(--text-3); font: 500 12px var(--font); }
 dialog.scrim.cs-native-modal .palette > .cs-modal-header .icon-btn { width: 32px; height: 32px; }
 /* The palette's field is its header: one hairline under it, no box. */
 dialog.scrim.cs-native-modal .palette input {
@@ -61,7 +61,7 @@ dialog.scrim.cs-native-modal .dialog.cs-shortcuts { width: min(880px, 100%); max
 .cs-shortcuts .cs-modal-header .icon-btn { width: 36px; height: 36px; }
 .cs-shortcut-groups { columns: 2 320px; column-gap: 32px; }
 .cs-shortcut-group { break-inside: avoid; margin-bottom: 20px; }
-.cs-shortcut-group h4 { margin: 0 0 4px; color: var(--text-3); font: 500 11px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.cs-shortcut-group h4 { margin: 0 0 4px; color: var(--text-3); font: 500 12px var(--font); }
 .cs-shortcut-group dl { margin: 0; }
 .cs-shortcut-group dl > div {
   display: flex;
@@ -129,3 +129,29 @@ dialog.scrim.cs-native-modal .dialog.cs-shortcuts { width: min(880px, 100%); max
 }
 /* Toasts sit just under the top bar everywhere, so they never cover the parts bar or hotbar. */
 .toasts:has(> .cs-toast) { top: 68px; bottom: auto; }
+
+[data-wire-fields] {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+dialog.scrim.cs-native-modal [data-wire-dialog] {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+[data-wire-dialog] [data-wire-fields] { gap: 16px; }
+[data-wire-dialog] .cs-modal-label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+dialog.scrim.cs-native-modal [data-wire-dialog].dialog select.field {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+dialog.scrim.cs-native-modal [data-wire-dialog].dialog .actions .btn {
+  min-height: 44px;
+}

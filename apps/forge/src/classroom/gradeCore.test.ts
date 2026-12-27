@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { fullAdder } from "../grading/fixtures";
 import { grade, inputRows, specFromBoard } from "./gradeCore";
+import { formatVectors, parseVectors, readSpec } from "./vectors";
 it("uses a teacher reference to grade real student circuits and rejects missing input pins", () => {
   const reference = fullAdder(), prepared = specFromBoard(reference);
   expect(prepared.ok).toBe(true); if (!prepared.ok) return;
@@ -31,6 +32,41 @@ function identityBoard() {
   main.wires = [connection("a", "o", "s", "i")];
   return project;
 }
+
+function busBoard(bits: number) {
+  const project = identityBoard();
+  const main = project.circuits[project.main]!;
+  main.parts = main.parts.map(part => ({
+    ...part,
+    kind: part.kind === "switch" ? "number" : "probe",
+    props: { bits },
+  }));
+  return project;
+}
+
+it.each([31, 32])("grades and round-trips unsigned %i-bit classroom vectors", bits => {
+  const board = busBoard(bits);
+  const prepared = specFromBoard(board);
+  if (!prepared.ok) throw new Error(prepared.reason);
+  const { spec } = prepared;
+  const allOnes = 2 ** bits - 1;
+  expect(spec.tests).toContainEqual({ set: { A: allOnes }, expect: { S: allOnes } });
+  expect(readSpec(spec)).toEqual(spec);
+  expect(parseVectors(formatVectors(spec))).toEqual({ ok: true, spec });
+  expect(grade(board, spec).score).toBe(spec.tests.length);
+});
+
+it.each([33, 64])("refuses %i-bit pins instead of grading just their low word", bits => {
+  const prepared = specFromBoard(busBoard(32));
+  if (!prepared.ok) throw new Error(prepared.reason);
+  const wide = busBoard(bits);
+  expect(specFromBoard(wide)).toEqual({ ok: false, reason: "unsupportedWidth" });
+  expect(grade(wide, prepared.spec)).toMatchObject({ score: 0, error: "pin_mismatch" });
+  expect(parseVectors("A | S\n0 | 0", {
+    inputs: [{ label: "A", bits }],
+    outputs: [{ label: "S", bits }],
+  }).ok).toBe(false);
+});
 
 function connection(source: string, output: string, target: string, input: string) {
   return { id: `${target}-${input}`, from: { part: source, pin: output }, to: { part: target, pin: input } };

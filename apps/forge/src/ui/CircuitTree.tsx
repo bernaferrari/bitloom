@@ -1,3 +1,4 @@
+import { useLabText } from "./labText";
 import {instanceLabel} from "../model/vectorLanes";
 import { usePartPreview } from "../canvas/partPreview";
 import type { Circuit, Part } from "../model/types";
@@ -19,6 +20,7 @@ export function visitChipPath(target: Part[]) {
 // Follow the placed instance, including siblings backed by the same definition.
 // Only the open path expands, so reuse cannot explode into a huge tree.
 export function CircuitTree() {
+  const { say } = useLabText();
   const project = useStore(editor, (s) => s.project);
   const path = useStore(editor, (s) => s.instanceTrail);
   const active = useStore(editor, (s) => s.active);
@@ -41,14 +43,13 @@ export function CircuitTree() {
               <button
                 type="button"
                 aria-current={current ? "page" : undefined}
-                title={"Open " + name + (part.label ? " · " + child.name : "")}
+                title={say("Open {name}{n}", { name, n: (part.label ? " · " + child.name : "") })}
                 {...(active === parent.id ? preview(part) : {})}
                 onClick={() => visitChipPath([...ancestors, part])}
               >
                 <ChipMark chip={child} />
                 <span>{name}</span>
-                {child.parts.some((p) => p.kind === "chip") &&
-                  (expanded ? <I.chevronDown size={13} /> : <I.chevron size={13} />)}
+                {child.parts.some((p) => p.kind === "chip") && (expanded ? <I.chevronDown size={13} /> : <I.chevron size={13} />)}
               </button>
               {expanded && group(child, [...ancestors, part])}
             </li>
@@ -58,7 +59,7 @@ export function CircuitTree() {
     );
   }
   return (
-    <nav data-circuit-tree="" aria-label="Circuit hierarchy">
+    <nav data-circuit-tree="" aria-label={say("Circuit hierarchy")}>
       <button
         type="button"
         aria-current={active === root.id ? "page" : undefined}

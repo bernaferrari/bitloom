@@ -1,11 +1,12 @@
+import { arrayExamples, type CoreCount } from "./labMarkers";
 import { chipGeom } from "../model/library";
 import type { Circuit, Project } from "../model/types";
 import type { Engine } from "../sim/engine";
 import { buildPipelineCpu, pipelineExamples } from "./pipelineCpu";
 
-export const coreCounts = [2, 4, 8, 16, 32] as const;
-export type CoreCount = (typeof coreCounts)[number];
-export const arrayExamples = new WeakMap<Project, CoreCount>();
+export { coreCounts } from "./labMarkers";
+export type { CoreCount } from "./labMarkers";
+export { arrayExamples } from "./labMarkers";
 export const taps = [
   { id: "EX", stage: "alu", pin: "Y", label: "Execute" },
   { id: "MEM", stage: "memory", pin: "VALUE", label: "Memory" },

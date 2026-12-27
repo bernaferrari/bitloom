@@ -384,9 +384,7 @@ html[data-theme="dark"] .cs-isa {
 .cs-isa-th {
   padding: 0 0 6px;
   color: var(--text-3);
-  font: 500 11px var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 500 12px var(--font);
 }
 .cs-isa-fields-row select,
 .cs-isa-fields-row input {
@@ -467,7 +465,6 @@ html[data-theme="dark"] .cs-isa {
 }
 .cs-isa-mnemonic {
   font-weight: 600;
-  text-transform: uppercase;
 }
 .cs-isa-opcodes {
   display: grid;

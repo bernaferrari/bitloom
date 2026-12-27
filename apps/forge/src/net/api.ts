@@ -192,7 +192,8 @@ export async function request<T>(
       headers,
       body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
       signal: ctrl.signal,
-      credentials: "omit",
+      // Only a same-origin classroom gateway can use a school login session.
+      credentials: /^\/api\/(?:classes|assignments|join)(?:\/|$)/.test(path) ? "same-origin" : "omit",
       cache: "no-store",
     });
     let parsed: unknown = null;
@@ -356,6 +357,7 @@ export const deleteSave = () =>
 /* ---------- Classroom (apps/forge-server/src/classroom.ts) ---------- */
 
 export interface ClassInfo {
+  retainUntil?: number | null;
   id: string;
   name: string;
   joinCode: string;
@@ -377,6 +379,7 @@ export interface BoardPayload {
   circuits: Record<string, Circuit>;
 }
 export interface AssignmentSummary {
+  privateTests?: boolean;
   code: string;
   classId: string;
   title: string;
@@ -400,13 +403,15 @@ export interface MySubmission {
   resultHidden: boolean;
 }
 export interface AssignmentView {
+  privateTests?: boolean;
+  retainUntil?: number | null;
   code: string;
   title: string;
   instructions: string;
   className: string;
   starter: BoardPayload;
   locked: string[];
-  spec: TestSpec;
+  spec: TestSpec | null;
   due: number | null;
   showResults: boolean;
   open: boolean;
@@ -418,6 +423,8 @@ export interface ClassDetail extends Omit<ClassInfo, "assignments"> {
   roster: { sid: string; name: string; joinedAt: number }[];
 }
 export interface DashboardRow {
+  simulatorVersion?: string;
+  testVersion?: string;
   sid: string;
   name: string;
   at: number | null;
@@ -437,6 +444,7 @@ export interface SubmissionFull extends DashboardRow {
   project: BoardPayload;
 }
 export interface NewAssignment {
+  privateTests?: boolean;
   title: string;
   instructions: string;
   starter: BoardPayload;
@@ -446,9 +454,15 @@ export interface NewAssignment {
   showResults: boolean;
 }
 
-/** A class of your own. Without `owner` the server mints a token and returns it once as `ownerToken`. */
-export const createClass = (name: string, owner?: string) =>
-  request<{ class: ClassInfo; ownerToken?: string }>("POST", "/api/classes", { body: { name }, ...(owner ? { owner } : {}) });
+export const classroomSession = (signal?: AbortSignal) =>
+  request<{ managed: boolean; teacher: boolean }>("GET", "/api/classes/session", signal ? { signal } : {});
+
+export const rotateTeacherKey = (owner: string) =>
+  request<{ ownerToken: string }>("POST", "/api/classes/rotate-key", { body: { confirm: true }, owner });
+
+/** Managed classes use the school session. Independent teachers receive a key on first creation. */
+export const createClass = (name: string, owner?: string, retainUntil?: number | null) =>
+  request<{ class: ClassInfo; ownerToken?: string }>("POST", "/api/classes", { body: { name, ...(retainUntil != null && { retainUntil }) }, ...(owner ? { owner } : {}) });
 
 export const listClasses = (owner: string, signal?: AbortSignal) =>
   request<{ classes: ClassInfo[] }>("GET", "/api/classes", { owner, ...(signal ? { signal } : {}) });
@@ -491,6 +505,9 @@ export const getSubmission = (code: string, sid: string, owner: string) =>
 
 export const exportSubmissionsCsv = (code: string, owner: string) =>
   request<string>("GET", `/api/assignments/${enc(code)}/export.csv`, { owner, text: true, timeoutMs: 15_000 });
+
+export const exportReplay = (code: string, sid: string, owner: string) =>
+  request<string>("GET", `/api/assignments/${enc(code)}/replay/${enc(sid)}`, { owner, text: true, timeoutMs: 15_000 });
 
 /** Human-readable reason for a failed result (English; UI components translate the common cases). */
 export function describeFailure(r: ApiOffline | ApiError): string {

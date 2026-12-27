@@ -1,8 +1,10 @@
+import { electricalRevision, layoutRevision } from "../sim/electrics";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Part, Project, Wire } from "../model/types";
 import {
   activeCircuit,
   connect,
+  dropWire,
   editor,
   engine,
   loadProject,
@@ -216,5 +218,51 @@ describe("wire reconnection and imported topology", () => {
     expect(activeCircuit().wires).toContainEqual(mismatch);
     undo();
     expect(activeCircuit().wires).toContainEqual(mismatch);
+  });
+});
+
+describe("wire drops across projections", () => {
+  it("stores the same pin IDs for schematic and spatial picks and restores the real probe in one undo", () => {
+    const origin = activeCircuit();
+    const state = editor.get();
+    const fixed = port("y", "i", "in");
+    const loose = port("a", "o", "out");
+    const reattach = { wire: "original", end: "from" } as const;
+    const schematic = { origin, from: fixed, target: { ...loose, pos: { x: 10, y: 3 } }, reattach };
+    const spatial = { origin, from: { ...fixed, x: 8, y: 1 }, target: { ...loose, x: 1, y: 3 }, reattach };
+    const results = [schematic, spatial].map((drag) => {
+      expect(dropWire({ ...drag, target: null })).toBe(false);
+      expect(editor.get().project).toBe(state.project);
+      expect(activeCircuit().wires[0]).toBe(originalWire);
+      expect(editor.get().past).toHaveLength(0);
+      expect(observed().v).toBe(0x12);
+      expect(dropWire(drag)).toBe(true);
+      expect(editor.get().past).toHaveLength(1);
+      expect(observed().v).toBe(0xa5);
+      expect(electricalRevision(editor.get().project)).not.toBe(electricalRevision(state.project));
+      const result = JSON.stringify(activeCircuit());
+      undo();
+      expect(activeCircuit()).toBe(origin);
+      expect(observed().v).toBe(0x12);
+      return result;
+    });
+    expect(results[0]).toBe(results[1]);
+    redo();
+    expect(observed().v).toBe(0xa5);
+  });
+
+  it("rejects stale drops even when a concurrent move preserved all pin identities", () => {
+    const initial = editor.get().project;
+    const drag = { origin: activeCircuit(), from: originalWire.to, target: port("a","o","out"),
+      reattach: { wire: "original", end: "from" } as const };
+    editor.set({ selection: ["a"] });
+    nudgeSelection(1, 0);
+    const moved = editor.get().project;
+    expect(electricalRevision(moved)).toBe(electricalRevision(initial));
+    expect(layoutRevision(moved)).not.toBe(layoutRevision(initial));
+    expect(dropWire(drag)).toBe(false);
+    expect(editor.get().project).toBe(moved);
+    expect(editor.get().past).toHaveLength(1);
+    expect(observed().v).toBe(0x12);
   });
 });

@@ -319,7 +319,6 @@ addStrings("fr", {
   "hint.more": "Plus d’aide",
   "hint.of": "Indice {n} sur {total}",
   "hint.free": "Les indices sont gratuits. Prends-en autant que tu veux.",
-  "hint.ghost": "Montrer sur le circuit",
   "hint.goTo": "Indice {n}",
   "level.assisted": "avec aide",
   "level.assistedTip": "Résolu avec l’indice 3 ou 4. Résous-le seul pour effacer cette mention.",
@@ -327,8 +326,8 @@ addStrings("fr", {
   "try.lead": "Voici {name}. Bascule les entrées et regarde.",
   "try.chip": "ta puce {name}",
   "try.got": "Compris",
-  "diag.oscillating":
-    "Ça clignote sans jamais se stabiliser. Une boucle avec un nombre impair d’inverseurs se bat contre elle-même.",
+  "diag.budget": "La simulation a atteint sa limite de calcul. Le résultat reste indéterminé.",
+  "diag.oscillating": "Les signaux se répètent en boucle. Vérifie si une sortie revient vers une entrée.",
   "diag.unwiredOut": "{name} n’est encore relié à rien. Branche quelque chose dessus.",
   "diag.unwiredIn": "{name} n’est pas encore branché, et la réponse en a besoin.",
   "diag.floating":

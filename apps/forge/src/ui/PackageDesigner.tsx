@@ -41,7 +41,10 @@ function Designer({
     ),
   );
   const [key, select] = useState(original.pins[0]?.id);
-  const { w, h, pins } = chipGeom({ ...chip, face: undefined, design: { ports, symbol } }, project);
+  const { w, h, pins } = chipGeom(
+    { ...chip, face: undefined, design: { ...chip.design, ports, symbol } },
+    project,
+  );
   const selection = pins.find((p) => p.id === key);
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<{ id: string; original: typeof ports; pointer: number } | null>(null);
@@ -287,6 +290,10 @@ function Designer({
                   }
                 />
               </label>
+              <small>
+                Parallel wires from a complete group to one component appear as a single cable.
+                Click the cable to see its wires.
+              </small>
               <button className="btn" onClick={arrange}>
                 Arrange by group
               </button>
@@ -369,7 +376,7 @@ function Designer({
           type="button"
           className="btn primary"
           onClick={() => {
-            setPackage(chip.id, undefined, { ports, symbol });
+            setPackage(chip.id, undefined, { ...chip.design, ports, symbol });
             close();
           }}
         >

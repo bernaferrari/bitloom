@@ -1,3 +1,5 @@
+import {machineKind} from "../game/machineWorkbench";
+import {MachineExplorer} from "./MachineExplorer";
 import { ColourGatePicker } from "./ColourGatePicker";
 import {DuoLab} from "./DuoLab";
 import {isDuo} from "../game/duoPrograms";
@@ -7,6 +9,7 @@ import { CoreLab } from "./CoreLab";
 import { isCoreArray } from "../game/coreArray";
 import { isPipelineCpu } from "../game/pipelineCpu";
 import { PipelineLab } from "./PipelineLab";
+import { isMipsDatapath } from "../game/mipsDatapath";
 import { isMips } from "../game/mips";
 import {
   type CSSProperties,
@@ -33,6 +36,7 @@ import { editor, engine, requestFit, stepClock, type Camera } from "../state/edi
 import { openJunction } from "../state/starter";
 import { MipsLab } from "./MipsLab";
 import { I } from "./icons";
+import { useLabText } from "./labText";
 import "./machineLab.css";
 
 export function labKind(project: Project, active: string) {
@@ -41,7 +45,7 @@ export function labKind(project: Project, active: string) {
   if (isPixelComputer(project)) return "computer";
   if (isCoreArray(project)) return "cores";
   if (isPipelineCpu(project)) return "pipeline";
-  if (isMips(project)) return "mips";
+  if (isMips(project) || isMipsDatapath(project)) return "mips";
   if (cpuPins(project)) return "cpu";
   if (
     project.pictureActivity &&
@@ -63,7 +67,9 @@ const titles = {
   cpu: "CPU debugger",
   pixels: "Pixel inspector",
   states: "State table",
-};
+} as const;
+/** These still explain some hardware detail in English. */
+const partlyEnglish = new Set<string>(["duo", "computer", "pipeline", "mips"]);
 
 export function MachineLab({
   project,
@@ -74,6 +80,7 @@ export function MachineLab({
   kind: keyof typeof titles;
   compact?: boolean;
 }) {
+  const { t, locale } = useLabText();
   const [open, setOpen] = useState(false);
   const previousView = useRef<Camera | null>(null);
   function showLab() {
@@ -88,18 +95,25 @@ export function MachineLab({
     previousView.current = null;
     setOpen(false);
   }
+  const explorer=compact && machineKind(project);
   const body = (
     <section data-machine-lab={kind}>
       {kind !== "mips" && (
         <h2>
           <I.route size={17} />
-          {titles[kind]}
+          {t(titles[kind])}
           {compact && (
-            <button type="button" aria-label="Close" onClick={kind==="duo"?hideLab:()=>setOpen(false)}>
+            <button type="button" aria-label={t("Close")} onClick={explorer ? ()=>{setOpen(false); requestFit()} : ()=>setOpen(false)}>
               <I.x size={16} />
             </button>
           )}
         </h2>
+      )}
+      {explorer && (
+        <details data-compact-explorer="" onToggle={()=>{if(open)requestFit()}}>
+          <summary>{t("Explore and edit")}</summary>
+          <MachineExplorer kind={explorer} compact />
+        </details>
       )}
       {kind==="duo"?<DuoLab project={project} close={compact?hideLab:undefined}/>:kind === "computer" ? (
         <ComputerLab project={project}/>
@@ -116,13 +130,16 @@ export function MachineLab({
       ) : (
         <StateLab project={project} />
       )}
+      {locale !== "en" && partlyEnglish.has(kind) && (
+        <p data-language-note="">{t("Some technical details in this lab are only in English.")}</p>
+      )}
     </section>
   );
   return compact ? (
     <div data-machine-popup={kind} data-open={open}>
       <button type="button" hidden={open} aria-expanded={open} onClick={showLab}>
         <I.route size={16} />
-        {titles[kind]}
+        {kind==="mips"&&isMipsDatapath(project)?t("Program"):t(titles[kind])}
       </button>
       <div hidden={!open}>{body}</div>
     </div>
@@ -144,6 +161,7 @@ function scrollActive(el: HTMLElement | null) {
 // Inspector selection and drilling into chips unmount the idle panel.
 const cursors = new WeakMap<Project, { program: number; index: number }>();
 function Processor({ project }: { project: Project }) {
+  const { t } = useLabText();
   const saved = cursors.get(project);
   const [program, setProgram] = useState(saved?.program ?? 0);
   const [cursor, setCursor] = useState({ index: saved?.index ?? 0, project });
@@ -195,13 +213,13 @@ function Processor({ project }: { project: Project }) {
       </div>
       {fail ? (
         <button type="button" data-fail="" onClick={() => go(Math.max(0, fail.at))}>
-          {fail.at < 0 ? "Reset failed" : "First mismatch · cycle " + (fail.at + 1)}{" "}
+          {fail.at < 0 ? t("Reset failed") : t("First mismatch · cycle {n}", { n: fail.at + 1 })}{" "}
           <I.arrowRight size={14} />
         </button>
       ) : (
         <div data-pass="">
           <I.check size={15} />
-          {run.cycles.length} cycles match Mini-Beta
+          {t("{n} cycles match Mini-Beta", { n: run.cycles.length })}
         </div>
       )}
       {frame && (
@@ -209,28 +227,28 @@ function Processor({ project }: { project: Project }) {
           <div data-controls="">
             <button
               type="button"
-              aria-label="Previous instruction"
+              aria-label={t("Previous instruction")}
               disabled={index === 0}
               onClick={() => go(index - 1)}
             >
               <I.arrowLeft size={16} />
             </button>
             <span>
-              Cycle {index + 1} / {run.cycles.length}
+              {t("Cycle {n} / {total}", { n: index + 1, total: run.cycles.length })}
             </span>
             <button
               type="button"
               data-primary=""
               onClick={() => go(!live ? index : index === run.cycles.length - 1 ? 0 : index + 1)}
             >
-              {!live ? "Replay" : index === run.cycles.length - 1 ? "Restart" : "Step"}{" "}
+              {t(!live ? "Replay" : index === run.cycles.length - 1 ? "Restart" : "Step")}{" "}
               <I.step size={15} />
             </button>
           </div>
           <div data-columns="">
             <span>PC</span>
-            <span>Instruction</span>
-            <span>Result</span>
+            <span>{t("Instruction")}</span>
+            <span>{t("Result")}</span>
           </div>
           <div data-rows="" ref={list}>
             {run.cycles.map((f, i) => (
@@ -256,7 +274,7 @@ function Processor({ project }: { project: Project }) {
           </div>
           {frame.registers && (
             <>
-              <h3>Before the clock edge</h3>
+              <h3>{t("Before the clock edge")}</h3>
               <div data-registers="">
                 {frame.registers.map((v, r) => {
                   const writer = run.cycles
@@ -273,7 +291,9 @@ function Processor({ project }: { project: Project }) {
                       key={r}
                       disabled={writer < 0}
                       title={
-                        writer >= 0 ? "Go to last write · cycle " + (writer + 1) : "Initial value"
+                        writer >= 0
+                          ? t("Go to last write · cycle {n}", { n: writer + 1 })
+                          : t("Initial value")
                       }
                       onClick={() => go(writer)}
                     >
@@ -291,24 +311,20 @@ function Processor({ project }: { project: Project }) {
           {frame.ok && (
             <p>
               {!live
-                ? "Replay this cycle to sync the board."
+                ? t("Replay this cycle to sync the board.")
                 : frame.outen === 1
-                  ? "Output enabled. OUT carries " + frame.out + "."
+                  ? t("Output enabled. OUT carries {n}.", { n: String(frame.out) })
                   : frame.text.startsWith("HALT")
-                    ? "Halted. The PC stays at " + frame.pc + "."
+                    ? t("Halted. The PC stays at {n}.", { n: String(frame.pc) })
                     : frame.nextPc !== Number(frame.pc) + 1
-                      ? "Branch taken. The next instruction is at " + frame.nextPc + "."
+                      ? t("Branch taken. The next instruction is at {n}.", { n: String(frame.nextPc) })
                       : frame.write
-                        ? "The next edge writes " +
-                          frame.write.value +
-                          " to R" +
-                          frame.write.reg +
-                          "."
-                        : "The PC advances to " + frame.nextPc + "."}
+                        ? t("The next edge writes {value} to R{reg}.", frame.write)
+                        : t("The PC advances to {n}.", { n: String(frame.nextPc) })}
             </p>
           )}
           {frame.ok && frame.registers && index > 0 && (
-            <p>Choose a register to find its last write.</p>
+            <p>{t("Choose a register to find its last write.")}</p>
           )}
         </>
       )}
@@ -319,14 +335,14 @@ function Processor({ project }: { project: Project }) {
           </p>
           {source && (
             <button type="button" data-link="" onClick={() => selectLayer(source)}>
-              Inspect {source.label || "register inputs"} <I.arrowRight size={14} />
+              {t("Inspect {name}", { name: source.label || t("register inputs") })} <I.arrowRight size={14} />
             </button>
           )}
         </>
       )}
       {main.parts.some((p) => p.kind === "chip") && (
         <>
-          <h3>Look inside</h3>
+          <h3>{t("Look inside")}</h3>
           <div data-units="">
             {main.parts
               .filter((p) => p.kind === "chip")
@@ -350,13 +366,14 @@ function Processor({ project }: { project: Project }) {
         </>
       )}
       {!processors.has(project) && (
-        <p>Choosing a cycle resets simulation and replays the program.</p>
+        <p>{t("Choosing a cycle resets simulation and replays the program.")}</p>
       )}
     </>
   );
 }
 
 function StateLab({ project }: { project: Project }) {
+  const { t } = useLabText();
   const sample = junctionExamples.get(project);
   const [requested, setRequested] = useState<Project | null>(null);
   const ready = !!sample || requested === project;
@@ -373,7 +390,7 @@ function StateLab({ project }: { project: Project }) {
                 aria-pressed={sample.count === n}
                 onClick={() => openJunction(n, sample.flat)}
               >
-                {n} states
+                {t("{n} states", { n })}
               </button>
             ))}
           </div>
@@ -385,7 +402,7 @@ function StateLab({ project }: { project: Project }) {
                 aria-pressed={sample.flat === flat}
                 onClick={() => openJunction(sample.count, flat)}
               >
-                {flat ? "Gates" : "ROM"}
+                {flat ? t("Gates") : "ROM"}
               </button>
             ))}
           </div>
@@ -394,10 +411,10 @@ function StateLab({ project }: { project: Project }) {
       {table ? (
         <States table={table} />
       ) : ready ? (
-        <p>Unknown initial state. Check the clock and register inputs.</p>
+        <p>{t("Unknown initial state. Check the clock and register inputs.")}</p>
       ) : (
         <button data-link="" type="button" onClick={() => setRequested(project)}>
-          Find reachable states <I.arrowRight size={16} />
+          {t("Find reachable states")} <I.arrowRight size={16} />
         </button>
       )}
     </>
@@ -405,6 +422,7 @@ function StateLab({ project }: { project: Project }) {
 }
 
 function States({ table }: { table: StateTable }) {
+  const { t } = useLabText();
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const list = useRef<HTMLDivElement>(null);
   const bit = table.input ? engine.getInput(table.input.id) : 0;
@@ -426,7 +444,7 @@ function States({ table }: { table: StateTable }) {
             stepClock();
           }}
         >
-          Step <I.step size={15} />
+          {t("Step")} <I.step size={15} />
         </button>
       </div>
       {table.input && (
@@ -437,15 +455,15 @@ function States({ table }: { table: StateTable }) {
           data-request=""
           onClick={() => engine.setInput(table.input!.id, 1 - bit)}
         >
-          {table.input.label || "Input"}
-          <b>{bit ? "On" : "Off"}</b>
+          {table.input.label || t("Input")}
+          <b>{t(bit ? "On" : "Off")}</b>
         </button>
       )}
       <div data-columns="">
-        <span>State</span>
-        <span>{table.input ? "If 0" : "Next"}</span>
-        {table.input && <span>If 1</span>}
-        <span>Lights</span>
+        <span>{t("State")}</span>
+        <span>{t(table.input ? "If 0" : "Next")}</span>
+        {table.input && <span>{t("If 1")}</span>}
+        <span>{t("Lights")}</span>
       </div>
       <div ref={list} data-rows="">
         {table.rows.map((r) => (
@@ -453,7 +471,7 @@ function States({ table }: { table: StateTable }) {
             type="button"
             key={r.state}
             aria-current={value === r.state ? "step" : undefined}
-            aria-label={"Go to state " + r.state}
+            aria-label={t("Go to state {n}", { n: r.state })}
             onClick={() => {
               pause();
               replayPath(engine, table, r.path, bit);
@@ -486,15 +504,18 @@ function States({ table }: { table: StateTable }) {
       </div>
       {!!table.noReturn.length && (
         <p role="alert">
-          No path back to reset from {table.noReturn.map((v) => "S" + v).join(", ")}.
+          {t("No path back to reset from {list}.", {
+            list: table.noReturn.map((v) => "S" + v).join(", "),
+          })}
         </p>
       )}
-      <p>Choose a state to reset and replay the shortest path to it.</p>
+      <p>{t("Choose a state to reset and replay the shortest path to it.")}</p>
     </>
   );
 }
 
 function Pixels({ project }: { project: Project }) {
+  const { t } = useLabText();
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const screen = project.circuits[project.main]!.parts.find(
     (p) => p.id === project.pictureActivity!.display,
@@ -524,10 +545,10 @@ function Pixels({ project }: { project: Project }) {
     <>
       <div data-controls="">
         <span>
-          {painted} / {size * size} written
+          {t("{n} / {total} written", { n: painted, total: size * size })}
         </span>
         <button type="button" data-primary="" onClick={() => go(size * size)}>
-          Draw frame
+          {t("Draw frame")}
         </button>
       </div>
       <div
@@ -553,7 +574,7 @@ function Pixels({ project }: { project: Project }) {
             key={i}
             type="button"
             tabIndex={i === (y ?? 0) * size + (x ?? 0) ? 0 : -1}
-            title={"Pixel " + (i % size) + ", " + Math.floor(i / size)}
+            title={t("Pixel {x}, {y}", { x: i % size, y: Math.floor(i / size) })}
             aria-current={x === i % size && y === Math.floor(i / size) ? "step" : undefined}
             style={
               {
@@ -573,13 +594,13 @@ function Pixels({ project }: { project: Project }) {
       <ColourGatePicker project={project} size={size} />
       <div data-controls="">
         <button type="button" onClick={() => go(1)}>
-          Next pixel <I.step size={14} />
+          {t("Next pixel")} <I.step size={14} />
         </button>
         <button type="button" onClick={() => go(size)}>
-          Next row
+          {t("Next row")}
         </button>
       </div>
-      <h3>Trace screen inputs</h3>
+      <h3>{t("Trace screen inputs")}</h3>
       {(
         [
           ["x", "Column", x],
@@ -588,7 +609,7 @@ function Pixels({ project }: { project: Project }) {
         ] as const
       ).map(([pin, name, value]) => (
         <button key={pin} type="button" data-link="" onClick={() => driver(pin)}>
-          {name} <b>{value ?? "?"}</b>
+          {t(name)} <b>{value ?? "?"}</b>
           <I.chevron size={14} />
         </button>
       ))}

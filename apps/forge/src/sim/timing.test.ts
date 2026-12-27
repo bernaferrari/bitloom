@@ -54,6 +54,22 @@ describe("circuit timing", () => {
     expect(circuitTiming(main, p).parts.get("chip")!.ownPs).toBeCloseTo(circuitTiming(inner, p).slowestPs);
   });
 
+  it("updates the parent estimate when only a nested chip definition changes", () => {
+    const wrap = (id: string, child: string): Circuit => ({
+      id, name: id, notes: [], parts: [part("chip", "chip", { circuit: child })], wires: [],
+    });
+    const main = wrap("main", "middle");
+    const middle = wrap("middle", "leaf");
+    const leaf = { ...halfAdder, id: "leaf" };
+    const p = project({ main, middle, leaf });
+    const before = circuitTiming(main, p).slowestPs;
+    const edited = { ...leaf, parts: leaf.parts.map((g) => g.id === "x" ? part("x", "nand") : g) };
+    const next = project({ main, middle, leaf: edited });
+    const after = circuitTiming(main, next).slowestPs;
+    expect(after).toBeLessThan(before);
+    expect(after).toBe(circuitTiming(edited, next).slowestPs);
+  });
+
   it("starts a new path at memory and survives loops", () => {
     const loop: Circuit = {
       id: "main", name: "loop", notes: [],

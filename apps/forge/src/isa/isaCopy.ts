@@ -229,7 +229,8 @@ export const specIssueText = (locale: Locale, i: SpecIssue) => fill(at(ISSUE[i.c
 const BENCH: Record<BenchFailure["code"], Translations> = {
   noCircuit: t("There's no circuit to run.", "Não há circuito para rodar."),
   noPin: t("This board has no {pin}, so it can't run programs.", "Esta placa não tem {pin}, então não roda programas."),
-  unstable: t("Your circuit never settles: some loop keeps flipping. Every loop needs a register in it.", "Seu circuito nunca se estabiliza: algum laço fica oscilando. Todo laço precisa de um registrador."),
+  unstable: ["The signals repeat in a loop. Check for an output wired back to an input.", "Os sinais se repetem em um laço. Verifique se uma saída volta a uma entrada.", "Les signaux se répètent en boucle. Vérifie si une sortie revient vers une entrée.", "सिग्नल एक लूप में दोहराते हैं। जाँचें कि कोई आउटपुट वापस इनपुट से जुड़ा है या नहीं।", "訊號在迴路中重複。請檢查是否有輸出接回輸入。", "信号在回路中重复。请检查是否有输出接回输入。"],
+  budget: ["Simulation stopped at its evaluation limit. The result is inconclusive.", "A simulação atingiu o limite de avaliações. O resultado é inconclusivo.", "La simulation a atteint sa limite de calcul. Le résultat reste indéterminé.", "सिमुलेशन गणना की सीमा पर रुक गया। परिणाम अनिर्णीत है।", "模擬已達計算次數上限，無法確定結果。", "模拟已达计算次数上限，无法确定结果。"],
   pcX: t("On cycle {n}, PC reads X (no value). Wire PC to your program counter.", "No ciclo {n}, o PC lê X (sem valor). Ligue o PC ao seu contador de programa."),
   outenX: t("On cycle {n} ({text}), OUTEN reads X. Wire it to the line that says \"this writes an output\".", "No ciclo {n} ({text}), OUTEN lê X. Ligue-o à linha que diz \"isto escreve uma saída\"."),
   outX: t("On cycle {n} ({text}), OUTEN is 1 but OUT has no value.", "No ciclo {n} ({text}), OUTEN é 1 mas OUT não tem valor."),

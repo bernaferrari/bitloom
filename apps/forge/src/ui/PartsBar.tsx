@@ -1,3 +1,4 @@
+import { useState, type CSSProperties } from "react";
 import { LIBRARY } from "../model/library";
 import { wrappedGate } from "../model/gateCircuit";
 import { persistentProject } from "../state/explorationSnapshot";
@@ -36,6 +37,7 @@ const PART_FAMILIES = [
   { label: "arithmeticParts", parts: ["add", "cmp", "number", "probe"] },
   { label: "memoryParts", parts: ["dff", "reg", "counter", "ram", "rom", "clock"] },
 ] as const;
+const HUE: Record<string, string> = { arith: "arithmetic" };
 const partFamily = createStore({ index: 0 });
 
 /** Pick (or put back) the part on a numbered tile, exactly as clicking the tile would. */
@@ -67,7 +69,7 @@ export function ChipTileArt({ chip }: { chip: Pick<Circuit, "glyph" | "name" | "
   const glyph = (chip.glyph || chip.name).slice(0, 5);
   const legs = [20, 32, 44];
   return (
-    <svg viewBox="0 0 64 44" aria-hidden="true">
+    <svg viewBox="6 3 52 38" aria-hidden="true">
       <g className="cs-chip-tile-legs">
         {legs.map((x) => (
           <path key={x} d={`M${x} 5v4M${x} 35v4`} />
@@ -109,41 +111,6 @@ export function PartsBar({ onAllParts }: { onAllParts: () => void }) {
   const placing = useStore(editor, (s) => s.placing);
   return (
     <nav className="cs-parts-bar" aria-label={editorChromeCopy(locale, "partsBar")}>
-      <div
-        className="cs-part-families"
-        role="group"
-        aria-label={editorChromeCopy(locale, "partFamilies")}
-      >
-        {PART_FAMILIES.map((group, index) => (
-          <button
-            type="button"
-            key={group.label}
-            aria-pressed={family === index}
-            onClick={() => {
-              cancelPlacing();
-              partFamily.set({ index });
-            }}
-          >
-            {editorChromeCopy(locale, group.label)}
-          </button>
-        ))}
-        {chips.length > 0 && (
-          <button
-            type="button"
-            data-chip-family=""
-            title={chipsLabel}
-            aria-label={chipsLabel}
-            aria-pressed={family === PART_FAMILIES.length}
-            onClick={() => {
-              cancelPlacing();
-              partFamily.set({ index: PART_FAMILIES.length });
-            }}
-          >
-            <I.chip size={16} />
-            <span>{chipsLabel}</span>
-          </button>
-        )}
-      </div>
       {family === PART_FAMILIES.length ? (
         <YourChips chips={chips} />
       ) : (
@@ -159,11 +126,12 @@ export function PartsBar({ onAllParts }: { onAllParts: () => void }) {
               <li key={kind}>
                 <button
                   type="button"
-                  className="cs-parts-tile tip"
-                  data-tip={plain ? `${name} · ${plain}` : name}
+                  className="cs-parts-tile"
+                  title={plain ? `${name} · ${plain}` : name}
                   aria-label={name}
                   aria-keyshortcuts={key}
                   aria-pressed={held}
+                  style={{ "--tile-hue": `var(--forge-hue-${HUE[def.category] ?? def.category})` } as CSSProperties}
                   draggable
                   onDragStart={(event) => {
                     event.dataTransfer.setData(DND_TYPE, JSON.stringify({ kind }));
@@ -184,18 +152,47 @@ export function PartsBar({ onAllParts }: { onAllParts: () => void }) {
           })}
         </ul>
       )}
-      <span className="cs-parts-bar-sep" aria-hidden="true" />
-      <button
-        type="button"
-        className="cs-parts-tile cs-parts-all"
-        aria-haspopup="dialog"
-        onClick={onAllParts}
+      <div className="cs-tray-foot">
+      <div
+        className="cs-tray-groups"
+        role="group"
+        aria-label={editorChromeCopy(locale, "partFamilies")}
       >
-        <span className="cs-parts-tile-art" aria-hidden="true">
-          <I.grid size={24} />
-        </span>
-        <span className="cs-parts-tile-name">{editorChromeCopy(locale, "allParts")}</span>
+        {PART_FAMILIES.map((group, index) => (
+          <button
+            type="button"
+            className="cs-tray-group"
+            key={group.label}
+            aria-pressed={family === index}
+            onClick={() => {
+              cancelPlacing();
+              partFamily.set({ index });
+            }}
+          >
+            {editorChromeCopy(locale, group.label)}
+          </button>
+        ))}
+        {chips.length > 0 && (
+          <button
+            type="button"
+            className="cs-tray-group"
+            data-chip-family=""
+            title={chipsLabel}
+            aria-label={chipsLabel}
+            aria-pressed={family === PART_FAMILIES.length}
+            onClick={() => {
+              cancelPlacing();
+              partFamily.set({ index: PART_FAMILIES.length });
+            }}
+          >
+            <span>{chipsLabel}</span>
+          </button>
+        )}
+      </div>
+      <button type="button" className="cs-tray-all" aria-haspopup="dialog" onClick={onAllParts}>
+        <I.search size={14} aria-hidden="true" /> {editorChromeCopy(locale, "allParts")}
       </button>
+      </div>
     </nav>
   );
 }
@@ -213,32 +210,37 @@ function reusableChips({
           project,
         ),
     )
-    .sort((a, b) => (b.versions?.at(-1)?.at ?? 0) - (a.versions?.at(-1)?.at ?? 0))
-    .slice(0, 9);
+    .sort((a, b) => (b.versions?.at(-1)?.at ?? 0) - (a.versions?.at(-1)?.at ?? 0));
 }
 
 function YourChips({ chips }: { chips: Circuit[] }) {
   const locale = useStore(editor, (s) => s.locale);
   const project = useStore(editor, (s) => s.project);
   const placing = useStore(editor, (s) => s.placing);
+  // The strip scrolls past the nine numeric shortcuts. Only inspect timing
+  // for the individual chip whose tooltip the learner wants to read.
+  const [inspected, inspect] = useState<string>();
   return (
     <ul
-      className="cs-parts-bar-list cs-parts-bar-chips"
+      className="cs-parts-bar-list"
       aria-label={chipLoopText(locale, "yourChips")}
     >
       {chips.map((chip, index) => {
-        const metrics = chipMetrics(chip, project);
+        const metrics = inspected === chip.id ? chipMetrics(chip, project) : undefined;
         const version = chip.versions?.at(-1)?.v ?? 1;
-        const cost = platformCostText(locale, metrics.gates, metrics.ps, metrics.um2);
+        const cost = metrics && platformCostText(locale, metrics.gates, metrics.ps, metrics.um2);
         return (
           <li key={chip.id}>
             <button
               type="button"
-              className="cs-parts-tile tip"
-              data-tip={`${chip.name} · v${version}${cost ? ` · ${cost}` : ""}`}
+              className="cs-parts-tile"
+              title={`${chip.name} · v${version}${cost ? ` · ${cost}` : ""}`}
               aria-label={chip.name}
-              aria-keyshortcuts={String(index + 1)}
+              aria-keyshortcuts={index < 9 ? String(index + 1) : undefined}
+              onPointerEnter={() => inspect(chip.id)}
+              onFocus={() => inspect(chip.id)}
               aria-pressed={!!placing && placing.chip === chip.id}
+              style={{ "--tile-hue": chip.color ?? "var(--forge-hue-chips)" } as CSSProperties}
               draggable
               onDragStart={(event) => {
                 event.dataTransfer.setData(

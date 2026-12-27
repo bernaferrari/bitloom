@@ -1,0 +1,42 @@
+{
+  "id": "p_branch32_starter",
+  "main": "branch",
+  "name": "Branch unit",
+  "updatedAt": 0,
+  "circuits": {
+    "branch": {
+      "id": "branch",
+      "name": "Branch unit",
+      "parts": [
+        {"id":"a","kind":"number","x":0,"y":8,"label":"A","rot":0,"props":{"bits":32}},
+        {"id":"b","kind":"number","x":0,"y":17,"label":"B","rot":0,"props":{"bits":32}},
+        {"id":"f","kind":"number","x":63,"y":49,"label":"FN","rot":0,"props":{"bits":3}},
+        {"id":"eqtest","kind":"cmp","x":30,"y":1,"label":"Compare","rot":0,"props":{"bits":32}},
+        {"id":"invert","kind":"not","x":19,"y":17,"label":"Flip","rot":0,"props":{"bits":32}},
+        {"id":"one","kind":"const","x":19,"y":23,"label":"One","rot":0,"props":{"bits":1,"value":1}},
+        {"id":"add","kind":"add","x":30,"y":12,"label":"Adder","rot":0,"props":{"bits":32}},
+        {"id":"signA","kind":"fields","x":16,"y":30,"label":"Sign A","rot":0,"props":{"bits":32,"fields":"A31=31"}},
+        {"id":"signB","kind":"fields","x":16,"y":40,"label":"Sign B","rot":0,"props":{"bits":32,"fields":"B31=31"}},
+        {"id":"signD","kind":"fields","x":39,"y":20,"label":"Sign D","rot":0,"props":{"bits":32,"fields":"D31=31"}},
+        {"id":"low","kind":"const","x":86,"y":17,"label":"Low","rot":0,"props":{"bits":1,"value":0}},
+        {"id":"select","kind":"mux","x":96,"y":13,"label":"Branch","rot":0,"props":{"bits":1,"sel":3}},
+        {"id":"d","kind":"probe","x":52,"y":5,"label":"D","rot":0,"props":{"bits":32,"format":"hex","size":"wide"}},
+        {"id":"eq","kind":"probe","x":75,"y":2,"label":"EQ","rot":0,"props":{"bits":1,"format":"bin"}},
+        {"id":"ult","kind":"probe","x":75,"y":10,"label":"LTU","rot":0,"props":{"bits":1,"format":"bin"}},
+        {"id":"lt","kind":"probe","x":75,"y":31,"label":"LT","rot":0,"props":{"bits":1,"format":"bin"}},
+        {"id":"v","kind":"probe","x":75,"y":42,"label":"V","rot":0,"props":{"bits":1,"format":"bin"}},
+        {"id":"take","kind":"probe","x":106,"y":21,"label":"TAKE","rot":0,"props":{"bits":1,"format":"bin"}}
+      ],
+      "wires": [
+        {"id":"w1","from":{"part":"a","pin":"o"},"to":{"part":"eqtest","pin":"a"}},
+        {"id":"w2","from":{"part":"b","pin":"o"},"to":{"part":"eqtest","pin":"b"}},
+        {"id":"w3","from":{"part":"a","pin":"o"},"to":{"part":"add","pin":"a"}},
+        {"id":"w4","from":{"part":"b","pin":"o"},"to":{"part":"invert","pin":"i0"}},
+        {"id":"w5","from":{"part":"a","pin":"o"},"to":{"part":"signA","pin":"i"}},
+        {"id":"w6","from":{"part":"b","pin":"o"},"to":{"part":"signB","pin":"i"}},
+        {"id":"w7","from":{"part":"f","pin":"o"},"to":{"part":"select","pin":"s"}}
+      ],
+      "notes": []
+    }
+  }
+}

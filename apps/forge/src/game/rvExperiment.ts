@@ -5,7 +5,12 @@ import { referenceRV } from "./rvReference";
 import { rvDecode, nativeRV } from "./rvProgram";
 import { pipelineWords } from "./isaBridge";
 
-import { hardwareTrace, type PipelineFrame } from "./pipelineSignals";
+import {
+  hardwareTrace,
+  recordPipeline,
+  type PipelineFrame,
+  type PipelineObserver,
+} from "./pipelineSignals";
 
 type Event = { cycle: number; stage: number; value: string };
 function effects(trace: PipelineFrame[]) {
@@ -117,9 +122,12 @@ function callsIn(trace: PipelineFrame[]) {
   }
   return calls;
 }
-function simulate(p: Project, reference: ReturnType<typeof referenceRV>) {
-  const trace = hardwareTrace(p),
-    expected = reference,
+function simulate(
+  p: Project,
+  reference: ReturnType<typeof referenceRV>,
+  trace = recordPipeline(p),
+) {
+  const expected = reference,
     actual = effects(trace);
   const differences = [];
   for (const stream of ["stores", "writes"] as const) {
@@ -208,21 +216,56 @@ function simulate(p: Project, reference: ReturnType<typeof referenceRV>) {
     diagnosis: error ? diagnose(trace, reference) : undefined,
   };
 }
-function compare(p: Project) {
+function compare(p: Project, trace: PipelineFrame[]) {
   const rom = pipelineWords(p);
   const bad = nativeRV(p) ? -1 : rom.findIndex((w) => !rvDecode(w));
   const reference = referenceRV(rom);
-  const live = simulate(p, reference);
-  const rows = p.circuits.rvCache?.parts.some((q) => q.kind === "const" && q.id === "mask")
-    ? sizes.map((lines) =>
-        lines === live.lines ? live : simulate(configureRV(p, { lines }), reference),
-      )
-    : [live];
-  return { live, rows, bad };
+  const live = simulate(p, reference, trace);
+  // Following an instruction on the canvas needs only the live run. The
+  // Design panel asks for the comparison rows when it shows the cache table.
+  let rows: (typeof live)[] | undefined;
+  return {
+    live,
+    bad,
+    get rows() {
+      return (rows ??= p.circuits.rvCache?.parts.some((q) => q.kind === "const" && q.id === "mask")
+        ? sizes.map((lines) =>
+            lines === live.lines ? live : simulate(configureRV(p, { lines }), reference),
+          )
+        : [live]);
+    },
+  };
 }
-const cache = new WeakMap<Project, ReturnType<typeof compare>>();
+const cache = new WeakMap<PipelineFrame[], ReturnType<typeof compare>>();
 export function rvExperiment(p: Project) {
-  const result = cache.get(p) ?? compare(p);
-  cache.set(p, result);
+  const trace = hardwareTrace(p);
+  const result = cache.get(trace) ?? compare(p, trace);
+  cache.set(trace, result);
   return result;
+}
+
+// Sample extra internal nets from the same uncached execution that the
+// sequential reference checks. No second run or mutable editor state.
+export function observeRV(p: Project, observe: PipelineObserver) {
+  return compare(p, recordPipeline(p, observe)).live;
+}
+
+// Run one ROM against the current hardware, without the alternative cache
+// configurations used by the Design panel or touching the editor's engine.
+export function checkRVProgram(p: Project) {
+  const run = simulate(p, referenceRV(pipelineWords(p)));
+  return {
+    cycles: run.cycles,
+    passed: run.complete && !run.error,
+    issue: run.error
+      ? "Cycle " +
+        run.error.cycle +
+        " · " +
+        run.error.observed +
+        " instead of " +
+        run.error.expected
+      : !run.complete
+        ? (run.trap ?? "No complete trace")
+        : undefined,
+  };
 }

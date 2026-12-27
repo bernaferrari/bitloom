@@ -6,7 +6,7 @@ export const sides = ["A", "B"] as const;
 export type Side = (typeof sides)[number];
 export const fetchId = (side: Side) => (side === "A" ? "ifetch" : "fetchB");
 export const coreId = (side: Side) => (side === "A" ? "main" : "coreB");
-export const duoExamples = new WeakSet<Project>();
+export { duoExamples } from "./labMarkers";
 export function isDuo(p: Project) {
   return (
     p.main === "duo" &&

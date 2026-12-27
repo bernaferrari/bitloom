@@ -174,6 +174,36 @@ describe("challenges", () => {
     expect(result.ok && result.share.goal?.rows.length).toBe(4);
   });
 
+  it.each([16, 31, 32])("preserves all %i output bits when sharing and checking a challenge", async (bits) => {
+    const board = emptyProject();
+    const main = board.circuits[board.main]!;
+    const value = 2 ** (bits - 1) + 3;
+    const pose = { x: 0, y: 0, rot: 0 as const };
+    main.parts = [
+      { ...pose, id: "in", kind: "switch", label: "A", props: {} },
+      { ...pose, id: "word", kind: "const", props: { bits, value } },
+      { ...pose, id: "out", kind: "probe", label: "Word", props: { bits } },
+    ];
+    main.wires = [{ id: "w", from: { part: "word", pin: "o" }, to: { part: "out", pin: "i" } }];
+    const link = await makeShareLink(board, "challenge");
+    if (!link.ok) throw new Error(link.reason);
+    const decoded = await decodeShare(link.body);
+    if (!decoded.ok) throw new Error(decoded.reason);
+    const goal = decoded.share.goal!;
+    expect(goal.rows).toEqual([[value], [value]]);
+    expect(checkChallenge(goal, board).pass).toBe(true);
+    main.parts[1]!.props.value = 3;
+    expect(checkChallenge(goal, board).pass).toBe(false);
+  });
+
+  it("refuses an output it cannot grade without narrowing it", () => {
+    const board = halfAdder();
+    const part = board.circuits[board.main]!.parts.find((p) => p.kind === "led")!;
+    part.kind = "probe";
+    part.props.bits = 64;
+    expect(challengeFrom(board)).toEqual({ ok: false, reason: "outputLimit" });
+  });
+
   it("explains why a board can't be a challenge", () => {
     expect(challengeFrom(emptyProject())).toEqual({ ok: false, reason: "noSwitches" });
     const clocked = EXAMPLES.find((e) => e.build("en").circuits && JSON.stringify(e.build("en")).includes('"clock"'));

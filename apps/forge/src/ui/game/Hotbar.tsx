@@ -1,5 +1,5 @@
 import {useTileDrag} from "./useTileDrag";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, type CSSProperties } from "react";
 import { CATEGORY_ORDER, LIBRARY } from "../../model/library";
 import { friendlyName } from "../../render/PartBody";
 import { editor } from "../../state/editor";
@@ -11,9 +11,10 @@ import { ChipTileArt } from "../PartsBar";
 import { PartPreview, useAvailable, type Available } from "../PartPreview";
 import { usePartText, useT } from "../useT";
 import "../partsBar.css";
-import { cycleHotbarPage, hotbarStore, registerSlots, rotatePlacing, cancelPlacing, seenStore, slotKey } from "./placing";
+import { hotbarStore, registerSlots, rotatePlacing, cancelPlacing, seenStore, slotKey } from "./placing";
 
-const PAGE_SIZE = 10;
+/** Up to this many parts sit in one plain row; more are sorted into groups. */
+const ONE_ROW = 10;
 
 /** Accent colour per part family — the hotbar reads like a box of crayons. */
 export const CAT_HUE: Record<string, string> = {
@@ -28,6 +29,15 @@ export const CAT_HUE: Record<string, string> = {
 
 const catOf = (a: Available) => (a.chip ? "chips" : (LIBRARY[a.kind]?.category ?? "io"));
 
+/** Few, plain groups: parts you reach for together sit together, and no tab opens on a single tile. */
+const GROUPS: { id: string; cats: string[] }[] = [
+  { id: "chips", cats: ["chips"] },
+  { id: "gates", cats: ["gates", "plexers"] },
+  { id: "arith", cats: ["arith"] },
+  { id: "memory", cats: ["memory"] },
+  { id: "wiring", cats: ["wiring", "io"] },
+];
+
 interface Page {
   id: string;
   items: Available[];
@@ -37,19 +47,29 @@ function usePages(): Page[] {
   const available = useAvailable();
   return useMemo(() => {
     const order = Object.keys(LIBRARY);
-    const sorted = [...available].sort(
-      (a, b) => CATEGORY_ORDER.indexOf(catOf(a)) - CATEGORY_ORDER.indexOf(catOf(b)) || order.indexOf(a.kind) - order.indexOf(b.kind),
-    );
-    if (sorted.length <= PAGE_SIZE) return [{ id: "all", items: sorted }];
-    // more than ten: one page per family, like Shapez' building categories
-    const pages: Page[] = [];
-    for (const cat of CATEGORY_ORDER) {
-      const items = sorted.filter((a) => catOf(a) === cat);
-      for (let i = 0; i < items.length; i += PAGE_SIZE) pages.push({ id: cat, items: items.slice(i, i + PAGE_SIZE) });
-    }
-    return pages;
+    const inOrder = (cats: string[]) => (a: Available, b: Available) =>
+      cats.indexOf(catOf(a)) - cats.indexOf(catOf(b)) || order.indexOf(a.kind) - order.indexOf(b.kind);
+    if (available.length <= ONE_ROW) return [{ id: "all", items: [...available].sort(inOrder(CATEGORY_ORDER)) }];
+    const pages = GROUPS.map(({ id, cats }) => {
+      const items = available.filter((a) => cats.includes(catOf(a)));
+      // The chip you earned last is the one the next puzzle builds on.
+      return { id, items: id === "chips" ? items.reverse() : items.sort(inOrder(cats)) };
+    }).filter((page) => page.items.length);
+    // A group of one or two is not worth a tab: it joins the wiring and switches at the end.
+    const small = pages.filter((page) => page.items.length < 3 && page.id !== "wiring" && page.id !== "chips");
+    const last = pages.find((page) => page.id === "wiring");
+    if (!last) return pages;
+    last.items = [...small.flatMap((page) => page.items), ...last.items];
+    return pages.filter((page) => !small.includes(page));
   }, [available]);
 }
+
+/** A gate you earned as a chip still looks like that gate. */
+const GATE_CHIPS = new Set(["not", "and", "or", "nor", "xor", "xnor", "nand"]);
+const gateOf = (chip: NonNullable<Available["chip"]>) => {
+  const kind = chip.id.replace(/^lvl_/, "");
+  return GATE_CHIPS.has(kind) ? kind : null;
+};
 
 export function Hotbar() {
   const tileDrag=useTileDrag();
@@ -94,36 +114,11 @@ export function Hotbar() {
           </button>
         </div>
       )}
-      {pages.length > 1 && (
-        <div className="cs-hotbar-pages" role="tablist" aria-label={t("gm.parts")}>
-          {/* One tab per family; a family with more than ten parts (many chips) pages inside its own tab. */}
-          {[...new Set(pages.map((p) => p.id))].map((id) => {
-            const mine = pages.flatMap((p, i) => (p.id === id ? [i] : []));
-            const at = mine.indexOf(pageIdx);
-            const current = at >= 0;
-            return (
-              <button
-                type="button"
-                key={id}
-                role="tab"
-                aria-selected={current}
-                className={`cs-hotbar-page${current ? " on" : ""}`}
-                onClick={() => hotbarStore.set({ page: current ? mine[(at + 1) % mine.length]! : mine[0]! })}
-              >
-                {t(`cat.${id}`)}
-                {mine.length > 1 && current && <span className="cs-hotbar-page-count">{at + 1}/{mine.length}</span>}
-                {mine.some((i) => pages[i]!.items.some((a) => !seen.has(slotKey(a)))) && <b className="cs-hotbar-dot" aria-hidden />}
-              </button>
-            );
-          })}
-          <button type="button" className="cs-hotbar-page cs-hotbar-page-key tip" data-tip={t("gm.nextPage")} aria-label={t("gm.nextPage")} onClick={() => cycleHotbarPage(1)}>
-            <kbd>Q</kbd>
-          </button>
-        </div>
-      )}
+      <div className="cs-tray" data-grouped={pages.length > 1 || undefined}>
       <nav className="cs-hotbar" aria-label={t("gm.parts")}>
         {page.items.length === 0 && <span className="cs-hotbar-empty">{t("gm.noParts")}</span>}
         {page.items.map((a, i) => {
+          const gate = a.chip && gateOf(a.chip);
           const key = i < 9 ? String(i + 1) : i === 9 ? "0" : "";
           const on = !!placing && placing.kind === a.kind && placing.chip === a.chip?.id;
           const isNew = !seen.has(slotKey(a));
@@ -138,6 +133,7 @@ export function Hotbar() {
               aria-pressed={on}
               aria-label={`${name}${friendly ? ` · ${friendly}` : ""}${key ? ` (${key})` : ""}`}
               title={`${name}${friendly ? ` · ${friendly}` : ""}${key ? `  ${key}` : ""}`}
+              style={{ "--tile-hue": (!gate && a.chip?.color) || CAT_HUE[gate ? "gates" : catOf(a)] } as CSSProperties}
               {...tileDrag(a)}
               draggable
               onDragStart={(e) => {
@@ -146,32 +142,32 @@ export function Hotbar() {
               }}
             >
               {key && !touch && <kbd className="cs-slot-key" aria-hidden>{key}</kbd>}
-              {isNew && <span className="cs-slot-new" aria-hidden />}
+              {isNew && a.chip && i === 0 && page.items.length > 1 && <span className="cs-slot-new" aria-hidden />}
               <span className="cs-slot-art" aria-hidden>
-                {a.chip ? <ChipTileArt chip={a.chip} /> : <PartPreview kind={a.kind} />}
+                {gate ? <PartPreview kind={gate} /> : a.chip ? <ChipTileArt chip={a.chip} /> : <PartPreview kind={a.kind} />}
               </span>
               <span className="cs-slot-name">{name}</span>
             </button>
           );
         })}
-        {/* A puzzle whose few parts all fit in the bar has nothing more to browse. */}
-        {(!inLevel || pages.length > 1) && <>
-        <span className="cs-hotbar-sep" aria-hidden />
-        <button
-          type="button"
-          className={`cs-slot cs-slot-drawer${drawer ? " on" : ""}`}
-          title={`${t("gm.allParts")}  B`}
-          aria-pressed={drawer}
-          onClick={() => editor.set({ partsDrawer: !drawer })}
-        >
-          <span className="cs-slot-art" aria-hidden>
-            <I.grid size={22} />
-          </span>
-          <span className="cs-slot-name">{t("gm.allParts")}</span>
-          <kbd className="cs-slot-key cs-slot-key-end" aria-hidden>B</kbd>
-        </button>
-        </>}
       </nav>
+      {(pages.length > 1 || !inLevel) && (
+        <div className="cs-tray-foot">
+          {pages.length > 1 && (
+            <div className="cs-tray-groups" role="tablist" aria-label={t("gm.parts")} title={t("gm.nextPage")}>
+              {pages.map((p, i) => (
+                <button type="button" key={p.id} role="tab" aria-selected={p === page} className="cs-tray-group" onClick={() => hotbarStore.set({ page: i })}>
+                  {t(`cat.${p.id}`)}
+                </button>
+              ))}
+            </div>
+          )}
+          <button type="button" className="cs-tray-all" title={`${t("gm.allParts")}  B`} aria-pressed={drawer} onClick={() => editor.set({ partsDrawer: !drawer })}>
+            <I.search size={14} aria-hidden /> {t("gm.allParts")}
+          </button>
+        </div>
+      )}
+      </div>
     </div>
   );
 }

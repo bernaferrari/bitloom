@@ -1,3 +1,4 @@
+import { mipsExamples } from "./labMarkers";
 import { rOps, iOps } from "./mipsCodes";
 import { buildRegisterSlice, buildWordParts } from "./mipsRegisters";
 import type { Circuit, Project } from "../model/types";
@@ -16,7 +17,7 @@ export function isMips(project: Project) {
   );
 }
 
-export const mipsExamples = new WeakSet<Project>();
+export { mipsExamples } from "./labMarkers";
 // 32-bit single-cycle teaching subset. No delay slot. Both memories
 // address 256 aligned words. The low two byte-address bits are discarded.
 export const sumProgram = [
@@ -280,9 +281,22 @@ export function buildMips(program = sumProgram) {
   return project;
 }
 
+// Both layouts expose the same signals. The unpacked CPU has no stage wrapper pins.
+export function mipsNets(e: Engine) {
+  const flat = !!e.nodeAt("program");
+  return {
+    ir: flat ? e.netAt("program", "q", "out") : e.netAt("fetch", "IR", "out"),
+    pc: flat ? e.netAt("address", "PC", "out") : e.netAt("fetch", "PC", "out"),
+    take: flat ? e.netAt("branch", "TAKE", "out") : e.netAt("execute", "TAKE", "out"),
+    result: flat ? e.netAt("arithmetic", "Y", "out") : e.netAt("execute", "Y", "out"),
+    wd: e.netAt("bank", "WD", "in"),
+  };
+}
+
 export function sampleMips(e: Engine) {
-  const read = (id: string, pin: string) => {
-    const value = e.value(e.netAt(id, pin, "out"), 32);
+  const nets = mipsNets(e);
+  const read = (net: number) => {
+    const value = e.value(net, 32);
     return value.u ? null : value.v >>> 0;
   };
   const registers = Array.from({ length: 32 }, (_, i) => {
@@ -292,13 +306,13 @@ export function sampleMips(e: Engine) {
   });
   return {
     registers,
-    ir: read("fetch", "IR"),
-    pc: read("fetch", "PC"),
-    a: read("bank", "A"),
-    b: read("bank", "B"),
-    result: read("execute", "Y"),
-    take: read("execute", "TAKE"),
-    wd: read("data", "WD"),
+    ir: read(nets.ir),
+    pc: read(nets.pc),
+    a: read(e.netAt("bank", "A", "out")),
+    b: read(e.netAt("bank", "B", "out")),
+    result: read(nets.result),
+    take: read(nets.take),
+    wd: read(nets.wd),
   };
 }
 

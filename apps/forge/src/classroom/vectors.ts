@@ -12,12 +12,11 @@
  *
  * JSON: a TestSpec ({ v:1, inputs, outputs, tests }) as exported by Forge.
  */
-import { SPEC_LIMITS, type PinSpec, type TestSpec, type TestVector } from "./gradeCore";
+import { mask } from "../model/library";
+import { isClassroomWidth, SPEC_LIMITS, type PinSpec, type TestSpec, type TestVector } from "./gradeCore";
 
 export type VectorError = { line: number; reason: "header" | "value" | "columns" | "pins" | "empty" | "tooMany" | "unknownPin" };
 export type VectorResult = { ok: true; spec: TestSpec } | { ok: false; error: VectorError };
-
-const maskOf = (bits: number) => (bits >= 32 ? 0xffffffff : (1 << bits) - 1);
 
 function parseValue(raw: string, bits: number): number | null | undefined {
   const s = raw.trim().toLowerCase().replaceAll("_", "");
@@ -29,7 +28,7 @@ function parseValue(raw: string, bits: number): number | null | undefined {
   else if (/^0b[01]+$/.test(s)) n = parseInt(s.slice(2), 2);
   else if (/^[01]+$/.test(s)) n = parseInt(s, 2);
   else return undefined;
-  if (!Number.isFinite(n) || n < 0 || n > maskOf(bits)) return undefined;
+  if (!Number.isFinite(n) || n < 0 || n > mask(bits)) return undefined;
   return n >>> 0;
 }
 
@@ -39,7 +38,7 @@ function parsePin(raw: string): HeaderPin | null {
   const m = raw.match(/^([A-Za-z_][\w.]*)(?:\[(\d{1,2})\])?$/);
   if (!m) return null;
   const bits = m[2] ? Number(m[2]) : 1;
-  if (bits < 1 || bits > SPEC_LIMITS.bits || m[1]!.length > SPEC_LIMITS.label) return null;
+  if (!isClassroomWidth(bits) || m[1]!.length > SPEC_LIMITS.label) return null;
   return { label: m[1]!, bits, explicit: !!m[2] };
 }
 
@@ -76,7 +75,7 @@ export function parseVectors(text: string, board?: { inputs: PinSpec[]; outputs:
     }
   }
   const order = [...inputs, ...outputs];
-  if (!inputs.length || !outputs.length || inputs.length > SPEC_LIMITS.pins || outputs.length > SPEC_LIMITS.pins || new Set(order.map((p) => p.label)).size !== order.length)
+  if (!inputs.length || !outputs.length || inputs.length > SPEC_LIMITS.pins || outputs.length > SPEC_LIMITS.pins || !order.every(pin => isClassroomWidth(pin.bits)) || new Set(order.map((p) => p.label)).size !== order.length)
     return { ok: false, error: { line: head.n, reason: "pins" } };
   const headerOrder = (pins.flat() as HeaderPin[]).map((p) => p.label);
   const tests: TestVector[] = [];
@@ -117,8 +116,8 @@ const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v =
 export function readSpec(raw: unknown): TestSpec | null {
   if (!isObject(raw) || !Array.isArray(raw.inputs) || !Array.isArray(raw.outputs) || !Array.isArray(raw.tests)) return null;
   const pin = (v: unknown): PinSpec | null =>
-    isObject(v) && typeof v.label === "string" && v.label.length >= 1 && v.label.length <= SPEC_LIMITS.label && Number.isInteger(v.bits) && (v.bits as number) >= 1 && (v.bits as number) <= SPEC_LIMITS.bits
-      ? { label: v.label, bits: v.bits as number }
+    isObject(v) && typeof v.label === "string" && v.label.length >= 1 && v.label.length <= SPEC_LIMITS.label && isClassroomWidth(v.bits)
+      ? { label: v.label, bits: v.bits }
       : null;
   const inputs = raw.inputs.map(pin);
   const outputs = raw.outputs.map(pin);
@@ -126,20 +125,21 @@ export function readSpec(raw: unknown): TestSpec | null {
   if (!raw.tests.length || raw.tests.length > SPEC_LIMITS.tests) return null;
   const ins = inputs as PinSpec[];
   const outs = outputs as PinSpec[];
+  if (new Set([...ins, ...outs].map(pin => pin.label)).size !== ins.length + outs.length) return null;
   const tests: TestVector[] = [];
   for (const t of raw.tests) {
     if (!isObject(t) || !isObject(t.set) || !isObject(t.expect)) return null;
     const set: Record<string, number> = {};
     for (const io of ins) {
       const v = t.set[io.label] ?? 0;
-      if (!Number.isInteger(v) || (v as number) < 0 || (v as number) > maskOf(io.bits)) return null;
+      if (!Number.isInteger(v) || (v as number) < 0 || (v as number) > mask(io.bits)) return null;
       set[io.label] = v as number;
     }
     const expect: Record<string, number | null> = {};
     for (const io of outs) {
       const v = t.expect[io.label];
       if (v === null || v === undefined) expect[io.label] = null;
-      else if (Number.isInteger(v) && (v as number) >= 0 && (v as number) <= maskOf(io.bits)) expect[io.label] = v as number;
+      else if (Number.isInteger(v) && (v as number) >= 0 && (v as number) <= mask(io.bits)) expect[io.label] = v as number;
       else return null;
     }
     const name = typeof t.name === "string" ? t.name.slice(0, SPEC_LIMITS.name) : undefined;

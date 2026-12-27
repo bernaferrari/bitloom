@@ -31,7 +31,7 @@ export interface BenchCycle {
   read?: number;
 }
 
-export type BenchFailCode = "noCircuit" | "noPin" | "unstable" | "pcX" | "outenX" | "outX" | "wrongOut" | "extraOut" | "fewOut" | "timeout" | "misaligned";
+export type BenchFailCode = "noCircuit" | "noPin" | "unstable" | "budget" | "pcX" | "outenX" | "outX" | "wrongOut" | "extraOut" | "fewOut" | "timeout" | "misaligned";
 
 export interface BenchFailure {
   code: BenchFailCode;
@@ -92,7 +92,11 @@ export function runOnCircuit(project: Project, spec: IsaSpec, words: number[], i
   const pin = (l: string, d: "input" | "output") => findIO(main, l, d);
   const ins = { INSTR: pin("INSTR", "input")!, IN: pin("IN", "input"), CLK: pin("CLK", "input")!, RST: pin("RST", "input") };
   const outs = { PC: pin("PC", "output")!, OUT: pin("OUT", "output")!, OUTEN: pin("OUTEN", "output")!, INRD: pin("INRD", "output") };
-  const set = (p: Part | undefined, v: number) => p && e.setInput(p.id, v);
+  let failure = e.settleFailure;
+  const set = (p: Part | undefined, v: number) => {
+    if (p) e.setInput(p.id, v);
+    failure ??= e.settleFailure;
+  };
   const read = (p: Part | undefined, bits: number): Val => {
     if (!p) return 0;
     const { v, u } = e.value(e.netAt(p.id, "i", "in"), bits);
@@ -106,7 +110,7 @@ export function runOnCircuit(project: Project, spec: IsaSpec, words: number[], i
   set(ins.CLK, 1);
   set(ins.CLK, 0);
   set(ins.RST, 0);
-  if (e.oscillating) return fail("unstable");
+  if (failure) return fail(failure === "budget" ? "budget" : "unstable");
 
   const unit = stride(spec);
   let inPtr = 0;
@@ -133,7 +137,7 @@ export function runOnCircuit(project: Project, spec: IsaSpec, words: number[], i
     if (inrd === 1) cyc.read = inputs[inPtr++] ?? 0;
     run.cycles.push(cyc);
     const at = run.cycles.length - 1;
-    if (e.oscillating) return fail("unstable", { n, text }, at);
+    if (failure) return fail(failure === "budget" ? "budget" : "unstable", { n, text }, at);
     if (outen === "X") return fail("outenX", { n, text, pc }, at);
     if (outen === 1) {
       if (out === "X") return fail("outX", { n, text, pc }, at);

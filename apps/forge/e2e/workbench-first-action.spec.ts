@@ -8,14 +8,14 @@ test("blank workbench offers an accessible first part and an optional reversible
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
   await page.goto("/#/");
   await activate(page.getByRole("button", { name: "New circuit", exact: true }));
-  const welcome = page.getByRole("region", { name: "Start with one part", exact: true });
+  const welcome = page.getByRole("region", { name: "Start a circuit", exact: true });
   const add = welcome.getByRole("button", { name: "Add part", exact: true });
   await expect(welcome).toBeVisible();
   await expect(add).toHaveAttribute("aria-keyshortcuts", "/");
   expect((await add.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   const starter = welcome.getByRole("button", { name: "Try an AND circuit", exact: true });
   expect((await starter.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  await expect(welcome).toContainText("One Undo returns to blank");
+  await expect(starter).toHaveAccessibleDescription(/both switches/);
   const accessibility = await new AxeBuilder({ page }).include(".cs-workbench-welcome").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(accessibility.violations).toEqual([]);
   const path = info.outputPath("workbench-first-action.png");

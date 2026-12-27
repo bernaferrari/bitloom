@@ -1,3 +1,4 @@
+import { SiteHeader } from "./AppNav";
 import { lazy, Suspense } from "react";
 import { buildCopy } from "./buildCopy";
 import {
@@ -36,7 +37,6 @@ import { useConsolePad } from "./useConsolePad";
 import { editor, engine, loadProject } from "../state/editor";
 import { useStore, uid } from "../state/store";
 import { openWithoutSaving, getProgress } from "../state/storage";
-import { Destinations } from "./Destinations";
 import { useT } from "./useT";
 import { openForgeFile } from "./share/ShareNotice";
 import {
@@ -64,10 +64,8 @@ import { PixelRun } from "./PixelRun";
 import { CartridgeEditor } from "./CartridgeEditor";
 import { machineText } from "./machineText";
 import { repairCopy } from "./repairCopy";
-import { startLevel } from "./LevelPanel";
+import { startLevel } from "../state/startLevel";
 import { I } from "./icons";
-import { LocalePicker } from "./LocalePicker";
-import { ThemeMenu } from "./ThemePicker";
 import { sfx } from "./sound";
 import "./machine.css";
 import "./consoleLayout.css";
@@ -483,30 +481,17 @@ function ConsoleSession() {
   const programCount = PUZZLES.filter((p) => stars[p.id]).length;
   return (
     <main ref={machine} data-machine="">
-      <header>
-        <button
-          type="button"
-          data-logo=""
-          onClick={() => editor.set({ screen: "home", machineMode: undefined })}
-          aria-label={t.home}
-        >
-          <img src="./icon.svg" width="30" height="30" alt="" />
-          Bitloom
+      <SiteHeader section={play || painting || loops ? "play" : "learn"} switchMode={switchMode}>
+        <button type="button" className="cs-site-tool" aria-label={t.test} title={t.test} aria-pressed={test} onClick={() => switchMode(test ? undefined : "test")}>
+          <I.waves size={16} aria-hidden />
+          <span>{t.test}</span>
         </button>
-        <Destinations current={play || painting || loops ? "play" : "learn"} switchMode={switchMode} />
-        <div data-tools="">
-          <button type="button" data-bench="" aria-label={t.test} title={t.test} aria-pressed={test}
-            onClick={() => switchMode(test ? undefined : "test")}>
-            <I.waves /><span>{t.test}</span>
-          </button>
-          <button type="button" data-open-circuit="" aria-label={translate("home.import")} title={translate("home.import")} onClick={openForgeFile}>
-            <I.upload /><span>{translate("home.import")}</span>
-          </button>
-          <SavesMenu consoleMode />
-          <LocalePicker compact />
-          <ThemeMenu />
-        </div>
-      </header>
+        <button type="button" className="cs-site-tool" aria-label={translate("home.import")} title={translate("home.import")} onClick={openForgeFile}>
+          <I.upload size={16} aria-hidden />
+          <span>{translate("home.import")}</span>
+        </button>
+        <SavesMenu consoleMode />
+      </SiteHeader>
       {route && !mode ? (
         <Suspense fallback={<div aria-busy="true" />}>
           <GuidedBuild

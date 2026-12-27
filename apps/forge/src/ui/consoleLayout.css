@@ -187,15 +187,15 @@
   border-color: var(--accent);
   color: var(--accent-2);
 }
-[data-machine] [data-learn-more] button[data-destination] span {
+[data-machine] [data-learn-more] button[data-final-build] span {
   margin: 0 auto 0 0;
   font: inherit;
   color: inherit;
 }
-[data-machine] [data-learn-more] button[data-destination] svg {
+[data-machine] [data-learn-more] button[data-final-build] svg {
   flex-shrink: 0;
 }
-[data-machine] [data-learn-more] button[data-destination] small {
+[data-machine] [data-learn-more] button[data-final-build] small {
   font: 500 12px var(--font);
   color: var(--text-2);
 }

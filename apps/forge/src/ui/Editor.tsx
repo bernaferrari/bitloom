@@ -15,15 +15,15 @@ import { PlacementCues2D } from "../canvas/PlacementCues2D";
 import { editor, engine, requestFit, setView } from "../state/editor";
 import { useStore } from "../state/store";
 import { beginCanvasPointer, listenCanvasActivity } from "../state/canvasActivity";
-import { Scene3D, preload3D } from "../view3d/LazyScene3D";
+import { Scene3D } from "../view3d/LazyScene3D";
 import { ComponentShelf } from "./ComponentShelf";
 import { BottomPanel } from "./BottomPanel";
 import { DND_TYPE, LeftPanel } from "./LeftPanel";
 import { LiveHandheld } from "./LiveHandheld";
-import { LevelPanel } from "./LevelPanel";
 import { ProfessionalPanels, useProfessionalPanels, useDockedInspector } from "./ProfessionalPanels";
 import { HubPanel, useWorkshopLocked } from "./Hub";
 import { WorkshopTeaser } from "./WorkshopTeaser";
+import { WireDialog } from "./WireDialog";
 import { ChipDialog, Palette, Shortcuts } from "./Overlays";
 import { QuickAdd } from "./QuickAdd";
 import { Toolbar, TopBar } from "./TopBar";
@@ -54,6 +54,7 @@ import { ChallengeCard } from "./share/ChallengeCard";
 import "./studio.css";
 
 const lastPointer = { x: 0, y: 0 };
+const LevelPanel = lazy(() => import("./LevelPanel").then(m => ({default: m.LevelPanel})));
 const PhysicalBoardPreview = lazy(() => import("../view3d/PhysicalBoardPreview").then((module) => ({ default: module.PhysicalBoardPreview })));
 
 export function Editor() {
@@ -107,7 +108,6 @@ export function Editor() {
   const panelsId = useId();
   const placing = useStore(editor, (s) => s.placing);
   const ready3d = useStore(editor, (s) => s.view3dReady);
-  useEffect(() => preload3D(), []);
   const viewFrom = useStore(editor, (s) => s.viewFrom);
   const leaving2d = useStore(editor, (s) => s.viewLeaving === "2d");
   const drawer = useStore(editor, (s) => s.partsDrawer);
@@ -273,7 +273,7 @@ export function Editor() {
         {!game && !viewing && view === "2d" && <Toolbar onAdd={firstPixel ? openPartPicker : panels.show} />}
         {!game && !viewing && <PlacementActions />}
         {!game && <ChallengeCard />}
-        <LevelPanel />
+        {project.levelId && <Suspense fallback={null}><LevelPanel /></Suspense>}
         {machineLevel && active === project.main && view === "2d" && <LiveHandheld />}
         {!viewing && <Nudges />}
         <FirstPixelPanel />
@@ -306,6 +306,7 @@ export function Editor() {
       </main>
       {!game && <BottomPanel />}
       <ChipDialog />
+      {!viewing && <WireDialog />}
       <Palette />
       <Shortcuts />
       <CircuitNavigator />

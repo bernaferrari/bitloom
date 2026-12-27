@@ -5,6 +5,7 @@ const localeIndex: Record<Locale, number> = { en: 0, pt: 1, fr: 2, hi: 3, "zh-TW
 
 const copy = {
   probe: ["Pin / unpin a wire probe", "Fixar / remover sonda no fio", "Pin / unpin a wire probe", "Pin / unpin a wire probe", "Pin / unpin a wire probe", "Pin / unpin a wire probe"],
+  wireDialog: ["Connect pins by name", "Conectar pinos pelo nome", "Relier des broches par nom", "नाम से पिन जोड़ें", "依名稱連接接腳", "按名称连接引脚"],
   wireTool: ["Wire tool", "Ferramenta fio", "Wire tool", "Wire tool", "Wire tool", "Wire tool"],
   rename: ["Rename the selection", "Renomear a seleção", "Rename the selection", "Rename the selection", "Rename the selection", "Rename the selection"],
   save: ["Save locally", "Salvar localmente", "Save locally", "Save locally", "Save locally", "Save locally"],
@@ -95,6 +96,7 @@ export const FREE_BUILD_SHORTCUTS: ShortcutGroup[] = [
     title: "wires",
     rows: [
       ["wireTool", ["W"]],
+      ["wireDialog", ["⇧W"]],
       ["connect", ["dragPin"]],
       ["moveWire", ["dragWire"]],
       ["reattach", ["dragEnd"]],

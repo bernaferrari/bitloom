@@ -385,6 +385,7 @@ test("replay a hardware load stall, inspect a repeated PC and reach the final ar
 test("inspect the load opcode, flip one switch and undo the circuit edit", async ({ page }) => {
   test.skip(page.viewportSize()!.width < 1100, "docked inspector");
   await page.goto("/#/pipeline");
+  await page.locator(".cs-shelf").getByRole("button", { name: "Layers", exact: true }).click();
   const tree = page.locator("[data-circuit-tree]");
   for (const name of ["Decode", "Operands"])
     await tree.getByRole("button", { name, exact: true }).click();
@@ -413,6 +414,7 @@ test("inspect the load opcode, flip one switch and undo the circuit edit", async
 test("a connected gate reveals the contact when you point at its input", async ({ page }) => {
   test.skip(page.viewportSize()!.width < 1100, "desktop pointer");
   await page.goto("/#/pipeline");
+  await page.locator(".cs-shelf").getByRole("button", { name: "Layers", exact: true }).click();
   for (const name of ["Decode", "Operands"]) {
     await page.locator("[data-circuit-tree]").getByRole("button", { name, exact: true }).click();
   }
@@ -435,6 +437,7 @@ test("tracing DST keeps other contacts flush, readable and available on hover", 
 }) => {
   test.skip(page.viewportSize()!.width < 1100, "desktop pointer");
   await page.goto("/#/pipeline");
+  await page.locator(".cs-shelf").getByRole("button", { name: "Layers", exact: true }).click();
   for (const name of ["Decode", "Operands"]) {
     await page.locator("[data-circuit-tree]").getByRole("button", { name, exact: true }).click();
   }
@@ -495,6 +498,7 @@ test("restore a clock edge, edit the Execute symbol and reopen its ports", async
 test("run a vector against the register field decoder", async ({ page }) => {
   test.skip(page.viewportSize()!.width < 1100, "docked circuit tree");
   await page.goto("/#/pipeline");
+  await page.locator(".cs-shelf").getByRole("button", { name: "Layers", exact: true }).click();
   const tree = page.locator("[data-circuit-tree]");
   for (const name of ["Decode", "Operands", "Register fields"]) {
     await tree.getByRole("button", { name, exact: true }).click();
@@ -553,7 +557,7 @@ test("pixel computer explains contention, repairs a CPU mask and runs new shader
   page,
 }) => {
   const lab = await open(page, "computer");
-  await expect(lab.locator("[data-point]")).toContainText("Expected 5 · got 0");
+  await expect(lab.locator("[data-point]")).toContainText("Expected 3 · got 0");
   await lab.getByRole("button", { name: "Bus", exact: true }).click();
   await expect(lab).toContainText("GPU waited 4 CPU cycles");
   await lab.getByRole("button", { name: "Pixel", exact: true }).click();
@@ -588,8 +592,8 @@ test("pixel computer opens the exact SIMD instance and returns to the same pixel
   const glass = page.locator('[data-part="display"].part rect').first();
   const box = (await glass.boundingBox())!;
   await page.mouse.click(
-    box.x + (box.width * (2 + (3.5 * 132) / 16)) / 136,
-    box.y + (box.height * (2 + (6.5 * 132) / 16)) / 136,
+    box.x + (box.width * (2 + (3.5 * 128) / 16)) / 132,
+    box.y + (box.height * (2 + (6.5 * 128) / 16)) / 132,
   );
   await expect(lab.locator("[data-point]")).toContainText("Pixel (3, 6)");
 });

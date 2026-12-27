@@ -1,82 +1,366 @@
 import "./classroom.css";
-import { useState } from "react";
-import { editor, loadProject } from "../state/editor";
+import { useEffect, useState } from "react";
+import { editor } from "../state/editor";
 import { useStore } from "../state/store";
-import { grade, specFromBoard } from "./gradeCore";
+import { classroomText } from "./classroomCopy";
+import { failure, type ClassroomActions } from "./classroomActions";
+import { ClassAssignments } from "./ClassAssignments";
+import { SubmissionResults } from "./SubmissionResults";
+import { StudentAssignment } from "./StudentAssignment";
 import * as api from "../net/api";
-import type { Project } from "../model/types";
 
 const OWNER_KEY = "forge:classroom-owner";
-const storedOwner = () => { try { return localStorage.getItem(OWNER_KEY) ?? ""; } catch { return ""; } };
-const download = (text: string, name: string) => {
-  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
-  const link = document.createElement("a"); link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+const storedOwner = () => {
+  try {
+    return localStorage.getItem(OWNER_KEY) ?? "";
+  } catch {
+    return "";
+  }
 };
-const projectFrom = (board: api.BoardPayload, name: string): Project => ({ id: `assignment-${crypto.randomUUID()}`, main: board.root, circuits: board.circuits, name, updatedAt: Date.now() });
 
 /** Real classroom actions; local-only deployments keep their existing share-link workflow. */
 export default function ClassroomPanel() {
-  const state = useStore(editor, value => value), [owner, setOwner] = useState(storedOwner);
-  const [mode, setMode] = useState<"teacher" | "student">(() => new URLSearchParams(location.search).has("assignment") ? "student" : "teacher");
-  const [classes, setClasses] = useState<api.ClassInfo[]>([]), [selected, setSelected] = useState<api.ClassDetail | null>(null);
-  const [className, setClassName] = useState(""), [title, setTitle] = useState(""), [instructions, setInstructions] = useState("");
-  const [due, setDue] = useState(""), [showResults, setShowResults] = useState(true);
-  const [code, setCode] = useState(() => new URLSearchParams(location.search).get("assignment") ?? ""), [name, setName] = useState("");
-  const [assignment, setAssignment] = useState<api.AssignmentView | null>(null), [dashboard, setDashboard] = useState<api.Dashboard | null>(null);
-  const [busy, setBusy] = useState(false), [message, setMessage] = useState("");
-  const act = async (work: () => Promise<void>) => { if (busy) return; setBusy(true); setMessage(""); try { await work(); } catch (error) { setMessage(error instanceof Error ? error.message : String(error)); } finally { setBusy(false); } };
-  const data = <T,>(result: api.ApiResult<T>): T => { if (!result.ok) throw new Error(api.describeFailure(result)); return result.data; };
-  const refreshClasses = async (token = owner) => setClasses(data(await api.listClasses(token)).classes);
-  const selectClass = async (id: string) => setSelected(data(await api.getClass(id, owner)));
-  const assignmentLink = (value: string) => { const url = new URL(location.href); url.searchParams.set("assignment", value); url.hash = "#/teach"; return url.href; };
-  if (!api.isConfigured()) return <section className="insp-section cs-classroom"><h2>Classroom</h2><p>This installation saves work locally. Use a challenge share link to distribute a board without a server. Class rosters, submissions and verified results require the Forge server.</p></section>;
-  return <section className="insp-section cs-classroom" aria-label="Classroom">
-    <p>Make an assignment from the board you have open. Students build, check and submit; you see their latest result.</p>
-    <div className="cs-classroom-modes" role="group" aria-label="Classroom role">
-      <button type="button" className={mode === "teacher" ? "btn primary" : "btn"} aria-pressed={mode === "teacher"} onClick={() => setMode("teacher")}>Teach a class</button>
-      <button type="button" className={mode === "student" ? "btn primary" : "btn"} aria-pressed={mode === "student"} onClick={() => setMode("student")}>Join an assignment</button>
-    </div>
-    <fieldset disabled={busy} hidden={mode !== "teacher"}><legend>For teachers</legend>
-      <label>Class name <input value={className} maxLength={60} onChange={e => setClassName(e.target.value)} /></label>
-      <button type="button" className="btn" disabled={!className.trim()} onClick={() => void act(async () => {
-        const result = data(await api.createClass(className, owner || undefined)); const token = result.ownerToken ?? owner;
-        if (result.ownerToken) { localStorage.setItem(OWNER_KEY, token); setOwner(token); }
-        await refreshClasses(token); setSelected(data(await api.getClass(result.class.id, token))); setMessage("Class created. Your teacher key is saved only in this browser; keep a private backup.");
-      })}>Create class</button>
-      {owner && <><button type="button" className="btn" onClick={() => void act(() => refreshClasses())}>Refresh my classes</button><details><summary>Teacher key backup</summary><p>Anyone with this key can read your students’ submissions. Keep it private.</p><label>Teacher key <input type="password" autoComplete="off" value={owner} onChange={e => { setOwner(e.target.value); localStorage.setItem(OWNER_KEY, e.target.value); }} /></label></details></>}
-      {classes.length > 0 && <label>Class <select value={selected?.id ?? ""} onChange={e => void act(() => selectClass(e.target.value))}><option value="" disabled>Choose class</option>{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
-      {selected && <><h3>{selected.name}</h3><p>Join code: <strong>{selected.joinCode}</strong> · {selected.students} students</p>
-        <label>Assignment title <input value={title} maxLength={80} onChange={e => setTitle(e.target.value)} /></label>
-        <label>Instructions <textarea value={instructions} maxLength={4000} onChange={e => setInstructions(e.target.value)} /></label>
-        <label>Due date (optional, your local time) <input type="datetime-local" value={due} onChange={e => setDue(e.target.value)} /></label>
-        <label><input type="checkbox" checked={showResults} onChange={e => setShowResults(e.target.checked)} />Show results immediately</label>
-        <p>The current board is the reference solution. Inputs and outputs become the starter; all other parts are removed. Tests cover every input combination up to 8 bits, then a deterministic sample. Clocked circuits need the CLI grader.</p>
-        <button type="button" className="btn" disabled={!title.trim()} onClick={() => void act(async () => {
-          const prepared = specFromBoard(state.project); if (!prepared.ok) throw new Error(`Cannot generate this assignment (${prepared.reason}). Use labelled switches/numbers and connected lights/probes in a combinational circuit.`);
-          const main = prepared.project.circuits[prepared.project.main]!;
-          const boundary = main.parts.filter(p => ["switch", "button", "number", "led", "probe"].includes(p.kind));
-          const starter = { root: main.id, circuits: { [main.id]: { ...main, parts: boundary.map(p => ({ ...p, locked: true })), wires: [], notes: [] } } };
-          const result = data(await api.createAssignment(selected.id, owner, { title: title.trim(), instructions, starter, locked: boundary.map(p => p.id), spec: prepared.spec, due: due ? new Date(due).getTime() : null, showResults }));
-          await selectClass(selected.id); setCode(result.code); setMessage(`Assignment ready: ${assignmentLink(result.code)}`);
-        })}>Create assignment from current board</button>
-        <ul>{selected.assignments.map(a => <li key={a.code}><a href={assignmentLink(a.code)}>{a.title}</a> · {a.submitted} submitted <button type="button" className="btn" onClick={() => void act(async () => setDashboard(data(await api.getSubmissions(a.code, owner))))}>View results</button></li>)}</ul>
-      </>}
-    </fieldset>
-    {dashboard && mode === "teacher" && <section><h3>{dashboard.assignment.title}: results</h3><button type="button" className="btn" disabled={busy} onClick={() => void act(async () => download(data(await api.exportSubmissionsCsv(dashboard.assignment.code, owner)), `${dashboard.assignment.code}.csv`))}>Download CSV</button><table><thead><tr><th>Student</th><th>Score</th><th>Attempts</th><th>Verification</th><th>Board</th></tr></thead><tbody>{dashboard.rows.map(row => <tr key={row.sid}><td>{row.name}</td><td>{row.result ? `${row.result.score}/${row.result.maxScore}` : "Not submitted"}</td><td>{row.count}</td><td>{row.at === null ? "—" : row.verified ? "Server checked" : "Unverified"}</td><td>{row.at !== null && <button type="button" className="btn" disabled={busy} onClick={() => void act(async () => { const submission = data(await api.getSubmission(dashboard.assignment.code, row.sid, owner)); loadProject(projectFrom(submission.project, `${row.name} — ${dashboard.assignment.title}`)); setMessage("Submission opened as a local copy. Return to the editor to inspect it."); })}>Open copy</button>}</td></tr>)}</tbody></table></section>}
-    <fieldset disabled={busy} hidden={mode !== "student"}><legend>For students</legend>
-      <label>Assignment or class code <input value={code} maxLength={8} onChange={e => setCode(e.target.value.toUpperCase().trim())} /></label>
-      <label>Your display name <input value={name} maxLength={24} onChange={e => setName(e.target.value)} autoComplete="nickname" /></label>
-      <button type="button" className="btn" disabled={!code.trim()} onClick={() => void act(async () => {
-        if (code.length === 6) { const joined = data(await api.joinClass(code, name)); setMessage(`${joined.class.name}: ${joined.assignments.map(a => `${a.title} (${a.code})`).join(", ") || "No assignments yet"}`); return; }
-        const value = data(await api.getAssignment(code)); setAssignment(value); setMessage(value.mine ? `Your latest attempt is saved (${value.mine.count} attempts).` : "Assignment loaded. Open the starter to begin.");
-      })}>Load assignment / join class</button>
-      {assignment && <><h3>{assignment.title}</h3><p>{assignment.instructions}</p><p>{assignment.due ? `Due ${new Date(assignment.due).toLocaleString()}` : "No due date"} · {assignment.open ? "Open for submissions" : "Closed"}</p>
-        <button type="button" className="btn" onClick={() => { loadProject(projectFrom(assignment.starter, assignment.title)); setMessage("Starter opened as a new local board. Return to the editor, build your solution, then come back to check and submit."); }}>Open starter as new board</button>
-        <button type="button" className="btn" onClick={() => { const result = grade(state.project, assignment.spec, { locked: assignment.locked, starter: projectFrom(assignment.starter, assignment.title) }); setMessage(result.error ? `Cannot check this board: ${result.error}` : `${result.score}/${result.maxScore} checks passed${result.lockedBroken?.length ? "; restore the locked inputs and outputs" : ""}. ${result.tests.filter(t => !t.pass).slice(0, 3).map(t => `${t.name}: expected ${JSON.stringify(t.expect)}, got ${JSON.stringify(t.got)}`).join("; ")}`); }}>Check current board</button>
-        <button type="button" className="btn" disabled={!name.trim() || !assignment.open} onClick={() => void act(async () => { const claimed = grade(state.project, assignment.spec, { locked: assignment.locked, starter: projectFrom(assignment.starter, assignment.title) }); const result = data(await api.submitAssignment(assignment.code, name, { root: state.project.main, circuits: state.project.circuits }, claimed)); setMessage(result.submission.resultHidden ? "Submitted. Your teacher will release results later." : `Submitted. ${result.submission.verified ? "Server checked" : "Unverified"}: ${result.submission.result?.score ?? "—"}/${result.submission.result?.maxScore ?? "—"}.`); })}>Submit current board</button>
-      </>}
-    </fieldset>
-    {message && <p role="status" aria-live="polite">{message}</p>}
-    <p>Privacy: display names and submitted boards are stored on the configured server. Teacher keys stay in this browser. Use aliases if your class requires them. Clearing browser storage changes your student identity.</p>
-  </section>;
+  const locale = useStore(editor, (value) => value.locale);
+  const t = classroomText(locale);
+  const project = useStore(editor, (value) => value.project),
+    [owner, setOwner] = useState(storedOwner);
+  const [session, setSession] = useState<{
+    managed: boolean;
+    teacher: boolean;
+    legacy?: boolean;
+  } | null>(null);
+  const [confirmed, setConfirmed] = useState(false);
+  const [retainUntil, setRetainUntil] = useState("");
+  const [backupKey, setBackupKey] = useState("");
+  const [showKey, setShowKey] = useState(false);
+  const [mode, setMode] = useState<"teacher" | "student">(() =>
+    new URLSearchParams(location.search).has("assignment") ? "student" : "teacher",
+  );
+  const [classes, setClasses] = useState<api.ClassInfo[]>([]),
+    [selected, setSelected] = useState<api.ClassDetail | null>(null);
+  const [className, setClassName] = useState("");
+  const [initialCode, setInitialCode] = useState(
+    () => new URLSearchParams(location.search).get("assignment")?.trim().toUpperCase() ?? "",
+  );
+  const [dashboard, setDashboard] = useState<api.Dashboard | null>(null);
+  const [busy, setBusy] = useState(false),
+    [message, setMessage] = useState("");
+  useEffect(() => {
+    if (!api.isConfigured()) return;
+    const ctrl = new AbortController();
+    void api.classroomSession(ctrl.signal).then(async (result) => {
+      if (ctrl.signal.aborted) return;
+      if (
+        !result.ok &&
+        (result.offline || (result.status !== 404 && result.error !== "owner_required"))
+      ) {
+        setMessage(failure(result, classroomText(locale)));
+        return;
+      }
+      // Earlier servers have no session endpoint. Keep their existing key workflow.
+      const info =
+        result.ok && typeof result.data?.managed === "boolean"
+          ? result.data
+          : { managed: false, teacher: true, legacy: true };
+      setSession(info);
+      if (!info.managed) return;
+      setOwner("");
+      if (!info.teacher) {
+        setMode("student");
+        return;
+      }
+      const response = await api.listClasses("", ctrl.signal);
+      if (!ctrl.signal.aborted && response.ok) setClasses(response.data.classes);
+    });
+    return () => ctrl.abort();
+  }, [locale]);
+  const act = async (work: () => Promise<void>) => {
+    if (busy) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      await work();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : String(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const data = <T,>(result: api.ApiResult<T>): T => {
+    if (!result.ok) throw new Error(failure(result, t));
+    return result.data;
+  };
+  const selectClass = async (id: string, token = owner) => {
+    setDashboard(null);
+    setSelected(data(await api.getClass(id, token)));
+  };
+  const rememberOwner = (token: string) => {
+    setShowKey(false);
+    setConfirmed(false);
+    setOwner(token);
+    try {
+      localStorage.setItem(OWNER_KEY, token);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const restoreClasses = async () => {
+    const token = backupKey.trim();
+    const restored = data(await api.listClasses(token)).classes;
+    if (!restored.length) throw new Error(t("missingClasses"));
+    setSelected(null);
+    setDashboard(null);
+    setClasses(restored);
+    setBackupKey("");
+    setMessage(rememberOwner(token) ? t("restored") : t("temporary"));
+  };
+  const viewResults = async (assignmentCode: string) => {
+    setDashboard(null);
+    const results = data(await api.getSubmissions(assignmentCode, owner));
+    setDashboard(results);
+    setSelected(
+      (current) =>
+        current && {
+          ...current,
+          students: results.class.students,
+          assignments: current.assignments.map((item) =>
+            item.code === assignmentCode ? results.assignment : item,
+          ),
+        },
+    );
+  };
+  const actions: ClassroomActions = { t, locale, act, data, setMessage, busy };
+  return (
+    <section className="insp-section cs-classroom" aria-label={t("classroom")}>
+      <p>
+        {t("current")} · <strong>{project.name}</strong>
+      </p>
+      <div className="cs-classroom-modes" role="group" aria-label={t("role")}>
+        <button
+          type="button"
+          disabled={busy || !session?.teacher}
+          className={mode === "teacher" ? "btn primary" : "btn"}
+          aria-pressed={mode === "teacher"}
+          onClick={() => {
+            setMode("teacher");
+            setMessage("");
+          }}
+        >
+          {t("teach")}
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          className={mode === "student" ? "btn primary" : "btn"}
+          aria-pressed={mode === "student"}
+          onClick={() => {
+            setMode("student");
+            setMessage("");
+            setShowKey(false);
+            setConfirmed(false);
+          }}
+        >
+          {t("join")}
+        </button>
+      </div>
+      <fieldset
+        disabled={busy || !session?.teacher}
+        hidden={mode !== "teacher" || !session?.teacher}
+      >
+        <legend>{t("teachers")}</legend>
+        <label>
+          {t("className")}{" "}
+          <input value={className} maxLength={60} onChange={(e) => setClassName(e.target.value)} />
+        </label>
+        {!session?.legacy && (
+          <>
+            <label>
+              {t("retention")}{" "}
+              <input
+                type="datetime-local"
+                value={retainUntil}
+                onChange={(e) => setRetainUntil(e.target.value)}
+              />
+            </label>
+            <p>{retainUntil ? t("permanent") : t("blank")}</p>
+          </>
+        )}
+        <button
+          type="button"
+          className="btn"
+          disabled={!className.trim()}
+          onClick={() =>
+            void act(async () => {
+              const expiration = retainUntil ? new Date(retainUntil).getTime() : null;
+              if (expiration !== null && !(expiration > Date.now())) throw new Error(t("future"));
+              const result = data(await api.createClass(className, owner || undefined, expiration));
+              const token = result.ownerToken ?? owner;
+              const saved = session?.managed || rememberOwner(token);
+              setRetainUntil("");
+              setClasses(data(await api.listClasses(token)).classes);
+              await selectClass(result.class.id, token);
+              setMessage(
+                session?.managed
+                  ? t("managedCreated")
+                  : saved
+                    ? t("created")
+                    : t("createdTemporary"),
+              );
+            })
+          }
+        >
+          {t("create")}
+        </button>
+        {(owner || session?.managed) && (
+          <button
+            type="button"
+            className="btn"
+            onClick={() =>
+              void act(async () => {
+                setClasses(data(await api.listClasses(owner)).classes);
+                if (selected) await selectClass(selected.id);
+              })
+            }
+          >
+            {t("refresh")}
+          </button>
+        )}
+        {!session?.managed && (
+          <details
+            onToggle={(event) => {
+              if (!event.currentTarget.open) {
+                setShowKey(false);
+                setConfirmed(false);
+              }
+            }}
+          >
+            <summary>{t("backup")}</summary>
+            <p>{t("warning")}</p>
+            {owner && (
+              <>
+                <label>
+                  {t("key")}{" "}
+                  <input
+                    type={showKey ? "text" : "password"}
+                    autoComplete="off"
+                    value={owner}
+                    readOnly
+                  />
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={showKey}
+                    onChange={(e) => setShowKey(e.target.checked)}
+                  />
+                  {t("showKey")}
+                </label>
+                {!session?.legacy && (
+                  <>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={confirmed}
+                        onChange={(e) => setConfirmed(e.target.checked)}
+                      />
+                      {t("confirmKey")}
+                    </label>
+                    <button
+                      type="button"
+                      className="btn"
+                      disabled={!confirmed}
+                      onClick={() =>
+                        void act(async () => {
+                          const response = data(await api.rotateTeacherKey(owner));
+                          const saved = rememberOwner(response.ownerToken);
+                          setBackupKey("");
+                          setMessage(saved ? t("replaced") : t("replacedTemporary"));
+                        })
+                      }
+                    >
+                      {t("replace")}
+                    </button>
+                  </>
+                )}
+              </>
+            )}
+            <label>
+              {t("backupKey")}{" "}
+              <input
+                type="password"
+                autoComplete="off"
+                value={backupKey}
+                onChange={(e) => setBackupKey(e.target.value)}
+              />
+            </label>
+            <button
+              type="button"
+              className="btn"
+              disabled={!backupKey.trim()}
+              onClick={() => void act(restoreClasses)}
+            >
+              {t("restore")}
+            </button>
+          </details>
+        )}
+        {classes.length > 0 && (
+          <label>
+            {t("class")}{" "}
+            <select
+              value={selected?.id ?? ""}
+              onChange={(e) => void act(() => selectClass(e.target.value))}
+            >
+              <option value="" disabled>
+                {t("choose")}
+              </option>
+              {classes.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {selected && (
+          <ClassAssignments
+            key={selected.id}
+            selected={selected}
+            owner={owner}
+            project={project}
+            legacy={!!session?.legacy}
+            actions={actions}
+            viewResults={viewResults}
+            onCreated={async (code) => {
+              await selectClass(selected.id);
+              setInitialCode(code);
+            }}
+          />
+        )}
+      </fieldset>
+      {dashboard && mode === "teacher" && (
+        <SubmissionResults
+          owner={owner}
+          dashboard={dashboard}
+          setDashboard={setDashboard}
+          actions={actions}
+        />
+      )}
+      <StudentAssignment
+        key={initialCode}
+        initialCode={initialCode}
+        project={project}
+        visible={mode === "student"}
+        actions={actions}
+      />
+      {message && (
+        <p role="status" aria-live="polite">
+          {message}
+        </p>
+      )}
+      <p>
+        {t("privacy")} {session?.managed ? t("school") : t("aliases")}
+      </p>
+    </section>
+  );
 }

@@ -32,7 +32,7 @@
   width: 100%;
   margin-top: 16px;
 }
-.cs-workbench-or { color: var(--text-3); font: 600 10px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.cs-workbench-or { color: var(--text-3); font: 600 12px/1 var(--font); }
 .cs-workbench-starters {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

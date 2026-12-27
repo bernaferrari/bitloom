@@ -87,7 +87,7 @@ test("makes construction, placement recovery, history and secondary project cont
   await activate(toolbar.getByRole("button", { name: "Redo", exact: true }), touch);
   await expect(page.locator(".canvas [data-part]")).toHaveCount(2);
 
-  const options = page.locator(".cs-project-options-trigger");
+  const options = page.locator(".cs-more-trigger");
   await activate(options, touch);
   await expect(page.locator(".cs-project-options-panel")).toBeVisible();
   await page.keyboard.press("Escape");

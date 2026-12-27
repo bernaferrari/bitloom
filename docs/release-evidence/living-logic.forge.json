@@ -1,0 +1,188 @@
+{
+  "id": "instruments",
+  "name": "Living logic \u00b7 Half adder",
+  "main": "main",
+  "updatedAt": 0,
+  "circuits": {
+    "main": {
+      "id": "main",
+      "name": "Main",
+      "parts": [
+        {
+          "id": "a",
+          "kind": "switch",
+          "x": 0,
+          "y": 2,
+          "rot": 0,
+          "props": {},
+          "label": "A"
+        },
+        {
+          "id": "b",
+          "kind": "switch",
+          "x": 0,
+          "y": 10,
+          "rot": 0,
+          "props": {},
+          "label": "B"
+        },
+        {
+          "id": "xor",
+          "kind": "xor",
+          "x": 12,
+          "y": 0,
+          "rot": 0,
+          "props": {},
+          "label": ""
+        },
+        {
+          "id": "xor-out",
+          "kind": "led",
+          "x": 24,
+          "y": 1,
+          "rot": 0,
+          "props": {},
+          "label": "Sum"
+        },
+        {
+          "id": "and",
+          "kind": "and",
+          "x": 12,
+          "y": 7,
+          "rot": 0,
+          "props": {},
+          "label": ""
+        },
+        {
+          "id": "and-out",
+          "kind": "led",
+          "x": 24,
+          "y": 8,
+          "rot": 0,
+          "props": {},
+          "label": "Carry"
+        },
+        {
+          "id": "or",
+          "kind": "or",
+          "x": 12,
+          "y": 14,
+          "rot": 0,
+          "props": {},
+          "label": ""
+        },
+        {
+          "id": "or-out",
+          "kind": "led",
+          "x": 24,
+          "y": 15,
+          "rot": 0,
+          "props": {},
+          "label": "Either"
+        }
+      ],
+      "wires": [
+        {
+          "id": "a-xor",
+          "from": {
+            "part": "a",
+            "pin": "o"
+          },
+          "to": {
+            "part": "xor",
+            "pin": "i0"
+          }
+        },
+        {
+          "id": "b-xor",
+          "from": {
+            "part": "b",
+            "pin": "o"
+          },
+          "to": {
+            "part": "xor",
+            "pin": "i1"
+          }
+        },
+        {
+          "id": "xor-out",
+          "from": {
+            "part": "xor",
+            "pin": "o"
+          },
+          "to": {
+            "part": "xor-out",
+            "pin": "i"
+          }
+        },
+        {
+          "id": "a-and",
+          "from": {
+            "part": "a",
+            "pin": "o"
+          },
+          "to": {
+            "part": "and",
+            "pin": "i0"
+          }
+        },
+        {
+          "id": "b-and",
+          "from": {
+            "part": "b",
+            "pin": "o"
+          },
+          "to": {
+            "part": "and",
+            "pin": "i1"
+          }
+        },
+        {
+          "id": "and-out",
+          "from": {
+            "part": "and",
+            "pin": "o"
+          },
+          "to": {
+            "part": "and-out",
+            "pin": "i"
+          }
+        },
+        {
+          "id": "a-or",
+          "from": {
+            "part": "a",
+            "pin": "o"
+          },
+          "to": {
+            "part": "or",
+            "pin": "i0"
+          }
+        },
+        {
+          "id": "b-or",
+          "from": {
+            "part": "b",
+            "pin": "o"
+          },
+          "to": {
+            "part": "or",
+            "pin": "i1"
+          }
+        },
+        {
+          "id": "or-out",
+          "from": {
+            "part": "or",
+            "pin": "o"
+          },
+          "to": {
+            "part": "or-out",
+            "pin": "i"
+          }
+        }
+      ],
+      "notes": []
+    }
+  }
+}

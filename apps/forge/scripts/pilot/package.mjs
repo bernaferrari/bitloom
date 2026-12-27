@@ -1,4 +1,5 @@
 // Run from apps/forge after building the single-file app. Output must be new.
+import { packageField } from "./field/package.mjs";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync, copyFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -22,7 +23,21 @@ for (const name of ["Pipeline", "Shared"]) {
     ...(name === "Shared" ? ["--duo"] : []),
   );
 }
+await packageField(join(dest, "field"));
 copyFileSync(app, join(dest, "Bitloom.html"));
+for (const guide of [
+  "computer-path.md",
+  "assessment.md",
+  "teaching-and-collaboration.md",
+  "processor-lab.md",
+  "hdl-lab.md",
+  "computer-grading.md",
+]) {
+  const text = readFileSync(join(base, "../../docs/forge", guide), "utf8")
+    .replaceAll("](http://127.0.0.1:5180/#", "](Bitloom.html#")
+    .replaceAll("](../../apps/forge/scripts/pilot/field/", "](field/");
+  writeFileSync(join(dest, guide), text);
+}
 for (const name of ["README.md", "index.html"])
   copyFileSync(
     join(import.meta.dirname, name === "index.html" ? "start.html" : name),

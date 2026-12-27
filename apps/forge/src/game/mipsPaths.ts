@@ -8,6 +8,9 @@ export interface SignalPath {
   id: string;
   title: string;
   caption: string;
+  description?: string;
+  readings?: Map<string, string>;
+  clocks?: { cpu: Int8Array; gpu: Int8Array };
   register?: number;
   wires: Set<string>;
   parts: Set<string>;

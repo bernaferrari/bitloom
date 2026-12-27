@@ -91,6 +91,8 @@ test("repair the console, build its power circuit and exercise the saved chip af
   await press(button("Next"));
   await expect(lcd).toContainText("Y=1");
   await press(button("Learn"));
+  await expect(page).toHaveURL(/#\/path\/not$/);
+  await page.goto("/#/machine");
   await expect(page.locator("[data-equation]")).toHaveText("1+1=2");
   await expect(page.getByRole("progressbar")).toHaveAttribute("value", "2");
   expect(errors).toEqual([]);

@@ -1,13 +1,16 @@
+import { inputRows, usesTime } from "../classroom/gradeCore";
+import { bindIO, checkOutputs, driveRow, type Mismatch } from "../grading/signals";
 import { LIBRARY } from "../model/library";
 import type { Circuit, Part, Project } from "../model/types";
 import { Engine } from "../sim/engine";
 import { getProgress } from "../state/storage";
 import type { Level, LevelIO } from "./levels";
-import { LEVELS, SCREEN_ID } from "./levels";
+import { LEVELS, levelById, SCREEN_ID } from "./levels";
 export { SCREEN_ID };
 import { runSpec, type CpuRun } from "../cpu8/harness";
 
 export interface CaseResult {
+  mismatch?: Mismatch;
   inputs: Record<string, number>;
   expected: Record<string, number>;
   got: Record<string, number | "X">;
@@ -20,7 +23,8 @@ export interface RunResult {
   gates: number;
   /** Longest combinational path, in gate delays (the clock period of a pipelined circuit). */
   critical: number;
-  /** The circuit never settled (a loop that keeps flipping). */
+  /** An unsettled circuit is inconclusive when the work budget ran out. */
+  settleFailure?: "budget" | "feedback";
   oscillating: boolean;
   /** CPU levels: one harness run per program and input queue (a case per run). */
   cpu?: CpuRun[];
@@ -34,19 +38,9 @@ export interface RunOptions {
 
 const ioId = (label: string) => `io_${label}`;
 
-function findIO(c: Circuit, label: string, dir: "input" | "output"): Part | undefined {
-  return c.parts.find((p) => p.label === label && LIBRARY[p.kind]?.boundary === dir);
-}
-
-function read(e: Engine, part: Part | undefined, bits: number): number | "X" {
-  if (!part) return "X";
-  const net = e.netAt(part.id, "i", "in");
-  const { v, u } = e.value(net, bits);
-  return u ? "X" : v;
-}
-
 export function combos(ios: LevelIO[]): number[][] {
   const total = ios.reduce((s, x) => s + (x.bits ?? 1), 0);
+  if (total >= 31) return inputRows(ios.map(io => ({ label: io.label, bits: io.bits ?? 1 })));
   const rows: number[][] = [];
   const decode = (n: number) => {
     const row: number[] = [];
@@ -86,38 +80,28 @@ export function runLevel(level: Level, project: Project, opts: RunOptions = {}):
     const runs = runSpec(project, level.cpu, { fast: opts.fast });
     const total = level.cpu.programs.reduce((n, p) => n + Math.max(1, p.tests.length), 0);
     const cases: CaseResult[] = Array.from({ length: total }, (_, i) => ({ inputs: {}, expected: {}, got: {}, pass: !!runs[i]?.pass }));
-    const oscillating = e.oscillating || runs.some((r) => r.failure?.message.includes("never settles"));
+    const settleFailure = e.settleFailure ?? runs.find(run => run.settleFailure)?.settleFailure;
+    const oscillating = !!settleFailure;
     const st = e.stats();
-    return { cases, pass: runs.length === total && runs.every((r) => r.pass), gates: st.gates, critical: st.critical, oscillating, cpu: runs };
+    return { cases, pass: runs.length === total && runs.every((r) => r.pass), gates: st.gates, critical: st.critical, oscillating, ...(settleFailure && { settleFailure }), cpu: runs };
   }
   if (level.frame) return runFrame(level, e, project.circuits[project.main]!);
   const main = project.circuits[project.main]!;
   const cases: CaseResult[] = [];
-  const inPart = (l: string) => findIO(main, l, "input");
-  const outPart = (l: string) => findIO(main, l, "output");
-
-  let oscillated = false;
+  const { bound, problems } = bindIO(main, level.inputs, level.outputs);
+  const st = e.stats();
+  const invalid = problems.length > 0 || (!!level.fn && (st.loops || usesTime(project, project.main)));
+  let settleFailure = e.settleFailure;
   const check = (inputs: Record<string, number>, expected: Record<string, number>) => {
-    if (e.oscillating) oscillated = true;
-    const got: Record<string, number | "X"> = {};
-    let pass = true;
-    for (const [label, want] of Object.entries(expected)) {
-      const io = level.outputs.find((o) => o.label === label);
-      const value = read(e, outPart(label), io?.bits ?? 1);
-      got[label] = value;
-      if (value !== want) pass = false;
-    }
-    cases.push({ inputs, expected, got, pass });
+    settleFailure ??= e.settleFailure;
+    const observation = checkOutputs(e, bound, expected);
+    cases.push({ inputs, expected, ...observation, pass: observation.pass && !invalid });
   };
 
   if (level.fn) {
     for (const row of level.cases ?? combos(level.inputs)) {
-      const inputs: Record<string, number> = {};
-      level.inputs.forEach((io, i) => {
-        inputs[io.label] = row[i]!;
-        const p = inPart(io.label);
-        if (p) e.setInput(p.id, row[i]!);
-      });
+      const inputs = Object.fromEntries(level.inputs.map((io, i) => [io.label, row[i]!]));
+      driveRow(e, bound, inputs);
       const out = level.fn(row);
       const expected: Record<string, number> = {};
       level.outputs.forEach((o, i) => (expected[o.label] = out[i]!));
@@ -125,23 +109,19 @@ export function runLevel(level: Level, project: Project, opts: RunOptions = {}):
     }
   } else if (level.steps) {
     const state: Record<string, number> = Object.fromEntries(level.inputs.map((i) => [i.label, 0]));
-    for (const io of level.inputs) {
-      const p = inPart(io.label);
-      if (p) e.setInput(p.id, 0);
-    }
+    driveRow(e, bound, state);
     for (const step of level.steps) {
-      for (const [label, v] of Object.entries(step.set ?? {})) {
-        state[label] = v;
-        const p = inPart(label);
-        if (p) e.setInput(p.id, v);
+      if (step.set) {
+        Object.assign(state, step.set);
+        driveRow(e, bound, step.set);
+        settleFailure ??= e.settleFailure;
       }
       if (step.expect) check({ ...state }, step.expect);
     }
   }
-  oscillated ||= e.oscillating;
-  const pass = cases.length > 0 && cases.every((c) => c.pass) && !oscillated;
-  const st = e.stats();
-  return { cases, pass, gates: st.gates, critical: st.critical, oscillating: oscillated };
+  settleFailure ??= e.settleFailure;
+  const pass = cases.length > 0 && cases.every((c) => c.pass) && !settleFailure;
+  return { cases, pass, gates: st.gates, critical: st.critical, oscillating: !!settleFailure, ...(settleFailure && { settleFailure }) };
 }
 
 /** The framebuffer of the level's Screen, if the engine has one. */
@@ -158,16 +138,14 @@ export function screenPixels(e: Engine): Uint8Array | null {
 function runFrame(level: Level, e: Engine, main: Circuit): RunResult {
   const spec = level.frame!;
   const clk = main.parts.find((p) => p.label === "CLK" && LIBRARY[p.kind]?.boundary === "input");
-  let oscillating = e.oscillating;
-  if (clk) {
+  let settleFailure = e.settleFailure;
+  if (clk && !settleFailure) {
     e.setInput(clk.id, 0);
-    for (let i = 0; i < spec.cycles; i++) {
+    settleFailure = e.settleFailure;
+    for (let i = 0; i < spec.cycles && !settleFailure; i++) {
       e.setInput(clk.id, 1);
-      e.setInput(clk.id, 0);
-      if (e.oscillating) {
-        oscillating = true;
-        break;
-      }
+      if (!e.settleFailure) e.setInput(clk.id, 0);
+      settleFailure = e.settleFailure;
     }
   }
   const fb = screenPixels(e);
@@ -176,7 +154,7 @@ function runFrame(level: Level, e: Engine, main: Circuit): RunResult {
     return { inputs: { X: i % spec.size, Y: Math.floor(i / spec.size) }, expected: { C: want }, got: { C: got }, pass: got === want };
   });
   const st = e.stats();
-  return { cases, pass: !!clk && !!fb && cases.every((c) => c.pass) && !oscillating, gates: st.gates, critical: st.critical, oscillating };
+  return { cases, pass: !!clk && !!fb && cases.every((c) => c.pass) && !settleFailure, gates: st.gates, critical: st.critical, oscillating: !!settleFailure, ...(settleFailure && { settleFailure }) };
 }
 
 /* ---------- Building level projects ---------- */
@@ -290,6 +268,19 @@ export function solvedChips(levelIds: string[] = LEVELS.map((l) => l.id)): Recor
     };
   }
   return circuits;
+}
+
+/** Outlines (name, colour, pins) of a level's chips the project lacks, so a picture hint can still draw them. */
+export function chipOutlines(level: Level, project: Project): Record<string, Circuit> {
+  const out: Record<string, Circuit> = {};
+  for (const id of level.chips) {
+    const chipId = chipIdFor(id);
+    const source = levelById(id);
+    if (project.circuits[chipId] || !source?.unlock) continue;
+    const p = buildLevelProject(source);
+    out[chipId] = { ...p.circuits[p.main]!, id: chipId, name: source.unlock.name, glyph: source.unlock.glyph, color: source.unlock.color, isChip: true };
+  }
+  return out;
 }
 
 export function isUnlocked(index: number) {

@@ -1,3 +1,4 @@
+import { savedProjects } from "./project-records";
 import { selectView } from "./editor-controls";
 import { copyFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -34,14 +35,7 @@ async function wire(page: Page, targetPart: string, targetPin: string, touch: bo
 }
 
 async function storedJourney(page: Page): Promise<Project | null> {
-  return page.evaluate(() => {
-    const index = JSON.parse(localStorage.getItem("forge:projects") ?? "[]") as { id: string }[];
-    for (const entry of index) {
-      const project = JSON.parse(localStorage.getItem(`forge:project:${entry.id}`) ?? "null") as Project | null;
-      if (project?.main === "first_pixel") return project;
-    }
-    return null;
-  });
+  return (await savedProjects(page)).find(p => p.main === "first_pixel") ?? null;
 }
 
 async function evidence(page: Page, info: TestInfo, name: string) {

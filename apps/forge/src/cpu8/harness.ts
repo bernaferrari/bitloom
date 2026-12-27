@@ -70,6 +70,7 @@ export interface CpuFailure {
 }
 
 export interface CpuRun {
+  settleFailure?: "feedback" | "budget";
   name: string;
   inputs: number[];
   /** What the reference writes. */
@@ -175,13 +176,19 @@ export function runCpu(project: Project, rom: number[], inputs: number[], name =
   const ins = { INSTR: pin("INSTR", "input"), IN: pin("IN", "input"), CLK: pin("CLK", "input"), RST: pin("RST", "input") };
   const outs = { PC: pin("PC", "output"), OUT: pin("OUT", "output"), OUTEN: pin("OUTEN", "output"), INRD: pin("INRD", "output") };
   for (const [k, p] of Object.entries({ INSTR: ins.INSTR, CLK: ins.CLK, PC: outs.PC, OUT: outs.OUT, OUTEN: outs.OUTEN })) if (!p) return fail(-1, `This circuit has no ${k} pin, so it can't run programs.`);
-  const set = (p: Part | undefined, v: number) => p && e.setInput(p.id, v);
+  const set = (p: Part | undefined, v: number) => {
+    if (p) e.setInput(p.id, v);
+    if (e.settleFailure) run.settleFailure ??= e.settleFailure;
+  };
   const read = (p: Part | undefined, bits: number): Val => {
     if (!p) return 0;
     const { v, u } = e.value(e.netAt(p.id, "i", "in"), bits);
     return u ? "X" : v;
   };
-  const wobble = () => e.oscillating;
+  const unsettled = (at: number, prefix = "") => fail(at, prefix + (run.settleFailure === "budget"
+    ? "The simulator reached its evaluation limit before the signals settled. This result is inconclusive."
+    : "A sequence of signal changes repeated. Check for an output wired back to its input."));
+  if (e.settleFailure) run.settleFailure = e.settleFailure;
 
   // Reset: RST high for one cycle with a harmless instruction, one rising edge, then RST low.
   for (const p of [ins.INSTR, ins.IN, ins.CLK, ins.RST]) set(p, 0);
@@ -190,7 +197,7 @@ export function runCpu(project: Project, rom: number[], inputs: number[], name =
   set(ins.CLK, 1);
   set(ins.CLK, 0);
   set(ins.RST, 0);
-  if (wobble()) return fail(-1, "Your circuit never settles: some loop keeps flipping. Every loop needs a register in it.");
+  if (run.settleFailure) return unsettled(-1);
 
   const ref = new MiniBeta(rom, inputs);
   /** Who last wrote each register in the reference run: for "R0 got its value on cycle 3 from …". */
@@ -243,7 +250,7 @@ export function runCpu(project: Project, rom: number[], inputs: number[], name =
     const at = run.cycles.indexOf(cyc);
     if (outen === 1 && out !== "X") run.got.push(out);
     if (inrd === 1) inPtr++;
-    if (wobble()) return fail(at, `On cycle ${n} (${text}) your circuit never settles: some loop keeps flipping. Every loop needs a register in it.`);
+    if (run.settleFailure) return unsettled(at, `Cycle ${n} (${text}). `);
 
     const where = `On cycle ${n} (${text} at address ${pc})`;
     if (outen === "X") return fail(at, `${where}, OUTEN reads X. Wire OUTEN to the line that says "this instruction writes an output".`);

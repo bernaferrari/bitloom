@@ -163,6 +163,11 @@ describe("diagnosis: why it failed, in one sentence", () => {
     expect(diagnose(level, { cases: [], pass: false, oscillating: true })).toMatchObject({ key: "oscillating" });
   });
 
+  it("leaves an exhausted simulation inconclusive", () => {
+    const level = levelById("not")!;
+    expect(diagnose(level, { cases: [], pass: false, oscillating: true, settleFailure: "budget" })).toMatchObject({ key: "budget" });
+  });
+
   it("falls back to a count", () => {
     const level = levelById("mux")!;
     const cases = [0, 1, 2, 3, 4, 5, 6, 7].map((v) => {

@@ -98,6 +98,20 @@ export class Timeline {
       this.bytes -= this.frames.shift()!.bytes;
     this.index = this.frames.length - 1;
   }
+  /** Overlay the recorded levels of a one-bit net, leaving unsampled edges untouched. */
+  readBits(net: number, netCount: number, start: number, levels: Int8Array) {
+    if (net < 0 || net >= netCount) return;
+    for (let i = this.index; i >= 0; i--) {
+      const { ticks, nets } = this.frames[i]!;
+      if (ticks < start) break;
+      if (ticks - start >= levels.length) continue;
+      const unknown =
+        recordedWord(nets[1]!, netCount, net) || recordedWord(nets[4]!, netCount, net);
+      levels[ticks - start] = unknown ? -1 : (recordedWord(nets[0]!, netCount, net) ?? -1);
+      // A live edit can add another checkpoint at the same tick.
+      while (i > 0 && this.frames[i - 1]!.ticks === ticks) i--;
+    }
+  }
   // Compare the same pin across instances, without moving the live simulator
   // until a difference is found. Include unknown, high and floating bits.
   firstDifference(groups: number[][], netCount: number) {
@@ -142,7 +156,7 @@ export class Timeline {
     sim.waves = frame.waves;
     sim.lastWave.clear();
     sim.explanation.clear();
-    sim.oscillating = false;
+    sim.settleFailure = null;
     sim.history = [];
     sim.record(false);
     sim.notify();

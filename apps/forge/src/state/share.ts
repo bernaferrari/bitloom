@@ -1,3 +1,5 @@
+import { boundaryOf, inputRows, specFromBoard } from "../classroom/gradeCore";
+import { pinWidth } from "../grading/pins";
 import type { Circuit, Note, Part, Project, Vec, Wire } from "../model/types";
 import { LIBRARY, mask } from "../model/library";
 import { isWireTag, normalizeWireLabel } from "../model/wireTags";
@@ -64,7 +66,10 @@ const MAX_INSTANCES = 200_000;
 const MAX_VIA = 512;
 const MAX_TEXT = 4_000;
 const MAX_NAME = 200;
+// Input bits determine the number of exhaustive rows. Each output occupies one word.
 export const CHALLENGE_MAX_BITS = 8;
+const MAX_OUTPUT_BITS = 32;
+const MAX_OUTPUTS = 16;
 
 /* ---------- Packing ---------- */
 
@@ -175,6 +180,8 @@ function readCircuit(id: string, v: unknown): Circuit {
         ports[p.id]={side:item.side as "l"|"r"|"t"|"b",at:Number(item.at),...(shortString(item.group,30)?{group:item.group}:{})};
     }
     circuit.design={ports,symbol:v.design.symbol};
+    const size=v.design.minSize;
+    if(typeof size==="number"&&Number.isInteger(size)&&size>=1&&size<=512)circuit.design.minSize=size;
   }
   if (isObject(v.pinOrder)) {
     const alive = new Set(circuit.parts.map(part => part.id));
@@ -240,14 +247,14 @@ export function readProject(raw: unknown): { ok: true; project: Project } | { ok
 
 function readGoal(v: unknown): ChallengeGoal | null {
   if (!isObject(v) || !Array.isArray(v.inputs) || !Array.isArray(v.outputs) || !Array.isArray(v.rows)) return null;
-  const io = (x: unknown): LevelIO | null => (isObject(x) && shortString(x.label, 40) && x.label && Number.isInteger(x.bits) && (x.bits as number) >= 1 && (x.bits as number) <= CHALLENGE_MAX_BITS ? { label: x.label, bits: x.bits as number } : null);
+  const io = (x: unknown): LevelIO | null => (isObject(x) && shortString(x.label) && x.label && Number.isInteger(x.bits) && (x.bits as number) >= 1 && (x.bits as number) <= MAX_OUTPUT_BITS ? { label: x.label, bits: x.bits as number } : null);
   const inputs = v.inputs.map(io);
   const outputs = v.outputs.map(io);
-  if (!inputs.length || !outputs.length || inputs.length > 16 || outputs.length > 16 || inputs.some((x) => !x) || outputs.some((x) => !x)) return null;
+  if (!inputs.length || !outputs.length || inputs.length > 16 || outputs.length > MAX_OUTPUTS || inputs.some((x) => !x) || outputs.some((x) => !x)) return null;
   const bits = (inputs as LevelIO[]).reduce((n, x) => n + (x.bits ?? 1), 0);
   if (bits > CHALLENGE_MAX_BITS || v.rows.length !== 1 << bits) return null;
   const rows = v.rows as unknown[];
-  if (!rows.every((r) => Array.isArray(r) && r.length === outputs.length && r.every((n, i) => Number.isInteger(n) && n >= 0 && n < 1 << (outputs[i]!.bits ?? 1)))) return null;
+  if (!rows.every((r) => Array.isArray(r) && r.length === outputs.length && r.every((n, i) => Number.isInteger(n) && n >= 0 && n < 2 ** (outputs[i]!.bits ?? 1)))) return null;
   const goal: ChallengeGoal = { inputs: inputs as LevelIO[], outputs: outputs as LevelIO[], rows: rows as number[][] };
   if (shortString(v.artCode, 64) && matchesArtGoal(v.artCode, goal)) goal.artCode = v.artCode;
   return goal;
@@ -262,7 +269,7 @@ function inputPositions(project: Project, read: (id: string) => unknown) {
     if (part.kind !== "switch" && part.kind !== "number") continue;
     const value = read(part.id);
     if (typeof value !== "number" || !Number.isInteger(value) || value <= 0 || value > 0xffffffff) continue;
-    const position = (value & mask(bitsOf(part))) >>> 0;
+    const position = (value & mask(pinWidth(part))) >>> 0;
     if (position) positions.push([part.id, position]);
   }
   return positions.length ? Object.fromEntries(positions) : undefined;
@@ -337,78 +344,28 @@ export async function decodeShare(body: string, opts: CodecOptions = {}): Promis
 
 /* ---------- Challenges ---------- */
 
-export type ChallengeRefusal = "noSwitches" | "noLights" | "clocked" | "tooWide" | "unplugged";
-
-const INPUT_KINDS = new Set(["switch", "button", "number"]);
-const OUTPUT_KINDS = new Set(["led", "probe"]);
-const bitsOf = (p: Part) => (p.kind === "number" || p.kind === "probe" ? Math.max(1, Math.min(32, Number(p.props.bits ?? 4) || 1)) : 1);
-const byPlace = (a: Part, b: Part) => a.y - b.y || a.x - b.x;
-
-function usesTime(project: Project, id: string, seen = new Set<string>()): boolean {
-  const c = project.circuits[id];
-  if (!c || seen.has(id)) return false;
-  seen.add(id);
-  return c.parts.some((p) => p.kind === "clock" || LIBRARY[p.kind]?.category === "memory" || (p.kind === "chip" && usesTime(project, String(p.props.circuit), seen)));
-}
-
-/** Give every switch and light a unique name, so the goal can refer to it. */
-function nameBoundary(parts: Part[], fallback: string[]): Part[] {
-  const used = new Set<string>();
-  return parts.map((p, i) => {
-    let label = p.label?.trim();
-    if (!label || used.has(label)) {
-      label = fallback.find((name) => !used.has(name)) ?? `${fallback[0]}${i + 1}`;
-    }
-    used.add(label);
-    return label === p.label ? p : { ...p, label };
-  });
-}
+export type ChallengeRefusal = "noSwitches" | "noLights" | "clocked" | "feedback" | "budget" | "tooWide" | "outputLimit" | "unplugged";
 
 /** Row order of `runLevel`: every combination, the first input as the highest bits. */
 export function challengeRows(inputs: LevelIO[]): number[][] {
-  const total = inputs.reduce((n, io) => n + (io.bits ?? 1), 0);
-  const rows: number[][] = [];
-  for (let n = 0; n < 1 << total; n++) {
-    let shift = total;
-    rows.push(inputs.map((io) => {
-      shift -= io.bits ?? 1;
-      return (n >> shift) & ((1 << (io.bits ?? 1)) - 1);
-    }));
-  }
-  return rows;
+  return inputRows(inputs.map(({ label, bits }) => ({ label, bits: bits ?? 1 })));
 }
 
 /** Teacher's board → the students' empty board (switches and lights locked) and what the lights must do. */
 export function challengeFrom(project: Project): { ok: true; project: Project; goal: ChallengeGoal } | { ok: false; reason: ChallengeRefusal } {
   const main = project.circuits[project.main];
   if (!main) return { ok: false, reason: "noSwitches" };
-  const ins = nameBoundary(main.parts.filter((p) => INPUT_KINDS.has(p.kind)).sort(byPlace), ["A", "B", "C", "D", "E", "F", "G", "H"]);
-  const outs = nameBoundary(main.parts.filter((p) => OUTPUT_KINDS.has(p.kind)).sort(byPlace), ["Y", "Z", "W", "V", "U", "T", "S", "R"]);
-  if (!ins.length) return { ok: false, reason: "noSwitches" };
-  if (!outs.length) return { ok: false, reason: "noLights" };
-  if (usesTime(project, project.main)) return { ok: false, reason: "clocked" };
-  const inputs = ins.map((p) => ({ label: p.label!, bits: bitsOf(p) }));
-  const outputs = outs.map((p) => ({ label: p.label!, bits: Math.min(CHALLENGE_MAX_BITS, bitsOf(p)) }));
-  if (inputs.reduce((n, io) => n + io.bits, 0) > CHALLENGE_MAX_BITS) return { ok: false, reason: "tooWide" };
-
-  const renamed = new Map([...ins, ...outs].map((p) => [p.id, p]));
-  const teacherMain: Circuit = { ...main, parts: main.parts.map((p) => renamed.get(p.id) ?? p) };
-  const teacher: Project = { ...project, circuits: { ...project.circuits, [main.id]: teacherMain } };
-  const engine = new Engine();
-  engine.compile(teacher, teacher.main);
-  const rows: number[][] = [];
-  for (const row of challengeRows(inputs)) {
-    ins.forEach((p, i) => engine.setInput(p.id, row[i]!));
-    const out: number[] = [];
-    for (const [i, p] of outs.entries()) {
-      const width = outputs[i]!.bits;
-      const { v, u } = engine.value(engine.netAt(p.id, "i", "in"), width);
-      if (u) return { ok: false, reason: "unplugged" };
-      out.push(v & ((1 << width) - 1));
-    }
-    rows.push(out);
+  const boundary = boundaryOf(project);
+  if (boundary.inputs.reduce((bits, p) => bits + pinWidth(p), 0) > CHALLENGE_MAX_BITS) return { ok: false, reason: "tooWide" };
+  const reference = specFromBoard(project);
+  if (!reference.ok) {
+    const reason = reference.reason;
+    if (reason === "tooMany" || reason === "unsupportedWidth") return { ok: false, reason: "outputLimit" };
+    return { ok: false, reason };
   }
-
+  const { inputs, outputs, tests } = reference.spec;
+  const { inputs: ins, outputs: outs } = boundaryOf(reference.project);
+  const rows = tests.map(test => outputs.map(pin => test.expect[pin.label]!));
   const board: Circuit = {
     id: main.id,
     name: main.name,

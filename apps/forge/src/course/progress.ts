@@ -25,7 +25,7 @@ export function markDone(id: string) {
 export const doneCount = () => Object.keys(readDone()).length;
 
 /** A lesson step is done when you finished it here, or solved the puzzle it sends you to. */
-export function sectionDone(topic: Topic, s: Section, done: Record<string, boolean> = readDone(), solved = getProgress()) {
+export function sectionDone(topic: Topic, s: Pick<Section, "id" | "lab">, done: Record<string, boolean> = readDone(), solved = getProgress()) {
   if (done[`${topic.id}/${s.id}`]) return true;
   return !!(s.lab?.level && solved[s.lab.level]);
 }

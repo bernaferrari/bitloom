@@ -1,25 +1,48 @@
 import type { Project } from "../model/types";
 
-// Bit zero is the leftmost pixel. The MIPS program uploads these masks
-// with ordinary stores, then writes the doorbell and reads back row zero.
-export const sprite = [
+// Scanlines of one sampled period. Bit zero is the leftmost pixel.
+// The break at (7, 8) is made in the upload, never in the reference.
+export const waveform = [
   "................",
-  "....#......#....",
-  ".....#....#.....",
-  "....########....",
-  "...##########...",
-  "..############..",
-  "..###..##..###..",
-  "..###..##..###..",
-  "..############..",
-  ".##############.",
-  ".#.##########.#.",
-  ".#..########..#.",
-  "....##....##....",
-  "...###....###...",
+  "................",
+  "................",
+  "...###..........",
+  "..##.##.........",
+  "..#...#.........",
+  ".##...##........",
+  ".#.....##.....#.",
+  ".#.....##.....#.",
+  "........##...##.",
+  ".........#...#..",
+  ".........##.##..",
+  "..........###...",
+  "................",
   "................",
   "................",
 ].map((row) => [...row].reduce((v, bit, x) => (bit === "#" ? v | (1 << x) : v), 0));
+
+// Older saved boards shipped with different CPU data. Keep their checks
+// and single-bit repairs consistent even after a user edits the program.
+const originalWaveform = [
+  0, 0, 0, 56, 108, 68, 198, 130, 16770, 16640, 25344, 8704, 13824, 7168, 0, 0,
+];
+const legacyMasks = [
+  0, 2064, 1056, 4080, 8184, 16380, 14748, 14748, 16380, 32766, 24570, 20466, 3120, 7224, 0, 0,
+];
+export function referenceMasks(p: Project) {
+  const display = p.circuits[p.main]?.parts.find((part) => part.id === "display");
+  switch (display?.props.pattern) {
+    case "wave-centred":
+      return waveform;
+    case "wave":
+      return originalWaveform;
+    default:
+      return legacyMasks;
+  }
+}
+export function hasWaveform(p: Project) {
+  return referenceMasks(p) !== legacyMasks;
+}
 
 export function uploadProgram(rows: number[]) {
   return [
@@ -58,7 +81,7 @@ export function shaderLine(word: number) {
     instructions[(word >>> 5) & 3] + " " + (src === 1 ? "x" : src === 2 ? "y" : String(word & 7))
   );
 }
-export const defaultKernel = "mov y\nadd 1\nand 3\nadd 4";
+export const defaultKernel = "mov y\nadd 2\nand 4\nadd 3";
 export const hexWords = (words: number[]) => words.map((v) => v.toString(16)).join(" ");
 export function readRom(p: Project, sheet: string, id: string) {
   const rom = p.circuits[sheet]?.parts.find((part) => part.id === id && part.kind === "rom");
@@ -80,7 +103,7 @@ export function writeRom(p: Project, sheet: string, id: string, words: number[])
 export function expectedFrame(
   program: number[],
   width: number,
-  masks = sprite,
+  masks = waveform,
   initial?: Uint8Array,
 ) {
   // Register values survive masked pixels, reused tiles and frame interrupts.

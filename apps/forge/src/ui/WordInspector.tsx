@@ -1,3 +1,4 @@
+import { useLabText } from "./labText";
 import {ValueOrigin} from "./ValueOrigin";
 import { useState, useSyncExternalStore } from "react";
 import type { Part } from "../model/types";
@@ -9,6 +10,7 @@ import { useStore } from "../state/store";
 import "./wordInspector.css";
 
 export function WordInspector({ part, source }: { part: Part; source?: string }) {
+  const { say } = useLabText();
   const project = useStore(editor, (s) => s.project);
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const [chosen, choose] = useState("");
@@ -26,16 +28,14 @@ export function WordInspector({ part, source }: { part: Part; source?: string })
   const word = decodeWord(v, u, bits, little, high,highU,z);
   const groups = word.binary.match(/.{1,4}(?=(?:.{4})*$)/g);
   return (
-    <section data-word="" aria-label="Live signal">
+    <section data-word="" aria-label={say("Live signal")}>
       <header>
-        <strong>
-          {bits}-bit {bits === 32 ? "word" : "signal"}
-        </strong>
+        <strong>{say(bits === 32 ? "{bits}-bit word" : "{bits}-bit signal", { bits })}</strong>
         {pins.length > 1 && (
-          <select value={key(pin)} aria-label="Signal pin" onChange={(e) => choose(e.target.value)}>
+          <select value={key(pin)} aria-label={say("Signal pin")} onChange={(e) => choose(e.target.value)}>
             {pins.map((p) => (
               <option key={key(p)} value={key(p)}>
-                {p.dir === "out" ? "Out" : "In"} · {p.label || p.id}
+                {p.dir === "out" ? say("Out") : say("In")} · {p.label || p.id}
               </option>
             ))}
           </select>
@@ -43,45 +43,43 @@ export function WordInspector({ part, source }: { part: Part; source?: string })
       </header>
       <div
         data-binary=""
-        aria-label={"Binary " + word.binary}
-        title="Binary · most significant bit first"
+        aria-label={say("Binary {n}", { n: word.binary })}
+        title={say("Binary · most significant bit first")}
       >
-        {bank
-          ? Array.from(word.binary, (bit, i) => {
+        {bank ? Array.from(word.binary, (bit, i) => {
               const index = bits - 1 - i;
               return (
                 <button
                   key={index}
                   type="button"
-                  aria-label={`Bit ${index} · ${2 ** index}`}
+                  aria-label={say("Bit {index} · {n}", { index, n: 2 ** index })}
                   aria-pressed={bit === "1"}
                   onClick={() => setProp(part.id, "value", (v ^ (1 << index)) >>> 0)}
                 >
                   {bit}
                 </button>
               );
-            })
-          : groups?.map((group, i) => <code key={i}>{group}</code>)}
+            }) : groups?.map((group, i) => <code key={i}>{group}</code>)}
       </div>
       <ValueOrigin key={net} net={net}/>
       {!word.known ? (
-        <p>{engine.z[net]?"Z means no driver is enabled. Check the enable pins.":part.kind==="shared"?"X marks conflicting or unknown signals. Check ERR and each driver.":"X marks an unknown bit. Check the driver before reading this value."}</p>
+        <p>{engine.z[net] ? say("Z means no driver is enabled. Check the enable pins.") : part.kind==="shared" ? say("X marks conflicting or unknown signals. Check ERR and each driver.") : say("X marks an unknown bit. Check the driver before reading this value.")}</p>
       ) : bits === 1 ? (
-        <p>{v ? "High" : "Low"}</p>
+        <p>{v ? say("High") : say("Low")}</p>
       ) : (
         <>
           <dl>
-            <dt>Hex</dt>
+            <dt>{say("Hex")}</dt>
             <dd>{word.hex}</dd>
-            <dt>Unsigned</dt>
+            <dt>{say("Unsigned")}</dt>
             <dd>{word.unsigned}</dd>
-            <dt>Signed</dt>
+            <dt>{say("Signed")}</dt>
             <dd>{word.signed}</dd>
-            <dt>Octal</dt>
+            <dt>{say("Octal")}</dt>
             <dd>{word.octal}</dd>
             {word.float !== null && (
               <>
-                <dt>Float{bits}</dt>
+                <dt>{say("Float{n}", { n: bits })}</dt>
                 <dd title={word.float}>
                   {word.float.length > 14 ? Number(word.float).toPrecision(9) : word.float}
                 </dd>
@@ -89,15 +87,15 @@ export function WordInspector({ part, source }: { part: Part; source?: string })
             )}
           </dl>
           <header>
-            <strong>Bytes</strong>
+            <strong>{say("Bytes")}</strong>
             {bits > 8 && (
               <select
-                aria-label="Byte order"
+                aria-label={say("Byte order")}
                 value={little ? "le" : "be"}
                 onChange={(e) => setLittle(e.target.value === "le")}
               >
-                <option value="be">Big-endian</option>
-                <option value="le">Little-endian</option>
+                <option value="be">{say("Big-endian")}</option>
+                <option value="le">{say("Little-endian")}</option>
               </select>
             )}
           </header>

@@ -591,9 +591,8 @@
   fill: var(--text-3);
 }
 .dp-ptag {
-  font: 700 8.5px var(--mono);
+  font: 700 8.5px var(--font);
   fill: var(--sig-x);
-  text-transform: uppercase;
 }
 .dp-grid.small .dp-plabel {
   font-size: 9.5px;

@@ -30,6 +30,7 @@ import type { ViewMode } from "../model/types";
 import { tx, type Locale } from "../i18n";
 import { isStarter, openStarter } from "../state/starter";
 import { I } from "./icons";
+import { preload3D } from "../view3d/LazyScene3D";
 import { LocalePicker } from "./LocalePicker";
 import { ThemeChoices } from "./ThemePicker";
 import { useT } from "./useT";
@@ -46,6 +47,7 @@ import "./partsBar.css";
 import { isMips } from "../game/mips";
 import { isFirstPixelProject } from "../game/firstPixel";
 import { startDemoRecording } from "../state/circuitDemo";
+import { SaveStatus } from "./SaveStatus";
 import { ShareButton } from "./share/SharePopover";
 import { getVolume, setVolume, sfx } from "./sound";
 import { openForgeFile } from "./share/ShareNotice";
@@ -194,6 +196,7 @@ export function TopBar({
         )}
       </div>
 
+      <SaveStatus project={project} />
       <div className="forge-right">
         <CanvasViewSwitch />
         {onFocusMode && <button type="button" className="icon-btn tip" data-focus-mode=""
@@ -217,6 +220,8 @@ function CanvasViewSwitch() {
   return <div className="cs-canvas-view-switch" data-view={view} role="group" aria-label={t("gm.view")}>
     {VIEWS.filter(option => option.id !== "pcb").map(option => <button key={option.id} type="button"
       aria-label={t(`view.${option.id}`)} aria-pressed={view === option.id}
+      onPointerEnter={option.id === "2d" ? undefined : preload3D}
+      onFocus={option.id === "2d" ? undefined : preload3D}
       title={`${t(`view.${option.id}`)} · ⌥${option.key}`} onClick={() => setView(option.id)}>
       {option.id === "2d" ? <I.schematic size={16}/> : option.id === "iso" ? <I.iso size={16}/> : <I.cube size={16}/>}
       {option.id === "iso" ? "2.5D" : option.id.toUpperCase()}
@@ -233,14 +238,7 @@ const VIEW_LABEL: Record<ViewMode, (locale: Locale, t: (key: string) => string) 
 
 function openRecentProjects() {
   if (!flushPendingSave()) return;
-  editor.set({ screen: "home" });
-  requestAnimationFrame(() => {
-    const heading = document.getElementById("home-recent-title") ?? document.getElementById("home-recent-empty-title");
-    if (!heading) return;
-    heading.tabIndex = -1;
-    heading.focus({ preventScroll: true });
-    heading.scrollIntoView({ block: "center" });
-  });
+  editor.set({ screen: "home", focusRecentProjects: true });
 }
 
 /** Everything that is not building or running lives behind one "More" button. */

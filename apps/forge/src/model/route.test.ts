@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { routeCircuit, distToPolyline, cleanVia, moveSegment, routeVia, routeWire, routeWithVia, viaOf } from "./geometry";
+import { planTuning } from "./plan";
 import { buildScene } from "../canvas/scene";
 import type { Project, Vec } from "./types";
 
@@ -119,7 +120,11 @@ describe("manual wire routes (waypoints)", () => {
   });
 });
 
-it("keeps the same automatic lane clear of a register caption in the editor and previews", () => {
+it("keeps the same automatic lane clear of a register caption in the editor and previews", ({ onTestFinished }) => {
+  // Compare final geometry even if the OS pauses a search during its 24 ms interactive budget.
+  const budget = planTuning.detourBudgetMs;
+  onTestFinished(() => { planTuning.detourBudgetMs = budget; });
+  planTuning.detourBudgetMs = Infinity;
   const project: Project = {
     id: "p", name: "test", main: "c", updatedAt: 0,
     circuits: { c: {

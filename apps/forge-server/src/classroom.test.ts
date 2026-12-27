@@ -177,6 +177,38 @@ describe("assignments", () => {
     expect((await call("PUT", `/api/assignments/${a.code}`, { title: "x" })).status).toBe(401);
   });
 
+  it("keeps graded work and CSV columns tied to the original tests, starter and locks", async () => {
+    const { token, cls } = await makeClass();
+    const assignment = await makeAssignment(token, cls.id);
+    const path = `/api/assignments/${assignment.code}`;
+    const owner = { "x-forge-owner": token };
+    const spec = { ...andSpec, tests: andSpec.tests.map((test, i) => ({ ...test, name: `Case ${i}` })) };
+    expect((await call("PUT", path, { spec }, owner)).status).toBe(200);
+    const attempt = await call("POST", `${path}/submit`, { device: STUDENT_A, name: "Ana", project: solved("or") });
+    expect(attempt.body.submission.result.score).toBe(1);
+    const csv = await call("GET", `${path}/export.csv`, undefined, owner);
+    expect(csv.text).toContain("Case 0,Case 1,Case 2,Case 3");
+    await shutdown();
+    await boot();
+    for (const patch of [
+      { spec: { ...spec, tests: [...spec.tests].reverse() } },
+      { spec: { ...spec, tests: spec.tests.slice(1) } },
+      { locked: ["a", "y"] },
+      { starter: solved() },
+    ]) {
+      const response = await call("PUT", path, { ...patch, title: "Should not be saved" }, owner);
+      expect(response.status).toBe(409);
+      expect(response.body).toMatchObject({ error: "rubric_locked", message: expect.stringContaining("new assignment") });
+    }
+    expect((await call("GET", path)).body.title).toBe("AND from scratch");
+    const metadata = { title: "Lab 1", instructions: "Use two gates", due: clock + 1000, showResults: false };
+    const sameRubric = { spec, locked: ["y", "a", "b"], starter: { circuits: starter.circuits, root: starter.root } };
+    const accepted = await call("PUT", path, { ...metadata, ...sameRubric }, owner);
+    expect(accepted.status).toBe(200);
+    expect(accepted.body).toMatchObject(metadata);
+    expect((await call("GET", `${path}/export.csv`, undefined, owner)).text).toBe(csv.text);
+  });
+
   it("validates everything it stores", async () => {
     const { token, cls } = await makeClass();
     const post = (body: Record<string, unknown>) =>
@@ -203,6 +235,39 @@ describe("assignments", () => {
     expect(view.body.starter.root).toBe("main");
     expect(JSON.stringify(view.body)).not.toContain(cls.id);
     expect((await call("GET", "/api/assignments/NOTACODE")).status).toBe(404);
+  });
+});
+
+describe("concurrent classroom writes", () => {
+  it("orders a rubric change and repeat attempt behind the first grading operation", async () => {
+    let start!: () => void, finish!: () => void;
+    const grading = new Promise<void>(resolve => { start = resolve; });
+    const released = new Promise<void>(resolve => { finish = resolve; });
+    await boot(async (...args) => {
+      start();
+      await released;
+      return stubGrader(...args);
+    });
+    const { token, cls } = await makeClass();
+    const first = await makeAssignment(token, cls.id);
+    const other = await makeAssignment(token, cls.id);
+    const path = `/api/assignments/${first.code}`;
+    const owner = { "x-forge-owner": token };
+    const submit = (kind: string) => call("POST", `${path}/submit`, { device: STUDENT_A, name: "Ana", project: solved(kind) });
+    const attempt = submit("or");
+    await grading;
+    const change = call("PUT", path, { locked: [] }, owner);
+    const retry = submit("and");
+    try {
+      // A different assignment must remain editable even while the first grader is blocked.
+      expect((await call("PUT", `/api/assignments/${other.code}`, { locked: [] }, owner)).status).toBe(200);
+    } finally {
+      finish();
+    }
+    expect((await attempt).body.submission.count).toBe(1);
+    expect((await change).status).toBe(409);
+    expect((await retry).body.submission).toMatchObject({ count: 2, result: { score: 4 } });
+    expect((await call("GET", path)).body.locked).toEqual(["a", "b", "y"]);
   });
 });
 
@@ -376,5 +441,130 @@ describe("helpers", () => {
     expect(csvCell("=HYPERLINK(1)")).toBe("'=HYPERLINK(1)");
     expect(csvCell('a "b", c')).toBe('"a ""b"", c"');
     expect(csvCell("-1")).toBe("'-1");
+  });
+});
+
+describe("classroom evidence and privacy", () => {
+  it("reserves private vectors and replay files for the instructor, even after score release", async () => {
+    const { grader } = await loadGrader(join(import.meta.dirname, "../../forge/src/classroom/gradeCore.ts"));
+    await boot(grader);
+    const { token, cls } = await makeClass();
+    const spec = { ...andSpec, tests: andSpec.tests.map(row => ({ ...row, name: "teacher-only case" })) };
+    const a = await makeAssignment(token, cls.id, { spec, showResults: false, privateTests: true });
+    const path = `/api/assignments/${a.code}`, teacher = { "x-forge-owner": token }, student = { "x-forge-device": STUDENT_A };
+    const attempt = await call("POST", path + "/submit", { name: "Private name", device: STUDENT_A, project: solved("or") });
+    expect(attempt.body.submission).toMatchObject({ verified: true, resultHidden: true, result: null });
+    const dashboard = (await call("GET", path + "/submissions", undefined, teacher)).body;
+    const row = dashboard.rows[0];
+    expect(row.testVersion).toMatch(/^[0-9a-f]{64}$/);
+    expect(row.simulatorVersion).toContain("forge-engine");
+    expect(row.result.tests[0].name).toBe("teacher-only case");
+    expect((await call("PUT", path, { privateTests: false }, teacher)).status).toBe(409);
+    expect((await call("PUT", path, { showResults: true, title: "Updated" }, teacher)).status).toBe(200);
+    const view = await call("GET", path, undefined, student);
+    expect(view.body).toMatchObject({ spec: null, privateTests: true, mine: { result: { score: 2, maxScore: 4, tests: [] } } });
+    expect(view.text).not.toContain("teacher-only");
+    const mine = await call("GET", path + "/mine", undefined, student);
+    expect(mine.body.result.tests).toEqual([]);
+    expect(mine.text).not.toContain("teacher-only");
+    const replay = `${path}/replay/${row.sid}`;
+    expect((await call("GET", replay, undefined, student)).status).toBe(401);
+    expect((await call("GET", replay, undefined, { "x-forge-owner": (await makeClass()).token })).status).toBe(404);
+    const evidence = await call("GET", replay, undefined, teacher);
+    expect(evidence.body).toMatchObject({ format: "forge-classroom-replay-v1", simulatorVersion: row.simulatorVersion, testVersion: row.testVersion, starter, project: solved("or"), spec, locked: ["a", "b", "y"], result: row.result });
+    expect(evidence.text).not.toContain("Private name");
+    await shutdown();
+    await boot(null);
+    expect((await call("GET", replay, undefined, teacher)).body).toEqual(evidence.body);
+    expect((await call("POST", path + "/submit", { name: "A", device: STUDENT_A, project: solved(), claimed: { score: 4 } })).status).toBe(503);
+    expect((await call("GET", path + "/mine", undefined, student)).body.count).toBe(1);
+    expect((await call("POST", `/api/classes/${cls.id}/assignments`, { title: "Private", starter, spec, privateTests: true }, teacher)).status).toBe(409);
+  });
+
+  it("keeps the earlier submission and grade if the grader goes offline", async () => {
+    let available = true, budget = false;
+    await boot((...args) => {
+      if (budget) return { error: "budget", score: 0 };
+      if (!available) throw new Error("grading interrupted");
+      return stubGrader(...args);
+    });
+    const { cls, token } = await makeClass();
+    const a = await makeAssignment(token, cls.id);
+    const path = `/api/assignments/${a.code}`, device = STUDENT_A;
+    expect((await call("POST", path + "/submit", { device, name: "Ana", project: solved() })).status).toBe(200);
+    available = false;
+    expect((await call("POST", path + "/submit", { device, name: "Ana", project: solved("or") })).status).toBe(503);
+    budget = true;
+    const limited = await call("POST", path + "/submit", { device, name: "Ana", project: solved("or") });
+    expect(limited).toMatchObject({ status: 503, body: { error: "grade_budget" } });
+    expect((await call("GET", path + "/mine", undefined, { "x-forge-device": device })).body)
+      .toMatchObject({ count: 1, project: solved(), result: { score: 4 } });
+  });
+
+  it("replaces a teacher key for every class atomically and survives a restart", async () => {
+    await boot();
+    const { token, cls } = await makeClass();
+    const first = { "x-forge-owner": token };
+    expect((await call("POST", "/api/classes", { name: "Second" }, first)).status).toBe(201);
+    const rotate = (headers: Record<string, string>) => call("POST", "/api/classes/rotate-key", { confirm: true }, headers);
+    expect((await call("POST", "/api/classes/rotate-key", {}, first)).status).toBe(400);
+    const simultaneous = await Promise.all([rotate(first), rotate(first)]);
+    expect(simultaneous.filter(response => response.status === 200)).toHaveLength(1);
+    const second = { "x-forge-owner": simultaneous.find(response => response.status === 200)!.body.ownerToken };
+    await shutdown();
+    await boot();
+    expect((await call("GET", "/api/classes", undefined, second)).body.classes).toHaveLength(2);
+    expect((await call("GET", "/api/classes", undefined, first)).status).toBe(401);
+    const third = { "x-forge-owner": (await rotate(second)).body.ownerToken };
+    expect((await call("GET", `/api/classes/${cls.id}`, undefined, second)).status).toBe(401);
+    expect((await call("POST", "/api/classes", { name: "Stale key" }, second)).status).toBe(401);
+    expect((await call("GET", "/api/classes", undefined, third)).body.classes).toHaveLength(2);
+    const keys = await readFile(join(dir, "teacher-keys.json"), "utf8");
+    for (const key of [token, second["x-forge-owner"], third["x-forge-owner"]]) expect(keys).not.toContain(key);
+  });
+
+  it("removes only classes whose instructor selected an expiration date", async () => {
+    await boot();
+    const { cls, token } = await makeClass("Preserved");
+    const owner = { "x-forge-owner": token };
+    expect((await call("POST", "/api/classes", { name: "Past", retainUntil: clock }, owner)).status).toBe(400);
+    const expires = clock + 60_000;
+    const created = (await call("POST", "/api/classes", { name: "Expire", retainUntil: expires }, owner)).body.class;
+    const a = await makeAssignment(token, created.id);
+    const path = `/api/assignments/${a.code}`;
+    expect((await call("GET", path)).body.retainUntil).toBe(expires);
+    expect((await call("PUT", path, { due: expires }, owner)).body.error).toBe("due_after_retention");
+    expect((await call("POST", path + "/submit", { name: "A", device: STUDENT_A, project: solved() })).status).toBe(200);
+    const sid = (await call("GET", path + "/submissions", undefined, owner)).body.rows[0].sid;
+    clock = expires;
+    expect((await call("GET", path)).status).toBe(404);
+    for (const file of [`classes/${created.id}.json`, `assignments/${a.code}.json`, `submissions/${a.code}/${sid}.json`]) {
+      await expect(readFile(join(dir, file))).rejects.toMatchObject({ code: "ENOENT" });
+    }
+    await shutdown();
+    await boot();
+    expect((await call("GET", "/api/classes", undefined, owner)).body.classes).toEqual([cls]);
+  });
+
+  it("trusts only school identities in managed mode and binds submissions across devices", async () => {
+    const key = "trusted-proxy-key-for-identity-test";
+    const origin = "https://school.example";
+    await boot(stubGrader, { classroomProxyKey: key, corsOrigins: [origin] });
+    expect(() => configFromEnv({ FORGE_CLASSROOM_PROXY_KEY: key })).toThrow(/explicit/);
+    const teacher = { "x-forge-proxy-key": key, "x-forge-subject": "issuer:faculty", "x-forge-role": "teacher", origin };
+    const student = { ...teacher, "x-forge-subject": "issuer:student", "x-forge-role": "student" };
+    expect((await call("GET", "/api/classes/session", undefined, student)).body).toMatchObject({ managed: true, teacher: false });
+    expect((await call("GET", "/api/classes", undefined, { "x-forge-owner": STUDENT_A })).status).toBe(401);
+    expect((await call("GET", "/api/classes", undefined, { ...teacher, origin: "https://elsewhere.example" })).status).toBe(403);
+    expect((await call("POST", "/api/classes", { name: "Test" }, student)).status).toBe(403);
+    const result = (await call("POST", "/api/classes", { name: "Managed" }, teacher)).body;
+    expect(result.ownerToken).toBeUndefined();
+    const a = (await call("POST", `/api/classes/${result.class.id}/assignments`, { title: "T", starter, spec: andSpec }, teacher)).body;
+    const path = `/api/assignments/${a.code}`;
+    expect((await call("GET", path)).status).toBe(401);
+    expect((await call("POST", path + "/submit", { device: STUDENT_A, name: "Ana", project: solved() }, student)).status).toBe(200);
+    expect((await call("GET", path + "/mine", undefined, { ...student, "x-forge-device": STUDENT_B })).body.result.score).toBe(4);
+    expect((await call("GET", path + "/mine", undefined, { ...student, "x-forge-subject": "issuer:other", "x-forge-device": STUDENT_A })).status).toBe(404);
+    expect((await call("GET", path + "/submissions", undefined, student)).status).toBe(403);
   });
 });

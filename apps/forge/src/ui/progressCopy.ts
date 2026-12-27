@@ -22,14 +22,6 @@ const copy = {
   items: ["Workshop items delivered", "Itens entregues na oficina", "Objets livrés à l’atelier", "वर्कशॉप में पहुँचाई चीज़ें", "工作坊交付件數", "工坊交付件数"],
   ofTotal: ["of {total}", "de {total}", "sur {total}", "{total} में से", "共 {total}", "共 {total}"],
   next: ["Up next", "A seguir", "À suivre", "अगला", "下一步", "下一步"],
-  breakdown: [
-    "{done}/{total} circuits + {fixed}/1 repair",
-    "{done}/{total} circuitos + {fixed}/1 conserto",
-    "{done}/{total} circuits + {fixed}/1 réparation",
-    "{done}/{total} सर्किट + {fixed}/1 मरम्मत",
-    "{done}/{total} 個電路 + {fixed}/1 次維修",
-    "{done}/{total} 个电路 + {fixed}/1 次维修",
-  ],
   skills: ["Skills", "Habilidades", "Compétences", "कौशल", "技能", "技能"],
   skillsSub: [
     "Every lesson step, puzzle, CPU program and Workshop order counts once toward its skill.",

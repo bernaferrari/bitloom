@@ -130,7 +130,7 @@ const meets = (a: Box, b: Box) => a.x0 <= b.x1 + PAD && a.x1 >= b.x0 - PAD && a.
 
 /** Changed regions, bucketed so a test only looks at nearby changes. */
 class Dirty {
-  private all: Box[] = [];
+  private all: (Box & { verticalEdge?: boolean })[] = [];
   private cells = new Map<number, Box[]>();
   private static CELL = 64;
   /** Everything is dirty: a plan from scratch. */
@@ -141,7 +141,7 @@ class Dirty {
   addAll(other: Dirty) {
     for (const b of other.all) this.add(b);
   }
-  add(b: Box | null | undefined) {
+  add(b: (Box & { verticalEdge?: boolean }) | null | undefined) {
     if (!b || this.everything || !Number.isFinite(b.x0)) return;
     this.all.push(b);
     const C = Dirty.CELL;
@@ -162,6 +162,30 @@ class Dirty {
         else this.cells.set(k, [b]);
       }
   }
+  /**
+   * A changed body or lane between two branch rows can affect only the vertical
+   * runs crossing its columns, plus neighbours used by nearNodes. If the old
+   * winner was untouched, it still beats every other untouched column. Edits
+   * along a branch, or to the winner itself, require the full search.
+   */
+  alternatives(t: Trunk, memo: TrunkMemo): Set<number> | undefined {
+    if (this.all.length > 32 || !Number.isInteger(t.lo) || !Number.isInteger(t.hi) || t.hi - t.lo < 16) return;
+    const candidates = new Set([memo.pick]);
+    for (const d of this.all) {
+      if (!meets(d, memo.foot)) continue;
+      // A horizontally translated body can only change a horizontal overlap
+      // if one of the run's two endpoints crosses a moving vertical edge.
+      const touchesEnd = (p: Vec) => p.y >= d.y0 - PAD && p.y <= d.y1 + PAD &&
+        (!d.verticalEdge || (p.x >= d.x0 - PAD && p.x <= d.x1 + PAD));
+      if (touchesEnd(t.a) || t.reqs.some(r => touchesEnd(r.b))) return;
+      const lo = Math.max(t.lo, Math.ceil(d.x0 - PAD));
+      const hi = Math.min(t.hi, Math.floor(d.x1 + PAD));
+      if ((lo <= memo.pick && memo.pick <= hi) || hi - lo > 16) return;
+      for (let x = lo; x <= hi; x++) candidates.add(x);
+    }
+    return candidates;
+  }
+
   hits(b: Box): boolean {
     if (this.everything) return true;
     if (!this.all.length) return false;
@@ -196,11 +220,11 @@ interface ReqMemo {
 
 interface TrunkMemo {
   reqs: RouteReq[];
+  nodeRows: number[];
+  nodeSpans?: { y: number; x0: number; x1: number }[];
   pick: number;
   /** Where its runs lie at that column (what it occupies and what its own checks look at). */
   foot: Box;
-  /** Everything the column choice looked at: the runs of every column it inspected. */
-  query: Box;
   blocked: boolean;
   junctions: RoutePlan["junctions"];
   routes: Vec[][];
@@ -232,7 +256,7 @@ interface PlanState {
   hopList: Hop[] | null;
   /** The plan this one was made from, while its crossings can still be reused. */
   prev: PlanState | null;
-  steady: Set<string> | null;
+  steady: { has(id: string): boolean } | null;
   order: Map<string, number>;
   trunkOrder: string[];
 }
@@ -260,10 +284,11 @@ interface Trunk {
   y0: number;
   y1: number;
   memo?: TrunkMemo;
+  nodeSpans?: TrunkMemo["nodeSpans"];
   nodeRows: number[];
 }
 
-export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = [], prev?: RoutePlan | null, opts: { settle?: boolean } = {}): RoutePlan {
+export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = [], prev?: RoutePlan | null, opts: { settle?: boolean; detourBudgetMs?: number } = {}): RoutePlan {
   const old = prev ? STATE.get(prev) : undefined;
   const routes = new Map<string, Vec[]>();
   const junctions: RoutePlan["junctions"] = [];
@@ -273,7 +298,8 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
 
   // What moved since the previous plan: part bodies first.
   const bodyDirty = new Dirty(!old);
-  if (old) diffObstacles(old.obstacles, obstacles, bodyDirty);
+  const laneDirty = new Dirty(!old);
+  if (old) diffObstacles(old.obstacles, obstacles, bodyDirty, laneDirty);
 
   /** Automatic routes that still cut through a part; they get a detour search at the end. */
   const blocked: RouteReq[] = [];
@@ -295,7 +321,7 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
       if (cat === "body" || cat === "manual" || cat === "plain") {
         const hit = cat === "plain" && (bodyDirty.hits(boxOf(known.pts)) ? bodies.size > 0 && bodies.hits(known.pts) : known.blocked);
         routes.set(r.id, known.pts);
-        reqMemo.set(r.id, { req: r, cat, pts: known.pts, blocked: hit });
+        reqMemo.set(r.id, hit === known.blocked ? known : { req: r, cat, pts: known.pts, blocked: hit });
         if (hit) blocked.push(r);
         continue;
       }
@@ -352,28 +378,29 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
     const lo = dir > 0 ? a.x + 1 : near + 1;
     const hi = dir > 0 ? near - 1 : a.x - 1;
     const x = Math.round((a.x + near) / 2);
-    const t: Trunk = { src, reqs: list, a, dir, x, lo, hi, y0, y1, nodeRows: nodeRows({ a, reqs: list, y0, y1 }) };
     const m = old?.trunks.get(src);
-    if (m && m.reqs.length === list.length && m.reqs.every((q, i) => sameReq(q, list[i]!))) t.memo = m;
-    trunks.push(t);
+    const memo = m && m.reqs.length === list.length && m.reqs.every((q, i) => sameReq(q, list[i]!)) ? m : undefined;
+    trunks.push({ src, reqs: list, a, dir, x, lo, hi, y0, y1, memo,
+      nodeRows: memo?.nodeRows ?? nodeRows({ a, reqs: list, y0, y1 }) });
   }
 
   // Incremental column choice is exact only when neither plan untangled lanes (that pass is global).
   const untangled = trunks.length <= SWAP_LIMIT;
   const inc = !!old && !untangled && !old.untangled;
-  const laneDirty = new Dirty(!inc);
   // Lanes: two signals never share a column where their spans overlap, and never run along the same
   // row (a trunk's stub and branches are horizontal runs too). Each trunk takes the overlap-free column
   // closest to its ideal spot; longer trunks choose first.
   trunks.sort((p, q) => q.y1 - q.y0 - (p.y1 - p.y0) || p.a.y - q.a.y);
   /** Trunks that kept their place in the choosing order: their changes only matter to later trunks. */
-  let steadyTrunks = new Set<string>();
+  let steadyTrunks: { has(key: string): boolean } = new Set<string>();
   if (inc) {
-    laneDirty.addAll(bodyDirty);
-    const at = new Map(old.trunkOrder.map((src, i) => [src, i]));
-    steadyTrunks = longestInOrder(trunks.map((t) => t.src), at);
-    const present = new Set(trunks.map((t) => t.src));
-    for (const [src, m] of old.trunks) if (!present.has(src) || !steadyTrunks.has(src)) laneDirty.add(m.foot);
+    if (trunks.length === old.trunkOrder.length && trunks.every((t, i) => t.src === old.trunkOrder[i])) {
+      steadyTrunks = old.trunks;
+    } else {
+      const at = new Map(old.trunkOrder.map((src, i) => [src, i]));
+      steadyTrunks = longestInOrder(trunks.map((t) => t.src), at);
+      for (const [src, m] of old.trunks) if (!steadyTrunks.has(src)) laneDirty.add(m.foot);
+    }
   }
   const cols = new Map<number, { y0: number; y1: number }[]>();
   const rows = new Map<number, { x0: number; x1: number }[]>();
@@ -453,29 +480,21 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
           for (const nx of nodeRowsAt.get(h.y + dy) ?? []) if (nx > h.x0 + EPS && nx < h.x1 - EPS && spans(cols.get(nx), h.y)) n++;
     return n;
   };
-  const queries = new Map<Trunk, Box>();
+  // Facing pins bound every candidate column, so the footprint also bounds every lane query.
   for (const t of trunks) {
     const m = t.memo;
     let pick: number;
-    if (inc && m && !laneDirty.hits(m.query)) {
+    if (inc && m && !laneDirty.hits(m.foot)) {
       pick = m.pick;
-      queries.set(t, m.query);
     } else {
-      // The choice depends only on the columns it inspects; remember them for the next plan.
-      let cmin = Infinity,
-        cmax = -Infinity,
-        n = 0;
+      let n = 0;
+      const candidates = inc && m ? laneDirty.alternatives(t, m) : undefined;
       let fast: ((column: number) => number) | null = null;
       pick = chooseRouteColumn(t.lo, t.hi, t.x, (column) => {
-        if (column < cmin) cmin = column;
-        if (column > cmax) cmax = column;
         // Scanning far for a free lane: count with sorted intervals instead of walking every run.
-        if (!fast && (++n > 3 || t.reqs.length > 8)) fast = columnCost(t, cols, rows, bodies);
+        if (!candidates && !fast && (++n > 3 || t.reqs.length > 8)) fast = columnCost(t, cols, rows, bodies);
         return fast ? fast(column) : overlaps(t, column) + bodyCost(t, column) * 0.4;
-      }, (column) => nearNodes(t, column) * NEAR_NODE);
-      const f = footOf(t, Number.isFinite(cmin) ? cmin : pick);
-      const g = footOf(t, Number.isFinite(cmax) ? cmax : pick);
-      queries.set(t, { x0: Math.min(f.x0, g.x0), y0: f.y0, x1: Math.max(f.x1, g.x1), y1: f.y1 });
+      }, (column) => nearNodes(t, column) * NEAR_NODE, candidates);
       if (inc && (!m || m.pick !== pick)) {
         // What later trunks see differently: only the lane entries that appeared or vanished.
         const before = old.trunks.get(t.src);
@@ -484,11 +503,24 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
       }
     }
     t.x = pick;
-    const branches = t.nodeRows.length ? runs(t, pick) : [];
-    for (const y of t.nodeRows) {
-      const row = branches.filter((h) => same(h.y, y));
-      add(nodes, pick, { y, x0: Math.min(...row.map((h) => h.x0)), x1: Math.max(...row.map((h) => h.x1)) });
-      add(nodeRowsAt, y, pick);
+    if (t.nodeRows.length) {
+      // Projecting each branch back onto each junction row is quadratic on
+      // wide buses. Reuse the extents when neither pin positions nor lane moved.
+      const previous = t.memo?.pick === pick ? t.memo : undefined;
+      const spans = previous?.nodeSpans ?? t.nodeRows.map(y => {
+        let x0 = pick, x1 = pick;
+        if (same(t.a.y, y)) { x0 = Math.min(x0, t.a.x); x1 = Math.max(x1, t.a.x); }
+        for (const { b } of t.reqs) if (same(b.y, y)) {
+          x0 = Math.min(x0, b.x);
+          x1 = Math.max(x1, b.x);
+        }
+        return { y, x0, x1 };
+      });
+      t.nodeSpans = spans;
+      for (const span of spans) {
+        add(nodes, pick, span);
+        add(nodeRowsAt, span.y, pick);
+      }
     }
     add(cols, pick, { y0: t.y0, y1: t.y1 });
     add(rows, t.a.y, { x0: Math.min(t.a.x, pick), x1: Math.max(t.a.x, pick) });
@@ -506,14 +538,18 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
     const m = t.memo && t.memo.pick === pick ? t.memo : undefined;
     const foot = m ? m.foot : footOf(t, pick);
     const pts = m ? m.routes : t.reqs.map((r) => tidy([r.a, { x: pick, y: r.a.y }, { x: pick, y: r.b.y }, r.b]));
-    t.reqs.forEach((r, i) => routes.set(r.id, pts[i]!));
     // A trunk that had to share a column or row with another signal would look connected to it:
     // send it to the detour search, which keeps lanes apart.
     const isBlocked = inc && m && !laneDirty.hits(foot) ? m.blocked : bodyCost(t, pick) > 0 || overlaps(t, pick) > countSelf(t, pick)
       || (!!fixed && conflictsWithTrack(t, pick, runs(t, pick), fixed));
-    const memo: TrunkMemo = { reqs: t.reqs, pick, foot, query: queries.get(t) ?? foot, blocked: isBlocked, junctions: m && !isBlocked ? m.junctions : [], routes: pts };
+    const memo: TrunkMemo = m && m.blocked === isBlocked ? m :
+      { reqs: t.reqs, nodeRows: t.nodeRows, nodeSpans: untangled ? undefined : t.nodeSpans, pick, foot, blocked: isBlocked, junctions: [], routes: pts };
     trunkMemo.set(t.src, memo);
-    t.reqs.forEach((r, i) => reqMemo.set(r.id, { req: r, cat: "trunk", pts: pts[i]!, blocked: isBlocked }));
+    for (let i = 0; i < t.reqs.length; i++) {
+      const r = t.reqs[i]!;
+      routes.set(r.id, pts[i]!);
+      reqMemo.set(r.id, memo === m ? old!.reqs.get(r.id)! : { req: r, cat: "trunk", pts: pts[i]!, blocked: isBlocked });
+    }
     if (isBlocked) {
       blocked.push(...t.reqs);
       continue;
@@ -523,20 +559,30 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
     junctions.push(...memo.junctions);
   }
 
-  const srcOf = new Map<string, string>();
-  for (const r of reqs) srcOf.set(r.id, r.src);
-  const order = new Map<string, number>();
-  for (const id of routes.keys()) order.set(id, order.size);
+  // Dragging a component usually preserves connectivity and drawing order.
+  const srcOf = old && old.srcOf.size === reqs.length && reqs.every(r => old.srcOf.get(r.id) === r.src)
+    ? old.srcOf : new Map(reqs.map(r => [r.id, r.src]));
+  let sameOrder = old?.order.size === routes.size;
+  if (old && sameOrder) {
+    let i = 0;
+    for (const id of routes.keys()) {
+      if (old.order.get(id) !== i++) { sameOrder = false; break; }
+    }
+  }
+  const order = sameOrder ? old!.order : new Map<string, number>();
+  if (!sameOrder) for (const id of routes.keys()) order.set(id, order.size);
   // The segment index is updated in place; a second plan from the same predecessor builds its own.
   const index = old && old.index.owner === old ? old.index : new SegmentIndex();
   // Wires whose occupancy changed (moved, re-sourced, or now/no longer detoured) for the detour search.
-  const redo = new Set(blocked.map((r) => r.id));
+  const redo = old && old.redo.size === blocked.length && blocked.every(r => old.redo.has(r.id))
+    ? old.redo : new Set(blocked.map((r) => r.id));
   const routeDirty = new Dirty(!old);
   // Wires that kept their place in route order (the others change who owns a shared lane or crossing).
-  const steady = old ? longestInOrder([...routes.keys()], old.order) : null;
+  const steady = !old ? null : sameOrder ? old.order : longestInOrder(routes.keys(), old.order);
   if (old) {
     for (const [id, pts] of routes) {
       const was = old.routes.get(id);
+      if (sameOrder && index === old.index && was === pts && srcOf === old.srcOf && redo === old.redo) continue;
       const wasRedo = old.redo.has(id);
       const isRedo = redo.has(id);
       if (isRedo && wasRedo) continue;
@@ -544,11 +590,13 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
         if (was) routeDirty.add(boxOf(was));
         if (!isRedo) routeDirty.add(boxOf(pts));
       } else if (!samePts(was, pts)) coverageDiff(was, pts, false, (b) => routeDirty.add(b));
+      // Detours need an up-to-date index of the non-detoured routes.
+      if (!isRedo) index.set(id, pts, srcOf.get(id));
     }
-    for (const [id, was] of old.routes) if (!routes.has(id)) routeDirty.add(boxOf(was));
-    // Detoured wires read occupancy from every route that is not itself being detoured.
-    for (const [id, pts] of routes) if (!redo.has(id)) index.set(id, pts, srcOf.get(id));
-    for (const id of Array.from(index.ids())) if (!routes.has(id)) index.delete(id);
+    for (const [id, was] of old.routes) if (!routes.has(id)) {
+      routeDirty.add(boxOf(was));
+      index.delete(id);
+    }
   } else for (const [id, pts] of routes) if (!redo.has(id)) index.set(id, pts, srcOf.get(id));
 
   const detours = new Map<string, DetourMemo>();
@@ -556,11 +604,14 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
     const detourDirty = new Dirty(!old);
     detourDirty.addAll(bodyDirty);
     detourDirty.addAll(routeDirty);
-    detour(blocked, routes, junctions, bodies, srcOf, order, redo, index, old?.detours, detourDirty, detours, !!old, !!opts.settle);
+    detour(blocked, routes, junctions, bodies, srcOf, order, redo, index, old?.detours, detourDirty, detours, !!old, !!opts.settle, opts.detourBudgetMs);
   }
 
   // Final routes into the index. Crossings are only needed by some views: they are found on first use.
-  for (const [id, pts] of routes) index.set(id, pts, srcOf.get(id));
+  for (const id of redo) {
+    const pts = routes.get(id)!;
+    if (old?.index !== index || srcOf !== old.srcOf || old.routes.get(id) !== pts) index.set(id, pts, srcOf.get(id));
+  }
   const state: PlanState = { reqs: reqMemo, trunks: trunkMemo, untangled, detours, redo, obstacles, routes, srcOf, index, hops: null, hopList: null, prev: old ?? null, steady, order, trunkOrder: trunks.map((t) => t.src) };
   // Only a direct successor reuses crossings, so plans never hold on to a chain of predecessors.
   if (old) old.prev = null;
@@ -579,15 +630,36 @@ export function planRoutes(reqs: RouteReq[], obstacles: readonly WireBody[] = []
   return plan;
 }
 
+/** Candidate route IDs in grid coordinates. A successor can take ownership
+ * of the segment index. Never return its wires for an older frame. */
+export function nearbyRouteIds(plan: RoutePlan, box: Box): Set<string> | undefined {
+  const state = STATE.get(plan);
+  if (!state || state.index.owner !== state) return;
+  const ids = new Set<string>();
+  for (const segment of state.index.query(box)) ids.add(segment.id);
+  return ids;
+}
+
 /** Regions where part bodies appeared, vanished or moved. */
-function diffObstacles(before: readonly WireBody[], after: readonly WireBody[], dirty: Dirty) {
+function diffObstacles(before: readonly WireBody[], after: readonly WireBody[], dirty: Dirty, lanes: Dirty) {
   if (before === after) return;
   if (before.length === after.length) {
     for (let i = 0; i < after.length; i++) {
       const p = before[i]!, q = after[i]!;
       if (!sameBody(p, q)) {
-        dirty.add(bodyBox(p));
-        dirty.add(bodyBox(q));
+        const was = bodyBox(p), now = bodyBox(q);
+        dirty.add(was);
+        dirty.add(now);
+        if (was.y0 === now.y0 && was.y1 === now.y1) {
+          for (const side of ["x0", "x1"] as const) {
+            if (was[side] === now[side]) continue;
+            lanes.add({ x0: Math.min(was[side], now[side]), x1: Math.max(was[side], now[side]),
+              y0: was.y0, y1: was.y1, verticalEdge: true });
+          }
+        } else {
+          lanes.add(was);
+          lanes.add(now);
+        }
       }
     }
     return;
@@ -609,6 +681,7 @@ function diffObstacles(before: readonly WireBody[], after: readonly WireBody[], 
       dirty.add(bodyBox(b));
     }
   }
+  lanes.addAll(dirty);
 }
 
 /** Sorted interval ends for counting how many intervals a run overlaps, exactly as the direct tests do. */
@@ -1321,11 +1394,12 @@ function detour(
   out: Map<string, DetourMemo>,
   incremental: boolean,
   settle = false,
+  limit = planTuning.detourBudgetMs,
 ) {
   let spent = 0;
   let searches = 0;
   // A re-plan during a drag gets a frame's share; a plan from scratch gets the whole budget.
-  const budget = incremental && !settle ? Math.min(planTuning.detourBudgetMs, planTuning.dragDetourBudgetMs) : planTuning.detourBudgetMs;
+  const budget = incremental && !settle ? Math.min(limit, planTuning.dragDetourBudgetMs) : limit;
   // Earlier detours in this plan occupy lanes too, in the order they were found.
   const found: { id: string; pts: Vec[]; box: Box }[] = [];
   /** Occupancy near one search: routes not being detoured (in route order), then earlier detours. */
@@ -1631,12 +1705,6 @@ class SegmentIndex {
   private byId = new Map<string, { pts: readonly Vec[]; src: string | undefined; segs: Seg[]; keys: number[] }>();
   private q = 0;
   private static CELL = 16;
-  ids() {
-    return this.byId.keys();
-  }
-  get(id: string) {
-    return this.byId.get(id);
-  }
   set(id: string, pts: readonly Vec[], src: string | undefined) {
     const had = this.byId.get(id);
     if (had && had.pts === pts && had.src === src) return;
@@ -1781,7 +1849,7 @@ function crossingsOf(state: PlanState): Hop[] {
   return list;
 }
 
-function hopsFor(routes: Map<string, Vec[]>, srcOf: Map<string, string>, order: Map<string, number>, index: SegmentIndex, old: PlanState | undefined, kept: Set<string> | null) {
+function hopsFor(routes: Map<string, Vec[]>, srcOf: Map<string, string>, order: Map<string, number>, index: SegmentIndex, old: PlanState | undefined, kept: PlanState["steady"]) {
   const byWire = new Map<string, Hop[]>();
   // Wires whose vertical runs (or signal, or order among wires) changed: horizontals near them recount.
   let stale: Set<string> | null = null;
@@ -1890,13 +1958,21 @@ function entryDiff(p: ReturnType<typeof entries>, q: ReturnType<typeof entries>,
   const diff = (a0: number, a1: number, b0: number, b1: number, box: (lo: number, hi: number) => Box) => {
     if (a0 === b0 && a1 === b1) return;
     // Overlapping one interval but not the other means touching their symmetric difference.
-    add(box(Math.min(a0, b0), Math.max(a0, b0)));
-    add(box(Math.min(a1, b1), Math.max(a1, b1)));
+    if (a0 !== b0) add(box(Math.min(a0, b0), Math.max(a0, b0)));
+    if (a1 !== b1) add(box(Math.min(a1, b1), Math.max(a1, b1)));
   };
   if (p.x !== q.x) {
     add({ x0: p.x, y0: p.y0, x1: p.x, y1: p.y1 });
     add({ x0: q.x, y0: q.y0, x1: q.x, y1: q.y1 });
   } else diff(p.y0, p.y1, q.y0, q.y1, (lo, hi) => ({ x0: p.x, y0: lo, x1: p.x, y1: hi }));
+  // A horizontal drag often changes just one end of a long branch.
+  if (p.rows.length === q.rows.length && p.rows.every((r, i) => r.y === q.rows[i]!.y)) {
+    for (let i = 0; i < p.rows.length; i++) {
+      const a = p.rows[i]!, b = q.rows[i]!;
+      diff(a.x0, a.x1, b.x0, b.x1, (x0, x1) => ({ x0, x1, y0: a.y, y1: a.y }));
+    }
+    return;
+  }
   const key = (r: { y: number; x0: number; x1: number }) => `${r.y},${r.x0},${r.x1}`;
   const count = new Map<string, number>();
   for (const r of p.rows) count.set(key(r), (count.get(key(r)) ?? 0) + 1);

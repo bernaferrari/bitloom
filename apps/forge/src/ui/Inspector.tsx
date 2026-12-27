@@ -1,3 +1,4 @@
+import { labText } from "./labText";
 import {arrangeCircuit} from "../model/arrange";
 import {PackageDesigner} from "./PackageDesigner";
 import {WideInput,FieldEditor} from "./BusTools";
@@ -32,7 +33,8 @@ import {
   enterChip,
   exitChip,
   rotateSelection,
-  pruneDanglingWires,
+  setProperties,
+  moveChipPin,
   setLabel,
   setProp,
   toast,
@@ -126,14 +128,6 @@ export function CircuitInspector() {
   const level = levelById(project.levelId);
   const isChip = !!circuit.isChip;
   const { inputs, outputs } = chipBoundary(circuit);
-  const movePin = (side: "inputs" | "outputs", index: number, direction: number) => {
-    const order = { inputs: inputs.map(pin => pin.partId), outputs: outputs.map(pin => pin.partId) };
-    const target = index + direction;
-    if (target < 0 || target >= order[side].length) return;
-    [order[side][index], order[side][target]] = [order[side][target]!, order[side][index]!];
-    commit(current => ({ ...current, pinOrder: order }));
-  };
-
   return (
     <div className="insp">
       <div className="insp-head">
@@ -154,8 +148,8 @@ export function CircuitInspector() {
       </div>
 
       {!level && !project.workshop && circuit.parts.length>1 && <section className="insp-section">
-        <button className="btn" onClick={()=>{commit(arrangeCircuit);requestFit()}}>Arrange by signal flow</button>
-        <p className="hint">Align logic from left to right and reroute wires. Undo restores the layout.</p>
+        <button className="btn" onClick={()=>{commit(arrangeCircuit);requestFit()}}>{labText(locale, "Arrange by signal flow")}</button>
+        <p className="hint">{labText(locale, "Align logic from left to right and reroute wires. Undo restores the layout.")}</p>
       </section>}
       <details className="insp-section cs-circuit-stats" open>
         <summary>{workbenchEntryCopy(locale, "stats")}</summary>
@@ -229,7 +223,7 @@ export function CircuitInspector() {
               {([ ["inputs", inputs], ["outputs", outputs] ] as const).map(([side, pins]) => pins.map((pin, index) => <div key={pin.partId}>
                 <span>{side === "inputs" ? "→ " : ""}{pin.label}{side === "outputs" ? " →" : ""}</span>
                 <code>{pin.width} bit{pin.width > 1 ? "s" : ""}</code>
-                <div className="cs-pin-order"><button type="button" className="icon-btn" disabled={index === 0} aria-label={`${locale === "pt" ? "Mover para cima" : "Move up"}: ${pin.label}`} onClick={() => movePin(side, index, -1)}>↑</button><button type="button" className="icon-btn" disabled={index === pins.length - 1} aria-label={`${locale === "pt" ? "Mover para baixo" : "Move down"}: ${pin.label}`} onClick={() => movePin(side, index, 1)}>↓</button></div>
+                <div className="cs-pin-order"><button type="button" className="icon-btn" disabled={index === 0} aria-label={`${locale === "pt" ? "Mover para cima" : "Move up"}: ${pin.label}`} onClick={() => moveChipPin(side, index, -1)}>↑</button><button type="button" className="icon-btn" disabled={index === pins.length - 1} aria-label={`${locale === "pt" ? "Mover para baixo" : "Move down"}: ${pin.label}`} onClick={() => moveChipPin(side, index, 1)}>↓</button></div>
               </div>))}
             </div>
             <p className="hint">{locale === "pt" ? "A ordem dos pinos altera a aparência de todas as instâncias; as conexões lógicas são preservadas." : "Pin order changes every instance’s appearance; logical connections stay intact."}</p>
@@ -887,14 +881,13 @@ function PartTruth({ part }: { part: Part }) {
 /** The intersection of compatible property specs; one edit is one undo step for the selection. */
 function SharedProperties({ parts }: { parts: Part[] }) {
   const locale = useStore(editor, state => state.locale);
-  const ids = new Set(parts.map(part => part.id));
+  const ids = new Set(parts.filter(part => !part.locked).map(part => part.id));
   const specs = (LIBRARY[parts[0]!.kind]?.props ?? []).filter(spec => spec.key !== "data" && parts.every(part => {
     const other = LIBRARY[part.kind]?.props?.find(candidate => candidate.key === spec.key);
     return other && JSON.stringify(other) === JSON.stringify(spec);
   }));
   const apply = (key: string, value: number | string | boolean) => {
-    commit(circuit => ({ ...circuit, parts: circuit.parts.map(part => ids.has(part.id) && !part.locked ? { ...part, props: { ...part.props, [key]: value } } : part) }));
-    pruneDanglingWires();
+    setProperties(ids, key, value);
   };
   if (!specs.length) return null;
   return <section className="insp-section cs-shared-properties"><h4>{inspectorText(locale, "sharedProps")}</h4>{specs.map(spec => {

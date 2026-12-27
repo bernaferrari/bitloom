@@ -1,3 +1,4 @@
+import { useLabText } from "./labText";
 import { useState, useSyncExternalStore } from "react";
 import type { Part } from "../model/types";
 import { MIPS_FIELDS, parseFields } from "../model/datapath";
@@ -7,6 +8,7 @@ import { propsOf } from "../model/library";
 import { wordText } from "../render/wordSignal";
 
 export function WideInput({ part, bits }: { part: Part; bits: number }) {
+  const { say } = useLabText();
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const net = engine.netAt(part.id, "o", "out");
   const value = wordText({ v: engine.v[net] ?? 0, u: 0, high: engine.high[net] }, bits);
@@ -28,9 +30,7 @@ export function WideInput({ part, bits }: { part: Part; bits: number }) {
   }
   return (
     <section className="insp-section">
-      <label>
-        Input word
-        <input
+      <label>{say("Input word")}<input
           className="field"
           value={draft ?? value}
           aria-invalid={error}
@@ -46,15 +46,14 @@ export function WideInput({ part, bits }: { part: Part; bits: number }) {
         />
       </label>
       <p className="hint">
-        {error
-          ? "Enter a value that fits " + bits + " bits."
-          : "Decimal, 0x hex, 0b binary or 0o octal"}
+        {error ? say("Enter a value that fits {bits} bits.", { bits }) : say("Decimal, 0x hex, 0b binary or 0o octal")}
       </p>
     </section>
   );
 }
 
 export function FieldEditor({ part }: { part: Part }) {
+  const { say } = useLabText();
   const props = propsOf(part);
   const [draft, setDraft] = useState(String(props.fields));
   const [bits, setBits] = useState(Number(props.bits));
@@ -76,7 +75,7 @@ export function FieldEditor({ part }: { part: Part }) {
   }
   return (
     <section className="insp-section" data-field-editor="">
-      <h4>Bus fields</h4>
+      <h4>{say("Bus fields")}</h4>
       <div className="actions">
         <button
           className="btn"
@@ -93,22 +92,16 @@ export function FieldEditor({ part }: { part: Part }) {
             setBits(24);
             setDraft("R=23:16 G=15:8 B=7:0");
           }}
-        >
-          RGB
-        </button>
+        >RGB</button>
         <button
           className="btn"
           onClick={() => {
             setBits(32);
             setDraft("A=31:24 B=23:16 C=15:8 D=7:0");
           }}
-        >
-          Bytes
-        </button>
+        >{say("Bytes")}</button>
       </div>
-      <label>
-        Input bits{" "}
-        <input
+      <label>{say("Input bits")}{" "}<input
           className="field"
           type="number"
           min="1"
@@ -117,9 +110,7 @@ export function FieldEditor({ part }: { part: Part }) {
           onChange={(e) => setBits(+e.target.value)}
         />
       </label>
-      <label>
-        Ranges
-        <textarea
+      <label>{say("Ranges")}<textarea
           className="field"
           rows={4}
           value={draft}
@@ -127,29 +118,19 @@ export function FieldEditor({ part }: { part: Part }) {
         />
       </label>
       <p className="hint">
-        {!rows
-          ? "Use unique names like A=7:4 B=3:0. Bit 0 is the low bit."
-          : missing.length
-            ? "Keep connected output " + missing[0]!.from.pin + " or disconnect it first."
-            : "Ranges may overlap. Single bits use a name like SIGN=31."}
+        {!rows ? say("Use unique names like A=7:4 B=3:0. Bit 0 is the low bit.") : missing.length ? say("Keep connected output {pin} or disconnect it first.", { pin: missing[0]!.from.pin }) : say("Ranges may overlap. Single bits use a name like SIGN=31.")}
       </p>
       {changed ? (
-        <button className="btn primary" disabled={!rows || !!missing.length} onClick={apply}>
-          Apply fields
-        </button>
-      ) : (
-        rows && (
+        <button className="btn primary" disabled={!rows || !!missing.length} onClick={apply}>{say("Apply fields")}</button>
+      ) : (rows && (
           <button
             className="btn"
             onClick={() => {
               commit((c) => expandFields(c, part), { selection: [part.id] });
               requestFit();
             }}
-          >
-            Expand into wires
-          </button>
-        )
-      )}
+          >{say("Expand into wires")}</button>
+        ))}
     </section>
   );
 }

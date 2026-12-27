@@ -247,7 +247,7 @@ function assemblyRows(src: string) {
     }
     if (code) rows.push({ line: i + 1, code });
   }
-  if (!rows.length || rows.length > 256) throw Error("Enter 1 to 256 instructions.");
+  if (!rows.length || rows.length > 256) throw new RangeError("Enter 1 to 256 instructions.");
   return { labels, rows };
 }
 

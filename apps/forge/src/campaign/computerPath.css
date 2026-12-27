@@ -1,0 +1,898 @@
+.cs-path {
+  --pass: color-mix(in srgb, var(--sig-high) 84%, var(--text));
+  --fail: color-mix(in srgb, var(--sig-err) 70%, var(--text));
+  --positive: color-mix(in srgb, var(--sig-high) 9%, var(--panel));
+  --negative: color-mix(in srgb, var(--sig-err) 7%, var(--panel));
+  height: 100%;
+  overflow: auto;
+  background: var(--bg);
+  color: var(--text);
+  user-select: text;
+}
+.cs-path-shell {
+  display: grid;
+  grid-template-columns: 228px minmax(0, 1fr);
+  min-height: calc(100% - 64px);
+  max-width: 1620px;
+  margin: auto;
+}
+.cs-path-shell button:disabled {
+  cursor: default;
+}
+.cs-path-shell :is(button, textarea, select, summary, [tabindex="0"]):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  z-index: 2;
+}
+.cs-path-shell .btn {
+  height: auto;
+  min-height: 42px;
+  white-space: normal;
+  padding: 8px 14px;
+}
+.cs-path-shell :is(h1, h2, p) {
+  margin: 0;
+}
+.cs-path-shell h2 {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.cs-path-rail {
+  padding: 30px 14px;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+}
+.cs-path-rail header,
+.cs-path-rail button,
+.cs-path-meter,
+.cs-path-heading,
+.cs-path-heading [data-save-state],
+.cs-path-unlock,
+.cs-path-repair,
+.cs-path-instruction,
+.cs-path-tools,
+.cs-path-tools button,
+.cs-path-clock,
+.cs-path-checks :is(header, footer, p),
+.cs-path-failure span,
+.cs-path-transfer div,
+.cs-path-prediction div,
+.cs-path-actions {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.cs-path-rail header {
+  padding: 0 9px;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.cs-path-rail header svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.cs-path-meter {
+  padding: 14px 10px 20px;
+  font: 12px var(--mono);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.cs-path-meter progress {
+  width: 100%;
+  height: 5px;
+  border-radius: 3px;
+  border: 0;
+  overflow: hidden;
+  accent-color: var(--accent);
+  background: var(--panel-3);
+}
+.cs-path-meter progress::-webkit-progress-bar {
+  background: var(--panel-3);
+}
+.cs-path-meter progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.cs-path-rail button {
+  text-align: left;
+  position: relative;
+  width: 100%;
+  padding: 8px 9px;
+  min-height: 48px;
+  font-weight: 560;
+  color: var(--text-2);
+  border-radius: 8px;
+}
+.cs-path-rail button:enabled:hover,
+.cs-path-tools button:enabled:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+.cs-path-rail button[aria-current],
+.cs-path-rail button[aria-current]:hover,
+.cs-path-tools button[aria-pressed="true"],
+.cs-path-transfer button[aria-pressed="true"] {
+  color: var(--accent-2);
+  background: var(--accent-bg);
+}
+.cs-path-rail button[aria-current] {
+  font-weight: 680;
+}
+.cs-path-rail button:disabled {
+  font-weight: 450;
+}
+.cs-path-rail nav button > :last-child {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--text-2);
+}
+.cs-path-rail nav button span {
+  width: 27px;
+  height: 27px;
+  flex-shrink: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  font: 12px var(--mono);
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+}
+.cs-path-rail button[data-complete] span {
+  background: var(--positive);
+  color: var(--pass);
+  border-color: currentColor;
+}
+.cs-path-rail button[data-broken] span {
+  background: var(--negative);
+  color: var(--fail);
+  border-color: currentColor;
+}
+.cs-path-rail button[aria-current] span {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+.cs-path-rail nav button:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 22px;
+  top: calc(50% + 14px);
+  height: calc(100% - 28px);
+  width: 1px;
+  background: var(--line-2);
+}
+.cs-path-exits {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.cs-path-exits button {
+  min-height: 42px;
+}
+.cs-path-main {
+  padding: 30px clamp(18px, 2.8vw, 52px) 52px;
+  min-width: 0;
+}
+.cs-path-heading {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.cs-path-heading > :first-child {
+  margin-right: auto;
+}
+.cs-path-heading h1 {
+  font-size: clamp(26px, 2.4vw, 36px);
+  line-height: 1.25;
+  letter-spacing: -0.04em;
+  outline: none;
+}
+.cs-path-heading p {
+  font: 600 12px/1.6 var(--mono);
+  color: var(--accent-2);
+  margin-bottom: 4px;
+}
+.cs-path-heading p span,
+.cs-path-heading [data-save-state] {
+  color: var(--text-2);
+}
+.cs-path-heading [data-save-state] {
+  font-size: 12px;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.cs-path-heading [role="alert"],
+.cs-path-main [role="alert"] {
+  color: var(--fail);
+}
+.cs-path-heading [data-save-state] button,
+.cs-path-instruction button {
+  color: var(--accent-2);
+  font-weight: 600;
+}
+.cs-path-main .cs-path-prompt {
+  max-width: 75ch;
+  margin: 9px 0 20px;
+  color: var(--text-2);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.cs-path-unlock,
+.cs-path-repair,
+.cs-path-main > [role="alert"] {
+  margin-bottom: 14px;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-weight: 600;
+  color: var(--pass);
+  background: var(--positive);
+}
+.cs-path-repair,
+.cs-path-main > [role="alert"] {
+  color: var(--fail);
+  background: var(--negative);
+}
+.cs-path-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(246px, 20vw, 300px);
+  gap: 16px;
+}
+.cs-path-bench,
+.cs-path-checks,
+.cs-path-transfer,
+.cs-path-program,
+.cs-path-prediction {
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+.cs-path-bench {
+  display: flex;
+  flex-direction: column;
+}
+.cs-path-tools {
+  gap: 2px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.cs-path-tools button,
+.cs-path-checks footer button {
+  min-width: 40px;
+  min-height: 40px;
+  justify-content: center;
+  border-radius: 7px;
+  font-weight: 550;
+  color: var(--text-2);
+}
+.cs-path-tools button:disabled,
+.cs-path-checks footer button:disabled {
+  opacity: 0.4;
+}
+.cs-path-tools [data-hint-button] {
+  margin-left: auto;
+  padding: 0 10px;
+  color: var(--accent-2);
+}
+.cs-path-tools [data-wire-list] {
+  padding-inline: 10px;
+  font-size: 13px;
+}
+.cs-path-list {
+  padding: 14px 16px;
+  flex: auto;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.cs-path-list :is(p, small, details li) {
+  color: var(--text-2);
+  line-height: 1.5;
+}
+.cs-path-list fieldset,
+.cs-path-list ul {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+  list-style: none;
+}
+.cs-path-list legend {
+  padding: 14px 0 6px;
+  font-weight: 650;
+}
+.cs-path-list fieldset li {
+  display: grid;
+  grid-template-columns: minmax(145px, 1fr) minmax(160px, 1.35fr) minmax(102px, auto);
+  align-items: center;
+  gap: 9px;
+  border-top: 1px solid var(--line);
+  padding-block: 10px;
+}
+.cs-path-list li[data-highlight] {
+  background: var(--accent-bg);
+  box-shadow: 0 0 0 6px var(--accent-bg);
+}
+.cs-path-list label {
+  font-weight: 600;
+}
+.cs-path-list small {
+  display: block;
+  font-size: 12px;
+}
+.cs-path-list select {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-2);
+  background: var(--canvas);
+  border-radius: 7px;
+  color: var(--text);
+  font: 13px var(--mono);
+}
+.cs-path-list .btn {
+  padding: 7px 10px;
+}
+.cs-path-list summary,
+.cs-path-signals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 44px;
+  border-top: 1px solid var(--line);
+  gap: 10px;
+  padding-block: 6px;
+}
+.cs-path-signals span {
+  font: 14px var(--mono);
+}
+.cs-path-list summary {
+  display: list-item;
+  cursor: pointer;
+  color: var(--accent-2);
+  font-weight: 600;
+  padding-block: 12px;
+}
+.cs-path-list details ul {
+  padding-bottom: 10px;
+}
+@container (max-width: 485px) {
+  .cs-path-list fieldset li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 108px);
+  }
+  .cs-path-list fieldset li > div {
+    grid-column: 1 / -1;
+  }
+  .cs-path-list select {
+    font-size: 16px;
+  }
+}
+.cs-path-board {
+  min-width: 0;
+  min-height: clamp(338px, 42vh, 508px);
+  max-height: max(460px, 66vh);
+  flex: auto;
+  display: grid;
+  background: radial-gradient(circle, var(--line-2) 1px, transparent 1.2px) center / 18px 18px
+    var(--canvas);
+  overflow: auto;
+  overscroll-behavior-x: contain;
+  user-select: none;
+}
+.cs-path-frame {
+  position: relative;
+  margin: auto;
+  width: calc(var(--board-w) * var(--board-zoom));
+  height: calc(var(--board-h) * var(--board-zoom));
+}
+.cs-path-drawing {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: top left;
+  transform: scale(var(--board-zoom));
+  width: var(--board-w);
+  height: var(--board-h);
+}
+.cs-path-wires {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--sig-low);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cs-path-wires [data-high] {
+  stroke: var(--sig-high);
+}
+.cs-path-wires [data-unknown] {
+  stroke: var(--sig-x);
+  stroke-dasharray: 5 5;
+}
+.cs-path-wires [data-hint],
+.cs-path-wires [data-trace] {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+.cs-path-wires [data-hint] {
+  stroke-dasharray: 9 6;
+}
+.cs-path-wires .cs-path-clearance {
+  stroke-width: 7;
+  stroke: var(--canvas);
+  stroke-dasharray: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cs-path-wires [data-hint] {
+    animation: cs-path-flow 0.75s linear infinite;
+  }
+}
+@keyframes cs-path-flow {
+  to {
+    stroke-dashoffset: -15;
+  }
+}
+.cs-path-block {
+  position: absolute;
+  left: var(--block-x);
+  top: var(--block-y);
+  width: var(--block-w);
+  height: var(--block-h);
+  background: var(--panel);
+  border: 1px solid var(--part-stroke);
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 3px 0 var(--line-2);
+}
+.cs-path-block-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 32px;
+  font-size: 13px;
+  font-weight: 650;
+  border-radius: 9px 9px 0 0;
+  background: var(--panel-2);
+}
+.cs-path-block[data-kind="chip"] {
+  border-color: var(--accent);
+}
+button.cs-path-block-title {
+  background: var(--accent-bg);
+  color: var(--accent-2);
+}
+button.cs-path-block-title:hover {
+  text-decoration: underline;
+}
+.cs-path-block [data-pin-key] {
+  position: absolute;
+  top: var(--pin-top);
+  display: flex;
+  align-items: center;
+  height: 44px;
+  font: 11px var(--mono);
+  color: var(--text-2);
+  opacity: 1;
+  border-radius: 6px;
+  touch-action: none;
+}
+.cs-path-block [data-side="in"] {
+  left: -23px;
+}
+.cs-path-block [data-side="out"] {
+  right: -23px;
+  flex-direction: row-reverse;
+}
+.cs-path-block [data-pin-key] i {
+  width: 18px;
+  height: 18px;
+  margin-inline: 13px;
+  border-radius: 50%;
+  background: var(--sig-high);
+  border: 2px solid var(--part-stroke);
+  box-shadow: 0 0 0 2px var(--panel);
+}
+.cs-path-block [data-live="0"] i {
+  background: var(--sig-low);
+}
+.cs-path-block [data-live="X"] i {
+  background: var(--sig-x);
+}
+.cs-path-block [data-socket] i {
+  background: var(--panel);
+  border: 3px solid var(--accent);
+}
+.cs-path-block [data-ready] i {
+  box-shadow: 0 0 0 6px var(--accent-bg);
+}
+.cs-path-block
+  :is([data-guide], [data-pin-key][aria-pressed="true"], [data-pin-key]:enabled:hover)
+  i {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.cs-path-block [data-pin-key] span {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin: 0 -7px;
+}
+.cs-path-block [data-side="out"] span {
+  flex-direction: row-reverse;
+}
+.cs-path-block [data-pin-key] b {
+  font-size: 12px;
+  color: var(--text);
+}
+.cs-path-drive {
+  margin: 3px auto 0;
+  min-height: 38px;
+  width: 72px;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  border-radius: 7px;
+  color: var(--text);
+  background: var(--panel-2);
+  font: 650 19px var(--mono);
+}
+button.cs-path-drive {
+  border: 1px solid var(--line-2);
+}
+button.cs-path-drive:hover {
+  outline: 2px solid var(--accent);
+}
+.cs-path-drive[data-high] {
+  background: var(--sig-high);
+  color: var(--sig-high-ink);
+}
+.cs-path-drive[data-value="X"] {
+  background: var(--negative);
+  color: var(--fail);
+}
+.cs-path-instruction,
+.cs-path-clock {
+  flex-wrap: wrap;
+  min-height: 55px;
+  border-top: 1px solid var(--line);
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.cs-path-instruction span {
+  margin-right: auto;
+}
+.cs-path-instruction button {
+  min-height: 32px;
+}
+.cs-path-clock output {
+  font: 12px var(--mono);
+}
+.cs-path-checks {
+  overflow-x: auto;
+}
+.cs-path-checks header {
+  justify-content: space-between;
+  padding: 18px;
+}
+.cs-path-checks header strong {
+  font: 600 13px var(--mono);
+}
+.cs-path-checks p,
+.cs-path-failure {
+  margin: 0 12px 14px;
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--panel-2);
+}
+.cs-path-checks [data-passed] {
+  background: var(--positive);
+  color: var(--pass);
+  font-weight: 600;
+}
+.cs-path-failure {
+  display: grid;
+  gap: 7px;
+  background: var(--negative);
+  width: calc(100% - 24px);
+  text-align: left;
+}
+.cs-path-failure span {
+  flex-wrap: wrap;
+  gap: 5px;
+  font: 12px var(--mono);
+}
+.cs-path-failure del,
+.cs-path-checks td[data-pass="false"] {
+  color: var(--fail);
+}
+.cs-path-failure span + span {
+  font: 600 13px var(--font);
+  color: var(--accent-2);
+}
+.cs-path-failure:hover span + span {
+  text-decoration: underline;
+}
+.cs-path-checks table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 12px var(--mono);
+}
+.cs-path-checks th,
+.cs-path-checks td {
+  padding: 6px;
+  text-align: center;
+  border-block: 1px solid var(--line);
+  white-space: pre;
+}
+.cs-path-checks thead th {
+  font: 550 12px var(--font);
+  background: var(--panel-2);
+  color: var(--text-2);
+  padding-block: 10px;
+}
+.cs-path-checks tbody th {
+  padding: 0;
+}
+.cs-path-checks tbody button {
+  min-height: 39px;
+  width: 100%;
+}
+.cs-path-checks tbody tr {
+  cursor: pointer;
+}
+.cs-path-checks tbody tr:hover {
+  background: var(--panel-2);
+}
+.cs-path-checks tbody tr[data-selected] {
+  background: var(--accent-bg);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.cs-path-checks [data-pass="true"] {
+  color: var(--pass);
+}
+.cs-path-checks footer {
+  color: var(--text-2);
+  padding: 10px 14px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  gap: 5px;
+}
+.cs-path-checks footer span:first-child {
+  margin-right: auto;
+}
+.cs-path-prediction {
+  padding: clamp(26px, 6vw, 92px) 16px;
+  text-align: center;
+}
+.cs-path-prediction h2 {
+  margin: 18px 0;
+  font-size: 21px;
+}
+.cs-path-prediction svg {
+  color: var(--accent);
+}
+.cs-path-prediction div {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.cs-path-prediction .btn {
+  min-height: 58px;
+  padding: 8px 20px;
+  font: 20px var(--mono);
+}
+.cs-path-actions {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.cs-path-program,
+.cs-path-transfer {
+  margin-top: 16px;
+  padding: 20px;
+}
+.cs-path-transfer div {
+  margin: 14px 0;
+  flex-wrap: wrap;
+}
+.cs-path-transfer label,
+.cs-path-program label {
+  font-weight: 600;
+}
+.cs-path-program {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 1fr 1fr;
+}
+.cs-path-program p {
+  margin: 12px 0;
+  color: var(--text-2);
+}
+.cs-path-main textarea {
+  resize: vertical;
+  background: var(--canvas);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 8px;
+  display: block;
+  width: 100%;
+  font-weight: 400;
+}
+.cs-path-program textarea,
+.cs-path-program code {
+  font: 14px/1.5 var(--mono);
+}
+@media (max-width: 1200px) {
+  .cs-path-shell {
+    grid-template-columns: 195px minmax(0, 1fr);
+  }
+  .cs-path-rail {
+    padding-inline: 7px;
+  }
+  .cs-path-main {
+    padding: 22px 16px;
+  }
+  .cs-path-work {
+    gap: 10px;
+  }
+}
+@media (max-width: 1070px) {
+  .cs-path-shell {
+    display: block;
+  }
+  .cs-path-rail {
+    padding: 6px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .cs-path-rail header,
+  .cs-path-meter {
+    display: none;
+  }
+  .cs-path-rail nav {
+    display: flex;
+    overflow: auto;
+    position: relative;
+  }
+  .cs-path-rail nav button {
+    white-space: nowrap;
+    width: auto;
+  }
+  .cs-path-rail nav button::after {
+    display: none;
+  }
+  .cs-path-exits {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    flex-wrap: wrap;
+  }
+  .cs-path-exits button {
+    width: auto;
+    min-height: 35px;
+  }
+}
+@media (max-width: 940px) {
+  .cs-path-work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-path-checks header {
+    padding: 12px 16px;
+  }
+  .cs-path-checks footer {
+    padding: 6px 16px;
+  }
+  .cs-path-failure {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .cs-path-board {
+    min-height: 292px;
+  }
+}
+@media (max-width: 610px) {
+  .cs-path-main {
+    padding: 16px 10px 26px;
+  }
+  .cs-path-heading {
+    gap: 6px;
+  }
+  .cs-path-heading [data-save-state] {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .cs-path-heading .btn {
+    padding: 6px 8px;
+  }
+  .cs-path-main .cs-path-prompt {
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  .cs-path-program {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-path-actions .btn {
+    width: 100%;
+  }
+  .cs-path-actions .primary {
+    order: -1;
+  }
+  .cs-path-tools {
+    padding: 4px;
+  }
+  .cs-path-tools [data-hint-button] {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .cs-path-instruction {
+    padding: 8px 10px;
+  }
+}
+.cs-path-heading h1[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+.cs-path-block [data-suspect] i {
+  outline: 3px dashed var(--fail);
+  outline-offset: 4px;
+}
+.cs-path-wires [data-drag-preview] {
+  stroke: var(--accent);
+  stroke-dasharray: 5 5;
+}
+.cs-path-victory {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  margin: 18px 0;
+  background: var(--positive);
+  color: var(--pass);
+  border: 1px solid var(--pass);
+  border-radius: 12px;
+}
+.cs-path-victory output {
+  display: block;
+  margin-top: 10px;
+  color: var(--text);
+  font: 600 16px var(--mono);
+}
+.cs-path-victory svg {
+  flex-shrink: 0;
+}
+.cs-path-transfer p {
+  margin-bottom: 12px;
+  color: var(--text-2);
+}
+.cs-path-checks footer span:first-child:not(:last-child) {
+  flex-basis: 100%;
+}
+.cs-path-checks footer button:last-child {
+  margin-left: auto;
+}
+@media (max-width: 365px) {
+  .cs-path-tools {
+    flex-wrap: wrap;
+  }
+  .cs-path-tools [data-hint-button] {
+    margin-left: 0;
+  }
+}
+.cs-path-victory .btn {
+  margin-top: 14px;
+  white-space: normal;
+  height: auto;
+  min-height: 40px;
+}
+.cs-path-victory .btn svg {
+  width: 16px;
+  height: 16px;
+}

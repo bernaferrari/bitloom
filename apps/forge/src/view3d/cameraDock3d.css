@@ -125,3 +125,20 @@
 }
 .scene3d .v3-hint > b { background: var(--accent-bg); color: var(--accent); }
 .scene3d .v3-hint .v3-hint-ok { color: var(--sig-high); }
+
+.scene3d .v3-tip[data-wire-reading] {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 10px;
+  padding: 5px 9px;
+  border-radius: 6px;
+}
+.scene3d .v3-tip[data-wire-reading] span {
+  color: var(--text);
+  font-weight: 650;
+  padding-inline-start: 9px;
+  border-inline-start: 1px solid var(--line-2);
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

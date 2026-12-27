@@ -26,7 +26,7 @@ test("preview the actual GPU layers, probe a pixel and come back without changin
   page,
 }, info) => {
   await page.goto("/#/machine");
-  await page.locator("[data-destination]").click();
+  await page.locator("[data-final-build]").click();
   const layers = page.locator("[data-scene-layers]");
   const screen = page.locator("[data-shader-screen]");
   await expect(layers).toBeInViewport({ ratio: 1 });

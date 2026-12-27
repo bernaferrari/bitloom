@@ -1,0 +1,220 @@
+.cs-forward-lab,
+.cs-forward-split,
+.cs-forward-split > div,
+.cs-forward-lab label,
+.cs-forward-measure,
+.cs-forward-trace,
+.cs-forward-lanes,
+.cs-forward-trials,
+.cs-forward-checks {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: 14px;
+}
+.cs-forward-lab {
+  grid-template-columns: minmax(0, 1fr);
+  margin: 4px 0 24px;
+}
+.cs-forward-lab :is(h2, h3, p, dl, dd, pre, details) {
+  margin: 0;
+}
+.cs-forward-lab h3 {
+  font-size: 16px;
+}
+.cs-forward-lab :is(summary, button, select) {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.cs-forward-lab summary {
+  cursor: pointer;
+  font-weight: 550;
+  line-height: 1.5;
+  padding: 10px 0;
+  color: var(--accent-2);
+}
+.cs-forward-lab label {
+  font-weight: 550;
+  line-height: 1.5;
+  gap: 8px;
+}
+.cs-forward-lab label span {
+  font-weight: 400;
+  white-space: pre-wrap;
+}
+.cs-forward-lab textarea {
+  font: 400 15px/1.5 var(--font);
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+  border-radius: 8px;
+  padding: 12px;
+  color: var(--text);
+  border: 1px solid var(--line-2);
+  background: var(--canvas);
+}
+.cs-forward-lab :is(.cs-forward-source, pre) {
+  font: 14px/1.6 var(--mono);
+  padding: 12px;
+  background: var(--panel-2);
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+.cs-forward-split,
+.cs-forward-lanes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cs-forward-split > div,
+.cs-forward-measure {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: clamp(12px, 1.5vw, 22px);
+  border-radius: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.cs-forward-lab table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: center;
+}
+.cs-forward-lab :is(th, td) {
+  color: var(--text);
+  font: 14px/1.4 var(--mono);
+  padding: 5px 2px;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+}
+.cs-forward-lab thead th {
+  font: 550 12px/1.4 var(--font);
+  color: var(--text-2);
+  padding-block: 9px;
+  background: var(--panel-2);
+}
+.cs-forward-lab thead th:last-child {
+  width: 24%;
+}
+.cs-forward-lab tbody th {
+  color: var(--text-2);
+  font-size: 13px;
+}
+.cs-forward-lab td[data-on] {
+  color: var(--good);
+  font-weight: 650;
+}
+.cs-forward-lab select {
+  width: 100%;
+  padding-inline: 6px;
+}
+.cs-forward-lab tbody tr:focus-within {
+  background: var(--accent-bg);
+}
+.cs-forward-lab input[type="range"] {
+  width: 100%;
+  min-height: 38px;
+  accent-color: var(--accent);
+  margin: 0;
+}
+.cs-forward-checks {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  font-size: 14px;
+  gap: 8px;
+  padding-block: 6px;
+}
+.cs-forward-trials {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cs-forward-trials button {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  text-align: start;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  padding: 14px;
+  min-width: 0;
+}
+.cs-forward-trials code {
+  font: 600 24px/1.1 var(--mono);
+}
+.cs-forward-trials [aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+.cs-forward-lanes > div {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-2);
+}
+.cs-forward-lanes [data-changed] {
+  border-color: var(--accent);
+}
+.cs-forward-lanes dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-block: 12px;
+}
+.cs-forward-lanes dl > div {
+  padding: 8px 4px;
+  text-align: center;
+  min-width: 0;
+  border-radius: 5px;
+  font: 13px/1.6 var(--mono);
+  background: var(--panel);
+}
+.cs-forward-lanes [data-selected] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  color: var(--accent-2);
+  font-weight: 650;
+}
+.cs-forward-lanes p {
+  margin-top: 8px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cs-forward-trials button:hover {
+    border-color: var(--accent);
+  }
+}
+@media (max-width: 1160px) {
+  .cs-forward-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-forward-checks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 730px) {
+  .cs-forward-lanes,
+  .cs-forward-trials {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-forward-trials button {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 5px 12px;
+  }
+  .cs-forward-trials small {
+    grid-column: 1/-1;
+  }
+  .cs-forward-lab textarea {
+    font-size: 16px;
+  }
+  .cs-forward-lab select {
+    padding: 2px;
+  }
+  .cs-forward-lab thead th:last-child {
+    width: 27%;
+  }
+  .cs-processor .cs-rv-steps button {
+    flex: 1 1 45%;
+    flex-direction: row;
+    min-height: 50px;
+    line-height: 1.25;
+    min-width: 0;
+  }
+}

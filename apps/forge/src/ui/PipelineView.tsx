@@ -1,3 +1,4 @@
+import { useLabText } from "./labText";
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { openPipeline } from "../state/starter";
 import { registerName } from "../game/mips";
@@ -143,6 +144,7 @@ function Transfer({ rows, from, to }: { rows: PipelineRow[]; from: number; to: n
 }
 
 export function PipelineView({ close }: { close: () => void }) {
+  const { say, data } = useLabText();
   const ref = useModalDialog(true, close);
   const viewport = useRef<HTMLDivElement>(null);
   const [forwarding, setForwarding] = useState(true);
@@ -209,7 +211,7 @@ export function PipelineView({ close }: { close: () => void }) {
     <dialog
       ref={ref}
       data-pipeline=""
-      aria-label="Pipeline timing"
+      aria-label={say("Pipeline timing")}
       onKeyDown={(e) => {
         e.stopPropagation();
         if (!selected || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -224,13 +226,11 @@ export function PipelineView({ close }: { close: () => void }) {
       }}
     >
       <header>
-        <h2>Pipeline timing</h2>
-        <span>Five-stage model from reset</span>
-        <label title="Send results straight to Execute before the register is written">
-          <input type="checkbox" checked={forwarding} onChange={toggle} />
-          Forwarding
-        </label>
-        <button type="button" aria-label="Close" onClick={close}>
+        <h2>{say("Pipeline timing")}</h2>
+        <span>{say("Five-stage model from reset")}</span>
+        <label title={say("Send results straight to Execute before the register is written")}>
+          <input type="checkbox" checked={forwarding} onChange={toggle} />{say("Forwarding")}</label>
+        <button type="button" aria-label={say("Close")} onClick={close}>
           <I.x size={18} />
         </button>
       </header>
@@ -239,7 +239,7 @@ export function PipelineView({ close }: { close: () => void }) {
           <div data-time-controls="">
             <button
               type="button"
-              aria-label="Previous cycle"
+              aria-label={say("Previous cycle")}
               disabled={cycle === 1}
               onClick={() => move(cycle - 1)}
             >
@@ -247,27 +247,24 @@ export function PipelineView({ close }: { close: () => void }) {
             </button>
             <button
               type="button"
-              aria-label="Next cycle"
+              aria-label={say("Next cycle")}
               disabled={cycle === cycles}
               onClick={() => move(cycle + 1)}
             >
               <I.arrowRight size={16} />
             </button>
-            <strong>
-              Cycle {cycle} <span>of {cycles}</span>
+            <strong>{say("Cycle {n}", { n: cycle })}{" "}<span>{say("of {n}", { n: cycles })}</span>
             </strong>
             <input
               type="range"
               data-modal-autofocus=""
-              aria-label="Pipeline cycle"
+              aria-label={say("Pipeline cycle")}
               value={cycle}
               min={1}
               max={cycles}
               onChange={(e) => move(Number(e.target.value))}
             />
-            <span>
-              {stalls} {stalls === 1 ? "stall" : "stalls"} · {flushed} flushed
-            </span>
+            <span>{say("Stalls {stalls} · Flushed {flushed}", { stalls, flushed })}</span>
           </div>
           <div data-stages="">
             {stages.map(([key, abbr, title]) => {
@@ -282,7 +279,7 @@ export function PipelineView({ close }: { close: () => void }) {
                   onClick={() => choose(i, cycle)}
                 >
                   <span>
-                    <b>{abbr}</b> {title}
+                    <b>{data(abbr)}</b> {data(title)}
                   </span>
                   <code>
                     {row ? (
@@ -294,7 +291,7 @@ export function PipelineView({ close }: { close: () => void }) {
                       "—"
                     )}
                   </code>
-                  <small>{row ? stageValue(row, key, cycle) : "Idle"}</small>
+                  <small>{row ? stageValue(row, key, cycle) : say("Idle")}</small>
                 </button>
               );
             })}
@@ -308,8 +305,7 @@ export function PipelineView({ close }: { close: () => void }) {
               <div data-ruler="">
                 <span data-corner="">
                   <span>#</span>
-                  <span>PC</span>Instruction
-                </span>
+                  <span>PC</span>{say("Instruction")}</span>
                 {Array.from({ length: cycles }, (_, i) => (
                   <button
                     type="button"
@@ -317,7 +313,7 @@ export function PipelineView({ close }: { close: () => void }) {
                     tabIndex={-1}
                     data-now={i + 1 === cycle ? "" : undefined}
                     onClick={() => move(i + 1)}
-                    aria-label={"Cycle " + (i + 1)}
+                    aria-label={say("Cycle {n}", { n: (i + 1) })}
                   >
                     {i + 1}
                   </button>
@@ -346,13 +342,13 @@ export function PipelineView({ close }: { close: () => void }) {
                       type="button"
                       tabIndex={-1}
                       key={time}
-                      aria-label={label + " at cycle " + time + " for instruction " + (i + 1)}
+                      aria-label={say("{label} at cycle {time} for instruction {n}", { label, time, n: (i + 1) })}
                       style={{ "--column": time + 1 } as CSSProperties}
                       data-cell={label}
                       data-now={time === cycle ? "" : undefined}
                       onClick={() => choose(label === "Flush" ? i - 1 : i, time)}
                     >
-                      {label}
+                      {data(label)}
                     </button>
                   ))}
                 </div>
@@ -365,7 +361,7 @@ export function PipelineView({ close }: { close: () => void }) {
           <div data-timing-detail="">
             <div aria-live="polite">
               <strong>
-                #{index + 1} &nbsp; {selected.effect}
+                #{index + 1} &nbsp; {data(selected.effect)}
               </strong>
               {active && (
                 <span data-action="">
@@ -389,14 +385,12 @@ export function PipelineView({ close }: { close: () => void }) {
                         onMouseEnter={() => setPreview(writer)}
                         onMouseLeave={() => setPreview(null)}
                         onClick={() => choose(writer)}
-                        title={"Go to " + source.mnemonic + " at PC " + source.pc}
+                        title={say("Go to {mnemonic} at PC {pc}", { mnemonic: source.mnemonic, pc: source.pc })}
                       >
-                        {name}
-                        {blocked ? " after waiting for " : bypass ? " forwarded from " : " from "}#
-                        {writer + 1}
+                        {blocked ? say("{name} after waiting for #{n}", { name, n: (writer + 1) }) : bypass ? say("{name} forwarded from #{n}", { name, n: (writer + 1) }) : say("{name} from #{n}", { name, n: (writer + 1) })}
                       </button>
                     ) : (
-                      <span key={register}>{name}</span>
+                      <span key={register}>{data(name)}</span>
                     );
                   })}
                 {selected.taken && rows[index + 1] && <span>2 fetches discarded</span>}
@@ -406,26 +400,21 @@ export function PipelineView({ close }: { close: () => void }) {
               type="button"
               data-inspect=""
               onClick={inspect}
-              title="Replay the single-cycle circuit from reset to this instruction"
-            >
-              Inspect in circuit <I.arrowRight size={15} />
+              title={say("Replay the single-cycle circuit from reset to this instruction")}
+            >{say("Inspect in circuit")}{" "}<I.arrowRight size={15} />
             </button>
           </div>
         </>
       )}
       {trace.error && <p role="alert">{trace.error}</p>}
-      <footer>
-        {rows.length === 128 ? "First 128 instructions. " : ""}Separate instruction and data
-        memories. Taken branches flush two slots in EX. The circuit runs one instruction per cycle.
-        <button
+      <footer>{say("{n}Separate instruction and data memories. Taken branches flush two slots in EX. The circuit runs one instruction per cycle.", { n: rows.length === 128 ? say("First 128 instructions.") + " " : "" })}<button
           type="button"
           data-open-hardware=""
           onClick={() => {
             close();
             openPipeline();
           }}
-        >
-          Open pipelined CPU <I.arrowRight size={14} />
+        >{say("Open pipelined CPU")}{" "}<I.arrowRight size={14} />
         </button>
       </footer>
     </dialog>

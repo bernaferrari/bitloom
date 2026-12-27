@@ -1,3 +1,6 @@
+import { useLabText } from "./labText";
+import { reusableChips, makeExaminer } from "../campaign/checks";
+import { isPathProject } from "../campaign/path";
 import { useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import type { Circuit } from "../model/types";
@@ -60,13 +63,17 @@ function savedChips() {
     if (meta.id === editor.get().project.id || meta.levelId) return [];
     const project = loadStored(meta.id);
     if (!project || project.workshop) return [];
-    return Object.values(project.circuits)
+    const circuits = isPathProject(project)
+      ? reusableChips(project, makeExaminer()(project))
+      : project.circuits;
+    return Object.values(circuits)
       .filter((c) => c.isChip)
       .map((chip) => ({ project, chip }));
   });
 }
 
 export function ChipLibrary({ onPick }: { onPick?: () => void }) {
+  const { say } = useLabText();
   const [open, setOpen] = useState(false);
   const [chips, setChips] = useState<ReturnType<typeof savedChips>>([]);
   const [query, setQuery] = useState("");
@@ -98,36 +105,30 @@ export function ChipLibrary({ onPick }: { onPick?: () => void }) {
         }}
         aria-haspopup="dialog"
       >
-        <I.chip size={16} />
-        Import chip
-        <I.plus size={15} />
+        <I.chip size={16} />{say("Import chip")}<I.plus size={15} />
       </button>
-      {open &&
-        createPortal(
+      {open && createPortal(
           <dialog
             ref={modal}
             className="scrim cs-native-modal"
-            aria-label="Import chip"
+            aria-label={say("Import chip")}
             onPointerDown={(e) => {
               if (e.target === e.currentTarget) close();
             }}
           >
             <div className="dialog" data-chip-library="">
               <div>
-                <h2>Chips from other projects</h2>
-                <button type="button" className="icon-btn" aria-label="Close" onClick={close}>
+                <h2>{say("Chips from other projects")}</h2>
+                <button type="button" className="icon-btn" aria-label={say("Close")} onClick={close}>
                   <I.x size={18} />
                 </button>
               </div>
               {chips.length ? (
                 <>
-                  <p>
-                    Import an independent copy, including the chips inside it. Edits stay in this
-                    project.
-                  </p>
+                  <p>{say("Import an independent copy, including the chips inside it. Edits stay in this project.")}</p>
                   <input
                     type="search"
-                    placeholder="Search chips or projects"
+                    placeholder={say("Search chips or projects")}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                   />
@@ -145,9 +146,7 @@ export function ChipLibrary({ onPick }: { onPick?: () => void }) {
                             <strong>{item.chip.name}</strong>
                             <small>{item.project.name}</small>
                           </span>
-                          <small>
-                            {inputs.length} in · {outputs.length} out
-                          </small>
+                          <small>{say("{length} in · {length2} out", { length: inputs.length, length2: outputs.length })}</small>
                           <I.plus size={16} />
                         </button>
                       );
@@ -156,10 +155,7 @@ export function ChipLibrary({ onPick }: { onPick?: () => void }) {
                   </div>
                 </>
               ) : (
-                <p>
-                  Select gates and choose Make chip. When you start another project, your saved
-                  chips will appear here.
-                </p>
+                <p>{say("Select gates and choose Make chip. When you start another project, your saved chips will appear here.")}</p>
               )}
             </div>
           </dialog>,

@@ -23,6 +23,9 @@ describe("hash routes", () => {
   });
 
   it("writes and reads back every screen", () => {
+    expect(routeFor(state("campaign", { campaignStage: "half" }))).toBe("#/path/half");
+    expect(parseRoute("#/path/half")).toEqual({ screen: "campaign", stage: "half" });
+    expect(parseRoute("#/path/missing")).toBeNull();
     expect(routeFor(state("home"))).toBe("#/");
     expect(parseRoute("#/")).toEqual({ screen: "home" });
 
@@ -69,6 +72,8 @@ describe("hash routes", () => {
 
   it("ignores unknown routes and leaves shared-circuit links alone", () => {
     expect(parseRoute("#/nowhere")).toBeNull();
+    expect(parseRoute("#/learn/%")).toBeNull();
+    expect(parseRoute("#/example/%E0%A4")).toBeNull();
     expect(parseRoute("#/Map")).toBeNull();
     expect(parseRoute("")).toBeNull();
     expect(parseRoute("#")).toBeNull();

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Transfer and classroom study</title>
+<style>
+  * {box-sizing:border-box}
+  body {margin:5vh auto;padding:0 22px;max-width:680px;font:17px/1.55 system-ui,sans-serif;color:#20232b}
+  header,footer {font-size:15px;color:#43526c}
+  main {border-block:1px solid #ccd5e3;padding-block:22px;margin-block:20px}
+  h1 {font-size:clamp(25px,5vw,36px);line-height:1.18;margin-top:0;letter-spacing:-.025em}
+  [hidden] {display:none!important}
+  label {display:block;margin-block:18px;font-weight:550}
+  input:not([type=checkbox]), select, textarea {display:block;margin-top:5px;width:100%;min-height:46px;border:1px solid #8999b0;border-radius:6px;padding:8px;font:inherit;background:white;color:inherit}
+  input[type=checkbox] {width:20px;height:20px;vertical-align:middle}
+  button {font:inherit;padding:10px 16px;min-height:46px;border:1px solid #153e92;border-radius:6px;background:#153e92;color:white;margin:4px 6px 4px 0;cursor:pointer}
+  button.secondary {color:#203054;background:white}
+  :focus-visible {outline:3px solid #0862d2;outline-offset:3px}
+  h1:focus {outline:none}
+  output {font-size:2rem;font-variant-numeric:tabular-nums;display:block;margin-block:1rem}
+</style>
+<header>Offline study · Facilitator</header>
+<main>
+  <h1>Transfer and classroom tasks</h1>
+  <p>Use an assigned number only. This page records the schedule, timings, observations and any explanation you enter. Nothing is uploaded or saved automatically.</p>
+  <form autocomplete="off">
+    <label>Assigned number<input name="id" type="number" min="1" max="999999" required></label>
+    <label>Session<select name="track">
+      <option value="editor">Beginner · Two editors</option>
+      <option value="lesson">Learning · First visit</option>
+      <option value="week">Learning · One-week follow-up</option>
+      <option value="teacher">Teacher · Two workflows</option>
+    </select></label>
+    <label hidden id="elapsed">Days since the lesson<input name="days" type="number" min="1" max="365"></label>
+    <label><input type="checkbox" required> The participant agrees to take part and knows how to withdraw, who sees the file and when it will be deleted.</label>
+    <button>Show assigned session</button>
+  </form>
+</main>
+<footer>Do not enter names, personal work or classroom records. You can stop at any time.
+  <p><button type="button" class="secondary" id="withdraw">Withdraw and clear this session</button></p>
+</footer>
+<script src="recorder.js"></script>
+</html>

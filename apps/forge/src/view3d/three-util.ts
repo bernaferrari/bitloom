@@ -79,24 +79,36 @@ export function gateShape(kind: string, W: number, H: number) {
   // The shell overlaps its inversion cap; there is no floating puck or air gap at the outlet.
   const bw = bubble ? W - 0.055 : W;
   if (kind === "and" || kind === "nand") {
-    const r = H / 2;
-    s.moveTo(0, 0);
-    s.lineTo(bw - r, 0);
-    s.absarc(bw - r, -r, r, Math.PI / 2, -Math.PI / 2, true);
-    s.lineTo(0, -H);
-    s.lineTo(0, 0);
+    const corner = 0.038;
+    const mid = H / 2;
+    const nose = Math.min(mid, bw * 0.52);
+    s.moveTo(corner, 0);
+    s.lineTo(bw - nose, 0);
+    s.absellipse(bw - nose, -mid, nose, mid, Math.PI / 2, -Math.PI / 2, true, 0);
+    s.lineTo(corner, -H);
+    s.quadraticCurveTo(0, -H, 0, -H + corner);
+    s.lineTo(0, -corner);
+    s.quadraticCurveTo(0, 0, corner, 0);
   } else if (kind === "or" || kind === "nor" || kind === "xor" || kind === "xnor") {
-    const inset = kind.includes("xor") || kind === "xnor" ? 0.05 : 0;
-    s.moveTo(inset, 0);
-    s.bezierCurveTo(bw * 0.45, 0, bw * 0.8, -H * 0.12, bw, -H / 2);
-    s.bezierCurveTo(bw * 0.8, -H * 0.88, bw * 0.45, -H, inset, -H);
-    s.quadraticCurveTo(inset + bw * 0.24, -H / 2, inset, 0);
+    const inset = kind === "xor" || kind === "xnor" ? 0.054 : 0;
+    const mid = -H / 2;
+    // Round all three tips before bevelling. A pointed cap develops a spike at the socket.
+    s.moveTo(inset + 0.035, 0);
+    s.bezierCurveTo(bw * 0.53, 0, bw * 0.8, -H * 0.14, bw - 0.01, mid + 0.024);
+    s.quadraticCurveTo(bw + 0.007, mid, bw - 0.01, mid - 0.024);
+    s.bezierCurveTo(bw * 0.8, -H * 0.86, bw * 0.53, -H, inset + 0.035, -H);
+    s.quadraticCurveTo(inset, -H, inset + 0.013, -H + 0.035);
+    s.quadraticCurveTo(inset + 0.21 * bw, mid, inset + 0.013, -0.035);
+    s.quadraticCurveTo(inset, 0, inset + 0.035, 0);
   } else {
-    const a = Math.min(H / 2, 0.09);
-    s.moveTo(0.02, -H / 2 + a);
-    s.lineTo(bw, -H / 2);
-    s.lineTo(0.02, -H / 2 - a);
-    s.lineTo(0.02, -H / 2 + a);
+    const a = Math.min(H / 2, 0.09), mid = -H / 2;
+    s.moveTo(0.02, mid + a - 0.023);
+    s.quadraticCurveTo(0.02, mid + a, 0.046, mid + a - 0.005);
+    s.lineTo(bw - 0.019, mid + 0.015);
+    s.quadraticCurveTo(bw + 0.02, mid, bw - 0.019, mid - 0.015);
+    s.lineTo(0.046, mid - a + 0.005);
+    s.quadraticCurveTo(0.02, mid - a, 0.02, mid - a + 0.023);
+    s.closePath();
   }
   return s;
 }

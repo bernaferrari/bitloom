@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import type { Project } from "../../model/types";
 import { editor, engine } from "../../state/editor";
 import { useStore } from "../../state/store";
 import { downloadJson } from "../../state/storage";
@@ -14,12 +15,12 @@ const canSend = () =>
  * The top bar's Share button: one link to copy (or send, on a phone), the file for anything too
  * big for a link, and for teachers a switch that shares the board as an empty challenge.
  */
-export function ShareButton() {
+export function ShareButton({ activity }: { activity?: { project: Project; label: ShareCopyKey } }) {
   const locale = useStore(editor, (s) => s.locale);
-  const project = useStore(editor, (s) => s.project);
+  const project = useStore(editor, (s) => activity?.project ?? s.project);
   const [open, setOpen] = useState(false);
   const [asChallenge, setAsChallenge] = useState(false);
-  const [link, setLink] = useState<LinkResult | null>(null);
+  const [prepared, setPrepared] = useState<{ project: Project; challenge: boolean; link: LinkResult } | null>(null);
   const [copied, setCopied] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -29,18 +30,22 @@ export function ShareButton() {
   const send = useMemo(() => open && canSend(), [open]);
 
   // Challenges need switches, lights and no clock; say which is missing instead of hiding the option.
-  const challenge = useMemo(() => (open ? challengeFrom(project) : null), [open, project]);
+  const challenge = useMemo(() => (open && !activity ? challengeFrom(project) : null), [open, project, activity]);
   const challengeOk = !!challenge?.ok;
-  const challengeOn = asChallenge && challengeOk;
+  // A prepared activity can never fall back to sharing the reference solution.
+  const challengeOn = !!activity || (asChallenge && challengeOk);
+  const label = text(activity?.label ?? "share");
+  // Never offer the previous solution link while generating a student challenge.
+  const link = prepared?.project === project && prepared.challenge === challengeOn ? prepared.link : null;
 
   useEffect(() => {
+    setPrepared(null);
     if (!open) return;
     let live = true;
-    setLink(null);
     setCopied(false);
     const inputs = challengeOn ? undefined : shareInputs(project, engine);
     void makeShareLink(project, challengeOn ? "challenge" : "circuit", { inputs }).then((next) => {
-      if (live) setLink(next);
+      if (live) setPrepared({ project, challenge: challengeOn, link: next });
     });
     return () => {
       live = false;
@@ -89,9 +94,10 @@ export function ShareButton() {
       /* dismissed */
     }
   };
-  const tooBig = link && !link.ok && link.reason === "tooBig";
+  const failure = link && !link.ok ? link.reason : null;
 
   if (typeof location !== "undefined" && location.protocol === "file:") {
+    if (activity) return null;
     return <button type="button" className="cs-share-trigger" aria-label={text("file")} onClick={()=>downloadJson(project)}><I.download size={18} aria-hidden/><span>{text("file")}</span></button>;
   }
   return (
@@ -110,24 +116,24 @@ export function ShareButton() {
       <button
         ref={trigger}
         type="button"
-        className="cs-share-trigger"
-        aria-label={text("share")}
+        className={activity ? "btn primary" : "cs-share-trigger"}
+        aria-label={label}
         aria-expanded={open}
         aria-controls={id}
         aria-haspopup="dialog"
         onClick={() => setOpen(!open)}
       >
         <I.share size={18} aria-hidden />
-        <span>{text("share")}</span>
+        <span>{label}</span>
       </button>
       {open && (
         <section id={id} className="cs-share-panel" role="dialog" aria-labelledby={`${id}-title`}>
           <h2 id={`${id}-title`} className="cs-share-title">
-            {text("shareTitle")}
+            {activity ? label : text("shareTitle")}
           </h2>
-          {tooBig ? (
+          {failure ? (
             <p className="cs-share-too-big" role="status">
-              {text("tooBig")}
+              {text(failure)}
             </p>
           ) : (
             <>
@@ -143,7 +149,6 @@ export function ShareButton() {
                   value={url || text("making")}
                   aria-busy={!link}
                   onFocus={(event) => event.currentTarget.select()}
-                  onKeyDown={(event) => event.stopPropagation()}
                 />
                 <button type="button" className={send ? "btn cs-share-copy" : "btn primary cs-share-copy"} disabled={!url} data-copied={copied || undefined} onClick={() => void copy()}>
                   {copied ? <I.check size={16} aria-hidden /> : <I.copy size={16} aria-hidden />}
@@ -157,33 +162,38 @@ export function ShareButton() {
                 </button>
               )}
               <p className="cs-share-hint">{challengeOn ? text("challengeLinkHint") : text("linkHint")}</p>
+              {challengeOn && url && <a className="cs-share-preview" href={url}>{text("previewChallenge")} <I.arrowRight size={15} aria-hidden /></a>}
             </>
           )}
-          <div className="cs-share-rule" aria-hidden />
-          <button
-            type="button"
-            role="switch"
-            className="cs-share-option"
-            aria-checked={challengeOn}
-            disabled={!challengeOk}
-            aria-describedby={`${id}-challenge`}
-            onClick={() => setAsChallenge(!asChallenge)}
-          >
-            <span className="cs-share-option-text">
-              <span>{text("challenge")}</span>
-              <span id={`${id}-challenge`} className="cs-share-option-hint">
-                {challenge && !challenge.ok ? text(challenge.reason) : text("challengeHint")}
-              </span>
-            </span>
-            <span className="cs-share-switch" aria-hidden />
-          </button>
-          <button type="button" className={tooBig ? "btn primary cs-share-file" : "cs-share-option cs-share-file"} onClick={() => downloadJson(project)}>
-            <I.download size={18} aria-hidden />
-            <span className="cs-share-option-text">
-              <span>{text("file")}</span>
-              {!tooBig && <span className="cs-share-option-hint">{text("fileHint")}</span>}
-            </span>
-          </button>
+          {!activity && (
+            <>
+              <div className="cs-share-rule" aria-hidden />
+              <button
+                type="button"
+                role="switch"
+                className="cs-share-option"
+                aria-checked={challengeOn}
+                disabled={!challengeOk}
+                aria-describedby={`${id}-challenge`}
+                onClick={() => setAsChallenge(!asChallenge)}
+              >
+                <span className="cs-share-option-text">
+                  <span>{text("challenge")}</span>
+                  <span id={`${id}-challenge`} className="cs-share-option-hint">
+                    {challenge && !challenge.ok ? text(challenge.reason) : text("challengeHint")}
+                  </span>
+                </span>
+                <span className="cs-share-switch" aria-hidden />
+              </button>
+              <button type="button" className={failure === "tooBig" ? "btn primary cs-share-file" : "cs-share-option cs-share-file"} onClick={() => downloadJson(project)}>
+                <I.download size={18} aria-hidden />
+                <span className="cs-share-option-text">
+                  <span>{text("file")}</span>
+                  {!failure && <span className="cs-share-option-hint">{text("fileHint")}</span>}
+                </span>
+              </button>
+            </>
+          )}
         </section>
       )}
     </div>

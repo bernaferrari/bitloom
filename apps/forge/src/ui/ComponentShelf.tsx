@@ -1,8 +1,14 @@
+import { useLabText } from "./labText";
+import {machineKind} from "../game/machineWorkbench";
+import {MachineExplorer} from "./MachineExplorer";
+import { useDatapathChoice } from "../canvas/pathFocus";
+import { DatapathExplorer } from "./DatapathExplorer";
+import { isMipsDatapath } from "../game/mipsDatapath";
 import {isDuo} from "../game/duoPrograms";
 import { isPixelComputer } from "../game/pixelComputer";
 import { isCoreArray } from "../game/coreArray";
 import {isPipelineCpu} from "../game/pipelineCpu";
-import { memo, useState, useSyncExternalStore } from "react";
+import { memo, useEffect, useState, useSyncExternalStore } from "react";
 import { tx } from "../i18n";
 import { editor, emptyProject, engine, loadProject } from "../state/editor";
 import { selectLayer } from "../canvas/reveal";
@@ -31,15 +37,28 @@ const gates = ["and", "or", "not", "xor", "nand", "nor", "xnor", "buf"];
 
 export const ComponentShelf = memo(function ComponentShelf({ onBrowse }: { onBrowse: () => void }) {
   const t = useT();
+  const { data } = useLabText();
   const locale = useStore(editor, (s) => s.locale);
   const placing = useStore(editor, (s) => s.placing);
   const available = useAvailable();
   const [query, setQuery] = useState("");
   const projectId = useStore(editor, (s) => s.project.id);
   const processor = useStore(editor, (s) => (isMips(s.project) || isPipelineCpu(s.project) || isDuo(s.project) || isCoreArray(s.project) || isPixelComputer(s.project)));
+  const kind = useStore(editor,s=>s.active===s.project.main?machineKind(s.project):undefined);
+  const datapath = useStore(editor, s => s.active === s.project.main && isMipsDatapath(s.project)) || !!kind;
+  const [cpuTab, setCpuTab] = useState(true);
+  const focus = useDatapathChoice();
+  useEffect(() => setCpuTab(true), [projectId]);
+  useEffect(() => {
+    if (datapath && focus.startsWith("input/")) setCpuTab(true);
+  }, [datapath, focus]);
+  const exploring = datapath && cpuTab;
   const [tab, setTab] = useState<{ projectId: string; layers: boolean }>();
   const layers = tab?.projectId === projectId ? tab.layers : processor;
-  const setLayers = (next: boolean) => setTab({ projectId, layers: next });
+  const setLayers = (next: boolean) => {
+    setCpuTab(false);
+    setTab({ projectId, layers: next });
+  };
   const layerTitle = tx(
     { en: "Layers", pt: "Camadas", fr: "Calques", hi: "परतें", "zh-CN": "图层", "zh-TW": "圖層" },
     locale,
@@ -60,7 +79,8 @@ export const ComponentShelf = memo(function ComponentShelf({ onBrowse }: { onBro
     },
     locale,
   );
-  const tile = ({ a, name, description }: CatalogItem) => {
+  const tile = ({ a, ...item }: CatalogItem) => {
+    const [name, description] = a.chip ? [item.name, item.description] : [data(item.name), data(item.description)];
     const key = FREE_BUILD_PARTS.findIndex((k) => k === a.kind) + 1;
     return (
       <button
@@ -100,17 +120,18 @@ export const ComponentShelf = memo(function ComponentShelf({ onBrowse }: { onBro
     })),
   ];
   return (
-    <aside className="cs-shelf" aria-label={title}>
+    <aside className="cs-shelf" data-cpu-shelf={datapath || undefined} aria-label={kind ? "Lab and components" : datapath ? "CPU and components" : title}>
       <header>
-        <button type="button" aria-pressed={!layers} onClick={() => setLayers(false)}>
+        {datapath && <button type="button" aria-pressed={exploring} onClick={() => setCpuTab(true)}>{kind ? "Lab" : "CPU"}</button>}
+        <button type="button" aria-pressed={!exploring && !layers} onClick={() => setLayers(false)}>
           {title}
         </button>
-        <button type="button" aria-pressed={layers} onClick={() => setLayers(true)}>
-          <I.layers size={15} />
+        <button type="button" aria-pressed={!exploring && layers} onClick={() => setLayers(true)}>
+          {!datapath && <I.layers size={15} />}
           {layerTitle}
         </button>
       </header>
-      {layers ? (
+      {exploring ? kind ? <MachineExplorer kind={kind}/> : <DatapathExplorer /> : layers ? (
         <CircuitLayers key="layers" title={layerTitle} />
       ) : (
         <>
@@ -190,6 +211,7 @@ export const ComponentShelf = memo(function ComponentShelf({ onBrowse }: { onBro
 });
 
 function CircuitLayers({ title }: { title: string }) {
+  const { say, data } = useLabText();
   const preview = usePartPreview();
   const [filter, setFilter] = useState("");
   const [limit, setLimit] = useState(80);
@@ -222,7 +244,7 @@ function CircuitLayers({ title }: { title: string }) {
     if (hierarchy && part.kind === "chip" && project.circuits[String(part.props.circuit)])
       return [];
     const name =
-      part.kind === "chip" ? partName(part, project) : pt.name(part.kind, partName(part, project));
+      part.kind === "chip" ? partName(part, project) : data(pt.name(part.kind, partName(part, project)));
     const label =
       part.label || (part.kind === "const" ? name + " " + String(part.props.value ?? 1) : name);
     return (label + " " + name).toLowerCase().includes(needle)
@@ -235,7 +257,7 @@ function CircuitLayers({ title }: { title: string }) {
         <I.search size={16} />
         <input
           type="search"
-          aria-label={title}
+          aria-label={data(title)}
           placeholder={t("left.search")}
           value={filter}
           onChange={(event) => {
@@ -258,7 +280,7 @@ function CircuitLayers({ title }: { title: string }) {
       <div className="scroll" data-layers="">
         {hierarchy && !needle && <CircuitTree />}
         {matches.length > 0 && (
-          <nav data-circuit-tree="" aria-label="Matching chips">
+          <nav data-circuit-tree="" aria-label={say("Matching chips")}>
             {matches.slice(0, limit).map(({ name, chip, path, context }) => (
               <button
                 type="button"
@@ -287,11 +309,10 @@ function CircuitLayers({ title }: { title: string }) {
             aria-expanded={listOpen}
             onClick={() => setListOpen(!listOpen)}
           >
-            <I.chevronDown size={14} />
-            On this sheet <small>{rows.length}</small>
+            <I.chevronDown size={14} />{say("On this sheet")}{" "}<small>{rows.length}</small>
           </button>
         )}
-        <section aria-label={title} hidden={hierarchy && !needle && !listOpen}>
+        <section aria-label={data(title)} hidden={hierarchy && !needle && !listOpen}>
           {rows.length ? (
             rows.slice(0, limit).map(({ part, name, label, index }) => (
               <button

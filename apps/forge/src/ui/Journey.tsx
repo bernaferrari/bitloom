@@ -1,3 +1,5 @@
+import { PATH_ID, pathStage, stageName, pathAction } from "../campaign/path";
+import { openPath } from "../campaign/navigation";
 import { use, useMemo } from "react";
 import { playSeconds } from "./playClock";
 import { tx, type Text } from "../i18n";
@@ -7,13 +9,12 @@ import { LEVEL_TOPIC, PROGRAM_TOPIC } from "../course/practice";
 import { INSIGHTS } from "../game/insights";
 import { ORDERS, readHub } from "../game/hub";
 import { LEVELS } from "../game/levels";
-import { getProgress } from "../state/storage";
+import { getProgress, loadStored } from "../state/storage";
 import { editor } from "../state/editor";
 import { useStore } from "../state/store";
 import { PUZZLES } from "../cpu8/puzzles";
 import { readProgramStars } from "../cpu8/progress";
 import { AppHeader } from "./AppNav";
-import { LocalePicker } from "./LocalePicker";
 import { machineChapters } from "../game/machineCampaign";
 import { mapFocus } from "../game/research";
 import { enterMachineRepair } from "../state/consoleSession";
@@ -53,13 +54,6 @@ export interface TopicMastery {
   /** Lesson steps finished and in total (0 of 0 for topics still being written). */
   stepsDone: number;
   steps: number;
-}
-
-/** Lesson steps done and in total, the same count Progress shows; loads the course once. */
-export async function lessonStepTotals() {
-  await loadCourse();
-  const topics = topicMastery();
-  return { done: topics.reduce((n, t) => n + t.stepsDone, 0), total: topics.reduce((n, t) => n + t.steps, 0) };
 }
 
 /**
@@ -139,6 +133,7 @@ export function Journey() {
   const mins = Math.floor((secs % 3600) / 60);
   const steps = topics.reduce((n, x) => n + x.steps, 0);
   const stepsDone = topics.reduce((n, x) => n + x.stepsDone, 0);
+  const computer = useMemo(() => loadStored(PATH_ID), []);
   const resume = lessonToResume(topics);
   const { state, objectives } = useResearch();
   const next = nextStep(state, objectives);
@@ -153,9 +148,7 @@ export function Journey() {
 
   return (
     <div className="journey cs-progress cs-kit-paper">
-      <AppHeader current="journey">
-        <LocalePicker compact />
-      </AppHeader>
+      <AppHeader current="journey" />
       <div className="cs-progress-body">
         <div className="cs-kit-screen-head">
           <div>
@@ -163,6 +156,14 @@ export function Journey() {
             <p className="cs-kit-lede">{p("sub")}</p>
           </div>
           <div className="cs-progress-actions">
+          {computer && (
+            <button className="cs-progress-resume" onClick={() => openPath()}>
+              <span>
+                <small>{pathAction(locale,true)}</small>
+                <b>{stageName(pathStage(computer),locale)}</b>
+              </span>
+            </button>
+          )}
           {resume && (
             <button className="cs-progress-resume" onClick={() => editor.set({ screen: "course", courseTopic: resume.id })}>
               <span>
@@ -197,7 +198,7 @@ export function Journey() {
         </section>
 
         <section className="cs-kit-section" aria-labelledby="pr-chapters">
-          <SectionHead id="pr-chapters" title={campaign.title} sub={campaign.breakdown} />
+          <SectionHead id="pr-chapters" title={campaign.title} sub={campaign.solved} />
           <div className="cs-progress-badges">
             <button
               className="cs-progress-badge"

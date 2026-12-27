@@ -1,0 +1,52 @@
+.cs-path-shell [data-path-activity] {
+  min-width: 0;
+}
+.cs-path-shell [data-feedback] {
+  display: grid;
+  gap: 8px;
+  margin: 16px clamp(10px, 2.8vw, 52px) 0;
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 14px 16px;
+  line-height: 1.5;
+}
+.cs-path-shell [data-feedback] header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  color: var(--accent-2);
+}
+.cs-path-shell [data-feedback] h2 {
+  margin-right: auto;
+}
+.cs-path-shell [data-feedback] textarea {
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+  font: inherit;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--canvas);
+  color: var(--text);
+  padding: 8px 12px;
+}
+.cs-path-shell [data-feedback] small {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.cs-path-shell [data-feedback-import] {
+  width: 460px;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  line-height: 1.5;
+}
+.cs-path-shell :is([data-feedback], [data-feedback-import]) p[dir] {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.cs-path-shell [data-feedback-import] button {
+  flex-shrink: 0;
+}

@@ -1,4 +1,4 @@
-/* Free build dock: tools at the left, the Shapez-style parts bar in the middle, zoom at the right. */
+/* Free build dock: tools at the left, the parts shelf in the middle, zoom at the right. */
 .cs-editor-dock {
   position: absolute;
   inset: auto 16px 16px;
@@ -77,9 +77,7 @@
 }
 @container work-surface (max-width: 600px) {
   .cs-editor-dock { inset: auto 8px 8px; }
-  .cs-parts-bar { justify-self: stretch; padding: 4px; }
-  .cs-parts-tile { height: 44px; }
-  .cs-parts-bar kbd.cs-parts-tile-key { display: none; }
+  .cs-parts-bar { justify-self: stretch; }
   .cs-dock-cluster .icon-btn { width: 44px; height: 44px; }
   .cs-dock-cost .cs-dock-cost-dot,
   .cs-dock-cost .cs-dock-cost-speed { display: none; }
@@ -132,248 +130,6 @@ svg text.cs-chip-tile-glyph {
   letter-spacing: 0.04em;
 }
 
-/* ---------- Tool strip: one compact row for free build and puzzles (DESIGN-SYSTEM.md, Precision) ----------
- * "1 NAND  2 NOT  3 AND": a mono key, a small exact icon, the name. No tiles, no lift; held is an indigo outline. */
-.cs-parts-bar,
-.cs-hotbar {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  max-width: 100%;
-  padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-  box-shadow: var(--shadow-2);
-  box-sizing: border-box;
-}
-.cs-hotbar {
-  overflow-x: auto;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-}
-.cs-hotbar::-webkit-scrollbar { display: none; }
-.cs-parts-bar-list {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.cs-parts-bar-list::-webkit-scrollbar { display: none; }
-.cs-parts-bar-sep,
-.cs-hotbar-sep {
-  flex: none;
-  width: 1px;
-  height: 20px;
-  margin: 0 4px;
-  background: var(--line);
-}
-.cs-hotbar-empty {
-  padding: 0 12px;
-  font-size: var(--text-sm);
-  color: var(--text-3);
-  white-space: nowrap;
-}
-.cs-parts-tile,
-.cs-hotbar .cs-slot {
-  position: relative;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 12px 0 8px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  white-space: nowrap;
-  cursor: pointer;
-  touch-action: manipulation;
-  scroll-snap-align: start;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color 120ms var(--ease), border-color 120ms var(--ease);
-}
-.cs-parts-tile:focus-visible,
-.cs-hotbar .cs-slot:focus-visible {
-  outline: none;
-  box-shadow: var(--focus);
-}
-.cs-parts-bar kbd.cs-parts-tile-key,
-.cs-hotbar .cs-slot-key {
-  min-width: 7px;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  font: 500 11px/1 var(--mono);
-  color: var(--text-3);
-}
-.cs-parts-tile-art,
-.cs-hotbar .cs-slot-art {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 18px;
-  color: var(--text-2);
-  pointer-events: none;
-}
-.cs-parts-tile-art > svg,
-.cs-hotbar .cs-slot-art > svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.cs-parts-tile-name,
-.cs-hotbar .cs-slot-name {
-  max-width: 120px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  line-height: 1;
-  color: var(--text);
-}
-/* Previews are scaled-down parts: outlines keep their real hairline, and the copy inside a gate is noise. */
-.cs-parts-tile-art svg *,
-.cs-hotbar .cs-slot-art svg * {
-  vector-effect: non-scaling-stroke;
-}
-.cs-parts-tile-art .gate-name,
-.cs-hotbar .cs-slot-art .gate-name,
-.cs-parts-tile-art .cs-gate-caption,
-.cs-hotbar .cs-slot-art .cs-gate-caption {
-  display: none;
-}
-@media (hover: hover) {
-  .cs-parts-tile:hover,
-  .cs-hotbar .cs-slot:hover {
-    background: var(--panel-2);
-  }
-  .cs-parts-tile:hover .cs-parts-tile-key,
-  .cs-hotbar .cs-slot:hover .cs-slot-key {
-    color: var(--text-2);
-  }
-}
-.cs-parts-tile:active,
-.cs-hotbar .cs-slot:active {
-  background: var(--panel-3);
-  cursor: grabbing;
-}
-/* Held: the part is in your hand until you place it or press Esc. */
-.cs-parts-tile[aria-pressed="true"],
-.cs-hotbar .cs-slot.on {
-  border-color: var(--accent);
-  background: var(--accent-bg);
-}
-.cs-parts-tile[aria-pressed="true"] .cs-parts-tile-name,
-.cs-hotbar .cs-slot.on .cs-slot-name,
-.cs-parts-bar .cs-parts-tile[aria-pressed="true"] kbd.cs-parts-tile-key,
-.cs-hotbar .cs-slot.on .cs-slot-key,
-.cs-parts-tile[aria-pressed="true"] .cs-parts-tile-art,
-.cs-hotbar .cs-slot.on .cs-slot-art {
-  color: var(--accent-2);
-}
-.cs-hotbar .cs-slot-new {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-.cs-hotbar .cs-slot-pulse {
-  border-color: var(--accent);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .cs-hotbar .cs-slot-pulse {
-    animation: cs-slot-pulse 1.4s var(--ease) infinite;
-  }
-}
-/* "All parts" ends the strip: a quiet text entry with its key. */
-.cs-parts-all .cs-parts-tile-art,
-.cs-hotbar .cs-slot-drawer .cs-slot-art {
-  width: 16px;
-  color: var(--text-2);
-}
-.cs-parts-all .cs-parts-tile-name,
-.cs-hotbar .cs-slot-drawer .cs-slot-name {
-  color: var(--text-2);
-}
-/* Your chips: the same entries, with the chip's version in mono after the name. */
-.cs-parts-tile-version {
-  order: 3;
-  font: 500 10px/1 var(--mono);
-  color: var(--text-3);
-}
-.cs-parts-bar-chips .cs-parts-tile-art { width: 24px; }
-@media (max-width: 860px), (pointer: coarse) {
-  .cs-parts-tile,
-  .cs-hotbar .cs-slot {
-    height: 44px;
-  }
-}
-/* "All parts" says its key after the name: B. */
-.cs-hotbar .cs-slot-key.cs-slot-key-end {
-  margin-left: 2px;
-}
-
-/* Names are essential navigation, including on laptop screens. Stack the symbol
-   above its name instead of collapsing the strip into an icon guessing game. */
-.cs-parts-bar .cs-parts-tile {
-  flex-direction: column;
-  justify-content: center;
-  gap: 5px;
-  min-width: 54px;
-  height: 56px;
-  padding: 6px 8px;
-}
-.cs-parts-bar .cs-parts-tile-name {
-  max-width: 88px;
-  font-size: 11px;
-  line-height: 14px;
-}
-.cs-parts-bar .cs-parts-tile-key {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  font-size: 9px;
-}
-.cs-parts-bar .cs-parts-tile-art { height: 20px; }
-.cs-parts-bar .cs-parts-tile-version { display: none; }
-.cs-parts-bar-chips {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 10px) / 6);
-}
-.cs-parts-bar-chips .cs-parts-tile {
-  width:100%;
-  padding-inline:3px;
-}
-.cs-parts-bar-chips .cs-parts-tile-name { max-width:100%; }
-@media(max-width:600px) {
-  .cs-parts-bar-chips { grid-auto-columns:calc((100% - 4px) / 3); }
-}
-.cs-part-families [data-chip-family] {
-  display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap;
-}
-.cs-parts-bar-list { scroll-snap-type:x proximity; }
-.cs-parts-bar-list li { scroll-snap-align:start; }
-@media(max-width:600px) {
-  .cs-part-families [data-chip-family] span { display:none; }
-  .cs-part-families [data-chip-family] { flex:0 0 36px; }
-  .cs-parts-bar .cs-part-families button { padding-inline:2px; font-size:12px; }
-  .cs-parts-bar .cs-part-families { overflow-x:auto; scrollbar-width:none; }
-}
-
 /* Analysis lives in a bounded menu column; long estimates wrap instead of
    forcing the menu wider than the viewport. */
 .cs-more-panel .cs-dock-cost {
@@ -386,56 +142,206 @@ svg text.cs-chip-tile-glyph {
   white-space: normal;
 }
 
-/* Stable-width shelf: the family names explain where more capable parts live. */
-.cs-parts-bar { flex-wrap: wrap; width: 620px; }
-.cs-parts-bar-list { flex: 1; }
-.cs-part-families { display: flex; flex-basis: 100%; gap: 4px; padding: 2px 4px 6px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
-.cs-part-families button { flex: 1; min-height: 32px; padding: 4px 8px; border-radius: var(--radius-sm); color: var(--text-2); font-size: var(--text-sm); }
-.cs-part-families button:hover { background: var(--panel-2); color: var(--text); }
-.cs-part-families button[aria-pressed="true"] { background: var(--accent-bg); color: var(--accent-2); }
-.cs-part-families button:focus-visible { outline: none; box-shadow: var(--focus); }
-@media (pointer: coarse) { .cs-part-families button { min-height: 44px; } }
-
-/* The intrinsic SVG ratio must not expand the grid track of a tall part. */
-.cs-hotbar .cs-slot-art {
-  grid-template: 100% / 100%;
-}
-
-/* Keep the labels and key bindings together on long puzzle shelves. */
-.cs-hotbar:has(> .cs-slot:nth-of-type(5)) .cs-slot {
+/* ---------- Parts shelf: puzzles, the Workshop and free build ----------
+ * One panel. Big tiles on top, a quiet line of groups under them. A tile is a picture and a name;
+ * its number key shows only while you point at it. */
+.cs-tray,
+.cs-parts-bar {
+  display: flex;
   flex-direction: column;
-  justify-content: center;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: var(--shadow-2);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+/* Changing groups must not move the shelf or its tabs. */
+.cs-tray[data-grouped],
+.cs-parts-bar {
+  width: 720px;
+}
+.cs-hotbar,
+.cs-parts-bar-list {
+  display: flex;
   gap: 4px;
-  min-width: 62px;
-  height: 56px;
-  padding: 4px 8px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 8px;
+  box-sizing: border-box;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
 }
-.cs-hotbar:has(> .cs-slot:nth-of-type(5)) .cs-slot-art {
-  height: 24px;
+.cs-hotbar::-webkit-scrollbar,
+.cs-parts-bar-list::-webkit-scrollbar { display: none; }
+/* Centred while it fits, scrollable from the first tile when it does not. */
+.cs-hotbar::before, .cs-hotbar::after,
+.cs-parts-bar-list::before, .cs-parts-bar-list::after { content: ""; margin: auto; }
+.cs-hotbar-empty {
+  align-self: center;
+  padding: 20px 12px;
+  font-size: var(--text-sm);
+  color: var(--text-3);
+  white-space: nowrap;
 }
-.cs-hotbar:has(> .cs-slot:nth-of-type(5)) .cs-slot-key {
+.cs-parts-tile,
+.cs-hotbar .cs-slot {
+  --tile-hue: var(--accent);
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 68px;
+  padding: 4px 2px 5px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  cursor: grab;
+  touch-action: manipulation;
+  scroll-snap-align: start;
+  -webkit-tap-highlight-color: transparent;
+}
+.cs-parts-tile-art,
+.cs-hotbar .cs-slot-art {
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: 56px;
+  height: 44px;
+  padding: 6px 7px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--tile-hue) 13%, var(--panel));
+  pointer-events: none;
+  transition: background-color 120ms var(--ease), transform 120ms var(--ease);
+}
+.cs-parts-tile-art > svg,
+.cs-hotbar .cs-slot-art > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* Previews are scaled-down parts: outlines keep their real hairline, and the copy inside a gate is noise. */
+.cs-parts-tile-art svg *,
+.cs-hotbar .cs-slot-art svg * { vector-effect: non-scaling-stroke; }
+:is(.cs-parts-tile-art, .cs-slot-art) :is(.gate-name, .cs-gate-caption, .pin-label) { display: none; }
+.cs-parts-tile-name,
+.cs-hotbar .cs-slot-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+}
+.cs-parts-bar kbd.cs-parts-tile-key,
+.cs-hotbar .cs-slot-key {
   position: absolute;
-  top: 5px;
-  left: 4px;
-  font-size: 10px;
+  z-index: 1;
+  top: 7px;
+  left: 9px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font: 600 10px/1 var(--mono);
+  color: var(--text-2);
+  opacity: 0;
 }
-.cs-hotbar:has(> .cs-slot:nth-of-type(5)) .cs-slot-name {
-  max-width: 94px;
-  font-size: 12px;
-  line-height: 15px;
+.cs-parts-tile-version { display: none; }
+@media (hover: hover) {
+  .cs-parts-tile:hover, .cs-hotbar .cs-slot:hover { color: var(--text); }
+  .cs-parts-tile:hover .cs-parts-tile-art,
+  .cs-hotbar .cs-slot:hover .cs-slot-art { background: color-mix(in srgb, var(--tile-hue) 24%, var(--panel)); }
+  .cs-parts-bar .cs-parts-tile:hover kbd.cs-parts-tile-key,
+  .cs-hotbar .cs-slot:hover .cs-slot-key { opacity: 1; }
 }
-@media (max-width: 760px) and (min-height: 660px) {
-  .cs-hotbar:has(> .cs-slot:nth-of-type(5)):not(:has(.cs-slot-drawer)) {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    width: 480px;
-  }
-  .cs-hotbar:has(> .cs-slot:nth-of-type(5)):not(:has(.cs-slot-drawer)) .cs-slot {
-    min-width: 0;
-    padding-inline: 1px;
-  }
-  .cs-hotbar:has(> .cs-slot:nth-of-type(5)):not(:has(.cs-slot-drawer)) .cs-slot-name {
-    max-width: 100%;
-    font-size: 11px;
-  }
+.cs-parts-bar .cs-parts-tile:focus-visible kbd.cs-parts-tile-key,
+.cs-hotbar .cs-slot:focus-visible .cs-slot-key { opacity: 1; }
+.cs-parts-tile:focus-visible,
+.cs-hotbar .cs-slot:focus-visible { outline: none; box-shadow: inset var(--focus); }
+.cs-parts-tile:active .cs-parts-tile-art,
+.cs-hotbar .cs-slot:active .cs-slot-art { transform: scale(.96); }
+/* Held: the part is in your hand until you place it or press Esc. */
+.cs-parts-tile[aria-pressed="true"],
+.cs-hotbar .cs-slot.on { color: var(--accent-2); }
+.cs-parts-tile[aria-pressed="true"] .cs-parts-tile-art,
+.cs-hotbar .cs-slot.on .cs-slot-art { box-shadow: 0 0 0 2px var(--accent); }
+/* Only the chip you earned last is marked; ordinary parts are not news. */
+.cs-hotbar .cs-slot-new {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  right: 10px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.cs-hotbar .cs-slot-pulse .cs-slot-art { box-shadow: 0 0 0 2px var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .cs-hotbar .cs-slot-pulse .cs-slot-art { animation: cs-slot-pulse 1.4s var(--ease) infinite; }
+}
+.cs-tray-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border-top: 1px solid var(--line);
+}
+.cs-tray-groups {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cs-tray-groups::-webkit-scrollbar { display: none; }
+.cs-tray-group,
+.cs-tray-all {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.cs-tray-all { margin-left: auto; color: var(--text-2); }
+.cs-tray-group:hover, .cs-tray-all:hover, .cs-tray-all[aria-pressed="true"] { color: var(--text); }
+.cs-tray-group:is([aria-selected="true"], [aria-pressed="true"]) { color: var(--text); font-weight: 600; }
+.cs-tray-group:is([aria-selected="true"], [aria-pressed="true"])::after {
+  content: "";
+  position: absolute;
+  inset: auto 10px 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--accent);
+}
+.cs-tray-group:focus-visible, .cs-tray-all:focus-visible { outline: none; border-radius: 6px; box-shadow: inset var(--focus); }
+@media (pointer: coarse) {
+  .cs-tray-group, .cs-tray-all { height: 44px; }
+  .cs-parts-bar kbd.cs-parts-tile-key { display: none; }
+}
+@media (max-width: 760px) {
+  .cs-tray, .cs-tray[data-grouped], .cs-parts-bar { width: 100%; }
+  .cs-hotbar, .cs-parts-bar-list { padding: 6px; gap: 2px; }
+  .cs-parts-tile, .cs-hotbar .cs-slot { width: 64px; }
 }

@@ -1,7 +1,8 @@
-import { timelineSamples, timelineStore, snapToEdge } from "./timelineModel";
+import { useLabText } from "./labText";
+import { busLabel, sameReading, timelineSamples, timelineStore, snapToEdge } from "./timelineModel";
 import { stepCount, timelineText } from "./timelineCopy";
 import { layoutLength } from "../layoutStyle";
-import type { CSSProperties } from "react";
+import type { CSSProperties, PointerEvent } from "react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { LIBRARY } from "../model/library";
 import { editor, engine, openCircuit, type BottomTab } from "../state/editor";
@@ -86,6 +87,19 @@ function Waves() {
   const ref = useRef<HTMLCanvasElement>(null);
   const version = useSyncExternalStore(engine.subscribe, engine.getVersion);
   const [size, setSize] = useState({ w: 600, h: 200 });
+  const { samples: hist, first } = useMemo(() => timelineSamples(engine), [version]);
+  const labelW = 112;
+  const rowH = Math.max(28, Math.min(40, (size.h - 16) / Math.max(1, engine.traces.length)));
+  const step = 14;
+  const visible = Math.floor((size.w - labelW - 16) / step);
+  const start = Math.max(0, hist.length - visible);
+  function position(event: PointerEvent<HTMLCanvasElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    return {
+      row: Math.floor((event.clientY - rect.top - 4) / rowH),
+      index: start + Math.floor((event.clientX - rect.left - labelW) / step),
+    };
+  }
 
   useEffect(() => {
     const el = ref.current!.parentElement!;
@@ -104,14 +118,8 @@ function Waves() {
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, size.w, size.h);
     const traces = engine.traces;
-    const { samples: hist, first } = timelineSamples(engine);
     const css = getComputedStyle(document.documentElement);
     const col = (n: string) => css.getPropertyValue(n).trim();
-    const labelW = 112;
-    const rowH = Math.max(28, Math.min(40, (size.h - 16) / Math.max(1, traces.length)));
-    const step = 14;
-    const visible = Math.floor((size.w - labelW - 16) / step);
-    const start = Math.max(0, hist.length - visible);
     const bottom = traces.length * rowH + 8;
     ctx.textBaseline = "middle";
     // Quiet rows and a time grid, like the paper of a logic analyser.
@@ -187,16 +195,13 @@ function Waves() {
       } else {
         let segStart = start;
         for (let i = start; i <= hist.length; i++) {
-          const changed =
-            i === hist.length ||
-            hist[i]!.v[row] !== hist[segStart]!.v[row] ||
-            hist[i]!.u[row] !== hist[segStart]!.u[row];
+          const changed = i === hist.length || !sameReading(hist[i]!, hist[segStart]!, row);
           if (!changed) continue;
           if (i > segStart) {
             const x0 = labelW + (segStart - start) * step;
             const x1 = labelW + (i - start) * step;
             const s = hist[segStart]!;
-            const tone = s.u[row] ? unknown : bus;
+            const tone = s.u[row] || s.highU?.[row] ? unknown : bus;
             ctx.beginPath();
             ctx.moveTo(x0, mid);
             ctx.lineTo(x0 + 3, top);
@@ -212,7 +217,7 @@ function Waves() {
             ctx.strokeStyle = tone;
             ctx.lineWidth = 1.5;
             ctx.stroke();
-            const text = formatValue(s.v[row]!, s.u[row]!, tr.width, "hex");
+            const text = busLabel(s, row, tr.width);
             if (x1 - x0 > ctx.measureText(text).width + 10) {
               ctx.fillStyle = col("--text");
               ctx.fillText(text, x0 + 6, mid);
@@ -242,7 +247,7 @@ function Waves() {
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, bottom); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = ctx.strokeStyle; ctx.font = "600 10px Inter, sans-serif"; ctx.fillText(label, x + 3, 8);
     }
-  }, [version, size, cursors]);
+  }, [version, size, cursors, hist, first, start, visible, rowH]);
 
   return (
     <div className="cs-timeline-wrapper">
@@ -251,26 +256,31 @@ function Waves() {
       <canvas
         tabIndex={0}
         aria-label={`${timelineText(locale, "label")}. ${timelineText(locale, "hint")}. ${timelineText(locale, "keys")}`}
+        onPointerMove={event => {
+          // Short bus segments cannot fit a full word between their edges.
+          const { row, index } = position(event);
+          const trace = engine.traces[row];
+          const sample = hist[index];
+          const title = trace && trace.width > 1 && index >= start && sample
+            ? `${trace.label} · ${busLabel(sample, row, trace.width)}` : "";
+          if (event.currentTarget.title !== title) event.currentTarget.title = title;
+        }}
         onPointerDown={event => {
           event.currentTarget.focus();
-          const { samples, first } = timelineSamples(engine);
-          if (!samples.length) return;
-          const rect = event.currentTarget.getBoundingClientRect(), visible = Math.floor((size.w - 128) / 14);
-          const start = Math.max(0, samples.length - visible);
-          let index = Math.max(0, Math.min(samples.length - 1, start + Math.floor((event.clientX - rect.left - 112) / 14)));
-          const rowHeight = Math.max(28, Math.min(40, (size.h - 16) / Math.max(1, engine.traces.length)));
-          const row = Math.max(0, Math.min(engine.traces.length - 1, Math.floor((event.clientY - rect.top - 4) / rowHeight)));
-          if (cursors.snap) index = snapToEdge(samples, row, index);
+          if (!hist.length) return;
+          const point = position(event);
+          const row = Math.max(0, Math.min(engine.traces.length - 1, point.row));
+          let index = Math.max(0, Math.min(hist.length - 1, point.index));
+          if (cursors.snap) index = snapToEdge(hist, row, index);
           timelineStore.set(event.shiftKey ? { b: first + index } : { a: first + index });
         }}
         onKeyDown={event => {
           if (!["ArrowLeft", "ArrowRight", "Escape"].includes(event.key)) return;
           event.preventDefault(); event.stopPropagation();
           if (event.key === "Escape") { timelineStore.set({ a: null, b: null }); return; }
-          const { samples, first } = timelineSamples(engine);
-          if (!samples.length) return;
-          const current = (event.shiftKey ? cursors.b : cursors.a) ?? first + samples.length - 1;
-          const at = Math.max(first, Math.min(first + samples.length - 1, current + (event.key === "ArrowLeft" ? -1 : 1)));
+          if (!hist.length) return;
+          const current = (event.shiftKey ? cursors.b : cursors.a) ?? first + hist.length - 1;
+          const at = Math.max(first, Math.min(first + hist.length - 1, current + (event.key === "ArrowLeft" ? -1 : 1)));
           timelineStore.set(event.shiftKey ? { b: at } : { a: at });
         }}
         ref={ref}
@@ -295,6 +305,7 @@ function Waves() {
 /* ---------- Truth table ---------- */
 
 function TruthTable() {
+  const { say } = useLabText();
   const t = useT();
   const locale = useStore(editor, (s) => s.locale);
   const project = useStore(editor, (s) => s.project);
@@ -374,7 +385,7 @@ function TruthTable() {
                   key={i}
                   className={isLive ? "live" : ""}
                   onClick={readOnly ? undefined : () => data.inputs.forEach((p, k) => engine.setInput(p.id, r.ins[k]!))}
-                  title={readOnly ? undefined : "Click to apply these inputs"}
+                  title={readOnly ? undefined : say("Click to apply these inputs")}
                 >
                   {r.ins.map((v, k) => (
                     <td key={k} className={v ? "v1" : ""}>
@@ -493,9 +504,7 @@ function Verilog() {
   return (
     <div className="scroll forge-layout-position-absolute forge-layout-inset-0">
       <section className="insp-section" aria-label={verilogText(locale, "coverage")}>
-        <p className="hint" role="status">{blocked
-          ? verilogText(locale, "resolve")
-          : verilogText(locale, "covered", { done: result.coverage.supportedComponents, all: result.coverage.components, circuits: result.coverage.circuits })}</p>
+        <p className="hint" role="status">{blocked ? verilogText(locale, "resolve") : verilogText(locale, "covered", { done: result.coverage.supportedComponents, all: result.coverage.components, circuits: result.coverage.circuits })}</p>
         {result.diagnostics.length > 0 && <details open={blocked}>
           <summary>{verilogText(locale, blocked ? "unavailable" : "notes")} ({result.diagnostics.length})</summary>
           <ul>{result.diagnostics.map((diagnostic, index) => <li key={`${diagnostic.code}:${diagnostic.circuitId}:${diagnostic.partId || diagnostic.wireId || index}`}>

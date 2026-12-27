@@ -40,9 +40,18 @@ jobs:
           pnpm --dir apps/forge exec vitest run src/interop/logisim
       - name: Build Bitloom and verify the console, repair, sharing and recovery
         run: |
+          HDL_TOOLS_REQUIRED=1 pnpm --dir apps/forge exec vitest run src/campaign
+          pnpm --dir apps/forge-grader test
+          pnpm --dir apps/forge-grader build
+          node apps/forge-grader/examples/alu32/instructor/verify.mjs
           pnpm build:forge
-          pnpm --filter @signal-foundry/forge exec playwright install chromium
-          pnpm --filter @signal-foundry/forge exec playwright test connected-tools.spec.ts phone-discovery.spec.ts arcade-program.spec.ts machine.spec.ts machine-target.spec.ts cartridge.spec.ts repair.spec.ts share-inputs.spec.ts recent-projects.spec.ts
+          pnpm --filter @signal-foundry/forge exec playwright install --with-deps chromium firefox webkit
+          pnpm --dir apps/forge smoke:production
+          pnpm --dir apps/forge exec playwright test --config=playwright.path.config.ts
+          pnpm --dir apps/forge build:portable
+          FORGE_PORTABLE_URL="file://$PWD/apps/forge/dist-portable/Bitloom.html" pnpm --dir apps/forge exec playwright test processor-lab.spec.ts forwarding-lab.spec.ts review-class.spec.ts --config=playwright.path.config.ts --project=chromium-1440x900
+          pnpm --dir apps/forge exec playwright test project-recovery.spec.ts keyboard-reconnect.spec.ts --project=chromium-1440x900
+          pnpm --filter @signal-foundry/forge exec playwright test teach-challenge.spec.ts classroom-connected.spec.ts connected-tools.spec.ts phone-discovery.spec.ts arcade-program.spec.ts machine.spec.ts machine-target.spec.ts cartridge.spec.ts repair.spec.ts share-inputs.spec.ts recent-projects.spec.ts
       # PR parity with `pnpm check:pr` (typecheck + lint + web test:pr):
       # this job runs the full set — `pnpm check` (typecheck, unit tests, seed
       # smokes, Rust tests, build, rendered + critical e2e) plus the lint

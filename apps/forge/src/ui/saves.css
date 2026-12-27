@@ -71,3 +71,45 @@
     display: none;
   }
 }
+
+[data-save-state] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  font: 500 var(--text-xs)/1.4 var(--font);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+[data-save-state="saved"] svg { color: var(--sig-high); }
+[data-save-state][role="alert"] {
+  position: fixed;
+  inset: auto 12px 12px auto;
+  z-index: 25;
+  max-width: calc(100vw - 24px);
+  flex-wrap: wrap;
+  padding: 4px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-2);
+  color: var(--text);
+}
+[data-save-state][role="alert"] button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 6px;
+  color: var(--accent-2);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+[data-save-state] button:focus-visible { outline: 2px solid var(--accent); }
+@media (max-width: 1360px) {
+  .cs-editor-topbar [data-save-state] time { display: none; }
+}
+@media (max-width: 1180px) {
+  .cs-editor-topbar [data-save-state]:not([role="alert"]) > span { display: none; }
+}

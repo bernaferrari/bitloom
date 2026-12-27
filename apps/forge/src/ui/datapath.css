@@ -1,0 +1,250 @@
+.cs-shelf[data-cpu-shelf] header {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+}
+.cs-shelf[data-cpu-shelf] header button {
+  padding-inline: 8px;
+}
+[data-cpu-map] {
+  --wash: color-mix(in srgb, var(--accent) 9%, var(--panel));
+  color: var(--text);
+  font: 13px/1.45 var(--font);
+}
+.cs-shelf [data-cpu-map].scroll {
+  padding: 14px 12px;
+  flex: 1;
+  overflow: auto;
+}
+[data-cpu-map] h2 {
+  font: 600 15px/1.35 var(--font);
+  margin: 0 4px 6px;
+}
+[data-cpu-map] p {
+  margin: 4px 4px 12px;
+  font-size: 12px;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+[data-cpu-map] button {
+  background: transparent;
+  color: var(--text);
+  text-align: start;
+  font: 550 12px/1.35 var(--font);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 6px;
+  padding: 9px 6px;
+  width: 100%;
+  min-height: 38px;
+}
+[data-cpu-map] button svg {
+  color: var(--text-2);
+  flex-shrink: 0;
+}
+[data-cpu-map] button:hover {
+  background: var(--panel-2);
+}
+[data-cpu-map] button[aria-pressed="true"],
+[data-cpu-map] button[aria-pressed="true"] svg {
+  color: var(--accent-2);
+  background: var(--wash);
+}
+[data-cpu-map] button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+[data-cpu-map] small {
+  display: block;
+  font: 400 12px/1.4 var(--font);
+  color: var(--text-2);
+  margin-top: 2px;
+}
+[data-wiring-tools] {
+  border-block-start: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 8px;
+}
+[data-wiring-tools] > button svg:last-child {
+  margin-left: auto;
+}
+[data-wiring-tools] > button[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+[data-wiring-tools] > button[data-change],
+[data-input-edit] [data-failed="true"] {
+  color: var(--danger, #b34334);
+}
+[data-input-edit] {
+  display: grid;
+  gap: 6px;
+  padding: 6px 2px;
+  font-size: 12px;
+  color: var(--text-2);
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-input-edit] select,
+[data-edit-word] :is(input, select) {
+  font: 500 12px var(--font);
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0 6px;
+}
+[data-input-edit] select {
+  margin-bottom: 4px;
+}
+[data-input-edit] p {
+  margin: 3px 0;
+  overflow-wrap: anywhere;
+}
+[data-input-edit] button {
+  justify-content: center;
+  border: 1px solid var(--line);
+  min-height: 34px;
+}
+[data-input-edit] button[data-connect],
+[data-edit-word] button[type="submit"] {
+  color: var(--accent-2);
+  background: var(--wash);
+  border-color: transparent;
+}
+[data-cpu-map] p b {
+  font-weight: 550;
+  color: var(--text);
+}
+[data-edit-word] {
+  display: grid;
+  gap: 9px;
+  margin: 10px 0 16px;
+}
+[data-edit-word] label {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+[data-edit-word] strong {
+  color: var(--text);
+}
+[data-edit-word] p {
+  margin: 0;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+[data-edit-word] > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  align-items: center;
+}
+[data-edit-word] button[type="submit"] {
+  padding: 6px 12px;
+}
+[data-edit-word] button[type="submit"]:disabled {
+  opacity: 0.5;
+}
+[data-machine-lab] [data-program-actions] {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 4px 0 7px;
+}
+[data-machine-lab] [data-program-actions] button {
+  padding-inline: 6px;
+  color: var(--accent-2);
+  font-size: 12px;
+}
+[data-machine-lab] [data-program-actions] button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+[data-machine-lab] [data-program-actions] button:last-child {
+  background: var(--wash);
+}
+[data-machine-lab] [data-program] [data-controls] button[data-step-main] {
+  color: white;
+  background: var(--accent);
+  min-height: 32px;
+  padding: 0 12px;
+}
+[data-machine-lab] [data-program] [data-controls] button[data-step-main]:hover {
+  filter: brightness(0.94);
+}
+[data-machine-lab] [data-program] [data-program-goal] {
+  font: 500 13px/1.5 var(--font);
+  margin-bottom: 6px;
+}
+[data-machine-lab] [data-program] [data-change-line] {
+  font: 500 12px/1.5 var(--font);
+  color: var(--text-2);
+  padding-bottom: 10px;
+}
+[data-machine-lab] [data-program] [data-change-line] b {
+  font: 600 12px var(--mono);
+  color: var(--accent-2);
+}
+@media (pointer: coarse) {
+  [data-cpu-map] button,
+  [data-input-edit] select,
+  [data-edit-word] :is(input, select, button),
+  [data-machine-lab] [data-program-actions] button {
+    min-height: 44px;
+  }
+}
+[data-machine-lab] [data-program]:has([data-program-goal]) [data-columns] {
+  grid-template-columns: 1fr auto;
+}
+[data-machine-lab] [data-program]:has([data-program-goal]) [data-rows] {
+  margin-bottom: 9px;
+}
+[data-machine-lab] [data-program]:has([data-program-goal]) [data-rows] button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+[data-wire-stats] {
+  margin-top: 2px;
+}
+[data-wire-stats] summary {
+  cursor: pointer;
+  padding-block: 4px;
+}
+[data-machine-lab] [data-program] [data-meaning] button {
+  font: 450 12px/1.4 var(--font);
+}
+[data-machine-lab] [data-program] [data-meaning] button span:first-child {
+  font-family: var(--mono);
+}
+[data-reg-name] {
+  font: 450 11px var(--font);
+  color: var(--text-2);
+  margin-left: 5px;
+}
+[data-machine-lab="mips"] [data-registers]:has([data-reg-name]) button,
+[data-machine-lab="mips"]:has([data-reg-name]) :is(h3:first-of-type, [data-memory-words] button) {
+  grid-template-columns: 88px minmax(0, 1fr) minmax(0, 1fr) 13px;
+}
+[data-machine-lab] [data-registers] [data-reg-name] {
+  white-space: nowrap;
+}
+[data-machine-popup] [data-program]:has([data-edit-word]) [data-controls] {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  z-index: 1;
+}
+@media (max-width: 679px) {
+  [data-machine-popup="mips"][data-open="true"]:has([data-edit-word], [data-input-edit]) {
+    max-height: calc(100% - 140px);
+  }
+  [data-machine-popup="mips"][data-open="true"]:has([data-program-goal]) [data-controls] {
+    position: sticky;
+    top: 0;
+    background: var(--panel);
+    z-index: 1;
+  }
+}

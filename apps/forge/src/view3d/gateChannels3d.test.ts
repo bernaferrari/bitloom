@@ -4,17 +4,6 @@ import { Engine } from "../sim/engine";
 import type { Project } from "../model/types";
 import { gateSignalPaths3D, observedJunctions3D } from "./gateJunction3d";
 import { GateChannels3D } from "./gateChannels3d";
-import { openTerminalGeometry } from "./terminal3d";
-
-it("leaves the gate terminal open above the cable rather than hiding its access lead under a roof", () => {
-  const geometry = openTerminalGeometry();
-  const material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
-  const mesh = new THREE.Mesh(geometry, material); mesh.updateMatrixWorld();
-  const hits = new THREE.Raycaster(new THREE.Vector3(0, .1, 0), new THREE.Vector3(0, -1, 0)).intersectObject(mesh);
-  expect(hits.length).toBeGreaterThan(0);
-  expect(Math.max(...hits.map((hit) => hit.point.y))).toBeCloseTo(.004);
-  geometry.dispose(); material.dispose();
-});
 
 describe("exposed gate channels", () => {
   it.each([0, 1, 2, 3] as const)("shares one continuous visible path between the conductor meshes and markers at rotation %i", (rot) => {

@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { selectView } from "./editor-controls";
 
-test("a fresh visit opens a working half adder and keeps the circuit through a 3D round trip", async ({
+test("the starter link opens a working half adder and keeps the circuit through a 3D round trip", async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/");
+  await page.goto("/#/starter");
   await expect(page).toHaveURL(/#\/starter$/);
   const canvas = page.locator("svg.canvas");
   await expect(canvas.locator("[data-part]")).toHaveCount(6);

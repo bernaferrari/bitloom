@@ -24,7 +24,7 @@
   width: auto;
   flex: none;
   flex-wrap: wrap;
-  row-gap: 10px;
+  row-gap: 12px;
 }
 .cs-order-column .gm-hubdock {
   min-height: 0;
@@ -50,38 +50,16 @@
   right: auto;
 }
 
-.cs-order-io {
-  margin: -2px 0 0;
-  font: 500 var(--text-xs) var(--mono);
-  color: var(--text-2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.cs-order-rate.live {
-  color: var(--sig-high);
-}
-.cs-order-lanes {
-  align-items: center;
-}
-.cs-order-lanes em {
-  margin-left: 4px;
-  font-style: normal;
-  color: var(--text-3);
-  white-space: nowrap;
-}
-
 /* the next step: one sentence, one optional action */
 .cs-order-step {
   flex: 1 0 100%;
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
+  min-height: 32px;
   margin: 0;
-  padding: 6px 6px 6px 10px;
-  border-radius: var(--radius-sm);
-  background: var(--panel-2);
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
   font-size: var(--text-sm);
   line-height: 1.35;
   color: var(--text);
@@ -115,7 +93,7 @@
 }
 .cs-order-step-action {
   flex: none;
-  min-height: 28px;
+  min-height: 32px;
   padding: 0 10px;
   border: 1px solid var(--line-2);
   border-radius: var(--radius-sm);

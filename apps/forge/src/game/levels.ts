@@ -1,3 +1,4 @@
+import { levelStory, levelTitle } from "./levelTranslations";
 import type { Locale, Text } from "../i18n";
 import { CAMPAIGN_LEVELS } from "./campaignLevels";
 import { ARC_LEVELS } from "./blueprintArc";
@@ -637,7 +638,7 @@ const ALL: Record<string, Level> = {
 export const LEVELS: Level[] = ORDER.map((id) => {
   const l = ALL[id];
   if (!l) throw new Error(`level ${id} is missing`);
-  return l;
+  return { ...l, title: levelTitle(id, l.title), story: levelStory(id, l.story) };
 });
 if (LEVELS.length !== Object.keys(ALL).length) throw new Error("a level is defined but not in ORDER");
 

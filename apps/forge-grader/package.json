@@ -14,7 +14,8 @@
   "scripts": {
     "grade": "tsx src/main.ts",
     "build": "node build.mjs",
-    "pack:gradescope": "node build.mjs && sh gradescope/make-autograder.sh",
+    "pack:gradescope": "node build.mjs && bash gradescope/make-autograder.sh",
+    "pack:computer": "node build.mjs && bash gradescope/make-autograder.sh --computer",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "lint": "pnpm typecheck"

@@ -64,9 +64,7 @@
 }
 .cs-programs-list-head b {
   color: var(--text-2);
-  font: 500 11px var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 500 12px var(--font);
 }
 .cs-programs-list-head small {
   color: var(--text-2);
@@ -165,9 +163,7 @@
   gap: 8px;
   margin: 0 0 8px;
   color: var(--text-3);
-  font: 500 11px var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 500 12px var(--font);
 }
 .cs-programs-head h1 {
   margin: 0 0 6px;
@@ -204,9 +200,7 @@
 }
 .cs-programs-idea b {
   color: var(--text-3);
-  font: 500 11px var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 500 12px var(--font);
 }
 .cs-programs-sheet {
   margin: 0 0 24px;
@@ -554,9 +548,7 @@
 .cs-cpu-section-label {
   padding: 12px 14px 6px;
   color: var(--text-3);
-  font: 500 11px var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 500 12px var(--font);
 }
 .cs-cpu-regs {
   display: grid;
@@ -800,9 +792,7 @@
 }
 .cs-cpu-costs small {
   color: var(--text-3);
-  font: 500 11px var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 500 12px var(--font);
 }
 .cs-cpu-costs b {
   color: var(--text);

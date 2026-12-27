@@ -2,20 +2,25 @@ import type { ReactNode } from "react";
 import { useT } from "./useT";
 import { tx } from "../i18n";
 import { editor } from "../state/editor";
-import { openComputer, openDuo, openPipeline } from "../state/starter";
+import { openComputer, openDatapath, openDuo, openPipeline } from "../state/starter";
 import { useStore } from "../state/store";
+import { homeText } from "./homeCopy";
 import { I } from "./icons";
 import "./processorExamples.css";
 
-const title = {
-  en: "Explore CPUs and GPUs",
-  pt: "Explorar CPUs e GPUs",
-  fr: "Explorer les CPU et GPU",
-  hi: "CPU और GPU देखें",
-  "zh-TW": "探索 CPU 和 GPU",
-  "zh-CN": "探索 CPU 和 GPU",
-};
 const examples = [
+  {
+    name: "MIPS datapath",
+    open: openDatapath,
+    text: {
+      en: "Rewire the CPU",
+      pt: "Refaça as conexões da CPU",
+      fr: "Recâbler le processeur",
+      hi: "CPU की वायरिंग बदलें",
+      "zh-TW": "重新連接 CPU",
+      "zh-CN": "重新连接 CPU",
+    },
+  },
   {
     name: "MIPS",
     open: openPipeline,
@@ -54,16 +59,11 @@ const examples = [
   },
 ];
 
-export function ProcessorExamples({
-  compact = false,
-  children,
-}: {
-  compact?: boolean;
-  children?: ReactNode;
-}) {
+/** The starter lab's menu of processors; the full set lives in the Library. */
+export function ProcessorExamples({ children }: { children?: ReactNode }) {
   const t = useT();
   const locale = useStore(editor, (s) => s.locale);
-  const label = compact ? t("home.examples") : tx(title, locale);
+  const label = t("home.examples");
   const links = (
     <nav data-processor-examples="" aria-label={label}>
       {examples.map(({ name, open, text }) => (
@@ -76,9 +76,13 @@ export function ProcessorExamples({
         </button>
       ))}
       {children}
+      <button type="button" onClick={() => editor.set({ screen: "library", placing: null })}>
+        {homeText(locale, "library")}
+        <I.arrowRight size={15} aria-hidden="true" />
+      </button>
     </nav>
   );
-  return compact ? (
+  return (
     <details
       data-processor-menu=""
       onKeyDown={(e) => {
@@ -101,7 +105,5 @@ export function ProcessorExamples({
       </summary>
       {links}
     </details>
-  ) : (
-    links
   );
 }

@@ -3,88 +3,63 @@ import { G } from "../model/types";
 import { S, extrude, roundedRectShape } from "./three-util";
 import { isHubIn, isHubOut, type Rect, type TerminalBox } from "./workshopLayout";
 import type { Hub3D, OrderSign } from "./workshop3d";
-import { softTexture } from "./fx3d";
+import { PAL } from "./tokens3d";
+import { mixHex } from "../render/PartBody";
+import { tx, type Locale } from "../i18n";
+import { DELIVERY, SUPPLY, wide } from "../canvas/hubText";
 
 /*
- * The workshop hub exactly as the 2D canvas draws it (src/canvas/FactoryFloor.tsx): a supply building
- * around the input terminals, a delivery building around the outputs, painted lane strips between
- * them and a small ORDER sign. In 3D the buildings are blocks with the 2D roof drawn on top; their
- * terminals stand on the roof and belts drop down the front wall to the floor.
+ * The Workshop as the 2D canvas draws it (src/canvas/FactoryFloor.tsx): one track per lane, with its
+ * inputs at the left end, open board in the middle and its goal at the right end. In 3D the two ends
+ * are low steps the terminals stand on; the board between them is the floor.
  */
 
-/** Building height (world units). Seen from the 2D-matching top-down camera it shows a front band. */
-export const ROOF_H = 0.35;
+/** Height of a lane's ends (world units): enough to read as a step, never a wall. */
+export const ROOF_H = 0.09;
 const PX = S / G;
 
-export interface FlatSlot {
-  id: string;
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-}
-export interface FlatBuilding {
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-  slots: FlatSlot[];
-}
 export interface FlatHubLayout {
-  supply: FlatBuilding | null;
-  delivery: FlatBuilding | null;
   lanes: { lane: number; y0: number; y1: number }[];
-  x0: number;
-  x1: number;
-  bounds: Rect | null;
+  /** Columns in grid units: inputs, then the open board between them, then the goals. */
+  x: { in0: number; in1: number; out0: number; out1: number };
+  bounds: Rect;
 }
 
 /** Same rules as FactoryFloor.hubLayout (grid units). */
-export function flatHubLayout(terms: TerminalBox[]): FlatHubLayout {
-  const box = (t: TerminalBox) => ({ id: t.id, x0: t.x, y0: t.y, x1: t.x + t.w, y1: t.y + t.h });
-  const ins = terms.filter((t) => isHubIn(t.id)).map(box);
-  const outs = terms.filter((t) => isHubOut(t.id)).map(box);
-  const build = (ps: FlatSlot[], padL: number, padR: number): FlatBuilding | null => {
-    if (!ps.length) return null;
-    const x0 = Math.min(...ps.map((p) => p.x0));
-    const x1 = Math.max(...ps.map((p) => p.x1));
-    const y0 = Math.min(...ps.map((p) => p.y0));
-    const y1 = Math.max(...ps.map((p) => p.y1));
-    return { x0: x0 - padL, x1: x1 + padR, y0: y0 - 4.5, y1: y1 + 2, slots: ps };
-  };
-  const supply = build(ins, 5.5, 2.5);
-  const delivery = build(outs, 2.5, 6);
+export function flatHubLayout(terms: TerminalBox[]): FlatHubLayout | null {
+  const ins = terms.filter((t) => isHubIn(t.id));
+  const outs = terms.filter((t) => isHubOut(t.id));
+  if (!ins.length || !outs.length) return null;
   const lanes = new Map<number, { lane: number; y0: number; y1: number }>();
   for (const p of [...ins, ...outs]) {
     const m = /^hub_[io](\d+)_/.exec(p.id);
     if (!m) continue;
     const lane = Number(m[1]);
     const l = lanes.get(lane) ?? { lane, y0: Infinity, y1: -Infinity };
-    l.y0 = Math.min(l.y0, p.y0 - 1);
-    l.y1 = Math.max(l.y1, p.y1 + 1);
+    l.y0 = Math.min(l.y0, p.y - 1.5);
+    l.y1 = Math.max(l.y1, p.y + p.h + 1.5);
     lanes.set(lane, l);
   }
   const sorted = [...lanes.values()].sort((a, b) => a.y0 - b.y0);
+  if (!sorted.length) return null;
   for (let i = 0; i < sorted.length - 1; i++) sorted[i]!.y1 = Math.max(sorted[i]!.y1, sorted[i + 1]!.y0 - 1);
-  const x0 = supply ? supply.x1 : (delivery?.x0 ?? 0) - 40;
-  const x1 = delivery ? delivery.x0 : (supply?.x1 ?? 0) + 40;
-  const rs = [supply, delivery].filter((b): b is FlatBuilding => !!b);
-  let bounds: Rect | null = null;
-  if (rs.length || sorted.length) {
-    const bx0 = Math.min(...rs.map((b) => b.x0), x0);
-    const bx1 = Math.max(...rs.map((b) => b.x1), x1);
-    const by0 = Math.min(...rs.map((b) => b.y0 - 3), ...sorted.map((l) => l.y0));
-    const by1 = Math.max(...rs.map((b) => b.y1 + 2), ...sorted.map((l) => l.y1));
-    bounds = { x: bx0, y: by0, w: bx1 - bx0, h: by1 - by0 };
-  }
-  return { supply, delivery, lanes: sorted, x0, x1, bounds };
+  const first = sorted[0]!;
+  const last = sorted.at(-1)!;
+  last.y1 = Math.max(last.y1, last.y0 + first.y1 - first.y0);
+  const x = {
+    in0: Math.min(...ins.map((p) => p.x)) - 4,
+    in1: Math.max(...ins.map((p) => p.x + p.w)) + 1.5,
+    out0: Math.min(...outs.map((p) => p.x)) - 1.5,
+    out1: Math.max(...outs.map((p) => p.x + p.w)) + 6,
+  };
+  const top = Math.min(first.y0, ...ins.map((p) => p.y)) - 3;
+  return { lanes: sorted, x, bounds: { x: x.in0, y: top, w: x.out1 - x.in0, h: last.y1 - top } };
 }
 
-/** Height of the ground at a grid point: building roofs are raised, everything else is floor. */
+/** Height of the ground at a grid point: a lane's two ends are raised, everything else is floor. */
 export function roofHeight(l: FlatHubLayout | null, gx: number, gy: number): number {
-  if (!l) return 0;
-  for (const b of [l.supply, l.delivery]) if (b && gx > b.x0 + 1e-6 && gx < b.x1 - 1e-6 && gy > b.y0 + 1e-6 && gy < b.y1 - 1e-6) return ROOF_H;
-  return 0;
+  if (!l || !((gx > l.x.in0 && gx < l.x.in1 - 1e-6) || (gx > l.x.out0 + 1e-6 && gx < l.x.out1))) return 0;
+  return l.lanes.some((lane) => gy > lane.y0 && gy < lane.y1) ? ROOF_H : 0;
 }
 
 /* ---------- Drawing (2D px, same recipes as FactoryFloor) ---------- */
@@ -103,262 +78,104 @@ function canvasTex(w: number, h: number, draw: (ctx: CanvasRenderingContext2D) =
   return t;
 }
 
-function roofTexture(b: FlatBuilding, supply: boolean) {
-  const X = b.x0 * G;
-  const Y = b.y0 * G;
-  const W = (b.x1 - b.x0) * G;
-  const H = (b.y1 - b.y0) * G;
-  return canvasTex(W, H, (ctx) => {
-    const path = new Path2D();
-    path.roundRect(0, 0, W, H, 14);
-    const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, "#ffffff");
-    g.addColorStop(1, supply ? "#eef3fb" : "#ecf7f1");
-    ctx.fillStyle = g;
-    ctx.fill(path);
-    ctx.strokeStyle = "#2c3442";
-    ctx.lineWidth = 1.5;
-    ctx.stroke(path);
-    ctx.strokeStyle = "rgba(255,255,255,0.8)";
-    ctx.lineWidth = 1;
-    const rim = new Path2D();
-    rim.roundRect(1, 1, W - 2, H - 2, 13);
-    ctx.stroke(rim);
-    // header sign
-    const sign = new Path2D();
-    sign.roundRect(7, 7, W - 14, 22, 7);
-    ctx.fillStyle = "#ffffff";
-    ctx.fill(sign);
-    ctx.strokeStyle = "#d6d1c4";
-    ctx.stroke(sign);
-    const ink = supply ? "#2f7fd8" : "#137a50";
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = 1.5;
-    ctx.lineJoin = "round";
-    ctx.lineCap = "round";
-    ctx.stroke(new Path2D(supply ? `M18 22 v-8 l5 -3.5 l5 3.5 v8 z M23 14 v6` : `M18 14 l5 3.5 l5 -3.5 M18 14 v8 h10 v-8`));
-    ctx.font = "700 10px Inter, sans-serif";
-    (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "1.68px";
+/** A flat label lying on the floor, left- or right-aligned at a 2D px point. */
+function floorText(text: string, font: string, ink: string) {
+  const w = wide(text) * 9 + 8;
+  return { w, h: 16, tex: canvasTex(w, 16, (ctx) => {
+    ctx.font = font;
     ctx.fillStyle = ink;
     ctx.textBaseline = "middle";
-    ctx.fillText(supply ? "SUPPLY" : "DELIVERY", 34, 18.5);
-    // slot wells and ports
-    for (const s of b.slots) {
-      const sx = s.x0 * G - 4 - X;
-      const sy = s.y0 * G - 3.5 - Y;
-      const sw = (s.x1 - s.x0) * G + 8;
-      const sh = (s.y1 - s.y0) * G + 7;
-      const px = supply ? sx + sw : sx;
-      const well = new Path2D();
-      well.roundRect(sx, sy, sw, sh, 7);
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
-      ctx.fill(well);
-      ctx.strokeStyle = "#d6d1c4";
-      ctx.lineWidth = 1;
-      ctx.stroke(well);
-      ctx.fillStyle = supply ? "#2f7fd8" : "#1fa971";
-      const port = new Path2D();
-      port.roundRect(supply ? px - 2 : px - 1, sy + 4, 3, sh - 8, 1.5);
-      ctx.fill(port);
-    }
-    for (const [cx, cy] of [
-      [7, H - 7],
-      [W - 7, H - 7],
-    ]) {
-      ctx.beginPath();
-      ctx.arc(cx!, cy!, 2, 0, Math.PI * 2);
-      ctx.fillStyle = "#cfc8b8";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(44,52,66,0.2)";
-      ctx.lineWidth = 0.6;
-      ctx.stroke();
-    }
-  });
+    ctx.fillText(text, 2, 8.5);
+  }) };
 }
 
-function laneTexture(l: FlatHubLayout) {
-  const X0 = l.x0 * G;
-  const W = (l.x1 - l.x0) * G;
-  const Y0 = Math.min(...l.lanes.map((x) => x.y0)) * G;
-  const Y1 = Math.max(...l.lanes.map((x) => x.y1)) * G;
-  const tex = canvasTex(W, Y1 - Y0 + 2, (ctx) => {
-    ctx.translate(0, 1);
-    l.lanes.forEach((ln, i) => {
-      const y = ln.y0 * G - Y0;
-      const h = (ln.y1 - ln.y0) * G;
-      ctx.fillStyle = i % 2 ? "rgba(47,127,216,0.025)" : "rgba(47,127,216,0.05)";
-      ctx.fillRect(0, y, W, h);
-      ctx.strokeStyle = "rgba(217,180,90,0.55)";
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash([14, 10]);
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(W, y);
-      ctx.moveTo(0, y + h);
-      ctx.lineTo(W, y + h);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.font = "700 30px Inter, sans-serif";
-      ctx.fillStyle = "rgba(44,52,66,0.09)";
-      ctx.textBaseline = "middle";
-      ctx.fillText(String(ln.lane + 1), 14, y + h / 2);
-    });
-  });
-  return { tex, x: X0, y: Y0 - 1, w: W, h: Y1 - Y0 + 2 };
-}
-
-function orderTexture(symbol: string) {
-  const w = symbol.length * 7.5 + 34;
-  return {
-    w,
-    tex: canvasTex(w + 4, 33, (ctx) => {
-      const r = new Path2D();
-      r.roundRect(2, 1, w, 31, 8);
-      ctx.fillStyle = "#ffffff";
-      ctx.fill(r);
-      ctx.strokeStyle = "#1fa971";
-      ctx.lineWidth = 1.5;
-      ctx.stroke(r);
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.font = "800 5.5px Inter, sans-serif";
-      (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "1.32px";
-      ctx.fillStyle = "#137a50";
-      ctx.fillText("ORDER", w / 2 + 2, 8.5);
-      (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "0px";
-      ctx.font = '800 12px "JetBrains Mono", ui-monospace, monospace';
-      ctx.fillStyle = "#2c3442";
-      ctx.fillText(symbol, w / 2 + 2, 22);
-    }),
-  };
-}
-
-const PORT_TINT: Record<string, string> = { ok: "#1fa971", warm: "#d98a00", bad: "#e5484d", big: "#4352d6", idle: "#1fa971" };
-
-export function buildFlatHub(layout: FlatHubLayout, lite: boolean): Hub3D {
+export function buildFlatHub(layout: FlatHubLayout, lite: boolean, locale: Locale): Hub3D {
   const group = new THREE.Group();
   const owned: { dispose(): void }[] = [];
   const own = <T extends { dispose(): void }>(x: T) => (owned.push(x), x);
-  const flatPlane = own(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2));
-  const glows = new Map<string, { mat: THREE.MeshBasicMaterial; pulse: number; base: THREE.Color }>();
-  let flashMat: THREE.MeshBasicMaterial | null = null;
-  let flash = 0;
-
-  const building = (b: FlatBuilding, supply: boolean) => {
-    const W = (b.x1 - b.x0) * G * PX;
-    const H = (b.y1 - b.y0) * G * PX;
-    const X = b.x0 * S;
-    const Z = b.y0 * S;
-    // the block: dark front/sides (2D .cv-bld-front), lit by the sun
-    const front = own(new THREE.MeshStandardMaterial({ color: supply ? 0xc9d6e8 : 0xc6e0d2, roughness: 0.7, metalness: 0 }));
-    const block = new THREE.Mesh(own(extrude(roundedRectShape(W, H, 14 * PX), ROOF_H - 0.02, 0.01)), front);
-    block.position.set(X, 0.01, Z);
-    block.castShadow = !lite;
-    block.receiveShadow = true;
-    group.add(block);
-    // the roof: the 2D building drawing
-    const roof = new THREE.Mesh(flatPlane, own(new THREE.MeshBasicMaterial({ map: own(roofTexture(b, supply)), transparent: true, depthWrite: false })));
-    roof.scale.set(W, 1, H);
-    roof.position.set(X + W / 2, ROOF_H + 0.0015, Z + H / 2);
-    roof.renderOrder = 1;
-    group.add(roof);
-    if (!supply) {
-      flashMat = own(new THREE.MeshBasicMaterial({ color: 0x1fa971, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
-      const fl = new THREE.Mesh(flatPlane, flashMat);
-      fl.scale.set(W, 1, H);
-      fl.position.set(X + W / 2, ROOF_H + 0.002, Z + H / 2);
-      fl.renderOrder = 2;
-      group.add(fl);
-    }
-    // port glows (pulse on deliveries / emits)
-    const ink = new THREE.Color(supply ? "#2f7fd8" : "#1fa971");
-    for (const s of b.slots) {
-      const sx = s.x0 * G - 4;
-      const sw = (s.x1 - s.x0) * G + 8;
-      const sy = s.y0 * G - 3.5;
-      const sh = (s.y1 - s.y0) * G + 7;
-      const px = supply ? sx + sw : sx;
-      const mat = own(new THREE.MeshBasicMaterial({ map: softTexture(), color: ink.clone(), transparent: true, opacity: 0.25, depthWrite: false, toneMapped: false }));
-      const g = new THREE.Mesh(flatPlane, mat);
-      g.scale.set(28 * PX, 1, 28 * PX);
-      g.position.set(px * PX, ROOF_H + 0.0025, (sy + sh / 2) * PX);
-      g.renderOrder = 2;
-      group.add(g);
-      glows.set(s.id, { mat, pulse: 0, base: ink.clone() });
-    }
-  };
-  if (layout.supply) building(layout.supply, true);
-  if (layout.delivery) building(layout.delivery, false);
-  if (layout.lanes.length) {
-    const l = laneTexture(layout);
-    own(l.tex);
-    const m = new THREE.Mesh(flatPlane, own(new THREE.MeshBasicMaterial({ map: l.tex, transparent: true, depthWrite: false })));
-    m.scale.set(l.w * PX, 1, l.h * PX);
-    m.position.set((l.x + l.w / 2) * PX, 0.0008, (l.y + l.h / 2) * PX);
+  const plane = own(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2));
+  const { in0, in1, out0, out1 } = layout.x;
+  const label = (t: ReturnType<typeof floorText>, x: number, right = false) => {
+    const m = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ map: t.tex, transparent: true, depthWrite: false }));
+    m.scale.set(t.w * PX, 1, t.h * PX);
+    m.position.set((x * G + (right ? -t.w / 2 : t.w / 2)) * PX, 0.002, (layout.bounds.y + 1.6) * S);
     m.renderOrder = 1;
     group.add(m);
+    return m;
+  };
+  const drop = (m: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>) => {
+    group.remove(m);
+    m.material.map?.dispose();
+    m.material.dispose();
+  };
+  const names = [label(floorText(tx(SUPPLY, locale), "500 10px Inter, sans-serif", PAL.text2), in0), label(floorText(tx(DELIVERY, locale), "500 10px Inter, sans-serif", PAL.text2), out0)];
+
+  // The board between the ends: a thin rounded sheet a shade lighter than the floor, with a hairline edge.
+  const edge = own(new THREE.MeshBasicMaterial({ color: mixHex(PAL.partBg, PAL.partStroke, 0.22), toneMapped: false }));
+  const board = own(new THREE.MeshBasicMaterial({ color: mixHex(PAL.partBg, PAL.canvas, 0.6), toneMapped: false }));
+  const step = own(new THREE.MeshStandardMaterial({ color: PAL.partBg, roughness: 0.8, metalness: 0 }));
+  const goals = new Map<number, { flash: THREE.MeshBasicMaterial; mark: THREE.MeshBasicMaterial; pulse: number }>();
+  const block = (x0: number, x1: number, y0: number, h: number, height: number, mat: THREE.Material, base: number, r = 8) => {
+    const m = new THREE.Mesh(own(extrude(roundedRectShape((x1 - x0) * S, h * S, r * PX), height, 0.006)), mat);
+    m.position.set(x0 * S, base, y0 * S);
+    group.add(m);
+    return m;
+  };
+  for (const l of layout.lanes) {
+    const h = l.y1 - l.y0;
+    block(in0 - 0.12, out1 + 0.12, l.y0 - 0.12, h + 0.24, 0.0004, edge, 0.0002, 9);
+    block(in0, out1, l.y0, h, 0.0004, board, 0.0008);
+    for (const [x0, x1] of [[in0, in1], [out0, out1]] as const) {
+      const m = block(x0, x1, l.y0, h, ROOF_H - 0.014, step, 0.004);
+      m.castShadow = !lite;
+      m.receiveShadow = true;
+    }
+    // The goal end lights on a delivery; the disc at its tip says whether the lane is right.
+    const flash = own(new THREE.MeshBasicMaterial({ color: PAL.high, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+    const lit = new THREE.Mesh(plane, flash);
+    lit.scale.set((out1 - out0) * S - 0.04, 1, h * S - 0.04);
+    lit.position.set(((out0 + out1) / 2) * S, ROOF_H + 0.002, (l.y0 + h / 2) * S);
+    lit.renderOrder = 2;
+    const mark = own(new THREE.MeshBasicMaterial({ color: PAL.high, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+    const disc = new THREE.Mesh(own(new THREE.CircleGeometry(6 * PX, 24).rotateX(-Math.PI / 2)), mark);
+    disc.position.set((out1 - 1.4) * S, ROOF_H + 0.003, (l.y0 + h / 2) * S);
+    disc.renderOrder = 3;
+    group.add(lit, disc);
+    goals.set(l.lane, { flash, mark, pulse: 0 });
   }
 
-  // the small ORDER sign above the delivery building (a billboard: reads like 2D from above)
-  let sign: THREE.Sprite | null = null;
-  let signKey = "";
-  const setOrder = (o: OrderSign | null) => {
-    const key = o ? o.symbol : "";
-    if (key === signKey) return;
-    signKey = key;
-    if (sign) {
-      group.remove(sign);
-      sign.material.map?.dispose();
-      sign.material.dispose();
-      sign = null;
-    }
-    const b = layout.delivery;
-    if (!o || !b) return;
-    const t = orderTexture(o.symbol);
-    sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: t.tex, transparent: true, depthWrite: false }));
-    sign.scale.set((t.w + 4) * PX, 33 * PX, 1);
-    sign.center.set(0.5, 0);
-    sign.position.set(((b.x0 + b.x1) / 2) * S, ROOF_H, b.y0 * S - 20 * PX);
-    sign.renderOrder = 10;
-    group.add(sign);
-  };
-
-  const pulseSlot = (lane: number | null, prefix: string) => {
-    for (const [id, g] of glows) if (id.startsWith(prefix) && (lane === null || id.startsWith(`${prefix}${lane}_`))) g.pulse = 1;
-  };
-
+  let symbol: ReturnType<typeof label> | null = null;
+  let symbolKey = "";
   return {
     group,
-    deliveryCenter: layout.delivery ? new THREE.Vector3(((layout.delivery.x0 + layout.delivery.x1) / 2) * S, ROOF_H, ((layout.delivery.y0 + layout.delivery.y1) / 2) * S) : null,
+    deliveryCenter: new THREE.Vector3(((out0 + out1) / 2) * S, ROOF_H, (layout.bounds.y + layout.bounds.h / 2) * S),
     pulse(lane) {
-      pulseSlot(lane, "hub_o");
-      flash = Math.min(1, flash + 0.6);
+      for (const [id, g] of goals) if (lane === null || id === lane) g.pulse = 1;
     },
-    emit(lane) {
-      pulseSlot(lane, "hub_i");
+    emit() {},
+    setOrder(o: OrderSign | null) {
+      const key = o && o.symbol.length <= 7 ? o.symbol : "";
+      if (key === symbolKey) return;
+      symbolKey = key;
+      if (symbol) drop(symbol);
+      symbol = key ? label(floorText(key, '600 11px "JetBrains Mono", ui-monospace, monospace', PAL.text), out1, true) : null;
     },
-    setOrder,
     setLaneStatus(status) {
-      for (const [id, g] of glows) {
-        const m = /^hub_o(\d+)_/.exec(id);
-        if (!m) continue;
-        g.base.set(PORT_TINT[status[Number(m[1])] ?? "idle"] ?? "#1fa971");
+      for (const [lane, g] of goals) {
+        const s = status[lane];
+        g.mark.color.set(s === "ok" ? PAL.high : PAL.err);
+        g.mark.opacity = s === "ok" || s === "bad" || s === "big" ? 1 : 0;
       }
     },
     update(_now, dt) {
-      flash *= Math.exp(-dt * 5);
-      if (flashMat) flashMat.opacity = flash * 0.13;
-      for (const g of glows.values()) {
-        g.pulse *= Math.exp(-dt * 4);
-        g.mat.color.copy(g.base);
-        g.mat.opacity = 0.18 + g.pulse * 0.45;
+      for (const g of goals.values()) {
+        g.pulse *= Math.exp(-dt * 5);
+        g.flash.opacity = g.pulse * 0.2;
       }
     },
     dispose() {
-      if (sign) {
-        sign.material.map?.dispose();
-        sign.material.dispose();
-      }
+      if (symbol) drop(symbol);
+      for (const n of names) drop(n);
       for (const o of owned) o.dispose();
     },
   };

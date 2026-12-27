@@ -80,7 +80,6 @@ export function OrderHud({ dockOpen, onToggleDock }: { dockOpen: boolean; onTogg
           <I.factory size={22} />
         </span>
         <div className="cs-order-body">
-          <p className="cs-order-eyebrow">{t("game.nothingToDo")}</p>
           {/* never a dead end: the next thing to do, one click away */}
           {nextGoal ? (
             <button type="button" className="cs-order-next" onClick={() => goToNode(nextGoal)}>
@@ -89,6 +88,7 @@ export function OrderHud({ dockOpen, onToggleDock }: { dockOpen: boolean; onTogg
           ) : (
             <h2 className="cs-order-title">{hub.completed.length >= ORDERS.length ? t("gm.allDone") : t("gm.noOrder")}</h2>
           )}
+          <p className="cs-order-eyebrow">{t("game.nothingToDo")}</p>
         </div>
         <DockToggle open={dockOpen} onClick={onToggleDock} />
       </section>
@@ -104,7 +104,6 @@ export function OrderHud({ dockOpen, onToggleDock }: { dockOpen: boolean; onTogg
     : isRetool(order) || idx < 0
       ? t("fac.retool")
       : `${t("hub.order")} ${idx + 1}`;
-  const flowing = running && rate > 0.05;
   const title = tx(order.title, locale);
   const flow = `${order.inputs.map((i) => i.label).join(", ")} → ${order.outputs.map((o) => o.label).join(", ")}`;
   const signature = (ios: { label: string; bits: number }[]) => ios.map((io) => (io.bits > 1 ? `${io.label}[${io.bits}]` : io.label)).join(" ");
@@ -121,6 +120,8 @@ export function OrderHud({ dockOpen, onToggleDock }: { dockOpen: boolean; onTogg
     if (mode === "clear" && bp) hubGhostStore.set({ show: true });
   };
   const step = nextStep();
+  // Nothing to check until a lane is wired to its goal.
+  const checkable = !order.id.startsWith("endless-") && !isRetool(order) && linked.some(Boolean);
 
   function nextStep(): { text: string; tone: "build" | "fix" | "ok" | "wait"; action?: { label: string; run: () => void } } | null {
     if (fix || pct >= 100) return null;
@@ -145,20 +146,23 @@ export function OrderHud({ dockOpen, onToggleDock }: { dockOpen: boolean; onTogg
   }
 
   return (
-    <section className={`gm-order cs-order${flowing ? " flowing" : ""}${pct >= 100 ? " done" : ""}`} aria-label={`${label}: ${title}`}>
+    <section className={`gm-order cs-order${pct >= 100 ? " done" : ""}`} aria-label={`${label}: ${title}`}>
       <span className={`cs-order-sym${order.symbol.length > 3 ? " long" : ""}${order.symbol.length > 6 ? " xlong" : ""}`} title={flow}>
         {order.symbol}
       </span>
       <div className="cs-order-body">
-        <p className="cs-order-eyebrow">
-          {label} · {t("game.deliver", { n: order.amount.toLocaleString() })}
-        </p>
         <h2 className="cs-order-title">{title}</h2>
-        <p className="cs-order-io" aria-label={flow}>
-          {signature(order.inputs)} <span aria-hidden>→</span> {signature(order.outputs)}
+        <p className="cs-order-eyebrow">
+          {label}
+          <span className="cs-order-io" aria-label={flow}>
+            {signature(order.inputs)} <span aria-hidden>→</span> {signature(order.outputs)}
+          </span>
         </p>
-        <div
-          className="cs-order-progress"
+      </div>
+      <DockToggle open={dockOpen} onClick={onToggleDock} alert={running && isLive && live.status.some((x) => x === "bad" || x === "big")} />
+      <div className="cs-order-progress">
+        <span
+          className="cs-order-track"
           role="progressbar"
           aria-label={title}
           aria-valuemin={0}
@@ -166,46 +170,20 @@ export function OrderHud({ dockOpen, onToggleDock }: { dockOpen: boolean; onTogg
           aria-valuenow={delivered}
           aria-valuetext={t("game.delivered", { n: delivered.toLocaleString(), total: order.amount.toLocaleString() })}
         >
-          <span className="cs-order-track">
-            <i className="forge-layout-width" style={({ "--forge-layout-width": layoutLength(`${pct}%`) } as CSSProperties)} />
+          <i className="forge-layout-width" style={({ "--forge-layout-width": layoutLength(`${pct}%`) } as CSSProperties)} />
+        </span>
+        <span className="cs-order-count">
+          {delivered.toLocaleString()} <em>/ {order.amount.toLocaleString()}</em>
+        </span>
+        <span title={t("gm.rate")}>
+          {t("game.rate", { n: rate.toFixed(1) })}
+        </span>
+        {dockOpen && slowest && (
+          <span className="cs-order-slow" title={t("game.slowestTip")}>
+            {t("game.slowest", { l: slowest.lane + 1, steps: slowest.steps === 1 ? t("game.stepsOne") : t("game.stepsMany", { n: slowest.steps }) })}
           </span>
-          <span className="cs-order-count">
-            {delivered.toLocaleString()} <em>/ {order.amount.toLocaleString()}</em>
-          </span>
-        </div>
-        <div className="cs-order-stats">
-          <span className={`cs-order-rate${flowing ? " live" : ""}`} title={t("gm.rate")}>
-            {t("game.rate", { n: rate.toFixed(1) })}
-          </span>
-          <span className="cs-order-lanes" title={t("gm.lanesTip", { n: linked.filter(Boolean).length, total: lanes })}>
-            {linked.map((on, l) => {
-              const st = statusOf(l);
-              const cls = st === "ok" ? "ok" : st === "bad" || st === "big" ? "bad" : st === "warm" ? "warm" : on ? "wired" : "";
-              return <i key={l} className={cls} aria-hidden />;
-            })}
-            <em>{say("lanes", { ok: okLanes, total: lanes })}</em>
-          </span>
-          {dockOpen && slowest && (
-            <span className="cs-order-slow" title={t("game.slowestTip")}>
-              {t("game.slowest", { l: slowest.lane + 1, steps: slowest.steps === 1 ? t("game.stepsOne") : t("game.stepsMany", { n: slowest.steps }) })}
-            </span>
-          )}
-        </div>
+        )}
       </div>
-      {!order.id.startsWith("endless-") && !isRetool(order) && (
-        <button
-          type="button"
-          className="cs-order-check"
-          aria-label={t("hub.checkLine")}
-          aria-busy={checking}
-          title={t("hub.checkLineHelp")}
-          disabled={checking || !linked.some(Boolean)}
-          onClick={() => checkCurrentProductionLine()}
-        >
-          {checking ? t("hub.checkingLine") : t("hub.checkShort")}
-        </button>
-      )}
-      <DockToggle open={dockOpen} onClick={onToggleDock} alert={running && isLive && live.status.some((x) => x === "bad" || x === "big")} />
       {fix && (
         <div className="cs-order-fix" role="alert">
           <p className="cs-order-fix-title">
@@ -243,13 +221,26 @@ export function OrderHud({ dockOpen, onToggleDock }: { dockOpen: boolean; onTogg
           </button>
         </div>
       )}
-      {step && (
-        <div className={`cs-order-step ${step.tone}`} role="status">
-          <span className="cs-order-step-dot" aria-hidden />
-          <span>{step.text}</span>
-          {step.action && (
+      {(step || checkable) && (
+        <div className={`cs-order-step ${step?.tone ?? "wait"}`}>
+          {step && <span className="cs-order-step-dot" aria-hidden />}
+          <span role="status">{step?.text}</span>
+          {step?.action && (
             <button type="button" className="cs-order-step-action" onClick={step.action.run}>
               {step.action.label}
+            </button>
+          )}
+          {checkable && (
+            <button
+              type="button"
+              className="cs-order-check"
+              aria-label={t("hub.checkLine")}
+              aria-busy={checking}
+              title={t("hub.checkLineHelp")}
+              disabled={checking}
+              onClick={() => checkCurrentProductionLine()}
+            >
+              {checking ? t("hub.checkingLine") : t("hub.checkShort")}
             </button>
           )}
         </div>

@@ -22,7 +22,7 @@
   border-bottom: 1px solid var(--line);
   background: var(--panel);
 }
-.cs-editor-topbar:has(.cs-more-panel, .cs-chrome-panel) { z-index: 16; }
+.cs-editor-topbar:has(.cs-more-panel, .cs-chrome-panel, .cs-share-panel) { z-index: 16; }
 .cs-editor-topbar > .brand {
   display: grid;
   place-items: center;

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { PinSpec } from "../model/library";
 import type { Rot } from "../model/types";
 import { roundPolyline } from "../model/wireCrossings";
-import { conductorJointFrame, conductorJointGeometry, conductorSegmentFrame, conductorSegmentGeometry } from "./conductor3d";
+import { CABLE_Y, conductorJointFrame, conductorJointGeometry, conductorSegmentFrame, conductorSegmentGeometry } from "./conductor3d";
 import { makeTrack, type Track, type TrackPoint } from "./packets";
 import { S, extrude, gateShape, roundedRectShape } from "./three-util";
 import { PAL } from "./tokens3d";
@@ -44,8 +44,8 @@ function themeColors() {
 const WHITE = new THREE.Color(1, 1, 1);
 export type WireTone = "neutral" | "ready" | "replace" | "invalid";
 
-export const PREVIEW_CABLE_HEIGHT = 0.009;
-const PREVIEW_CABLE_WIDTH = 0.2;
+export const PREVIEW_CABLE_HEIGHT = CABLE_Y;
+const PREVIEW_CABLE_WIDTH = 0.28;
 export interface BeltPreviewOptions {
   /** A production centerline already includes its rounded bends and real bridge/roof heights. */
   rounded?: boolean;

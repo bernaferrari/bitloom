@@ -1,22 +1,16 @@
+import { openPath } from "../campaign/navigation";
+import { PATH_ID, isStage } from "../campaign/path";
 import { EXAMPLES, type Example } from "../game/examples";
 import { editor, emptyProject, loadProject, type EditorState } from "./editor";
-import { listProjects, loadStored } from "./storage";
-import {lanes,type Lanes} from "../model/vectorLanes";
-import { computerExamples } from "../game/pixelComputer";
-import { arrayExamples, coreCounts, type CoreCount } from "../game/coreArray";
-import {designExamples} from "../game/architecture";
-import {pipelineExamples} from "../game/pipelineCpu";
-import { mipsExamples } from "../game/mips";
-import { processors } from "../game/processor";
-import { junctionExamples, type StateCount } from "../game/junction";
-import {duoExamples} from "../game/duoPrograms";
-import {openWorkspaceExample, workspaceExamples, openDuo,rvExamples,openRV,openRVGraphics,openDesign, starExamples, openStarCatch, isStarter, openComputer, openCoreArray, openStarter, openMips, openPipeline, openProcessor, openGraphics, graphicsExamples, openJunction } from "./starter";
+import { hasDraft, listProjects, loadStored } from "./storage";
+import { cancelLabLaunch, isLabRoute, labPath, openLabRoute, parseLabRoute, type LabRoute } from "./labRoutes";
+import { openWorkspaceExample, workspaceExamples, isStarter, openStarter } from "./starter";
 import { WORKSHOP_ID, openWorkshop } from "../ui/Objectives";
-import { startLevel } from "../ui/LevelPanel";
+import { startLevel } from "./startLevel";
 import { levelById } from "../game/levels";
 import { isLevelLocked, mapFocus } from "../game/research";
 import { shareView } from "./share";
-import { openShared } from "./shareSession";
+import { cancelSharedOpen, openShared } from "./shareSession";
 
 /*
  * Keeps the address bar in step with the current screen, so Back/Forward work and a
@@ -28,7 +22,7 @@ import { openShared } from "./shareSession";
 
 type RouteState = Pick<
   EditorState,
-  "screen" | "courseTopic" | "programId" | "project" | "repairRun" | "machineMode" | "cartridge"
+  "screen" | "campaignStage" | "courseTopic" | "programId" | "project" | "repairRun" | "machineMode" | "cartridge"
 >;
 
 export function routeFor(s: RouteState): string {
@@ -37,6 +31,8 @@ export function routeFor(s: RouteState): string {
   if (shared.view && s.screen === "editor" && s.project.id === shared.view.project.id)
     return `#/s/${shared.view.body}`;
   switch (s.screen) {
+    case "campaign":
+      return "#/path/" + (s.campaignStage ?? "not");
     case "machine":
       if (s.machineMode === "play" && s.cartridge) return "#/machine/play/" + s.cartridge;
       return s.machineMode === "code" || s.machineMode === "loops" || s.machineMode === "art" || s.machineMode === "play" || s.machineMode === "test"
@@ -61,31 +57,23 @@ export function routeFor(s: RouteState): string {
       return "#/teach";
     case "help":
       return "#/help";
+    case "library":
+      return "#/library";
     case "editor":
       if (s.machineMode === "level" && s.project.levelId) return "#/machine/" + s.project.levelId;
       if (s.project.levelId) return `#/level/${encodeURIComponent(s.project.levelId)}`;
       if (s.project.workshop) return "#/workshop";
+      if (hasDraft(s.project)) return "#/build";
       if (workspaceExamples.has(s.project)) return "#/example/" + workspaceExamples.get(s.project);
-      if (starExamples.has(s.project)) return "#/catch";
-      if(duoExamples.has(s.project))return "#/duo";
-      if(rvExamples.has(s.project))return s.project.main==="computer"?"#/rvgpu/"+lanes(s.project):"#/"+rvExamples.get(s.project);
-      if (computerExamples.has(s.project)) return lanes(s.project)===16?"#/computer":"#/computer/"+lanes(s.project);
-      if (arrayExamples.has(s.project)) return "#/cores/" + arrayExamples.get(s.project);
-      if(designExamples.has(s.project))return "#/"+designExamples.get(s.project);
-      if(pipelineExamples.has(s.project))return "#/pipeline";
-      if (mipsExamples.has(s.project))return "#/mips";
-      if (processors.has(s.project)) return "#/processor";
-      if (graphicsExamples.has(s.project)) return "#/graphics";
-      if (junctionExamples.has(s.project)) {
-        const j = junctionExamples.get(s.project)!;
-        return "#/junction/" + j.count + (j.flat ? "/gates" : "");
-      }
-      return isStarter(s.project) ? "#/starter" : "#/build";
+      return labPath(s.project) ?? (isStarter(s.project) ? "#/starter" : "#/build");
   }
 }
 
-export type Route =
-  | { screen: "home" | "research" | "journey" | "teach" | "help" }
+export type Route = AppRoute | LabRoute;
+
+type AppRoute =
+  | { screen: "campaign"; stage?: string }
+  | { screen: "home" | "research" | "journey" | "teach" | "help" | "library" }
   | { screen: "example"; example: Example }
   | { screen: "course"; topic?: string }
   | { screen: "programs"; program?: string }
@@ -93,10 +81,7 @@ export type Route =
   | { screen: "machine"; task?: string }
   | { screen: "repair"; run?: string }
   | { screen: "workshop" }
-  | { screen: "build" | "duo" | "rvstack" | "rvdebug" | "riscv" | "design" | "hybrid" | "catch" | "starter" | "pipeline" | "mips" | "processor" | "graphics" }
-  | { screen:"computer"|"rvgpu"; width:Lanes }
-  | { screen: "cores"; count: CoreCount }
-  | { screen: "junction"; count: StateCount; flat: boolean }
+  | { screen: "build" | "starter" }
   | { screen: "shared"; body: string };
 
 export function parseRoute(hash: string): Route | null {
@@ -109,8 +94,15 @@ export function parseRoute(hash: string): Route | null {
   if (head === "machine") return { screen: "machine", task: rest };
   if (head === "repair")
     return { screen: "repair", run: rest && /^[0-3][a-f]{1,64}$/.test(rest) ? rest : undefined };
-  const arg = rest ? decodeURIComponent(rest) : undefined;
+  let arg: string | undefined;
+  try {
+    arg = rest ? decodeURIComponent(rest) : undefined;
+  } catch {
+    // A pasted URL can end partway through an encoded character.
+    return null;
+  }
   switch (head) {
+    case "path": return arg && !isStage(arg) && arg !== "processor" && arg !== "forwarding" ? null : { screen: "campaign", stage: arg };
     case "":
       return { screen: "home" };
     case "example": {
@@ -125,6 +117,8 @@ export function parseRoute(hash: string): Route | null {
       return { screen: "teach" };
     case "help":
       return { screen: "help" };
+    case "library":
+      return { screen: "library" };
     case "learn":
       return { screen: "course", topic: arg };
     case "cpu":
@@ -133,42 +127,18 @@ export function parseRoute(hash: string): Route | null {
       return arg ? { screen: "level", level: arg } : { screen: "research" };
     case "workshop":
       return { screen: "workshop" };
-    case "cores": {
-      const count = coreCounts.find(n => String(n) === (arg ?? "8"));
-      return count ? { screen: "cores", count } : null;
-    }
-    case "junction": {
-      const [size, mode] = (arg || "20").split("/");
-      if (size !== "5" && size !== "10" && size !== "20") return null;
-      return { screen: "junction", count: Number(size) as StateCount, flat: mode === "gates" };
-    }
-    case "hybrid":return {screen:"hybrid"};
-    case "design": return {screen:"design"};
-    case "catch": return {screen:"catch"};
-    case "duo": return {screen:head};
-    case "rvstack":
-    case "rvdebug":
-    case "riscv":return {screen:head};
-    case "rvgpu":
-    case "computer": {
-      if(arg && !["16","64","256"].includes(arg))return null;
-      return {screen:head,width:Number(arg??16) as Lanes};
-    }
-    case "pipeline":
-    case "mips":
-    case "processor":
-    case "graphics":
     case "starter":
     case "build":
       return { screen: head };
     default:
-      return null;
+      return parseLabRoute(head,arg);
   }
 }
 
-function applyRoute(route: Route) {
+function applyRoute(route: AppRoute) {
   const s = editor.get();
   switch (route.screen) {
+    case "campaign": return openPath(route.stage);
     case "example":
       openWorkspaceExample(route.example);
       return;
@@ -216,6 +186,7 @@ function applyRoute(route: Route) {
     case "journey":
     case "teach":
     case "help":
+    case "library":
       editor.set({ screen: route.screen, machineMode: undefined, placing: null });
       return;
     case "course":
@@ -246,46 +217,14 @@ function applyRoute(route: Route) {
     case "shared":
       void openShared(route.body);
       return;
-    case "cores":
-      openCoreArray(route.count);
-      return;
-    case "hybrid":
-    case "design":
-      openDesign(route.screen);
-      return;
-    case "catch":
-      openStarCatch();
-      return;
-    case "duo":openDuo();return;
-    case "rvstack":
-    case "rvdebug":
-    case "riscv":openRV(route.screen);return;
-    case "rvgpu":openRVGraphics(route.width);return;
-    case "computer":
-      openComputer(route.width);
-      return;
-    case "pipeline":
-      openPipeline();
-      return;
-    case "mips":
-      openMips();
-      return;
-    case "processor":
-      openProcessor();
-      return;
-    case "graphics":
-      openGraphics();
-      return;
-    case "junction":
-      openJunction(route.count, route.flat);
-      return;
     case "starter":
       if (isStarter(s.project)) editor.set({ screen: "editor" });
       else openStarter();
       return;
     case "build": {
       if (
-        !isStarter(s.project) && !workspaceExamples.has(s.project) &&
+        s.project.id !== PATH_ID &&
+        (hasDraft(s.project) || (!isStarter(s.project) && !workspaceExamples.has(s.project) && !labPath(s.project))) &&
         !s.project.levelId &&
         !s.project.workshop &&
         s.project.circuits[s.project.main]?.parts.length
@@ -293,7 +232,14 @@ function applyRoute(route: Route) {
         editor.set({ screen: "editor" });
         return;
       }
-      const recent = listProjects().find((meta) => !meta.levelId && meta.id !== WORKSHOP_ID);
+      let previous: string | null = null;
+      try { previous = sessionStorage.getItem("forge:active-board"); } catch { /* private browsing */ }
+      const restored = previous && previous !== PATH_ID && previous !== WORKSHOP_ID && loadStored(previous);
+      if (restored && !restored.levelId) {
+        loadProject(restored);
+        return;
+      }
+      const recent = listProjects().find((meta) => !meta.levelId && meta.id !== WORKSHOP_ID && meta.id !== PATH_ID);
       loadProject((recent && loadStored(recent.id)) || emptyProject());
     }
   }
@@ -305,39 +251,77 @@ export function installRouting() {
   if (installed) return;
   installed = true;
   let applying = false;
+  let activeBoard: string | undefined;
   let lastScreen = editor.get().screen;
+  let lastStage = editor.get().campaignStage;
 
-  const follow = () => {
-    const route = parseRoute(location.hash);
-    if (!route) return;
+  let pending: { hash: string; route: string; project: EditorState["project"] } | undefined;
+
+  const rememberBoard = (path: string) => {
+    const project = editor.get().project;
+    if (path !== "#/build" || activeBoard === project.id) return;
+    activeBoard = project.id;
+    try { sessionStorage.setItem("forge:active-board", activeBoard); } catch { /* private browsing */ }
+  };
+  const settle = () => {
+    const settled = routeFor(editor.get());
+    rememberBoard(settled);
+    if (settled !== location.hash)
+      history.replaceState(null, "", `${location.pathname}${location.search}${settled}`);
+  };
+  // Only suppress writes while applying a synchronous state transition. Loading a
+  // lab must leave Back and ordinary screen navigation responsive.
+  const apply = (action: () => void) => {
     applying = true;
     try {
-      applyRoute(route);
+      action();
     } finally {
       applying = false;
       lastScreen = editor.get().screen;
+      lastStage = editor.get().campaignStage;
     }
+  };
+  const follow = () => {
+    cancelLabLaunch();
+    cancelSharedOpen();
+    pending = undefined;
+    const route = parseRoute(location.hash || "#/");
+    if (!route) return;
+    if (isLabRoute(route)) {
+      const current = editor.get();
+      const request = { hash: location.hash, route: routeFor(current), project: current.project };
+      pending = request;
+      void openLabRoute(route, apply).then(() => {
+        if (pending !== request) return;
+        pending = undefined;
+        if (location.hash === request.hash) settle();
+      });
+      return;
+    }
+    apply(() => applyRoute(route));
     // A share link settles once it has opened (or failed, which lands on Home).
-    if (route.screen === "shared") return;
-    // A link to something that no longer exists lands somewhere real; show where.
-    const settled = routeFor(editor.get());
-    if (settled !== location.hash)
-      history.replaceState(null, "", `${location.pathname}${location.search}${settled}`);
+    if (route.screen !== "shared") settle();
   };
 
   editor.subscribe(() => {
     const s = editor.get();
     if (applying) return;
-    if (location.hash.startsWith("#c=")) return;
+    // Let the lazy editor consume the invitation before replacing its fragment.
+    if (location.hash.startsWith("#c=") || location.hash.startsWith("#liveInvite=")) return;
     const next = routeFor(s);
+    if (pending && pending.hash === location.hash && pending.route === next && pending.project === s.project) return;
+    pending = undefined;
+    rememberBoard(next);
     if (next === location.hash || (next === "#/" && location.hash === "")) {
       lastScreen = s.screen;
+      lastStage = s.campaignStage;
       return;
     }
     const url = `${location.pathname}${location.search}${next}`;
-    if (s.screen !== lastScreen) history.pushState(null, "", url);
+    if (s.screen !== lastScreen || (s.screen === "campaign" && lastStage !== s.campaignStage)) history.pushState(null, "", url);
     else history.replaceState(null, "", url);
     lastScreen = s.screen;
+    lastStage = s.campaignStage;
   });
 
   addEventListener("popstate", () => follow());

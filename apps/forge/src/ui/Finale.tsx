@@ -82,7 +82,7 @@ export const PixelStamp = memo(function PixelStamp({ id }: { id: "checker" | "re
 export function Destination({ locale, open }: { locale: Locale; open: () => void }) {
   const t = words[locale];
   return (
-    <button type="button" data-destination="" onClick={open}>
+    <button type="button" data-final-build="" onClick={open}>
       <PixelStamp id="render" />
       <span>
         <small>{t[0]}</small>

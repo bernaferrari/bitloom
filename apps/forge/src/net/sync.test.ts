@@ -52,7 +52,25 @@ describe("sync", () => {
   it("collects forge:* keys except device/api/sync metadata", async () => {
     const s = await load();
     store.setItem("forge:sync:version", "5");
+    store.setItem("forge:classroom-owner", "private");
+    store.setItem("forge:backup:daily", "private");
     expect(Object.keys(s.collectSave().keys).sort()).toEqual(["forge:hub", "forge:project:p1"]);
+  });
+
+  it("does not send a rejected local revision to the cloud", async () => {
+    vi.doMock("../state/projectStore", () => ({
+      projectStore: { settle: async () => false },
+    }));
+    try {
+      const s = await load();
+      const c = cloud();
+      vi.stubGlobal("fetch", c.fn);
+      expect(await s.uploadNow({ force: true })).toBe(false);
+      expect(c.calls).toHaveLength(0);
+      expect(s.getSyncStatus()).toMatchObject({ state: "error", error: "unsaved" });
+    } finally {
+      vi.doUnmock("../state/projectStore");
+    }
   });
 
   it("uploads, tracks the version, and detects conflicts", async () => {
@@ -125,7 +143,7 @@ describe("sync", () => {
     expect(store.getItem("other:app")).toBe("nope");
     expect(s.getSyncStatus()).toMatchObject({ state: "synced", version: 42, dirty: false });
     expect(s.hasLocalBackup()).toBe(true);
-    expect(s.restoreLocalBackup()).toBe(true);
+    expect(await s.restoreLocalBackup()).toBe(true);
     expect(store.getItem("forge:project:p1")).toBe('{"id":"p1"}');
   });
 

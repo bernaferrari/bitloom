@@ -135,16 +135,12 @@ static heat and plugs and drops the pulse and spark animation.
 - Wires: one thickness; green = 1, grey = 0, blue = bus with a slash and the bit count, amber dashed =
   unconnected/unknown.
 - **Junctions and crossings never look alike (one grammar, 2D and 3D).**
-  - *Junction* (one signal splits, three or more arms meet): branches meet at right angles in a clean
-    T on a solid node coloured like the wire — a dot in 2D, a solder-joint knob in 3D. Corners on a
-    node stay square: no curved forks, no braces. A dot means a junction and nothing else.
-  - *Crossing* (two different signals): an overpass, like a Factorio underground belt or a road
-    bridge. One rule everywhere, buses included: **horizontal over vertical.** In 2D the vertical wire
-    breaks for a clean gap of board (about 1.25 wire widths, never under 2 screen px) on each side of
-    the horizontal one. In 3D the horizontal cable climbs a short straight ramp, runs flat over the
-    other with a cable's thickness of clear air and a soft contact shadow on the lower cable, then
-    comes down. Never a wave or a sinusoidal hop. Above 2,500 wires 3D draws crossings flat but still
-    draws every junction knob.
+  - *Junction*. A branch curves away from its driver. When the incoming direction is ambiguous,
+    the turns stay square and a marker identifies the joint. Use a dot in 2D and a slim crimp in 3D.
+  - *Crossing*. Independent wires keep the horizontal signal above the vertical signal. In 2D
+    the lower wire breaks on either side of the crossing. In 3D the upper cable rises smoothly,
+    crosses a short flat span and casts a contact shadow on the lower cable. Nearby crossings
+    share a span. Large boards can omit raised spans while keeping connected forks distinct.
   - *The router prevents look-alikes at the source:* two signals never share a row or column (an
     edit that runs out of time re-plans when the board is idle); a detour never bends on another
     signal's wire (no false T); a crossing is nudged at least a grid step away from a junction or a
@@ -158,8 +154,8 @@ static heat and plugs and drops the pulse and spark animation.
   still under reduced motion); unplugging empties it. Direction reads from the layout and the hover
   card (`S · out · 4 bit`); no arrows. Hover lights the pad; while dragging a wire, empty pads that
   fit get an accent outline and the rest step back. In a puzzle the open pad that needs attention
-  glows softly. In 3D each pin is a bare metal pad on the part's edge, and a wired cable ends in a
-  short ferrule in its signal colour that seats on the pad.
+  glows softly. In 3D an open pin is a small pad on the part's edge, and a wired cable runs
+  straight into the part: no plug, ferrule or crimp.
 - **Lights.** Every unlit light is the same neutral lens with at most a hairline of its colour in the
   rim; only a lit light shows its colour, instantly (no afterglow: the value is the value). The
   default lit colour is mint; red and amber are never default light colours.
@@ -199,10 +195,15 @@ It opens with the keyboard on its first item (the current colour for a wire); ar
 
 ## 3D / 2.5D
 
-The same board lifted into space, never a different design: paper slab, white gate blocks with the
-same silhouettes on top, green/grey cables, real bulbs that light, toggles that flip. Soft daylight.
-Crossings and junctions follow the board's grammar exactly: horizontal cables bridge over vertical
-ones on flat decks with straight ramps, and a split is a T under a solder knob.
+The same page standing up, never a different design.
+
+- **Floor:** the 2D canvas itself, endless, with the same dots and colour. No slab, desk or edge.
+- **Gates** keep their schematic silhouette, with a softly bevelled shell and a narrow coloured
+  foot. At close range a short stripe and a digit show each input and output state.
+- **Switches** have an inset track. The value travels on the sliding key.
+- **Cables** sit on the page and vary in width with signal capacity.
+- **Camera:** 2.5D and 3D open square to the page so names read left to right; Iso and Turn
+  left / Turn right are one click away. Soft daylight, short shadows.
 
 ## Chrome layout (every editor screen)
 

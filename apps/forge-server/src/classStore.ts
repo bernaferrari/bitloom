@@ -9,7 +9,7 @@
  * In memory: every class, every assignment without its starter, every submission without its board.
  */
 import { createHash, randomBytes, randomInt } from "node:crypto";
-import { mkdir, readFile, readdir } from "node:fs/promises";
+import { mkdir, readFile, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { Store } from "./store.js";
 
@@ -67,7 +67,9 @@ export interface ClassRecord {
   id: string;
   name: string;
   joinCode: string;
-  /** Hash of the teacher's owner token. Never sent to clients. */
+  /** No automatic expiration unless the teacher chose a date at creation. */
+  retainUntil?: number | null;
+  /** Stable teacher principal, initially the hash of the first owner token. */
   owner: string;
   createdAt: number;
   students: Record<string, Student>;
@@ -82,6 +84,7 @@ export interface AssignmentMeta {
   spec: TestSpec;
   due: number | null;
   showResults: boolean;
+  privateTests?: boolean;
   createdAt: number;
   updatedAt: number;
 }
@@ -97,6 +100,8 @@ export interface SubmissionMeta {
   /** Graded on the server. False only when the server runs without a grader. */
   verified: boolean;
   result: GradeSummary | null;
+  testVersion?: string;
+  simulatorVersion?: string;
 }
 export interface SubmissionRecord extends SubmissionMeta {
   project: Board;
@@ -138,6 +143,12 @@ export class ClassStore {
   readonly submissions = new Map<string, Map<string, SubmissionMeta>>();
   submissionCount = 0;
 
+  // Credential digest → original instructor identity. Null explicitly revokes
+  // the key, including replacement keys that have subsequently been rotated.
+  private credentials = new Map<string, string | null>();
+  private credentialWrite: Promise<void> = Promise.resolve();
+  nextExpiration = Infinity;
+
   constructor(private readonly store: Store) {}
 
   private get dir() {
@@ -147,10 +158,13 @@ export class ClassStore {
   async load() {
     for (const sub of ["classes", "assignments", "submissions"])
       await mkdir(join(this.dir, sub), { recursive: true });
+    const keys = await readJson<[string, string | null][]>(join(this.dir, "teacher-keys.json"));
+    this.credentials = new Map(keys ?? []);
     for (const f of await readdir(join(this.dir, "classes"))) {
       if (!f.endsWith(".json")) continue;
       const rec = await readJson<ClassRecord>(join(this.dir, "classes", f));
       if (!rec) continue;
+      this.nextExpiration = Math.min(this.nextExpiration, rec.retainUntil ?? Infinity);
       this.classes.set(rec.id, rec);
       this.joinCodes.set(rec.joinCode, rec.id);
     }
@@ -178,12 +192,61 @@ export class ClassStore {
 
   /* ----- Classes ----- */
 
+  // A single atomic file replaces a key for every class that teacher owns.
+  // A failed disk write leaves the old key active.
+  principal(credential: string) {
+    const principal = this.credentials.get(credential);
+    return principal === undefined ? credential : principal;
+  }
+
+  async rotate(credential: string, replacement: string) {
+    const update = this.credentialWrite.then(async () => {
+      const owner = this.principal(credential);
+      if (!owner || !this.ownedBy(owner).length) return false;
+      const next = new Map(this.credentials);
+      next.set(credential, null);
+      next.set(replacement, owner);
+      await this.store.write("teacher-keys.json", JSON.stringify([...next]));
+      this.credentials = next;
+      return true;
+    });
+    this.credentialWrite = update.then(() => {}, () => {});
+    return update;
+  }
+
+  /** Called with classroom requests paused. Delete the class last so startup
+   * can finish an interrupted purge using the retained expiration date. */
+  async expire(now: number) {
+    let next = Infinity;
+    for (const c of this.classes.values()) {
+      if (c.retainUntil == null) continue;
+      if (c.retainUntil > now) {
+        next = Math.min(next, c.retainUntil);
+        continue;
+      }
+      if (!CLASS_ID_RE.test(c.id)) throw new Error("Invalid persisted classroom identifier");
+      for (const a of this.assignmentsOf(c.id)) {
+        if (!ASSIGNMENT_RE.test(a.code)) throw new Error("Invalid persisted assignment identifier");
+        await rm(join(this.dir, "submissions", a.code), { recursive: true, force: true });
+        await rm(join(this.dir, "assignments", a.code + ".json"), { force: true });
+        this.submissionCount -= this.submissionsOf(a.code).size;
+        this.submissions.delete(a.code);
+        this.assignments.delete(a.code);
+      }
+      await rm(join(this.dir, "classes", c.id + ".json"), { force: true });
+      this.classes.delete(c.id);
+      this.joinCodes.delete(c.joinCode);
+    }
+    this.nextExpiration = next;
+  }
+
   ownedBy(ownerHash: string) {
     return [...this.classes.values()].filter((c) => c.owner === ownerHash);
   }
 
   async putClass(rec: ClassRecord) {
     await this.store.write(join("classes", `${rec.id}.json`), JSON.stringify(rec));
+    this.nextExpiration = Math.min(this.nextExpiration, rec.retainUntil ?? Infinity);
     this.classes.set(rec.id, rec);
     this.joinCodes.set(rec.joinCode, rec.id);
   }

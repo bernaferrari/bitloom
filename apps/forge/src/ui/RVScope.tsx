@@ -1,3 +1,4 @@
+import { useLabText } from "./labText";
 import { useEffect, useRef, useState } from "react";
 import { samplePipeline, hardwareTrace } from "../game/pipelineSignals";
 import type { Project } from "../model/types";
@@ -20,6 +21,7 @@ export function RVScope({
   signals: () => void;
   timing: () => void;
 }) {
+  const { say } = useLabText();
   const [kind, choose] = useState<"fetch" | "data">("data");
   const frame = samplePipeline(engine);
   const access = frame[kind];
@@ -53,44 +55,30 @@ export function RVScope({
       ? frame.dataDelay - frame.dataAge
       : 0;
   return (
-    <section data-scope="" data-rv-scope="" aria-label="Cache contents">
+    <section data-scope="" data-rv-scope="" aria-label={say("Cache contents")}>
       <div data-rv-scope-head="">
-        <button type="button" aria-pressed={!instruction} onClick={() => choose("data")}>
-          Data cache
-        </button>
-        <button type="button" aria-pressed={instruction} onClick={() => choose("fetch")}>
-          Instruction cache
-        </button>
-        <span>Cycle {t}</span>
-        <button type="button" onClick={signals}>
-          Signals
-        </button>
-        <button type="button" onClick={timing}>
-          Timing
-        </button>
+        <button type="button" aria-pressed={!instruction} onClick={() => choose("data")}>{say("Data cache")}</button>
+        <button type="button" aria-pressed={instruction} onClick={() => choose("fetch")}>{say("Instruction cache")}</button>
+        <span>{say("Cycle {n}", { n: t })}</span>
+        <button type="button" onClick={signals}>{say("Signals")}</button>
+        <button type="button" onClick={timing}>{say("Timing")}</button>
       </div>
       <div data-rv-contents="">
         <div data-rv-address="">
           {bits && access && sizes.includes(lines) && bits.length === 10 ? (
             <>
-              <strong>
-                {label}
-                {access.address} → line {access.line}
-              </strong>
+              <strong>{say("{label}{address} → line {line}", { label, address: access.address, line: access.line })}</strong>
               <div data-rv-bits="">
                 <span>
-                  <code>{bits.slice(0, 8 - width)}</code>Tag
-                </span>
+                  <code>{bits.slice(0, 8 - width)}</code>{say("Tag")}</span>
                 <span>
-                  <code>{bits.slice(8 - width, 8)}</code>Line
-                </span>
+                  <code>{bits.slice(8 - width, 8)}</code>{say("Line")}</span>
                 <span>
-                  <code>{bits.slice(8)}</code>Byte
-                </span>
+                  <code>{bits.slice(8)}</code>{say("Byte")}</span>
               </div>
             </>
           ) : (
-            <strong>{instruction ? "Fetch paused" : "No data access"}</strong>
+            <strong>{instruction ? say("Fetch paused") : say("No data access")}</strong>
           )}
         </div>
         <div data-rv-strip="" ref={strip}>
@@ -108,17 +96,9 @@ export function RVScope({
                 aria-current={active ? "step" : undefined}
                 disabled={next == null}
                 onClick={() => next != null && seek(next)}
-                title={
-                  "Line " +
-                  i +
-                  " · " +
-                  addr +
-                  " · " +
-                  value +
-                  (next == null ? "" : " · Go to cycle " + next)
-                }
+                title={say("Line {i} · {addr} · {value}{n}", { i, addr, value, n: (next == null ? "" : " " + say("· Go to cycle {n}", { n: next })) })}
               >
-                <span>Line {i}</span>
+                <span>{say("Line {n}", { n: i })}</span>
                 <b>{addr}</b>
                 <code>{value}</code>
               </button>
@@ -127,8 +107,7 @@ export function RVScope({
         </div>
       </div>
       <span data-rv-note="">
-        {access
-          ? (!instruction && frame.storing ? "Store" : access.hit ? "Hit" : "Miss") +
+        {access ? (!instruction && frame.storing ? "Store" : access.hit ? "Hit" : "Miss") +
             (wait ? " · " + wait + " cycles left" : "") +
             (access.hit
               ? " · The address matches the resident word."
@@ -140,8 +119,7 @@ export function RVScope({
                   " replaces " +
                   label.toLowerCase() +
                   access.resident +
-                  (wait ? "." : " on the next clock."))
-          : "Select a used line to jump to its next access."}
+                  (wait ? "." : " on the next clock.")) : say("Select a used line to jump to its next access.")}
       </span>
     </section>
   );

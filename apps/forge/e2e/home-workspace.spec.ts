@@ -50,8 +50,9 @@ test("Home starts or resumes real work before examples and recovers from deletin
   });
   await evidence(page, info, "home-workspace-fresh");
   await gallery.click();
-  await expect(page.locator(".cs-home-card").first()).toBeFocused();
+  await expect(page).toHaveURL(/#\/library$/);
   await expect(page.getByRole("button", { name: "Open Light chaser" })).toBeInViewport();
+  await page.goto("/#/");
   await newDraft(page, "Signal lab", "Switch");
   await newDraft(page, "Clock study", "Clock");
   const resume = page.getByRole("button", { name: "Resume Clock study", exact: true });

@@ -46,10 +46,10 @@ describe("3D follows the theme tokens", () => {
     expect(PAL.accent).toBe("#7c8cff");
     expect(STAGE.name).toBe("dark");
     expect(SIGNAL_GLOW.value).toBeGreaterThan(0);
-    // Parts stand off the board, and the board off the desk, in the dark too.
+    // Parts stand off the page in the dark too, and the page is one endless surface.
     const lum = (hex: string) => parseInt(hex.slice(1, 3), 16) + parseInt(hex.slice(3, 5), 16) + parseInt(hex.slice(5, 7), 16);
     expect(lum(MACHINE_FINISH.ceramic)).toBeGreaterThan(lum(PAL.slab));
-    expect(lum(PAL.slab)).toBeGreaterThan(lum(PAL.desk));
+    expect(PAL.slab).toBe(PAL.desk);
     // Reading the same tokens again changes nothing (no rebuild).
     expect(readTheme3D()).toBe(false);
   });

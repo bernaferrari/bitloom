@@ -1,6 +1,7 @@
 import type { Project } from "../model/types";
 import { rvDecode, nativeRV } from "./rvProgram";
 import { Engine } from "../sim/engine";
+import { electricalRevision, type ElectricalRevision } from "../sim/electrics";
 import { instruction, registerName } from "./mips";
 import { stageLayout } from "./depth";
 import type { SignalPath } from "./mipsPaths";
@@ -40,7 +41,17 @@ export function operandSource(sim: Engine, path: string[]) {
     return value.u ? null : value.v;
   };
   const recent = hit("recent");
-  if (recent === null) return null;
+  if (recent === null) {
+    // In the programmable bypass unit the two physical mux selects come
+    // from a student's ROM, with a separate enable on the memory path.
+    const net = sim.instanceOutput(path, "choice", "b0", true);
+    if (net < 0) return null;
+    const memory = sim.value(sim.instanceOutput(path, "forward", "o", true), 1);
+    if (memory.u) return null;
+    if (memory.v) return "MV";
+    const writeback = sim.value(net, 1);
+    return writeback.u ? null : writeback.v ? "WV" : "RAW";
+  }
   if (recent) return "MV";
   const older = hit("older");
   return older === null ? null : older ? "WV" : "RAW";
@@ -154,7 +165,9 @@ export function samplePipeline(sim: Engine) {
   const detail = [
     fetch?.miss
       ? "Fill " + fetch.line + " · " + (fetchAge + 1) + "/" + fetchDelay
-      : "PC " + byte(pc),
+      : take && !clearBuffers && !halt
+        ? "Kept PC " + byte(pc)
+        : "PC " + byte(pc),
     ...layout.ids
       .slice(1, ex - 1)
       .map((id, i) =>
@@ -183,7 +196,9 @@ export function samplePipeline(sim: Engine) {
         ? "RAM[" + address + "] ← " + value
         : reading
           ? "Load " + loaded
-          : "Pass through",
+          : native && mem?.rd
+            ? "x" + mem.rd + " = " + (loaded ?? "X")
+            : "Pass through",
     blocked ? "Held" : reg ? register(reg) + " ← " + write : "No write",
   ];
   return {
@@ -285,7 +300,7 @@ export function headline(frame: PipelineFrame) {
   if (frame.take && !frame.clearBuffers)
     return [
       "Branch taken",
-      "The buffers keep younger instructions. Watch for an unexpected store.",
+      "Branch clearing is off. The next instruction enters the buffer even though the CPU jumped.",
     ];
   if (frame.native) {
     const op = rvDecode(frame.words[frame.layout.ex] ?? 0);
@@ -375,12 +390,22 @@ export function headline(frame: PipelineFrame) {
   return ["Instruction flow", "Each clock edge advances the pipeline."];
 }
 
-const traceCache = new WeakMap<Project, PipelineFrame[]>();
+const traceCache = new WeakMap<ElectricalRevision, PipelineFrame[]>();
+
+export function hardwareTrace(p: Project) {
+  const revision = electricalRevision(p);
+  const cached = traceCache.get(revision);
+  if (cached) return cached;
+  const frames = recordPipeline(p);
+  traceCache.set(revision, frames);
+  return frames;
+}
+
 // Record signals from an independent copy of the user's circuit. Stop after
 // the final self-branch reaches write-back, allowing earlier stores to drain.
-export function hardwareTrace(p: Project) {
-  const cached = traceCache.get(p);
-  if (cached) return cached;
+// One-off reference runs use this directly so they never evict the live board.
+export type PipelineObserver = (sim: Engine, frame: PipelineFrame, cycle: number) => void;
+export function recordPipeline(p: Project, observe?: PipelineObserver) {
   const sim = new Engine();
   sim.compile(p, p.main);
   const frames: PipelineFrame[] = [];
@@ -388,12 +413,12 @@ export function hardwareTrace(p: Project) {
   for (let t = 0; t <= end; t++) {
     const frame = samplePipeline(sim);
     frames.push(frame);
+    observe?.(sim, frame, t);
     if (frame.fault) break;
     if (frame.halt || frame.trap) end = Math.min(end, t + 2);
     sim.tick();
     sim.tick();
   }
-  traceCache.set(p, frames);
   return frames;
 }
 

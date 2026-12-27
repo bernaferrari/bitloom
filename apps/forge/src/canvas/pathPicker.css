@@ -326,3 +326,108 @@
   padding: 0 6px;
   cursor: pointer;
 }
+[data-path-picker][data-datapath] select {
+  font: 500 12.5px var(--font);
+  background-color: transparent;
+  color: var(--text-2);
+  padding-inline: 8px;
+  border: 0;
+  cursor: pointer;
+  border-radius: 7px;
+}
+[data-path-picker][data-datapath] select[data-active] {
+  background-color: var(--accent-bg);
+  color: var(--accent-2);
+}
+[data-instruction-result] {
+  margin-top: 28px;
+  text-align: center;
+  color: var(--text);
+  text-wrap: balance;
+  max-width: min(54ch, 85vw);
+}
+[data-instruction-result] strong {
+  font: 600 clamp(20px, 2vw, 29px)/1.22 var(--font);
+  letter-spacing: -.035em;
+}
+[data-path-picker] [data-instruction-result] p {
+  color: var(--text-2);
+  font-weight: 450;
+  margin-top: 5px;
+}
+@media (max-height: 660px), (max-width: 650px) {
+  [data-instruction-result] { margin-top: 10px; }
+  [data-instruction-result] strong { font-size: 18px; }
+  [data-path-picker][data-datapath] select { font-size: 12px; padding-inline: 4px; }
+}
+[data-transfer-values] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+span[data-transfer]:not([hidden]) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--accent-2);
+}
+span[data-transfer] b {
+  position: absolute;
+  transform: translate(-50%, -50%) translate(var(--offset-x), var(--offset-y));
+  white-space: nowrap;
+  font: 600 13px/1 var(--mono);
+  text-shadow: 0 0 3px var(--canvas);
+}
+[data-board-signals] [data-transfer]:not([hidden]) {
+  color: var(--text-2);
+}
+[data-board-signals] [data-transfer] b {
+  font: 550 12px/1 var(--font);
+}
+[data-board-signals] [data-transfer] i,
+.scene3d [data-transfer] i {
+  display: block;
+  position: absolute;
+  width: 9px;
+  height: 12px;
+  background-color: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%, 20% 50%);
+  transform: translate(-50%,-50%) rotate(var(--direction));
+}
+[data-transfer-part] {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font: 600 12px/1.2 var(--font);
+  color: var(--text);
+  white-space: nowrap;
+  text-shadow: 0 0 4px var(--canvas);
+}
+[data-path-picker][data-datapath] [data-instruction-result] {
+  margin-top: 12px;
+  width: min(560px, 85vw);
+}
+[data-path-picker][data-datapath] [data-instruction-result] strong {font-size:clamp(18px,1.75vw,26px)}
+[data-path-picker][data-datapath] [data-instruction-result] p {font-size:13px;margin-top:3px}
+[data-repair-path] {position:absolute;inset:0;color:var(--danger,#c94d36)}
+@media (max-width: 500px) {
+  [data-path-picker][data-datapath] [role=group] {max-width:calc(100vw - 22px)}
+  [data-path-picker][data-datapath] [role=group] button {padding-inline:6px}
+}
+[data-clock-levels] {
+  display:inline-grid;
+  gap:6px;
+  margin-top:9px;
+  font:500 12px/1 var(--font);
+}
+[data-clock-levels] > div {
+  display:grid;
+  grid-template-columns:68px auto 32px;
+  gap:12px;
+  align-items:center;
+  text-align:left;
+}
+[data-clock-levels] svg {color:var(--sig-bus)}
+[data-clock-levels] b {font-weight:600}

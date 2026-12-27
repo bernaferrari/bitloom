@@ -19,7 +19,7 @@ async function capture(page: Page, info: TestInfo, name: string) {
   await copyFile(path, resolve(directory, `forge-${name}-${info.project.name.replace("chromium-", "")}.png`));
 }
 async function horizontalClock(page: Page) {
-  const control = page.locator(".sim-controls > button");
+  const control = page.locator(".sim-controls > .cs-sim-run");
   const boxes = await control.evaluate((button) => {
     const rect = (node: Element) => { const r = node.getBoundingClientRect(); return { x: r.x, y: r.y, right: r.right, width: r.width, height: r.height }; };
     return { button: rect(button), icon: rect(button.querySelector("svg")!), label: rect(button.querySelector('.cs-clock-label > span:not([aria-hidden])')!) };
@@ -42,15 +42,15 @@ test("keeps clock and construction controls horizontal, stable and readable acro
   await activate(page.getByRole("button", { name: "Open file", exact: true }), touch);
   await (await chooser).setFiles({ name: "clear-controls.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
   await expect(page.locator(".scene3d-gl canvas")).toHaveCount(0);
-  const control = page.locator(".sim-controls > button");
+  const control = page.locator(".sim-controls > .cs-sim-run");
   if (await control.getAttribute("aria-label") === "Pause") await activate(control, touch);
   const idle = await horizontalClock(page);
-  const projectX = (await page.locator(".cs-project-options-trigger").boundingBox())!.x;
+  const projectX = (await page.locator(".cs-more-trigger").boundingBox())!.x;
   await activate(control, touch);
   await expect(control).toHaveAccessibleName("Pause");
   const running = await horizontalClock(page);
   expect(running.width).toBe(idle.width);
-  expect((await page.locator(".cs-project-options-trigger").boundingBox())!.x).toBe(projectX);
+  expect((await page.locator(".cs-more-trigger").boundingBox())!.x).toBe(projectX);
   await activate(control, touch);
   await expect(control).toHaveAccessibleName("Run");
   const tools = await page.locator(".cs-pro-toolbar .icon-btn").evaluateAll((buttons) => buttons.flatMap((button) => {

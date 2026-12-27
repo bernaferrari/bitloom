@@ -1,4 +1,5 @@
 import type { Text } from "../i18n";
+import { translated } from "./lessonTranslations";
 import { R2 } from "./gpuLevels";
 
 /**
@@ -1175,3 +1176,7 @@ Object.assign(HINTS, {
     e("Choosers (3 bits): sky = Checker ? 1 : 0, then Circle ? 6 : sky, then Triangle ? 2 : that. Wire X, Y, the colour and CLK into the Screen."),
   ],
 } satisfies Record<string, Text[]>);
+
+for (const [id, rungs] of Object.entries(HINTS)) {
+  HINTS[id] = rungs.map((rung, i) => translated(`${id}.h${i + 1}`, rung));
+}

@@ -1,3 +1,4 @@
+import { savedProjects } from "./project-records";
 import { selectView, setPartsOpen } from "./editor-controls";
 import { openInspectorDetails } from "./inspector-details";
 import { openProjectOptions } from "./project-options";
@@ -32,15 +33,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function savedProject(page: Page, nameOrId: string): Promise<Project | null> {
-  return page.evaluate((needle) => {
-    const index = JSON.parse(localStorage.getItem("forge:projects") ?? "[]") as {
-      id: string;
-      name: string;
-    }[];
-    const meta = index.find((entry) => entry.id === needle || entry.name === needle);
-    if (!meta) return null;
-    return JSON.parse(localStorage.getItem(`forge:project:${meta.id}`) ?? "null") as Project | null;
-  }, nameOrId);
+  return (await savedProjects(page)).find(p => p.id === nameOrId || p.name === nameOrId) ?? null;
 }
 
 const graphOf = (project: Project | null) =>

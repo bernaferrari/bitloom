@@ -1,8 +1,8 @@
 .cs-doc-page { min-height: 100dvh; background: var(--bg); color: var(--text); }
-.cs-doc-main { width: min(1040px, calc(100% - 48px)); margin: 0 auto; padding: 64px 0 88px; }
+.cs-doc-main { width: min(var(--screen-max), calc(100% - 48px)); margin: 0 auto; padding: 40px 0 88px; }
 .cs-doc-hero { max-width: 760px; margin-bottom: 48px; }
-.cs-doc-eyebrow { color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
-.cs-doc-hero h1 { margin: 16px 0; font-size: clamp(30px, 4vw, 48px); line-height: 1.12; letter-spacing: -.04em; text-wrap: balance; }
+.cs-doc-eyebrow { color: var(--text-3); font-size: 12px; font-weight: 500; }
+.cs-doc-hero h1 { margin: 8px 0 12px; font-weight: 600; font-size: clamp(26px, 2.6vw, 34px); line-height: 1.12; letter-spacing: -.022em; text-wrap: balance; }
 .cs-doc-hero > p:not(.cs-doc-eyebrow), .cs-doc-intro { max-width: 65ch; color: var(--text-2); line-height: 1.65; }
 .cs-doc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
 .cs-doc-actions .btn { min-height: 44px; }
@@ -16,7 +16,11 @@
 .cs-doc-section > h2 { font-size: 22px; letter-spacing: -.025em; margin: 0 0 16px; }
 .cs-doc-concepts { border-top: 1px solid var(--line); }
 .cs-doc-concepts details { border-bottom: 1px solid var(--line); }
-.cs-doc-concepts summary { cursor: pointer; padding: 20px 8px; line-height: 1.4; font-weight: 500; min-height: 44px; }
+.cs-doc-concepts summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; padding: 16px 8px; line-height: 1.4; font-weight: 500; min-height: 44px; border-radius: var(--radius-sm); }
+.cs-doc-concepts summary::-webkit-details-marker { display: none; }
+.cs-doc-concepts summary::after { content: ""; flex: none; width: 7px; height: 7px; margin-inline-end: 6px; border: solid var(--text-3); border-width: 0 1.5px 1.5px 0; rotate: 45deg; translate: 0 -2px; transition: rotate 120ms; }
+.cs-doc-concepts details[open] summary::after { rotate: 225deg; translate: 0 2px; }
+.cs-doc-concepts summary:hover { background: var(--panel-2); }
 .cs-doc-concepts details p { margin: 0 8px 24px; max-width: 70ch; color: var(--text-2); line-height: 1.75; }
 .cs-doc-shortcuts, .cs-doc-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .cs-doc-shortcuts section, .cs-doc-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }

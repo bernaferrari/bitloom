@@ -4,6 +4,12 @@ import type { GradeResult, TestResult } from "./types";
 
 const pts = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, "").replace(/\.$/, ""));
 
+function versionInfo(result: GradeResult) {
+  return result.testVersion && result.simulatorVersion
+    ? [`Simulator ${result.simulatorVersion} · tests ${result.testVersion}`]
+    : [];
+}
+
 export function formatMetrics(result: GradeResult): string {
   const { gates, ps, um2 } = result.metrics;
   return `${gates} gate${gates === 1 ? "" : "s"} · ${ps > 0 ? formatPs(ps) : "0 ps"} clock period · ${formatArea(um2)}`;
@@ -24,7 +30,7 @@ export function formatReport(result: GradeResult): string {
     lines.push(`  ${tag} ${test.name} (${pts(test.points)}/${pts(test.maxPoints)})`);
     if (!test.passed) for (const d of test.details.length ? test.details : [test.message]) lines.push(`        ${d}`);
   }
-  lines.push(`  ${formatMetrics(result)}`);
+  lines.push(`  ${formatMetrics(result)}`, ...versionInfo(result));
   return lines.join("\n");
 }
 
@@ -56,6 +62,7 @@ export function toGradescope(result: GradeResult, opts: { executionTime?: number
   const output = [
     ...result.problems,
     formatMetrics(result),
+    ...versionInfo(result),
   ].join("\n");
   const json: GradescopeResults = {
     score: result.score,

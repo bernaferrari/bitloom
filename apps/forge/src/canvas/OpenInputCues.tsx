@@ -41,7 +41,7 @@ export const OpenInputCues = memo(function OpenInputCues({ scene, zoom, locale }
                   <text y={-lift} textAnchor="middle" dominantBaseline="central" fontSize={12} fontWeight={600} fill="var(--text)">{text}</text>
                 </>}
               </g>
-            ) : <circle r={8} stroke="var(--accent)" strokeWidth={1.5} strokeDasharray="3 2" fill="none" />}
+            ) : <circle r={9} stroke="var(--accent)" strokeWidth={1.5} fill="none" />}
           </g>
         );
       })}

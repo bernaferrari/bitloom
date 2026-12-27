@@ -1,3 +1,4 @@
+import { buildOrder } from "./hintSteps";
 import { LIBRARY, partGeom } from "../model/library";
 import type { Circuit, Part, Project, Wire } from "../model/types";
 import type { Level } from "./levels";
@@ -6,6 +7,8 @@ import { CPU_REFERENCES } from "./cpuSolutions";
 import { SPEED_REFERENCES } from "./gpuSolutions";
 import { SCREEN_ID } from "./levels";
 import { ARC_REFERENCES } from "./blueprintArc";
+import { SKETCHES } from "./sketches";
+import { layoutSketch } from "./sketchLayout";
 
 /**
  * Reference solutions, one per level. Tests run every one of them through the real checker,
@@ -492,9 +495,12 @@ export const REFERENCES: Record<string, Reference> = {
   ...SPEED_REFERENCES,
 };
 
+/** What the hint draws: a sketch in the player's own chips when there is one, else the reference itself. */
+export const hintFor = (levelId: string): Reference | undefined => SKETCHES[levelId] ?? REFERENCES[levelId];
+
 /** Which rung (0-based) shows which ghost, if any. */
 export function ghostModeFor(levelId: string, rung: number): "partial" | "full" | null {
-  const ref = REFERENCES[levelId];
+  const ref = hintFor(levelId);
   if (!ref?.ghost) return null;
   if (rung >= 3) return "full";
   if (rung === 2 && ref.partial?.length) return "partial";
@@ -516,32 +522,117 @@ export function referenceWidth(levelId: string): number | null {
 }
 
 export function placeReference(level: Level, circuit: Circuit, project: Project, mode: "partial" | "full", prefix = "ghost_ref_"): { parts: Part[]; wires: Wire[] } {
-  const ref = REFERENCES[level.id];
+  return place(REFERENCES[level.id], level, circuit, project, mode, prefix);
+}
+
+/** Parts the player took from a picture hint carry its key, so the picture can line up with them. The CPU's board travels from puzzle to puzzle, so the key names its puzzle too. */
+const hintPart = (level: Level) => `hint_${level.id}_`;
+
+/** Same part, same settings: a player's own AND does the picture's AND's job. */
+const setup = (p: Part) => JSON.stringify([p.kind, ...Object.entries({ ...(LIBRARY[p.kind]?.defaults ?? {}), ...p.props }).sort(([a], [b]) => a.localeCompare(b))]);
+
+/**
+ * Which of the player's parts stand for which of the picture's. Twins (two XORs) are told apart by the
+ * wires already on them, then by building order, left to right.
+ */
+function standIns(picture: { parts: Part[]; wires: Wire[] }, circuit: Circuit, own: Part[]): Map<string, string> {
+  const onBoard = new Set(circuit.parts.map((p) => p.id));
+  const stand = new Map<string, string>();
+  const source = new Map(circuit.wires.map((w) => [`${w.to.part}.${w.to.pin}`, `${w.from.part}.${w.from.pin}`]));
+  const open = picture.parts.filter((p) => !onBoard.has(p.id)).sort(buildOrder);
+  const spare = [...own];
+  const known = (id: string) => stand.get(id) ?? (onBoard.has(id) ? id : null);
+  const score = (part: Part, mine: Part) => {
+    let n = 0;
+    for (const w of picture.wires) {
+      if (w.from.part !== part.id && w.to.part !== part.id) continue;
+      const from = w.from.part === part.id ? mine.id : known(w.from.part);
+      const to = w.to.part === part.id ? mine.id : known(w.to.part);
+      const drawn = to && source.get(`${to}.${w.to.pin}`);
+      if (from && drawn) n += drawn === `${from}.${w.from.pin}` ? 1 : -1;
+    }
+    return n;
+  };
+  for (;;) {
+    let best: { part: Part; mine: Part; n: number } | null = null;
+    for (const part of open)
+      for (const mine of spare) {
+        if (setup(mine) !== setup(part)) continue;
+        const n = score(part, mine);
+        if (!best || n > best.n) best = { part, mine, n };
+      }
+    if (!best) return stand;
+    stand.set(best.part.id, best.mine.id);
+    open.splice(open.indexOf(best.part), 1);
+    spare.splice(spare.indexOf(best.mine), 1);
+  }
+}
+
+/**
+ * The picture hint for a level, placed on the player's board. It follows what is already there,
+ * parts taken from the hint and parts the player put down alike, and only shows what is missing.
+ */
+export function placeHint(level: Level, circuit: Circuit, project: Project, mode: "partial" | "full"): { parts: Part[]; wires: Wire[]; total: number } {
+  const key = hintPart(level);
+  const without = (skip: (p: Part) => boolean) => place(hintFor(level.id), level, { ...circuit, parts: circuit.parts.filter((p) => !skip(p)) }, project, mode, key);
+  let fresh = without((p) => p.id.startsWith(key));
+  const total = fresh.parts.length + fresh.wires.length;
+  const real = new Map(circuit.parts.map((p) => [p.id, p]));
+  const stand = standIns(fresh, circuit, circuit.parts.filter((p) => !p.id.startsWith(key) && !LIBRARY[p.kind]?.boundary && !p.locked));
+  // Parts that already do a job must not push the picture out of their way.
+  const used = new Set(stand.values());
+  if (used.size) fresh = without((p) => p.id.startsWith(key) || used.has(p.id));
+  const id = (part: string) => stand.get(part) ?? part;
+  const anchor = fresh.parts.find((p) => real.has(p.id));
+  const dx = anchor ? real.get(anchor.id)!.x - anchor.x : 0;
+  const dy = anchor ? real.get(anchor.id)!.y - anchor.y : 0;
+  const done = new Set(circuit.wires.map((w) => `${w.to.part}.${w.to.pin}`));
+  return {
+    total,
+    parts: fresh.parts.filter((p) => !real.has(id(p.id))).map((p) => ({ ...p, x: p.x + dx, y: p.y + dy })),
+    wires: fresh.wires
+      .map((w) => ({ ...w, id: `ghost_${w.id}`, from: { ...w.from, part: id(w.from.part) }, to: { ...w.to, part: id(w.to.part) } }))
+      .filter((w) => !done.has(`${w.to.part}.${w.to.pin}`)),
+  };
+}
+
+/** The hint's parts that can really be placed: everything but chips the player hasn't earned. */
+export const placeableHint = (parts: Part[], project: Project) => parts.filter((p) => p.kind !== "chip" || !!project.circuits[String(p.props.circuit)]);
+
+/** Grid cells the picture hint needs between the pins, or null for puzzles whose reference already fits. */
+export function sketchWidth(level: Level, project: Project): number | null {
+  const ref = SKETCHES[level.id];
+  return ref ? layoutSketch(ref, project, level.inputs.map((i) => i.label), level.outputs.map((o) => o.label)).w : null;
+}
+
+function place(ref: Reference | undefined, level: Level, circuit: Circuit, project: Project, mode: "partial" | "full", prefix: string): { parts: Part[]; wires: Wire[] } {
   if (!ref) return { parts: [], wires: [] };
+  const sketch = ref === SKETCHES[level.id] ? layoutSketch(ref, project, level.inputs.map((i) => i.label), level.outputs.map((o) => o.label)) : null;
   const io = (label: string, dir: "input" | "output") => circuit.parts.find((p) => p.label === label && LIBRARY[p.kind]?.boundary === dir);
   const ins = level.inputs.map((i) => io(i.label, "input")).filter((p): p is Part => !!p);
   const outs = level.outputs.map((o) => io(o.label, "output")).filter((p): p is Part => !!p);
   const left = ins.length ? Math.max(...ins.map((p) => p.x + partGeom(p, project).w)) : -6;
-  const right = outs.length ? Math.min(...outs.map((p) => p.x)) : 8;
+  const screen = circuit.parts.find((p) => p.id === SCREEN_ID);
+  const right = outs.length ? Math.min(...outs.map((p) => p.x)) : screen ? screen.x : 8;
   const cols = Math.max(1, ...ref.parts.map((p) => p.c + 1));
-  const width = (cols - 1) * COL + 5;
+  const width = sketch ? sketch.w : (cols - 1) * COL + 5;
   const x0 = Math.round((left + right) / 2 - width / 2);
 
   const keep = mode === "full" ? null : new Set(ref.partial ?? []);
   const id = (k: string) => `${prefix}${k}`;
   let parts: Part[] = ref.parts
     .filter((p) => !keep || keep.has(p.k))
-    .map((p) => ({ id: id(p.k), kind: p.kind, x: x0 + p.c * COL, y: p.y, rot: 0, props: { ...(LIBRARY[p.kind]?.defaults ?? {}), ...(p.props ?? {}) } }));
-  // Never draw the ghost on top of the player's own parts: if they're in the way, show it just below.
+    .map((p) => ({ id: id(p.k), kind: p.kind, x: x0 + (sketch ? sketch.at.get(p.k)!.x : p.c * COL), y: sketch ? sketch.at.get(p.k)!.y - Math.round(sketch.h / 2) : p.y, rot: 0, props: { ...(LIBRARY[p.kind]?.defaults ?? {}), ...(p.props ?? {}) } }));
+  // Never draw the ghost on top of the board's pins or the player's own parts: if they're in the way, show it just below.
   const box = (p: Part) => {
     const g = partGeom(p, project);
     return { x0: p.x, y0: p.y, x1: p.x + g.w, y1: p.y + g.h };
   };
-  const mine = circuit.parts.filter((p) => !LIBRARY[p.kind]?.boundary).map(box);
+  const mine = circuit.parts.map(box);
   const ghostBoxes = parts.map(box);
   const hit = ghostBoxes.some((g) => mine.some((m) => g.x0 < m.x1 + 1 && m.x0 < g.x1 + 1 && g.y0 < m.y1 + 1 && m.y0 < g.y1 + 1));
   if (hit && ghostBoxes.length) {
-    const floor = Math.max(...[...mine, ...circuit.parts.map(box)].map((b) => b.y1));
+    const floor = Math.max(...mine.map((b) => b.y1));
     const dy = floor + 2 - Math.min(...ghostBoxes.map((g) => g.y0));
     parts = parts.map((p) => ({ ...p, y: p.y + dy }));
   }

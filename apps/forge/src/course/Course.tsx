@@ -11,10 +11,9 @@ import { openMachine } from "../state/consoleSession";
 import { buildCopy } from "../ui/buildCopy";
 import { levelById } from "../game/levels";
 import { EXAMPLES } from "../game/examples";
-import { startLevel } from "../ui/LevelPanel";
+import { startLevel } from "../state/startLevel";
 import { I } from "../ui/icons";
 import { AppHeader } from "../ui/AppNav";
-import { LocalePicker } from "../ui/LocalePicker";
 import { PARTS, TOPICS, topicById, type Section, type Topic } from "./syllabus";
 import { T, useTx } from "./kit";
 import "./install";
@@ -240,9 +239,7 @@ export function Course() {
 
   return (
     <div className="course">
-      <AppHeader current="course">
-        <LocalePicker compact />
-      </AppHeader>
+      <AppHeader current="course" />
       <div className={`cs-course-body${navOpen ? " cs-nav-open" : ""}`}>
         <button
           className="cs-scrim"

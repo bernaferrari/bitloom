@@ -22,11 +22,11 @@ has a separate project model and the verified physical-board/KiCad workflow. Tho
 are not automatically inherited by Forge. The next bridge must map logical occurrence/port/bit
 identities to verified devices and numbered package pins before physical placement or routing.
 
-## 3D art direction: a precision computation kit
+## 3D art direction: the page, standing up
 
-The editable 3D view uses a finite slate work slab, pale ceramic shells, dark recessed controls,
-and restrained signal conductors. Lit geometry supplies the material and depth; transparent
-engravings supply labels and logic explanations. Preserve schematic identities, pin positions,
+The editable 3D view is the 2D page with height: the same endless dotted canvas, family-tinted gate
+tablets with a coloured side, and thick signal cables. Shape, name and signal colour must read
+first; add no screws, seams, sockets or other hardware that carries no information. Preserve schematic identities, pin positions,
 and signal meaning across cameras rather than requiring pixel-identical colours.
 
 Zero and one are explicit logic values. A moving bit is an information visualization, not a

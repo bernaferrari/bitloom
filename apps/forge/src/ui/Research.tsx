@@ -14,7 +14,8 @@ import { getProgress } from "../state/storage";
 import { partLabel } from "../i18n";
 import { I } from "./icons";
 import { AppHeader } from "./AppNav";
-import { LocalePicker } from "./LocalePicker";
+import { ChipTileArt } from "./PartsBar";
+import { levelText } from "./game/levelCopy";
 import { goToNode, useResearch } from "./Objectives";
 import { useT } from "./useT";
 import { readRecords } from "./Hub";
@@ -24,6 +25,7 @@ import { UPGRADES, factory, lineRate, upgradeState } from "../game/factory";
 import { TOPICS } from "../course/syllabus";
 import { homeText, kindLabel } from "./homeCopy";
 import { mapText, type MapKey } from "./mapCopy";
+import { NODE_SLOT } from "./mapLayout";
 import {
   anchorOf,
   chapterStops,
@@ -201,18 +203,15 @@ export function Research() {
 
   return (
     <div className="research cs-map">
-      <AppHeader current="research">
-        <LocalePicker compact />
-      </AppHeader>
+      <AppHeader current="research" />
       <div className="cs-map-scroll cs-kit-paper" ref={scroller}>
         <div className="cs-map-inner">
           <section className="cs-map-hero" aria-labelledby="map-title">
             <div className="cs-map-hero-copy">
               <h1 id="map-title" className="cs-kit-title">{mapText(locale, "guidedMap")}</h1>
               <div className="cs-map-overall">
-                <b>{campaign.title}</b>
                 <progress max={campaign.total} value={campaign.complete} aria-hidden="true" />
-                <span>{campaign.breakdown}</span>
+                <span>{campaign.solved}</span>
               </div>
             </div>
             {next ? (
@@ -245,6 +244,8 @@ export function Research() {
                         key={`sign-${item.chapter}`}
                         item={item}
                         summary={byChapter.get(item.chapter)!}
+                        side={map.mode === "band" ? item.x - NODE_SLOT.band - 8 : 0}
+                        state={state}
                         locale={locale}
                         onToggle={() => setOverrides({ ...overrides, [item.chapter]: !isOpen(item.chapter) })}
                       />
@@ -387,14 +388,47 @@ function MoreRow({ item, locale, onOpen }: { item: MoreItem; locale: Locale; onO
   );
 }
 
+const CHIPS_SHOWN = 6;
+
+/** The chips a chapter gives you, on the free side of the road: solid once built, faint until then. */
+function ChapterChips({ chapter, width, y, state, locale }: { chapter: number; width: number; y: number; state: Map<string, NodeState>; locale: Locale }) {
+  const chips = puzzleSequence().flatMap(({ id }) => {
+    const node = nodeById(id);
+    const unlock = node && nodeChapters().get(id) === chapter ? levelById(node.ref)?.unlock : undefined;
+    return unlock ? [{ id, unlock, built: state.get(id) === "done" }] : [];
+  });
+  if (!chips.length) return null;
+  const rest = chips.length - CHIPS_SHOWN;
+  return (
+    <span
+      className="cs-map-box cs-map-chips forge-layout-left forge-layout-top forge-layout-width"
+      role="img"
+      aria-label={levelText(locale, "earns", { names: chips.map((c) => c.unlock.name).join(", ") })}
+      style={{ "--forge-layout-left": layoutLength(0), "--forge-layout-top": layoutLength(y - 18), "--forge-layout-width": layoutLength(width) } as CSSProperties}
+    >
+      {chips.slice(0, CHIPS_SHOWN).map((c) => (
+        <span key={c.id} className="cs-map-chip" data-built={c.built || undefined} title={c.unlock.name}>
+          <ChipTileArt chip={c.unlock} />
+        </span>
+      ))}
+      {rest > 0 && <small>+{rest}</small>}
+    </span>
+  );
+}
+
 /** A chapter's signpost on the road: its badge, title, goal and how far along you are. */
 function Signpost({
   item,
   summary: c,
+  side,
+  state,
   locale,
   onToggle,
 }: {
   item: SignItem;
+  /** Free width left of the road, where the chapter's chips are shown; 0 on phones. */
+  side: number;
+  state: Map<string, NodeState>;
   summary: { i: number; title: string; goal: string; status: "done" | "locked" | "current"; puzzles: { done: number; total: number } };
   locale: Locale;
   onToggle: () => void;
@@ -405,6 +439,7 @@ function Signpost({
       <span className="cs-map-at cs-map-sign-node forge-layout-left forge-layout-top" style={{ "--forge-layout-left": layoutLength(item.x), "--forge-layout-top": layoutLength(item.y) } as CSSProperties} aria-hidden="true">
         {c.status === "done" ? <I.check size={14} /> : two(c.i + 1)}
       </span>
+      {side > 0 && <ChapterChips chapter={c.i} width={side} y={item.y} state={state} locale={locale} />}
       <button
         className="cs-map-box cs-map-sign-text forge-layout-left forge-layout-top forge-layout-width forge-layout-height"
         style={

@@ -58,7 +58,7 @@ const control = {
   INTEGER: [19, 51],
   REG: [51],
 };
-export function executionUnits(p: Project) {
+export function executionUnits(p: Project, integerAdder?: string) {
   // Index the legality table by opcode and funct3. A row selects the
   // remaining check on funct7, or the exact SYSTEM word.
   unit(p, "rvCheck", "Encoding rules", { WORD: 32 }, { RULE: 3, TOP: 7 }, (n) => {
@@ -187,7 +187,18 @@ export function executionUnits(p: Project) {
   unit(p, "rvInteger", "Integer ALU", { A: 32, B: 32, WORD: 32, REG: 1 }, { Y: 32 }, (n) => {
     chip(n, "function", "rvFunction", { WORD: "WORD.o" });
     const sub = n.gate("and", ["REG.o", "function.ALT"]);
-    const sum = n.adder("A.o", n.mux(["B.o", n.inv("B.o", 32)], sub, 32), 32, sub);
+    const right = n.mux(["B.o", n.inv("B.o", 32)], sub, 32);
+    // ADD, ADDI and SUB share the same physical carry chain. SUB selects ~B and Cin=1.
+    let sum: string;
+    if (integerAdder) {
+      const adder = n.add("chip", { circuit: integerAdder });
+      n.wire("A.o", adder + ".a");
+      n.wire(right, adder + ".b");
+      n.wire(sub, adder + ".cin");
+      sum = adder + ".sum";
+    } else {
+      sum = n.adder("A.o", right, 32, sub);
+    }
     chip(n, "shift", "rvShift", {
       A: "A.o",
       B: "B.o",

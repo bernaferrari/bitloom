@@ -277,8 +277,9 @@ export function CloudSave({ auto = true, onRestored, up }: CloudSaveProps) {
           {hasLocalBackup() && (
             <button
               className="btn sm ghost"
-              onClick={() => {
-                if (restoreLocalBackup()) done();
+              onClick={async () => {
+                if (await restoreLocalBackup()) done();
+                else setNote(t(C.failed));
               }}
             >
               {t(C.undo)}

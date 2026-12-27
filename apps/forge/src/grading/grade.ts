@@ -1,3 +1,4 @@
+import { sampleOutput, compareSignal, SIMULATOR_VERSION } from "./signals";
 import {mask} from "../model/library";
 import type { Circuit, Project } from "../model/types";
 import { circuitArea } from "../sim/area";
@@ -11,8 +12,8 @@ import { ValueError, formatValue, parseValue, shortValue, type Pattern } from ".
  * Grading runs Forge's real Engine, one fresh machine per test (power-on: memory clear, inputs 0).
  * It is deterministic: every input change settles fully before anything is read, a clock cycle is
  * always "clock to 1, settle, clock to 0, settle", and every Clock part flips in the same delta.
- * The Engine itself stops a circuit that never settles (2000 gate delays) and flags it; tests also
- * stop at a clock-cycle budget and a wall-clock budget, each with its own message.
+ * The engine bounds settling work and reports oscillation. Tests also have separate
+ * clock-cycle and wall-clock budgets, each with its own message.
  */
 
 export const DEFAULT_LIMITS: Limits = { maxTicks: 100_000, maxMs: 10_000, maxFailuresShown: 5 };
@@ -22,6 +23,7 @@ export interface GradeOptions {
   now?: () => number;
 }
 
+const INCONCLUSIVE = "The simulator reached its settling work limit. This check is inconclusive. Ask the instructor to review this circuit.";
 const OSCILLATION = "The circuit never settles: a loop of gates keeps flipping (oscillation). Break the loop with a register or flip-flop, or check for a wire that feeds a gate's output back into itself.";
 
 /** The circuit the tests are for: by id, then by name (any case), else the project's main circuit. */
@@ -105,12 +107,14 @@ function runTest(project: Project, circuit: Circuit, spec: GradeSpec, test: Grad
 
   const e = new Engine();
   e.compile(project, circuit.id);
+  if (e.settleFailure === "budget") return failed(INCONCLUSIVE, [INCONCLUSIVE]);
   if (e.oscillating) return failed(`${OSCILLATION} (It never settled at power-on.)`);
 
   const started = now();
   let ticks = 0;
   let clock: Clock | string | null = null;
   const checks: Check[] = [];
+  let firstMismatch: TestResult["firstMismatch"];
   const current = new Map<string, string>();
   for (const pin of bound.values()) if (pin.dir === "in") current.set(pin.name, "0");
 
@@ -137,6 +141,7 @@ function runTest(project: Project, circuit: Circuit, spec: GradeSpec, test: Grad
       drives.set(pin.part.id,value);
     }
     e.driveInputs(drives);
+    if (e.settleFailure === "budget") throw new Stop(INCONCLUSIVE);
     if (e.oscillating) throw new Stop(`After setting ${inputsLabel()}: ${OSCILLATION}`);
   };
   const tick = (n: number) => {
@@ -146,6 +151,7 @@ function runTest(project: Project, circuit: Circuit, spec: GradeSpec, test: Grad
     for (let i = 0; i < n; i++) {
       if (++ticks > limits.maxTicks) throw new Stop(`Stopped after ${limits.maxTicks} clock cycles, the limit for this test.`);
       clock.cycle(e);
+      if (e.settleFailure === "budget") throw new Stop(INCONCLUSIVE);
       if (e.oscillating) throw new Stop(`During clock cycle ${ticks}: ${OSCILLATION}`);
       if (i % 256 === 255) budget();
     }
@@ -155,16 +161,18 @@ function runTest(project: Project, circuit: Circuit, spec: GradeSpec, test: Grad
     const got: Record<string, string> = {};
     const wrong: string[] = [];
     let floating = false;
-    for (const [name, raw] of Object.entries(values)) {
-      const pin = bound.get(name)!;
-      if (pin.dir !== "out") continue;
-      if(String(raw).toLowerCase()==="<float>"){
-        const net=e.netAt(pin.part.id,"i","in");
-        const driver=e.producer(net);
-        const released=net<0 || e.z[net]===2**pin.width-1 || driver?.state.floating===true;
-        expected[name]="Z";
-        got[name]=released?"Z":formatValue(e.v[net]!,~e.u[net]!,pin.width,e.high[net],~(e.highUnknown[net]??0));
-        if(!released)wrong.push(name);
+    for (const [name, pin] of bound) {
+      if (pin.dir !== "out" || !Object.hasOwn(values, name)) continue;
+      const raw = values[name]!;
+      const sample = sampleOutput(e, pin.part.id, pin.width);
+      const { v, u, high, highU, released } = sample;
+      if (String(raw).toLowerCase() === "<float>") {
+        expected[name] = "Z";
+        got[name] = released ? "Z" : formatValue(v, ~u, pin.width, high, ~highU);
+        if (!released) {
+          wrong.push(name);
+          firstMismatch ??= { check: checks.length + 1, label: name, wrong: (mask(pin.width) & ~sample.z) >>> 0, unknown: u, highWrong: pin.width > 32 ? mask(pin.width - 32) : 0, highUnknown: highU };
+        }
         continue;
       }
       let want: Pattern;
@@ -174,13 +182,11 @@ function runTest(project: Project, circuit: Circuit, spec: GradeSpec, test: Grad
         if (error instanceof ValueError) throw new Stop(error.message);
         throw error;
       }
-      const net=e.netAt(pin.part.id,"i","in");
-      const { v, u } = e.value(net, pin.width);
-      const high=e.high[net]??0, highU=e.highUnknown[net]??-1;
       expected[name] = formatValue(want.v, want.care, pin.width,want.high,want.highCare);
       got[name] = formatValue(v, ~u, pin.width,high,~highU);
-      const ok = !(((v ^ want.v) | u) & want.care) && !(((high ^ (want.high??0))|highU) & (want.highCare??0));
-      if (!ok) {
+      const comparison = compareSignal(sample, want);
+      if (!comparison.pass) {
+        firstMismatch ??= { check: checks.length + 1, label: name, wrong: comparison.wrong, unknown: u, highWrong: comparison.highWrong, highUnknown: highU };
         wrong.push(name);
         if ((u & want.care) || (highU & (want.highCare??0))) floating = true;
       }
@@ -225,6 +231,7 @@ function runTest(project: Project, circuit: Circuit, spec: GradeSpec, test: Grad
     }
   } catch (error) {
     if (!(error instanceof Stop)) throw error;
+    if (error.message === INCONCLUSIVE) return failed(INCONCLUSIVE, [INCONCLUSIVE]);
     stopped = error.message;
   }
 
@@ -243,6 +250,7 @@ function runTest(project: Project, circuit: Circuit, spec: GradeSpec, test: Grad
     ...base,
     passed,
     points,
+    ...(firstMismatch && { firstMismatch }),
     expected: shown?.expected ?? {},
     got: shown?.got ?? {},
     message: summary,
@@ -276,7 +284,7 @@ export function grade(project: Project, spec: GradeSpec, opts: GradeOptions = {}
   const now = opts.now ?? (() => Date.now());
   const found = findCircuit(project, spec.circuit);
   const maxScore = spec.tests.reduce((n, t) => n + t.points, 0);
-  const title = spec.title ? { title: spec.title } : {};
+  const title = { simulatorVersion: SIMULATOR_VERSION, ...(spec.title && { title: spec.title }) };
   if ("missing" in found) {
     const names = Object.values(project.circuits).map((c) => `'${c.name}'`).join(", ");
     const problem = `Circuit '${found.missing}' not found. Your circuits: ${names || "none"}. Rename the circuit the tests are for to '${found.missing}'.`;

@@ -1,3 +1,4 @@
+import { useLabText } from "./labText";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { mask } from "../model/library";
 import { editor, engine } from "../state/editor";
@@ -10,6 +11,7 @@ import "./inputValueEditor.css";
 
 /** Live stimulus changes use the existing simulation path, independently of document Undo. */
 export function InputValueEditor({ id, bits }: { id: string; bits: number }) {
+  const { say } = useLabText();
   const locale = useStore(editor, (state) => state.locale);
   const project = useStore(editor, (state) => state.project);
   const active = useStore(editor, (state) => state.active);
@@ -106,9 +108,7 @@ export function InputValueEditor({ id, bits }: { id: string; bits: number }) {
             <label htmlFor={fieldId}>{text("value")}</label>
             <small>{text("range", { bits, max })}</small>
           </div>
-          <label className="cs-input-label">
-            Input format
-            <select
+          <label className="cs-input-label">{say("Input format")}<select
               value={format}
               onChange={(event) => {
                 const next = event.target.value as InputFormat;
@@ -163,33 +163,11 @@ export function InputValueEditor({ id, bits }: { id: string; bits: number }) {
             </button>
           </form>
           <p className="cs-input-hint" id={hintId}>
-            {format === "Auto"
-              ? text("formats")
-              : format === "ASCII"
-                ? "Up to " +
-                  Math.ceil(bits / 8) +
-                  " bytes, high byte first. Use " +
-                  "\\x00" +
-                  " for NUL."
-                : format === "Base64"
-                  ? "Encode up to " + Math.ceil(bits / 8) + " bytes, high byte first."
-                  : format === "Signed"
-                    ? "Two’s complement, " +
-                      -(2 ** (bits - 1)) +
-                      " to " +
-                      (2 ** (bits - 1) - 1) +
-                      "."
-                    : format === "Binary"
-                      ? "Enter bits, most significant first."
-                      : "Enter hexadecimal digits."}
+            {format === "Auto" ? text("formats") : format === "ASCII" ? say("Up to {n} bytes, high byte first. Use \\x00 for NUL.", { n: Math.ceil(bits / 8) }) : format === "Base64" ? say("Encode up to {n} bytes, high byte first.", { n: Math.ceil(bits / 8) }) : format === "Signed" ? say("Two’s complement, {n} to {n2}.", { n: -(2 ** (bits - 1)), n2: (2 ** (bits - 1) - 1) }) : format === "Binary" ? say("Enter bits, most significant first.") : say("Enter hexadecimal digits.")}
           </p>
           {error && (
             <p className="cs-input-error" id={errorId} role="alert">
-              {format === "Auto"
-                ? text(error === "range" ? "invalidRange" : "syntax", { min: 0, max })
-                : error === "range"
-                  ? "Value does not fit in " + bits + " bits."
-                  : "Invalid " + format + " input."}
+              {format === "Auto" ? text(error === "range" ? "invalidRange" : "syntax", { min: 0, max }) : error === "range" ? say("Value does not fit in {bits} bits.", { bits }) : say("Invalid {format} input.", { format })}
             </p>
           )}
           <details className="cs-input-bits">

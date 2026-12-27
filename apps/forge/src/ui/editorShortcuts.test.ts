@@ -163,7 +163,7 @@ describe("the visible hotbar owns its printed shortcuts", () => {
     expect(activeCircuit().parts[0]!.rot).toBe(0);
   });
 
-  it("steps one whole clock cycle on '.' and confirms saving in the current locale", () => {
+  it("steps one whole clock cycle on '.' and confirms saving in the current locale", async () => {
     engine.reset();
     const project = editor.get().project;
     expect(clockCycles()).toBe(0);
@@ -175,7 +175,9 @@ describe("the visible hotbar owns its printed shortcuts", () => {
     for (const locale of ["en", "pt"] as const) {
       editor.set({ locale, toasts: [] });
       expect(press(document.body, "s", { metaKey: true }).defaultPrevented).toBe(true);
+      await Promise.resolve();
       expect(editor.get().toasts.at(-1)?.text).toBe(editorChromeCopy(locale, "savedLocal"));
+      expect(JSON.parse(localStorage.getItem(`forge:project:${project.id}`)!).id).toBe(project.id);
     }
     expect(editor.get().project).toBe(project);
     expect(editor.get().past).toHaveLength(0);

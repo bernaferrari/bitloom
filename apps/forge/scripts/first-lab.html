@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Bitloom · Can one test prove a circuit works?</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        color: #18223b;
+        max-width: 760px;
+        margin: 0 auto;
+        padding: clamp(18px, 5vw, 44px);
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        color: #3748b6;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      h1 {
+        font-size: clamp(30px, 6vw, 46px);
+        letter-spacing: -0.04em;
+        line-height: 1.1;
+        margin: 24px 0 16px;
+        text-wrap: balance;
+      }
+      h2 {
+        font-size: 20px;
+        line-height: 1.35;
+        margin: 0;
+      }
+      section {
+        margin: 26px 0;
+        padding-top: 20px;
+        border-top: 1px solid #ccd4e4;
+        break-inside: avoid;
+      }
+      p {
+        margin: 10px 0;
+      }
+      a {
+        display: inline-block;
+        border-radius: 8px;
+        background: #3748b6;
+        color: white;
+        padding: 12px 18px;
+        font-weight: 600;
+        margin: 12px 0;
+        text-decoration: none;
+      }
+      a:focus-visible {
+        outline: 3px solid #192541;
+        outline-offset: 4px;
+      }
+      aside {
+        padding: 12px 18px;
+        background: #eff2fb;
+        border-left: 4px solid #3748b6;
+        margin: 16px 0;
+      }
+      time {
+        color: #485670;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      @media print {
+        body {
+          font-size: 10pt;
+          line-height: 1.35;
+          padding: 0;
+        }
+        h1 {
+          font-size: 22pt;
+          margin: 10pt 0;
+        }
+        h2 {
+          font-size: 13pt;
+        }
+        section,
+        aside {
+          margin: 12pt 0;
+          padding-top: 8pt;
+        }
+        a {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header><span>Bitloom / Lab 1</span><span>50 minutes · Individual work</span></header>
+    <main>
+      <h1>Can one test prove a circuit works?</h1>
+      <p>
+        Build a one-bit adder. You’ll use your first gate inside the second, reuse both in the adder
+        and find an input that exposes a faulty design.
+      </p>
+      <a href="Bitloom.html#/path" target="_blank" rel="noopener">Open Learn in a new tab ↗</a>
+      <p>
+        Extract the ZIP first. Keep this sheet open beside Bitloom. The lab runs offline. If you
+        already have progress on this device, export it before starting a different assignment.
+      </p>
+      <aside>
+        <strong>Two ways to wire.</strong> Select an output pin and an input pin on the board. Or
+        choose <strong>Wire list</strong>, pick a source for each input and activate
+        <strong>Connect</strong>. Use Tab to move between controls. Press Enter or Space to activate
+        a button. X means the signal is unknown.
+      </aside>
+      <section>
+        <h2>1. Invert one bit <time>· 10 min</time></h2>
+        <p>
+          A NAND gate outputs 0 only when both inputs are 1. One input is already connected to A.
+          Predict what the other input must receive for Y to be the opposite of A. Make the
+          connection and check both rows. Choose <strong>Pack chip</strong>.
+        </p>
+      </section>
+      <section>
+        <h2>2. Reuse your gate <time>· 10 min</time></h2>
+        <p>
+          Make Y equal 1 only when A and B are both 1. Where does your inverter belong? Test all
+          four rows. If one fails, select it and compare the signals with your prediction. Pack the
+          working AND chip.
+        </p>
+      </section>
+      <section>
+        <h2>3. Build a half adder <time>· 15 min</time></h2>
+        <p>
+          Predict the two-bit result of 1 + 1. Carry is the high bit and Sum is the low bit. Wire
+          XOR and your AND chip to produce the two outputs. Toggle B as prompted. Identify the wire
+          that rose from 0 to 1.
+        </p>
+        <p>
+          Write your answer to the <strong>Lab question</strong> in the app. Give the input pair,
+          the expected and faulty Carry values, and a reason the fault could slip through a test.
+          The game lets you continue without an answer. This lab asks you to submit one.
+        </p>
+      </section>
+      <section>
+        <h2>4. Follow a fault through your chips <time>· 10 min</time></h2>
+        <p>
+          Choose <strong>Export work</strong> for a backup. Predict which checks will fail if you
+          remove your first wire. Return to NOT gate, disconnect its second NAND input, and look at
+          the stage list. Use <strong>Undo</strong> before leaving the stage. Return to Half adder
+          and check all four rows again.
+        </p>
+      </section>
+      <section>
+        <h2>5. Submit and revise <time>· 5 min</time></h2>
+        <p>
+          Pack your half adder and find the two copies on the next board. Export the repaired work
+          and submit the newest <strong>.bitloom.json</strong> file through your course system. Keep
+          a copy for next time. Avoid personal details in your answer.
+        </p>
+        <p>
+          If you receive comments, choose <strong>Resume from file</strong> in Learn. Choose
+          <strong>Keep my work and add feedback</strong> to preserve newer work. Explain what you
+          changed in <strong>Your response</strong> and export again.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

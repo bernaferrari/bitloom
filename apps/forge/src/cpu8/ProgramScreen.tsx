@@ -2,7 +2,6 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { editor } from "../state/editor";
 import { useStore } from "../state/store";
 import { AppHeader } from "../ui/AppNav";
-import { LocalePicker } from "../ui/LocalePicker";
 import { goToNode, notifyProgress, useResearch } from "../ui/Objectives";
 import { nodeById, type ResearchNode } from "../game/research";
 import { tx } from "../i18n";
@@ -110,7 +109,6 @@ export function ProgramScreen() {
         >
           <I.table size={15} /> <span>{u("instructions")}</span>
         </button>
-        <LocalePicker compact />
       </AppHeader>
       <div className="cs-programs-body">
         <nav className="cs-programs-list" aria-label={u("puzzles")}>

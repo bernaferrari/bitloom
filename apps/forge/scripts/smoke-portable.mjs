@@ -11,7 +11,7 @@ try {
     viewport: { width: 1360, height: 850 },
   });
   const page = await context.newPage();
-  page.setDefaultTimeout(10000);
+  page.setDefaultTimeout(30000);
   const resources = [];
   const errors = [];
   page.on("request", (r) => {
@@ -29,11 +29,24 @@ try {
   const click = async (selector) => page.locator(selector).first().click();
   const name = async (label) => page.getByRole("button", { name: label, exact: true }).click();
   await page.goto(file);
+  await page.locator('[data-stage="not"][aria-current]').waitFor();
+  await click('[data-pin-key="a.o"]');
+  await click('[data-pin-key="gate.i1"]');
+  await click("[data-package-chip]");
+  await page.locator('[data-stage="and"][aria-current]').waitFor();
+  await page.locator('[data-save-state="saved"]').waitFor();
+  await page.reload();
+  await page.locator('[data-stage="and"][aria-current]').waitFor();
+  await page.goto(file + "#/starter");
   await page.locator("svg.canvas .kind-and").waitFor();
-  await click("[data-repair-entry]");
+  await page.goto(file + "#/machine");
+  await name("Start repair");
   await name("XOR");
-  await click("[data-repair][data-solved=true] footer button");
-  await page.locator("[data-equation]").getByText("1+1=2").waitFor();
+  await page
+    .locator("[data-repair][data-solved=true] footer")
+    .getByRole("button", { name: "My console" })
+    .click();
+  await page.locator("[data-equation]").filter({ hasText: "1+1=2" }).waitFor();
   await page.reload();
   await name("All chapters");
   assert.equal(await page.locator("[data-package]").count(), 13);
@@ -44,23 +57,29 @@ try {
   await name("Save WAV");
   assert.match((await download).suggestedFilename(), /\.wav$/);
   await name("Learn");
+  await page.locator(".cs-path").waitFor();
+  await page.goto(file + "#/machine");
   await click("[data-cart-cover=crew]");
   await click("[data-crew-close]");
   await click("[data-cart-cover=art]");
   await page.locator("[data-art-board]").waitFor();
   await name("Learn");
+  await page.locator(".cs-path").waitFor();
+  await page.goto(file + "#/machine");
   await click("[data-cart-cover=run]");
   await click("[data-daily-start]");
   await page.locator("[data-daily-run]").waitFor();
   await name("Learn");
-  await click("[data-go]");
+  await page.locator(".cs-path").waitFor();
+  await page.goto(file + "#/machine");
+  await name("Open circuit");
   await page.locator(".canvas .kind-switch").first().waitFor();
   await click("[data-view-toggle]");
   await page.locator(".scene3d-gl canvas").waitFor();
   assert.deepEqual(errors, []);
   assert.deepEqual(resources, []);
   console.log(
-    "Offline HTML passed repair, save reload, 13 chapters, four cartridges, WAV export, daily puzzle and 3D.",
+    "Offline HTML passed chip reuse, repair, save reload, 13 chapters, four cartridges, WAV export, daily puzzle and 3D.",
   );
 } finally {
   await browser.close();

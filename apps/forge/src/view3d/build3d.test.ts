@@ -220,16 +220,17 @@ describe("one world: 3D wires and hub follow the 2D drawing", () => {
     expect(pieces[1]![0]).toEqual({ x: 24.5, y: 5 });
   });
 
-  it("lays out hub buildings like the 2D factory floor and raises their roofs", () => {
+  it("lays out one track per lane like the 2D Workshop and raises only its ends", () => {
     const l = flatHubLayout([
       { id: "hub_i0_A", x: -24, y: -4, w: 4, h: 2 },
       { id: "hub_o0_Y", x: 24, y: -1, w: 2, h: 2 },
-    ]);
-    expect(l.supply).toMatchObject({ x0: -29.5, x1: -17.5, y0: -8.5, y1: 0 });
-    expect(l.delivery).toMatchObject({ x0: 21.5, x1: 32, y0: -5.5, y1: 3 });
-    expect(l.lanes).toEqual([{ lane: 0, y0: -5, y1: 2 }]);
-    expect(roofHeight(l, -22, -3)).toBe(ROOF_H);
+    ])!;
+    expect(l.x).toEqual({ in0: -28, in1: -18.5, out0: 22.5, out1: 32 });
+    expect(l.lanes).toEqual([{ lane: 0, y0: -5.5, y1: 2.5 }]);
+    expect(roofHeight(l, -22, 2)).toBe(ROOF_H);
+    expect(roofHeight(l, 30, 0)).toBe(ROOF_H);
     expect(roofHeight(l, 0, 0)).toBe(0);
+    expect(roofHeight(l, -22, 9)).toBe(0);
   });
 
   it("plans junctions for a fan-out", () => {

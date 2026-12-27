@@ -397,7 +397,7 @@ export function buildGhost3D(ghostParts: Part[], ghostWires: Wire[], circuit: Ci
   // A blueprint in the one action colour, still and quiet (no breathing loop).
   const fill = own(new THREE.MeshBasicMaterial({ color: 0x4352d6, transparent: true, opacity: 0.1, depthWrite: false, toneMapped: false }));
   const edge = own(new THREE.LineBasicMaterial({ color: 0x4352d6, transparent: true, opacity: 0.7 }));
-  const wireMat = own(new THREE.LineDashedMaterial({ color: 0x4352d6, transparent: true, opacity: 0.6, dashSize: 0.06, gapSize: 0.04 }));
+  const wireMat = own(new THREE.LineBasicMaterial({ color: 0x4352d6, transparent: true, opacity: 0.8 }));
   const all = new Map<string, Part>([...(circuit?.parts ?? []), ...ghostParts].map((p) => [p.id, p]));
   const parts = ghostParts.slice(0, 600);
   for (const part of parts) {
@@ -437,7 +437,6 @@ export function buildGhost3D(ghostParts: Part[], ghostWires: Wire[], circuit: Ci
     if (!a || !bb) continue;
     const pts = routeWire(a.pos, a.dir, bb.pos, bb.dir).map((q) => new THREE.Vector3(q.x * S, 0.035, q.y * S));
     const line = new THREE.Line(own(new THREE.BufferGeometry().setFromPoints(pts)), wireMat);
-    line.computeLineDistances();
     group.add(line);
   }
   let t = 0;

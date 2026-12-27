@@ -11,13 +11,13 @@ describe("shared console progress", () => {
 
   it("counts the opening repair once, separately from circuit puzzles", () => {
     expect(campaignSummary("en", 0, 84)).toMatchObject({
-      title: "My console · 0/85",
-      breakdown: "0/84 circuits + 0/1 repair",
+      title: "My console",
+      solved: "0 of 85 puzzles solved",
     });
     localStorage.setItem("logigood:machine:v1", JSON.stringify({ fixed: true }));
     expect(campaignSummary("pt", 4, 84)).toMatchObject({
-      title: "Meu console · 5/85",
-      breakdown: "4/84 circuitos + 1/1 conserto",
+      title: "Meu console",
+      solved: "5 de 85 desafios resolvidos",
     });
   });
 

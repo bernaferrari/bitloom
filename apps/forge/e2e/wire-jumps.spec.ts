@@ -1,3 +1,4 @@
+import { savedProjects } from "./project-records";
 import { copyFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
@@ -162,7 +163,7 @@ test("real jump geometry, bit flow and picking agree across projections without 
   await page.getByRole("button", { name: "Undo", exact: true }).click();
   await expect.poll(async () => (await observed(page)).project.circuits).toEqual(beforeDelete.project.circuits);
   await expect.poll(async () => (await observed(page)).past).toBe(baseline.past);
-  await expect.poll(() => page.evaluate((id) => JSON.parse(localStorage.getItem(`forge:project:${id}`) ?? "null")?.circuits, baseline.project.id)).toEqual(baseline.project.circuits);
+  await expect.poll(async () => (await savedProjects(page)).find(p => p.id === baseline.project.id)?.circuits).toEqual(baseline.project.circuits);
   await page.reload();
   await page.getByRole("button", { name: `Resume ${fixture.name}`, exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Circuit name", exact: true })).toHaveValue(fixture.name);

@@ -9,18 +9,11 @@
   gap: 8px;
   min-width: 0;
 }
-.cs-spec-label {
-  flex: none;
-  font: 600 10px/1 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
 .cs-spec-id {
   flex: none;
-  font: 500 var(--text-xs)/1 var(--mono);
+  font: 500 var(--text-xs)/1 var(--font);
   font-variant-numeric: tabular-nums;
-  color: var(--text-2);
+  color: var(--text-3);
 }
 .cs-spec-title {
   flex: 1;
@@ -38,6 +31,19 @@
 .cs-spec-fold {
   display: none;
 }
+/* The bar above already names the puzzle; the card starts with the goal. */
+@media (min-width: 641px) {
+  .lv-card .cs-spec-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .cs-spec-foot .cs-spec-par { display: none; }
+}
+/* The hint already says the next move; one instruction at a time. */
+.cs-spec:has(.lv-guide) .cs-spec-step { display: none; }
 .cs-spec-body {
   display: flex;
   flex-direction: column;
@@ -63,9 +69,9 @@
 }
 .lv-goal.cs-spec-goal {
   margin: 0;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  line-height: 1.45;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
   color: var(--text);
   text-wrap: pretty;
 }
@@ -199,19 +205,20 @@
 }
 .cs-spec-bar {
   flex: 1;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--line);
+  height: 6px;
+  border-radius: 3px;
+  background: var(--panel-3);
   overflow: hidden;
 }
 .cs-spec-bar i {
   display: block;
   height: 100%;
   background: var(--sig-high);
+  border-radius: inherit;
   transition: width 160ms var(--ease);
 }
 .cs-spec-count {
-  font: 500 var(--text-xs)/1 var(--mono);
+  font: 500 var(--text-xs)/1 var(--font);
   font-variant-numeric: tabular-nums;
   color: var(--text-2);
 }
@@ -288,25 +295,35 @@ button.lv-why.cs-spec-why:hover {
 
 /* par and the quiet tools */
 .cs-spec-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
 }
 .cs-spec-par {
-  font: 500 11px/1 var(--mono);
+  font: 400 var(--text-xs)/1 var(--font);
   font-variant-numeric: tabular-nums;
   color: var(--text-3);
-  white-space: nowrap;
 }
+/* Help sits in one segmented row, the same width whatever the puzzle offers. */
 .cs-spec-tools {
-  display: inline-flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 2px;
-  margin-left: auto;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--panel-2);
 }
+.cs-spec-tools .cs-spec-tool {
+  justify-content: center;
+  min-height: 30px;
+  border-radius: 8px;
+}
+.cs-spec-tools .cs-spec-tool.on {
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow-1);
+}
+html[data-theme="dark"] .cs-spec-tools .cs-spec-tool.on { background: color-mix(in srgb, var(--text) 12%, var(--panel)); }
 .cs-spec-tool,
 .cs-spec-link {
   flex: none;
@@ -387,6 +404,42 @@ button.lv-why.cs-spec-why:hover {
   font-size: var(--text-xs);
   line-height: 1.45;
   color: var(--text-2);
+}
+.cs-result-why {
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.cs-result-why summary {
+  color: var(--text);
+  font-weight: 500;
+  cursor: pointer;
+}
+.cs-result-why p {
+  margin: 6px 0 0;
+  text-wrap: pretty;
+}
+.cs-result-next {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  color: var(--text-2);
+}
+.cs-result-next small {
+  color: var(--text-3);
+}
+.cs-result-next code {
+  margin-inline-end: 4px;
+  font: 500 var(--text-xs) var(--mono);
+}
+.cs-result-next b {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
 }
 .cs-result-actions {
   display: flex;
@@ -480,7 +533,7 @@ button.lv-why.cs-spec-why:hover {
   bottom: calc(var(--game-gap, 16px) + 10px);
   z-index: 6;
   padding: 0 2px;
-  font: 500 11px/1 var(--mono);
+  font: 400 var(--text-xs)/1 var(--font);
   font-variant-numeric: tabular-nums;
   color: var(--text-3);
   white-space: nowrap;
@@ -504,8 +557,8 @@ button.lv-why.cs-spec-why:hover {
 
 /* ---------- hint ladder, Learn and the full truth table: quiet sections under a hairline ---------- */
 .lv-card.cs-spec .lv-extra.cs-goal-extra {
-  padding: 10px 0 0;
-  border-top: 1px solid var(--line);
+  padding: 0;
+  border: 0;
   border-radius: 0;
   background: transparent;
   font-size: var(--text-xs);
@@ -531,9 +584,12 @@ button.lv-why.cs-spec-why:hover {
   --rung: var(--accent);
 }
 .lv-card.cs-spec .lv-rungs small {
-  font: 500 11px/1 var(--mono);
+  margin-left: auto;
+  font: 400 var(--text-xs)/1 var(--font);
+  font-variant-numeric: tabular-nums;
 }
 .lv-card.cs-spec .lv-ladder .lv-hint {
+  margin-bottom: 0;
   font-size: var(--text-sm);
   line-height: 1.5;
 }
@@ -546,4 +602,39 @@ button.lv-why.cs-spec-why:hover {
 }
 .lv-card.cs-spec .lv-more:hover {
   background: var(--accent-bg);
+}
+
+/* Phones: a solved puzzle keeps its circuit in view, so the card carries only the essentials. */
+@media (max-width: 640px) {
+  .cs-result {
+    gap: 8px;
+  }
+  .cs-result > section[data-earned] {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: start;
+  }
+  .cs-result > section[data-earned] [data-earned-demo] {
+    margin: 0;
+    padding: 2px 6px;
+  }
+  .cs-result > section[data-earned] [data-earned-demo] > div,
+  .cs-result > .cs-result-why,
+  .cs-result-next > span:last-child {
+    display: none;
+  }
+  .cs-result > section[data-earned] [data-earned-demo] > svg {
+    width: 52px;
+  }
+  .cs-result-next {
+    padding-top: 8px;
+  }
+}
+
+/* Phones: while a hint walks you through the board, the card is only the current step. */
+@media (max-width: 640px) {
+  .cs-spec:has(.lv-guide) :is(.cs-spec-formula, .cs-spec-plain, .cs-spec-goal, .cs-spec-table-wrap, .cs-spec-progress, .cs-spec-par, .lv-hint) {
+    display: none;
+  }
 }

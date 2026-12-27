@@ -50,6 +50,13 @@ describe("saves you can never lose", () => {
     expect(JSON.parse(s.getItem("forge:backup:daily")!).data["forge:hub"]).toBe("b");
   });
 
+  it("does not silently skip daily backups above two million characters", () => {
+    const large = "x".repeat(2_010_000);
+    const s = mem({ "forge:schema": String(SAVE_VERSION), "forge:project:large": large });
+    bootSaves(1000, s);
+    expect(JSON.parse(s.getItem("forge:backup:daily")!).data["forge:project:large"]).toBe(large);
+  });
+
   it("exports and restores everything except private keys", () => {
     const s = mem({ "forge:hub": "x", "forge:device": "secret", "forge:sync:v": "1", other: "z" });
     const file = saveFile(s);

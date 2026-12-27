@@ -1,4 +1,7 @@
-import { bootSaves } from "./saves";
+import { openProjects } from "./projectStore";
+import { bootSaves, prepareDailyBackup } from "./saves";
 
-// Imported first in main.tsx: migrations and the daily backup run before any store reads its data.
-bootSaves();
+// Migrate small preferences before any store reads them. Opening the asynchronous
+// document store must finish before the app resolves a saved route.
+bootSaves(Date.now(), undefined, false);
+export const projectsReady = openProjects().then(() => prepareDailyBackup());

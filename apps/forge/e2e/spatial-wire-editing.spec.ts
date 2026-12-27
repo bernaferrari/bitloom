@@ -68,7 +68,7 @@ for (const mode of ["2.5D", "3D"]) test(`${mode} edits real wire routes and endp
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
   await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("navigation", { name: "Forge", exact: true }).getByRole("button", { name: "Open file", exact: true }).click();
+  await page.getByRole("button", { name: "Open file", exact: true }).first().click();
   await (await chooser).setFiles({ name: "spatial.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
   const hide = page.getByRole("button", { name: "Hide panels", exact: true });
   if (await hide.isVisible()) await hide.click();
@@ -82,6 +82,16 @@ for (const mode of ["2.5D", "3D"]) test(`${mode} edits real wire routes and endp
   expect((await observed(page)).selection).toEqual(original.selection);
   await releaseSwitch();
   expect((await observed(page)).selection).toEqual(original.selection);
+  if (!touch) {
+    const point = await wireMiddle(page);
+    await page.mouse.move(point.x, point.y);
+    const reading = page.locator("[data-wire-reading]");
+    await expect(reading).toBeVisible();
+    await expect(reading.locator("b")).toContainText("→");
+    await expect(reading.locator("span")).toHaveText("1");
+    await page.mouse.move(switchPoint.x, switchPoint.y);
+    await expect(reading).toHaveCount(0);
+  }
   // Reconnect directly from a filled input pad, without selecting the wire first.
   const releaseConnection = await startDrag(page, await pin(page, "lamp", "i"), await pin(page, "other", "i"), touch);
   await expect(page.getByRole("status", { name: "Wire connection", exact: true })).toHaveAttribute("data-wire-mode", "reattach");
@@ -148,7 +158,7 @@ for (const mode of ["2.5D", "3D"]) test(`${mode} branches and attaches lights wi
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
   await page.goto("/#/");
   const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("navigation", { name: "Forge", exact: true }).getByRole("button", { name: "Open file", exact: true }).click();
+  await page.getByRole("button", { name: "Open file", exact: true }).first().click();
   await (await chooser).setFiles({ name: "spatial.forge.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
   const hide = page.getByRole("button", { name: "Hide panels", exact: true });
   if (await hide.isVisible()) await hide.click();

@@ -1,0 +1,355 @@
+.cs-processor {
+  --good: color-mix(in srgb, var(--sig-high) 76%, var(--text));
+  --wrong: color-mix(in srgb, var(--sig-err) 65%, var(--text));
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cs-processor :is(.btn, select) {
+  min-height: 40px;
+  white-space: normal;
+  height: auto;
+}
+.cs-processor :is(select, input, button, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.cs-processor .btn svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.cs-processor .btn:disabled {
+  opacity: 0.53;
+}
+.cs-processor :is(p, small, legend) {
+  line-height: 1.55;
+}
+.cs-processor :is(small, p) {
+  color: var(--text-2);
+}
+.cs-processor h2 {
+  font-size: 20px;
+  letter-spacing: -0.025em;
+}
+.cs-processor [data-good="true"] {
+  color: var(--good);
+  font-weight: 650;
+}
+.cs-processor :is([data-wrong], [role="alert"]) {
+  color: var(--wrong);
+  font-weight: 650;
+}
+.cs-rv-line,
+.cs-rv-controls,
+.cs-rv-steps {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.cs-rv-line {
+  justify-content: space-between;
+  gap: 14px;
+}
+.cs-rv-steps {
+  margin: 24px 0 22px;
+  border-bottom: 1px solid var(--line);
+  gap: 0;
+}
+.cs-rv-steps button {
+  padding: 12px clamp(8px, 1.6vw, 26px);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--text-2);
+  border-bottom: 3px solid transparent;
+  font-weight: 600;
+}
+.cs-rv-steps button span {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  width: 23px;
+  height: 23px;
+  font: 600 12px var(--mono);
+}
+.cs-rv-steps button[aria-current] {
+  border-color: var(--accent);
+  color: var(--accent-2);
+}
+.cs-rv-steps button[aria-current] span {
+  color: var(--accent-ink, white);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.cs-rv-steps button:enabled:hover {
+  background: var(--panel-2);
+}
+.cs-rv-steps button:disabled {
+  opacity: 0.65;
+}
+.cs-rv-chain,
+.cs-rv-program > div,
+.cs-rv-analysis,
+.cs-rv-review {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  align-content: start;
+}
+.cs-rv-slices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  padding: 20px;
+  background-color: var(--panel-2);
+  background-image: radial-gradient(var(--line-2) 1px, transparent 1px);
+  background-size: 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.cs-rv-slices label {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  align-items: baseline;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  background: var(--panel);
+  padding: 13px;
+  min-width: 0;
+}
+.cs-rv-slices label:not(:nth-child(4n))::after {
+  content: "→";
+  position: absolute;
+  left: 100%;
+  width: 18px;
+  text-align: center;
+  top: 42%;
+  color: var(--text-2);
+  font: 15px var(--mono);
+}
+.cs-rv-slices label[data-open] {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+.cs-rv-slices label[data-open] select {
+  border-color: var(--accent);
+}
+.cs-rv-slices span,
+.cs-rv-slices select {
+  grid-column: 1/-1;
+}
+.cs-rv-slices :is(span, code) {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.cs-rv-slices span {
+  margin-top: 6px;
+}
+.cs-processor select {
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font: inherit;
+  max-width: 100%;
+  min-width: 0;
+}
+.cs-rv-slices select {
+  width: 100%;
+}
+.cs-rv-result,
+.cs-rv-summary,
+.cs-rv-trace {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.cs-rv-result > code {
+  color: var(--text);
+  font-weight: 500;
+}
+.cs-processor table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+.cs-processor :is(td, th) {
+  padding: 8px;
+  text-align: right;
+  color: var(--text);
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.cs-processor th {
+  font-weight: 560;
+  color: var(--text-2);
+}
+.cs-processor td {
+  font-family: var(--mono);
+}
+.cs-processor tr > :first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.cs-processor tr > :last-child {
+  padding-right: 0;
+}
+.cs-processor tbody tr:last-child > * {
+  border-bottom: none;
+}
+.cs-rv-program {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(18px, 2.4vw, 38px);
+}
+.cs-processor textarea {
+  width: 100%;
+  resize: vertical;
+  display: block;
+}
+.cs-rv-program textarea {
+  font: 15px/1.62 var(--mono);
+  tab-size: 2;
+}
+.cs-rv-program fieldset {
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  min-width: 0;
+  padding: 6px 14px 12px;
+}
+.cs-rv-program legend {
+  font-weight: 600;
+  padding-inline: 4px;
+}
+.cs-rv-program fieldset label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin-right: 16px;
+}
+.cs-processor input {
+  accent-color: var(--accent);
+}
+.cs-rv-analysis textarea {
+  margin-top: 10px;
+}
+.cs-rv-trace label {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.cs-rv-trace input {
+  display: block;
+  flex: 1;
+  min-width: 120px;
+  height: 32px;
+}
+.cs-rv-trace dl {
+  display: grid;
+  grid-template-columns: minmax(0, 0.6fr) minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 12px;
+  margin: 0;
+}
+.cs-rv-trace dl > div {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.cs-rv-trace dt {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.cs-rv-trace dd {
+  margin: 0;
+  font: 550 14px/1.5 var(--mono);
+}
+.cs-rv-trace dl.cs-rv-data {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--accent-bg);
+  border-radius: 6px;
+  padding: 12px;
+}
+.cs-rv-controls [aria-pressed="true"] {
+  color: var(--accent-2);
+  background: var(--accent-bg);
+  border-color: var(--accent);
+}
+.cs-rv-review {
+  margin-block: 20px;
+  padding-block: 20px;
+  border-block: 1px solid var(--line);
+}
+.cs-rv-review pre {
+  max-height: 300px;
+  overflow: auto;
+  background: var(--panel-2);
+  padding: 14px;
+}
+@media (max-width: 1120px) {
+  .cs-rv-slices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cs-rv-slices label:nth-child(even)::after {
+    display: none;
+  }
+}
+@media (max-width: 930px) {
+  .cs-rv-program {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-rv-program > div:nth-child(2) {
+    grid-row: 1;
+  }
+  .cs-rv-steps button {
+    font-size: 14px;
+    flex: 1;
+    justify-content: center;
+    padding: 8px 5px;
+  }
+}
+@media (max-width: 600px) {
+  .cs-rv-slices {
+    padding: 9px;
+    gap: 12px;
+  }
+  .cs-rv-slices label {
+    padding: 10px;
+  }
+  .cs-rv-slices label code {
+    grid-column: 1/-1;
+  }
+  .cs-rv-slices label::after {
+    display: none;
+  }
+  .cs-rv-trace dl,
+  .cs-rv-trace dl.cs-rv-data {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cs-rv-steps button {
+    flex-direction: column;
+    font-size: 13px;
+  }
+  .cs-rv-result,
+  .cs-rv-trace,
+  .cs-rv-summary {
+    padding: 10px;
+  }
+  .cs-processor :is(td, th) {
+    font-size: 12px;
+    padding: 6px 3px;
+  }
+  .cs-processor .btn {
+    max-width: 100%;
+  }
+}

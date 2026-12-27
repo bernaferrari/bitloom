@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { busAppearance, busValueText, ribbonVisible, schematicWireWidth } from "./busAppearance";
-import { conductorWidth, conductorSegmentFrame } from "../view3d/conductor3d";
-import { TERMINAL_MAX_CABLE_WIDTH } from "../view3d/terminal3d";
+import { conductorWidth, conductorSegmentFrame, MAX_CABLE_WIDTH } from "../view3d/conductor3d";
 
 describe("bus capacity appearance", () => {
   it("distinguishes a bit, small bundles, bytes, words and wide words in four clear cable tiers", () => {
@@ -36,13 +35,13 @@ describe("bus capacity appearance", () => {
     expect(busValueText(5, 0, 3)).toBe("5 · 101");
     expect(busValueText(0, 255, 8)).toBe("X");
   });
-  it("preserves distinct physical widths through the actual 3D segment transform and fits terminals", () => {
+  it("preserves distinct physical widths through the actual 3D segment transform and never fills a pin row", () => {
     const widths = [1, 3, 8, 32, 64].map(bits => conductorWidth(9, .01, bits));
     widths.forEach((width, index) => {
       if (index) expect(width).toBeGreaterThan(widths[index - 1]!);
       const frame = conductorSegmentFrame({ x: 0, y: 0 }, { x: 20, y: 0 }, 0, width, .01);
       expect(frame.elements[10]).toBeCloseTo(width * .01);
-      expect(width * .01).toBeLessThanOrEqual(TERMINAL_MAX_CABLE_WIDTH);
+      expect(width * .01).toBeLessThanOrEqual(MAX_CABLE_WIDTH + 1e-9);
     });
   });
 });

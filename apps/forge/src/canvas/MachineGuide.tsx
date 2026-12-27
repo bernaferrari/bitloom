@@ -115,7 +115,8 @@ export function MachineGuide({
           {!wiring && dx > 42 && (
             <g stroke="var(--accent)" strokeWidth={2} fill="none" strokeLinecap="round">
               <path
-                strokeDasharray="4 6"
+                strokeOpacity={0.45}
+                strokeWidth={3}
                 d={`M14 0 C${dx * 0.54} 0 ${dx * 0.46} ${dy} ${dx - 17} ${dy}`}
               />
               <path d={`M${dx - 22} ${dy - 5} l6 5 -6 5`} />

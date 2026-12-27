@@ -30,13 +30,32 @@ The first three numbers are additional cycles per request. The final two columns
 
 ## Find the first wrong operand
 
-Open [the forwarding debugger](http://127.0.0.1:5180/#/rvdebug). Register x2 receives 19 at cycle 37. Choose **Rewind to cycle 35**. Execute used 14 from x1 while Memory already had 28. Inspect **Forward A**, then enable **Forward from Memory** in Design. The last store should write 89 to byte 0.
+Open [the forwarding debugger](http://127.0.0.1:5180/#/rvdebug) or choose **Debug a RISC-V CPU** from the examples. The first mismatch appears at cycle 37 when the CPU writes 19 to x2. The reference expects 33.
 
-For a harder case choose **Cache conflicts**, five stages and four lines. Disable forwarding. Try sixteen lines. Explain how fetching more slowly could hide the fault.
+1. Choose **Trace x1 to cycle 35**. Execute added 5 to 14. In the 2D diagram the dashed return path shows where the newer value was blocked.
+2. In **Value trace**, select **Used** and **Newer**, going back between visits. Both instructions are at PC 4. The first pass produced 14 at cycle 11. The second produced 28 at cycle 34, one cycle before Execute needed it.
+3. Return to cycle 35 and enable **Forward from Memory**. The return path now sends 28 to Execute. The same instruction computes 33. The program ends by storing 89 at byte 0.
+4. Use Undo and Redo to compare the two designs at the same cycle.
+
+For your own program, select a timing cell or the last store in **Design**. You can also open **Live state** and choose a register value to find its most recent completed write. Follow a load to the stores that supplied its bytes, change the number format or select **Edit this instruction** to find the source line. The cycle beside an input is the cycle its writer reached Execute. The trace uses a replay from reset.
+
+## Test a hardware change
+
+Choose **Cache conflicts**, five stages and four lines. Disable forwarding. This program can still give the correct answer because fetch stalls give the preceding instruction time to finish.
+
+Choose **Run CPU checks** to run seven programs on separate copies of the CPU. Load **Back-to-back adds** to inspect a failure. Its four-instruction loop fits in the smallest cache, so the second pass exposes the dependency. Repair the hardware and choose **Return to my program** to run the original assembly with the new hardware. The return option lasts for this editing session. Assemble or discard a draft before loading a test.
+
+To repeat the comparison across all four depths, three cache sizes and three memory timings, run the following from the repository root.
+
+```sh
+pnpm --filter @signal-foundry/forge exec tsx scripts/rv-checks.ts > rv-checks.csv
+```
+
+The script compares 252 runs with forwarding enabled and 252 with it disabled. It exits with an error if any enabled run fails or the short dependency loop misses a disabled bypass. Other programs can pass on faulty hardware.
 
 ## Work backwards from a pixel
 
-Choose **Use this CPU with a GPU** to make a separate project. The copy keeps your pipeline and instruction cache, replaces private memory with the shared port and loads a sprite program. The [RISC-V GPU example](http://127.0.0.1:5180/#/rvgpu/64) also offers 16, 64 and 256 lanes.
+Choose **Use this CPU with a GPU** to make a separate project. The copy keeps your pipeline and instruction cache, replaces private memory with the shared port and loads a waveform program. The [RISC-V GPU example](http://127.0.0.1:5180/#/rvgpu/64) also offers 16, 64 and 256 lanes.
 
 1. Check that all 256 pixels match. Choose **Code** and select the CPU program.
 2. In the first row, change `addi x8, x0, 0` to `addi x8, x0, 1`. Choose **Assemble and render**.

@@ -1,0 +1,415 @@
+.cs-path-review article {
+  margin-top: 18px;
+  overflow-wrap: anywhere;
+}
+.cs-path-review ol {
+  display: grid;
+  list-style: none;
+  padding: 0;
+}
+.cs-path-review li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px;
+  padding: 10px 0;
+  border-block-start: 1px solid var(--line);
+}
+.cs-path-review samp {
+  grid-column: 1 / -1;
+}
+.cs-path-review details {
+  margin: 16px 0;
+}
+.cs-path-review summary {
+  cursor: pointer;
+}
+.cs-path-review pre {
+  white-space: pre-wrap;
+}
+.cs-path-review output {
+  font: 14px/1.5 var(--mono);
+}
+.cs-path-review :is(button, select, summary) {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.cs-path-review :is(button, select, textarea):focus-visible,
+.cs-review-table:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.cs-path-review :is(button, select, textarea) {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.cs-path-review :is(select, textarea) {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-weight: 400;
+  padding: 9px 12px;
+}
+.cs-review-heading,
+.cs-review-heading label,
+.cs-review-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+.cs-review-heading label,
+.cs-review-heading h3 {
+  min-width: 0;
+  margin: 0 auto 0 0;
+}
+.cs-review-heading :is(h3, button) {
+  scroll-margin-top: 100px;
+}
+.cs-review-heading span,
+.cs-class-review p,
+.cs-review-note p {
+  color: var(--text-2);
+  line-height: 1.55;
+}
+.cs-class-review {
+  min-width: 0;
+}
+.cs-review-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 20px;
+}
+.cs-review-summary button {
+  flex: 1 0 110px;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 6px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 14px;
+  font: 500 var(--text-sm)/1.4 var(--font);
+  color: var(--text-2);
+  text-align: start;
+}
+.cs-review-summary b {
+  font: 600 var(--text-xl)/1.2 var(--mono);
+  color: var(--text);
+}
+.cs-review-summary button[aria-pressed="true"] {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+  color: var(--accent-2);
+}
+.cs-review-table {
+  overflow: auto;
+  max-height: min(62dvh, 650px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  scroll-padding-block: 64px 10px;
+}
+.cs-review-table table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  text-align: start;
+}
+.cs-review-table :is(td, th) {
+  padding: 10px 16px;
+  text-align: start;
+  line-height: 1.5;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.cs-review-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel-2);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.cs-review-table th:first-child {
+  width: 33%;
+}
+.cs-review-table th:nth-child(2) {
+  width: 17%;
+}
+.cs-review-table tbody th {
+  padding-block: 4px;
+  font-weight: 500;
+}
+.cs-review-table td:nth-child(2) {
+  font: 500 14px var(--mono);
+}
+.cs-review-table tbody button {
+  text-align: start;
+  color: var(--accent-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 4px;
+}
+.cs-review-table small {
+  display: block;
+  color: var(--text-2);
+}
+.cs-review-table tr[data-outcome="passed"] td:nth-child(3) {
+  color: var(--sig-high-text);
+}
+.cs-review-table tr[data-outcome="invalid"] {
+  background: var(--panel-2);
+}
+.cs-review-table tr:focus-within {
+  background: var(--accent-bg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cs-review-summary button:not(:disabled):hover {
+    border-color: var(--accent);
+  }
+  .cs-review-table tbody tr:hover {
+    background: var(--accent-bg);
+  }
+}
+.cs-review-note,
+.cs-review-reply {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(12px, 2vw, 22px);
+  margin-block: 20px;
+}
+.cs-review-note label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  font-weight: 500;
+}
+.cs-review-note :is(h3, p),
+.cs-review-reply p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.cs-review-note p:empty {
+  display: none;
+}
+.cs-review-note :is(select, button) {
+  justify-self: start;
+}
+.cs-review-note textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  line-height: 1.55;
+}
+.cs-review-note :is(textarea, select) {
+  font-size: 16px;
+}
+.cs-review-reply {
+  border-inline-start: 4px solid var(--accent);
+}
+@media (max-width: 720px) {
+  .cs-review-table table {
+    font-size: 13px;
+  }
+  .cs-review-table :is(th, td) {
+    padding: 8px;
+  }
+  .cs-review-table thead th {
+    position: static;
+  }
+  .cs-review-table th:first-child {
+    width: 32%;
+  }
+  .cs-review-table th:nth-child(2) {
+    width: 18%;
+  }
+  .cs-review-table td:nth-child(2) {
+    font-size: 13px;
+  }
+  .cs-review-summary button {
+    padding: 10px;
+  }
+}
+@media (max-width: 540px) {
+  .cs-review-table table {
+    display: block;
+  }
+  .cs-review-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .cs-review-table tbody,
+  .cs-review-table tr {
+    display: block;
+  }
+  .cs-review-table tr {
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .cs-review-table :is(td, th),
+  .cs-review-table th:first-child {
+    display: block;
+    width: auto;
+    border: 0;
+    padding: 3px;
+  }
+  .cs-review-table td::before {
+    content: attr(data-label) " · ";
+    font: 500 13px var(--font);
+    color: var(--text-2);
+  }
+  .cs-path-review li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .cs-path-review li span {
+    grid-column: 1 / -1;
+  }
+}
+.cs-path-review li {
+  align-items: center;
+  padding-block: 6px;
+}
+.cs-path-review li > span {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.cs-review-stage {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  text-align: start;
+  justify-self: start;
+  padding: 0;
+  color: var(--accent-2);
+  font: 600 15px var(--font);
+}
+.cs-review-stage svg {
+  flex: none;
+}
+.cs-review-stage[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.cs-inspect-stage {
+  --pass: var(--sig-high-text);
+  --fail: color-mix(in srgb, var(--sig-err) 52%, var(--text));
+  --negative: color-mix(in srgb, var(--sig-err) 6%, var(--panel));
+  --positive: color-mix(in srgb, var(--sig-high) 6%, var(--panel));
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 12px;
+  padding-bottom: 16px;
+  align-items: start;
+}
+.cs-inspect-stage h2 {
+  font-size: 16px;
+  margin: 0;
+}
+.cs-inspect-stage > div {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.cs-inspect-stage > div table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.cs-inspect-stage > div caption {
+  font-weight: 600;
+  padding: 16px;
+  text-align: start;
+}
+.cs-inspect-stage > div :is(th, td) {
+  font-weight: 400;
+  text-align: start;
+  padding: 10px;
+  border-top: 1px solid var(--line);
+}
+.cs-inspect-stage > div thead th {
+  background: var(--panel-2);
+  font-weight: 500;
+}
+.cs-inspect-stage > div td:last-child {
+  font-family: var(--mono);
+}
+@media (max-width: 900px) {
+  .cs-inspect-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cs-path-review :is([data-forward-grade], [data-forward-totals]) {
+  padding: 14px 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-block: 16px;
+}
+.cs-path-review [data-forward-totals] summary {
+  align-content: center;
+  font-weight: 600;
+}
+.cs-path-review :is([data-forward-grade], [data-forward-totals]) dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 26px;
+  margin: 0;
+}
+.cs-path-review :is([data-forward-grade], [data-forward-totals]) dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+.cs-path-review :is([data-forward-grade], [data-forward-totals]) dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.cs-path-review [data-forward-totals] progress {
+  width: 88px;
+  accent-color: var(--accent);
+}
+.cs-path-review [data-forward-grade] dd[data-pass="true"] {
+  color: var(--sig-high-text);
+}
+.cs-path-review [data-forward-grade] h4 {
+  margin: 0 0 14px;
+}
+.cs-path-review [data-forward-grade] p {
+  margin: 8px 0 0;
+  color: var(--text-2);
+  line-height: 1.55;
+}
+@media (max-width: 900px) {
+  .cs-path-review :is([data-forward-grade], [data-forward-totals]) dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

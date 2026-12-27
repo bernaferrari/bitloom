@@ -119,12 +119,13 @@ describe("Home starts with actual work", () => {
     expect(button(firstPixelText("en", "build"))).toBeDefined();
   });
 
-  it("puts editable circuits before lessons and opens the light chaser without a task", () => {
+  it("leads with the first lesson and opens the light chaser without a task", () => {
     render();
     const chaser = button("Open Light chaser");
     const lesson = button(firstPixelText("en", "build"));
-    expect(chaser.compareDocumentPosition(lesson) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(host.querySelector(".cs-home-primary")).toBe(button("New circuit"));
+    expect(lesson.compareDocumentPosition(chaser) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(host.querySelector(".cs-home-primary")?.textContent).toContain("Build a computer");
+    expect(button("New circuit")).toBeDefined();
     act(() => chaser.click());
     const { project, running } = editor.get();
     const circuit = project.circuits[project.main]!;
@@ -141,6 +142,13 @@ describe("Home starts with actual work", () => {
     expect(editor.get().project.circuits[editor.get().project.main]!.parts.length).toBeGreaterThan(
       0,
     );
+  });
+
+  it("keeps an intentionally cleared or notes-only draft reachable", () => {
+    saveProject(emptyProject("Lab notes"));
+    render();
+    act(() => button("Resume Lab notes").click());
+    expect(editor.get().project.name).toBe("Lab notes");
   });
 
   it("opens an empty independent circuit without changing the saved draft", () => {
@@ -170,7 +178,7 @@ describe("Home starts with actual work", () => {
     localStorage.setItem("forge:first-pixel-complete", "yes");
     render();
     expect(button("Resume saved circuit")).toBeDefined();
-    const primary = host.querySelector<HTMLButtonElement>("[data-learning-action]")!;
+    const primary = host.querySelector<HTMLButtonElement>("[data-extra-lesson]")!;
     expect(primary.getAttribute("aria-label")).toMatch(/^Continue · Puzzle 01\.01 · /);
     act(() => primary.click());
     expect(editor.get().project.levelId).toBeTruthy();
@@ -193,6 +201,8 @@ describe("Home circuit actions", () => {
       input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     });
     expect(loadStored("mine")!.name).toBe("Adder");
+    act(() => button("Open Adder").click());
+    expect(editor.get().project.name).toBe("Adder");
   });
 });
 

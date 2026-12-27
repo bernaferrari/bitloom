@@ -84,6 +84,15 @@ export interface GradeSpec {
 }
 
 export interface TestResult {
+  /** First unequal checked signal in declaration order. Checks are one-based. */
+  firstMismatch?: {
+    check: number;
+    label: string;
+    wrong: number;
+    unknown: number;
+    highWrong: number;
+    highUnknown: number;
+  };
   name: string;
   passed: boolean;
   /** Points earned. */
@@ -109,6 +118,9 @@ export interface Metrics {
 }
 
 export interface GradeResult {
+  simulatorVersion?: string;
+  /** Content ID of the parsed rubric when archived by the CLI. */
+  testVersion?: string;
   title?: string;
   score: number;
   maxScore: number;

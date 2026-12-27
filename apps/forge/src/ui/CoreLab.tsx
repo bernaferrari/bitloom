@@ -5,11 +5,13 @@ import { clockCycles, editor, engine, enterChip, stepClock, timeline } from "../
 import { openCoreArray } from "../state/starter";
 import { selectLayer } from "../canvas/reveal";
 import { I } from "./icons";
+import { useLabText } from "./labText";
 import "./coreLab.css";
 
 const pause = () => editor.set({ running: false, slowmo: false });
 
 export function CoreLab({ project }: { project: Project }) {
+  const { t, data } = useLabText();
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const [chosen, choose] = useState("");
   const [notice, report] = useState<{ tick: number; text: string }>();
@@ -26,7 +28,7 @@ export function CoreLab({ project }: { project: Project }) {
     pause();
     const hit = timeline.firstDifference(ports, engine.v.length);
     if (!hit) {
-      report({ tick: engine.ticks, text: "No output differences in the recorded history." });
+      report({ tick: engine.ticks, text: t("No output differences in the recorded history.") });
       return;
     }
     timeline.seek(engine, hit.index);
@@ -34,11 +36,10 @@ export function CoreLab({ project }: { project: Project }) {
     report({
       tick: engine.ticks,
       text:
-        "First recorded difference at cycle " +
-        clockCycles() +
-        " in " +
-        taps[hit.group]!.label +
-        ".",
+        t("First recorded difference at cycle {n} in {stage}.", {
+          n: clockCycles(),
+          stage: taps[hit.group]!.label,
+        }),
     });
   };
   const ramKey = target.id + "/memory/mem/ram";
@@ -48,7 +49,7 @@ export function CoreLab({ project }: { project: Project }) {
     pause();
     if (source === undefined || !engine.pokeMemory(ramKey, 0, source)) return;
     stepClock();
-    report({ tick: engine.ticks, text: "Copied word 0 from Core 1 and advanced one cycle." });
+    report({ tick: engine.ticks, text: t("Copied word 0 from Core 1 and advanced one cycle.") });
   };
   const inspect = (stage: string) => {
     pause();
@@ -67,12 +68,12 @@ export function CoreLab({ project }: { project: Project }) {
     <div data-core-lab="">
       {example && (
         <>
-          <div data-scale-cores="" aria-label="Number of cores">
+          <div data-scale-cores="" aria-label={t("Number of cores")}>
             {coreCounts.map((count) => (
               <button
                 type="button"
                 key={count}
-                aria-label={count + " cores"}
+                aria-label={t("{n} cores", { n: count })}
                 aria-pressed={example === count}
                 onClick={() => openCoreArray(count)}
               >
@@ -81,39 +82,40 @@ export function CoreLab({ project }: { project: Project }) {
             ))}
           </div>
           <p>
-            Each core runs the same program. One bit was flipped in one copy of RAM. Where does it
-            first show up?
+            {t(
+              "Each core runs the same program. One bit was flipped in one copy of RAM. Where does it first show up?",
+            )}
           </p>
         </>
       )}
       <div data-compare-head="">
-        <strong>Cycle {clockCycles()}</strong>
+        <strong>{t("Cycle {n}", { n: clockCycles() })}</strong>
         <span>
           {different.length === 1
-            ? (different[0]!.label || different[0]!.id) + " differs"
+            ? t("{name} differs", { name: different[0]!.label || different[0]!.id })
             : different.length
-              ? different.length + " cores differ"
-              : "Outputs match"}
+              ? t("{n} cores differ", { n: different.length })
+              : t("Outputs match")}
         </span>
       </div>
       <select
         className="field"
-        aria-label="Compare with first core"
+        aria-label={t("Compare with first core")}
         value={target.id}
         onChange={(e) => choose(e.target.value)}
       >
         {cores.slice(1).map((core) => (
           <option value={core.id} key={core.id}>
-            {core.label || core.id}
-            {different.includes(core) ? " · different" : ""}
+            {data(core.label) || core.id}
+            {different.includes(core) ? " · " + t("different") : ""}
           </option>
         ))}
       </select>
       <div data-compare-table="">
         <div>
-          <span>Stage</span>
-          <span>{cores[0]?.label || cores[0]?.id}</span>
-          <span>{target.label || target.id}</span>
+          <span>{t("Stage")}</span>
+          <span>{data(cores[0]?.label) || cores[0]?.id}</span>
+          <span>{data(target.label) || target.id}</span>
           <span />
         </div>
         {taps.map((tap, i) => (
@@ -121,9 +123,9 @@ export function CoreLab({ project }: { project: Project }) {
             type="button"
             key={tap.id}
             onClick={() => inspect(tap.stage)}
-            title={"Open " + tap.label + " in " + (target.label || target.id)}
+            title={t("Open {tap} in {core}", { tap: tap.label, core: target.label || target.id })}
           >
-            <span>{tap.label}</span>
+            <span>{data(tap.label)}</span>
             <code>{values[i]![0]}</code>
             <code data-mismatch={values[i]![index] !== values[i]![0] || undefined}>
               {values[i]![index]}
@@ -132,28 +134,28 @@ export function CoreLab({ project }: { project: Project }) {
           </button>
         ))}
       </div>
-      {notice?.tick === engine.ticks && <p role="status">{notice.text}</p>}
+      {notice?.tick === engine.ticks && <p role="status">{data(notice.text)}</p>}
       {example &&
       clockCycles() === faultCycle + 1 &&
       current !== source &&
       current !== undefined &&
       source !== undefined ? (
         <button type="button" data-find-difference="" onClick={repair}>
-          Restore RAM[0] to {source} and retry
+          {t("Restore RAM[0] to {n} and retry", { n: source })}
         </button>
       ) : (
         <button type="button" data-find-difference="" onClick={find}>
-          Find first difference
+          {t("Find first difference")}
         </button>
       )}
       <button type="button" onClick={inspectRam}>
-        Inspect {target.label || target.id} RAM <I.chevron size={13} />
+        {t("Inspect {name} RAM", { name: target.label || target.id })} <I.chevron size={13} />
       </button>
 
-      {example && <a href="#/computer" data-link="">Trace a pixel from CPU to GPU <I.chevron size={14}/></a>}
+      {example && <a href="#/computer" data-link="">{t("Trace a pixel from CPU to GPU")} <I.chevron size={14}/></a>}
       {example && (
         <button type="button" onClick={() => openCoreArray(example)}>
-          Restart experiment
+          {t("Restart experiment")}
         </button>
       )}
     </div>

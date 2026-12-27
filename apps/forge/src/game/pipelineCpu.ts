@@ -1,5 +1,6 @@
+import { stageIds } from "./machineIdentity";
+import { pipelineExamples } from "./labMarkers";
 import { layoutPipeline } from "./pipelineLayout";
-import type { Project } from "../model/types";
 import type { Words } from "./cpuSolutions";
 import { buildMips, mipsExamples } from "./mips";
 import { buildUnit } from "./processor";
@@ -22,16 +23,8 @@ export const prefixProgram = [
   0x152cfffb, // bne   $t1, $t4, -5
   0x1000ffff, // beq   $0, $0, -1
 ];
-export const pipelineExamples = new WeakSet<Project>();
-export const stageIds = ["ifetch", "decode", "alu", "memory", "commit"] as const;
-export const isPipelineCpu = (p: Project) =>
-  stageIds.every(
-    (id) =>
-      p.circuits[id] &&
-      p.circuits[p.main]?.parts.some(
-        (part) => part.kind === "chip" && part.id === id && part.props.circuit === id,
-      ),
-  );
+export { pipelineExamples } from "./labMarkers";
+export { stageIds, isPipelineCpu } from "./machineIdentity";
 
 const labels: Record<string, string> = {
   forwardA: "Forward A",

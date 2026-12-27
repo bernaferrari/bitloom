@@ -54,8 +54,10 @@ async function closeInspector(page: Page, touch: boolean) {
   const panel = page.locator('.cs-pro-workspace-panels[data-open="true"]');
   if (!await panel.isVisible()) return;
   const close = panel.getByRole("button", { name: "Close panel", exact: true });
+  // Docked, the panel has a column of its own: it goes back to the circuit summary and never covers the board.
+  if (!await close.isVisible()) return;
   if (touch) await close.tap(); else await close.click();
-  await expect(panel).toBeHidden();
+  await expect(close).toBeHidden();
 }
 
 async function click(page: Page, mode: string, at: { x: number; y: number }, touch: boolean) {

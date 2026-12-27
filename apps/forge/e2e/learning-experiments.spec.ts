@@ -1,3 +1,4 @@
+import { savedProjects } from "./project-records";
 import { selectView, setPartsOpen } from "./editor-controls";
 import { chooseSignalMode, expectNoSignalTraffic } from "./signal-modes";
 import { openProjectOptions, closeProjectOptions } from "./project-options";
@@ -55,18 +56,11 @@ async function expectFreshSignalsOn(page: Page) {
 }
 
 async function savedProject(page: Page, id: string): Promise<Project | null> {
-  const raw = await stored(page, `forge:project:${id}`);
-  return raw ? (JSON.parse(raw) as Project) : null;
+  return (await savedProjects(page)).find(p => p.id === id) ?? null;
 }
 
 async function savedCopies(page: Page, prefix: string): Promise<Project[]> {
-  return page.evaluate((idPrefix) => {
-    const index = JSON.parse(localStorage.getItem("forge:projects") ?? "[]") as { id: string }[];
-    return index
-      .filter((entry) => entry.id.startsWith(idPrefix))
-      .map((entry) => JSON.parse(localStorage.getItem(`forge:project:${entry.id}`) ?? "null"))
-      .filter(Boolean) as Project[];
-  }, prefix);
+  return (await savedProjects(page)).filter(p => p.id.startsWith(prefix));
 }
 
 function signalLesson(): Project {

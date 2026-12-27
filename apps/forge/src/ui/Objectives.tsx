@@ -9,7 +9,7 @@ import { activeCircuit, editor, engine, loadProject, toast } from "../state/edit
 import { useStore } from "../state/store";
 import { loadStored } from "../state/storage";
 import { partLabel, translate } from "../i18n";
-import { startLevel } from "./LevelPanel";
+import { startLevel } from "../state/startLevel";
 import { sfx } from "./sound";
 import { I } from "./icons";
 import { useT } from "./useT";

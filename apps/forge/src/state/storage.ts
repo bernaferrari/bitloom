@@ -1,7 +1,9 @@
+import { clearSaveStatus, projectMeta, projectStore, saveStatus, setSaveStatus } from "./projectStore";
+import { onDraftChanged, readMachineDrafts, restoreMachineDrafts } from "../ui/machineDrafts";
 import { persistentProject } from "./explorationSnapshot";
 import type { Circuit, Project } from "../model/types";
 import { editor, engine, toast } from "./editor";
-import { repairProject } from "./saves";
+import { repairProject, saveFile } from "./saves";
 import { translate } from "../i18n";
 import { readCircuitDemo, type CircuitDemo } from "../model/circuitDemo";
 
@@ -47,36 +49,102 @@ function write(key: string, value: unknown) {
   }
 }
 
+function projectIndex(): ProjectMeta[] {
+  const raw = read<unknown>(INDEX, []);
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((entry): entry is ProjectMeta => typeof entry?.id === "string");
+}
+
+// A quota failure during navigation must not discard the outgoing document.
+// Keep at most the latest unsaved revision per board until a flush succeeds.
+const failedWrites = new Map<string, Project>();
+
 export function listProjects(): ProjectMeta[] {
-  return read<ProjectMeta[]>(INDEX, []).sort((a, b) => b.updatedAt - a.updatedAt);
+  const index = projectIndex().filter((entry) => !failedWrites.has(entry.id) && !projectStore?.documents.has(entry.id));
+  if (projectStore) for (const { project } of projectStore.documents.values()) index.push(projectMeta(project));
+  for (const p of failedWrites.values()) index.push(projectMeta(p));
+  return index.sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
 export function loadStored(id: string): Project | null {
-  const p = read<Project | null>(`forge:project:${id}`, null);
-  // old or partial saves are repaired, never refused
-  return p ? repairProject(p) : null;
+  const doc = projectStore?.documents.get(id);
+  const p = failedWrites.get(id) ?? doc?.project ?? read<Project | null>(`forge:project:${id}`, null);
+  if (!p) return null;
+  const restored = repairProject(p);
+  restoreMachineDrafts(restored, doc?.sources ?? readMachineDrafts(p) ?? read(`forge:source:${id}`, undefined));
+  if (doc) reopened.set(restored, doc.revision);
+  return restored;
 }
 
 export function saveProject(p: Project) {
+  const sources = readMachineDrafts(p);
   p = persistentProject(p);
   // Reopened exploration drafts are standalone editors, never campaign/factory controllers.
   const { levelId: _level, workshop: _workshop, ...standalone } = p;
   const saved: Project = p.sandbox ? standalone : p;
-  if (!write(`forge:project:${p.id}`, saved)) return false;
-  const idx = read<ProjectMeta[]>(INDEX, []).filter((m) => m.id !== p.id);
-  idx.push({ id: p.id, name: p.name, updatedAt: p.updatedAt, levelId: saved.levelId, parts: p.circuits[p.main]?.parts.length ?? 0 });
-  return write(INDEX, idx);
+  if (projectStore) {
+    projectStore.save(saved, sources);
+    return true;
+  }
+  const idx = projectIndex().filter((m) => m.id !== p.id);
+  idx.push(projectMeta(saved));
+  const ok = write(`forge:project:${p.id}`, saved)
+    && (!sources || write(`forge:source:${p.id}`, sources))
+    && write(INDEX, idx);
+  if (!ok) {
+    setSaveStatus(p.id, "failed");
+    return false;
+  }
+  if (!sources) {
+    try { localStorage.removeItem(`forge:source:${p.id}`); } catch { /* storage unavailable */ }
+  }
+  setSaveStatus(p.id, "saved", Date.now());
+  failedWrites.delete(p.id);
+  return true;
+}
+
+/** A direct autosave can outlive its screen. Keep the latest draft until a retry succeeds. */
+export function saveDraft(p: Project) {
+  if (!saveProject(p)) failedWrites.set(p.id, p);
+}
+
+/** Manual saves and callers about to reload must wait for the transaction itself. */
+export async function saveAcknowledged(p: Project) {
+  if (!saveProject(p)) return false;
+  if (queued === p) {
+    queued = null;
+    clearTimeout(timer);
+    timer = undefined;
+    lastSaved = p;
+    sourceChanged.delete(p);
+  }
+  if (projectStore) await projectStore.settle();
+  return saveStatus(p.id)?.phase === "saved";
+}
+
+/** Called after a student explicitly discards the copy from this tab. */
+export function reloadSavedVersion(id: string) {
+  if (!projectStore || saveStatus(id)?.phase !== "conflict") return;
+  flushPendingSave();
+  projectStore.pending.delete(id);
+  projectStore.journal();
+  location.reload();
 }
 
 export function deleteProject(id: string) {
+  failedWrites.delete(id);
+  if (queued?.id === id) queued = null;
+  if (projectStore) projectStore.delete(id);
   try {
+    localStorage.removeItem(`forge:source:${id}`);
     localStorage.removeItem(`forge:project:${id}`);
+    if (projectStore && !localStorage.getItem(INDEX)) return;
   } catch {
     /* ignore */
   }
   write(
     INDEX,
-    read<ProjectMeta[]>(INDEX, []).filter((m) => m.id !== id),
+    projectIndex().filter((m) => m.id !== id),
   );
 }
 
@@ -125,16 +193,33 @@ let lastSaved: Project | null = null;
 let queued: Project | null = null;
 /** Opened-but-untouched copies (an example you are only looking at). They are saved on the first edit. */
 const pristine = new WeakSet<Project>();
+const reopened = new WeakMap<Project, string>();
+const sourceChanged = new WeakSet<Project>();
+const drafted = new WeakSet<Project>();
+export const hasDraft = (project: Project) => drafted.has(project);
 export function openWithoutSaving(project: Project) {
   pristine.add(project);
   return project;
 }
 
-const flushProject = (p: Project) => {
-  if (pristine.has(p)) return true;
+function needsSave(p: Project) {
+  if (sourceChanged.has(p)) return true;
+  const rev = reopened.get(p);
+  if (rev && rev === projectStore?.documents.get(p.id)?.revision) return false;
   const main = p.circuits[p.main];
-  if (!main || (!main.parts.length && !main.notes.length && !p.levelId)) return true;
+  const empty = main && !main.parts.length && !main.notes.length && !p.levelId && Object.keys(p.circuits).length === 1;
+  // Undo can restore a pristine example or clear the very last part of a saved draft.
+  return (!pristine.has(p) && !empty) || listProjects().some((meta) => meta.id === p.id);
+}
+
+const flushProject = (p: Project) => {
+  if (!p.circuits[p.main]) return false;
+  if (!needsSave(p)) {
+    if (saveStatus(p.id)?.phase === "saving" && !projectStore?.pending.has(p.id)) clearSaveStatus(p.id);
+    return true;
+  }
   if (!saveProject(p)) return false;
+  sourceChanged.delete(p);
   lastSaved = p;
   return true;
 };
@@ -142,26 +227,59 @@ const flushProject = (p: Project) => {
 /** Finish the pending edit before leaving, without saving untouched examples. */
 export function flushPendingSave() {
   clearTimeout(timer);
-  if (!queued) return true;
-  if (!flushProject(queued)) return false;
-  queued = null;
-  return true;
+  timer = undefined;
+  if (queued && flushProject(queued)) queued = null;
+  for (const p of failedWrites.values()) {
+    if (p.id !== queued?.id) flushProject(p);
+  }
+  return !queued && failedWrites.size === 0;
 }
-if (typeof window !== "undefined") window.addEventListener("pagehide", flushPendingSave);
+if (typeof window !== "undefined") {
+  const finish = () => {
+    flushPendingSave();
+    projectStore?.journal();
+  };
+  window.addEventListener("pagehide", finish);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") finish();
+  });
+}
+
+function queue(p: Project) {
+  clearTimeout(timer);
+  queued = p;
+  if (saveStatus(p.id)?.phase !== "conflict" && needsSave(p)) setSaveStatus(p.id, "saving");
+  timer = setTimeout(() => {
+    if (queued === p) flushPendingSave();
+  }, 400);
+}
+
+// Source edits leave the simulator and project identity untouched until assembly.
+onDraftChanged(p => {
+  const current = editor.get();
+  if (p !== current.project || current.screen !== "editor") return;
+  sourceChanged.add(p);
+  queue(p);
+  if (!drafted.has(p) && pristine.has(p)) {
+    // The first source edit promotes an example to a resumable board. Keep the
+    // same project identity and textarea while the route moves to #/build.
+    drafted.add(p);
+    editor.set({});
+  }
+});
 editor.subscribe(() => {
   const s = editor.get();
+  // Selection, camera and clock updates must not restart the document debounce.
+  // Failed writes are retried by the next flush, including pagehide.
+  if (s.screen === "editor" && s.project === queued && timer !== undefined) return;
   const pending = queued;
   queued = null;
   clearTimeout(timer);
-  if (pending && (s.screen !== "editor" || pending.id !== s.project.id)) flushProject(pending);
-  if (s.screen !== "editor" || s.project === lastSaved) return;
-  const p = s.project;
-  queued = p;
-  timer = setTimeout(() => {
-    // A queued save belongs to this exact version, never to a later project or screen.
-    if (queued !== p) return;
-    flushPendingSave();
-  }, 400);
+  if (pending && (s.screen !== "editor" || pending.id !== s.project.id) && !flushProject(pending)) {
+    failedWrites.set(pending.id, pending);
+  }
+  if (s.screen !== "editor" || (s.project === lastSaved && !failedWrites.has(s.project.id))) return;
+  queue(s.project);
 });
 
 /* ---------- Share links ---------- */
@@ -227,6 +345,32 @@ export async function readShareHash(): Promise<Project | null> {
 export function forgeFileName(name: string) {
   const base = name.normalize("NFC").replace(/[^\p{L}\p{N}_-]+/gu, "_").replace(/^_+|_+$/g, "").slice(0, 80);
   return `${base || "circuit"}.forge.json`;
+}
+
+/** A recovery download must also work when browser writes are failing. */
+export function downloadBackup(current?: Project) {
+  const file = saveFile();
+  const unsaved = new Map(failedWrites);
+  if (queued && needsSave(queued)) unsaved.set(queued.id, queued);
+  if (current) unsaved.set(current.id, current);
+  if (unsaved.size) {
+    const index = listProjects().filter((meta) => !unsaved.has(meta.id));
+    for (const p of unsaved.values()) {
+      index.push(projectMeta(p));
+      file.data[`forge:project:${p.id}`] = JSON.stringify(p);
+      const sources = readMachineDrafts(p);
+      if (sources) file.data[`forge:source:${p.id}`] = JSON.stringify(sources);
+      else delete file.data[`forge:source:${p.id}`];
+    }
+    file.data[INDEX] = JSON.stringify(index);
+  }
+  if (!Object.keys(file.data).length) throw new Error("Empty backup");
+  const blob = new Blob([JSON.stringify(file)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `forge-save-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
 export function downloadJson(p: Project) {

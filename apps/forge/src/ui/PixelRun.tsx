@@ -1,3 +1,4 @@
+import { useLabText } from "./labText";
 import { RunnerSprite } from "./Runner";
 import { readRun, writeRun, readScore, saveKey } from "../state/pixelScores";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -147,6 +148,7 @@ function RunScreen({
   layout,
   replay,
 }: PixelProps & { layout?: string }) {
+  const { say } = useLabText();
   const maps = useMemo(() => (layout ? [layout] : tracks), [layout]);
   const [slide, flip, undo, clear, , retry, best, all, again, moves, gates] = copy[locale];
   const [scores, setScores] = useState(() => (layout ? [0] : readScore()));
@@ -234,7 +236,7 @@ function RunScreen({
         .filter(Boolean)
         .join(". ");
   return (
-    <section data-pixel-run="" aria-label="Pixel Run">
+    <section data-pixel-run="" aria-label={say("Pixel Run")}>
       <div data-pixel-hud="">
         <b>
           {run.board + 1}/{maps.length}
@@ -316,7 +318,7 @@ function RunScreen({
         <div data-pixel-victory="">
           <b>{final ? all : clear}</b>
           <span>
-            {moves} {run.moves} {replay ? "· CPU" : "· " + best + " " + scores[run.board]}
+            {moves} {run.moves} {replay ? say("· CPU") : "· " + best + " " + scores[run.board]}
           </span>
           <span>
             {replay ? (
@@ -331,9 +333,7 @@ function RunScreen({
         </div>
       ) : (
         <div data-pixel-tip="">
-          {replay ? (
-            "Mini-Beta"
-          ) : flipped ? (
+          {replay ? (say("Mini-Beta")) : flipped ? (
             <span key={run.bit} data-pixel-flip="">
               {transition}
               {map.includes(String(run.bit)) ? " · " + open : ""}

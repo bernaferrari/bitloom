@@ -2,7 +2,7 @@ import type { Lanes } from "../model/vectorLanes";
 import type { Project } from "../model/types";
 import { uid } from "../state/store";
 import { attachGraphics, computerExamples } from "./pixelComputer";
-import { defaultKernel, sprite } from "./pixelProgram";
+import { defaultKernel, waveform } from "./pixelProgram";
 import { buildRV } from "./rvHardware";
 import { programRV, isRV, nativeRV } from "./rvProgram";
 
@@ -33,7 +33,7 @@ export function rvUpload(rows: number[], native = true) {
 }
 export function buildRVGraphics(width: Lanes = 16, cpu?: Project) {
   if (cpu && (cpu.main !== "main" || !isRV(cpu))) throw Error("Open the RISC-V CPU first.");
-  const source = rvUpload(sprite, !cpu || nativeRV(cpu));
+  const source = rvUpload(waveform, !cpu || nativeRV(cpu));
   const p = cpu ? programRV(structuredClone(cpu), source) : buildRV(source);
   if (cpu) {
     p.id = uid("p_");

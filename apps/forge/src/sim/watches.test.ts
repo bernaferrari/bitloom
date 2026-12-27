@@ -80,3 +80,17 @@ describe("canonical signal watches", () => {
     expect(next.watches).toHaveLength(0);
   });
 });
+
+it("keeps a watch observation when only the upper word changes in the same tick", () => {
+  const engine = new Engine();
+  const p = instanceProject();
+  p.circuits.m = { ...p.circuits.m!, parts: [part("wide", "number", { bits: 64 })], wires: [] };
+  engine.compile(p, "m");
+  const recorder = new SignalWatchRecorder(engine);
+  recorder.add({ ...watch("wide"), pinId: "o" });
+  engine.setWord("wide", 1n << 63n);
+  recorder.sample();
+  recorder.sample();
+  expect(recorder.history).toHaveLength(2);
+  expect(recorder.history[1]!.values[0]).toMatchObject({ v: 0, high: 0x80000000 });
+});

@@ -43,7 +43,7 @@
   flex-direction: column;
 }
 .cs-progress-next small {
-  font: 500 11px var(--mono);
+  font: 500 12px var(--font);
   opacity: 0.82;
 }
 .cs-progress-next b {
@@ -89,9 +89,7 @@
 }
 .cs-progress-stat small {
   color: var(--text-3);
-  font: 500 11px var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 500 12px var(--font);
 }
 .cs-progress-stat b {
   font: 500 28px var(--mono);
@@ -175,9 +173,7 @@
 .cs-progress-part h3 {
   margin: 4px 6px 6px;
   color: var(--text-3);
-  font: 500 11px var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 500 12px var(--font);
 }
 .cs-progress-topic {
   display: grid;
@@ -300,7 +296,7 @@
 }
 .cs-progress-resume small {
   color: var(--text-3);
-  font: 500 11px var(--mono);
+  font: 500 12px var(--font);
 }
 .cs-progress-resume b {
   font-size: var(--text-md);

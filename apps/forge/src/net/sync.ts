@@ -1,5 +1,5 @@
 /*
- * Cloud save: mirrors every `forge:*` localStorage key (projects index, projects, progress, hub,
+ * Cloud save mirrors IndexedDB project revisions and portable `forge:*` keys (progress, hub,
  * research, records, settings…) to the server under this browser's device id.
  *
  * - Excluded: the device id and API override (they are per-browser), plus our own `forge:sync:*` metadata.
@@ -9,6 +9,7 @@
  *   (restore the cloud copy, or `uploadNow({ force: true })`).
  * - `restoreFromCloud()` rewrites local keys; the app must reload afterwards (state is in memory).
  */
+import { projectKey, projectStore } from "../state/projectStore";
 import { API_KEY, getSave, isConfigured, putSave, type ApiError, type ApiOffline } from "./api";
 import { DEVICE_KEY, isValidDeviceId, setDeviceId } from "./device";
 
@@ -17,7 +18,7 @@ const VERSION_KEY = `${SYNC_PREFIX}version`;
 const LAST_KEY = `${SYNC_PREFIX}last`;
 const HASH_KEY = `${SYNC_PREFIX}hash`;
 const BACKUP_KEY = `${SYNC_PREFIX}backup`;
-const EXCLUDED = new Set([DEVICE_KEY, API_KEY]);
+const EXCLUDED = new Set([DEVICE_KEY, API_KEY, "forge:classroom-owner"]);
 /** Server limit is 2 MB; keep headroom for the JSON envelope. */
 export const MAX_SAVE_BYTES = 1_950_000;
 
@@ -73,7 +74,7 @@ const setItem = (k: string, v: string | null) => {
 };
 
 export const isSyncedKey = (k: string) =>
-  k.startsWith("forge:") && !k.startsWith(SYNC_PREFIX) && !EXCLUDED.has(k);
+  k.startsWith("forge:") && !k.startsWith("forge:backup:") && !k.startsWith(SYNC_PREFIX) && !EXCLUDED.has(k);
 
 export function collectSave(now = Date.now()): SavePayload {
   const keys: Record<string, string> = {};
@@ -84,6 +85,7 @@ export function collectSave(now = Date.now()): SavePayload {
       if (k && isSyncedKey(k)) keys[k] = s.getItem(k) ?? "";
     }
   }
+  projectStore?.appendTo(keys);
   return { app: "forge", v: 1, at: now, keys };
 }
 
@@ -180,6 +182,12 @@ export function uploadNow(opts: UploadOptions = {}): Promise<boolean> {
 async function uploadOnce(): Promise<boolean> {
   if (!isConfigured()) {
     patch({ state: "disabled" });
+    return false;
+  }
+  // A stale tab must not upload its unaccepted edits over the current device copy.
+  if (projectStore && !(await projectStore.settle())) {
+    force = false;
+    patch({ state: "error", dirty: true, error: "unsaved" });
     return false;
   }
   const payload = collectSave();
@@ -314,22 +322,33 @@ export async function restoreFromCloud(syncCode?: string): Promise<RestoreResult
   const s = ls();
   if (!s) return { ok: false, reason: "error", message: "storage unavailable" };
   const current = collectSave();
-  setItem(BACKUP_KEY, JSON.stringify(current)); // best effort; may exceed quota on huge saves
-  applyKeys(s, current.keys, payload.keys);
+  try {
+    if (projectStore) {
+      await projectStore.backup(BACKUP_KEY, { app: "forge", version: 1, createdAt: current.at, data: current.keys });
+      setItem(BACKUP_KEY, "indexedDB");
+    } else s.setItem(BACKUP_KEY, JSON.stringify(current));
+    await replaceKeys(s, current.keys, payload.keys);
+  } catch {
+    patch({ state: "error", error: "restore failed" });
+    return { ok: false, reason: "error" };
+  }
   if (code) setDeviceId(code);
   markSynced(res.data.updatedAt, fingerprint(collectSave().keys));
   return { ok: true, keys: Object.keys(payload.keys).length, updatedAt: res.data.updatedAt };
 }
 
-function applyKeys(s: Storage, current: Record<string, string>, next: Record<string, string>) {
-  for (const k of Object.keys(current)) if (!(k in next)) s.removeItem(k);
-  for (const [k, v] of Object.entries(next)) {
-    if (!isSyncedKey(k)) continue; // never let a save overwrite device id / api / sync metadata
-    try {
-      s.setItem(k, v);
-    } catch {
-      /* quota: keep going with the rest */
-    }
+async function replaceKeys(s: Storage, current: Record<string, string>, next: Record<string, string>) {
+  const apply = (from: Record<string, string>, to: Record<string, string>) => {
+    const local = (key: string) => isSyncedKey(key) && !(projectStore && projectKey(key));
+    for (const key of Object.keys(from)) if (local(key) && !(key in to)) s.removeItem(key);
+    for (const [key, value] of Object.entries(to)) if (local(key)) s.setItem(key, value);
+  };
+  try {
+    apply(current, next);
+    if (projectStore) await projectStore.replace(next);
+  } catch (error) {
+    apply(next, current);
+    throw error;
   }
 }
 
@@ -337,14 +356,15 @@ function applyKeys(s: Storage, current: Record<string, string>, next: Record<str
 export const hasLocalBackup = () => !!ls()?.getItem(BACKUP_KEY);
 
 /** Undo the last restore (puts the pre-restore local data back). Reload afterwards. */
-export function restoreLocalBackup(): boolean {
+export async function restoreLocalBackup(): Promise<boolean> {
   const s = ls();
   const raw = s?.getItem(BACKUP_KEY);
   if (!s || !raw) return false;
   try {
-    const backup = JSON.parse(raw) as unknown;
+    const stored = raw === "indexedDB" ? await projectStore?.getBackup(BACKUP_KEY) : undefined;
+    const backup = stored ? { app: "forge", keys: stored.data } : JSON.parse(raw) as unknown;
     if (!isPayload(backup)) return false;
-    applyKeys(s, collectSave().keys, backup.keys);
+    await replaceKeys(s, collectSave().keys, backup.keys);
     s.removeItem(BACKUP_KEY);
     patch({ dirty: true });
     return true;

@@ -1,3 +1,4 @@
+import { useLabText } from "./labText";
 import { createPortal } from "react-dom";
 import { useEffect, useId, useRef, useState } from "react";
 import { engine, timeline, editor } from "../state/editor";
@@ -5,6 +6,7 @@ import { I } from "./icons";
 import "./workbenchTools.css";
 
 export function HistoryControl({ label }: { label: string }) {
+  const { say } = useLabText();
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -55,8 +57,8 @@ export function HistoryControl({ label }: { label: string }) {
         ref={trigger}
         type="button"
         className="cs-time-button"
-        aria-label={label + " · Simulation history"}
-        title="Simulation history"
+        aria-label={say("{n} · Simulation history", { n: label })}
+        title={say("Simulation history")}
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => {
@@ -79,13 +81,12 @@ export function HistoryControl({ label }: { label: string }) {
           <path d="M2 6a6 6 0 1 1 .5 5M2 2v4h4M8 4.7V8l2 1.4" />
         </svg>
       </button>
-      {open &&
-        createPortal(
+      {open && createPortal(
           <div
             ref={panel}
             id={id}
             role="dialog"
-            aria-label="Simulation history"
+            aria-label={say("Simulation history")}
             tabIndex={-1}
             data-time-scrub=""
             onKeyDown={(e) => {
@@ -93,14 +94,14 @@ export function HistoryControl({ label }: { label: string }) {
               if (e.key === "Escape") close();
             }}
           >
-            <strong>Simulation history</strong>
-            <button type="button" className="icon-btn" aria-label="Close history" onClick={close}>
+            <strong>{say("Simulation history")}</strong>
+            <button type="button" className="icon-btn" aria-label={say("Close history")} onClick={close}>
               <I.x size={15} />
             </button>
             <div data-time-nav="">
               <button
                 type="button"
-                aria-label="Previous recorded state"
+                aria-label={say("Previous recorded state")}
                 className="icon-btn"
                 disabled={!index}
                 onClick={() => navigate(index - 1)}
@@ -109,20 +110,18 @@ export function HistoryControl({ label }: { label: string }) {
               </button>
               <input
                 type="range"
-                aria-label="Recorded state"
+                aria-label={say("Recorded state")}
                 min="0"
                 max={Math.max(0, latest)}
                 disabled={latest < 1}
                 value={index}
-                aria-valuetext={
-                  label + " · " + side + " · " + (index + 1) + " of " + timeline.length
-                }
+                aria-valuetext={say("{label} · {side} · {n} of {length}", { label, side, n: (index + 1), length: timeline.length })}
                 onChange={(e) => navigate(+e.target.value)}
               />
               <button
                 type="button"
                 className="icon-btn"
-                aria-label="Next recorded state"
+                aria-label={say("Next recorded state")}
                 disabled={index >= latest}
                 onClick={() => navigate(index + 1)}
               >
@@ -130,22 +129,16 @@ export function HistoryControl({ label }: { label: string }) {
               </button>
             </div>
             <span>
-              {label} · {side} {edge ? "edge" : "state"}
+              {label} · {side} {edge ? say("edge") : say("state")}
             </span>
             <button
               type="button"
               className="btn"
               disabled={index >= latest}
               onClick={() => navigate(latest)}
-            >
-              Latest
-            </button>
+            >{say("Latest")}</button>
             <small>
-              {latest < 1
-                ? "Step the clock to record."
-                : index < latest
-                  ? "Stepping here replaces later states."
-                  : timeline.length + " recorded states. Use the arrow keys to rewind."}
+              {latest < 1 ? say("Step the clock to record.") : index < latest ? say("Stepping here replaces later states.") : say("{n} recorded states. Use the arrow keys to rewind.", { n: timeline.length })}
             </small>
           </div>,
           document.body,

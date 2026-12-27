@@ -8,9 +8,6 @@
   --text: #202126;
   --text-2: #535760;
   --text-3: #686d78;
-  --accent: #2665ed;
-  --accent-2: #1352cb;
-  --accent-bg: #e9f2ff;
   --sig-high: #009967;
   --sig-high-text: #106744;
   --sig-low: #939bab;
@@ -458,13 +455,6 @@
     width: 100%;
     min-width: 0;
   }
-  .editor[data-studio] .cs-part-families {
-    overflow: auto;
-    min-width: 0;
-  }
-  .editor[data-studio] .cs-part-families button {
-    padding-inline: 4px;
-  }
 }
 .cs-starter-lab button {
   display: flex;
@@ -770,6 +760,37 @@
 }
 .cs-inspector-idle .cs-starter-lab > button[data-make-chip] svg {
   color: inherit;
+}
+.cs-inspector-idle .cs-starter-lab > button[data-start-game] {
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #fff;
+  text-align: start;
+}
+.cs-inspector-idle .cs-starter-lab > button[data-start-game]:hover {
+  background: var(--accent-2);
+  text-decoration: none;
+}
+.cs-starter-lab > button[data-start-game] span {
+  display: grid;
+  gap: 3px;
+}
+.cs-starter-lab > button[data-start-game] small {
+  font-size: var(--text-xs);
+  font-weight: 400;
+  line-height: 1.4;
+}
+.cs-starter-lab > button[data-start-game] svg {
+  flex: none;
+  color: inherit;
+}
+.stage > .cs-starter-lab > button[data-start-game] small {
+  display: none;
 }
 .cs-inspector-idle [data-live-table] table {
   border-radius: 7px;

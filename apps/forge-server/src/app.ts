@@ -591,5 +591,5 @@ export async function createApp(config: Config, options: AppOptions = {}): Promi
       });
   };
 
-  return { handler, store, close: () => store.flush() };
+  return { handler, store, close: async () => { await classroom.close(); await store.flush(); } };
 }

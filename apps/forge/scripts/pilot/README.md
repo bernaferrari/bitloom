@@ -2,6 +2,8 @@
 
 This is an offline pilot for comparing the same circuit tasks in two editors. There are no participant results in this kit. Extract the entire folder and open the top-level `index.html`.
 
+For beginner transfer, puzzle learning and timed teacher workflows, use the separate [field guide](field/README.md) and `field/index.html` in the extracted kit. Keep the protocols and their response folders separate.
+
 ## Before a session
 
 - Use one computer, viewport, input device and language. Install Logisim Evolution 4.1.0 separately. Bitloom is the included HTML file. Give both editors equal practice on a separate circuit, including open, step, reset, undo and saving a new copy.

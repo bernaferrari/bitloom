@@ -47,7 +47,7 @@
     min-height: 44px;
   }
 }
-[data-earned]{
+section[data-earned]{
  color:var(--text-2);font-size:var(--text-sm);text-align:center;
 }
 [data-earned-demo]{

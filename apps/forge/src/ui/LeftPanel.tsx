@@ -4,7 +4,7 @@ import { tx } from "../i18n";
 import { returnPath } from "../state/machineLesson";
 import { saveProject } from "../state/storage";
 import { buildCopy } from "./buildCopy";
-import { startLevel } from "./LevelPanel";
+import { startLevel } from "../state/startLevel";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CATEGORY_ORDER, LIBRARY, partName, type Category } from "../model/library";
 import { editor, openCircuit } from "../state/editor";

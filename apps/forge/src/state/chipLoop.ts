@@ -76,11 +76,12 @@ export function makeChipNow(): string | null {
     return null;
   }
   const name = autoChipName(circuit, selected, s.project, s.locale);
-  const chipId = makeChipFromSelection(name);
+  const chipId = makeChipFromSelection(name, (chip, project) => ({
+    ...chip,
+    glyph: chipGlyph(name),
+    versions: [{ v: 1, at: Date.now(), ...chipMetrics(chip, project) }],
+  }));
   if (!chipId) return null;
-  const project = editor.get().project;
-  const chip = project.circuits[chipId]!;
-  editor.set({ project: { ...project, circuits: { ...project.circuits, [chipId]: { ...chip, glyph: chipGlyph(name), versions: [{ v: 1, at: Date.now(), ...chipMetrics(chip, project) }] } } } });
   renameNext = chipId;
   toast(chipLoopText(s.locale, "made", { name }), "ok");
   return chipId;

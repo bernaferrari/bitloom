@@ -1,3 +1,5 @@
+import { useLabText } from "./labText";
+import { duoDrafts as drafts } from "./machineDrafts";
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { busOptions, changeBus } from "../game/duo";
 import { duoProgram, duoLessons, sides, type Side } from "../game/duoPrograms";
@@ -34,6 +36,7 @@ function pause() {
   editor.set({ running: false, slowmo: false });
 }
 const selection = createStore<{ access?: Transfer; producer?: Transfer }>({});
+export {seek as seekTransfer};
 function seek(cycle: number, access?: Transfer, producer?: Transfer) {
   selection.set({ access, producer });
   pause();
@@ -50,6 +53,7 @@ function useCycle() {
 // Keep the actual package dimensions and pin locations. These are live
 // instruments on top of editable chips, including after manual clock steps.
 export function DuoFace({ id, w, h }: { id: string; w: number; h: number }) {
+  const { say, data } = useLabText();
   useCycle();
   const overview = useStore(editor, (s) => s.camera.zoom < 0.73);
   const ram = id === "ram",
@@ -129,19 +133,17 @@ export function DuoFace({ id, w, h }: { id: string; w: number; h: number }) {
           {ram ? "RAM" : (cache ? "L1 " : "Core ") + side}
         </text>
         <text x={w / 2} y={ram ? 110 : h / 2 + 32} fontSize={25}>
-          {state}
+          {data(state)}
         </text>
         {ram && (
           <>
             <path d={"M16 142H" + (w - 32)} stroke={line} strokeWidth={2} />
-            <text x={w / 2} y={208} fontSize={24} fill={quiet}>
-              Byte {addr * 4}
-            </text>
+            <text x={w / 2} y={208} fontSize={24} fill={quiet}>{say("Byte {n}", { n: addr * 4 })}</text>
             <text x={w / 2} y={262} fontSize={Math.min(38, 210 / word.length)} fontFamily={font}>
               {word}
             </text>
             <text x={w / 2} y={h - 48} fontSize={23} fill={color}>
-              {ramStatus}
+              {data(ramStatus)}
             </text>
           </>
         )}
@@ -160,21 +162,19 @@ export function DuoFace({ id, w, h }: { id: string; w: number; h: number }) {
         fill={paper}
       />
       <text x={14} y={27} fontWeight="650" fontSize={18} fill={color}>
-        {ram ? "Shared RAM" : cache ? "L1 · " + side : "Core " + side}
+        {ram ? say("Shared RAM") : cache ? "L1 · " + side : say("Core {n}", { n: side })}
       </text>
       {!ram && (
         <text x={w - 12} y={26} textAnchor="end" fill={quiet} fontSize={12}>
-          {cache ? "4 lines" : "RV32I"}
+          {cache ? say("4 lines") : say("RV32I")}
         </text>
       )}
       <path d={"M12 40H" + (w - 12)} stroke={line} />
       {ram && (
         <>
-          <text x={14} y={64} fill={quiet} fontSize={13}>
-            Bus owner
-          </text>
+          <text x={14} y={64} fill={quiet} fontSize={13}>{say("Bus owner")}</text>
           <text x={14} y={89} fontSize={19} fontWeight={600} fill={color}>
-            {owner ? "Core " + owner : "Idle"}
+            {owner ? say("Core {n}", { n: owner }) : say("Idle")}
           </text>
         </>
       )}
@@ -182,16 +182,12 @@ export function DuoFace({ id, w, h }: { id: string; w: number; h: number }) {
         <>
           <g fontSize={12} fill={quiet}>
             <text x={14} y={top - 6}>
-              {ram ? "Byte" : "Line"}
+              {ram ? say("Byte") : say("Line")}
             </text>
             {!ram && (
-              <text x={w / 2 - 7} y={top - 6} textAnchor="middle">
-                Byte
-              </text>
+              <text x={w / 2 - 7} y={top - 6} textAnchor="middle">{say("Byte")}</text>
             )}
-            <text x={w - 14} y={top - 6} textAnchor="end">
-              Word
-            </text>
+            <text x={w - 14} y={top - 6} textAnchor="end">{say("Word")}</text>
           </g>
           {Array.from({ length: rows }, (_, i) => {
             const tag = ram ? null : lineState(engine, side, i);
@@ -232,31 +228,21 @@ export function DuoFace({ id, w, h }: { id: string; w: number; h: number }) {
           {ram ? (
             <>
               <path d={"M12 " + (h - 72) + "H" + (w - 12)} stroke={line} />
-              <text x={14} y={h - 46} fontSize={13} fill={quiet}>
-                1 KiB · 32 bits
-              </text>
+              <text x={14} y={h - 46} fontSize={13} fill={quiet}>{say("1 KiB · 32 bits")}</text>
               <text x={14} y={h - 21} fontSize={14} fontWeight={600}>
-                {ramStatus}
+                {data(ramStatus)}
               </text>
             </>
           ) : (
             <text x={14} y={h - 14} fontSize={13} fill={eviction ? ink : color} fontWeight={560}>
-              {eviction
-                ? "Invalidate"
-                : c.request
-                  ? c.store
-                    ? "Write through"
-                    : c.hit
-                      ? "Read hit"
-                      : "Read miss"
-                  : "Ready"}
+              {eviction ? say("Invalidate") : c.request ? c.store ? say("Write through") : c.hit ? say("Read hit") : say("Read miss") : say("Ready")}
             </text>
           )}
         </>
       ) : (
         <>
           <text x={14} y={65} fill={quiet} fontSize={14}>
-            {status}
+            {data(status)}
           </text>
           <text
             x={14}
@@ -269,16 +255,10 @@ export function DuoFace({ id, w, h }: { id: string; w: number; h: number }) {
           </text>
           <path d={"M12 109H" + (w - 12)} stroke={line} />
           <text x={14} y={134} fill={quiet} fontSize={13}>
-            {c.request ? "Byte " + c.address : "Fetch PC"}
+            {c.request ? say("Byte {n}", { n: c.address }) : say("Fetch PC")}
           </text>
           <text x={14} y={h - 21} fontSize={18} fontFamily={font} fill={color}>
-            {c.request
-              ? c.ready || c.store
-                ? val(c.value)
-                : "…"
-              : c.stop
-                ? "—"
-                : 4 * (signal(engine, [side], "ifetch", "PC", 8) ?? 0)}
+            {c.request ? c.ready || c.store ? val(c.value) : "…" : c.stop ? "—" : 4 * (signal(engine, [side], "ifetch", "PC", 8) ?? 0)}
           </text>
         </>
       )}
@@ -288,6 +268,7 @@ export function DuoFace({ id, w, h }: { id: string; w: number; h: number }) {
 // Label only live transfers on straight, unobstructed runs. A label
 // follows the route when a package moves and leaves wire hits untouched.
 export function DuoFlow({ scene, zoom }: { scene: Scene; zoom: number }) {
+  const { data } = useLabText();
   useCycle();
   const labels = new Map<string, string>();
   for (const s of sides) {
@@ -338,7 +319,7 @@ export function DuoFlow({ scene, zoom }: { scene: Scene; zoom: number }) {
             strokeWidth={4}
             paintOrder="stroke"
           >
-            {a.x < b.x ? label + " →" : "← " + label}
+            {a.x < b.x ? data(label) + " →" : "← " + data(label)}
           </text>
         );
       })}
@@ -370,6 +351,7 @@ const targets = [
   ["ram", "RAM"],
 ] as const;
 export function DuoNavigator({ project }: { project: Project }) {
+  const { say, data } = useLabText();
   const camera = useStore(editor, (s) => s.camera);
   const [focus, setFocus] = useState<{ id: string; camera: typeof camera }>();
   function frame(button: HTMLButtonElement, id: string) {
@@ -398,31 +380,30 @@ export function DuoNavigator({ project }: { project: Project }) {
     setFocus({ id, camera: next });
   }
   return (
-    <nav data-duo-nav="" aria-label="Focus hardware">
+    <nav data-duo-nav="" aria-label={say("Focus hardware")}>
       <button
         type="button"
         onClick={() => {
           setFocus(undefined);
           requestFit();
         }}
-      >
-        Fit all
-      </button>
+      >{say("Fit all")}</button>
       {targets.map(([id, name]) => (
         <button
           key={id}
           type="button"
-          aria-label={"Focus " + name}
+          aria-label={say("Focus {n}", { n: name })}
           aria-pressed={focus?.camera === camera && focus.id === id}
           onClick={(e) => frame(e.currentTarget, id)}
         >
-          {name}
+          {data(name)}
         </button>
       ))}
     </nav>
   );
 }
 export function DuoScope({ project: p }: { project: Project }) {
+  const { say, data } = useLabText();
   const t = useCycle(),
     trace = duoTrace(p);
   const track = useRef<HTMLDivElement>(null);
@@ -458,16 +439,16 @@ export function DuoScope({ project: p }: { project: Project }) {
   const prev = trace.events.filter((v) => v.cycle < t).at(-1),
     next = trace.events.find((v) => v.cycle > t);
   return (
-    <section data-scope="" data-duo-scope="" aria-label="Memory timeline">
+    <section data-scope="" data-duo-scope="" aria-label={say("Memory timeline")}>
       <header>
-        <strong>Memory timeline</strong>
+        <strong>{say("Memory timeline")}</strong>
         <span>
-          {t > trace.end ? "Trace ends at " + trace.end : "Cycle " + t + " / " + trace.end}
+          {t > trace.end ? say("Trace ends at {n}", { n: trace.end }) : say("Cycle {t} / {end}", { t, end: trace.end })}
         </span>
         <button
           type="button"
           disabled={!prev}
-          aria-label="Previous access"
+          aria-label={say("Previous access")}
           onClick={() => prev && seek(prev.cycle, prev)}
         >
           <I.arrowLeft size={14} />
@@ -475,7 +456,7 @@ export function DuoScope({ project: p }: { project: Project }) {
         <button
           type="button"
           disabled={!next}
-          aria-label="Next access"
+          aria-label={say("Next access")}
           onClick={() => next && seek(next.cycle, next)}
         >
           <I.arrowRight size={14} />
@@ -508,7 +489,7 @@ export function DuoScope({ project: p }: { project: Project }) {
             }}
             data-duo-tick=""
             aria-current={f.cycle === t ? "step" : undefined}
-            aria-label={"Cycle " + f.cycle}
+            aria-label={say("Cycle {n}", { n: f.cycle })}
             style={{ "--col": f.cycle + 2 } as CSSProperties}
             onClick={() => seek(f.cycle)}
           >
@@ -523,8 +504,8 @@ export function DuoScope({ project: p }: { project: Project }) {
             data-duo-span=""
             data-queued={v.queued > 0 || undefined}
             data-selected={(t >= v.start && t <= v.cycle) || undefined}
-            aria-label={eventName(v)}
-            title={eventName(v)}
+            aria-label={data(eventName(v))}
+            title={data(eventName(v))}
             onClick={() => seek(v.cycle, v)}
             style={
               {
@@ -535,13 +516,7 @@ export function DuoScope({ project: p }: { project: Project }) {
               } as CSSProperties
             }
           >
-            {v.cycle === v.start
-              ? v.store
-                ? "S"
-                : v.hit
-                  ? "H"
-                  : "L"
-              : action(v) + (v.cycle - v.start > 2 ? " " + val(v.value) : "")}
+            {v.cycle === v.start ? v.store ? "S" : v.hit ? "H" : "L" : action(v) + (v.cycle - v.start > 2 ? " " + val(v.value) : "")}
           </button>
         ))}
         {ranges.map((r) => (
@@ -550,7 +525,7 @@ export function DuoScope({ project: p }: { project: Project }) {
             data-duo-span=""
             data-side={r.side}
             type="button"
-            aria-label={"Core " + r.side + " owns RAM at cycle " + r.start}
+            aria-label={say("Core {side} owns RAM at cycle {start}", { side: r.side, start: r.start })}
             onClick={() => seek(r.start)}
             style={{ "--col": r.start + 2, "--length": r.length, "--row": 4 } as CSSProperties}
           >
@@ -564,6 +539,7 @@ export function DuoScope({ project: p }: { project: Project }) {
 }
 
 function TransferWord({ event: v }: { event: Transfer }) {
+  const { say } = useLabText();
   const word = decodeWord(v.transferredWord, 0, 32, true);
   if (!word.known) return null;
   const base = v.address & ~3;
@@ -572,12 +548,12 @@ function TransferWord({ event: v }: { event: Transfer }) {
   return (
     <details data-duo-word="">
       <summary>
-        {v.store ? "Stored" : "Read"} word · {word.hex}
+        {v.store ? say("Stored word") : say("Word read")} · {word.hex}
       </summary>
-      <table aria-label="Byte lanes">
+      <table aria-label={say("Byte lanes")}>
         <thead>
           <tr>
-            <th>Byte</th>
+            <th>{say("Byte")}</th>
             {bytes.map((_, i) => (
               <th key={i}>{base + i}</th>
             ))}
@@ -586,7 +562,7 @@ function TransferWord({ event: v }: { event: Transfer }) {
         <tbody>
           {[before, bytes].map((row, r) => (
             <tr key={r}>
-              <th>{r ? (v.store ? "After" : "Read") : v.store ? "Before" : "RAM"}</th>
+              <th>{r ? (v.store ? say("After") : say("Read")) : v.store ? say("Before") : "RAM"}</th>
               {row.map((b, i) => (
                 <td
                   key={i}
@@ -619,8 +595,8 @@ function TransferWord({ event: v }: { event: Transfer }) {
   );
 }
 
-const drafts = new WeakMap<Project, Record<Side, string>>();
 export function DuoLab({ project: p, close }: { project: Project; close?: () => void }) {
+  const { say, data } = useLabText();
   const t = useCycle();
   const trace = duoTrace(p);
   const { issue, events, source, lesson, complete, result } = trace;
@@ -722,37 +698,34 @@ export function DuoLab({ project: p, close }: { project: Project; close?: () => 
   return (
     <>
       <div data-duo-controls="">
-        <button aria-label="Reset" type="button" onClick={() => seek(0)}>
+        <button aria-label={say("Reset")} type="button" onClick={() => seek(0)}>
           <I.reset size={16} />
         </button>
-        <strong>Cycle {t}</strong>
-        <button aria-label="Back one cycle" type="button" disabled={!t} onClick={() => seek(t - 1)}>
+        <strong>{say("Cycle {n}", { n: t })}</strong>
+        <button aria-label={say("Back one cycle")} type="button" disabled={!t} onClick={() => seek(t - 1)}>
           <I.arrowLeft size={15} />
         </button>
-        <button type="button" disabled={t >= trace.end} onClick={() => seek(t + 1)}>
-          Step <I.step size={14} />
+        <button type="button" disabled={t >= trace.end} onClick={() => seek(t + 1)}>{say("Step")}{" "}<I.step size={14} />
         </button>
       </div>
       <select
         className="field"
-        aria-label="Experiment"
+        aria-label={say("Experiment")}
         disabled={dirty}
         value={lesson?.name ?? ""}
         onChange={(e) => preset(duoLessons.findIndex((l) => l.name === e.target.value))}
       >
         {!lesson && (
-          <option value="" disabled>
-            Custom programs
-          </option>
+          <option value="" disabled>{say("Custom programs")}</option>
         )}
         {duoLessons.map((l) => (
-          <option key={l.name}>{l.name}</option>
+          <option key={l.name}>{data(l.name)}</option>
         ))}
       </select>
-      <div data-hw-mode="" role="group" aria-label="Concurrency view">
+      <div data-hw-mode="" role="group" aria-label={say("Concurrency view")}>
         {["Trace", "Code", "Hardware"].map((name) => (
           <button key={name} type="button" aria-pressed={tab === name} onClick={() => show(name)}>
-            {name}
+            {data(name)}
             {name === "Code" && dirty ? " •" : ""}
           </button>
         ))}
@@ -761,9 +734,8 @@ export function DuoLab({ project: p, close }: { project: Project; close?: () => 
         <>
           <section data-duo-story="">
             <h3>
-              {issue?.title ??
-                (complete ? "Run complete" : trace.fault ? "Stopped" : "Trace limit")}
-              <small>{trace.end} cycles</small>
+              {data(issue?.title) ?? (complete ? say("Run complete") : trace.fault ? say("Stopped") : say("Trace limit"))}
+              <small>{say("{n} cycles", { n: trace.end })}</small>
             </h3>
             {trace.fault ? (
               <p role="alert">{trace.fault}</p>
@@ -771,32 +743,27 @@ export function DuoLab({ project: p, close }: { project: Project; close?: () => 
               <>
                 {lesson && (
                   <div data-duo-result="">
-                    <span>
-                      {complete ? "Final" : "Latest"} RAM[{lesson.address}]
-                    </span>
+                    <span>{say("{n} RAM[{address}]", { n: complete ? say("Final") : say("Latest"), address: lesson.address })}</span>
                     <b>{result ?? "?"}</b>
-                    <span>Expected</span>
+                    <span>{say("Expected")}</span>
                     <b>{lesson.target}</b>
                   </div>
                 )}
                 <p>
-                  {issue?.detail ?? lesson?.goal ?? "Follow the reads and writes from both cores."}
+                  {data(issue?.detail) ?? data(lesson?.goal) ?? say("Follow the reads and writes from both cores.")}
                 </p>
                 {!complete && <p>The trace stops at 1,024 cycles. Check for a polling loop.</p>}
                 {issue && (
                   <div data-duo-links="">
                     {issue.cause && (
                       <button type="button" onClick={() => seek(issue.cause!.cycle, issue.cause)}>
-                        Go to {issue.cause.store ? "write" : "read"} · {issue.cause.cycle}
+                        {issue.cause.store ? say("Go to write") : say("Go to read")} · {issue.cause.cycle}
                       </button>
                     )}
                     {issue.title === "Stale cache line" && !coherent && canInvalidate ? (
-                      <button type="button" onClick={() => edit(changeBus(p, { coherent: true }))}>
-                        Enable invalidation
-                      </button>
+                      <button type="button" onClick={() => edit(changeBus(p, { coherent: true }))}>{say("Enable invalidation")}</button>
                     ) : lesson === duoLessons[0] && !dirty ? (
-                      <button type="button" onClick={() => preset(1)}>
-                        Take turns <I.arrowRight size={12} />
+                      <button type="button" onClick={() => preset(1)}>{say("Take turns")}{" "}<I.arrowRight size={12} />
                       </button>
                     ) : null}
                   </div>
@@ -805,8 +772,7 @@ export function DuoLab({ project: p, close }: { project: Project; close?: () => 
             )}
           </section>
           <section data-duo-events="">
-            <h3>
-              Memory accesses <small>{events.length}</small>
+            <h3>{say("Memory accesses")}{" "}<small>{events.length}</small>
             </h3>
             <div data-duo-scroll="" ref={active}>
               {events.map((v) => (
@@ -814,8 +780,8 @@ export function DuoLab({ project: p, close }: { project: Project; close?: () => 
                   type="button"
                   key={v.cycle + v.side}
                   data-side={v.side}
-                  title={eventName(v)}
-                  aria-label={eventName(v)}
+                  title={data(eventName(v))}
+                  aria-label={data(eventName(v))}
                   aria-current={current === v ? "step" : undefined}
                   onClick={() => seek(v.cycle, v)}
                 >
@@ -831,62 +797,35 @@ export function DuoLab({ project: p, close }: { project: Project; close?: () => 
           </section>
           {producer && (
             <section data-duo-story="">
-              <h3>
-                Core {producer.side} · PC {trace.frames[t]![producer.side].pc}
-              </h3>
+              <h3>{say("Core {side} · PC {pc}", { side: producer.side, pc: trace.frames[t]![producer.side].pc })}</h3>
               <code>{rvLine(trace.frames[t]![producer.side].ex ?? 0)}</code>
-              <p>
-                Core {producer.side} computes x{rvDecode(producer.word)?.rt} ={" "}
-                {val(signal(engine, [producer.side], "alu", "Y", 32))}. Its store uses this register
-                at cycle {producer.cycle}.
-              </p>
+              <p>{say("Core {side} computes x{rt} = {n}. Its store uses this register at cycle {cycle}.", { side: producer.side, rt: rvDecode(producer.word)?.rt, n: val(signal(engine, [producer.side], "alu", "Y", 32)), cycle: producer.cycle })}</p>
               {producer.source && (
                 <button
                   data-duo-link=""
                   type="button"
                   onClick={() => seek(producer.source!.cycle, producer.source)}
-                >
-                  Source read · cycle {producer.source.cycle}
-                  <I.arrowLeft size={14} />
+                >{say("Source read · cycle {n}", { n: producer.source.cycle })}<I.arrowLeft size={14} />
                 </button>
               )}
-              <button data-duo-link="" type="button" onClick={() => seek(producer.cycle, producer)}>
-                Return to store · cycle {producer.cycle}
-                <I.arrowRight size={14} />
+              <button data-duo-link="" type="button" onClick={() => seek(producer.cycle, producer)}>{say("Return to store · cycle {n}", { n: producer.cycle })}<I.arrowRight size={14} />
               </button>
             </section>
           )}
           {current && currentSide && (
             <section data-duo-story="">
-              <h3>
-                Core {currentSide} · PC {current.pc}{" "}
-                <small>{current.cycle - current.start} wait cycles</small>
+              <h3>{say("Core {currentSide} · PC {pc}", { currentSide, pc: current.pc })}{" "}<small>{say("{n} wait cycles", { n: current.cycle - current.start })}</small>
               </h3>
               <code>{rvLine(current.word)}</code>
               <p>
-                {current.cycle > t
-                  ? "The response arrives at cycle " + current.cycle + "."
-                  : current.store
-                    ? "RAM word " +
-                      val(current.before) +
-                      " → " +
-                      val(current.after) +
-                      ". " +
-                      (current.invalidate
-                        ? "Core " + other(currentSide) + " drops line " + current.line + "."
-                        : "")
-                    : current.hit
-                      ? "L1 line " + current.line + " supplied the value."
-                      : "RAM supplied line " + current.line + " after a cache miss."}
+                {current.cycle > t ? say("The response arrives at cycle {n}.", { n: current.cycle }) : current.store ? say("RAM word {n} → {n2}. {n3}", { n: val(current.before), n2: val(current.after), n3: (current.invalidate ? say("Core {n} drops line {line}.", { n: other(currentSide), line: current.line }) : "") }) : current.hit ? say("L1 line {n} supplied the value.", { n: current.line }) : say("RAM supplied line {n} after a cache miss.", { n: current.line })}
               </p>
               {current.queued > 0 && (
                 <button
                   type="button"
                   data-duo-link=""
                   onClick={() => seek(current.start + current.queued, current)}
-                >
-                  {current.queued} cycles in queue · grant at {current.start + current.queued}
-                  <I.arrowRight size={14} />
+                >{say("{queued} cycles in queue · grant at {n}", { queued: current.queued, n: current.start + current.queued })}<I.arrowRight size={14} />
                 </button>
               )}
               <TransferWord event={current} />
@@ -895,9 +834,7 @@ export function DuoLab({ project: p, close }: { project: Project; close?: () => 
                   data-duo-link=""
                   type="button"
                   onClick={() => seek(current.source!.cycle, current.source)}
-                >
-                  Source read · cycle {current.source.cycle}
-                  <I.arrowLeft size={14} />
+                >{say("Source read · cycle {n}", { n: current.source.cycle })}<I.arrowLeft size={14} />
                 </button>
               )}
               {current.producer != null && (
@@ -905,9 +842,7 @@ export function DuoLab({ project: p, close }: { project: Project; close?: () => 
                   data-duo-link=""
                   type="button"
                   onClick={() => seek(current.producer!, undefined, current)}
-                >
-                  Follow x{rvDecode(current.word)?.rt} · cycle {current.producer}
-                  <I.arrowLeft size={14} />
+                >{say("Follow x{rt} · cycle {producer}", { rt: rvDecode(current.word)?.rt, producer: current.producer })}<I.arrowLeft size={14} />
                 </button>
               )}
               {!dirty && (
@@ -915,18 +850,14 @@ export function DuoLab({ project: p, close }: { project: Project; close?: () => 
                   data-duo-link=""
                   type="button"
                   onClick={() => showCode(currentSide, current.pc)}
-                >
-                  View Core {currentSide} code
-                  <I.chevron size={14} />
+                >{say("View Core {n} code", { n: currentSide })}<I.chevron size={14} />
                 </button>
               )}
               <button
                 data-duo-link=""
                 type="button"
                 onClick={() => open("L1" + currentSide, "line" + current.line)}
-              >
-                Inspect cache line {current.line}
-                <I.chevron size={14} />
+              >{say("Inspect cache line {n}", { n: current.line })}<I.chevron size={14} />
               </button>
             </section>
           )}
@@ -936,20 +867,16 @@ export function DuoLab({ project: p, close }: { project: Project; close?: () => 
               disabled={!canInvalidate}
               checked={coherent}
               onChange={() => edit(changeBus(p, { coherent: !coherent }))}
-            />
-            Invalidate peer copies
-          </label>
+            />{say("Invalidate peer copies")}</label>
           {lesson === duoLessons[2] && coherent && (
-            <p>Turn invalidation off to keep the old value in A’s cache.</p>
+            <p>{say("Turn invalidation off to keep the old value in A’s cache.")}</p>
           )}
         </>
       ) : tab === "Code" ? (
         <section data-duo-story="">
           <div data-stage-count="">
             {sides.map((s) => (
-              <button type="button" key={s} aria-pressed={s === side} onClick={() => select(s)}>
-                Core {s}
-              </button>
+              <button type="button" key={s} aria-pressed={s === side} onClick={() => select(s)}>{say("Core {n}", { n: s })}</button>
             ))}
           </div>
           <textarea
@@ -958,7 +885,7 @@ export function DuoLab({ project: p, close }: { project: Project; close?: () => 
             rows={14}
             wrap="off"
             spellCheck={false}
-            aria-label={"Core " + side + " assembly"}
+            aria-label={say("Core {n} assembly", { n: side })}
             value={pair[side]}
             onKeyDown={(e) => {
               e.stopPropagation();
@@ -974,9 +901,8 @@ export function DuoLab({ project: p, close }: { project: Project; close?: () => 
               report("");
             }}
           />
-          {message && <p role="alert">{message}</p>}
-          <button data-duo-run="" type="button" onClick={run}>
-            Run both cores <I.play size={14} />
+          {message && <p role="alert">{data(message)}</p>}
+          <button data-duo-run="" type="button" onClick={run}>{say("Run both cores")}{" "}<I.play size={14} />
           </button>
           {dirty && (
             <button
@@ -986,19 +912,14 @@ export function DuoLab({ project: p, close }: { project: Project; close?: () => 
                 update({ p, pair: source });
                 report("");
               }}
-            >
-              Discard draft
-            </button>
+            >{say("Discard draft")}</button>
           )}
-          <p>
-            Each core has its own RV32I program. Both start at PC 0 and share bytes 0–1023. End each
-            program with ebreak.
-          </p>
+          <p>{say("Each core has its own RV32I program. Both start at PC 0 and share bytes 0–1023. End each program with ebreak.")}</p>
         </section>
       ) : (
         <>
           <section data-duo-story="">
-            <h3>First grant</h3>
+            <h3>{say("First grant")}</h3>
             <div data-stage-count="">
               {sides.map((s) => (
                 <button
@@ -1007,29 +928,19 @@ export function DuoLab({ project: p, close }: { project: Project; close?: () => 
                   disabled={!canPrioritize}
                   aria-pressed={s === first}
                   onClick={() => edit(changeBus(p, { first: s }))}
-                >
-                  Core {s}
-                </button>
+                >{say("Core {n}", { n: s })}</button>
               ))}
             </div>
-            <p>
-              When both request RAM, the winner keeps the port through the response. The next tie
-              favors the other core.
-            </p>
+            <p>{say("When both request RAM, the winner keeps the port through the response. The next tie favors the other core.")}</p>
             <label data-duo-check="">
               <input
                 type="checkbox"
                 disabled={!canInvalidate}
                 checked={coherent}
                 onChange={() => edit(changeBus(p, { coherent: !coherent }))}
-              />
-              Invalidate peer copies
-            </label>
-            <p>
-              Each private cache holds four words. Stores update RAM and the writer’s cache.
-              Invalidation removes matching copies from the other core.
-            </p>
-            <label htmlFor="duo-speed">Memory timing</label>
+              />{say("Invalidate peer copies")}</label>
+            <p>{say("Each private cache holds four words. Stores update RAM and the writer’s cache. Invalidation removes matching copies from the other core.")}</p>
+            <label htmlFor="duo-speed">{say("Memory timing")}</label>
             <select
               className="field"
               id="duo-speed"
@@ -1046,35 +957,24 @@ export function DuoLab({ project: p, close }: { project: Project; close?: () => 
                 edit(configureRV(p, { timing: timings.find((v) => v.name === e.target.value)! }))
               }
             >
-              <option value="" disabled>
-                Custom
-              </option>
+              <option value="" disabled>{say("Custom")}</option>
               {timings.map((v) => (
-                <option key={v.name}>{v.name}</option>
+                <option key={v.name}>{data(v.name)}</option>
               ))}
             </select>
             {sides.map((s) => (
-              <p key={s}>
-                Core {s} waited {trace.cores[s].wait} cycles, including {trace.cores[s].queued} for
-                the other core.
-              </p>
+              <p key={s}>{say("Core {s} waited {wait} cycles, including {queued} for the other core.", { s, wait: trace.cores[s].wait, queued: trace.cores[s].queued })}</p>
             ))}
           </section>
           <section data-duo-story="">
-            <h3>Open a circuit</h3>
+            <h3>{say("Open a circuit")}</h3>
             {sides.map((s) => (
-              <button type="button" data-duo-link="" key={s} onClick={() => open(s)}>
-                Core {s} pipeline
-                <I.chevron size={14} />
+              <button type="button" data-duo-link="" key={s} onClick={() => open(s)}>{say("Core {n} pipeline", { n: s })}<I.chevron size={14} />
               </button>
             ))}
-            <button type="button" data-duo-link="" onClick={() => open("ram", "arb")}>
-              Bus arbiter
-              <I.chevron size={14} />
+            <button type="button" data-duo-link="" onClick={() => open("ram", "arb")}>{say("Bus arbiter")}<I.chevron size={14} />
             </button>
-            <button type="button" data-duo-link="" onClick={() => open("ram")}>
-              Shared RAM
-              <I.chevron size={14} />
+            <button type="button" data-duo-link="" onClick={() => open("ram")}>{say("Shared RAM")}<I.chevron size={14} />
             </button>
           </section>
         </>

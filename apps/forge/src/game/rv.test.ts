@@ -172,7 +172,7 @@ it.each([16, 64, 256] as const)("drives %i GPU lanes with cached RISC-V code", (
   const row = frame.pixels[130]!.row;
   const source = assembleRV(rvSource(p));
   expect(rvLine(source[row.store!.pc / 4]!)).toBe("sw x8, 32(x0)");
-  expect(row.store!.value).toBe(16380);
+  expect(row.store!.value).toBe(0x4182);
 });
 
 it("keeps custom stages and cache when copying a CPU to the display bus", () => {

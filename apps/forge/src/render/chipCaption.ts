@@ -54,6 +54,15 @@ export function chipCaption(name: string, glyph: string | undefined, W: number, 
   return null;
 }
 
+/** One fill avoids antialiasing seams between adjacent cells at fractional zoom. */
+export function packageMark(symbol: string) {
+  let path = "";
+  for (let i = 0; i < 64; i++) {
+    if (symbol[i] === "1") path += `M${i % 8} ${Math.floor(i / 8)}h1v1h-1z`;
+  }
+  return path;
+}
+
 /** The same eight-pixel mark and text baseline in SVG and on the 3D package decal. */
 export function packagePrint(width: number, height: number, name: string) {
   const pixel = Math.min(width, height) * 0.045;
@@ -62,6 +71,6 @@ export function packagePrint(width: number, height: number, name: string) {
     left: width / 2 - 4 * pixel,
     top: height / 2 - 5.8 * pixel,
     baseline: height * 0.775,
-    fontSize: Math.min(20, height * 0.15, (width - 12) / (Math.max(1, name.length) * 0.58)),
+    fontSize: Math.min(20, height * 0.125, (width * 0.8) / (Math.max(1, name.length) * 0.58)),
   };
 }

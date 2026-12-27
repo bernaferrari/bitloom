@@ -4,7 +4,8 @@
  *
  * Pure logic, no DOM — safe to use in tests and benchmarks.
  */
-import { planRoutes, type Hop, type RoutePlan, type RouteReq } from "../model/plan";
+import { classifyJunctions, nodeKey } from "../model/junctions";
+import { nearbyRouteIds, planRoutes, type Hop, type RoutePlan, type RouteReq } from "../model/plan";
 import { G, type Circuit, type Part, type Project, type Side, type Vec, type Wire } from "../model/types";
 import { partGeom, type PinSpec } from "../model/library";
 import { labelObstacle, partBounds, distToPolyline, distToSegment, placedPins, rotatedSize, routeWithVia } from "../model/geometry";
@@ -105,10 +106,11 @@ export interface Rect {
 
 function partInfo(part: Part, project: Project, prev: PartInfo | undefined): PartInfo {
   // Reuse when the part object is unchanged (drags keep untouched parts by reference).
-  if (prev && prev.part === part && part.kind !== "chip") return prev;
+  const unchanged = prev && prev.part === part && prev.x0 === part.x && prev.y0 === part.y;
+  if (unchanged && part.kind !== "chip") return prev;
   const geom = partGeom(part, project);
   // Chip geometry is cached per circuit object, so identity also tells us the chip definition is unchanged.
-  if (prev && prev.part === part && prev.geom === geom) return prev;
+  if (unchanged && prev.geom === geom) return prev;
   const s = rotatedSize(geom.w, geom.h, part.rot);
   const pins: PinInfo[] = placedPins(part, project).map((pp) => ({ idx: -1, key: `${part.id}:${pp.spec.id}`, part: part.id, spec: pp.spec, pos: pp.pos, dir: pp.dir, side: pp.side }));
   return { part, geom, x0: part.x, y0: part.y, x1: part.x + s.w, y1: part.y + s.h, pins };
@@ -131,36 +133,7 @@ function longestRunMid(pts: Vec[]): Vec | null {
 
 const samePts = (p: Vec[], q: Vec[]) => p === q || (p.length === q.length && p.every((v, i) => v.x === q[i]!.x && v.y === q[i]!.y));
 
-/** Stable across floating-point noise on imported tracks. */
-export const nodeKey = (x: number, y: number) => `${Math.round(x * 100)},${Math.round(y * 100)}`;
-
-// A signal's routes run from driver to sink. Rounding each turn where
-// they part naturally draws either a slip lane or a two-way fork. Keep
-// a conventional dot if there isn't one unambiguous incoming direction.
-function classifyJunctions(plan: RoutePlan) {
-  const square = new Set(plan.junctions.map(({ x, y }) => nodeKey(x, y)));
-  const forks = new Set<string>();
-  if (!square.size) return { square, forks };
-  const arrivals = new Map<string, string>();
-  for (const route of plan.routes.values()) {
-    for (let i = 1; i < route.length - 1; i++) {
-      const a = route[i - 1]!,
-        b = route[i]!,
-        c = route[i + 1]!;
-      const key = nodeKey(b.x, b.y);
-      if (!square.has(key) || a.x === c.x || a.y === c.y) continue;
-      const dir = a.x === b.x ? (a.y < b.y ? "down" : "up") : a.x < b.x ? "right" : "left";
-      const prior = arrivals.get(key);
-      arrivals.set(key, prior === undefined || prior === dir ? dir : "mixed");
-    }
-  }
-  for (const [key, dir] of arrivals)
-    if (dir !== "mixed") {
-      square.delete(key);
-      forks.add(key);
-    }
-  return { square, forks };
-}
+export { nodeKey } from "../model/junctions";
 
 function wireInfo(wire: Wire, from: PartInfo, to: PartInfo, prev: WireInfo | undefined, planned: Vec[] | undefined, nodes: Set<string>): WireInfo | null {
   if (prev && planned === prev.pts && prev.wire === wire && prev.from === from && prev.to === to && !prev.square.length && !nodes.size) return prev;
@@ -283,7 +256,8 @@ function buildSceneNow(circuit: Circuit, project: Project, prev: Scene | null | 
   const pins: PinInfo[] = [];
   const pinByKey = new Map<string, PinInfo>();
   for (const part of circuit.parts) {
-    const info = partInfo(part, project, reuse?.partById.get(part.id));
+    const prior = reuse?.parts[parts.length];
+    const info = partInfo(part, project, prior?.part.id === part.id ? prior : reuse?.partById.get(part.id));
     parts.push(info);
     partById.set(part.id, info);
     // Reused PinInfo objects are re-indexed in place; the previous scene is discarded once this one exists.
@@ -334,7 +308,9 @@ function buildSceneNow(circuit: Circuit, project: Project, prev: Scene | null | 
       connectedIn.add(link ? link.inKey : `${w.to.part}:${w.to.pin}`);
     }
     if (!link) continue;
-    let info = wireInfo(w, link.from, link.to, reuse?.wireById.get(w.id), plan.routes.get(w.id), nodes);
+    const prior = reuse?.wires[wires.length];
+    const previous = prior?.wire.id === w.id ? prior : reuse?.wireById.get(w.id);
+    let info = wireInfo(w, link.from, link.to, previous, plan.routes.get(w.id), nodes);
     if (!info) continue;
     const clock = clockSources.has(outKey);
     if ((info.idx !== wires.length && info.idx !== -1) || (info.clock ?? false) !== clock) info = { ...info };
@@ -465,13 +441,30 @@ function upperAtCrossing(a: WireInfo, b: WireInfo, p: Vec) {
   return horizontal ? a : b;
 }
 
+// Hit testing is frequent even when nothing is moving. Share the route
+// planner’s segment index, then resolve ambiguity in the original paint order.
+function pickCandidates(scene: Scene, p: Vec, tol: number) {
+  const { wires, plan } = scene;
+  if (wires.length < 100 || !plan || plan.routes.size !== wires.length) return wires;
+  const r = tol + WIRE_BEND / G;
+  if (!(r >= 0 && r < 32 && Math.abs(p.x) < 1e12 && Math.abs(p.y) < 1e12)) return wires;
+  const ids = nearbyRouteIds(plan, { x0: p.x - r, y0: p.y - r, x1: p.x + r, y1: p.y + r });
+  if (!ids) return wires;
+  const candidates: WireInfo[] = [];
+  for (const id of ids) {
+    const w = scene.wireById.get(id);
+    if (w) candidates.push(w);
+  }
+  return candidates.sort((a, b) => a.idx - b.idx);
+}
+
 /** Nearest wire within `tol` grid units of p (grid units), or null. Bounding boxes reject most wires cheaply. */
 export function pickWire(scene: Scene, p: Vec, tol: number): WireInfo | null {
   let best: WireInfo | null = null;
   let bestD = tol;
   let bestBridge = false;
   const pixel = { x: p.x * G, y: p.y * G };
-  for (const w of scene.wires) {
+  for (const w of pickCandidates(scene, p, tol)) {
     if (p.x < w.x0 - tol || p.x > w.x1 + tol || p.y < w.y0 - tol || p.y > w.y1 + tol) continue;
     const d = distToPolyline(pixel, hitPath(w)) / G;
     if (d > tol) continue;

@@ -15,6 +15,13 @@ import { saveIsa } from "../isa/persist";
 
 let pending = 0;
 
+/** A delayed decode must never replace the board selected by a subsequent navigation. */
+export function cancelSharedOpen() {
+  if (shareView.get().opening === null) return;
+  pending++;
+  shareView.set({ opening: null });
+}
+
 function restoreInputs(inputs?: Record<string, number>) {
   if (!inputs) return;
   // Seed all positions before settling once, so loading never creates artificial clock edges.

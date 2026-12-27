@@ -20,6 +20,8 @@ const COPY = {
   topShort: { en: "Top", pt: "Cima", fr: "Dessus", hi: "ऊपर", "zh-TW": "俯視", "zh-CN": "俯视" },
   iso: { en: "Isometric view", pt: "Vista isométrica", fr: "Vue isométrique", hi: "आइसोमेट्रिक दृश्य", "zh-TW": "等角視圖", "zh-CN": "等轴视图" },
   isoShort: { en: "Iso", pt: "Iso", fr: "Iso", hi: "आइसो", "zh-TW": "等角", "zh-CN": "等轴" },
+  left: { en: "Turn left", pt: "Girar à esquerda", fr: "Tourner à gauche", hi: "बाएँ घुमाएँ", "zh-TW": "向左轉", "zh-CN": "向左转" },
+  right: { en: "Turn right", pt: "Girar à direita", fr: "Tourner à droite", hi: "दाएँ घुमाएँ", "zh-TW": "向右轉", "zh-CN": "向右转" },
   reset: { en: "Reset view angle", pt: "Restaurar ângulo", fr: "Rétablir l’angle de vue", hi: "दृश्य कोण रीसेट करें", "zh-TW": "重設檢視角度", "zh-CN": "重置视角" },
   gestures: { en: "Drag the floor to pan, right-drag to orbit, scroll to zoom.", pt: "Arraste o chão para mover, use o botão direito para orbitar e role para ampliar.", fr: "Glissez le sol pour déplacer, glissez avec le bouton droit pour tourner, défilez pour zoomer.", hi: "पैन के लिए फ़र्श खींचें, घूमने के लिए दायाँ बटन खींचें, ज़ूम के लिए स्क्रॉल करें।", "zh-TW": "拖曳地板可平移，按住右鍵拖曳可旋轉，捲動可縮放。", "zh-CN": "拖动地板可平移，按住右键拖动可旋转，滚动可缩放。" },
   touchGestures: { en: "Drag the floor to pan. Use two fingers to rotate or pinch to zoom.", pt: "Arraste o chão para mover. Use dois dedos para girar ou pinçar para ampliar.", fr: "Glissez le sol pour déplacer. Tournez avec deux doigts ou pincez pour zoomer.", hi: "पैन के लिए फ़र्श खींचें। दो उँगलियों से घुमाएँ या पिंच करके ज़ूम करें।", "zh-TW": "拖曳地板可平移。雙指旋轉或捏合縮放。", "zh-CN": "拖动地板可平移。双指旋转或捏合缩放。" },
@@ -38,6 +40,9 @@ export function useTouchCamera() {
   }, []);
   return touch;
 }
+
+/** Turning is done in steps, so its menu stays open between clicks. */
+const stayOpen = () => {};
 
 export function CameraDock3D({ availability, onAction, mode = "3d" }: { availability: CameraAvailability; onAction: (action: CameraAction) => void; mode?: "iso" | "3d" | "pcb" }) {
   const locale = useStore(editor, (s) => s.locale);
@@ -62,6 +67,10 @@ export function CameraDock3D({ availability, onAction, mode = "3d" }: { availabi
       <ChromeDisclosure label={label("camera")} triggerClassName="cs-camera-trigger" trigger={<span>{label("camera")}</span>}>
         {(close) => <>
           {button("selection", label("selection"), availability.selection, <I.select size={17} aria-hidden />, "Shift+2", undefined, availability.selection ? label("selection") : label("select"), close)}
+          {mode !== "pcb" && <>
+            {button("left", label("left"), availability.content, <I.undo size={17} aria-hidden />, undefined, undefined, undefined, stayOpen)}
+            {button("right", label("right"), availability.content, <I.redo size={17} aria-hidden />, undefined, undefined, undefined, stayOpen)}
+          </>}
           {button("out", label("out"), availability.zoomOut, <I.minus size={17} aria-hidden />, `${mod}−`, undefined, undefined, close)}
           {button("in", label("in"), availability.zoomIn, <I.plus size={17} aria-hidden />, `${mod}+`, undefined, undefined, close)}
           {mode === "pcb" && button("reset", label("reset"), availability.content, <I.reset size={17} aria-hidden />, undefined, undefined, undefined, close)}

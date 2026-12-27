@@ -27,3 +27,30 @@ it("grades a self-contained Forge share link without fetching the URL", async ()
   writeFileSync(submission, `https://does-not-exist.invalid/#/s/${body}`);
   expect(await run(["--submission", submission, "--tests", join(dir, "tests.txt"), "--format", "json", "--output", join(dir, "result.json")])).toBe(0);
 });
+
+it("replays a failing attempt offline, checking the circuit, simulator, rubric and all verdicts", async () => {
+  const { grade, specFromBoard } = await import("../../forge/src/classroom/gradeCore");
+  const { contentVersion, REPLAY_FORMAT, testVersion } = await import("../../forge-server/src/evidence");
+  const dir = setup(), file = join(dir, "attempt.replay.json"), output = join(dir, "report.json");
+  const reference = fullAdder(), student = fullAdder({ carryBug: true });
+  const generated = specFromBoard(reference);
+  if (!generated.ok) throw new Error(generated.reason);
+  const project = { root: student.main, circuits: student.circuits };
+  const rubric = { spec: generated.spec, locked: [], starter: { root: reference.main, circuits: reference.circuits } };
+  const result = grade(student, rubric.spec);
+  expect(result.score).toBeLessThan(result.maxScore);
+  const archive = { format: REPLAY_FORMAT, project, ...rubric, simulatorVersion: result.simulatorVersion, testVersion: testVersion(rubric), projectVersion: contentVersion(project), result };
+  const replay = (patch = {}, format = "json") => {
+    writeFileSync(file, JSON.stringify({ ...archive, ...patch }));
+    return run(["--replay", file, "--format", format, "--output", output]);
+  };
+  expect(await replay()).toBe(0);
+  expect(JSON.parse(readFileSync(output, "utf8"))).toMatchObject({ matches: true, changedRows: [], observed: { score: result.score } });
+  expect(await replay({}, "human")).toBe(0);
+  expect(readFileSync(output, "utf8")).toContain("First failure on row");
+  expect(await replay({ result: { ...result, score: 0, tests: result.tests.map(row => ({ ...row, pass: !row.pass })) } })).toBe(1);
+  expect(JSON.parse(readFileSync(output, "utf8")).changedRows).toHaveLength(result.tests.length);
+  await expect(replay({ simulatorVersion: "older-engine" })).rejects.toThrow(/Simulator version/);
+  await expect(replay({ locked: ["another"] })).rejects.toThrow(/Test version/);
+  await expect(replay({ project: rubric.starter })).rejects.toThrow(/Submitted board/);
+});

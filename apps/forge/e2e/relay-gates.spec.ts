@@ -85,7 +85,7 @@ test("relay contacts explain AND, OR and NOT from the real simulator", async ({ 
 
 test("the built-in relay lab opens directly in 3D and its physical switches operate both contacts", async ({ page }, info) => {
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
-  await page.goto("/#/");
+  await page.goto("/#/library");
   await page.getByRole("button", { name: "Open Relay lab", exact: true }).click();
   await expect(page.getByRole("button", { name: "Fit circuit", exact: true })).toBeEnabled({ timeout: 30_000 });
   await expect.poll(() => page.evaluate(() => (window as any).__forge3d.relays().length)).toBe(3);

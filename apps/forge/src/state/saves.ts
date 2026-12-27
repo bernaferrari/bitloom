@@ -1,3 +1,4 @@
+import { projectKey, projectStore } from "./projectStore";
 import type { Circuit, Project } from "../model/types";
 
 /**
@@ -60,7 +61,7 @@ const portableKeys = new Set([
 function portable(key: string) {
   return (
     portableKeys.has(key) ||
-    /^forge:(project|challenge|watches|beta|cpu8|isa|isa-bench|versions:v1):.+$/.test(key) ||
+    /^forge:(project|source|challenge|watches|beta|cpu8|isa|isa-bench|versions:v1):.+$/.test(key) ||
     /^logigood:(arcade-program|cpu-win:v1):(main|[0-5]{45}):[0-9]+$/.test(key)
   );
 }
@@ -98,7 +99,9 @@ export function collect(s: Storage | null = store()): SaveData {
 }
 
 export function saveFile(s: Storage | null = store()): SaveFile {
-  return { app: "forge", version: SAVE_VERSION, createdAt: Date.now(), data: collect(s) };
+  const data = collect(s);
+  if (s === store()) projectStore?.appendTo(data);
+  return { app: "forge", version: SAVE_VERSION, createdAt: Date.now(), data };
 }
 
 /** Migrations from version n to n + 1. Each receives all data and returns the new data. */
@@ -116,7 +119,8 @@ export function migrate(data: SaveData, from: number): SaveData {
 }
 
 function snapshot(s: Storage, tag: string) {
-  const file = JSON.stringify(saveFile(s));
+  // Durable projects have their own transactional pre-restore copy.
+  const file = JSON.stringify({ app: "forge", version: SAVE_VERSION, createdAt: Date.now(), data: collect(s) });
   try {
     s.setItem(`${SNAP_PREFIX}${tag}`, file);
   } catch {
@@ -136,7 +140,7 @@ function snapshot(s: Storage, tag: string) {
 }
 
 /** Run once at startup: snapshot + migrate older saves, and keep a daily backup. */
-export function bootSaves(now = Date.now(), s: Storage | null = store()) {
+export function bootSaves(now = Date.now(), s: Storage | null = store(), daily = true) {
   if (!s) return { migrated: false };
   let migrated = false;
   try {
@@ -154,21 +158,43 @@ export function bootSaves(now = Date.now(), s: Storage | null = store()) {
   } catch {
     return { migrated };
   }
+  if (!daily) return { migrated };
   // a daily backup ("restore yesterday")
   try {
     const prev = JSON.parse(s.getItem(DAILY_KEY) ?? "null") as SaveFile | null;
     const day = 24 * 3600 * 1000;
     if (!prev || prev.version < SAVE_VERSION || now - prev.createdAt > day) {
       const text = JSON.stringify({ ...saveFile(s), createdAt: now });
-      if (text.length < 2_000_000) s.setItem(DAILY_KEY, text);
+      s.setItem(DAILY_KEY, text);
     }
   } catch {
-    /* storage full: keep going, the warning comes from writes */
+    backupFailed = true;
   }
   return { migrated };
 }
 
+export let backupFailed = false;
+let latestBackup: SaveFile | undefined;
+
+export async function prepareDailyBackup(now = Date.now()) {
+  if (!projectStore) {
+    bootSaves(now);
+    return;
+  }
+  try {
+    latestBackup = await projectStore.getBackup(DAILY_KEY);
+    if (latestBackup && latestBackup.version === SAVE_VERSION && now - latestBackup.createdAt <= 86_400_000) return;
+    const daily = { ...saveFile(), createdAt: now };
+    if (!Object.keys(daily.data).some((key) => key !== VERSION_KEY)) return;
+    await projectStore.backup(DAILY_KEY, daily);
+    latestBackup = daily;
+  } catch {
+    backupFailed = true;
+  }
+}
+
 export function dailyBackup(s: Storage | null = store()): SaveFile | null {
+  if (latestBackup && s === store()) return latestBackup;
   try {
     const raw = s?.getItem(DAILY_KEY);
     if (!raw) return null;
@@ -229,6 +255,29 @@ export function restore(file: SaveFile, s: Storage | null = store()) {
     replace(data);
   } catch (error) {
     replace(previous);
+    throw error;
+  }
+}
+
+/** Keep legacy file compatibility without copying full projects back into localStorage. */
+export async function restoreAll(file: SaveFile) {
+  if (!projectStore) return restore(file);
+  const s = store();
+  if (!s) throw new Error("storage unavailable");
+  const next = migrate(checkFile(file).data, file.version);
+  const before = saveFile(s);
+  await projectStore.backup("before-restore", before);
+  const preferences = (data: SaveData) => Object.fromEntries(
+    Object.entries(data).filter(([key]) => !projectKey(key)),
+  );
+  const local = preferences(next);
+  local[VERSION_KEY] = String(SAVE_VERSION);
+  // The small key-value store has its own rollback on quota failure.
+  restore({ ...file, data: local }, s);
+  try {
+    await projectStore.replace(next);
+  } catch (error) {
+    restore({ ...before, data: preferences(before.data) }, s);
     throw error;
   }
 }

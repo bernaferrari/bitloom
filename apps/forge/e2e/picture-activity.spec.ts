@@ -1,3 +1,4 @@
+import { savedProjects } from "./project-records";
 import { expect, test, type Locator } from "@playwright/test";
 import { openCircuitNavigator } from "./editor-controls";
 
@@ -22,9 +23,10 @@ test("an independent prediction leads to an editable machine and a real complete
     const project = editor.get().project;
     const activity = project.pictureActivity;
     const pixels: number[] = [...engine.nodeByKey.get(activity.display).state.fb];
-    return { prediction: activity.prediction, allMatch: pixels.every((value, i) => value === ((i % 16) & Math.floor(i / 16)) >>> 1), savedOriginal: !!localStorage.getItem(`forge:project:${activity.baseline}`) };
+    return { prediction: activity.prediction, allMatch: pixels.every((value, i) => value === ((i % 16) & Math.floor(i / 16)) >>> 1), baseline: activity.baseline };
   });
-  expect(observed).toEqual({ prediction: "more", allMatch: true, savedOriginal: true });
+  expect(observed).toMatchObject({ prediction: "more", allMatch: true });
+  await expect.poll(async () => (await savedProjects(page)).some(p => p.id === observed.baseline)).toBe(true);
   await page.getByRole("button", { name: "Pause", exact: true }).click();
   const image = info.outputPath("picture-activity.png");
   await page.screenshot({ path: image });
@@ -63,7 +65,7 @@ test("picture guidance tucks away, keeps a draft and returns after reopening the
   await expect(guide).toHaveAttribute("data-picture-guide", "compact");
   await expect(guide.getByRole("button", { name: "Open picture guide", exact: true })).toBeFocused();
   expect(await observe()).toEqual(before);
-  await expect.poll(() => page.evaluate((id) => !!localStorage.getItem(`forge:project:${id}`), before.id)).toBe(true);
+  await expect.poll(async () => (await savedProjects(page)).some(p => p.id === before.id)).toBe(true);
   await expect(page).toHaveURL(/#\/build$/);
   await page.reload();
   await expect(guide).toHaveAttribute("data-picture-guide", "compact");

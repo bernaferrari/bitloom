@@ -90,7 +90,8 @@ export function LiveBoard({ locale }: { locale: Locale }) {
   };
   const a = value("a");
   const b = value("b");
-  const pad = 4;
+  // Room for the words on both sides, whatever the language.
+  const pad = 4.6;
   const vb = `${(box.x0 - pad) * G} ${(box.y0 - pad / 2) * G} ${(box.x1 - box.x0 + pad * 2) * G} ${(box.y1 - box.y0 + pad) * G}`;
   return (
     <figure className="cs-home-board" aria-label={homeText(locale, "tryIt")}>

@@ -144,11 +144,13 @@ export function CaseScope({ labels, inputs, rows, current, locale, choose }: Pro
                   />
                 );
               })}
-              <circle
-                cx={current * 32 + 16}
-                cy={rows[current]?.[i] === "X" ? 11 : rows[current]?.[i] ? 5 : 17}
-                r="3"
-                fill="currentColor"
+              {/* A zero-length round cap stays a circle while the chart stretches. */}
+              <path
+                d={`M${current * 32 + 16} ${rows[current]?.[i] === "X" ? 11 : rows[current]?.[i] ? 5 : 17}h.001`}
+                stroke="currentColor"
+                strokeWidth="7"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
               />
             </svg>
             <b>{rows[current]?.[i]}</b>

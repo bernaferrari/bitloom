@@ -1,3 +1,4 @@
+import { useLabText } from "./labText";
 import { useId, useState, useSyncExternalStore } from "react";
 import { propsOf } from "../model/library";
 import type { Part } from "../model/types";
@@ -27,6 +28,7 @@ export function parseHexWords(text: string, bits: number): (number | bigint)[] |
 /** ROM edits belong to the document/undo history; RAM pokes affect only this live occurrence. */
 export function MemoryInspector({ part }: { part: Part }) {
   useSyncExternalStore(engine.subscribe, engine.getVersion);
+  const { say } = useLabText();
   const locale = useStore(editor, (state) => state.locale);
   const instances = useStore(editor, (state) => state.instanceTrail);
   const [expanded, setExpanded] = useState(false),
@@ -106,7 +108,7 @@ export function MemoryInspector({ part }: { part: Part }) {
       });
       setProp(part.id, "data", next.join(" "));
     } else if (!engine.pokeWords(key, at, values)) {
-      setWriteError(pt ? "Esta instância não está disponível." : "This occurrence is unavailable.");
+      setWriteError(say("This occurrence is unavailable."));
       return false;
     }
     setWriteError("");
@@ -119,37 +121,25 @@ export function MemoryInspector({ part }: { part: Part }) {
     >
       <summary>
         {part.kind === "ram"
-          ? pt
-            ? "Memória RAM ao vivo"
-            : "Live RAM contents"
-          : pt
-            ? "Conteúdo da ROM"
-            : "ROM contents"}
+          ? say("Live RAM contents")
+          : say("ROM contents")}
       </summary>
       {expanded && (
         <>
           <p className="hint">
             {length} × {width} bits ·{" "}
             {part.locked
-              ? pt
-                ? "somente leitura"
-                : "read-only"
-              : pt
-                ? "Digite hex · cole vários valores para preencher"
-                : "Type hex · paste several values to fill"}
+              ? say("read-only")
+              : say("Type hex · paste several values to fill")}
           </p>
           {part.kind === "ram" && (
             <p className="hint">
-              {pt
-                ? "Edita apenas esta instância ao vivo. Reiniciar apaga as mudanças; não faz parte do Desfazer."
-                : "Edits only this live occurrence. Reset clears changes; these edits are outside document Undo."}
+              {say("Edits only this live occurrence. Reset clears changes; these edits are outside document Undo.")}
             </p>
           )}
           {!available ? (
             <p className="hint" role="status">
-              {pt
-                ? "Esta instância não está disponível na máquina atual."
-                : "This occurrence is unavailable in the current machine."}
+              {say("This occurrence is unavailable in the current machine.")}
             </p>
           ) : (
             <>
@@ -159,7 +149,7 @@ export function MemoryInspector({ part }: { part: Part }) {
                   jump();
                 }}
               >
-                <label htmlFor={id}>{pt ? "Ir ao endereço" : "Go to address"}</label>
+                <label htmlFor={id}>{say("Go to address")}</label>
                 <div className="cs-debug-memory-controls">
                   <input
                     id={id}
@@ -176,14 +166,12 @@ export function MemoryInspector({ part }: { part: Part }) {
                     aria-describedby={invalid ? `${id}-error` : undefined}
                   />
                   <button type="submit" className="btn">
-                    {pt ? "Ir" : "Go"}
+                    {say("Go")}
                   </button>
                 </div>
                 {invalid && (
                   <p id={`${id}-error`} className="hint" role="status">
-                    {pt
-                      ? `Use um endereço entre 0 e ${length - 1}.`
-                      : `Enter an address from 0 to ${length - 1}.`}
+                    {say("Enter an address from 0 to {n}.", { n: length - 1 })}
                   </p>
                 )}
               </form>
@@ -202,23 +190,19 @@ export function MemoryInspector({ part }: { part: Part }) {
                       setFollow(e.target.checked);
                     }}
                   />
-                  {pt ? "Seguir endereço de leitura" : "Follow read address"}
+                  {say("Follow read address")}
                 </label>
               )}
               <table className="cs-debug-memory-table">
                 <caption>
                   {part.kind === "ram"
-                    ? pt
-                      ? "Palavras armazenadas nesta instância"
-                      : "Stored words in this occurrence"
-                    : pt
-                      ? "Palavras configuradas na ROM"
-                      : "Configured ROM words"}
+                    ? say("Stored words in this occurrence")
+                    : say("Configured ROM words")}
                 </caption>
                 <thead>
                   <tr>
-                    <th scope="col">{pt ? "Endereço" : "Address"}</th>
-                    <th scope="col">{pt ? "Valor hexadecimal" : "Hex value"}</th>
+                    <th scope="col">{say("Address")}</th>
+                    <th scope="col">{say("Hex value")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -258,7 +242,7 @@ export function MemoryInspector({ part }: { part: Part }) {
                                       .toUpperCase()
                                       .padStart(Math.ceil(width / 4), "0")
                               }
-                              label={`${pt ? "Endereço" : "Address"} ${at}`}
+                              label={`${say("Address")} ${at}`}
                               write={(text) => write(at, text)}
                             />
                           )}
@@ -269,9 +253,7 @@ export function MemoryInspector({ part }: { part: Part }) {
                 </tbody>
               </table>
               <p className="hint">
-                {pt
-                  ? "← endereço de leitura atual. X indica bits desconhecidos."
-                  : "← current read address. X marks unknown bits."}
+                {say("← current read address. X marks unknown bits.")}
               </p>
               <div className="cs-debug-memory-pages">
                 <button
@@ -280,7 +262,7 @@ export function MemoryInspector({ part }: { part: Part }) {
                   disabled={first === 0}
                   onClick={() => page(Math.max(0, first - PAGE_SIZE))}
                 >
-                  {pt ? "Anterior" : "Previous"}
+                  {say("Previous")}
                 </button>
                 <button
                   type="button"
@@ -288,7 +270,7 @@ export function MemoryInspector({ part }: { part: Part }) {
                   disabled={first + PAGE_SIZE >= length}
                   onClick={() => page(first + PAGE_SIZE)}
                 >
-                  {pt ? "Próximo" : "Next"}
+                  {say("Next")}
                 </button>
               </div>
             </>

@@ -105,9 +105,7 @@
   min-width: 0;
 }
 .cs-map-play-text small {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.02em;
+  font-size: 12px;
   opacity: 0.8;
 }
 .cs-map-play-text b {
@@ -233,9 +231,7 @@
 }
 .cs-map-sign-copy small {
   color: var(--text-3);
-  font: 500 11px var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 500 12px var(--font);
 }
 .cs-map-sign-copy b {
   font-size: var(--text-md);
@@ -290,6 +286,26 @@
 }
 .cs-map-sign-text[aria-expanded="true"] .cs-map-sign-toggle svg {
   transform: rotate(180deg);
+}
+
+.cs-map-chips {
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 36px;
+}
+.cs-map-chip svg {
+  display: block;
+  width: 50px;
+  height: 34px;
+}
+.cs-map-chip:not([data-built]) {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.cs-map-chips small {
+  color: var(--text-3);
+  font: 500 12px var(--font);
 }
 
 /* ---------- Puzzle nodes ---------- */
@@ -405,8 +421,7 @@
   align-items: center;
   gap: 8px;
   color: var(--text-3);
-  font: 500 11px var(--mono);
-  letter-spacing: 0.02em;
+  font: 500 12px var(--font);
 }
 .cs-map-title b {
   display: flex;
@@ -441,8 +456,6 @@
 .cs-map-up {
   color: var(--accent);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 .cs-map-stop[data-lane]:not([data-next]) .cs-map-up {
   color: var(--text-2);
@@ -528,9 +541,7 @@
 }
 .cs-map-stuck-label {
   color: var(--text-3);
-  font: 500 11px var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 500 12px var(--font);
 }
 .cs-map-stuck-chips {
   display: flex;
@@ -558,9 +569,7 @@
 .cs-map-sats-label {
   flex: none;
   color: var(--text-3);
-  font: 500 11px var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 500 12px var(--font);
 }
 .cs-map-sat {
   display: inline-flex;
@@ -743,9 +752,7 @@
 .cs-map-detail-block h3 {
   margin: 0 0 8px;
   color: var(--text-3);
-  font: 500 11px var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 500 12px var(--font);
 }
 .cs-map-detail-chips {
   display: flex;

@@ -1,4 +1,3 @@
-import { carveComponentEntrances } from "./componentEntrances3d";
 import * as THREE from "three";
 import { lightAppearance } from "../render/lightAppearance";
 import { MACHINE_FINISH, PAL } from "./tokens3d";
@@ -41,10 +40,7 @@ export interface HardwareLook {
   ink: string;
 }
 
-/**
- * LED: the lens lit in its own colour for 1; for 0 a dark lens faintly tinted with the colour it will
- * glow (16 %, like the 2D LED); amber for unknown. The value is printed small in mono on the lens.
- */
+/** A neutral lens for 0, the chosen lamp colour for 1 and amber for an unknown input. */
 export function bulbLook(signal: Signal | undefined, color = PAL.bulbOn): HardwareLook {
   const light = lightAppearance(signal, color);
   if (light.state === "high") return { state: "high", text: "1", fill: color, ink: light.ink };
@@ -72,6 +68,19 @@ export function readoutLook(signal: Signal | undefined): HardwareLook {
 function roundedSolid(w: number, h: number, thickness: number, radius: number, bevel: number) {
   return extrude(roundedRectShape(w - bevel * 2, h - bevel * 2, Math.max(0.0001, radius - bevel)), thickness - bevel * 2, bevel)
     .translate(bevel, bevel, bevel);
+}
+
+/** A true capsule (or a disc when w = h): round ends, not squared-off corners. */
+function capsule(w: number, h: number, thickness: number, bevel: number) {
+  const iw = w - bevel * 2, r = h / 2 - bevel;
+  const shape = new THREE.Shape();
+  shape.moveTo(r, 0);
+  shape.lineTo(iw - r, 0);
+  shape.absarc(iw - r, -r, r, Math.PI / 2, -Math.PI / 2, true);
+  shape.lineTo(r, -r * 2);
+  shape.absarc(r, -r, r, -Math.PI / 2, -Math.PI * 1.5, true);
+  shape.closePath();
+  return extrude(shape, thickness - bevel * 2, bevel).translate(bevel, bevel, bevel);
 }
 
 /** A soft round glow printed on the paper under a lit bulb (the 2D halo, never a light source). */
@@ -115,12 +124,12 @@ export function createIOHardware3D({ kind, w, h, color, driven = false, rot = 0 
   const pickables: THREE.Mesh[] = [];
   const ownedMaterials: THREE.Material[] = [];
   const scale = Math.min(w / (kind === "led" ? 0.2 : 0.4), h / 0.2);
-  const key = `${kind}:${w}:${h}`;
+  const key = `${kind}:${w}:${h}:${driven}`;
   const geometry = (role: string, make: () => THREE.BufferGeometry) => resources.cachedGeo(`io3d:${key}:${role}`, make);
   const finish = (name: string, hex: string, roughness: number) =>
     resources.shared(`io3d:finish:${name}`, () => new THREE.MeshStandardMaterial({ color: hex, roughness, metalness: 0 }));
   const white = finish("white", MACHINE_FINISH.ceramic, 0.5);
-  const side = finish("side", MACHINE_FINISH.base, 0.62);
+  const side = finish("side", mixHex(MACHINE_FINISH.ceramic, MACHINE_FINISH.base, 0.32), 0.5);
   const mesh = (name: string, geo: THREE.BufferGeometry, material: THREE.Material | THREE.Material[], parent: THREE.Object3D = group, pick = true) => {
     const item = new THREE.Mesh(geo, material);
     item.name = `io-${kind}-${name}`;
@@ -137,7 +146,9 @@ export function createIOHardware3D({ kind, w, h, color, driven = false, rot = 0 
   const looks = (fn: (signal: Signal | undefined) => HardwareLook) => [fn({ v: 0, u: 0 }), fn({ v: 1, u: 0 }), fn({ v: 0, u: 1 })];
   const states = kind === "led" ? looks((signal) => bulbLook(signal, color)) : driven ? looks(readoutLook) : looks(controlLook);
   const fills = states.map((look) => new THREE.Color(look.fill));
-  const glyphs = states.map(glyphMaterial);
+  const glyphs = states.map(look => glyphMaterial(kind === "switch" && !driven
+    ? { ...look, ink: look.state === "high" ? "#08734b" : look.state === "unknown" ? "#9b5700" : "#24344b" }
+    : look));
   const glyphGeo = geometry("glyph", () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2));
   // The coloured element (bulb glass, toggle track, button cap) owns its material.
   const tint = new THREE.MeshStandardMaterial({ roughness: kind === "led" ? 0.28 : 0.55, metalness: 0, emissiveIntensity: 0 });
@@ -148,28 +159,26 @@ export function createIOHardware3D({ kind, w, h, color, driven = false, rot = 0 
   let place: (state: number, t: number) => void = () => {};
   let lampLevel: (k: number) => void = () => {};
   const pad = 0.004 * scale;
-  const entrance = (thickness: number, radius: number) => carveComponentEntrances(roundedSolid(w - pad * 2, h - pad * 2, thickness, radius, 0.006 * scale),
-    [{ x: (kind === "led" ? 0 : w) - pad, z: h / 2 - pad, dx: kind === "led" ? -1 : 1, dz: 0 }], { offsetY: 0.002 * scale });
+  const pill = kind === "led";
+  /** The part's body: the 2D outline made solid, with the shared coloured edge. */
+  const housing = (thickness: number) => {
+    const bw = w - pad * 2, bh = h - pad * 2, bevel = 0.008 * scale;
+    return pill ? capsule(bw, bh, thickness, bevel) : roundedSolid(bw, bh, thickness, 0.05 * scale, bevel);
+  };
 
   /** One 2D board pixel at this part's scale. */
   const u = 0.01 * scale;
   if (kind === "led") {
-    // An LED, like the 2D one: a round lens about a switch's height in a thin flush bezel, lit in its
-    // own colour for 1 and dark (faintly tinted) for 0. No dome, no socket, no aura; a lit lens only
-    // throws a faint pool of its colour on the board right around it.
-    const bezelT = 0.036 * scale;
-    const base = mesh("housing", geometry("housing", () => entrance(bezelT, (Math.min(w, h) - pad * 2) / 2)), [white, side]);
-    base.position.set(pad, 0.002 * scale, pad);
-    const top = 0.002 * scale + bezelT;
-    const r = Math.min(w, h) / 2 - 1.5 * u;
-    const rim = mesh("rim", geometry("rim", () => new THREE.RingGeometry(r - 0.7 * u, r + 0.55 * u, 48).rotateX(-Math.PI / 2)),
-      resources.shared("io3d:led-rim", () => new THREE.MeshBasicMaterial({ color: PAL.bulbRim, toneMapped: false })), group, false);
-    rim.position.set(w / 2, top + 0.0004 * scale, h / 2);
-    rim.userData.noShadow = true;
-    const lensH = 0.011 * scale;
-    tint.roughness = 0.22;
-    const lensR = r - 0.6 * u;
-    mesh("lens", geometry("lens", () => new THREE.SphereGeometry(1, 48, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(lensR, lensH, lensR)), tint)
+    // A lamp: a low collar in the shared edge colour holding a shallow lens, lit in its own colour for 1
+    // and dark (faintly tinted) for 0. A lit lens throws a faint pool of its colour on the page.
+    const collarT = 0.04 * scale;
+    mesh("housing", geometry("housing", () => housing(collarT)), [white, side]).position.set(pad, 0.002 * scale, pad);
+    const top = 0.002 * scale + collarT;
+    const r = Math.min(w, h) / 2 - 0.7 * u;
+    const lensH = 0.019 * scale;
+    tint.roughness = 0.3;
+    const lensR = r - 1.6 * u;
+    mesh("lens", geometry("lens", () => new THREE.SphereGeometry(1, 48, 14, 0, Math.PI * 2, 0, Math.PI / 2).scale(lensR, lensH, lensR)), tint)
       .position.set(w / 2, top, h / 2);
     const lampColor = new THREE.Color(color ?? PAL.bulbOn);
     const halo = new THREE.Mesh(geometry("halo", () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({
@@ -187,7 +196,7 @@ export function createIOHardware3D({ kind, w, h, color, driven = false, rot = 0 
     halo.visible = false;
     group.add(halo);
     glyph = mesh("value", glyphGeo, glyphs[0]!) as typeof glyph;
-    glyph.scale.set(0.1 * scale, 1, 0.1 * scale);
+    glyph.scale.set(0.124 * scale, 1, 0.124 * scale);
     const surface = top + lensH + 0.0006 * scale;
     glyph.position.set(w / 2, surface, h / 2);
     controlTop.copy(glyph.position);
@@ -200,7 +209,7 @@ export function createIOHardware3D({ kind, w, h, color, driven = false, rot = 0 
     };
   } else if (driven) {
     // A parent-driven input cannot be operated here: a passive dark readout of its value.
-    const base = mesh("housing", geometry("housing", () => entrance(0.045 * scale, 3 * u)), [white, side]);
+    const base = mesh("housing", geometry("housing", () => housing(0.045 * scale)), [white, side]);
     base.position.set(pad, 0.002 * scale, pad);
     const lensW = w - 7 * u, lensH = h - 7 * u;
     const lens = mesh("lens", geometry("readout", () => roundedSolid(lensW, lensH, 0.004 * scale, 2 * u, 0.001 * scale)), tint);
@@ -211,34 +220,46 @@ export function createIOHardware3D({ kind, w, h, color, driven = false, rot = 0 
     controlTop.copy(glyph.position);
     topHeight = 0.05 * scale;
   } else {
-    // The 2D control made solid: a low body with a hairline-radius, a recessed slot (switch) or a
-    // square key (button) on the left, and the value printed in mono on the body beside it.
-    const bodyT = 0.045 * scale;
-    mesh("housing", geometry("housing", () => entrance(bodyT, 3 * u)), [white, side]).position.set(pad, 0.002 * scale, pad);
+    const bodyT = 0.042 * scale;
+    const frame = geometry("housing", () => {
+      if (kind !== "switch") return housing(bodyT);
+      // Cut the slideway through the frame. Its inner walls occlude the far edge of the track when tilted.
+      const lip = 0.006 * scale;
+      const inset = pad + lip;
+      const shell = roundedRectShape(w - 2 * inset, h - 2 * inset, 0.034 * scale);
+      const opening = roundedRectShape(w - 4 * u, h - 4 * u, 0.032 * scale);
+      const points = opening.getPoints(8).map(p => p.add(new THREE.Vector2(u, -u)));
+      shell.holes.push(new THREE.Path(points));
+      return extrude(shell, bodyT - 2 * lip, lip).translate(lip, lip, lip);
+    });
+    mesh("housing", frame, [white, side]).position.set(pad, 0.002 * scale, pad);
     const top = 0.002 * scale + bodyT;
-    const slot = { x: 3.5 * u, w: kind === "switch" ? w - 7 * u : Math.min(22 * u, w - 16 * u), h: h - 7 * u };
+    const slot = kind === "switch"
+      ? { x: 3 * u, w: w - 6 * u, h: h - 6 * u }
+      : { x: 3.5 * u, w: Math.min(22 * u, w - 16 * u), h: h - 7 * u };
     const valueX = (slot.x + slot.w + w) / 2;
     glyph = mesh("value", glyphGeo, glyphs[0]!) as typeof glyph;
     glyph.scale.set(0.13 * scale, 1, 0.13 * scale);
     glyph.position.set(valueX, top + 0.0006 * scale, h / 2);
     controlTop.copy(glyph.position);
     if (kind === "switch") {
-      // The slot is the coloured element (green for 1, grey for 0); a square block slides in it.
-      mesh("track", geometry("track", () => roundedSolid(slot.w, slot.h, 0.003 * scale, 2 * u, 0.0008 * scale)), tint)
-        .position.set(slot.x, top - 0.0015 * scale, (h - slot.h) / 2);
+      const trackTop = top - 0.013 * scale;
+      mesh("track", geometry("track", () => roundedSolid(w - 3 * u, h - 3 * u, trackTop, 0.035 * scale, 0.003 * scale)), tint)
+        .position.set(1.5 * u, 0, 1.5 * u);
       const knob = new THREE.Group();
       knob.name = "io-switch-knob";
       group.add(knob);
-      const block = slot.h - 2.5 * u;
-      const blockT = 0.012 * scale;
-      const knobFinish = resources.shared("io3d:knob", () => new THREE.MeshStandardMaterial({ color: PAL.knob, roughness: 0.4, metalness: 0 }));
-      mesh("cap", geometry("knob", () => roundedSolid(block, block, blockT, 1.25 * u, 0.0015 * scale).translate(-block / 2, 0, -block / 2)), [knobFinish, side], knob);
-      knob.position.set(0, top + 0.0015 * scale, h / 2);
-      topHeight = top + 0.0015 * scale + blockT + 0.001 * scale;
-      const left = slot.x + 1.25 * u + block / 2;
-      const right = slot.x + slot.w - 1.25 * u - block / 2;
-      const knobX = [left, right, (left + right) / 2];
-      glyph.scale.set(.085 * scale, 1, .085 * scale);
+      const block = slot.h - 0.4 * u;
+      const blockW = block + 2 * u;
+      const blockT = 0.052 * scale;
+      const knobFinish = finish("slider", "#fcfdff", 0.36);
+      mesh("cap", geometry("knob", () => roundedSolid(blockW, block, blockT, 0.031 * scale, 0.012 * scale)
+        .translate(-blockW / 2, 0, -block / 2)), knobFinish, knob);
+      knob.position.set(0, trackTop, h / 2);
+      topHeight = trackTop + blockT + 0.001 * scale;
+      const left = slot.x + 0.2 * u + blockW / 2;
+      const knobX = [left, w - left, w / 2];
+      glyph.scale.set(.133 * scale, 1, .133 * scale);
       place = (state, t) => {
         const from = knob.userData.from ?? knobX[state]!;
         knob.position.x = from + (knobX[state]! - from) * t;
@@ -250,10 +271,10 @@ export function createIOHardware3D({ kind, w, h, color, driven = false, rot = 0 
       const plunger = new THREE.Group();
       plunger.name = "io-button-plunger";
       group.add(plunger);
-      const capT = 0.014 * scale;
-      mesh("cap", geometry("cap", () => roundedSolid(slot.w, slot.h, capT, 2 * u, 0.002 * scale)), tint, plunger)
+      const capT = 0.025 * scale;
+      mesh("cap", geometry("cap", () => roundedSolid(slot.w, slot.h, capT, 3 * u, 0.005 * scale)), tint, plunger)
         .position.set(-slot.w / 2, 0, -slot.h / 2);
-      const up = top - 0.002 * scale, down = top - 0.009 * scale;
+      const up = top - 0.002 * scale, down = top - 0.018 * scale;
       plunger.position.set(slot.x + slot.w / 2, up, h / 2);
       topHeight = up + capT + 0.001 * scale;
       place = (state, t) => {

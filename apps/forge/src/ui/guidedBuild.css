@@ -7,7 +7,7 @@
   min-width: 0;
 }
 [data-project-head],
-[data-live],
+div[data-live],
 [data-build-plan] summary,
 [data-build-plan] button {
   display: flex;
@@ -51,10 +51,10 @@
   gap: 6px;
   flex-wrap: wrap;
 }
-[data-live] span {
+div[data-live] span {
   margin-right: auto;
 }
-[data-live] b {
+div[data-live] b {
   background: #164948;
   color: #73f8d8;
   font: 650 12px var(--mono);
@@ -200,12 +200,12 @@
     margin-top: 14px;
   }
 }
-[data-live] label {
+div[data-live] label {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-[data-live] select {
+div[data-live] select {
   border-radius: 8px;
   background: #263c52;
   color: #effaff;

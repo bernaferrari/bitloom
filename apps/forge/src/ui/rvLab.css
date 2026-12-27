@@ -255,3 +255,107 @@
   color: var(--danger);
   font-weight: 700;
 }
+
+[data-machine-lab] [data-value-trace] {
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+[data-trace-head],
+[data-trace-inputs] > div,
+[data-machine-lab] [data-trace-inputs] button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+[data-trace-head] h3 {
+  margin: 0;
+}
+[data-trace-head] button[aria-label] {
+  width: 32px;
+}
+[data-trace-head] select {
+  font: inherit;
+  background: var(--panel);
+  color: var(--text-2);
+  border: none;
+  min-height: 30px;
+  cursor: pointer;
+}
+[data-value-trace] code {
+  font: 12px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+[data-value-trace] [data-equation] {
+  color: var(--text);
+  padding-bottom: 6px;
+}
+[data-machine-lab] [data-trace-inputs] button,
+[data-trace-inputs] > div {
+  padding: 6px 0;
+  min-height: 40px;
+  border-radius: 0;
+  text-align: left;
+  border-block: 1px solid var(--line);
+  margin-bottom: -1px;
+}
+[data-trace-inputs] code {
+  color: var(--text);
+}
+[data-trace-inputs] button > span:last-child {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 2px;
+  color: var(--accent-2);
+}
+[data-machine-lab] [data-stale] code,
+[data-rv-error] [data-compare-effects] code:last-child {
+  color: color-mix(in srgb, var(--sig-err) 60%, var(--text));
+}
+[data-machine-lab] [data-value-trace] [aria-current] {
+  background: var(--accent-bg);
+}
+[data-machine-lab] [data-repair-result] {
+  color: var(--sig-high);
+}
+[data-machine-lab] [data-rv-error] [data-flush-control] {
+  min-height: 40px;
+  color: var(--text);
+  font-weight: 550;
+}
+@media (pointer: coarse) {
+  [data-machine-lab] [data-value-trace] :is(button, select),
+  [data-machine-lab] [data-rv-error] :is(button, label) {
+    min-height: 44px;
+  }
+}
+
+[data-rv-checks] [role="status"] {
+  font-weight: 600;
+  color: var(--text);
+}
+[data-check-row] {
+  border-top: 1px solid var(--line);
+  padding-block: 6px;
+}
+[data-check-row] > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+[data-check-row] b {
+  font-weight: 550;
+  color: var(--sig-high);
+}
+[data-check-row]:has(p) b {
+  color: color-mix(in srgb, var(--sig-err) 60%, var(--text));
+}
+[data-check-row] p {
+  overflow-wrap: anywhere;
+}
+[data-machine-lab] [data-check-row] button {
+  width: 100%;
+  min-height: 40px;
+}

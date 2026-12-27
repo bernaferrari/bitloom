@@ -170,8 +170,31 @@ for (let i = 0; i < 4; i++) {
   q["k" + (2 + 3 * i)] = [24, y + 4];
   q["k" + (3 + 3 * i)] = [35, y + 1];
 }
-export function layoutComputer(p: Project) {
-  for (const [id, anchors] of Object.entries(layout)) {
+export function layoutComputer(p: Project, external: boolean) {
+  const sheets: Record<string, Anchors> = external
+    ? {
+        ...layout,
+        timing: {
+          osc: [0, 12],
+          divider: [28, 8],
+          k0: [18, 6],
+          k1: [14, 12],
+          CPU: [46, 0],
+          GPU: [46, 9],
+        },
+        sram: { A: [0, 0], D: [0, 4], WE: [0, 8], CLK: [0, 12], ram: [18, 3], Q: [36, 6] },
+        fabric: {
+          ...layout.fabric,
+          READ: [76, 26],
+          ADDR: [126, 14],
+          WRITE: [126, 7],
+          STORE: [126, 0],
+          TICK: [126, 54],
+          k10: [112, 43],
+        },
+      }
+    : layout;
+  for (const [id, anchors] of Object.entries(sheets)) {
     if (id === "data" && p.circuits.rvInteger) continue;
     for (const part of p.circuits[id]!.parts) {
       const point = anchors[part.id];

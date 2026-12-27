@@ -164,8 +164,8 @@ export const BAND_MIN_WIDTH = 720;
 /** Half the width of the slot a node sits in; titles start right after it. */
 export const NODE_SLOT: Record<PathMode, number> = { band: 36, column: 28 };
 export const ROW = {
-  band: { sign: 120, signCompact: 52, stop: 76, quiet: 40, stuck: 64, more: 40 },
-  column: { sign: 128, signCompact: 52, stop: 88, quiet: 40, stuck: 92, more: 40 },
+  band: { sign: 148, signCompact: 52, stop: 76, quiet: 40, stuck: 64, more: 40 },
+  column: { sign: 152, signCompact: 52, stop: 88, quiet: 40, stuck: 92, more: 40 },
 } as const;
 /**
  * A fork, drawn like a metro map: each extra lane leaves the road on a 45° diagonal with rounded

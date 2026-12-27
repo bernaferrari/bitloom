@@ -7,11 +7,16 @@
  *   in the teacher's browser. Only its hash is stored. There is no email: this server has none.
  * - Student: the existing anonymous device id plus a display name. No passwords.
  *
- * Every submission is graded here, with the same grader the browser uses, so a score can't be faked.
+ * A configured school gateway replaces these credentials with authenticated identities.
+ * The server checks submissions when a grader is available. A practice class can
+ * accept unverified scores without one. Private tests always require the grader.
  */
 import type { IncomingMessage } from "node:http";
 import { timingSafeEqual } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import type { Config } from "./config.js";
+import { contentVersion, REPLAY_FORMAT, testVersion } from "./evidence.js";
+import { schoolIdentity } from "./classroomIdentity.js";
 import { TokenBuckets } from "./rateLimit.js";
 import { hashDevice, type Store } from "./store.js";
 import * as v from "./validate.js";
@@ -143,9 +148,11 @@ export function brokenLocks(starter: Board, project: Board, locked: string[]): s
   return broken;
 }
 
-function due(raw: unknown): number | null {
+function due(raw: unknown, retainUntil?: number | null): number | null {
   if (raw === null || raw === undefined || raw === "") return null;
-  return v.int(raw, "due", 0, MAX_DUE);
+  const time = v.int(raw, "due", 0, MAX_DUE);
+  if (retainUntil != null && time >= retainUntil) throw bad("due_after_retention", "The deadline must precede the class deletion date.");
+  return time;
 }
 
 const finiteInt = (x: unknown, max = 1e12) =>
@@ -198,9 +205,16 @@ export function createClassroom(ctx: ClassroomContext) {
       });
   };
 
+  const school = (req: IncomingMessage) => schoolIdentity(req, config.classroomProxyKey);
+
   function ownerHash(req: IncomingMessage, required: true): string;
   function ownerHash(req: IncomingMessage, required: boolean): string | null;
   function ownerHash(req: IncomingMessage, required: boolean): string | null {
+    const identity = school(req);
+    if (identity) {
+      if (!identity.teacher) throw new HttpError(403, "teacher_required", "Only an instructor can manage a class.");
+      return identity.owner;
+    }
     const h = req.headers["x-forge-owner"];
     const t = Array.isArray(h) ? h[0] : h;
     if (!t) {
@@ -208,7 +222,9 @@ export function createClassroom(ctx: ClassroomContext) {
       return null;
     }
     if (!OWNER_RE.test(t)) throw new HttpError(401, "bad_owner", "malformed owner token");
-    return hashOwner(t);
+    const principal = cs.principal(hashOwner(t));
+    if (!principal) throw new HttpError(401, "revoked_owner", "This teacher key has been replaced.");
+    return principal;
   }
 
   const same = (a: string, b: string) =>
@@ -243,6 +259,7 @@ export function createClassroom(ctx: ClassroomContext) {
     name: c.name,
     joinCode: c.joinCode,
     createdAt: c.createdAt,
+    retainUntil: c.retainUntil ?? null,
     students: Object.keys(c.students).length,
     assignments: cs.assignmentsOf(c.id).length,
   });
@@ -256,6 +273,7 @@ export function createClassroom(ctx: ClassroomContext) {
       instructions: a.instructions,
       due: a.due,
       showResults: a.showResults,
+      privateTests: !!a.privateTests,
       locked: a.locked,
       tests: a.spec.tests.length,
       createdAt: a.createdAt,
@@ -268,10 +286,18 @@ export function createClassroom(ctx: ClassroomContext) {
   const mineView = (a: AssignmentMeta, s: SubmissionMeta | undefined) => {
     if (!s) return null;
     const visible = resultsVisible(a);
-    return { at: s.at, count: s.count, verified: s.verified, result: visible ? s.result : null, resultHidden: !visible };
+    // A named test or per-row verdict can disclose a private answer, even after release.
+    const result = visible && s.result
+      ? a.privateTests
+        ? { score: s.result.score, maxScore: s.result.maxScore, metrics: s.result.metrics, tests: [] }
+        : s.result
+      : null;
+    return { at: s.at, count: s.count, verified: s.verified, result, resultHidden: !visible };
   };
 
   const studentIn = (c: ClassRecord, req: IncomingMessage) => {
+    const identity = school(req);
+    if (identity) return studentId(c.id, identity.device);
     const h = req.headers["x-forge-device"];
     const d = Array.isArray(h) ? h[0] : h;
     try {
@@ -308,6 +334,7 @@ export function createClassroom(ctx: ClassroomContext) {
     limited(creates.take(ctx.clientIp(req)));
     if (cs.classes.size >= L.maxClasses) throw new HttpError(507, "storage_full", "too many classes");
     const name = v.cleanText(body.name, 60) || "Class";
+    const retainUntil = body.retainUntil == null ? null : v.int(body.retainUntil, "retention", now() + 1, MAX_DUE);
     const token = existing ? null : newOwnerToken();
     let id = newClassId();
     while (cs.classes.has(id)) id = newClassId();
@@ -315,6 +342,7 @@ export function createClassroom(ctx: ClassroomContext) {
       id,
       name,
       joinCode: cs.uniqueJoinCode(),
+      retainUntil,
       owner: existing ?? hashOwner(token!),
       createdAt: now(),
       students: {},
@@ -322,6 +350,17 @@ export function createClassroom(ctx: ClassroomContext) {
     await cs.putClass(rec);
     // The token is shown exactly once, to the browser that will keep it.
     return { status: 201, body: { class: classInfo(rec), ...(token ? { ownerToken: token } : {}) } };
+  }
+
+  async function rotateKey(req: IncomingMessage): Promise<Reply> {
+    if (school(req)) throw new HttpError(403, "managed_identity");
+    ownerHash(req, true);
+    const body = await ctx.readJson(req, 1024);
+    if (body.confirm !== true) throw bad("confirm_rotation", "Confirm that the previous teacher key should be revoked.");
+    const token = newOwnerToken();
+    const current = hashOwner(String(req.headers["x-forge-owner"]));
+    if (!await cs.rotate(current, hashOwner(token))) throw new HttpError(404, "not_found");
+    return { status: 200, body: { ownerToken: token } };
   }
 
   function listClasses(req: IncomingMessage): Reply {
@@ -355,6 +394,8 @@ export function createClassroom(ctx: ClassroomContext) {
       throw new HttpError(507, "class_full", `at most ${L.assignmentsPerClass} assignments per class`);
     const title = v.cleanText(body.title, 80);
     if (!title) throw bad("bad_title", "title is required (max 80 chars)");
+    if (body.privateTests !== undefined && typeof body.privateTests !== "boolean") throw bad("bad_private", "privateTests must be a boolean");
+    if (body.privateTests && !ctx.grader) throw new HttpError(409, "grader_required", "Private tests require a server grader.");
     const starter = board(body.starter, L);
     const rec: AssignmentRecord = {
       code: cs.uniqueAssignmentCode(),
@@ -364,8 +405,9 @@ export function createClassroom(ctx: ClassroomContext) {
       starter,
       locked: lockedIds(body.locked, starter),
       spec: testSpec(body.spec),
-      due: due(body.due),
+      due: due(body.due, c.retainUntil),
       showResults: body.showResults !== false,
+      privateTests: body.privateTests === true,
       createdAt: now(),
       updatedAt: now(),
     };
@@ -373,28 +415,65 @@ export function createClassroom(ctx: ClassroomContext) {
     return { status: 201, body: teacherSummary(rec) };
   }
 
+  // A first submission and a rubric edit touch different files. Serialize the whole
+  // read/grade/write operation per assignment, after the request body has arrived.
+  const pendingWrites = new Map<string, Promise<Reply>>();
+  async function writeAssignment(code: string, change: (record: AssignmentRecord) => Promise<Reply>) {
+    const run = async () => change((await cs.getAssignment(code))!);
+    const previous = pendingWrites.get(code);
+    // A rejected edit must not prevent the next student from submitting.
+    const next = previous ? previous.then(run, run) : run();
+    pendingWrites.set(code, next);
+    try {
+      return await next;
+    } finally {
+      if (pendingWrites.get(code) === next) pendingWrites.delete(code);
+    }
+  }
+
   async function updateAssignment(req: IncomingMessage, raw: string): Promise<Reply> {
     const meta = ownAssignment(req, raw);
     const body = await ctx.readJson(req, L.maxCircuitBytes + 200_000);
-    const rec = (await cs.getAssignment(meta.code))!;
-    if (body.title !== undefined) {
-      const title = v.cleanText(body.title, 80);
-      if (!title) throw bad("bad_title", "title is required (max 80 chars)");
-      rec.title = title;
-    }
-    if (body.instructions !== undefined) rec.instructions = v.cleanText(body.instructions, 4_000, true);
-    if (body.starter !== undefined) rec.starter = board(body.starter, L);
-    if (body.locked !== undefined || body.starter !== undefined)
-      rec.locked = lockedIds(body.locked ?? rec.locked.filter((id) => partsOf(rec.starter).some((p) => p.id === id)), rec.starter);
-    if (body.spec !== undefined) rec.spec = testSpec(body.spec);
-    if (body.due !== undefined) rec.due = due(body.due);
-    if (body.showResults !== undefined) {
-      if (typeof body.showResults !== "boolean") throw bad("bad_showResults", "showResults must be a boolean");
-      rec.showResults = body.showResults;
-    }
-    rec.updatedAt = now();
-    await cs.putAssignment(rec);
-    return { status: 200, body: teacherSummary(rec) };
+    return writeAssignment(meta.code, async (current) => {
+      const rec = { ...current };
+      if (body.privateTests !== undefined && body.privateTests !== !!current.privateTests)
+        throw new HttpError(409, "privacy_locked", "Create a new assignment to change test visibility.");
+      if (body.title !== undefined) {
+        const title = v.cleanText(body.title, 80);
+        if (!title) throw bad("bad_title", "title is required (max 80 chars)");
+        rec.title = title;
+      }
+      if (body.instructions !== undefined) rec.instructions = v.cleanText(body.instructions, 4_000, true);
+      if (body.starter !== undefined) rec.starter = board(body.starter, L);
+      if (body.locked !== undefined || body.starter !== undefined)
+        rec.locked = lockedIds(body.locked ?? rec.locked.filter((id) => partsOf(rec.starter).some((p) => p.id === id)), rec.starter);
+      if (body.spec !== undefined) rec.spec = testSpec(body.spec);
+      if (body.due !== undefined) rec.due = due(body.due, cs.classes.get(rec.classId)?.retainUntil);
+      if (body.showResults !== undefined) {
+        if (typeof body.showResults !== "boolean") throw bad("bad_showResults", "showResults must be a boolean");
+        rec.showResults = body.showResults;
+      }
+      if (
+        cs.submissionsOf(rec.code).size > 0 &&
+        (!isDeepStrictEqual(rec.spec, current.spec) ||
+          !isDeepStrictEqual(rec.starter, current.starter) ||
+          !isDeepStrictEqual(new Set(rec.locked), new Set(current.locked)))
+      ) {
+        throw new HttpError(
+          409,
+          "rubric_locked",
+          "Students have already submitted work. Create a new assignment to change the tests, starter board or locked parts.",
+        );
+      }
+      if (cs.submissionsOf(rec.code).size > 0) {
+        rec.starter = current.starter;
+        rec.locked = current.locked;
+        rec.spec = current.spec;
+      }
+      rec.updatedAt = now();
+      await cs.putAssignment(rec);
+      return { status: 200, body: teacherSummary(rec) };
+    });
   }
 
   async function getAssignment(req: IncomingMessage, raw: string): Promise<Reply> {
@@ -411,7 +490,9 @@ export function createClassroom(ctx: ClassroomContext) {
         className: c.name,
         starter: rec.starter,
         locked: rec.locked,
-        spec: rec.spec,
+        spec: rec.privateTests ? null : rec.spec,
+        privateTests: !!rec.privateTests,
+        retainUntil: c.retainUntil ?? null,
         due: rec.due,
         showResults: rec.showResults,
         open: rec.due === null || now() <= rec.due,
@@ -433,7 +514,7 @@ export function createClassroom(ctx: ClassroomContext) {
 
   async function join(req: IncomingMessage): Promise<Reply> {
     const body = await ctx.readJson(req, 1_024);
-    const dev = hashDevice(v.device(body.device));
+    const dev = school(req)?.device ?? hashDevice(v.device(body.device));
     const name = studentName(body.name);
     const raw = typeof body.code === "string" ? body.code.trim().toUpperCase() : "";
     const id = JOIN_RE.test(raw) ? cs.joinCodes.get(raw) : undefined;
@@ -457,44 +538,57 @@ export function createClassroom(ctx: ClassroomContext) {
   async function submit(req: IncomingMessage, raw: string): Promise<Reply> {
     const code = assignmentCode(raw);
     const body = await ctx.readJson(req, L.maxCircuitBytes + 8_192);
-    const dev = hashDevice(v.device(body.device));
+    const dev = school(req)?.device ?? hashDevice(v.device(body.device));
     const name = studentName(body.name);
     limited(submits.take(dev));
-    const rec = (await cs.getAssignment(code))!;
-    if (rec.due !== null && now() > rec.due)
-      throw new HttpError(409, "past_due", "the due date has passed");
-    const project = board(body.project, L);
-    const c = cs.classes.get(rec.classId)!;
-    const sid = studentId(c.id, dev);
-    const prev = cs.submissionsOf(code).get(sid);
-    if (!prev && cs.submissionCount >= L.maxSubmissions)
-      throw new HttpError(507, "storage_full", "submissions are full");
-    await enrol(c, dev, name);
+    const receivedAt = now();
+    return writeAssignment(code, async (rec) => {
+      if (rec.due !== null && receivedAt > rec.due)
+        throw new HttpError(409, "past_due", "the due date has passed");
+      if (rec.privateTests && !ctx.grader) throw new HttpError(503, "grader_required", "Private grading is unavailable. Try again later.");
+      const project = board(body.project, L);
+      const c = cs.classes.get(rec.classId)!;
+      const sid = studentId(c.id, dev);
+      const prev = cs.submissionsOf(code).get(sid);
+      if (!prev && cs.submissionCount >= L.maxSubmissions)
+        throw new HttpError(507, "storage_full", "submissions are full");
+      await enrol(c, dev, name);
 
-    let result: GradeSummary | null;
-    let verified = false;
-    if (ctx.grader) {
-      verified = true;
-      try {
-        const graded = await ctx.grader(
-          { main: project.root, circuits: project.circuits, name: rec.title },
-          rec.spec,
-          { locked: rec.locked, starter: { main: rec.starter.root, circuits: rec.starter.circuits } },
-        );
-        result = summarise(graded, rec.spec);
-      } catch {
-        result = summarise({ score: 0, error: "grade_failed" }, rec.spec);
+      let result: GradeSummary | null;
+      let verified = false;
+      let simulatorVersion: string | undefined;
+      if (ctx.grader) {
+        try {
+          const graded = await ctx.grader(
+            { main: project.root, circuits: project.circuits, name: rec.title },
+            rec.spec,
+            { locked: rec.locked, starter: { main: rec.starter.root, circuits: rec.starter.circuits } },
+          );
+          result = summarise(graded, rec.spec);
+          verified = true;
+          if (v.isRecord(graded) && typeof graded.simulatorVersion === "string") {
+            simulatorVersion = v.cleanText(graded.simulatorVersion, 100);
+          }
+        } catch {
+          // An infrastructure failure must never replace a student's earlier valid grade.
+          throw new HttpError(503, "grade_failed", "The grader could not check this board. Your previous submission is unchanged.");
+        }
+      } else {
+        // No grader on this server: keep what the browser measured, clearly marked as unverified.
+        result = body.claimed === undefined ? null : summarise(body.claimed, rec.spec);
       }
-    } else {
-      // No grader on this server: keep what the browser measured, clearly marked as unverified.
-      result = body.claimed === undefined ? null : summarise(body.claimed, rec.spec);
-    }
-    const broken = brokenLocks(rec.starter, project, rec.locked);
-    if (result && broken.length) result = { ...result, score: 0, lockedBroken: broken };
+      if (result?.error === "budget")
+        throw new HttpError(503, "grade_budget", "The simulator reached its work limit. This attempt is inconclusive and your previous submission is unchanged.");
+      const broken = brokenLocks(rec.starter, project, rec.locked);
+      if (result && broken.length) result = { ...result, score: 0, lockedBroken: broken };
 
-    const sub = { sid, name, at: now(), count: (prev?.count ?? 0) + 1, verified, result, project };
-    await cs.putSubmission(code, sub);
-    return { status: 200, body: { submission: mineView(rec, sub) } };
+      const sub = {
+        sid, name, at: receivedAt, count: (prev?.count ?? 0) + 1, verified, result, project,
+        testVersion: testVersion(rec), ...(simulatorVersion && { simulatorVersion }),
+      };
+      await cs.putSubmission(code, sub);
+      return { status: 200, body: { submission: mineView(rec, sub) } };
+    });
   }
 
   function submissions(req: IncomingMessage, raw: string): Reply {
@@ -505,7 +599,8 @@ export function createClassroom(ctx: ClassroomContext) {
       .map(([sid, s]) => {
         const sub = subs.get(sid);
         return sub
-          ? { sid, name: sub.name || s.name, at: sub.at, count: sub.count, verified: sub.verified, result: sub.result }
+          ? { sid, name: sub.name || s.name, at: sub.at, count: sub.count, verified: sub.verified, result: sub.result,
+              testVersion: sub.testVersion, simulatorVersion: sub.simulatorVersion }
           : { sid, name: s.name, at: null, count: 0, verified: false, result: null };
       })
       .sort((x, y) => x.name.localeCompare(y.name) || x.sid.localeCompare(y.sid));
@@ -529,6 +624,24 @@ export function createClassroom(ctx: ClassroomContext) {
     const rec = await cs.getSubmission(a.code, rawSid);
     if (!rec) throw new HttpError(404, "not_found");
     return { status: 200, body: rec };
+  }
+
+  async function replay(req: IncomingMessage, raw: string, sid: string): Promise<Reply> {
+    const meta = ownAssignment(req, raw);
+    if (!SID_RE.test(sid)) throw new HttpError(404, "not_found");
+    const record = await cs.getSubmission(meta.code, sid);
+    if (!record) throw new HttpError(404, "not_found");
+    const assignment = (await cs.getAssignment(meta.code))!;
+    if (!record.verified || !record.simulatorVersion || record.testVersion !== testVersion(assignment))
+      throw new HttpError(409, "missing_evidence", "No verified rubric and simulator version are available for this attempt.");
+    const { spec, starter, locked } = assignment;
+    return {
+      status: 200,
+      body: {
+        format: REPLAY_FORMAT, simulatorVersion: record.simulatorVersion, projectVersion: contentVersion(record.project),
+        testVersion: record.testVersion, spec, starter, locked, project: record.project, result: record.result,
+      },
+    };
   }
 
   function exportCsv(req: IncomingMessage, raw: string): Reply {
@@ -570,10 +683,17 @@ export function createClassroom(ctx: ClassroomContext) {
 
   /* ----- Dispatch: /api/classes…, /api/assignments…, /api/join ----- */
 
-  async function route(method: string, parts: string[], req: IncomingMessage): Promise<Reply | null> {
+  async function dispatch(method: string, parts: string[], req: IncomingMessage): Promise<Reply | null> {
+    const identity = school(req);
+    if (identity && req.headers.origin && (config.corsOrigins === "*" || !config.corsOrigins.includes(req.headers.origin))) {
+      throw new HttpError(403, "origin_denied");
+    }
     const [, a, b, c, d] = parts;
     if (parts.length > 5) return null;
     if (a === "classes") {
+      if (b === "session" && !c && method === "GET")
+        return { status: 200, body: { managed: !!identity, teacher: identity?.teacher ?? true } };
+      if (b === "rotate-key" && !c && method === "POST") return rotateKey(req);
       if (!b && method === "POST") return createClass(req);
       if (!b && method === "GET") return listClasses(req);
       if (b && !c && method === "GET") return getClass(req, b);
@@ -590,15 +710,44 @@ export function createClassroom(ctx: ClassroomContext) {
       if (c === "submit" && !d && method === "POST") return submit(req, b);
       if (c === "mine" && !d && method === "GET") return getMine(req, b);
       if (c === "submissions" && !d && method === "GET") return submissions(req, b);
+      if (c === "replay" && d && method === "GET") return replay(req, b, d);
       if (c === "submissions" && d && method === "GET") return submission(req, b, d);
       if (c === "export.csv" && !d && method === "GET") return exportCsv(req, b);
     }
     return null;
   }
 
+  // Honor the teacher's retention date even without a new request. Wait for
+  // pending writers and pause new requests before retiring a class on disk.
+  const active = new Set<Promise<Reply | null>>();
+  let purging: Promise<void> | undefined;
+  function sweep() {
+    if (purging) return purging;
+    if (now() < cs.nextExpiration) return;
+    purging = Promise.allSettled(active).then(() => cs.expire(now())).finally(() => { purging = undefined; });
+    return purging;
+  }
+  async function route(method: string, parts: string[], req: IncomingMessage) {
+    if (purging || now() >= cs.nextExpiration) await sweep();
+    const task = dispatch(method, parts, req);
+    active.add(task);
+    try { return await task; }
+    finally { active.delete(task); }
+  }
+  let timer: ReturnType<typeof setInterval> | undefined;
   return {
     route,
-    load: () => cs.load(),
+    async load() {
+      await cs.load();
+      await sweep();
+      timer = setInterval(() => { void sweep()?.catch(() => console.error("Classroom expiration failed. Retrying in one minute.")); }, 60_000);
+      timer.unref();
+    },
+    async close() {
+      clearInterval(timer);
+      await Promise.allSettled(active);
+      await purging;
+    },
     data: cs,
   };
 }

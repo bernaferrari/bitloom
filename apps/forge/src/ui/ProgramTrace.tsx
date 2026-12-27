@@ -1,3 +1,4 @@
+import { useLabText } from "./labText";
 import { useState } from "react";
 
 export function ProgramTrace({
@@ -11,6 +12,7 @@ export function ProgramTrace({
   highlight: number | null;
   seek: (target: number) => void;
 }) {
+  const { say } = useLabText();
   const [preview, setPreview] = useState<number | null>(null);
   const last = addresses.length - 1;
   if (last < 1) return null;
@@ -25,14 +27,14 @@ export function ProgramTrace({
   return (
     <div data-program-trace="">
       <div data-trace-heading="">
-        <span>Replay</span>
+        <span>{say("Replay")}</span>
         <code>
           Cycle {target} · PC {address}
         </code>
       </div>
       <div
         data-trace-plot=""
-        title="Drag to replay from reset. Use the arrow keys to step through the trace."
+        title={say("Drag to replay from reset. Use the arrow keys to step through the trace.")}
       >
         <svg viewBox="0 0 240 57" preserveAspectRatio="none" aria-hidden="true">
           <path d="M6 8H234M6 28H234M6 48H234" stroke="var(--line)" strokeDasharray="2 3" />
@@ -40,8 +42,7 @@ export function ProgramTrace({
             <polyline points={points.join(" ")} stroke="var(--line-2)" />
             <polyline points={points.slice(0, position + 1).join(" ")} stroke="var(--accent)" />
           </g>
-          {last < 40 &&
-            addresses.map((pc, i) => (
+          {last < 40 && addresses.map((pc, i) => (
               <path key={i} d={"M" + x(i) + " 54v3"} stroke="var(--text-3)" strokeOpacity=".46" />
             ))}
           {addresses.map((pc, i) =>
@@ -78,11 +79,11 @@ export function ProgramTrace({
         </svg>
         <input
           type="range"
-          aria-label="Replay from reset to cycle"
+          aria-label={say("Replay from reset to cycle")}
           min={0}
           max={last}
           value={position}
-          aria-valuetext={"Cycle " + position + ", PC " + addresses[position]}
+          aria-valuetext={say("Cycle {position}, PC {n}", { position, n: addresses[position] })}
           onPointerMove={(e) => {
             if (e.pointerType === "touch") return;
             const rect = e.currentTarget.getBoundingClientRect();

@@ -1,9 +1,10 @@
+import { junctionExamples, type StateCount } from "./labMarkers";
 import { tx, type Locale } from "../i18n";
 import type { Circuit, Part, Project } from "../model/types";
 import { uid } from "../state/store";
 
-export type StateCount = 5 | 10 | 20;
-export const junctionExamples = new WeakMap<Project, { count: StateCount; flat: boolean }>();
+export type { StateCount } from "./labMarkers";
+export { junctionExamples } from "./labMarkers";
 
 // Each character is one clock interval. Two red lights separate changes of direction
 // on the longer cycles. A car can shorten the main green and extend the side green.

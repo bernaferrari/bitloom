@@ -21,7 +21,7 @@ export interface CircuitPins {
   unlabeled: { in: number; out: number };
 }
 
-function widthOf(part: Part, dir: "in" | "out"): number {
+export function pinWidth(part: Part, dir: "in" | "out" = LIBRARY[part.kind]?.boundary === "input" ? "in" : "out"): number {
   const def = LIBRARY[part.kind];
   const pins = def?.geom(propsOf(part)).pins ?? [];
   return pins.find((p) => p.dir === (dir === "in" ? "out" : "in"))?.width ?? 1;
@@ -39,7 +39,7 @@ export function circuitPins(circuit: Circuit): CircuitPins {
       result.unlabeled[dir]++;
       continue;
     }
-    (dir === "in" ? result.inputs : result.outputs).push({ label, part, dir, width: widthOf(part, dir) });
+    (dir === "in" ? result.inputs : result.outputs).push({ label, part, dir, width: pinWidth(part, dir) });
   }
   return result;
 }

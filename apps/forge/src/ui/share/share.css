@@ -64,9 +64,21 @@
   border-radius: var(--radius-sm);
   background: var(--panel-2);
   color: var(--text-2);
-  font: 400 var(--text-xs) var(--mono);
+  font: 400 16px var(--mono);
   text-overflow: ellipsis;
 }
+.cs-share-preview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--accent-2);
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+}
+.cs-share-preview:hover { background: var(--accent-bg); }
+.cs-share-preview:focus-visible { outline: none; box-shadow: var(--focus); }
 .cs-share-url:focus-visible { outline: none; border-color: var(--accent); box-shadow: var(--focus); }
 .cs-share-url[aria-busy="true"] { color: var(--text-3); font-family: var(--font); }
 .btn.cs-share-copy,
@@ -186,9 +198,7 @@
   border: 1px solid var(--line-2);
   border-radius: 4px;
   color: var(--text-2);
-  font: 500 11px var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 500 12px var(--font);
 }
 .cs-share-kind-verdict { display: none; }
 .cs-share-dot { color: var(--text-3); }
@@ -253,6 +263,8 @@
   box-shadow: var(--shadow-2);
   color: var(--text);
 }
+/* Canvas2D reserves the expanded height on narrow boards. */
+.cs-share-goal:not([data-art-goal]) { max-height: min(50%, 400px); }
 .editor[data-pro-panels="open"] .cs-share-goal { left: auto; right: 16px; }
 .cs-share-goal-head { display: flex; align-items: center; gap: 10px; }
 .cs-share-goal-mark {
@@ -306,6 +318,18 @@
 .cs-share-goal-table td[data-high] { color: var(--sig-high); font-weight: 600; }
 .cs-share-goal-table .cs-share-goal-split { border-left: 1px solid var(--line-2); }
 .cs-share-goal-table tbody tr { cursor: pointer; }
+.cs-share-goal-table tbody tr:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; }
+.cs-share-goal-table td:first-child { padding: 0; }
+.cs-share-goal-table td button {
+  width: 100%;
+  min-height: 32px;
+  font: inherit;
+  color: inherit;
+}
+@media (pointer: coarse) {
+  .cs-share-goal-table td button { min-height: 44px; min-width: 44px; }
+}
+.cs-share-goal-table td del { color: var(--text-2); margin-right: 6px; }
 .cs-share-goal-table tbody tr:hover td { background: var(--panel-2); }
 .cs-share-goal-table tbody tr[data-live] td { background: var(--accent-bg); }
 .cs-share-goal-verdict { color: var(--text-3); }

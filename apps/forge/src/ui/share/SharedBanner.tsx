@@ -8,7 +8,7 @@ import { remixShared } from "../../state/shareSession";
 import type { SharedView } from "../../state/share";
 import { circuitTiming, formatPs } from "../../sim/timing";
 import { circuitArea, formatArea } from "../../sim/area";
-import { startLevel } from "../LevelPanel";
+import { startLevel } from "../../state/startLevel";
 import { I, Logo } from "../icons";
 import { useT } from "../useT";
 import { shareText, type ShareCopyKey } from "./shareCopy";

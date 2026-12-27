@@ -1,4 +1,4 @@
-import { mask, type PinDir } from "../model/library";
+import type { PinDir } from "../model/library";
 import type { Engine } from "./engine";
 
 export const WATCH_LIMIT = 12;
@@ -10,7 +10,7 @@ export interface SignalWatch {
   dir: PinDir;
   label: string;
 }
-export interface WatchedValue { v: number; u: number; width: number; available: boolean }
+export type WatchedValue = ReturnType<Engine["value"]> & { width: number; available: boolean };
 export interface WatchObservation { sequence: number; tick: number; wave: number; values: WatchedValue[] }
 
 const watchId = (watch: SignalWatch) => `${watch.rootId}:${watch.key}:${watch.dir}:${watch.pinId}`;
@@ -28,7 +28,8 @@ export function readWatch(engine: Engine, watch: SignalWatch): WatchedValue {
   const net = (watch.dir === "in" ? node.ins : node.outs)[index]!;
   if (net >= 0) return { ...engine.value(net, width), width, available: true };
   const pull = node.pulls[index];
-  return { v: pull ?? 0, u: pull === undefined ? mask(width) : 0, width, available: true };
+  if (pull === undefined) return { ...engine.value(-1, width), width, available: true };
+  return { v: pull, u: 0, width, available: true };
 }
 
 type WatchPersistence = Pick<Storage, "getItem" | "setItem">;
@@ -87,7 +88,9 @@ export class SignalWatchRecorder {
     const values = this.watches.map((watch) => readWatch(this.engine, watch));
     if (previous && this.engine.ticks === previous.tick && this.engine.waves === previous.wave && values.every((value, index) => {
       const before = previous.values[index];
-      return before && value.v === before.v && value.u === before.u && value.width === before.width && value.available === before.available;
+      return before && value.v === before.v && value.u === before.u &&
+        value.high === before.high && value.highU === before.highU && value.z === before.z &&
+        value.width === before.width && value.available === before.available;
     })) return;
     this.history.push({ sequence: ++this.sequence, tick: this.engine.ticks, wave: this.engine.waves, values });
     if (this.history.length > WATCH_HISTORY_LIMIT) this.history.splice(0, this.history.length - WATCH_HISTORY_LIMIT);

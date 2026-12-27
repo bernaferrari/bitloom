@@ -1,17 +1,23 @@
+import { frames, renderFrame } from "../game/pixelTrace";
+import { isStarCatch, isPipelineCpu, isMipsDatapath } from "../game/machineIdentity";
+import { isRV } from "../game/rvProgram";
 import { liveSessionUndo, liveSessionWritable } from "../multiplayer/active";
 import { restoreLegacyGateSymbols } from "../model/gateCircuit";
 import { isDuo } from "../game/duoPrograms";
 import { duoTrace } from "../game/duoTrace";
-import { sameElectrics } from "../sim/electrics";
+import { electricalRevision, type ElectricalRevision } from "../sim/electrics";
 import { LIBRARY, chipBoundary, partGeom } from "../model/library";
-import { partBounds, placedPins } from "../model/geometry";
+import { partBounds } from "../model/geometry";
+import { CHIP_COLORS, extractChip, movePin, setPartProperty, updateChipInterface } from "../model/chipEdit";
+export { CHIP_COLORS, staysOutsideChip } from "../model/chipEdit";
 import type { Circuit, Part, PinRef, Project, Rot, Vec, ViewMode, Wire } from "../model/types";
 import { Engine } from "../sim/engine";
 import { createStore, uid } from "./store";
 import { detectLocale, tx, type Locale } from "../i18n";
 import { captureSelection, preparePaste, pasteWouldRecurse, type SelectionClipboard } from "./clipboard";
 import { recursivePasteWarning } from "./clipboardCopy";
-import { assessConnection, samePin, type ConnectionRef } from "../model/connection";
+import { samePin, type ConnectionRef } from "../model/connection";
+import { wireEdit, type WireEdit, type WireHandle } from "../model/wireEdit";
 import { firstInstancePath, simulationContext } from "../model/circuitNavigation";
 import { clearOffset, settleDrop, takenBoxes } from "../canvas/freeSpot";
 import { signalWires, withWireTags, type WireTag } from "../model/wireTags";
@@ -60,7 +66,9 @@ export interface EditorState {
   toasts: Toast[];
   past: Project[];
   future: Project[];
-  screen: "home" | "editor" | "course" | "research" | "journey" | "programs" | "teach" | "help" | "repair" | "machine";
+  screen: "campaign" | "home" | "editor" | "course" | "research" | "journey" | "programs" | "teach" | "help" | "library" | "repair" | "machine";
+  campaignStage?: string;
+  focusRecentProjects?: boolean;
   cartridge?:string;
   machineMode?: "code" | "loops" | "art" | "level" | "repair" | "play" | "test" | "programs";
   repairRun?: string;
@@ -94,8 +102,6 @@ export interface Placing {
   chip?: string;
   rot: Rot;
 }
-
-export const CHIP_COLORS = ["#7c5cff", "#ff6b9d", "#2dd4bf", "#f59e0b", "#60a5fa", "#a3e635", "#f472b6", "#fb7185"];
 
 export function emptyCircuit(name = "Main"): Circuit {
   return { id: uid("c_"), name, parts: [], wires: [], notes: [] };
@@ -157,16 +163,23 @@ export const engine = new Engine(timeline);
 
 /* ---------- Engine sync ---------- */
 
-let compiledFor: { project: Project | null; active: string; root: string; instances: readonly string[] } = { project: null, active: "", root: "", instances: [] };
+let compiledFor: { project: Project | null; revision?: ElectricalRevision; active: string; root: string; instances: readonly string[] } = { project: null, active: "", root: "", instances: [] };
 editor.subscribe(() => {
   const s = editor.get();
   if (s.project !== compiledFor.project || s.active !== compiledFor.active || s.instanceTrail !== compiledFor.instances) {
     const context = simulationContext(s.project, s.active, s.trail, s.instanceTrail);
     // moving or re-routing things doesn't change what the circuit computes: skip the recompile
-    const same = s.project.id === compiledFor.project?.id && context.root === compiledFor.root && sameElectrics(compiledFor.project, s.project);
-    compiledFor = { project: s.project, active: s.active, root: context.root, instances: s.instanceTrail };
+    const revision = electricalRevision(s.project, compiledFor.project);
+    const same = context.root === compiledFor.root && revision === compiledFor.revision;
+    compiledFor = { revision, project: s.project, active: s.active, root: context.root, instances: s.instanceTrail };
     if (!same) {
       engine.compile(s.project, context.root);
+      // Never carry stale register or RAM contents across a CPU edit or undo.
+      if (context.root === s.project.main && (isMipsDatapath(s.project) || isPipelineCpu(s.project))) engine.reset();
+      // Undo and redo restore the recorded project, but the framebuffer
+      // belongs to the live engine and must be rebuilt from that program.
+      if (context.root === s.project.main && frames.has(s.project) && !isStarCatch(s.project))
+        renderFrame(s.project, engine);
       // The concurrency trace is a replay from reset. Retaining RAM or
       // registers across ROM edits (including undo) mixes two different runs.
       if (context.root === s.project.main && isDuo(s.project)) {
@@ -197,7 +210,9 @@ const HISTORY = 200;
 export function commit(fn: (c: Circuit, p: Project) => Circuit | Project, opts: { selection?: string[] } = {}) {
   if (!liveSessionWritable()) return;
   const s = editor.get();
-  const res = fn(s.project.circuits[s.active]!, s.project);
+  const circuit = activeCircuit(s);
+  const res = fn(circuit, s.project);
+  if (res === s.project || res === circuit) return;
   const next = "circuits" in res ? { ...res, updatedAt: Date.now() } : withCircuit(s.project, s.active, () => res);
   if (next === s.project) return;
   editor.set({
@@ -263,11 +278,20 @@ export function cancelGesture(): boolean {
  */
 export const historyEvent = { seq: 0, kind: null as "undo" | "redo" | null };
 
+function restorePipelineCycle(previous: EditorState, cycle:number) {
+  const {project,active} = editor.get();
+  if (engine.ticks || !cycle || cycle>2048 || previous.project.id!==project.id ||
+    active!==project.main || previous.active!==previous.project.main ||
+    !isRV(project) || !isPipelineCpu(project)) return;
+  engine.runEdges(cycle*2-1);
+}
+
 export function undo() {
   if (liveSessionUndo()) return;
   const s = editor.get();
   const prev = s.past[s.past.length - 1];
   if (!prev) return;
+  const cycle = clockCycles();
   historyEvent.seq++;
   historyEvent.kind = "undo";
   editor.set({
@@ -276,6 +300,7 @@ export function undo() {
     future: [s.project, ...s.future],
     ...historyNavigation(s, prev),
   });
+  restorePipelineCycle(s,cycle);
 }
 
 export function redo() {
@@ -283,6 +308,7 @@ export function redo() {
   const s = editor.get();
   const next = s.future[0];
   if (!next) return;
+  const cycle = clockCycles();
   historyEvent.seq++;
   historyEvent.kind = "redo";
   editor.set({
@@ -291,6 +317,7 @@ export function redo() {
     past: [...s.past, s.project],
     ...historyNavigation(s, next),
   });
+  restorePipelineCycle(s,cycle);
 }
 
 /** Undo can remove the chip being inspected, or the placement that led into it. */
@@ -342,12 +369,10 @@ export function addPartConnected(kind: string, x: number, y: number, props: Part
   const state = editor.get();
   const circuit = activeCircuit(state);
   const part = createPart(kind, x, y, props, connection.rot ?? 0, circuit);
-  let next = { ...circuit, parts: [...circuit.parts, part] };
-  const assessment = assessConnection(state.project, next, connection.from, { part: part.id, pin: connection.pin });
-  if (assessment.ok && assessment.from && assessment.to) {
-    const wire: Wire = { id: uid("w_"), from: assessment.from.ref, to: assessment.to.ref, ...(connection.via ? { via: connection.via } : {}) };
-    next = { ...next, wires: [...next.wires.filter((existing) => !samePin(existing.to, wire.to)), wire] };
-  }
+  const placed = { ...circuit, parts: [...circuit.parts, part] };
+  const { circuit: next, assessment } = wireEdit(state.project, placed, {
+    kind: "connect", a: connection.from, b: { part: part.id, pin: connection.pin }, via: connection.via,
+  }, () => uid("w_"));
   commit(() => next, { selection: [part.id] });
   return { part, assessment };
 }
@@ -431,7 +456,7 @@ export function changeKind(partId: string, kind: string) {
     if (!from || !to) continue;
     wires.push(from === w.from && to === w.to ? w : withVia({ ...w, from, to }, undefined));
   }
-  commit((c) => ({ ...c, parts: c.parts.map((p) => (p.id === partId ? next : p)), wires }));
+  commit((c, project) => updateChipInterface(project, c, { ...c, parts: c.parts.map((p) => (p.id === partId ? next : p)), wires }));
   return true;
 }
 
@@ -439,32 +464,44 @@ export function addChip(circuitId: string, x: number, y: number) {
   return addPart("chip", x, y, { circuit: circuitId });
 }
 
-/** Connect two pins; direction is normalised so wires always run output → input. */
-export function connect(a: PinRef & { dir: "in" | "out" }, b: PinRef & { dir: "in" | "out" }) {
-  const s = editor.get();
-  const assessment = assessConnection(s.project, activeCircuit(s), a, b);
-  const { from, to, existing } = assessment;
-  if (!assessment.ok || !from || !to) return false;
-  if (assessment.status === "already-connected") return true;
-  const wire: Wire = existing ?? { id: uid("w_"), from: from.ref, to: to.ref };
-  commit((c) => ({
-    ...c,
-    wires: [...c.wires.filter((w) => !samePin(w.to, to.ref)), wire],
-  }));
+/** All projections commit against the same revision and create one history entry. */
+function applyWireEdit(edit: WireEdit) {
+  if (!liveSessionWritable()) return false;
+  const state = editor.get();
+  const before = activeCircuit(state);
+  const { circuit, assessment } = wireEdit(state.project, before, edit, () => uid("w_"));
+  if (before === circuit) return edit.kind === "connect" && assessment.ok;
+  commit(() => circuit);
   return true;
+}
+
+/** Connect two pins; direction is normalised so wires always run output → input. */
+export function connect(a: ConnectionRef, b: ConnectionRef) {
+  return applyWireEdit({ kind: "connect", a, b });
 }
 
 /** Add an input to an existing signal without replacing its other destinations. */
 export function connectWireBranch(wireId: string, input: PinRef, via: Vec[]) {
-  const s = editor.get(), circuit = activeCircuit(s);
-  const source = circuit.wires.find((wire) => wire.id === wireId);
-  if (!source) return false;
-  const assessment = assessConnection(s.project, circuit, source.from, input);
-  if (!assessment.ok || assessment.to?.ref.part !== input.part || assessment.to.ref.pin !== input.pin) return false;
-  if (assessment.status === "already-connected") return true;
-  const wire: Wire = { id: uid("w_"), from: { ...source.from }, to: { ...input }, via: via.map((point) => ({ ...point })) };
-  commit((c) => ({ ...c, wires: [...c.wires.filter((existing) => !samePin(existing.to, input)), wire] }));
-  return true;
+  const source = activeCircuit().wires.find((wire) => wire.id === wireId);
+  return !!source && applyWireEdit({ kind: "connect", a: source.from, b: input, via });
+}
+
+export interface WireDrag {
+  /** Captured at pointer down. A replacement document invalidates the target. */
+  origin: Circuit;
+  from: PinRef;
+  target: PinRef | null;
+  reattach?: WireHandle;
+}
+
+/** No document mutation during preview. Null targets cancel, including lost pointers. */
+export function dropWire(drag: WireDrag, via?: Vec[]) {
+  const { origin, from, target, reattach } = drag;
+  if (!target || activeCircuit() !== origin) return false;
+  if (!reattach) return applyWireEdit({ kind: "connect", a: from, b: target, via });
+  const wire = origin.wires.find((wire) => wire.id === reattach.wire);
+  if (!wire || !samePin(wire[reattach.end === "to" ? "from" : "to"], from)) return false;
+  return reconnectWire(wire.id, from, target);
 }
 
 /** Store (or clear, with undefined) a wire's manual route as one undo step. */
@@ -505,19 +542,14 @@ function withVia(w: Wire, via: Wire["via"]): Wire {
  * The manual route is dropped (it belonged to the old pins). An input keeps a single driver.
  */
 export function reattachWire(id: string, end: "from" | "to", pin: PinRef) {
-  const w = activeCircuit().wires.find(x => x.id === id);
-  return !!w && reconnectWire(id, end === "from" ? pin : w.from, end === "to" ? pin : w.to);
+  const origin = activeCircuit();
+  const wire = origin.wires.find((wire) => wire.id === id);
+  return !!wire && dropWire({ origin, from: wire[end === "from" ? "to" : "from"], target: pin, reattach: { wire: id, end } });
 }
 
-/** Reconnect either or both ends atomically, retaining the wire's identity and one Undo step. */
+/** Reconnect either or both ends atomically, retaining the wire identity and one Undo step. */
 export function reconnectWire(id: string, from: PinRef, to: PinRef) {
-  const s = editor.get(), c = activeCircuit(s), w = c.wires.find(x => x.id === id);
-  if (!w || (samePin(w.from, from) && samePin(w.to, to))) return false;
-  const assessment = assessConnection(s.project, c, from, to, { ignoreWireId: id });
-  if (!assessment.ok || !assessment.from || !assessment.to) return false;
-  const next: Wire = withVia({ ...w, from: assessment.from.ref, to: assessment.to.ref }, undefined);
-  commit(c => ({ ...c, wires: c.wires.filter(x => x.id === id || !samePin(x.to, next.to)).map(x => x.id === id ? next : x) }));
-  return true;
+  return applyWireEdit({ kind: "reconnect", wire: id, a: from, b: to });
 }
 
 const shiftVia = (via: Wire["via"], dx: number, dy: number) => via?.map((p) => ({ x: p.x + dx, y: p.y + dy }));
@@ -545,7 +577,7 @@ export function deleteSelection() {
   const c = activeCircuit(s);
   const locked = new Set(c.parts.filter((p) => p.locked).map((p) => p.id));
   commit(
-    (c) => ({
+    (c, project) => updateChipInterface(project, c, {
       ...c,
       parts: c.parts.filter((p) => !sel.has(p.id) || locked.has(p.id)),
       notes: c.notes.filter((n) => !sel.has(n.id)),
@@ -572,39 +604,20 @@ export function rotateSelection(dir: 1 | -1 = 1) {
   }));
 }
 
+export function setProperties(ids: ReadonlySet<string>, key: string, value: number | string | boolean) {
+  commit((circuit, project) => setPartProperty(project, circuit, ids, key, value));
+}
+
 export function setProp(partId: string, key: string, value: number | string | boolean) {
-  commit((c, project) => ({
-    ...c,
-    parts: c.parts.map((p) => {
-      if (p.id !== partId) return p;
-      const next = { ...p, props: { ...p.props, [key]: value } };
-      // Resize a switch bank around its contact, keeping the wire and
-      // manual waypoints in place even on a rotated part.
-      if (p.kind === "const" && (key === "display" || key === "bits")) {
-        const before = placedPins(p, project)[0]!.pos;
-        const after = placedPins(next, project)[0]!.pos;
-        next.x += before.x - after.x;
-        next.y += before.y - after.y;
-      }
-      return next;
-    }),
-  }));
-  pruneDanglingWires();
+  setProperties(new Set([partId]), key, value);
+}
+
+export function moveChipPin(side: "inputs" | "outputs", index: number, direction: -1 | 1) {
+  commit((circuit) => movePin(circuit, side, index, direction));
 }
 
 export function setLabel(partId: string, label: string) {
   commit((c) => ({ ...c, parts: c.parts.map((p) => (p.id === partId ? { ...p, label } : p)) }));
-}
-
-export function pruneDanglingWires() {
-  const s = editor.get();
-  const c = activeCircuit(s);
-  const pins = new Map(c.parts.map((p) => [p.id, new Set(partGeom(p, s.project).pins.map((x) => x.id))]));
-  const ok = (r: PinRef) => pins.get(r.part)?.has(r.pin);
-  const wires = c.wires.filter((w) => ok(w.from) && ok(w.to));
-  if (wires.length !== c.wires.length) {
-    editor.set({ project: withCircuit(s.project, s.active, (c) => ({ ...c, wires })) });
-  }
 }
 
 /* ---------- Clipboard ---------- */
@@ -717,142 +730,19 @@ export function setNoteText(id: string, text: string) {
 
 /* ---------- Chips ---------- */
 
-/**
- * Switches, buttons, clocks, lights and displays are how you drive and read a chip, so they stay on the
- * board when a selection becomes a chip: the chip gets a pin for each one and they stay wired to it.
- */
-export function staysOutsideChip(part: Part) {
-  return LIBRARY[part.kind]?.category === "io" && part.kind !== "const";
-}
-
-/** Figma-style "create component": turn the selection into a reusable chip. */
-export function makeChipFromSelection(name: string) {
+/** Turn the selection into one shared chip definition and its first instance. */
+export function makeChipFromSelection(
+  name: string,
+  initialize?: (chip: Circuit, project: Project) => Circuit,
+) {
+  if (!liveSessionWritable()) return null;
   const s = editor.get();
-  const c = activeCircuit(s);
-  const sel = new Set(s.selection.filter((id) => c.parts.some((p) => p.id === id && !p.locked && !staysOutsideChip(p))));
-  if (!sel.size) return null;
-  const inside = c.parts.filter((p) => sel.has(p.id));
-  const bounds = inside.map((p) => partBounds(p, s.project));
-  const minX = Math.min(...bounds.map((b) => b.x));
-  const maxX = Math.max(...bounds.map((b) => b.x + b.w));
-  const minY = Math.min(...bounds.map((b) => b.y));
-  const maxY = Math.max(...bounds.map((b) => b.y + b.h));
-
-  const chipId = uid("c_");
-  const instId = uid("n_");
-  const innerParts: Part[] = inside.map((p) => ({ ...p, x: p.x - minX + 10, y: p.y - minY + 2 }));
-  const innerWires: Wire[] = [];
-  const outerWires: Wire[] = [];
-  const inMap = new Map<string, Part>();
-  const outMap = new Map<string, Part>();
-  const width = (r: PinRef) => {
-    const part = c.parts.find((p) => p.id === r.part);
-    return part ? (partGeom(part, s.project).pins.find((x) => x.id === r.pin)?.width ?? 1) : 1;
-  };
-  let inRow = 0;
-  let outRow = 0;
-  for (const w of c.wires) {
-    const a = sel.has(w.from.part);
-    const b = sel.has(w.to.part);
-    if (a && b) innerWires.push(w.via ? { ...w, via: shiftVia(w.via, 10 - minX, 2 - minY) } : w);
-    else if (!a && b) {
-      const key = `${w.from.part}:${w.from.pin}`;
-      let bp = inMap.get(key);
-      if (!bp) {
-        const wd = width(w.from);
-        const src = c.parts.find((p) => p.id === w.from.part);
-        bp = {
-          id: uid("n_"),
-          kind: wd > 1 ? "number" : "switch",
-          x: 0,
-          y: 2 + inRow * 3,
-          rot: 0,
-          props: wd > 1 ? { bits: wd } : {},
-          label: src?.label || `in${inRow}`,
-        };
-        inRow++;
-        inMap.set(key, bp);
-        innerParts.push(bp);
-        outerWires.push({ id: uid("w_"), from: w.from, to: { part: instId, pin: bp.id } });
-      }
-      innerWires.push({ id: uid("w_"), from: { part: bp.id, pin: "o" }, to: w.to });
-    } else if (a && !b) {
-      const key = `${w.from.part}:${w.from.pin}`;
-      let bp = outMap.get(key);
-      if (!bp) {
-        const wd = width(w.from);
-        const dst = c.parts.find((p) => p.id === w.to.part);
-        bp = {
-          id: uid("n_"),
-          kind: wd > 1 ? "probe" : "led",
-          x: maxX - minX + 18,
-          y: 2 + outRow * 3,
-          rot: 0,
-          props: wd > 1 ? { bits: wd } : {},
-          label: dst?.label || `out${outRow}`,
-        };
-        outRow++;
-        outMap.set(key, bp);
-        innerParts.push(bp);
-        innerWires.push({ id: uid("w_"), from: w.from, to: { part: bp.id, pin: "i" } });
-      }
-      outerWires.push({ id: uid("w_"), from: { part: instId, pin: bp.id }, to: w.to });
-    }
-  }
-  // A standalone selection has no crossing wires to tell us its interface.
-  // Expose its free ends, leaving internally driven and optional pins alone.
-  if (!outerWires.length) {
-    const occupied = new Set(innerWires.flatMap(w=>[w.from,w.to]).map(ref=>ref.part+":"+ref.pin));
-    for (const part of inside) {
-      for (const pin of partGeom(part,s.project).pins) {
-        if (pin.pull !== undefined || occupied.has(part.id+":"+pin.id)) continue;
-        const input=pin.dir==="in";
-        const row=input?inRow++:outRow++;
-        const id=uid("n_");
-        innerParts.push({
-          id,kind: input?(pin.width>1?"number":"switch"):(pin.width>1?"probe":"led"),
-          label:pin.label || (input?"in":"out")+row,
-          x:input?0:maxX-minX+18, y:2+4*row,rot:0,props:pin.width>1?{bits:pin.width}:{}
-        });
-        const end={part:part.id,pin:pin.id};
-        innerWires.push({id:uid("w_"),from:input?{part:id,pin:"o"}:end,to:input?end:{part:id,pin:"i"}});
-      }
-    }
-  }
-  const chip: Circuit = {
-    id: chipId,
-    name,
-    parts: innerParts,
-    wires: innerWires,
-    notes: [],
-    isChip: true,
-    color: CHIP_COLORS[Object.values(s.project.circuits).filter((x) => x.isChip).length % CHIP_COLORS.length],
-    glyph: name.slice(0, 4).toUpperCase(),
-  };
-  const inst: Part = {
-    id: instId,
-    kind: "chip",
-    x: Math.round((minX + maxX) / 2 - 3),
-    y: Math.round((minY + maxY) / 2 - 2),
-    rot: 0,
-    props: { circuit: chipId },
-  };
-  commit(
-    (cur, p) => ({
-      ...p,
-      circuits: {
-        ...p.circuits,
-        [chipId]: chip,
-        [cur.id]: {
-          ...cur,
-          parts: [...cur.parts.filter((x) => !sel.has(x.id)), inst],
-          wires: [...cur.wires.filter((w) => !sel.has(w.from.part) && !sel.has(w.to.part)), ...outerWires],
-        },
-      },
-    }),
-    { selection: [instId] },
-  );
-  return chipId;
+  const result = extractChip(s.project, activeCircuit(s), s.selection, name, uid);
+  if (!result) return null;
+  const { project, chip, instance } = result;
+  if (initialize) project.circuits[chip.id] = initialize(chip, project);
+  commit(() => project, { selection: [instance.id] });
+  return chip.id;
 }
 
 /** Save the current circuit as a reusable chip (copy), keeping your workspace. */

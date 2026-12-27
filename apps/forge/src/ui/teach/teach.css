@@ -42,3 +42,19 @@
     width: min(660px, calc(100% - 26px));
   }
 }
+
+.cs-teach-start .cs-doc-hero > .cs-share {
+  margin-top: 16px;
+}
+.cs-teach-start .cs-share > .btn {
+  min-height: 44px;
+}
+.cs-teach-start .cs-doc-actions {
+  margin-top: 10px;
+}
+@media (min-width: 721px) {
+  .cs-teach .cs-share-panel {
+    left: 0;
+    right: auto;
+  }
+}

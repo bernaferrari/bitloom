@@ -1,9 +1,10 @@
+import { processors } from "./labMarkers";
 import { partGeom } from "../model/library";
 import type { Circuit, Part, Project } from "../model/types";
 import { uid } from "../state/store";
 import { Words, alu, pc, regfile } from "./cpuSolutions";
 
-export const processors = new WeakSet<Project>();
+export { processors } from "./labMarkers";
 
 // Build ordinary chips. Each unit decodes just the fields it needs from
 // the same instruction bus, keeping the control wires inside the unit.

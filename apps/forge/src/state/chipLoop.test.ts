@@ -2,7 +2,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Part, Project } from "../model/types";
 import { chainPins, chipGlyph, chipUses, installChipVersions, makeChipNow, repeatPart, takeChipRename } from "./chipLoop";
-import { activeCircuit, commit, editor, enterChip, exitChip, loadProject } from "./editor";
+import { electricalRevision } from "../sim/electrics";
+import { changeKind, deleteSelection, moveChipPin, setProp, undo, activeCircuit, commit, editor, enterChip, exitChip, loadProject } from "./editor";
 import { chipLoopText } from "./chipLoopCopy";
 
 const part = (id: string, kind: string, x: number, y: number, label?: string, props: Part["props"] = {}): Part => ({ id, kind, x, y, rot: 0, props, ...(label ? { label } : {}) });
@@ -122,4 +123,63 @@ describe("the reusable-block loop", () => {
     // The note at (12, 8) is in the original column, so the stack moved right of it.
     expect(copies.every((copy) => copy.x !== 12)).toBe(true);
   });
+});
+
+it("publishes a complete chip in one edit and keeps every copy wired while rearranging its pins", () => {
+  const initial = halfAdder();
+  initial.circuits.m!.wires[4]!.label = "sum";
+  loadProject(initial);
+  editor.set({ selection: ["x", "n"] });
+  const observed = new Set<Project>();
+  const stop = editor.subscribe(() => observed.add(editor.get().project));
+  const id = makeChipNow()!;
+  stop();
+  const project = editor.get().project;
+  expect(observed).toEqual(new Set([project]));
+  expect(project.circuits[id]!.versions).toHaveLength(1);
+  expect(editor.get().past).toHaveLength(1);
+  expect(activeCircuit().wires).toContainEqual(expect.objectContaining({ id: "w5", label: "sum" }));
+  const instance = activeCircuit().parts.find((part) => part.kind === "chip")!;
+  enterChip(instance.id);
+  const revision = electricalRevision(project);
+  const before = activeCircuit().parts.filter(p=>p.kind==="switch").map(p=>p.id);
+  moveChipPin("inputs", 0, -1);
+  expect(editor.get().past).toHaveLength(1);
+  moveChipPin("inputs", 0, 1);
+  expect(activeCircuit().pinOrder?.inputs).toEqual([...before].reverse());
+  expect(editor.get().project.circuits.m).toBe(project.circuits.m);
+  expect(electricalRevision(editor.get().project)).toBe(revision);
+  setProp("x", "bits", 4);
+  expect(electricalRevision(editor.get().project)).not.toBe(revision);
+  undo();
+  expect(electricalRevision(editor.get().project)).toBe(revision);
+  undo();
+  expect(activeCircuit().pinOrder).toBeUndefined();
+  undo();
+  expect(editor.get().project).toBe(initial);
+});
+
+it("removes only retired pins across all copies and restores them in one undo", () => {
+  loadProject(halfAdder());
+  editor.set({selection:["x","n"]});
+  const id = makeChipNow()!;
+  const main = activeCircuit();
+  const first = main.parts.find(part=>part.kind==="chip")!;
+  const second = {...first, id:"other", y:first.y+20};
+  const input = main.wires.find(w=>w.from.part==="a")!;
+  commit(c=>({...c,parts:[...c.parts,second],wires:[...c.wires,{...input,id:"copy",to:{...input.to,part:second.id}}]}));
+  enterChip(first.id);
+  moveChipPin("inputs",0,1);
+  const before = editor.get();
+  const pin = input.to.pin;
+  for (const edit of [() => deleteSelection(), () => changeKind(pin,"led")]) {
+    editor.set({selection:[pin]});
+    edit();
+    expect(editor.get().past.length).toBe(before.past.length+1);
+    const changed = editor.get().project;
+    expect(changed.circuits[id]!.pinOrder!.inputs).not.toContain(pin);
+    expect(changed.circuits.m!.wires).toEqual(before.project.circuits.m!.wires.filter(w=>w.to.pin!==pin));
+    undo();
+    expect(editor.get().project).toBe(before.project);
+  }
 });

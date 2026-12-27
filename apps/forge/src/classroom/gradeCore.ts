@@ -1,3 +1,5 @@
+import { bindIO, checkOutputs, driveRow, sampleOutput, SIMULATOR_VERSION, type Mismatch } from "../grading/signals";
+import { pinWidth } from "../grading/pins";
 /*
  * Classroom grading core: one pure function, `grade(project, spec)`, used by the student's Check in
  * the browser and by apps/forge-server on every submission (so a score can't be faked).
@@ -7,7 +9,7 @@
  *
  * Classroom v1 rows are independent combinational checks. Explicit clock sequences use src/grading.
  */
-import { LIBRARY } from "../model/library";
+import { LIBRARY, mask } from "../model/library";
 import type { Circuit, Part, Project } from "../model/types";
 import { Engine } from "../sim/engine";
 import { circuitTiming } from "../sim/timing";
@@ -33,6 +35,7 @@ export interface TestSpec {
 }
 
 export interface TestResult {
+  mismatch?: Mismatch;
   name: string;
   pass: boolean;
   set: Record<string, number>;
@@ -50,6 +53,7 @@ export interface GradeMetrics {
 }
 
 export interface GradeResult {
+  simulatorVersion: string;
   score: number;
   maxScore: number;
   tests: TestResult[];
@@ -91,12 +95,11 @@ export const SPEC_LIMITS = {
 
 const INPUT_KINDS = new Set(["switch", "button", "number"]);
 const OUTPUT_KINDS = new Set(["led", "probe"]);
-const widthOf = (p: Part) => (p.kind === "number" || p.kind === "probe" ? Math.max(1, Math.min(SPEC_LIMITS.bits, Number(p.props.bits ?? 4) || 1)) : 1);
 const byPlace = (a: Part, b: Part) => a.y - b.y || a.x - b.x;
-const maskOf = (bits: number) => (bits >= 32 ? 0xffffffff : (1 << bits) - 1);
 
-function findIO(c: Circuit, label: string, dir: "input" | "output"): Part | undefined {
-  return c.parts.find((p) => p.label === label && LIBRARY[p.kind]?.boundary === dir);
+/** Classroom v1 represents each pin as one unsigned word. Never truncate a wider editor bus. */
+export function isClassroomWidth(bits: unknown): bits is number {
+  return typeof bits === "number" && Number.isInteger(bits) && bits >= 1 && bits <= SPEC_LIMITS.bits;
 }
 
 function instanceCount(project: GradeProject): number {
@@ -155,6 +158,7 @@ function asProject(p: GradeProject): Project {
 }
 
 const empty = (spec: TestSpec, error: string): GradeResult => ({
+  simulatorVersion: SIMULATOR_VERSION,
   score: 0,
   maxScore: spec.tests.length,
   tests: [],
@@ -169,12 +173,9 @@ export function grade(raw: GradeProject, spec: TestSpec, opts: GradeOptions = {}
   if (instanceCount(raw) > SPEC_LIMITS.instances) return empty(spec, "too_big");
   const project = asProject(raw);
   const circuit = project.circuits[project.main]!;
-  for (const [direction, pins] of [["input", spec.inputs], ["output", spec.outputs]] as const) {
-    for (const pin of pins) {
-      const matches = circuit.parts.filter(part => part.label === pin.label && LIBRARY[part.kind]?.boundary === direction);
-      if (matches.length !== 1 || widthOf(matches[0]!) !== pin.bits) return empty(spec, "pin_mismatch");
-    }
-  }
+  if (![...spec.inputs, ...spec.outputs].every(pin => isClassroomWidth(pin.bits))) return empty(spec, "pin_mismatch");
+  const { bound, problems } = bindIO(circuit, spec.inputs, spec.outputs);
+  if (problems.length) return empty(spec, "pin_mismatch");
   let engine: Engine;
   try {
     const compiled = compileCombinational(project);
@@ -183,30 +184,13 @@ export function grade(raw: GradeProject, spec: TestSpec, opts: GradeOptions = {}
   } catch {
     return empty(spec, "malformed");
   }
-  let oscillating = false;
   const tests: TestResult[] = [];
   for (const [i, t] of spec.tests.entries()) {
-    for (const io of spec.inputs) {
-      const part = findIO(circuit, io.label, "input");
-      if (part) engine.setInput(part.id, (t.set[io.label] ?? 0) & maskOf(io.bits));
-    }
-    if (engine.oscillating) oscillating = true;
-    const got: Record<string, number | "X"> = {};
-    let pass = true;
-    for (const io of spec.outputs) {
-      const want = t.expect[io.label];
-      const part = findIO(circuit, io.label, "output");
-      let value: number | "X" = "X";
-      if (part) {
-        const { v, u } = engine.value(engine.netAt(part.id, "i", "in"), io.bits);
-        value = u ? "X" : (v & maskOf(io.bits)) >>> 0;
-      }
-      got[io.label] = value;
-      if (want !== null && want !== undefined && value !== want) pass = false;
-    }
-    tests.push({ name: testName(t, spec, i), pass: pass && !engine.oscillating, set: t.set, expect: t.expect, got });
+    driveRow(engine, bound, t.set, true);
+    if (engine.settleFailure) return empty(spec, engine.settleFailure);
+    const observation = checkOutputs(engine, bound, t.expect);
+    tests.push({ name: testName(t, spec, i), set: t.set, expect: t.expect, ...observation });
   }
-  oscillating ||= engine.oscillating;
   const stats = engine.stats();
   let ps = 0;
   try {
@@ -218,32 +202,38 @@ export function grade(raw: GradeProject, spec: TestSpec, opts: GradeOptions = {}
   const lockedBroken = brokenLocks(raw, opts.starter, opts.locked);
   const passed = tests.filter((t) => t.pass).length;
   return {
-    score: lockedBroken.length || oscillating ? 0 : passed,
+    simulatorVersion: SIMULATOR_VERSION,
+    score: lockedBroken.length ? 0 : passed,
     maxScore: spec.tests.length,
     tests,
     metrics,
     ...(lockedBroken.length ? { lockedBroken } : {}),
-    ...(oscillating ? { oscillating } : {}),
   };
 }
 
 /* ---------- Tests from the teacher's board ---------- */
 
-export type SpecRefusal = "noSwitches" | "noLights" | "clocked" | "feedback" | "unplugged" | "tooMany";
+export type SpecRefusal = "noSwitches" | "noLights" | "clocked" | "feedback" | "budget" | "unplugged" | "tooMany" | "unsupportedWidth";
 
-function usesTime(project: GradeProject, id: string, seen = new Set<string>()): boolean {
+export function usesTime(project: GradeProject, id: string, seen = new Set<string>()): boolean {
   const c = project.circuits[id];
   if (!c || seen.has(id)) return false;
   seen.add(id);
-  return c.parts.some((p) => p.kind === "clock" || LIBRARY[p.kind]?.category === "memory" || (p.kind === "chip" && usesTime(project, String(p.props?.circuit), seen)));
+  // The ROM is a combinational lookup table. Its contents never change between rows.
+  return c.parts.some(p =>
+    p.kind === "clock" ||
+    (LIBRARY[p.kind]?.category === "memory" && p.kind !== "rom") ||
+    (p.kind === "chip" && usesTime(project, String(p.props?.circuit), seen))
+  );
 }
 
 /** Both sides of a truth table must be independent of row order. The flattened
  * engine catches feedback across chip boundaries even when the loop settles. */
-function compileCombinational(project: Project): Engine | "clocked" | "feedback" {
+function compileCombinational(project: Project): Engine | "clocked" | "feedback" | "budget" {
   if (usesTime(project, project.main)) return "clocked";
   const engine = new Engine();
   engine.compile(project, project.main);
+  if (engine.settleFailure) return engine.settleFailure;
   return engine.stats().loops ? "feedback" : engine;
 }
 
@@ -264,12 +254,12 @@ export function inputRows(inputs: PinSpec[]): number[][] {
     let shift = total;
     return inputs.map((io) => {
       shift -= io.bits;
-      return Number((BigInt(n) >> BigInt(shift)) & BigInt(maskOf(io.bits)));
+      return Number((BigInt(n) >> BigInt(shift)) & BigInt(mask(io.bits)));
     });
   };
   if (total <= SPEC_LIMITS.exhaustiveBits) return Array.from({ length: 2 ** total }, (_, n) => split(n));
-  const rows: number[][] = [inputs.map(() => 0), inputs.map((io) => maskOf(io.bits))];
-  for (const [i] of inputs.entries()) rows.push(inputs.map((io, j) => (j === i ? 1 : 0) & maskOf(io.bits)));
+  const rows: number[][] = [inputs.map(() => 0), inputs.map((io) => mask(io.bits))];
+  for (const [i] of inputs.entries()) rows.push(inputs.map((io, j) => (j === i ? 1 : 0) & mask(io.bits)));
   let seed = 0x2545f491;
   const next = () => {
     seed ^= seed << 13;
@@ -277,7 +267,7 @@ export function inputRows(inputs: PinSpec[]): number[][] {
     seed ^= seed << 5;
     return seed >>> 0;
   };
-  while (rows.length < SPEC_LIMITS.sample) rows.push(inputs.map((io) => (next() & maskOf(io.bits)) >>> 0));
+  while (rows.length < SPEC_LIMITS.sample) rows.push(inputs.map((io) => (next() & mask(io.bits)) >>> 0));
   const seen = new Set<string>();
   return rows.filter((r) => {
     const k = r.join(",");
@@ -300,23 +290,23 @@ export function specFromBoard(project: Project): { ok: true; spec: TestSpec; pro
   if (!ins.length) return { ok: false, reason: "noSwitches" };
   if (!outs.length) return { ok: false, reason: "noLights" };
   if (ins.length > SPEC_LIMITS.pins || outs.length > SPEC_LIMITS.pins) return { ok: false, reason: "tooMany" };
-  const inputs = ins.map((p) => ({ label: p.label!, bits: widthOf(p) }));
-  const outputs = outs.map((p) => ({ label: p.label!, bits: widthOf(p) }));
+  const inputs = ins.map((p) => ({ label: p.label!, bits: pinWidth(p) }));
+  const outputs = outs.map((p) => ({ label: p.label!, bits: pinWidth(p) }));
+  if (![...inputs, ...outputs].every(pin => isClassroomWidth(pin.bits))) return { ok: false, reason: "unsupportedWidth" };
   const engine = compileCombinational(named);
   if (typeof engine === "string") return { ok: false, reason: engine };
+  const { bound } = bindIO(named.circuits[named.main]!, inputs, outputs);
   const tests: TestVector[] = [];
   for (const row of inputRows(inputs)) {
-    const set: Record<string, number> = {};
-    ins.forEach((p, i) => {
-      set[inputs[i]!.label] = row[i]!;
-      engine.setInput(p.id, row[i]!);
-    });
-    const expect: Record<string, number | null> = {};
+    const set = Object.fromEntries(inputs.map((pin, i) => [pin.label, row[i]!]));
+    driveRow(engine, bound, set);
+    if (engine.settleFailure) return { ok: false, reason: engine.settleFailure };
+    const expect: Record<string, number | null> = Object.create(null);
     for (const [i, p] of outs.entries()) {
       const width = outputs[i]!.bits;
-      const { v, u } = engine.value(engine.netAt(p.id, "i", "in"), width);
+      const { v, u } = sampleOutput(engine, p.id, width);
       if (u) return { ok: false, reason: "unplugged" };
-      expect[outputs[i]!.label] = (v & maskOf(width)) >>> 0;
+      expect[outputs[i]!.label] = v;
     }
     tests.push({ set, expect });
   }
@@ -333,7 +323,11 @@ export function nameBoundary(project: Project): Project {
   const pick = (parts: Part[], pool: string[]) => {
     for (const [i, p] of parts.entries()) {
       let label = p.label?.trim();
-      if (!label || used.has(label)) label = pool.find((name) => !used.has(name)) ?? `${pool[0]}${i + 1}`;
+      if (!label || used.has(label)) {
+        let suffix = i + 1;
+        label = pool.find((name) => !used.has(name)) ?? `${pool[0]}${suffix}`;
+        while (used.has(label)) label = `${pool[0]}${++suffix}`;
+      }
       used.add(label);
       if (label !== p.label) renamed.set(p.id, { ...p, label });
     }

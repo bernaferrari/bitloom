@@ -91,9 +91,7 @@ html[data-theme="dark"] .course {
   gap: 12px;
   margin-bottom: 12px;
   color: var(--text-3);
-  font: 500 11px var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 500 12px var(--font);
 }
 .cs-side-name {
   flex: 1;
@@ -183,9 +181,7 @@ html[data-theme="dark"] .course {
 }
 .cs-chapter-names small {
   color: var(--text-3);
-  font: 500 10.5px var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 500 12px var(--font);
 }
 .cs-topic-btn {
   width: 100%;
@@ -226,7 +222,7 @@ html[data-theme="dark"] .course {
 }
 .cs-topic-code {
   font: 500 11px var(--mono);
-  color: var(--text-3);
+  color: var(--text-2);
 }
 .cs-ring {
   position: relative;
@@ -319,10 +315,8 @@ html[data-theme="dark"] .course {
 }
 .cs-kicker {
   margin: 0 0 10px;
-  color: var(--text-3);
-  font: 500 11px var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  color: var(--text-2);
+  font: 500 12px var(--font);
 }
 .cs-code {
   font-family: var(--mono);
@@ -348,8 +342,8 @@ html[data-theme="dark"] .course {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
-  color: var(--text-3);
-  font: 400 var(--text-xs) var(--mono);
+  color: var(--text-2);
+  font: 400 12px var(--font);
   font-variant-numeric: tabular-nums;
 }
 .cs-meta-done {
@@ -425,9 +419,7 @@ html[data-theme="dark"] .course {
 }
 .cs-eyebrow {
   color: var(--text-3);
-  font: 500 11px var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 500 12px var(--font);
 }
 .cs-card h2 {
   margin: 0;
@@ -476,9 +468,7 @@ html[data-theme="dark"] .course {
 }
 .cs-lab-text small {
   color: var(--text-3);
-  font: 500 10.5px var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 500 12px var(--font);
 }
 .cs-lab-text b {
   font-size: var(--text-md);
@@ -499,9 +489,7 @@ html[data-theme="dark"] .course {
 .cs-idea-head {
   margin-bottom: 6px;
   color: var(--text-3);
-  font: 500 11px var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 500 12px var(--font);
 }
 .cs-idea p {
   margin: 0;

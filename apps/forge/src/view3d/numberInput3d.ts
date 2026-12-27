@@ -51,7 +51,7 @@ export function createNumberInput3D(w: number, h: number, resources: NumberInput
 
   // Housing.
   const pad = 0.006;
-  const bevel = 0.006;
+  const bevel = 0.008;
   // Bevels stay inside the requested height, so the window and keys sit on the real top face.
   const housing = mesh("housing", geometry("housing", () => extrude(roundedRectShape(w - pad * 2 - bevel * 2, h - pad * 2 - bevel * 2, 0.035 - bevel), NUMBER_BODY - bevel * 2, bevel).translate(bevel, bevel, bevel)),
     [finish("white", MACHINE_FINISH.ceramic, 0.5), finish("side", MACHINE_FINISH.base, 0.62)]);

@@ -1,7 +1,6 @@
 import {MachinePerformance} from "./game/MachinePerformance";
 import { gpuPreviewCopy } from "./gpuPreviewCopy";
 import { SIDE, imageOf, targetOf } from "../game/pixelImage";
-import {pristineCpuBoard,withCpuReturns} from "../game/cpuPath";
 import {TruthSheet,foldedGoal} from "./game/TruthSheet";
 import {CpuGuide} from "./game/CpuGuide";
 import { EarnedLayout } from "./game/EarnedLayout";
@@ -11,17 +10,19 @@ import { GateClue } from "./game/GateClue";
 import { hasGateClue } from "../game/clueCircuit";
 import { machineText } from "./machineText";
 import { wiringGuide, guideText, returnPath } from "../state/machineLesson";
-import { updateConsole } from "../state/consoleSession";
 import { MachineWin } from "./game/MachineWin";
+import { EarnedChip } from "./game/EarnedChip";
+import { lessonSeen, markLessonSeen } from "../state/lessonsSeen";
+import { levelText } from "./game/levelCopy";
 import { layoutLength } from "../layoutStyle";
 import { inputPractice } from "../state/inputInteraction";
 import { canvasActivity } from "../state/canvasActivity";
 import type { CSSProperties } from "react";
-import { tx, type Locale } from "../i18n";
+import { translate, tx, type Locale } from "../i18n";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { LESSONS } from "../game/lessons";
-import { LEVELS, levelById, type Level } from "../game/levels";
-import { chipIdFor, buildLevelProject, carryOver, runLevel, screenPixels, type CaseResult, type LevelLayout, type RunResult } from "../game/runner";
+import { levelById, type Level } from "../game/levels";
+import { chipIdFor, chipOutlines, runLevel, screenPixels, type CaseResult, type RunResult } from "../game/runner";
 import { scoreKind, scoreOf } from "../game/score";
 import { markMilestone } from "../game/research";
 import { CpuTicker, CpuTrace } from "../cpu8/CpuView";
@@ -29,15 +30,16 @@ import { failureText } from "../cpu8/harness";
 import { diagnose, type Diagnosis } from "../game/diagnose";
 import { HINTS } from "../game/hints";
 import { hintReached, isAssisted, markTried, recordSolve, revealHint, usedHelp } from "../game/help";
-import { ghostModeFor, placeReference, referenceWidth } from "../game/solutions";
+import { ghostModeFor, placeHint, placeableHint } from "../game/solutions";
 import { newParts } from "../game/toys";
-import { clearGhost, ghost } from "../game/ghost";
-import { editor, engine, loadProject, setView } from "../state/editor";
+import { clearGhost, ghost, withGhostChips } from "../game/ghost";
+import { nextHintStep, pinName } from "../game/hintSteps";
+import { commit, editor, engine, requestFit } from "../state/editor";
 import { useStore } from "../state/store";
-import { getProgress, loadStored, saveProgress, saveProject } from "../state/storage";
+import { getProgress, saveProgress, saveProject } from "../state/storage";
 import { circuitTiming } from "../sim/timing";
 import { solveAchievements, unlockAchievements } from "../game/achievements";
-import { installAchievements } from "./game/achievementWatch";
+import { startLevel } from "../state/startLevel";
 import { ScoreCard } from "./game/ScoreSpread";
 import { scoreText } from "./game/scoreCopy";
 import { goToNode, notifyProgress, useResearch } from "./Objectives";
@@ -50,9 +52,10 @@ import { achievementById, type AchievementId } from "../game/achievements";
 import { specText } from "./game/specCopy";
 import "./game/specPanel.css";
 import { sfx } from "./sound";
-import { useT } from "./useT";
+import { usePartText, useT } from "./useT";
 import { LIBRARY } from "../model/library";
-import type { Circuit } from "../model/types";
+import { electricalRevision, type ElectricalRevision } from "../sim/electrics";
+import type { Circuit, Part } from "../model/types";
 import { experimentStore } from "../state/experiments";
 import { ExperimentPanel } from "./ExperimentPanel";
 import { I } from "./icons";
@@ -60,57 +63,55 @@ import { startPlacing } from "./game/placing";
 import { TutorialPulse } from "./game/TutorialPulse";
 import { GOALS } from "../game/goals";
 import { isArcLevel } from "../game/blueprintArc";
-import { arcStartBoard, arcStatus, withArcGoals } from "../game/blueprintGoals";
+import { arcStatus, withArcGoals } from "../game/blueprintGoals";
 import { ArcFreeBuild, ArcInside, ArcSteps, ArcWin } from "./game/ArcSteps";
 
-/**
- * A puzzle starts with its switches and lights just far enough apart for the reference circuit plus a
- * little breathing room, so Fit can stage it: the circuit fills the free board instead of sitting tiny
- * in a sea of paper. Chosen once, when the puzzle is first built; a saved puzzle keeps its own layout.
- * Very wide solutions (a whole datapath) keep the default board.
- */
-const MAX_STAGED_GAP = 16;
-
-function stagedLevelLayout(level: Level): LevelLayout {
-  if (level.frame || level.cpu || level.carry) return {};
-  if ([...level.inputs, ...level.outputs].some((io) => (io.bits ?? 1) > 1)) return {};
-  const width = referenceWidth(level.id);
-  if (width === null || width > 40) return {};
-  // By puzzle 3 the parts bar holds your own chips, so the NAND-only reference overstates the room you
-  // need: cap it, and the board stays big enough to read (a switch ≥ 110 px on a laptop).
-  return { gap: Math.min(MAX_STAGED_GAP, Math.max(6, width + 4)) };
-}
-
-export function startLevel(level: Level, machine = false, parents: string[] = []) {
-  returnPath.set({ ids: withCpuReturns(level,parents) });
-  const current = editor.get();
-  const preferredView = current.screen === "editor" && current.project.levelId ? current.view : "2d";
-  wiringGuide.set({ enabled:false });
-  if (machine) updateConsole({ last: level.id });
-  const stored = loadStored(`p_level_${level.id}`);
-  // Leave three wire runs between the two columns of earned chips. Stored boards keep their layout.
-  const layout = machine && hasGateClue(level.id)
-    ? { gap: level.id === "and" || level.id === "or" ? 25 : 28 }
-    : stagedLevelLayout(level);
-  const fresh = buildLevelProject(level, layout);
-  const inherit = stored && level.cpu && level.carry && getProgress()[level.carry] && pristineCpuBoard(stored,fresh);
-  if (stored&&!inherit) {
-    // keep the player's work but refresh unlocked chips
-    const circuits = { ...fresh.circuits, ...Object.fromEntries(Object.entries(stored.circuits).filter(([id]) => id === stored.main || !fresh.circuits[id])) };
-    loadProject({ ...stored, circuits }, {machine});
-  } else {
-    const start = level.carry ? carryOver(level, fresh) : fresh;
-    // The blueprint arc starts from a board that is already set up: the gates to pack, or your chip lined up with its pins.
-    loadProject(isArcLevel(level.id) ? arcStartBoard(level.id, start, (p) => placeReference(level, p.circuits[p.main]!, p, "full", "n_")) : start, {machine});
-  }
-  if (preferredView === "iso" || preferredView === "3d") setView(preferredView);
-  editor.set({ levelPanel: true, running: false, bottom: null });
-}
-
-installAchievements();
 
 /** Has the player started building? (Diagnosis waits until there is something to diagnose.) Locked parts, like a frame level's Screen, don't count. */
 const hasWork = (c: Circuit) => c.wires.length > 0 || c.parts.some((p) => !LIBRARY[p.kind]?.boundary && !p.locked);
+
+/** The picture hint in words: the one move the board is showing, and how far along the build is. */
+function HintGuide({ total, whole, onWhole }: { total: number; whole: boolean; onWhole: (whole: boolean) => void }) {
+  const locale = useStore(editor, (s) => s.locale);
+  const pt = usePartText();
+  const project = useStore(editor, (s) => s.project);
+  const circuit = useStore(editor, (s) => s.project.circuits[s.active]);
+  const drawn = useStore(ghost, (s) => s);
+  const missing = placeableHint(drawn.parts, project);
+  const step = circuit ? nextHintStep(circuit.parts, drawn.parts, drawn.wires) : null;
+  if (!step || !circuit) return null;
+  const full = withGhostChips(project);
+  const nameOf = (part: Part) => (part.kind === "chip" ? full.circuits[String(part.props.circuit)]?.name ?? "" : pt.name(part.kind, LIBRARY[part.kind]?.name ?? part.kind));
+  const all = [...circuit.parts, ...drawn.parts];
+  const place = (parts: Part[]) => commit((c) => ({ ...c, parts: [...c.parts, ...parts] }));
+  const n = total - drawn.parts.length - drawn.wires.length + 1;
+  const canPlace = step.kind === "part" && missing.some((p) => p.id === step.part.id);
+  return (
+    <div className="lv-guide" data-hint-step={step.kind}>
+      <small>{levelText(locale, "hintStep", { n, total })}</small>
+      <p role="status">
+        {step.kind === "part"
+          ? levelText(locale, "hintAdd", { part: nameOf(step.part) })
+          : levelText(locale, "hintConnect", { from: pinName(step.wire.from, all, full, nameOf), to: pinName(step.wire.to, all, full, nameOf) })}
+      </p>
+      <div className="lv-guide-actions">
+        {canPlace && (
+          <button type="button" className="lv-guide-do" onClick={() => place([step.part])}>
+            {levelText(locale, "hintPlaceOne")}
+          </button>
+        )}
+        {missing.length > 1 && (
+          <button type="button" data-place-hint="" onClick={() => place(missing)}>
+            {levelText(locale, "hintPlace")}
+          </button>
+        )}
+        <button type="button" aria-pressed={whole} onClick={() => onWhole(!whole)}>
+          {levelText(locale, whole ? "hintOne" : "hintWhole")}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export function LevelPanel() {
   const t = useT();
@@ -145,18 +146,19 @@ export function LevelPanel() {
   const [panel, setPanel] = useState<"table" | "learn" | "hint" | "clue" | null>(null);
   const [rung, setRung] = useState(0);
   const [reached, setReached] = useState(-1);
-  const [ghostOn, setGhostOn] = useState(true);
+  const [wholeHint, setWholeHint] = useState(false);
+  const [hintTotal, setHintTotal] = useState(0);
   const [settled, setSettled] = useState(false);
   const [explore, setExplore] = useState(false);
   /** "Try again": the solved board this attempt started from. The check waits until the board changes. */
-  const [improveFrom, setImproveFrom] = useState<Circuit | null>(null);
+  const [improveFrom, setImproveFrom] = useState<ElectricalRevision | null>(null);
   /** Your best on this puzzle before the latest solve, to say "New best" honestly. */
   const [previousBest, setPreviousBest] = useState<number | undefined>(undefined);
   /** Achievements this solve unlocked: one quiet line in the result strip, never a pop. */
   const [earned, setEarned] = useState<AchievementId[]>([]);
   /** Phones: the spec is a compact sheet that opens on demand. Desktop always shows it whole. */
   const [open, setOpen] = useState(false);
-  const confirmed = useRef<{ projectId: string; circuit: Circuit; result: RunResult } | null>(null);
+  const confirmed = useRef<{ projectId: string; revision: ElectricalRevision; result: RunResult } | null>(null);
   const checkTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const stopCheck = () => {
     if (checkTimer.current !== null) clearInterval(checkTimer.current);
@@ -179,7 +181,10 @@ export function LevelPanel() {
     setPainting(null);
     stopPaint();
     stopCheck();
-    setPanel(null);
+    // The idea comes before the test: a new puzzle opens with its lesson. The first two teach step by step instead.
+    const teach = !!level && !machine && level.id !== "wire" && level.id !== "not" && !!LESSONS[level.id] && !getProgress()[level.id] && !lessonSeen(level.id);
+    setPanel(teach ? "learn" : null);
+    const seen = teach ? setTimeout(() => markLessonSeen(level.id), 1500) : undefined;
     setExplore(false);
     setImproveFrom(null);
     setPreviousBest(undefined);
@@ -189,23 +194,25 @@ export function LevelPanel() {
     const r = level ? Math.min(hintReached(level.id), (HINTS[level.id]?.length ?? 0) - 1) : -1;
     setReached(r);
     setRung(Math.max(0, r));
+    return () => clearTimeout(seen);
   }, [level?.id]);
   const circuit = project.circuits[project.main];
-  // Invalidate results when the circuit changes.
+  const revision = electricalRevision(project);
+  // A layout gesture cannot invalidate an electrical result.
   useEffect(() => {
     setResult(null);
     setPlaying(null);
     setPainting(null);
     stopPaint();
     stopCheck();
-  }, [circuit, experimentActive]);
+  }, [revision, experimentActive]);
   // Diagnosis speaks only once the player pauses, never mid-gesture.
   useEffect(() => {
     setSettled(false);
     if (canvasBusy) return;
     const tm = setTimeout(() => setSettled(true), 1400);
     return () => clearTimeout(tm);
-  }, [circuit, canvasBusy]);
+  }, [revision, canvasBusy]);
   useEffect(() => {
     if (!canvasBusy || !result || shown >= result.cases.length) return;
     stopPaint();
@@ -214,9 +221,9 @@ export function LevelPanel() {
     setPlaying(null);
     setPainting(null);
   }, [canvasBusy]);
-  // Live checking: every edit re-runs the tests silently, so rows go green as you build.
+  // Live checking: every electrical edit re-runs the tests silently, so rows go green as you build.
   // (CPU levels stop at the first failing program while you build: the full run happens on the check.)
-  const live = useMemo(() => (level && active === project.main ? withArcGoals(level, project, runLevel(level, project, { fast: true })) : null), [level, project, active]);
+  const live = useMemo(() => (level && active === revision.source.main ? withArcGoals(level, revision.source, runLevel(level, revision.source, { fast: true })) : null), [level, revision, active]);
   const livePass = !!live?.pass;
   // No "Test" button: the moment the circuit is right, the check plays by itself
   // (after a short beat, so a half-placed wire never triggers it mid-gesture).
@@ -224,9 +231,9 @@ export function LevelPanel() {
   useEffect(() => {
     if (!livePass || !practiceReady || canvasBusy || experimentActive || project.sandbox) return;
     // Trying again: the board you just solved stays as it is until you change something.
-    if (improveFrom && improveFrom === circuit) return;
+    if (improveFrom && improveFrom === revision) return;
     const cached = confirmed.current;
-    if (cached && cached.projectId === project.id && cached.circuit === circuit) {
+    if (cached && cached.projectId === project.id && cached.revision === revision) {
       setResult(cached.result);
       setShown(cached.result.cases.length);
       return;
@@ -234,21 +241,28 @@ export function LevelPanel() {
     sfx("pass");
     const tm = setTimeout(() => autoTest.current(), machine ? 110 : 450);
     return () => clearTimeout(tm);
-  }, [livePass, practiceReady, canvasBusy, circuit, project.id, project.sandbox, experimentActive, improveFrom, machine]);
+  }, [livePass, practiceReady, canvasBusy, revision, project.id, project.sandbox, experimentActive, improveFrom, machine]);
 
   const solvedNow = !!(result?.pass && result && shown >= result.cases.length);
   // Rungs 3 and 4 can draw the circuit as a ghost on the canvas.
-  const ghostMode = level && !experimentActive && panel === "hint" && ghostOn && !solvedNow && active === project.main ? ghostModeFor(level.id, rung) : null;
+  const ghostMode = level && !experimentActive && panel === "hint" && !solvedNow && active === project.main ? ghostModeFor(level.id, rung) : null;
   const ownsGhost = useRef(false);
+  // Opening a picture (or the next one) brings all of it into view.
+  useEffect(() => {
+    if (ghostMode) requestFit();
+  }, [ghostMode, level?.id]);
   useEffect(() => {
     if (level && ghostMode && circuit) {
-      ghost.set(placeReference(level, circuit, project, ghostMode));
+      const chips = chipOutlines(level, project);
+      const { parts, wires, total } = placeHint(level, circuit, { ...project, circuits: { ...chips, ...project.circuits } }, ghostMode);
+      ghost.set({ parts, wires, chips, step: wholeHint ? undefined : nextHintStep(circuit.parts, parts, wires) });
+      setHintTotal(total);
       ownsGhost.current = true;
     } else if (ownsGhost.current) {
       clearGhost();
       ownsGhost.current = false;
     }
-  }, [level, ghostMode, circuit, project]);
+  }, [level, ghostMode, circuit, project, wholeHint]);
   useEffect(
     () => () => {
       if (ownsGhost.current) clearGhost();
@@ -259,8 +273,6 @@ export function LevelPanel() {
   // The upgrade puzzle follows you into the chip: what a change there means, and the way back.
   if (level?.id === "upgrade" && active !== project.main && project.circuits[active]?.isChip) return <ArcInside chipId={active} />;
   if (!level || active !== project.main || !circuit) return null;
-  const idx = LEVELS.indexOf(level);
-  const next = LEVELS[idx + 1];
   const hints = HINTS[level.id] ?? [];
 
   // Truth-table levels can put any row's inputs on your real circuit: switches flip, lights answer.
@@ -275,7 +287,7 @@ export function LevelPanel() {
 
   const finish = (r: RunResult) => {
     const current = editor.get();
-    if (canvasActivity.get().active || current.placing || experimentStore.get().session || current.project.sandbox || current.project.id !== project.id || current.project.circuits[project.main] !== circuit) return;
+    if (canvasActivity.get().active || current.placing || experimentStore.get().session || current.project.sandbox || current.project.id !== project.id || electricalRevision(current.project) !== revision) return;
     setShown(r.cases.length);
     if (!r.pass) {
       if (level.cpu) return setPanel("table");
@@ -287,12 +299,12 @@ export function LevelPanel() {
     setPanel(null);
     // End the check on a row that lights an output, so the moment of success shows a lit light.
     if (level.fn) show([...r.cases].reverse().find((c) => Object.values(c.expected).some((v) => v === 1)));
-    confirmed.current = { projectId: project.id, circuit, result: r };
+    confirmed.current = { projectId: project.id, revision, result: r };
     const before = getProgress()[level.id]?.best;
     setPreviousBest(before);
     setImproveFrom(null);
     // `best` is the level's score: gates, delay or gates × delay (lower is better in every unit)
-    saveProgress(level.id, { best: scoreOf(level, r), solvedAt: Date.now(), main: project.main, circuits: project.circuits });
+    saveProgress(level.id, { best: scoreOf(level, r), solvedAt: Date.now(), main: current.project.main, circuits: current.project.circuits });
     recordSolve(level.id, usedHelp(level.id) || usesEarnedLayout(circuit));
     setEarned(unlockAchievements(
       solveAchievements(
@@ -302,7 +314,7 @@ export function LevelPanel() {
       ),
     ));
     newParts(level).forEach(markTried);
-    saveProject(project);
+    saveProject(current.project);
     notifyProgress();
     sfx("success");
     if (level.frame) {
@@ -419,7 +431,7 @@ export function LevelPanel() {
   const whyCase = why?.row !== undefined ? (failed ?? live)?.cases[why.row] : undefined;
   // Frame levels: say which pixels are wrong instead of the truth-table diagnosis
   const frameRun = level.frame && !canvasBusy && (failed || (quiet && hasWork(circuit))) ? (failed ?? live) : null;
-  const frameWhy = frameRun && !frameRun.pass ? frameText(frameRun) : null;
+  const frameWhy = frameRun && !frameRun.pass ? frameText(frameRun, locale) : null;
 
   const openHint = () => {
     if (panel === "hint") return setPanel(null);
@@ -435,7 +447,6 @@ export function LevelPanel() {
     revealHint(level.id, n);
     setReached(Math.max(reached, n));
     setRung(n);
-    setGhostOn(true);
   };
 
   const nands = circuit.parts.filter((part) => part.kind === "nand");
@@ -489,7 +500,7 @@ export function LevelPanel() {
   const improved = score !== null && previousBest !== undefined && score < previousBest;
   const tryAgain = () => {
     stopCheck();
-    setImproveFrom(circuit);
+    setImproveFrom(revision);
     setResult(null);
     setPanel(null);
     setExplore(false);
@@ -575,7 +586,6 @@ export function LevelPanel() {
       aria-label={t("game.levelTitle", { n: code || levelNo, title })}
     >
       <header className="cs-spec-head">
-        <span className="cs-spec-label">{specText(locale, "spec")}</span>
         {code && <code className="cs-spec-id">{code}</code>}
         <h2 className="cs-spec-title">{title}</h2>
         {!experimentActive && (
@@ -607,6 +617,7 @@ export function LevelPanel() {
           )}
           {machine && <MachineWin first={previousBest===undefined} level={level} locale={locale} start={startLevel} cases={result?.cases} />}
           {!machine && level.id === "wire" && <p className="cs-result-note">{t("tutorial.learned")}</p>}
+          {!machine && level.unlock && <EarnedChip level={level} cases={result?.cases} locale={locale} />}
           {isArcLevel(level.id) && <ArcWin levelId={level.id} />}
           {machine && mine && <MachinePerformance level={level} project={project} locale={locale}/>}
           {!machine && mine && result && (
@@ -618,8 +629,14 @@ export function LevelPanel() {
               yours={{ label: t("game.yours"), text: `${gatesText(result.gates)} · ${stepsText(result.critical)}` }}
             />
           )}
-          {!machine && level.unlock && next && <p className="cs-result-note">{t("game.chipEarned", { name: level.unlock.name })}</p>}
           {earnedLine && <p className="cs-result-note">{earnedLine}</p>}
+          {!machine && lesson && level.id !== "wire" && (
+            <details className="cs-result-why">
+              <summary>{levelText(locale, "whyItWorks")}</summary>
+              <p>{tx(lesson.deeper, locale)}</p>
+            </details>
+          )}
+          {!machine && <UpNext level={level} />}
           <div className="cs-result-actions">
             {!machine && <ContinueLevel level={level} />}
             {scoredBoard && (
@@ -636,12 +653,12 @@ export function LevelPanel() {
           </div>
           {level.id === "upgrade" && <ArcFreeBuild />}
           {level.frame ? (
-            <details className="cs-level-built"><summary>{t("level.built")}</summary><GpuDone level={level} result={result!} /></details>
+            <details className="cs-level-built"><summary>{t("level.built")}</summary><GpuDone level={level} result={result!} locale={locale} /></details>
           ) : result?.cpu ? (
             <details className="cs-level-built"><summary>{t("level.built")}</summary><div className={`cpu-done${level.id === "minibeta" ? " finale" : ""}`}>
               <p>
-                {result.cpu.length} programs, {result.cpu.reduce((n, r) => n + r.cycles.length, 0)} instructions, cycle for cycle like the reference.
-                {level.id === "minibeta" ? " Write your own programs and run them on it." : ""}
+                {levelText(locale, "cpuDone", { programs: result.cpu.length, n: result.cpu.reduce((n, r) => n + r.cycles.length, 0) })}
+                {level.id === "minibeta" ? ` ${levelText(locale, "cpuOwn")}` : ""}
               </p>
             </div></details>
           ) : null}
@@ -660,7 +677,7 @@ export function LevelPanel() {
                 {scoreText(locale, "improving", { value: formatScore(savedBest) ?? String(savedBest) })}
                 {savedBest > level.par && formatScore(level.par) ? ` ${scoreText(locale, "improvingTarget", { value: formatScore(level.par)! })}` : ""}
               </span>
-              {improveFrom === circuit && (
+              {improveFrom === revision && (
                 <button type="button" className="cs-spec-link" onClick={() => setImproveFrom(null)}>
                   {scoreText(locale, "showResult")}
                 </button>
@@ -807,20 +824,17 @@ export function LevelPanel() {
           <p className="lv-hint" id={`${id}-hint-content`} role="tabpanel" aria-labelledby={`${id}-hint-${rung}`} tabIndex={0}>
             {tx(hints[rung]!, locale)}
           </p>
+          {ghostMode && <HintGuide total={hintTotal} whole={wholeHint} onWhole={setWholeHint} />}
+          {(rung === 0 || rung < hints.length - 1) && (
           <div className="lv-ladder-foot">
-            {ghostModeFor(level.id, rung) && (
-              <label className="lv-ghost-toggle">
-                <input type="checkbox" checked={ghostOn} onChange={(e) => setGhostOn(e.target.checked)} />
-                {t("hint.ghost")}
-              </label>
-            )}
-            <small className="lv-free">{t("level.hintWelcome")}</small>
+            {rung === 0 && <small className="lv-free">{t("level.hintWelcome")}</small>}
             {rung < hints.length - 1 && (
               <button type="button" className="lv-more" onClick={moreHelp}>
                 {t("hint.more")}
               </button>
             )}
           </div>
+          )}
         </div>
       )}
       {!experimentActive && !solved && panel === "learn" && lesson && (
@@ -833,10 +847,10 @@ export function LevelPanel() {
           </details>
         </div>
       )}
-      {!experimentActive && !solved && panel === "table" && level.cpu && <div className="lv-extra cs-goal-extra cpu-extra">{cpuRuns?.length ? <CpuTrace runs={cpuRuns} /> : <p>Build the CPU; every program it must run appears here, cycle by cycle.</p>}</div>}
+      {!experimentActive && !solved && panel === "table" && level.cpu && <div className="lv-extra cs-goal-extra cpu-extra">{cpuRuns?.length ? <CpuTrace runs={cpuRuns} /> : <p>{levelText(locale, "cpuEmpty")}</p>}</div>}
       {!experimentActive && !solved && panel === "table" && level.frame && (
         <div className="lv-extra cs-goal-extra">
-          <p>The checker clocks your GPU {level.frame.cycles} times, then compares every pixel of the Screen with the target. Wrong pixels are outlined in red.</p>
+          <p>{levelText(locale, "frameCheck", { n: level.frame.cycles })}</p>
         </div>
       )}
       {!experimentActive && !solved && expandedTable && <TruthSheet title={title} locale={locale} rows={rows.length} failures={rows.filter((c,i)=>markOf(c,i)==="fail").length}>{table}</TruthSheet>}
@@ -857,6 +871,22 @@ function caseText(c: CaseResult, inputs: string[], outputs: string[], t: (key: s
       : specText(locale, "compareRow", { out: l, got: c.got[l], expected });
   }).join(", ");
   return `${ins} → ${outs}`;
+}
+
+/** What the Next button opens: the puzzle's id, name and goal, so there is a reason to go on. */
+function UpNext({ level }: { level: Level }) {
+  const locale = useStore(editor, (s) => s.locale);
+  const { state, objectives } = useResearch();
+  const next = level.frame || level.id === "minibeta" ? undefined : nextStep(state, objectives);
+  const puzzle = next?.kind === "level" ? levelById(next.ref) : undefined;
+  if (!puzzle) return null;
+  return (
+    <p className="cs-result-next">
+      <small>{levelText(locale, "upNext")}</small>
+      <span><code>{puzzleCodeOf(puzzle.id)}</code> <b>{tx(puzzle.title, locale)}</b></span>
+      <span>{tx(GOALS[puzzle.id] ?? puzzle.story, locale)}</span>
+    </p>
+  );
 }
 
 function ContinueLevel({ level }: { level: Level }) {
@@ -982,30 +1012,29 @@ function ShaderPreview({ level, cases, painting, locale }: { level: Level; cases
 }
 
 /** One sentence about the first wrong pixel of a frame. */
-function frameText(r: RunResult) {
+function frameText(r: RunResult, locale: Locale) {
+  if (r.oscillating) return r.settleFailure === "budget" ? translate(locale, "diag.budget") : levelText(locale, "frameLoop");
   const bad = r.cases.filter((c) => !c.pass);
   if (!bad.length) return null;
-  if (r.oscillating) return "Your circuit never settles: a loop keeps flipping.";
   if (bad.every((c) => c.got.C === "X") || bad.length === r.cases.length) {
     const blank = r.cases.every((c) => !c.got.C || c.got.C === "X");
-    if (blank) return "The Screen stays dark. Wire X, Y, the colour C and CLK into it, and let a counter visit every pixel.";
+    if (blank) return levelText(locale, "frameDark");
   }
   const c = bad[0]!;
-  return `${bad.length} of ${r.cases.length} pixels differ from the target. The first: (${c.inputs.X}, ${c.inputs.Y}) should be colour ${c.expected.C}, yours is ${c.got.C}.`;
+  return levelText(locale, "frameWrong", { n: bad.length, total: r.cases.length, x: String(c.inputs.X), y: String(c.inputs.Y), want: String(c.expected.C), got: String(c.got.C) });
 }
 
 /** The finale card: the frame your GPU drew, and the line the whole game was building to. */
-function GpuDone({ level, result }: { level: Level; result: RunResult }) {
+function GpuDone({ level, result, locale }: { level: Level; result: RunResult; locale: Locale }) {
   const img = imageOf(result.cases, "C", "got");
   return (
     <div className="gpu-done">
-      <Pixels img={img} palette={level.frame!.palette} scale={11} label="Rendered by your GPU" glow />
+      <Pixels img={img} palette={level.frame!.palette} scale={11} label={levelText(locale, "gpuFrame")} glow />
       <div className="gpu-done-text">
         <small>NAND → GPU</small>
-        <b>You built a GPU.</b>
+        <b>{levelText(locale, "gpuBuilt")}</b>
         <p>
-          One NAND gate became logic, arithmetic, memory, a CPU, and now a GPU: a scanner that visits all {result.cases.length} pixels, a shader made of your own chips, and a
-          framebuffer that holds the picture.
+          {levelText(locale, "gpuStory", { n: result.cases.length })}
         </p>
       </div>
     </div>

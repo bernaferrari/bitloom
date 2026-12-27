@@ -1,9 +1,10 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { CABLE_Y } from "./conductor3d";
 import { extrude, roundedRectShape } from "./three-util";
 
-export const BREAKOUT_ROOF_BOTTOM = .022;
-export const BREAKOUT_TOP = .030;
+export const BREAKOUT_ROOF_BOTTOM = .030;
+export const BREAKOUT_TOP = .040;
 
 /** A covered connector, open below the lid at each contact. No solid wall across a cable entrance. */
 export function breakoutHousing(width: number, height: number, pitch: number, rows: number, cap: THREE.Material, side: THREE.Material) {
@@ -60,21 +61,21 @@ export function breakoutBitPath(width: number, pitch: number, rows: number, bit:
   const z = pitch + (bit - (rows - 1) / 2) * Math.min(.0025, .024 / rows);
   const lane = width * .65 - bit / Math.max(1, rows - 1) * width * .32;
   const end = (bit + 1) * pitch;
-  const radius = Math.min(.009, Math.abs(end - z) / 3);
-  const points = [new THREE.Vector3(0, .009, z), new THREE.Vector3(lane - radius, .009, z)];
+  const radius = Math.min(CABLE_Y, Math.abs(end - z) / 3);
+  const points = [new THREE.Vector3(0, CABLE_Y, z), new THREE.Vector3(lane - radius, CABLE_Y, z)];
   const curve = new THREE.CurvePath<THREE.Vector3>();
   const mirror = (p: THREE.Vector3) => new THREE.Vector3(merge ? width - p.x : p.x, p.y, p.z);
   const line = (a: THREE.Vector3, b: THREE.Vector3) => curve.add(new THREE.LineCurve3(mirror(a), mirror(b)));
   line(points[0]!, points[1]!);
   if (radius > .00001) {
     const dir = Math.sign(end - z);
-    const a = new THREE.Vector3(lane, .009, z + dir * radius);
-    curve.add(new THREE.QuadraticBezierCurve3(mirror(points[1]!), mirror(new THREE.Vector3(lane, .009, z)), mirror(a)));
-    const b = new THREE.Vector3(lane, .009, end - dir * radius);
+    const a = new THREE.Vector3(lane, CABLE_Y, z + dir * radius);
+    curve.add(new THREE.QuadraticBezierCurve3(mirror(points[1]!), mirror(new THREE.Vector3(lane, CABLE_Y, z)), mirror(a)));
+    const b = new THREE.Vector3(lane, CABLE_Y, end - dir * radius);
     line(a, b);
-    curve.add(new THREE.QuadraticBezierCurve3(mirror(b), mirror(new THREE.Vector3(lane, .009, end)), mirror(new THREE.Vector3(lane + radius, .009, end))));
-    line(new THREE.Vector3(lane + radius, .009, end), new THREE.Vector3(width, .009, end));
-  } else line(points[1]!, new THREE.Vector3(width, .009, end));
+    curve.add(new THREE.QuadraticBezierCurve3(mirror(b), mirror(new THREE.Vector3(lane, CABLE_Y, end)), mirror(new THREE.Vector3(lane + radius, CABLE_Y, end))));
+    line(new THREE.Vector3(lane + radius, CABLE_Y, end), new THREE.Vector3(width, CABLE_Y, end));
+  } else line(points[1]!, new THREE.Vector3(width, CABLE_Y, end));
   return curve;
 }
 

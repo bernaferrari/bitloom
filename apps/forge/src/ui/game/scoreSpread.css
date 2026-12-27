@@ -10,12 +10,14 @@
 .cs-spread-head {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 8px;
+  gap: 2px 8px;
   min-height: 18px;
 }
 .cs-spread-source {
   display: inline-flex;
+  text-align: start;
   align-items: center;
   gap: 6px;
   padding: 0;
@@ -48,6 +50,7 @@ span.cs-spread-source {
   color: var(--accent);
 }
 .cs-spread-rank {
+  white-space: nowrap;
   font: 500 11px/1 var(--mono);
   color: var(--text-2);
   font-variant-numeric: tabular-nums;

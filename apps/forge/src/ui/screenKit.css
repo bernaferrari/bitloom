@@ -3,22 +3,10 @@
  * Progress, the CPU programs, the Puzzle map and dialogs. See screenKit.tsx.
  */
 
-/* ---------- Board paper behind a screen's first fold ---------- */
+/* ---------- Screen ground ---------- */
 .cs-kit-paper {
   position: relative;
-  isolation: isolate;
-}
-.cs-kit-paper::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: -1;
-  height: 360px;
-  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1.4px);
-  background-size: 16px 16px;
-  mask-image: linear-gradient(to bottom, black, transparent);
-  opacity: 0.7;
-  pointer-events: none;
+  background: var(--bg);
 }
 
 /* ---------- Screen heading ---------- */
@@ -34,14 +22,12 @@
   min-width: 0;
   flex: 1 1 360px;
 }
-/* Eyebrows are instrument labels: small mono capitals, never a colour of their own. */
+/* Eyebrows are small quiet words, never capitals and never a colour of their own. */
 .cs-kit-eyebrow {
   display: block;
   margin: 0 0 8px;
   color: var(--text-3);
-  font: 500 11px var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 500 12px var(--font);
 }
 .cs-kit-title {
   margin: 0;

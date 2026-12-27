@@ -1,13 +1,14 @@
 import { EXAMPLES } from "../game/examples";
-import { openWorkspaceExample } from "../state/starter";
+import { openRV, openWorkspaceExample } from "../state/starter";
 import { ProcessorExamples } from "./ProcessorExamples";
 import { useSyncExternalStore } from "react";
 import { tx } from "../i18n";
 import { setUserInput } from "../state/inputInteraction";
 import { editor, engine } from "../state/editor";
 import { useStore } from "../state/store";
-import { levelById } from "../game/levels";
-import { startLevel } from "./LevelPanel";
+import { LEVELS, levelById } from "../game/levels";
+import { levelText } from "./game/levelCopy";
+import { startLevel } from "../state/startLevel";
 import { repairCopy } from "./repairCopy";
 import { makeChipNow } from "../state/chipLoop";
 import { useT } from "./useT";
@@ -94,7 +95,18 @@ export function StarterLab() {
         <I.chip size={16} />
         {t("inspector.makeChip")}
       </button>
-      <ProcessorExamples compact>
+      <button type="button" data-start-game="" onClick={() => startLevel(levelById("wire")!)}>
+        <span>
+          <b>{levelText(locale, "startGame")}</b>
+          <small>{levelText(locale, "startGameSub", { n: LEVELS.length })}</small>
+        </span>
+        <I.arrowRight size={16} aria-hidden="true" />
+      </button>
+      <ProcessorExamples>
+        <button type="button" onClick={() => openRV("rvdebug")}>
+          Debug a RISC-V CPU
+          <I.arrowRight size={15} aria-hidden="true" />
+        </button>
         <button type="button" onClick={() => openWorkspaceExample(chaser)}>
           {tx(chaser.name, locale)}
           <I.arrowRight size={15} aria-hidden="true" />

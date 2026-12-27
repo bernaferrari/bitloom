@@ -1,21 +1,29 @@
+import { computerExamples } from "./labMarkers";
+import { boardMarks } from "../render/boardPackage";
 import { dataMemory } from "./rvMemory";
 import { tileUnits } from "./vectorTiles";
 import type { Lanes } from "../model/vectorLanes";
 import { layoutComputer } from "./computerLayout";
 import type { Circuit, Project } from "../model/types";
-import { chipGeom } from "../model/library";
 import type { Words } from "./cpuSolutions";
 import { buildPipelineCpu, pipelineExamples } from "./pipelineCpu";
 import { buildUnit } from "./processor";
-import { assembleShader, defaultKernel, hexWords, sprite, uploadProgram } from "./pixelProgram";
+import { assembleShader, defaultKernel, hexWords, waveform, uploadProgram } from "./pixelProgram";
 
-export const computerExamples = new WeakSet<Project>();
+export { computerExamples } from "./labMarkers";
 export function isPixelComputer(p: Project) {
   return (
     p.main === "computer" &&
     ["main", "fabric", "gpu", "vector", "quad", "lane", "sequencer", "ifetch"].every(
       (id) => !!p.circuits[id],
     )
+  );
+}
+// The interface survives disconnects, so a broken board can still be compared
+// with the right reference. Saved boards with a clock inside Fetch lack SYS.
+export function hasBoardDevices(p: Project) {
+  return (
+    !!p.circuits.main?.pinOrder?.inputs.includes("SYS") && !!p.circuits.sram && !!p.circuits.timing
   );
 }
 function chip(n: Words, circuit: string, id: string, inputs: Record<string, string>) {
@@ -101,7 +109,20 @@ function cpuInterface(p: Project) {
   port(core, "CLK", 1, false, "memory.TICK", 161 + shift, 54);
 }
 
-function fabric(p: Project) {
+function boardDevices(p: Project) {
+  buildUnit(p, "timing", "Clock divider", "#365dd6", {}, { CPU: 1, GPU: 1 }, (n) => {
+    n.add("clock", {}, "osc");
+    // Change the slow clock between CPU writes, on each falling edge.
+    return { CPU: "osc.o", GPU: reg(n, "divider", 1, n.inv("divider.q"), n.inv("osc.o")) };
+  });
+  buildUnit(p, "sram", "1 KiB RAM", "#267e86", { A: 8, D: 32, WE: 1, CLK: 1 }, { Q: 32 }, (n) => {
+    n.add("ram", { bits: 32, addr: 8 }, "ram");
+    for (const pin of ["A", "D", "WE", "CLK"]) n.wire(pin + ".o", "ram." + pin.toLowerCase());
+    return { Q: "ram.q" };
+  });
+}
+
+function fabric(p: Project, external: boolean) {
   buildUnit(
     p,
     "arbiter",
@@ -142,28 +163,47 @@ function fabric(p: Project) {
   buildUnit(
     p,
     "fabric",
-    "Shared memory",
+    external ? "Memory bus" : "Shared memory",
     "#3267ac",
-    { ADDRESS: 8, DATA: 32, WE: 1, RE: 1, CLK: 1, ROW: 4 },
-    { RETURN: 32, MASK: 16, READY: 1, GCLK: 1 },
-    (n) => {
+    { ADDRESS: 8, DATA: 32, WE: 1, RE: 1, CLK: 1, ROW: 4, ...(external ? { READ: 32 } : {}) },
+    {
+      RETURN: 32,
+      MASK: 16,
+      READY: 1,
+      ...(external ? { ADDR: 8, WRITE: 32, STORE: 1, TICK: 1 } : { GCLK: 1 }),
+    },
+    (n): Record<string, string> => {
       const start = n.gate("and", ["WE.o", n.cmp("ADDRESS.o", n.k(16, 8)).eq]);
       const enabled = reg(n, "launch", 1, n.k(1, 1), "CLK.o", start);
       const request = n.gate("and", [enabled, n.inv("cache.HIT")]);
       chip(n, "arbiter", "arb", { WE: "WE.o", RE: "RE.o", REQUEST: request });
       const row = n.merge([...n.split("ROW.o", 4), ...Array<string>(4).fill(n.k(0, 1))]);
-      n.add("ram", { bits: 32, addr: 8 }, "ram");
-      n.wire(n.mux([row, "ADDRESS.o"], "arb.CPU", 8), "ram.a");
-      n.wire("DATA.o", "ram.d");
-      n.wire("WE.o", "ram.we");
-      n.wire("CLK.o", "ram.clk");
+      const address = n.mux([row, "ADDRESS.o"], "arb.CPU", 8);
+      if (!external) {
+        n.add("ram", { bits: 32, addr: 8 }, "ram");
+        n.wire(address, "ram.a");
+        n.wire("DATA.o", "ram.d");
+        n.wire("WE.o", "ram.we");
+        n.wire("CLK.o", "ram.clk");
+      }
+      const read = external ? "READ.o" : "ram.q";
       chip(n, "line", "cache", {
         ROW: "ROW.o",
-        DATA: "ram.q",
+        DATA: read,
         FILL: "arb.GRANT",
         FLUSH: "WE.o",
         CLK: "CLK.o",
       });
+      if (external)
+        return {
+          RETURN: read,
+          MASK: "cache.MASK",
+          READY: n.gate("and", [enabled, "cache.HIT"]),
+          ADDR: address,
+          WRITE: "DATA.o",
+          STORE: "WE.o",
+          TICK: "CLK.o",
+        };
       // Divide by two on the falling edge, after rising-edge writes settle.
       const gpu = reg(n, "divider", 1, n.inv("divider.q"), n.inv("CLK.o"));
       return {
@@ -333,17 +373,22 @@ function shader(p: Project, program: number[], width: Lanes) {
   );
 }
 
-export function buildPixelComputer(fault = true, kernel = defaultKernel, width: Lanes = 16) {
-  const rows = sprite.slice();
+export function buildPixelComputer(
+  fault = true,
+  kernel = defaultKernel,
+  width: Lanes = 16,
+  integrated = false,
+) {
+  const rows = waveform.slice();
   if (fault) rows[8] = rows[8]! ^ (1 << 7);
   const p = buildPipelineCpu(uploadProgram(rows));
   pipelineExamples.delete(p);
   computerExamples.add(p);
-  return attachGraphics(p, kernel, width);
+  return attachGraphics(p, kernel, width, integrated);
 }
 
 // Only call on a fresh project. The bus takes over the CPU's private memory port.
-export function attachGraphics(p: Project, kernel: string, width: Lanes) {
+export function attachGraphics(p: Project, kernel: string, width: Lanes, integrated = false) {
   const names = [
     "computer",
     "gpu",
@@ -360,64 +405,102 @@ export function attachGraphics(p: Project, kernel: string, width: Lanes) {
   const conflict = names.find((id) => p.circuits[id]);
   if (conflict) throw Error("A circuit already uses the GPU name " + conflict + ".");
   cpuInterface(p);
-  fabric(p);
+  const fetch = p.circuits.ifetch!;
+  const clock = fetch.parts.find((q) => q.id === "clock" && q.kind === "clock");
+  // Preserve custom clock sources and the memory-mapped keyboard in Star Catch.
+  const external =
+    !!clock &&
+    !integrated &&
+    !p.circuits.timing &&
+    !p.circuits.sram &&
+    !p.circuits.main!.parts.some((q) => q.id === "SYS");
+  if (external) {
+    clock.kind = "switch";
+    clock.label = "Clock";
+    fetch.pinOrder?.inputs.push(clock.id);
+    port(p.circuits.main!, "SYS", 1, true, "ifetch.clock", -16, -18);
+    boardDevices(p);
+  }
+  fabric(p, external);
   shader(p, assembleShader(kernel), width);
-  layoutComputer(p);
-  // Matching port coordinates make all three buses straight, including
-  // the two return paths. These are ordinary editable package designs.
-  const symbol = (...rows: number[]) => rows.map((v) => v.toString(2).padStart(8, "0")).join("");
-  const side = (s: "l" | "r", at: number) => ({ side: s, at });
+  layoutComputer(p, external);
+
+  const side = (s: "l" | "r" | "t" | "b", at: number) => ({ side: s, at });
   const cpu = { RETURN: 2, ADDRESS: 4, DATA: 7, WE: 10, RE: 12, CLK: 14 };
-  const left = Object.fromEntries(Object.entries(cpu).map(([id, y]) => [id, side("l", y)]));
+  const pins = (positions: Record<string, number>, edge: Parameters<typeof side>[0]) =>
+    Object.fromEntries(Object.entries(positions).map(([id, at]) => [id, side(edge, at)]));
+  const shared = external ? { ROW: 3, MASK: 13, READY: 8 } : { ROW: 2, MASK: 5, READY: 8 };
+  const bus = { READ: 2, ADDR: 5, WRITE: 8, STORE: 11, TICK: 14 };
+  const banks = boardMarks.sram;
+  const footprint = external ? { minSize: 16 } : {};
   p.circuits.main!.design = {
-    symbol: symbol(0, 96, 48, 24, 48, 96, 15, 0),
-    ports: Object.fromEntries(Object.entries(cpu).map(([id, y]) => [id, side("r", y)])),
+    ...footprint,
+    symbol: boardMarks.main,
+    ports: { ...pins(cpu, "r"), ...(external ? { SYS: side("b", 8) } : {}) },
   };
   p.circuits.fabric!.design = {
-    symbol: symbol(0, 255, 189, 255, 0, 255, 189, 255),
+    ...footprint,
+    symbol: external ? boardMarks.fabric : banks,
     ports: {
-      ...left,
-      ROW: side("r", 2),
-      MASK: side("r", 5),
-      READY: side("r", 8),
-      GCLK: side("r", 14),
+      ...pins(cpu, "l"),
+      ...pins(shared, "b"),
+      ...(external ? pins(bus, "r") : { GCLK: side("b", 14) }),
     },
   };
   p.circuits.gpu!.design = {
-    symbol: symbol(0, 36, 126, 219, 255, 90, 129, 0),
+    ...footprint,
+    symbol: boardMarks.gpu,
     ports: {
-      ROW: side("l", 2),
-      MASK: side("l", 5),
-      READY: side("l", 8),
-      CLK: side("l", 14),
-      X: side("r", 2),
-      Y: side("r", 5),
-      RGB: side("r", 8),
-      WE: side("r", 11),
-      TICK: side("r", 14),
+      ...pins(shared, "t"),
+      CLK: external ? side("l", 8) : side("t", 14),
+      ...pins({ X: 2, Y: 5, RGB: 8, WE: 11, TICK: 14 }, external ? "r" : "l"),
     },
   };
+  if (external) {
+    p.circuits.timing!.design = {
+      ...footprint,
+      symbol: boardMarks.timing,
+      ports: { CPU: side("t", 8), GPU: side("r", 8) },
+    };
+    p.circuits.sram!.design = {
+      ...footprint,
+      symbol: banks,
+      ports: pins({ Q: bus.READ, A: bus.ADDR, D: bus.WRITE, WE: bus.STORE, CLK: bus.TICK }, "l"),
+    };
+  }
   const root: Circuit = { id: "computer", name: "Pixel computer", parts: [], wires: [], notes: [] };
   p.main = root.id;
   p.circuits[root.id] = root;
   p.name = "MIPS + vector GPU";
-  for (const [i, id] of ["main", "fabric", "gpu"].entries()) {
-    const g = chipGeom(p.circuits[id]!, p);
+  const right = external ? 36 : 50,
+    bottom = 30;
+  const chips: [string, number, number][] = [
+    ["main", 0, 0],
+    ["fabric", right, 0],
+    ["gpu", right, bottom],
+  ];
+  if (external) chips.push(["sram", 72, 0], ["timing", 0, bottom]);
+  for (const [id, x, y] of chips) {
     root.parts.push({
       id,
       kind: "chip",
       props: { circuit: id },
       rot: 0,
-      x: i * 32,
-      y: Math.floor((16 - g.h) / 2),
+      x,
+      y,
     });
   }
   root.parts.push({
     id: "display",
     kind: "screen",
-    props: { res: 4, color: "rgb" },
-    x: 96,
-    y: 0,
+    props: {
+      res: 4,
+      color: "rgb",
+      pattern: "wave-centred",
+      ...(external ? {} : { connector: "right" }),
+    },
+    x: external ? 72 : 0,
+    y: bottom,
     rot: 0,
     label: "Display",
   });
@@ -425,7 +508,15 @@ export function attachGraphics(p: Project, kernel: string, width: Lanes) {
     connect(root, "main." + pin, "fabric." + pin);
   connect(root, "fabric.RETURN", "main.RETURN");
   for (const pin of ["MASK", "READY"]) connect(root, "fabric." + pin, "gpu." + pin);
-  connect(root, "fabric.GCLK", "gpu.CLK");
+  if (external) {
+    connect(root, "timing.CPU", "main.SYS");
+    connect(root, "timing.GPU", "gpu.CLK");
+    connect(root, "sram.Q", "fabric.READ");
+    connect(root, "fabric.ADDR", "sram.A");
+    connect(root, "fabric.WRITE", "sram.D");
+    connect(root, "fabric.STORE", "sram.WE");
+    connect(root, "fabric.TICK", "sram.CLK");
+  } else connect(root, "fabric.GCLK", "gpu.CLK");
   connect(root, "gpu.ROW", "fabric.ROW");
   for (const [a, b] of [
     ["X", "x"],

@@ -1,3 +1,4 @@
+import { useLabText } from "./labText";
 import { RVScope } from "./RVScope";
 import { RVLab } from "./RVLab";
 import { isRV, rvDecode } from "../game/rvProgram";
@@ -22,6 +23,7 @@ import "./pipelineLab.css";
 
 const events: CpuEvent[] = ["wait", "redirect", "store"];
 const pause = () => editor.set({ running: false, slowmo: false });
+export { seek as seekPipeline };
 function seek(cycle: number) {
   pause();
   if (cycle === clockCycles()) return;
@@ -30,6 +32,7 @@ function seek(cycle: number) {
   while (clockCycles() < cycle) stepClock();
 }
 export function PipelineLab({ project, close }: { project: Project; close?: () => void }) {
+  const { say, data } = useLabText();
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const history = hardwareTrace(project);
   const t = clockCycles();
@@ -40,12 +43,22 @@ export function PipelineLab({ project, close }: { project: Project; close?: () =
   const Design = isRV(project) ? RVLab : PipelineDesign;
   const end = history.length - 1;
   const tracking = usePipelineTrace(project);
-  const { route, view, selected: follow } = tracking;
+  const { route, view, selected: followed } = tracking;
   function track(index: number | null) {
     view.set({ selected: index, timing: index !== null });
     if (index !== null) pause();
   }
 
+  function follow(cycle: number, stage = ex) {
+    const row = tracking.cycles[cycle]?.[stage];
+    if (row) track(tracking.paths.indexOf(row));
+    seek(cycle);
+  }
+  function traceWrite(cycle: number, stage: number) {
+    follow(cycle, stage);
+    rememberTab(project, "Design");
+    setTab("Design");
+  }
   const ram = engine.nodeByKey.get("memory/mem/ram")?.state.mem;
   const addresses = [
     ...new Set(history.flatMap((f) => (f.address !== null && f.store ? [f.address] : []))),
@@ -53,11 +66,11 @@ export function PipelineLab({ project, close }: { project: Project; close?: () =
   return (
     <>
       <div data-hw-controls="">
-        <strong>Cycle {t}</strong>
+        <strong>{say("Cycle {n}", { n: t })}</strong>
         <button
           type="button"
-          title="Reset"
-          aria-label="Reset"
+          title={say("Reset")}
+          aria-label={say("Reset")}
           onClick={() => {
             pause();
             engine.reset();
@@ -67,18 +80,17 @@ export function PipelineLab({ project, close }: { project: Project; close?: () =
         </button>
         <button
           type="button"
-          title="Previous cycle"
-          aria-label="Previous cycle"
+          title={say("Previous cycle")}
+          aria-label={say("Previous cycle")}
           disabled={!t}
           onClick={() => seek(t - 1)}
         >
           <I.arrowLeft size={15} />
         </button>
-        <button type="button" data-step="" onClick={() => seek(t + 1)}>
-          Step <I.step size={14} />
+        <button type="button" data-step="" onClick={() => seek(t + 1)}>{say("Step")}{" "}<I.step size={14} />
         </button>
       </div>
-      <div role="group" data-hw-mode="" aria-label="Inspector view">
+      <div role="group" data-hw-mode="" aria-label={say("Inspector view")}>
         {(["Live state", "Program", "Design"] as const).map((mode) => (
           <button
             key={mode}
@@ -89,24 +101,18 @@ export function PipelineLab({ project, close }: { project: Project; close?: () =
               setTab(mode);
             }}
           >
-            {mode}
+            {data(mode)}
           </button>
         ))}
       </div>
       {tab === "Design" ? (
-        <Design
-          project={project}
-          seek={seek}
-          close={close}
-          follow={(cycle, stage) => {
-            seek(cycle);
-            const f = history[cycle]!;
-            const row = tracking.cycles[cycle]?.[stage ?? f.layout.ex];
-            if (row) track(tracking.paths.indexOf(row));
-          }}
-        />
+        <Design project={project} seek={seek} close={close} follow={follow} />
       ) : tab === "Program" ? (
-        <HardwareProgram project={project} current={frame.words[ex] ? frame.executing : null} />
+        <HardwareProgram
+          follow={follow}
+          project={project}
+          current={frame.words[ex] ? frame.executing : null}
+        />
       ) : (
         <>
           <div data-hw-stages="">
@@ -130,16 +136,16 @@ export function PipelineLab({ project, close }: { project: Project; close?: () =
                         ? ""
                         : undefined
                     }
-                    aria-label={"Open " + stageNames[i] + " stage"}
+                    aria-label={say("Open {n} stage", { n: stageNames[i] })}
                     onClick={() => {
                       pause();
                       close?.();
                       enterChip(id);
                     }}
                   >
-                    <span>{stageLabels[i]}</span>
+                    <span>{data(stageLabels[i])}</span>
                     <code>
-                      {op ? op.mnemonic + " " + op.args : word === null ? "Unknown" : "Bubble"}
+                      {op ? op.mnemonic + " " + op.args : word === null ? say("Unknown") : say("Bubble")}
                     </code>
                     <I.chevron size={13} />
                   </button>
@@ -147,9 +153,9 @@ export function PipelineLab({ project, close }: { project: Project; close?: () =
                     <button
                       type="button"
                       data-follow-stage=""
-                      title={"Follow " + op.mnemonic + " from " + stageNames[i]}
+                      title={say("Follow {mnemonic} from {n}", { mnemonic: op.mnemonic, n: stageNames[i] })}
                       aria-pressed={route === path}
-                      aria-label={"Follow " + stageNames[i] + " instruction"}
+                      aria-label={say("Follow {n} instruction", { n: stageNames[i] })}
                       onClick={() => track(route === path ? null : tracking.paths.indexOf(path))}
                     >
                       <I.route size={14} />
@@ -166,12 +172,12 @@ export function PipelineLab({ project, close }: { project: Project; close?: () =
                 track(route ? null : (tracking.current(t) ?? (tracking.paths.length ? 0 : null)));
               }}
             >
-              {route ? "Following instruction" : "Follow an instruction"}
+              {route ? say("Following instruction") : say("Follow an instruction")}
             </summary>
             <select
-              aria-label="Follow fetched instruction"
+              aria-label={say("Follow fetched instruction")}
               className="field"
-              value={follow ?? ""}
+              value={followed ?? ""}
               onChange={(e) => {
                 const i = Number(e.target.value);
                 track(i);
@@ -186,9 +192,7 @@ export function PipelineLab({ project, close }: { project: Project; close?: () =
                 const op = issued(start.word, frame.rv, frame.native);
                 const pc = history[start.cycle]?.pc;
                 return (
-                  <option key={i} value={i}>
-                    PC {pc == null ? "?" : pc * 4} · {op.mnemonic} {op.args} · Cycle {start.cycle}
-                  </option>
+                  <option key={i} value={i}>{say("PC {n} · {mnemonic} {args} · Cycle {cycle}", { n: pc == null ? "?" : pc * 4, mnemonic: op.mnemonic, args: op.args, cycle: start.cycle })}</option>
                 );
               })}
             </select>
@@ -200,24 +204,19 @@ export function PipelineLab({ project, close }: { project: Project; close?: () =
                 onClick={() => seek(cycle)}
               >
                 <b>
-                  {cycle} · {stageLabels[stage]}
+                  {cycle} · {data(stageLabels[stage])}
                 </b>
                 <span>
-                  {state === "flushed"
-                    ? "Flushed by branch"
-                    : state === "held"
-                      ? "Held for load"
-                      : history[cycle]!.detail[stage]}
+                  {state === "flushed" ? say("Flushed by branch") : state === "held" ? say("Held for load") : data(history[cycle]!.detail[stage])}
                   {stage === ex && history[cycle]!.forwarding.length > 0 && (
-                    <small>Forwarded {history[cycle]!.forwarding.join(", ")}</small>
+                    <small>{say("Forwarded {n}", { n: history[cycle]!.forwarding.join(", ") })}</small>
                   )}
                 </span>
               </button>
             ))}
           </details>
-          <div data-hw-writes="">
-            <h3>
-              Registers <small>Next write</small>
+          <div data-hw-writes="" data-native={frame.native || undefined}>
+            <h3>{say("Registers")}{" "}<small>{say("Next write")}</small>
             </h3>
             {[...new Set(history.flatMap((f) => (f.reg ? [f.reg] : [])))]
               .sort((a, b) => a - b)
@@ -229,30 +228,51 @@ export function PipelineLab({ project, close }: { project: Project; close?: () =
                   "decode/regs/file" + (reg >>> 3) + "/r" + (reg % 8),
                 );
                 const now = engine.value(node?.outs[0] ?? -1, 32);
+                if (frame.native) {
+                  const previous = indices.filter((i) => i < t).at(-1);
+                  const valid =
+                    previous != null && !now.u && history[previous]!.write === now.v >>> 0;
+                  return (
+                    <div key={reg} data-register-row="">
+                      <button
+                        type="button"
+                        disabled={!valid}
+                        aria-label={say("Trace current x{n} value", { n: reg })}
+                        title={valid ? say("Trace the write at cycle {n}", { n: previous }) : say("No prior write in this trace")}
+                        onClick={() => traceWrite(previous!, ex + 2)}
+                      >
+                        <span>x{reg}</span>
+                        <b>{now.u ? "X" : now.v >>> 0}</b>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={say("Next write to x{n}", { n: reg })}
+                        onClick={() => traceWrite(frame.reg === reg ? t : next, ex + 2)}
+                      >
+                        {frame.reg === reg ? "→ " + (frame.write ?? "X") : upcoming != null ? say("Cycle {n}", { n: next }) : "↶ " + next}
+                      </button>
+                    </div>
+                  );
+                }
                 return (
                   <button
                     type="button"
                     key={reg}
                     data-active={frame.reg === reg ? "" : undefined}
-                    title={"Go to write at cycle " + next}
+                    title={say("Go to write at cycle {n}", { n: next })}
                     onClick={() => seek(next)}
                   >
                     <span>{frame.rv ? "x" + reg : registerName(reg)}</span>
                     <b>{now.u ? "X" : now.v >>> 0}</b>
                     <span>
-                      {frame.reg === reg
-                        ? "→ " + frame.write
-                        : upcoming !== undefined
-                          ? "Cycle " + next
-                          : "↶ " + next}
+                      {frame.reg === reg ? "→ " + frame.write : upcoming !== undefined ? say("Cycle {n}", { n: next }) : "↶ " + next}
                     </span>
                   </button>
                 );
               })}
           </div>
           <div data-events="">
-            <h3>
-              Jump to next <small>Cycles 0–{end}</small>
+            <h3>{say("Jump to next")}{" "}<small>{say("Cycles 0–{n}", { n: end })}</small>
             </h3>
             {events.map((event) => {
               const indices = history.flatMap((f, index) =>
@@ -267,11 +287,11 @@ export function PipelineLab({ project, close }: { project: Project; close?: () =
                 >
                   <button
                     type="button"
-                    title={"Jump to next " + eventNames[event].toLowerCase()}
+                    title={say("Jump to next {n}", { n: eventNames[event].toLowerCase() })}
                     disabled={next === undefined}
                     onClick={() => next !== undefined && seek(next)}
                   >
-                    {eventNames[event]} <span>{indices.length}</span>
+                    {data(eventNames[event])} <span>{indices.length}</span>
                   </button>
                   <svg viewBox="0 0 140 30" preserveAspectRatio="none" aria-hidden="true">
                     <path d="M0 22H140" stroke="var(--line-2)" />
@@ -292,7 +312,7 @@ export function PipelineLab({ project, close }: { project: Project; close?: () =
               );
             })}
             <input
-              aria-label="Replay pipeline cycle"
+              aria-label={say("Replay pipeline cycle")}
               type="range"
               min="0"
               max={end}
@@ -302,8 +322,7 @@ export function PipelineLab({ project, close }: { project: Project; close?: () =
             />
           </div>
           <div data-hw-ram="">
-            <h3>
-              Data memory <small>Byte address</small>
+            <h3>{say("Data memory")}{" "}<small>{say("Byte address")}</small>
             </h3>
             {addresses.map((addr) => {
               const raw = ram?.[addr >>> 2];
@@ -326,11 +345,11 @@ export function PipelineLab({ project, close }: { project: Project; close?: () =
                   type="button"
                   key={addr}
                   data-active={store ? "" : undefined}
-                  title={"Jump to store at cycle " + next}
-                  aria-label={"Next store to byte " + addr}
-                  onClick={() => seek(next)}
+                  title={say("Jump to store at cycle {n}", { n: next })}
+                  aria-label={say("Next store to byte {n}", { n: addr })}
+                  onClick={() => (frame.native ? traceWrite(next, ex + 1) : seek(next))}
                 >
-                  <span>RAM[{addr}]</span>
+                  <span>{say("RAM[{n}]", { n: addr })}</span>
                   <svg width="64" height="12" viewBox="0 0 64 12" aria-hidden="true">
                     {Array.from({ length: 32 }, (_, i) => (
                       <rect
@@ -352,8 +371,7 @@ export function PipelineLab({ project, close }: { project: Project; close?: () =
             {!addresses.length && <p>No stores in this trace.</p>}
           </div>
           {pipelineExamples.has(project) && (
-            <a href="#/cores/8" data-link="">
-              Compare 8 MIPS cores <I.chevron size={14} />
+            <a href="#/cores/8" data-link="">{say("Compare 8 MIPS cores")}{" "}<I.chevron size={14} />
             </a>
           )}
         </>
@@ -365,6 +383,7 @@ export function PipelineLab({ project, close }: { project: Project; close?: () =
 // Each lane is a signal sampled just before a rising edge. Hover previews
 // the time only. A drag or a keyboard change advances the actual circuit.
 export function HardwareScope({ project }: { project: Project }) {
+  const { say, data } = useLabText();
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const history = hardwareTrace(project);
   const t = clockCycles();
@@ -396,12 +415,12 @@ export function HardwareScope({ project }: { project: Project }) {
   const step = end > 180 ? 25 : end > 75 ? 10 : 5;
 
   return (
-    <section data-scope="" aria-label="Pipeline signals">
+    <section data-scope="" aria-label={say("Pipeline signals")}>
       {trace.paths.length ? (
         <button
           type="button"
           data-show-timing=""
-          title={history[0]!.rv ? "Show caches" : "Show instruction timing"}
+          title={history[0]!.rv ? say("Show caches") : say("Show instruction timing")}
           onClick={() => {
             if (history[0]!.rv) {
               toggleCache(true);
@@ -411,10 +430,10 @@ export function HardwareScope({ project }: { project: Project }) {
             trace.view.set({ timing: true, selected: trace.selected ?? trace.current(t) ?? 0 });
           }}
         >
-          {history[0]!.rv ? "Caches" : "Timing"} <I.arrowRight size={13} />
+          {history[0]!.rv ? say("Caches") : say("Timing")} <I.arrowRight size={13} />
         </button>
       ) : (
-        <strong>Signals</strong>
+        <strong>{say("Signals")}</strong>
       )}
       <div data-scale="">
         {Array.from({ length: Math.floor(end / step) + 1 }, (_, i) => (
@@ -427,7 +446,7 @@ export function HardwareScope({ project }: { project: Project }) {
           </span>
         ))}
         <strong data-cycle-number="" style={{ "--at": cursor / end } as CSSProperties}>
-          {preview === null && t > end ? "End" : cursor}
+          {preview === null && t > end ? say("End") : cursor}
         </strong>
       </div>
       {(history[0]!.rv ? (["miss", "dataMiss", "store"] as const) : events).map((event) => {
@@ -443,9 +462,9 @@ export function HardwareScope({ project }: { project: Project }) {
               type="button"
               disabled={next === undefined}
               onClick={() => next !== undefined && seek(next)}
-              title={"Next " + eventNames[event].toLowerCase()}
+              title={say("Next {n}", { n: eventNames[event].toLowerCase() })}
             >
-              {eventNames[event]}
+              {data(eventNames[event])}
             </button>
             <svg viewBox={"0 0 " + end + " 30"} preserveAspectRatio="none" aria-hidden="true">
               <path
@@ -469,7 +488,7 @@ export function HardwareScope({ project }: { project: Project }) {
         {preview !== null && <i data-peek="" style={{ "--at": preview / end } as CSSProperties} />}
         <input
           type="range"
-          aria-label="Inspect hardware cycle"
+          aria-label={say("Inspect hardware cycle")}
           value={Math.min(t, end)}
           min={0}
           max={end}
@@ -488,7 +507,16 @@ export function HardwareScope({ project }: { project: Project }) {
   );
 }
 
-function HardwareProgram({ project, current }: { project: Project; current: number | null }) {
+function HardwareProgram({
+  project,
+  current,
+  follow,
+}: {
+  project: Project;
+  current: number | null;
+  follow: (t: number) => void;
+}) {
+  const { say } = useLabText();
   const rom = project.circuits.ifetch!.parts.find((p) => p.kind === "rom");
   const words = String(rom?.props.data ?? "")
     .trim()
@@ -504,12 +532,9 @@ function HardwareProgram({ project, current }: { project: Project; current: numb
     <div data-hw-program="">
       {example && (
         <p>
-          <b>Prefix sums</b> Fill RAM with 8 through 1, then replace each word with the running
-          total.
-        </p>
+          <b>{say("Prefix sums")}</b>{" "}{say("Fill RAM with 8 through 1, then replace each word with the running total.")}</p>
       )}
-      <h3>
-        PC &nbsp; Instruction <small>Passes</small>
+      <h3>{say("PC Instruction")}{" "}<small>{say("Passes")}</small>
       </h3>
       {words.map((word, i) => {
         const arm = isRV(project) ? rvDecode(word) : translateWord(word);
@@ -529,11 +554,9 @@ function HardwareProgram({ project, current }: { project: Project; current: numb
             key={i}
             data-active={i === current ? "" : undefined}
             disabled={next === undefined}
-            title={
-              next === undefined ? "No execution in this trace" : "Go to Execute at cycle " + next
-            }
-            aria-label={"Execute PC " + 4 * i}
-            onClick={() => next !== undefined && seek(next)}
+            title={next === undefined ? say("No execution in this trace") : say("Go to Execute at cycle {n}", { n: next })}
+            aria-label={say("Execute PC {n}", { n: 4 * i })}
+            onClick={() => next !== undefined && (isRV(project) ? follow(next) : seek(next))}
           >
             <span>{i * 4}</span>
             <code>{arm?.text ?? op.mnemonic + " " + op.args}</code>
@@ -541,10 +564,7 @@ function HardwareProgram({ project, current }: { project: Project; current: numb
           </button>
         );
       })}
-      <p>
-        Select a line to jump to its next execution. Repeated clicks follow the loop from the
-        beginning.
-      </p>
+      <p>{say("Select a line to jump to its next execution. Repeated clicks follow the loop from the beginning.")}</p>
     </div>
   );
 }

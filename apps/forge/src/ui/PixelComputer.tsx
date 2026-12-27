@@ -1,3 +1,5 @@
+import { followingPath } from "../canvas/pathFocus";
+import { pixelDrafts as drafts } from "./machineDrafts";
 import { isRV, rvSource, rvLine, programRV } from "../game/rvProgram";
 import { isStarCatch, type Direction } from "../game/starCatch";
 import {
@@ -18,16 +20,18 @@ import {
   cpuLine,
   readRom,
   shaderLine,
-  sprite,
+  referenceMasks,
+  hasWaveform,
   writeRom,
 } from "../game/pixelProgram";
-import { computerExamples } from "../game/pixelComputer";
+import { computerExamples, hasBoardDevices } from "../game/pixelComputer";
 import { lanes, lanePath, laneNumber } from "../model/vectorLanes";
 import { frames, renderFrame, replayTo, type PixelTrace } from "../game/pixelTrace";
 import type { Project } from "../model/types";
 import { RGB } from "../render/PartBody";
 import { commit, editor, engine, enterChip, openCircuit, requestFit } from "../state/editor";
 import { createStore, useStore } from "../state/store";
+import { useLabText } from "./labText";
 import { I } from "./icons";
 import "./pixelComputer.css";
 
@@ -39,7 +43,7 @@ type View = {
 };
 const views = new WeakMap<Project, ReturnType<typeof newView>>();
 const newView = (pixel: number) => createStore<View>({ pixel, tab: "Pixel", cpu: false });
-function viewOf(p: Project) {
+export function viewOf(p: Project) {
   let view = views.get(p);
   if (!view) {
     view = newView(frames.get(p)?.differences[0] ?? 135);
@@ -55,6 +59,11 @@ export function pickPixel(p: Project, i: number) {
   pause();
   editor.set({ selection: [] });
   viewOf(p).set({ pixel: i, tab: "Pixel" });
+  const frame = frames.get(p);
+  const point = frame?.pixels[i];
+  if (point?.row.store && followingPath("task/upload"))
+    replayTo(engine, Math.max(0, point.row.store.tick - 1), frame);
+  if (point && followingPath("task/pixel")) replayTo(engine, Math.max(0, point.tick - 1), frame);
 }
 
 function show(tick: number, path: string[] = [], id?: string, wire = false) {
@@ -84,8 +93,8 @@ function apply(p: Project, sheet: string, id: string, words: number[] | string, 
   requestFit();
 }
 
-const drafts = new WeakMap<Project, { gpu?: string; cpu?: string }>();
 function Programs({ project: p }: { project: Project }) {
+  const { say } = useLabText();
   const view = viewOf(p);
   const { pixel, cpu } = useStore(view, (s) => s);
   const [error, report] = useState("");
@@ -105,7 +114,7 @@ function Programs({ project: p }: { project: Project }) {
   return (
     <div data-pixel-code="">
       <select
-        aria-label="Program"
+        aria-label={say("Program")}
         className="field"
         value={cpu ? "cpu" : "gpu"}
         onChange={(e) => {
@@ -113,25 +122,17 @@ function Programs({ project: p }: { project: Project }) {
           report("");
         }}
       >
-        <option value="gpu">GPU · four instructions</option>
+        <option value="gpu">{say("GPU · four instructions")}</option>
         <option value="cpu">
-          {rv
-            ? "RISC-V · upload program"
-            : isStarCatch(p)
-              ? "MIPS · game program"
-              : "MIPS · upload program"}
+          {rv ? say("RISC-V · upload program") : isStarCatch(p) ? say("MIPS · game program") : say("MIPS · upload program")}
         </option>
       </select>
       <p>
-        {cpu
-          ? rv
-            ? "Store 16 row masks at bytes 0–60. Write to byte 64 to start the GPU. Branch offsets count bytes."
-            : "Store masks at bytes 0–60, then write byte 64 to launch the GPU. Branch offsets are in words."
-          : "Each lane runs the same four instructions. Use mov, add, xor or and with x, y or a value from 0 to 7. Results wrap at 8. Start with mov to clear the previous result."}
+        {cpu ? rv ? say("Store 16 row masks at bytes 0–60. Write to byte 64 to start the GPU. Branch offsets count bytes.") : say("Store masks at bytes 0–60, then write byte 64 to launch the GPU. Branch offsets are in words.") : say("Each lane runs the same four instructions. Use mov, add, xor or and with x, y or a value from 0 to 7. Results wrap at 8. Start with mov to clear the previous result.")}
       </p>
       <textarea
         className="field"
-        aria-label={cpu ? (rv ? "RISC-V assembly" : "MIPS assembly") : "Shader assembly"}
+        aria-label={cpu ? (rv ? say("RISC-V assembly") : say("MIPS assembly")) : say("Shader assembly")}
         spellCheck={false}
         wrap="off"
         rows={cpu ? 16 : 5}
@@ -151,21 +152,14 @@ function Programs({ project: p }: { project: Project }) {
         }}
       />
       {error && <p role="alert">{error}</p>}
-      <button type="button" data-run-frame="" onClick={run}>
-        Assemble and render
-      </button>
-      <p>
-        {isStarCatch(p)
-          ? "PC 0 waits for a frame interrupt. The handler starts at byte 16 and reads keys at byte 68."
-          : "Pixel checks compare your output to the original sprite with the current shader."}{" "}
-        This replaces the selected ROM and restarts the computer. Undo restores the previous
-        program.
-      </p>
+      <button type="button" data-run-frame="" onClick={run}>{say("Assemble and render")}</button>
+      <p>{say("{n} This replaces the selected ROM and restarts the computer. Undo restores the previous program.", { n: isStarCatch(p) ? say("PC 0 waits for a frame interrupt. The handler starts at byte 16 and reads keys at byte 68.") : say("The checker applies your shader to the original row masks.") })}</p>
     </div>
   );
 }
 
 function Journey({ project: p, px }: { project: Project; px: PixelTrace }) {
+  const { say } = useLabText();
   const { x, y, row, value, expected, gate, register } = px;
   const { store, fill } = row,
     src = store?.producer;
@@ -179,22 +173,17 @@ function Journey({ project: p, px }: { project: Project; px: PixelTrace }) {
     !drafts.get(p)?.cpu &&
     src.word >>> 21 === 0x24000000 >>> 21 &&
     (src.word & 65535) === (row.mask & 65535) &&
-    ((sprite[y]! >>> x) & 1) !== bit;
+    ((referenceMasks(p)[y]! >>> x) & 1) !== bit;
   const lane = lanePath(lanes(p), x, y);
   return (
     <div data-pixel-story="">
       <div data-point="">
-        <strong>
-          Pixel ({x}, {y})
-        </strong>
-        <span>{value === expected ? "Matches" : "Expected " + expected + " · got " + value}</span>
+        <strong>{say("Pixel ({x}, {y})", { x, y })}</strong>
+        <span>{value === expected ? say("Matches") : say("Expected {expected} · got {value}", { expected, value })}</span>
       </div>
       {canFix ? (
         <>
-          <p>
-            Bit {x} of row {y} is {bit}. The mask{" "}
-            {bit ? "lets the colour through" : "blocks the colour"} at the AND gate.
-          </p>
+          <p>{say("Bit {x} of row {y} is {bit}. {n}", { x, y, bit, n: bit ? say("The mask lets the colour through at the AND gate.") : say("The mask blocks the colour at the AND gate.") })}</p>
           <button
             type="button"
             data-run-frame=""
@@ -203,9 +192,7 @@ function Journey({ project: p, px }: { project: Project; px: PixelTrace }) {
               words[src.pc / 4] = (src.word ^ (1 << x)) >>> 0;
               apply(p, "ifetch", "program", words, y * 16 + x);
             }}
-          >
-            Fix bit {x} in the CPU program
-          </button>
+          >{say("Fix bit {n} in the CPU program", { n: x })}</button>
         </>
       ) : null}
       {src && (
@@ -220,36 +207,36 @@ function Journey({ project: p, px }: { project: Project; px: PixelTrace }) {
         <button
           type="button"
           title={rv ? rvLine(rom[store.pc / 4] ?? 0) : cpuLine(store.word)}
-          onClick={() => show(store.tick, ["fabric"], "ram")}
+          onClick={() => show(store.tick, [hasBoardDevices(p) ? "sram" : "fabric"], "ram")}
         >
-          <span>CPU store · byte {4 * y}</span>
+          <span>{say("CPU store · byte {n}", { n: 4 * y })}</span>
           <code>0x{(store.value & 65535).toString(16).padStart(4, "0")}</code>
         </button>
       )}
       {fill && (
         <button type="button" onClick={() => show(fill.tick, ["fabric", "cache"], "line")}>
-          <span>Cache fill · cycle {cycle(fill.tick)}</span>
+          <span>{say("Cache fill · cycle {n}", { n: cycle(fill.tick) })}</span>
           <code>
             bit {x} = {bit}
           </code>
         </button>
       )}
       <button type="button" onClick={() => show(px.tick - 1, lane, "R")}>
-        <span>Lane {laneNumber(lanes(p), x, y)} · register R</span>
+        <span>{say("Lane {n} · register R", { n: laneNumber(lanes(p), x, y) })}</span>
         <code>{register}</code>
       </button>
       <button type="button" onClick={() => show(px.tick - 1, lane, "ink", true)}>
-        <span>Mask wire</span>
+        <span>{say("Mask wire")}</span>
         <code>{bit ? "111" : "000"}</code>
       </button>
       <button type="button" onClick={() => show(px.tick - 1, lane, "ink")}>
-        <span>AND gate</span>
+        <span>{say("AND gate")}</span>
         <code>
           {register} &amp; {bit ? 7 : 0} = {gate}
         </code>
       </button>
       <button type="button" onClick={() => show(px.tick)}>
-        <span>Display · cycle {cycle(px.tick)}</span>
+        <span>{say("Display · cycle {n}", { n: cycle(px.tick) })}</span>
         <code>RGB {value.toString(2).padStart(3, "0")}</code>
       </button>
     </div>
@@ -257,12 +244,14 @@ function Journey({ project: p, px }: { project: Project; px: PixelTrace }) {
 }
 
 export function ComputerLab({ project: p }: { project: Project }) {
+  const { say } = useLabText();
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const view = viewOf(p);
   const { pixel, tab } = useStore(view, (s) => s);
   const frame = frames.get(p),
     px = frame?.pixels[pixel];
   const game = isStarCatch(p);
+  const scope = !game && hasWaveform(p);
   const tabs: View["tab"][] = game ? ["Game", "Pixel", "Bus", "Code"] : ["Pixel", "Bus", "Code"];
   const waits = frame?.bus.filter((e) => e.action === "Wait") ?? [],
     fills = frame?.bus.filter((e) => e.action === "Fill") ?? [];
@@ -290,7 +279,8 @@ export function ComputerLab({ project: p }: { project: Project }) {
               <div
                 data-playing-board={tab === "Game" || undefined}
                 data-frame-map=""
-                aria-label="Recorded frame"
+                data-waveform={scope ? "" : undefined}
+                aria-label={say("Recorded frame")}
               >
                 {Array.from({ length: 256 }, (_, i) => {
                   const point = frame.pixels[i];
@@ -300,8 +290,12 @@ export function ComputerLab({ project: p }: { project: Project }) {
                       key={i}
                       tabIndex={i === pixel ? 0 : -1}
                       aria-current={i === pixel ? "true" : undefined}
+                      data-lit={point?.value ? "" : undefined}
+                      data-axis={
+                        scope && (i % 16 === pixel % 16 || i >> 4 === pixel >> 4) ? "" : undefined
+                      }
                       data-wrong={(point && point.value !== point.expected) || undefined}
-                      aria-label={"Pixel " + (i % 16) + ", " + (i >> 4)}
+                      aria-label={say("Pixel {n}, {n2}", { n: (i % 16), n2: (i >> 4) })}
                       style={{ "--cell": RGB[point?.value ?? 0] } as CSSProperties}
                       onClick={() => pickPixel(p, i)}
                       onKeyDown={(e) => {
@@ -323,8 +317,10 @@ export function ComputerLab({ project: p }: { project: Project }) {
                 })}
               </div>
               <div data-frame-status="">
-                <span>Recorded frame</span>
-                {frame.differences.length ? (
+                <span>{scope ? say("Waveform · 16 × 16") : say("Recorded frame")}</span>
+                {frame.differences.length === 1 && frame.differences[0] === pixel ? (
+                  <span>{say("1 mismatch")}</span>
+                ) : frame.differences.length ? (
                   <button
                     type="button"
                     onClick={() =>
@@ -334,40 +330,28 @@ export function ComputerLab({ project: p }: { project: Project }) {
                       )
                     }
                   >
-                    {frame.differences.length} wrong · locate
+                    {frame.differences.length === 1 ? say("Locate mismatch") : say("Locate next mismatch")}
                   </button>
                 ) : (
-                  <span>{frame.fault ? "Incomplete" : "256 match"}</span>
+                  <span>{frame.fault ? say("Incomplete") : say("256 match")}</span>
                 )}
               </div>
               {tab === "Game" ? (
                 <GameControls key={view.get().replay} project={p} />
-              ) : (
-                px && <Journey project={p} px={px} />
-              )}
+              ) : (px && <Journey project={p} px={px} />)}
             </>
           )}
           {frame && tab === "Bus" && (
             <div data-bus-trace="">
-              <strong>GPU waited {waits.length} CPU cycles</strong>
-              <p>
-                CPU reads and stores have priority. On a miss the GPU waits for the bus to fill its
-                one-row cache. A CPU store invalidates the row.
-              </p>
+              <strong>{say("GPU waited {n} CPU cycles", { n: waits.length })}</strong>
+              <p>{say("CPU reads and stores have priority. On a miss the GPU waits for the bus to fill its one-row cache. A CPU store invalidates the row.")}</p>
               <button
                 type="button"
                 onClick={() => show((waits[0]?.tick ?? 1) - 1, ["fabric", "arb"])}
-              >
-                Inspect arbiter <I.chevron size={14} />
+              >{say("Inspect arbiter")}{" "}<I.chevron size={14} />
               </button>
-              <strong>
-                {fills.length} fills ·{" "}
-                {Math.max(0, frame.pixels.filter(Boolean).length - fills.length)} pixel reuses
-              </strong>
-              <p>
-                CPU clock 1× · GPU clock ½×. Select an event to replay from{" "}
-                {game ? "the frame start" : "reset"}.
-              </p>
+              <strong>{say("{length} fills · {n} pixel reuses", { length: fills.length, n: Math.max(0, frame.pixels.filter(Boolean).length - fills.length) })}</strong>
+              <p>{say("CPU clock 1× · GPU clock ½×. {n}", { n: game ? say("Select an event to replay from the frame start.") : say("Select an event to replay from reset.") })}</p>
               <div data-bus-events="">
                 {frame.bus.map((ev, i) => (
                   <button
@@ -378,24 +362,15 @@ export function ComputerLab({ project: p }: { project: Project }) {
                   >
                     <code>{cycle(ev.tick)}</code>
                     <span>
-                      {ev.action === "Wait"
-                        ? "GPU waits"
-                        : ev.action === "Fill"
-                          ? "GPU fill"
-                          : "CPU " + ev.action.toLowerCase()}
+                      {ev.action === "Wait" ? say("GPU waits") : ev.action === "Fill" ? say("GPU fill") : "CPU " + ev.action.toLowerCase()}
                     </span>
                     <code>
-                      {ev.action === "Wait" ? "CPU @" + ev.value * 4 : "@" + ev.address * 4}
+                      {ev.action === "Wait" ? say("CPU @{n}", { n: ev.value * 4 }) : "@" + ev.address * 4}
                     </code>
                   </button>
                 ))}
               </div>
             </div>
-          )}
-          {computerExamples.has(p) && (
-            <a data-link="" href="#/catch">
-              Play Star Catch <I.chevron size={14} />
-            </a>
           )}
           <button
             type="button"
@@ -410,7 +385,7 @@ export function ComputerLab({ project: p }: { project: Project }) {
             }}
           >
             <I.reset size={14} />
-            {game ? "Restart game" : frame ? "Restart and render" : "Render frame"}
+            {game ? say("Restart game") : frame ? say("Restart and render") : say("Render frame")}
           </button>
         </>
       )}
@@ -419,6 +394,7 @@ export function ComputerLab({ project: p }: { project: Project }) {
 }
 
 export function VectorScope({ project: p }: { project: Project }) {
+  const { say } = useLabText();
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const { pixel, tab } = useStore(viewOf(p), (s) => s);
   const frame = frames.get(p),
@@ -429,19 +405,12 @@ export function VectorScope({ project: p }: { project: Project }) {
     <>
       <div data-computer-summary="">
         <div>
-          <strong>
-            {isStarCatch(p) ? "Frame " + currentTurn(p)?.number : "One frame"} ·{" "}
-            {cycle(frame.end - frame.start)} CPU cycles
-          </strong>
-          <span>
-            {frame.reads} vector instructions ·{" "}
-            {frame.bus.filter((e) => e.action === "Fill").length} cache fills ·{" "}
-            {frame.bus.filter((e) => e.action === "Wait").length} wait cycles
-          </span>
+          <strong>{say("{n} · {n2} CPU cycles", { n: isStarCatch(p) ? say("Frame {n}", { n: currentTurn(p)?.number }) : say("One frame"), n2: cycle(frame.end - frame.start) })}</strong>
+          <span>{say("{reads} vector instructions · {length} cache fills · {length2} wait cycles", { reads: frame.reads, length: frame.bus.filter((e) => e.action === "Fill").length, length2: frame.bus.filter((e) => e.action === "Wait").length })}</span>
         </div>
         {computerExamples.has(p) && (
-          <nav aria-label="GPU lanes">
-            <span>Lanes</span>
+          <nav aria-label={say("GPU lanes")}>
+            <span>{say("Lanes")}</span>
             {[16, 64, 256].map((n) => (
               <a
                 href={(isRV(p) ? "#/rvgpu/" : "#/computer/") + n}
@@ -457,18 +426,14 @@ export function VectorScope({ project: p }: { project: Project }) {
       {tab === "Game" ? (
         <GameHistory project={p} />
       ) : (
-        <section data-scope="" data-vector-scope="" aria-label="Shader execution">
+        <section data-scope="" data-vector-scope="" aria-label={say("Shader execution")}>
           <header>
-            <strong>
-              Row {y} · {lanes(p)} lanes
-            </strong>
-            <span>Recorded register values</span>
-            <button type="button" onClick={() => show(frame.end)}>
-              Full frame
-            </button>
+            <strong>{say("Row {y} · {n} lanes", { y, n: lanes(p) })}</strong>
+            <span>{say("Recorded register values")}</span>
+            <button type="button" onClick={() => show(frame.end)}>{say("Full frame")}</button>
           </header>
           <div data-vector-grid="">
-            <span>Instruction</span>
+            <span>{say("Instruction")}</span>
             {row.steps[0]?.result.map((_, i) => (
               <button
                 key={i}
@@ -485,7 +450,7 @@ export function VectorScope({ project: p }: { project: Project }) {
                 <button
                   type="button"
                   onClick={() => show(step.tick)}
-                  title={"Replay CPU cycle " + cycle(step.tick)}
+                  title={say("Replay CPU cycle {n}", { n: cycle(step.tick) })}
                 >
                   <code>{shaderLine(step.word)}</code>
                 </button>
@@ -494,12 +459,7 @@ export function VectorScope({ project: p }: { project: Project }) {
                     type="button"
                     key={i}
                     aria-pressed={x === i}
-                    title={
-                      "Inspect lane " +
-                      laneNumber(lanes(p), i, y) +
-                      " after " +
-                      shaderLine(step.word)
-                    }
+                    title={say("Inspect lane {n} after {n2}", { n: laneNumber(lanes(p), i, y), n2: shaderLine(step.word) })}
                     onClick={() => {
                       pickPixel(p, 16 * y + i);
                       show(step.tick, lanePath(lanes(p), i, y), "R");
@@ -510,12 +470,12 @@ export function VectorScope({ project: p }: { project: Project }) {
                 ))}
               </div>
             ))}
-            <span>Output</span>
+            <span>{say("Output")}</span>
             {Array.from({ length: 16 }, (_, i) => (
               <button
                 key={i}
                 type="button"
-                aria-label={"Output pixel " + i}
+                aria-label={say("Output pixel {n}", { n: i })}
                 data-colour=""
                 aria-pressed={x === i}
                 onClick={() => pickPixel(p, 16 * y + i)}
@@ -533,6 +493,8 @@ export function VectorScope({ project: p }: { project: Project }) {
 }
 
 export function ReturnToPixel({ project: p }: { project: Project }) {
+  const { say } = useLabText();
+  const { t } = useLabText();
   const { pixel, tab } = useStore(viewOf(p), (s) => s);
   const active = useStore(editor, (s) => s.active);
   useSyncExternalStore(engine.subscribe, engine.getVersion);
@@ -551,21 +513,18 @@ export function ReturnToPixel({ project: p }: { project: Project }) {
         }}
       >
         <I.arrowLeft size={14} />
-        {isStarCatch(p) && tab === "Game"
-          ? "Back to game"
-          : "Pixel (" + point.x + ", " + point.y + ")"}
+        {isStarCatch(p) && tab === "Game" ? say("Back to game") : say("Pixel ({x}, {y})", { x: point.x, y: point.y })}
       </button>
       {result && engine.ticks === result.compare.tick && (
         <div data-branch-result="">
           <strong>
-            {result.compare.taken ? "Miss" : "Catch"} · frame {result.turn.number}
+            {t(result.compare.taken ? "Miss" : "Catch")} ·{" "}
+                {t("Frame {n}", { n: result.turn.number }).toLowerCase()}
           </strong>
-          <span>
-            Ship A = {result.compare.left} · star B = {result.compare.right}
-          </span>
+          <span>{say("Ship A = {left} · star B = {right}", { left: result.compare.left, right: result.compare.right })}</span>
           <span>
             PC {result.compare.pc} · <code>bne $2, $3</code>{" "}
-            {result.compare.taken ? "took the branch" : "continued straight"}
+            {result.compare.taken ? say("branch taken") : say("branch not taken")}
           </span>
         </div>
       )}
@@ -574,6 +533,7 @@ export function ReturnToPixel({ project: p }: { project: Project }) {
 }
 
 function GameControls({ project: p }: { project: Project }) {
+  const { t } = useLabText();
   const [playing, play] = useState(false);
   const pending = useRef<Direction>(0);
   const turn = currentTurn(p);
@@ -639,13 +599,13 @@ function GameControls({ project: p }: { project: Project }) {
   return (
     <div data-star-catch="">
       <header>
-        <strong>{score >= 5 ? "You won!" : misses >= 3 ? "Game over" : "Star Catch"}</strong>
+        <strong>{t(score >= 5 ? "You won!" : misses >= 3 ? "Game over" : "Star Catch")}</strong>
         <span>
-          {score} / 5 caught · {3 - Math.min(3, misses)} lives
+          {t("{n} / 5 caught", { n: score })} · {t("{n} lives", { n: 3 - Math.min(3, misses) })}
         </span>
       </header>
       <div data-game-pad="">
-        <button type="button" aria-label="Move left" disabled={blocked} onClick={() => advance(1)}>
+        <button type="button" aria-label={t("Move left")} disabled={blocked} onClick={() => advance(1)}>
           <I.arrowLeft size={18} />
         </button>
         <button
@@ -659,23 +619,25 @@ function GameControls({ project: p }: { project: Project }) {
           {playing ? (
             <>
               <I.pause size={14} />
-              Pause
+              {t("Pause")}
             </>
           ) : (
             <>
               <I.play size={14} />
-              Play
+              {t("Play")}
             </>
           )}
         </button>
-        <button type="button" aria-label="Move right" disabled={blocked} onClick={() => advance(2)}>
+        <button type="button" aria-label={t("Move right")} disabled={blocked} onClick={() => advance(2)}>
           <I.arrowRight size={18} />
         </button>
       </div>
       <p>
-        {finished(turn)
-          ? "Rewind to try a different move, or restart the game."
-          : "Catch five stars with ← and →. Pause to move one frame at a time or inspect any pixel."}
+        {t(
+          finished(turn)
+            ? "Rewind to try a different move, or restart the game."
+            : "Catch five stars with ← and →. Pause to move one frame at a time or inspect any pixel.",
+        )}
       </p>
       <div data-game-steps="">
         <button
@@ -687,11 +649,11 @@ function GameControls({ project: p }: { project: Project }) {
           }}
         >
           <I.arrowLeft size={14} />
-          Rewind
+          {t("Rewind")}
         </button>
-        <span>Frame {turn.number}</span>
+        <span>{t("Frame {n}", { n: turn.number })}</span>
         <button type="button" disabled={blocked || playing} onClick={() => advance(0)}>
-          Step
+          {t("Step")}
           <I.step size={14} />
         </button>
       </div>
@@ -700,7 +662,7 @@ function GameControls({ project: p }: { project: Project }) {
           <>
             <button
               type="button"
-              title={"Inspect bne $2, $3 at PC " + result.compare.pc}
+              title={t("Inspect bne $2, $3 at PC {n}", { n: result.compare.pc })}
               onClick={() => {
                 play(false);
                 pause();
@@ -709,10 +671,14 @@ function GameControls({ project: p }: { project: Project }) {
               }}
             >
               <strong>
-                {result.compare.taken ? "Miss" : "Catch"} · frame {result.turn.number}
+                {t(result.compare.taken ? "Miss" : "Catch")} ·{" "}
+                {t("Frame {n}", { n: result.turn.number }).toLowerCase()}
               </strong>
               <span>
-                Ship {result.compare.left} · star {result.compare.right}
+                {t("Ship {a} · star {b}", {
+                  a: String(result.compare.left),
+                  b: String(result.compare.right),
+                })}
               </span>
               <I.chevron size={13} />
             </button>
@@ -725,7 +691,7 @@ function GameControls({ project: p }: { project: Project }) {
                   rewind(p, engine, result.previous!.number);
                 }}
               >
-                Retry the last move
+                {t("Retry the last move")}
                 <I.arrowLeft size={14} />
               </button>
             )}
@@ -739,7 +705,7 @@ function GameControls({ project: p }: { project: Project }) {
               show(irq - 1, ["main", "ifetch", "interrupt"]);
             }}
           >
-            Frame interrupt · cycle {cycle(irq)}
+            {t("Frame interrupt · cycle {n}", { n: cycle(irq) })}
             <I.chevron size={13} />
           </button>
         )}
@@ -751,7 +717,7 @@ function GameControls({ project: p }: { project: Project }) {
               show(key.tick - 1, ["fabric", "keyboard"]);
             }}
           >
-            Keyboard · {["Still", "Left", "Right"][input]}
+            {t("Keyboard · {key}", { key: t((["Still", "Left", "Right"] as const)[input]) })}
             <code>lw @68 = {key.value}</code>
           </button>
         )}
@@ -761,16 +727,19 @@ function GameControls({ project: p }: { project: Project }) {
 }
 
 function GameHistory({ project: p }: { project: Project }) {
+  const { t } = useLabText();
   const turns = recentTurns(p);
   const selected = currentTurn(p);
   return (
-    <section data-scope="" data-vector-scope="" aria-label="Game replay">
+    <section data-scope="" data-vector-scope="" aria-label={t("Game replay")}>
       <header>
-        <strong>Frame history</strong>
+        <strong>{t("Frame history")}</strong>
         <span>
-          {turns.length === 1
-            ? "Play or step to record up to 16 frames."
-            : "Select a frame to rewind. Your next move replaces later frames."}
+          {t(
+            turns.length === 1
+              ? "Play or step to record up to 16 frames."
+              : "Select a frame to rewind. Your next move replaces later frames.",
+          )}
         </span>
       </header>
       <div data-game-strip="">
@@ -786,7 +755,7 @@ function GameHistory({ project: p }: { project: Project }) {
             <button
               key={turn.number}
               type="button"
-              aria-label={"Replay frame " + turn.number}
+              aria-label={t("Replay frame {n}", { n: turn.number })}
               aria-pressed={turn === selected}
               onClick={() => {
                 pause();
@@ -810,7 +779,7 @@ function GameHistory({ project: p }: { project: Project }) {
                   ) : null,
                 )}
               </svg>
-              <span>{event ?? ["·", "←", "→"][turn.input]}</span>
+              <span>{event ? t(event) : ["·", "←", "→"][turn.input]}</span>
             </button>
           );
         })}

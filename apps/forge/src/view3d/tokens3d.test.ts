@@ -16,6 +16,8 @@ describe("3D package printing", () => {
     const input: TopInput = { part, props: {}, pins: [], w: 16, h: 16, sig: {} };
     const key = (symbol: string, overview: boolean) =>
       topKey({ ...input, chip: { name: "CPU", symbol, overview } });
+    const stage = (face: "code" | "math") => topKey({ ...input, chip: { name: "CPU", face, overview: true } });
+    expect(stage("code")).not.toBe(stage("math"));
     const before = "10".repeat(32);
     const after = "01".repeat(32);
     expect(key(before, true)).not.toBe(key(before, false));

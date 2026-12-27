@@ -23,12 +23,14 @@ import {
   setWireTags,
   type EditorState,
 } from "../state/editor";
+import { saveAcknowledged } from "../state/storage";
 import { makeChipNow } from "../state/chipLoop";
 import { keyState } from "./keys";
 import { startBoardRename } from "../canvas/boardRename";
 import { startWireTagEdit } from "../state/wireTagEdit";
 import { nextWireTag } from "../model/wireTags";
 import { tr } from "./useT";
+import { openWireDialog } from "./WireDialog";
 import { editorChromeCopy } from "./editorChromeCopy";
 import { cancelPlacing, cycleHotbarPage, rotatePlacing, selectHotbarSlot } from "./game/placing";
 import { finishPlacement } from "./game/placementMode";
@@ -176,7 +178,9 @@ export function listenEditorKeys(lastPointer: () => { x: number; y: number }): (
     }
     if (mod && k === "s") {
       e.preventDefault();
-      toast(editorChromeCopy(s.locale, "savedLocal"), "ok");
+      void saveAcknowledged(s.project).then((saved) => {
+        if (saved && editor.get().project === s.project) toast(editorChromeCopy(s.locale, "savedLocal"), "ok");
+      });
       return;
     }
     if (mod) return;
@@ -257,7 +261,8 @@ export function listenEditorKeys(lastPointer: () => { x: number; y: number }): (
         editor.set({ tool: "hand" });
         break;
       case "w":
-        editor.set({ tool: "wire" });
+        if (e.shiftKey) openWireDialog();
+        else editor.set({ tool: "wire" });
         break;
       case "r":
         rotateSelection(e.shiftKey ? -1 : 1);

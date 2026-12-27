@@ -1,6 +1,19 @@
+import {CableControls,placeCables,useCableView} from "../canvas/CableView";
+import {cableHeight,makeCableGroup} from "./cables";
+import { raisedDie } from "./raisedDie";
+import {boardSignals} from "../game/machinePaths";
+import {pickPixel} from "../ui/PixelComputer";
+import {isPixelComputer} from "../game/pixelComputer";
+import { screenArea } from "../model/screen";
+import {machineKind} from "../game/machineWorkbench";
+import { InstructionReadings, placeReadings, placeRepair } from "../canvas/InstructionReadings";
+import { PathPicker } from "../canvas/PathPicker";
+import { usePathFocus } from "../canvas/pathFocus";
+import { isMipsDatapath } from "../game/mipsDatapath";
+import { classifyJunctions, nodeKey } from "../model/junctions";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { boardTransition, SCHEMATIC_DIRECTION } from "./viewTransition";
 import { instrumentDetail } from "./instrumentDetail";
-import { overviewExtrusion } from "./geometryDetail3d";
 import { canOpenGateCircuit } from "../model/gateCircuit";
 import { circuitTiming, pathTo } from "../sim/timing";
 import { partArea } from "../sim/area";
@@ -14,12 +27,11 @@ import { TimingTip, type TipTiming } from "./TimingTip";
 import { openGateCircuit } from "../state/gateCircuit";
 import { createLogicMachine3D } from "./logicMachine3d";
 import { createRelayGate3D, relayGateSupported } from "./relayGate3d";
-import { carveComponentEntrances, componentEntrances, componentInspectionInset } from "./componentEntrances3d";
-import { terminalFrame, terminalSleeveGeometry } from "./terminal3d";
+import { GATE_TOP, gateOverviewSolid, gateSolid } from "./gateBody3d";
 import { PAD, pinPadFrames } from "./pinPad3d";
 import { breakoutHousing, breakoutChannels, BREAKOUT_TOP } from "./breakout3d";
 import type { CSSProperties, ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { uid, useStore } from "../state/store";
 import { useT } from "../ui/useT";
 import * as THREE from "three";
@@ -47,9 +59,9 @@ import {
   routeCircuit,
 } from "../model/geometry";
 import type { Engine } from "../sim/engine";
-import { GATE_HUE, formatValue } from "../render/PartBody";
+import { formatValue } from "../render/PartBody";
 import { ORDERS, readHub } from "../game/hub";
-import { dies, ghost } from "../game/ghost";
+import { dies, ghost, withGhostChips } from "../game/ghost";
 import { hubLive } from "../game/hubLive";
 import { currentOrder } from "../ui/Hub";
 import {
@@ -57,8 +69,7 @@ import {
   addPart,
   beginGesture,
   cancelGesture,
-  connect,
-  connectWireBranch,
+  dropWire,
   commit,
   editor,
   endGesture,
@@ -66,7 +77,6 @@ import {
   finishView,
   fitSignal,
   live as liveEdit,
-  reattachWire,
   setWireViaLive,
   type Camera,
   type Placing,
@@ -87,6 +97,8 @@ import {
   MACHINE_SIGNAL,
   NOTE_FONT_PX,
   dotFloorTexture,
+  GATE_FINISH,
+  SYMBOL_HUE,
   floorLabel,
   gateDecal,
   isPackage,
@@ -119,7 +131,6 @@ import {
   S,
   type Batch,
   blobTexture,
-  gateShape,
   extrude,
   labelTexture,
   roundedRectShape,
@@ -133,7 +144,7 @@ import {
   type Track,
   type TrackPoint,
 } from "./packets";
-import { bridgePolyline, crossingSpans, roundWirePolyline, type LiftedPoint } from "../model/wireCrossings";
+import { bridgePolyline, crossingSpans, roundWirePolyline } from "../model/wireCrossings";
 import { isHubOut, laneOf, unionRect, type TerminalBox } from "./workshopLayout";
 import { ROOF_H, buildFlatHub, flatHubLayout, roofHeight, type FlatHubLayout } from "./hubFlat3d";
 import { buildDies3D, buildGhost3D, type Hub3D } from "./workshop3d";
@@ -153,18 +164,19 @@ import {
 import "./signalExplanation3d.css";
 import { GateJunctionFaces3D } from "./gateJunction3d";
 import "./gateJunction3d.css";
-import { CONDUCTOR_THICKNESS, conductorMaterial, conductorJointFrame, conductorJointGeometry, junctionKnobFrame, conductorSegmentFrame, conductorSegmentGeometry, conductorStrokeRadius, conductorWidth } from "./conductor3d";
-import { busAppearance, RIBBON_MAX_BITS, RIBBON_SHEATH, ribbonPitch } from "../render/busAppearance";
+import { CABLE_Y, CONDUCTOR_THICKNESS, cableStroke, conductorMaterial, conductorJointFrame, conductorJointGeometry, junctionCrimpFrame, conductorSegmentFrame, conductorSegmentGeometry, conductorStrokeRadius, conductorWidth, jumperProfile, strandFrame, JUMPER_RISE, cableShadowBatch } from "./conductor3d";
+import { busAppearance, RIBBON_MAX_BITS } from "../render/busAppearance";
 import { FloorNoteLayout3D, includeFloorNoteBounds, type FloorNotePlane } from "./floorNoteLayout3d";
 import { isFirstPixelProject } from "../game/firstPixel";
 import { inputActionAt, inputSelectionModifier, type InputAction, type InputModifiers } from "../render/inputControls";
 import { fitLearningPose } from "./learningCamera";
-import { buildLogicDeck, LOGIC_DECK_BOTTOM } from "./logicDeck3d";
+import { PAGE_Y, pageBounds } from "./page3d";
 import { framebufferTexelOffset } from "./framebufferSurface";
 import { usesSoftwareGraphics } from "./renderQuality";
 import { CameraDock3D, useTouchCamera } from "./CameraDock3D";
 import { EMPTY_CAMERA_AVAILABILITY, componentCameraPoints, sideLabelCameraPoints, frameCameraPose, scaledCameraPose, setCameraGestureEnabled, type CameraAction } from "./cameraActions";
-import { assessConnection, resolveConnectionPort, type ConnectionPort } from "../model/connection";
+import { layoutRevision } from "../sim/electrics";
+import { previewWire, type WireHandle } from "../model/wireEdit";
 import { WirePreview, type WirePreviewState } from "../ui/WirePreview";
 import type { WireTone } from "./fx3d";
 import { connectionTone } from "../ui/connectionCopy";
@@ -182,7 +194,6 @@ const MIN_ZOOM_2D = 0.04;
 const MAX_ZOOM_2D = 6;
 
 /** Shallow instrument housing: the operation stays visible at the working camera angle. */
-const GATE_T = 0.065;
 /** Which hint the bottom bar shows. */
 type Hint = "view" | "idle" | "selected" | "place" | "wire" | "wire-ok" | "move" | "box";
 
@@ -292,6 +303,7 @@ interface Dyn {
   clocks: { mat: THREE.MeshStandardMaterial; net: number; nk?: NetKey; pid?: string }[];
   pickables: THREE.Object3D[];
   fbs: {
+    panel: THREE.Mesh;
     tex: THREE.DataTexture;
     data: Uint8Array;
     key: string;
@@ -309,12 +321,11 @@ interface Dyn {
     refs: [Batch, number][];
     nk?: NetKey;
     pid?: string;
-    dOff?: [Batch, number];
-    dOn?: [Batch, number];
+    /** The printed name on its top. */
+    decal?: [Batch, number];
     on?: boolean;
     junctionHidden?: boolean;
     instrumentActive?: boolean;
-    covers?: [Batch, number][];
   }[];
   /** Flat wire traces (and gate input stubs): coloured by state, thicker when they carry a 1. */
   belts: {
@@ -356,6 +367,7 @@ interface Dyn {
     geom: ReturnType<typeof partGeom>;
     mat: THREE.MeshBasicMaterial;
     plane: THREE.Mesh;
+    die?: THREE.Group;
     pins: { id: string; dir: "in" | "out"; w: number; net: number }[];
     shown: { id: string; dir: "in" | "out"; w: number; net: number }[];
     chip?: TopInput["chip"];
@@ -409,25 +421,13 @@ const emptyDyn = (): Dyn => ({
 interface BeltShape {
   ref: [Batch, number];
   make: ((w: number) => THREE.Matrix4) | null;
+  contactWidth?: number;
 }
 const PXW = S / G; // world units per 2D px
 const I4 = new THREE.Matrix4();
-// An overpass, the Factorio / Shapez belt-bridge way: the horizontal cable climbs a short straight
-// ramp, runs flat over the vertical one with a clear gap (and a soft contact shadow on it), then comes
-// down. Never a wave. The vertical cable always stays on the board, so the rule reads at a glance.
-const BRIDGE_RADIUS = 7;
-/** Flat deck kept on each side of the crossing (2D px): clears a bus with room to spare. */
-const BRIDGE_DECK = 5;
-/** A cable thickness of clear air under the deck. */
-const BRIDGE_RISE = CONDUCTOR_THICKNESS * 2;
-/** A cable's ferrule: this many 2D px long from the pin, fatter and taller than the cable, sitting on the pad. */
-const FERRULE_PX = 3.4;
-const FERRULE_RISE = 0.0035;
-function ferruleFrame(a: Vec, b: Vec, height: number, width: number) {
-  const frame = conductorSegmentFrame(a, b, height, width * 1.55, PXW);
-  // Fatter across, and a little taller than the cable, so the end reads as a seated plug.
-  return frame.multiply(new THREE.Matrix4().makeScale(1, 1.6, 1));
-}
+// A raised jumper crosses a flat wire. Nearby crossings share a deck.
+const BRIDGE_RADIUS = 10;
+const BRIDGE_DECK = 3.5;
 
 let shadowTexture: THREE.Texture | null = null;
 /** A soft dark ellipse, printed on a cable's top under a bridge. */
@@ -531,7 +531,7 @@ function addWireTags3D(batches: Batches, wire: Wire, width: number, centerline: 
   if (wire.tag) {
     for (const [s0, s1] of sleeveRanges(len, wire.label ? [] : midSleeves(len), width > 1 ? BUS_SLEEVE_INSET : undefined)) {
       const run = subPolyline(centerline, cum, s0, s1);
-      const h = 0.009 + liftAt((s0 + s1) / 2) * PXW;
+      const h = CABLE_Y + liftAt((s0 + s1) / 2) * PXW;
       for (let i = 1; i < run.length; i++) {
         const a = run[i - 1]!;
         const b = run[i]!;
@@ -562,7 +562,7 @@ function addWireTags3D(batches: Batches, wire: Wire, width: number, centerline: 
 }
 
 export function Scene3D({
-  project,
+  project: documentProject,
   circuitId,
   engine,
   mode,
@@ -574,6 +574,14 @@ export function Scene3D({
   onStats,
   toolbar,
 }: Props) {
+  const datapath = interactive && mode !== "pcb" && circuitId === documentProject.main && (!!isMipsDatapath(documentProject)||!!machineKind(documentProject));
+  const { guide, path, visible, repair, choose } = usePathFocus(true, datapath);
+  const [pinDetail,setPinDetail]=useState(false);
+  const cables=useCableView(documentProject,circuitId,!pinDetail&&interactive&&mode!=="pcb"&&!visible&&!path&&!explainedParts?.length);
+  const cableLayer=useRef<HTMLDivElement>(null);
+  const cableView=useRef(cables);
+  cableView.current=cables;
+  const project = visible ?? cables.project;
   const host = useRef<HTMLDivElement>(null);
   const [hud, setHud] = useState("");
   const signalInstances = useStore(editor, (state) => state.instanceTrail);
@@ -581,21 +589,32 @@ export function Scene3D({
   const [wirePreview, setWirePreview] = useState<WirePreviewState | null>(null);
   const [fitOffer, setFitOffer] = useState<{ sx: number; sy: number; a: AdapterPin; b: AdapterPin; kind: "split" | "merge" } | null>(null);
   const [vignette, setVignette] = useState(false);
-  const [tip, setTip] = useState<{ title: string; role: string; value: string; timing?: TipTiming } | null>(null);
+  const [tip, setTip] = useState<{ title: string; role: string; value: string; wire?: boolean; timing?: TipTiming } | null>(null);
   const tipLocale = useStore(editor, (state) => state.locale);
   const [cameraAvailability, setCameraAvailability] = useState(EMPTY_CAMERA_AVAILABILITY);
   const tipRef = useRef<HTMLDivElement>(null);
-  const live = useRef({ project, circuitId, explainedParts, onSelectionBoundsChange });
-  live.current = { project, circuitId, explainedParts, onSelectionBoundsChange };
+  const live = useRef({ project, circuitId, explainedParts, onSelectionBoundsChange, repair });
+  live.current = { project, circuitId, explainedParts, onSelectionBoundsChange, repair };
   const api = useRef<{
     rebuild: (p: Project, id: string, m: Mode3D, animate?: boolean) => void;
     update: (p: Project, id: string) => void;
     setMode: (m: Mode3D, animate: boolean, how?: "frame" | "keep" | "from2d" | "none" | "dive-in" | "dive-out", focus?: string) => void;
     diveInto: (partId: string, open: () => void) => void;
     refresh: () => void;
-    cameraAction: (action: CameraAction) => void;
+    cameraAction: (action: CameraAction, pathOnly?: boolean) => void;
   } | null>(null);
 
+  const buses=useMemo(()=>datapath?boardSignals(project,circuitId):undefined,[datapath,project,circuitId]);
+  const showingValues = useStore(signalView, s => s.enabled);
+  const labels = path?.readings ?? (!path && !showingValues ? buses : undefined);
+  const readings = useRef<HTMLDivElement>(null);
+  const pathWires = useRef<Set<string> | undefined>(undefined);
+  useEffect(() => {
+    const ids = visible ? undefined : path?.wires;
+    if (!visible && pathWires.current === ids) return;
+    pathWires.current = ids;
+    api.current?.refresh();
+  }, [path, visible]);
   useEffect(() => {
     const el = host.current!;
     const chipTaps = new TouchChipActivation();
@@ -876,6 +895,14 @@ export function Scene3D({
     };
 
     let hovered: string | null = null;
+    let hoverWire: string | null = null;
+    let wireCaption = "";
+    const traceWire = (id: string | null) => {
+      if (hoverWire === id) return;
+      hoverWire = id;
+      wireCaption = id ? describeRoute(id) : "";
+      markDirty();
+    };
     /** Number inputs by part id, so a click can push the right button down. */
     const numberDevices = new Map<string, NumberInput3D>();
     const timingOverlay = new TimingOverlay3D(S);
@@ -919,6 +946,7 @@ export function Scene3D({
     const disposeGroup = (g: THREE.Object3D, keepGeo?: Set<THREE.BufferGeometry>) => {
       g.traverse((o) => {
         const m = o as THREE.Mesh;
+        if (m instanceof THREE.InstancedMesh) m.dispose();
         if (m.geometry && !keepGeo?.has(m.geometry)) m.geometry.dispose();
         (o.userData.tex as THREE.Texture | undefined)?.dispose();
         const mat = m.material as THREE.Material | THREE.Material[] | undefined;
@@ -952,7 +980,7 @@ export function Scene3D({
     /* ---------- Build bookkeeping (incremental edits) ---------- */
 
     /** What each built part was made from, so an edit only rebuilds what changed. */
-    let builtParts = new Map<string, { part: Part; chip?: Circuit }>();
+    let builtParts = new Map<string, { part: Part; chip?: Circuit; screenLabel: boolean }>();
     let builtFor = { circuitId: "", pcb: false, workshop: false, termKey: "" };
     let builtCircuit: Circuit | null = null;
     /** Scene-graph holder per part (absent for fully instanced parts). */
@@ -1083,7 +1111,7 @@ export function Scene3D({
         if (!prev) {
           added.push(part);
           fresh.push(part.id);
-        } else if (prev.part !== part || prev.chip !== chip) {
+        } else if (prev.part !== part || prev.chip !== chip || prev.screenLabel !== !!(part.label && readings.current)) {
           removed.push(part.id);
           added.push(part);
         }
@@ -1181,18 +1209,18 @@ export function Scene3D({
     /** The blueprint ghost follows the `ghost` store as a hologram. */
     const rebuildGhost = (force = false) => {
       const g0 = ghost.get();
-      if (!force && workshop && g0.parts === ghostRef[0] && g0.wires === ghostRef[1]) return;
-      ghostRef = [g0.parts, g0.wires];
+      if (!force && g0.parts === ghostRef[0] && g0.wires === ghostRef[1] && g0.step === ghostRef[2]) return;
+      ghostRef = [g0.parts, g0.wires, g0.step];
       if (ghost3d) {
         scene.remove(ghost3d.group);
         ghost3d.dispose();
         ghost3d = null;
       }
-      if (!workshop) return;
+      if (currentMode === "pcb") return;
       const g = ghost.get();
       if (!g.parts.length && !g.wires.length) return;
       const { project: p, circuitId: id } = live.current;
-      ghost3d = buildGhost3D(g.parts, g.wires, p.circuits[id], p);
+      ghost3d = buildGhost3D(!g.step ? g.parts : g.step.kind === "part" ? [g.step.part] : [], !g.step ? g.wires : g.step.kind === "wire" ? [g.step.wire] : [], p.circuits[id], withGhostChips(p));
       scene.add(ghost3d.group);
     };
     const unsubDies = dies.subscribe(() => rebuildDies());
@@ -1265,7 +1293,7 @@ export function Scene3D({
       builtFor.termKey = JSON.stringify(terms);
       hubLay = terms.length ? flatHubLayout(terms) : null;
       if (!hubLay) return;
-      hub3d = buildFlatHub(hubLay, lite);
+      hub3d = buildFlatHub(hubLay, lite, editor.get().locale);
       hub3d.setLaneStatus(hubLive.get().status);
       hubGroup.add(hub3d.group);
       if (animate) dyn.risers.push({ obj: hub3d.group, delay: 0 });
@@ -1309,33 +1337,17 @@ export function Scene3D({
       return { x0, y0, x1, y1 };
     };
 
-    /** The finite work slab follows geometry edits, independently of the endless backdrop. */
-    const syncLogicDeck = (circuit: Circuit, p: Project) => {
-      if (workshop || currentMode === "pcb") return;
+    /** The part of the page in use: parts, wires, floor notes and the names beside the outer pins. */
+    const usedPage = () => {
+      const p = live.current.project;
+      const circuit = p.circuits[live.current.circuitId]!;
       const content = circuit.notes.length && !circuit.parts.length && !routes.size
         ? { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }
         : contentBounds(circuit, p);
-      const bounds = includeFloorNoteBounds(content, circuit.notes.map((note) => {
+      return pageBounds(includeFloorNoteBounds(content, circuit.notes.map((note) => {
         const decal = noteDecal(note.text);
         return { x: note.x, y: note.y + 2 / G, width: decal.w / G, height: decal.h / G };
-      }));
-      // Names on the outer pins should remain on the deck, including translated labels.
-      for (const part of circuit.parts) {
-        if (!part.label) continue;
-        const side = labelSide(part);
-        if (side === "top") continue;
-        const width = (6 + floorLabel(part.label, PAL.text, 650).w) / G;
-        const extra = Math.max(0, width - 1.6);
-        if (side === "right") bounds.x1 = Math.max(bounds.x1, part.x + partBounds(part, p).w + extra);
-        else bounds.x0 = Math.min(bounds.x0, part.x - extra);
-      }
-      const key = JSON.stringify(bounds);
-      const previous = baseGroup.getObjectByName("logic-work-deck");
-      if (previous?.userData.contentKey === key) return;
-      if (previous) { baseGroup.remove(previous); disposeGroup(previous); }
-      const deck = buildLogicDeck(bounds);
-      deck.userData.contentKey = key;
-      baseGroup.add(deck);
+      })));
     };
 
     /** Room to build: the floor reaches well past the content and grows when you build near its edge. */
@@ -1346,8 +1358,6 @@ export function Scene3D({
       baseGroup = new THREE.Group();
       root.add(baseGroup);
       floorRect = r;
-      const liveProject = live.current.project;
-      syncLogicDeck(liveProject.circuits[live.current.circuitId]!, liveProject);
       // The floor is the 2D canvas background, unlit and endless: dots on graphite, or the workshop's
       // floor plates. Shadows land on a separate shadow-only layer just above it.
       const SIZE = 600; // world units
@@ -1357,11 +1367,11 @@ export function Scene3D({
       tex.needsUpdate = true;
       const floor = new THREE.Mesh(
         new THREE.PlaneGeometry(SIZE, SIZE),
-        // The desk is unlit and exactly the page colour, so the board sits on the screen, not in a room.
-        workshop ? new THREE.MeshBasicMaterial({ map: tex, depthWrite: true }) : new THREE.MeshBasicMaterial({ color: PAL.desk, toneMapped: false }),
+        // Unlit, so the page is exactly the 2D canvas: same colour, same dot grid, no edge to fall off.
+        new THREE.MeshBasicMaterial({ map: tex, depthWrite: true, toneMapped: workshop }),
       );
       floor.rotation.x = -Math.PI / 2;
-      floor.position.y = workshop ? 0 : LOGIC_DECK_BOTTOM;
+      floor.position.y = workshop ? 0 : PAGE_Y;
       floor.renderOrder = -10;
       floor.userData.tex = tex;
       baseGroup.add(floor);
@@ -1371,7 +1381,7 @@ export function Scene3D({
           new THREE.ShadowMaterial({ opacity: workshop ? STAGE.shadow * 1.25 : STAGE.shadow, depthWrite: false, color: STAGE.shadowColor }),
         );
         shade.rotation.x = -Math.PI / 2;
-        shade.position.y = workshop ? 0.0004 : LOGIC_DECK_BOTTOM + 0.0004;
+        shade.position.y = workshop ? 0.0004 : PAGE_Y + 0.0004;
         shade.receiveShadow = true;
         shade.renderOrder = -9;
         baseGroup.add(shade);
@@ -1385,7 +1395,6 @@ export function Scene3D({
     });
     /** Grow the floor (never shrink it while building) when content gets close to its edge. */
     const ensureFloor = (circuit: Circuit, p: Project) => {
-      syncLogicDeck(circuit, p);
       const b = contentBounds(circuit, p);
       const f = floorRect;
       const m = 6;
@@ -1497,6 +1506,7 @@ export function Scene3D({
     };
 
     /** Lay out the wires: copper (board), belts (workshop) or tubes (3D). Re-run after every edit. */
+    let cableGroup:THREE.Group|undefined;
     const buildWires = (circuit: Circuit, p: Project, pcb: boolean) => {
       const previousRendered = renderedRoutes;
       renderedRoutes = new Map();
@@ -1507,17 +1517,19 @@ export function Scene3D({
       const junctionsOf = new Map<string, { x: number; y: number }[]>();
       for (const h of bridgedHops(plan, circuit.wires.length))
         (hopsOver.get(h.over) ?? hopsOver.set(h.over, []).get(h.over)!).push(h);
-      const nodeKeys = new Set<string>();
+      // A single incoming direction gives us a continuous fork. Reserve a crimp
+      // for mixed arrivals, where rounding could imply the wrong connection.
+      const nodeKeys = plan ? classifyJunctions(plan).square : new Set<string>();
       for (const j of plan?.junctions ?? []) {
+        if (!nodeKeys.has(nodeKey(j.x, j.y))) continue;
         (junctionsOf.get(j.wire) ?? junctionsOf.set(j.wire, []).get(j.wire)!).push(j);
-        nodeKeys.add(`${j.x},${j.y}`);
       }
-      // Branches meet a junction square, in a clean T under its solder knob.
-      const squareAt = nodeKeys.size ? (q: Vec) => nodeKeys.has(`${Math.round(q.x / G * 1e4) / 1e4},${Math.round(q.y / G * 1e4) / 1e4}`) : undefined;
+      const squareAt = nodeKeys.size ? (q: Vec) => nodeKeys.has(nodeKey(q.x / G, q.y / G)) : undefined;
       const under = new Map<string, { x: number; y: number }[]>();
       for (const h of bridgedHops(plan, circuit.wires.length))
         (under.get(h.under) ?? under.set(h.under, []).get(h.under)!).push(h);
       // the board always rebuilds; the schematic world only re-lays the traces, pins and stubs that changed
+      traceWire(null);
       const fresh = pcb || !wireLive;
       if (fresh) {
         root.remove(wireGroup);
@@ -1533,6 +1545,17 @@ export function Scene3D({
         noteGroup = new THREE.Group();
         notePlanes = [];
         wireGroup.add(noteGroup);
+      }
+      if(cableGroup){
+        if(!fresh){
+          wireGroup.remove(cableGroup);
+          disposeGroup(cableGroup);
+        }
+        cableGroup=undefined;
+      }
+      if(!pcb&&cableView.current.closed.length){
+        cableGroup=makeCableGroup(cableView.current.closed,PAL.bus);
+        wireGroup.add(cableGroup);
       }
       wireLive = !pcb;
       dyn.wires = [];
@@ -1569,9 +1592,10 @@ export function Scene3D({
         bed: number,
         order: number,
         owner: string,
+        bits = 1,
       ) => {
         const segKey = order === 2 ? "wseg" : order === 1 ? "wstub" : "whop";
-        const y = 0.009;
+        const y = CABLE_Y;
         // split where the ground height changes (roof edge), found by bisection along the segment
         const pts: (Vec & { h: number; surface: number; lift?: number })[] = [];
         for (let i = 0; i < raw.length; i++) {
@@ -1598,6 +1622,9 @@ export function Scene3D({
         }
         for (let i = 0; i < pts.length; i++) {
           const q = pts[i]!;
+          const before = pts[i - 1], after = pts[i + 1];
+          const along = before && after ? { x: after.x - before.x, y: after.y - before.y } : undefined;
+          const straight = along && Math.abs((q.x - before!.x) * along.y - (q.y - before!.y) * along.x) < 1e-4 * Math.hypot(along.x, along.y) ? along : undefined;
           shapes.push({
             ref: batches.add(
               segKey + "j",
@@ -1608,13 +1635,13 @@ export function Scene3D({
                 rise: false, cast: false, receive: false,
               }),
               I4,
-              conductorJointFrame(q, y + q.h, 2, PXW),
+              conductorJointFrame(q, y + q.h, 2, PXW, straight),
               0xffffff,
               0,
               0,
               owner,
             ),
-            make: (w) => conductorJointFrame(q, y + q.h, w, PXW),
+            make: (w) => conductorJointFrame(q, y + q.h, w, PXW, straight),
           });
           if (bed)
             batches.add(
@@ -1669,7 +1696,7 @@ export function Scene3D({
               () => ({
                 geo: conductorSegmentGeometry(), overview: { geo: new THREE.CylinderGeometry(.5, .5, 1, 4, 1, true).rotateZ(Math.PI / 2), worldSize: 1, minPixels: 2, scaleAxis: 2 },
                 mat: conductorMaterial(),
-                rise: false, cast: !workshop || !!((a.lift ?? 0) || (q.lift ?? 0)), receive: false,
+                rise: false, cast: !!((a.lift ?? 0) || (q.lift ?? 0)), receive: false,
               }),
               I4,
               conductorSegmentFrame(a, q, y + a.h, 2, PXW, y + q.h),
@@ -1680,6 +1707,16 @@ export function Scene3D({
             ),
             make: (w) => conductorSegmentFrame(a, q, y + a.h, w, PXW, y + q.h),
           });
+          if (!workshop && order === 2) {
+            const distance = ((a.lift ?? 0) + (q.lift ?? 0)) / 2;
+            const shadow = segAt(a, q, .0002, cableStroke(bits) * 1.9 + distance * .35);
+            shadow.elements[14]! += .007 + distance * .003;
+            shapes.push({
+              ref: batches.add("cable-contact", cableShadowBatch, I4, shadow, 0xffffff, 0, 0, owner),
+              contactWidth: Math.hypot(shadow.elements[8]!, shadow.elements[10]!),
+              make: null,
+            });
+          }
           if (bed)
             batches.add(
               "bed",
@@ -1709,7 +1746,7 @@ export function Scene3D({
         mat: new THREE.MeshBasicMaterial({ color: 0xffffff, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
         rise: false, cast: false, receive: false, order, key,
       });
-      const cableTop = (lift: number) => 0.009 + lift * PXW + CONDUCTOR_THICKNESS / 2 + 0.0004;
+      const cableTop = (lift: number) => CABLE_Y + lift * PXW + CONDUCTOR_THICKNESS / 2 + 0.0004;
       for (const wire of circuit.wires) {
         const pts = routes.get(wire.id);
         if (!pts || pts.length < 2) continue;
@@ -1753,32 +1790,20 @@ export function Scene3D({
           } else {
             const shapes: BeltShape[] = [];
             const crossings = myHops.map((h) => ({ x: h.x * G, y: h.y * G }));
-            const px = roundWirePolyline(pts.map((q) => ({ x: q.x * G, y: q.y * G })), crossings, 6, 4, squareAt);
-            const centerline: LiftedPoint[] = bridgePolyline(px, crossingSpans(px, crossings, BRIDGE_RADIUS, BRIDGE_DECK), BRIDGE_RISE / PXW);
-            renderedRoutes.set(wire.id, ribbon(centerline, shapes, workshop ? width > 1 ? 7 : 4.6 : 0, 2, wire.id));
-            // Each end seats in its pin's pad through a short ferrule, a little fatter than the cable, in its signal colour.
-            if (!workshop) for (const [end, next] of [[centerline[0]!, centerline[1]!], [centerline[centerline.length - 1]!, centerline[centerline.length - 2]!]] as const) {
-              const len = Math.hypot(next.x - end.x, next.y - end.y);
-              if (len < 1e-6) continue;
-              const reach = Math.min(FERRULE_PX, len);
-              const tip = { x: end.x + (next.x - end.x) / len * reach, y: end.y + (next.y - end.y) / len * reach };
-              const h = 0.009 + FERRULE_RISE;
-              shapes.push({
-                ref: batches.add("wferrule", () => ({ geo: conductorSegmentGeometry(), overview: { geo: new THREE.CylinderGeometry(.5, .5, 1, 4, 1, true).rotateZ(Math.PI / 2), worldSize: 1, minPixels: 2, scaleAxis: 2 }, mat: conductorMaterial(), rise: false, cast: false, receive: false }), I4, ferruleFrame(end, tip, h, 2), 0xffffff, 0, 0, wire.id),
-                make: (w) => ferruleFrame(end, tip, h, w),
-              });
-            }
+            const px = roundWirePolyline(pts.map((q) => ({ x: q.x * G, y: q.y * G })), crossings, 10, 6, squareAt);
+            const profile = bridgePolyline(px, crossingSpans(px, crossings, BRIDGE_RADIUS, BRIDGE_DECK), JUMPER_RISE / PXW);
+            const centerline = crossings.length ? jumperProfile(profile) : profile;
+            renderedRoutes.set(wire.id, ribbon(centerline, shapes, workshop ? width > 1 ? 7 : 4.6 : 0, 2, wire.id, width));
             for (const j of myJ) {
               const point = { x: j.x * G, y: j.y * G };
-              const height = .009 + roofAt(point);
+              const height = CABLE_Y + roofAt(point);
               shapes.push({
                 ref: batches.add("wjunction", () => ({
-                  geo: conductorJointGeometry(),
-                overview: { geo: new THREE.OctahedronGeometry(.5, 0), worldSize: 1, minPixels: 2, scaleAxis: 2 },
+                  geo: new RoundedBoxGeometry(1, 1, 1, 2, 0.23),
                   mat: conductorMaterial(),
                   rise: false, cast: true, receive: false,
-                }), I4, junctionKnobFrame(point, height, 2, PXW), 0xffffff, 0, 0, wire.id),
-                make: (width) => junctionKnobFrame(point, height, width, PXW),
+                }), I4, junctionCrimpFrame(point, height, 2, PXW), 0xffffff, 0, 0, wire.id),
+                make: (width) => junctionCrimpFrame(point, height, width, PXW),
               });
             }
             // Where another cable bridges over this one: a soft contact shadow on its top, so the gap reads.
@@ -1791,23 +1816,17 @@ export function Scene3D({
               batches.add("bridge-shadow", contactShadow, I4, mark, 0xffffff, 0, 0, wire.id);
             }
             let strands: [Batch, number][][] | undefined;
-            const look = busAppearance(width);
             if (!workshop && width > 1 && width <= RIBBON_MAX_BITS) {
               // A ribbon cable: blue sheath, paper core, one strand per bit (src/canvas/flowLayer.ts).
-              const pitch = ribbonPitch(width);
+              const core = conductorWidth(cableStroke(width), PXW, width) * .74;
+              const pitch = core / width;
               strands = Array.from({ length: width }, () => []);
               for (let i = 1; i < centerline.length; i++) {
                 const a = centerline[i - 1]!, b = centerline[i]!;
                 const len = Math.hypot(b.x - a.x, b.y - a.y);
                 if (len < 1e-6) continue;
-                const nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
-                const h = cableTop(((a.lift ?? 0) + (b.lift ?? 0)) / 2);
-                const strip = (offset: number, across: number) => new THREE.Matrix4().compose(
-                  _v.set(((a.x + b.x) / 2 + nx * offset) * PXW, h, ((a.y + b.y) / 2 + ny * offset) * PXW),
-                  _q.setFromAxisAngle(UP, -Math.atan2(b.y - a.y, b.x - a.x)),
-                  _sc.set((len + across * 0.5) * PXW, 1, across * PXW),
-                );
-                shapes.push({ ref: batches.add("ribbon-core", printed("ribbon-core", 3), I4, strip(0, look.stroke - RIBBON_SHEATH * 2), PAL.canvas, 0, 0, wire.id), make: null });
+                const strip = (offset: number, across: number) => strandFrame(a, b, PXW, cableTop(0), offset, across);
+                batches.add("ribbon-core", printed("ribbon-core", 3), I4, strip(0, core), PAL.canvas, 0, 0, wire.id);
                 for (let bit = 0; bit < width; bit++) {
                   const offset = (bit - (width - 1) / 2) * pitch;
                   strands[bit]!.push(batches.add("ribbon-strand", printed("ribbon-strand", 4), I4, strip(offset, pitch * 0.64), MACHINE_SIGNAL.low, 0, 0, wire.id));
@@ -1826,7 +1845,7 @@ export function Scene3D({
                   batches.add("clock-tick", printed("clock-tick", 4), I4, new THREE.Matrix4().compose(
                     _v.set((a.x + (b.x - a.x) * t) * PXW, cableTop((a.lift ?? 0) + ((b.lift ?? 0) - (a.lift ?? 0)) * t), (a.y + (b.y - a.y) * t) * PXW),
                     _q.setFromAxisAngle(UP, -Math.atan2(b.y - a.y, b.x - a.x)),
-                    _sc.set(1 * PXW, 1, look.stroke * 0.92 * PXW),
+                    _sc.set(1 * PXW, 1, cableStroke(1) * 0.8 * PXW),
                   ), "#ffffff", 0, 0, wire.id);
                 }
                 carry = ((carry - len) % 10 + 10) % 10;
@@ -1930,7 +1949,7 @@ export function Scene3D({
 
       if (!pcb) {
         // whatever was not seen this time is gone
-        for (const id of [...wireSigs.keys()])
+        for (const id of wireSigs.keys())
           if (!seen.has(id)) {
             beltBatches.removePart(id);
             wireSigs.delete(id);
@@ -2016,15 +2035,7 @@ export function Scene3D({
           geo: new THREE.BoxGeometry(PAD.across, PAD.thick, PAD.along),
           mat: new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: .3, roughness: .36 }),
           rise: false, cast: false, receive: true,
-        }), cur.pre, cur.bodyM.clone().multiply(local), document.documentElement.dataset.theme === "dark" ? "#b6bcc6" : PAL.pinOut, 0, 0, part.id);
-      }
-      if (!pcb && !workshop && (GATES.has(part.kind) || ["switch", "button", "led"].includes(part.kind))) for (const entrance of componentEntrances(g.pins, W, H)) {
-        const socket = terminalFrame(entrance.x + entrance.dx * .014, entrance.z + entrance.dz * .014, 0, { x: entrance.dx, y: entrance.dz });
-        batches.add("gate-socket", () => ({
-          geo: terminalSleeveGeometry(),
-          mat: new THREE.MeshStandardMaterial({ color: "#98a2ad", metalness: .45, roughness: .4 }),
-          rise: false, cast: true, receive: true,
-        }), cur.pre, cur.bodyM.clone().multiply(socket), "#ffffff", 0, 0, part.id);
+        }), cur.pre, cur.bodyM.clone().multiply(local), MACHINE_FINISH.base, 0, 0, part.id);
       }
       dyn.rects.push({
         id: part.id,
@@ -2032,7 +2043,7 @@ export function Scene3D({
         y0: b.y,
         x1: b.x + b.w,
         y1: b.y + b.h,
-        top: lift + (pcb ? 0.12 : GATES.has(part.kind) ? GATE_T : tokenT(part.kind)),
+        top: lift + (pcb ? 0.12 : GATES.has(part.kind) ? GATE_TOP : tokenT(part.kind)),
       });
 
       const flatLabel = (
@@ -2067,15 +2078,15 @@ export function Scene3D({
         tex.minFilter = THREE.NearestFilter;
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.flipY = false;
-        const side = Math.min(W, H) - 0.18;
+        const { size: side } = screenArea(W, H);
         const panel = new THREE.Mesh(
           new THREE.PlaneGeometry(side, side),
           new THREE.MeshBasicMaterial({ map: tex, color: 0xcfcfcf }),
         );
         panel.rotation.x = -Math.PI / 2;
-        panel.position.set(W - side / 2 - 0.06, 0.066, H / 2);
+        panel.position.set(W / 2, 0.066, H / 2);
         body.add(panel);
-        dyn.fbs.push({ tex, data, key: part.id, n, rgb, ver: -1 });
+        dyn.fbs.push({ panel, tex, data, key: part.id, n, rgb, ver: -1 });
       } else if (pcb) buildPcbPart(part, body, holder, g, W, H, cx, cz, ref, pkgName, flatLabel);
       else {
         const hardwareTop = buildLogicPart(part, body, holder, g, W, H);
@@ -2086,7 +2097,7 @@ export function Scene3D({
         // lite mode has no shadow map: a soft contact shadow dropped down the screen, like the 2D token
         if (lite) {
           const blob = new THREE.Matrix4().compose(
-            new THREE.Vector3(cx + 0.013, 0.0008, cz + 0.035),
+            new THREE.Vector3(cx + 0.008, 0.0008, cz + 0.019),
             new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2),
             new THREE.Vector3(b.w * S + 0.08, b.h * S + 0.08, 1),
           );
@@ -2096,7 +2107,7 @@ export function Scene3D({
               geo: new THREE.PlaneGeometry(1, 1),
               mat: new THREE.MeshBasicMaterial({
                 map: blobTexture(),
-                opacity: 0.66,
+                opacity: 0.44,
                 transparent: true,
                 depthWrite: false,
                 color: 0xffffff,
@@ -2116,21 +2127,27 @@ export function Scene3D({
         }
         // the part's name on the floor beside it, placed and styled like the 2D label
         // (a tag carries its name on its own face, like the 2D flag)
-        if (part.label && part.kind !== "tag-send" && part.kind !== "tag-recv") {
+        const chip = part.kind === "chip" ? p.circuits[String(part.props.circuit)] : undefined;
+        const printedName = chip?.glyph || chip?.name;
+        if (!readings.current && part.label && part.label !== printedName && part.kind !== "tag-send" && part.kind !== "tag-recv") {
           const d = floorLabel(part.label, PAL.text, 650);
           const side = labelSide(part);
           const left = side === "left";
           const right = side === "right";
           const bw = b.w * G;
           const bh = b.h * G;
+          // Allow short top labels to fill the body width at fit zoom.
+          const labelScale = side === "top" ? Math.max(1, Math.min(1.9, (bw + 12) / d.w)) : 1;
           const lx = left ? -6 - d.w / 2 : right ? bw + 6 + d.w / 2 : bw / 2;
           // A label above a part sits behind it in 3D: step back by the part's height so it stays visible.
-          const ly = left || right ? bh / 2 : -6 - 4.5 - (dyn.rects.at(-1)?.top ?? 0) / PXW * 0.6;
+          const below = part.kind === "mux" && part.rot === 2;
+          const gap = 5 + 4.5 * labelScale;
+          const ly = left || right ? bh / 2 : below ? bh + gap : -gap - (dyn.rects.at(-1)?.top ?? 0) / PXW * 0.6;
           const lm = new THREE.Mesh(
             decalGeo,
             new THREE.MeshBasicMaterial({ map: d.tex, transparent: true, depthWrite: false }),
           );
-          lm.scale.set(d.w * (S / G), 1, d.h * (S / G));
+          lm.scale.set(d.w * PXW * labelScale, 1, d.h * PXW * labelScale);
           lm.position.set(lx * (S / G), 0.0028, ly * (S / G));
           lm.renderOrder = 3;
           lm.userData.partId = part.id;
@@ -2160,6 +2177,7 @@ export function Scene3D({
       for (let j = pickN; j < dyn.pickables.length; j++) dyn.pickables[j]!.userData.pid = part.id;
       builtParts.set(part.id, {
         part,
+        screenLabel: !!(part.label && readings.current),
         chip: part.kind === "chip" ? p.circuits[String(part.props.circuit)] : undefined,
       });
     };
@@ -2167,9 +2185,9 @@ export function Scene3D({
     /** Instancing context for the part being built (logic look). */
     let cur = { id: "", pre: new THREE.Matrix4(), bodyM: new THREE.Matrix4(), delay: 0 };
 
-    /* ---------- Tokens: every part is its 2D token with real thickness ---------- */
+    /* ---------- Shared case finishes and footprints ---------- */
 
-    const BEVEL = 0.009;
+    const BEVEL = 0.011;
     /** Shared, never disposed per part: one unlit cap and one lit side material per colour. */
     const matCache = new Map<string, THREE.Material>();
     const shared = <T extends THREE.Material>(key: string, make: () => T): T => {
@@ -2190,6 +2208,11 @@ export function Scene3D({
         `side${hex}`,
         () => new THREE.MeshStandardMaterial({ color: hex, roughness: 0.62, metalness: 0 }),
       );
+    /** [top, side] of a gate family: a light tinted top inside a coloured edge. */
+    const gateMats = (k: string) => {
+      const finish = GATE_FINISH[k] ?? GATE_FINISH.buf!;
+      return [capMat(finish.top), sideMat(finish.edge)];
+    };
     const decalGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
     const tokenT = (k: string) =>
       k === "led"
@@ -2202,7 +2225,7 @@ export function Scene3D({
               ? NUMBER_BODY + 0.01
             : k === "probe"
               ? 0.1
-              : 0.14;
+              : 0.1;
 
     /** Body silhouette in world units (shape y = -z, like gateShape). */
     const silhouette = (
@@ -2247,129 +2270,37 @@ export function Scene3D({
     /** Gates are drawn instanced (one call per shape); their top face is the 2D token (off and lit variants). */
     const buildGate = (part: Part, g: ReturnType<typeof partGeom>, W: number, H: number) => {
       const k = part.kind;
-      const hue = GATE_HUE[k] ?? "#a9b1d6";
-      const top = MACHINE_FINISH.ceramic;
-      const bodyMats = () => [
-        capMat("#ffffff"),
-        shared(
-          "gateside",
-          () =>
-            new THREE.MeshStandardMaterial({ color: MACHINE_FINISH.base, roughness: 0.62, metalness: 0 }),
-        ),
-      ];
-      const refs: [Batch, number][] = [];
-      // A shared graphite foot grounds each symbol; the ceramic housing sits above it.
-      refs.push(batches.add(`gate-foot:${k}:${W}:${H}`, () => ({
-        geo: carveComponentEntrances(extrude(gateShape(k, W, H), .014, .003), componentEntrances(g.pins, W, H)),
-        mat: shared("gate-chassis", () => new THREE.MeshStandardMaterial({ color: "#36464e", roughness: .6, metalness: .15 })),
-      }), cur.pre, cur.bodyM, 0xffffff, 0, cur.delay, cur.id));
-      refs.push(
-        batches.add(
-          `gate:${k}:${W.toFixed(3)}:${H.toFixed(3)}:${JSON.stringify(g.pins.map(pin => [pin.side, pin.at]))}`,
-          () => ({ geo: carveComponentEntrances(extrude(gateShape(k, W, H), GATE_T - .014, BEVEL).translate(0, .014, 0), componentEntrances(g.pins, W, H), { inspectionHeight: GATE_T + BEVEL, inspectionInset: componentInspectionInset(W) }), mat: bodyMats(), overview: { geo: overviewExtrusion(gateShape(k, W, H), GATE_T), worldSize: Math.max(W, H), minPixels: 36 } }),
-          cur.pre,
-          cur.bodyM,
-          top,
-          0,
-          cur.delay,
-          cur.id,
-        ),
-      );
-      if (k === "nand" || k === "nor" || k === "xnor" || k === "not") {
-        // the inverting bubble: a little puck as thick as the gate (top face drawn by the decal)
-        refs.push(
-          batches.add(
-            `bubble:${W}:${H}`,
-            () => {
-              const geometry = new THREE.CylinderGeometry(.03, .03, GATE_T + BEVEL * 2, 24).translate(W - .035, GATE_T / 2, H / 2);
-              for (const group of geometry.groups) group.materialIndex = group.materialIndex === 1 ? 0 : 1;
-              return { geo: carveComponentEntrances(geometry, componentEntrances(g.pins.filter(pin => pin.dir === "out"), W, H)), mat: bodyMats() };
-            },
-            cur.pre,
-            cur.bodyM,
-            top,
-            0,
-            cur.delay,
-            cur.id,
-          ),
-        );
-      }
-      if (k === "xor" || k === "xnor") {
-        // the XOR's second curve, a thin raised arc in the family colour
-        const px = S / G;
-        const sh = new THREE.Shape();
-        sh.moveTo(-0.8 * px, 0);
-        sh.quadraticCurveTo(W * 0.24 - 0.8 * px, -H / 2, -0.8 * px, -H);
-        sh.lineTo(0.8 * px, -H);
-        sh.quadraticCurveTo(W * 0.24 + 0.8 * px, -H / 2, 0.8 * px, 0);
-        sh.closePath();
-        batches.add(
-          `xorback:${W.toFixed(3)}:${H.toFixed(3)}`,
-          () => ({
-            geo: carveComponentEntrances(extrude(sh, workshop ? GATE_T * .9 : GATE_T, workshop ? .004 : BEVEL), componentEntrances(g.pins.filter(pin => pin.dir === "in"), W, H)),
-            mat: [capMat("#ffffff"), bodyMats()[1]!],
-          }),
-          cur.pre,
-          cur.bodyM,
-          workshop ? hue : MACHINE_FINISH.ceramic,
-          0,
-          cur.delay,
-          cur.id,
-        );
-      }
-      // top face, exactly the 2D token: one decal per state, the other kept hidden
-      const bits = Number(propsOf(part).bits ?? 1);
-      const decal = (on: boolean) => {
-        const d = gateDecal(k, g.w * G, g.h * G, part.rot, on, bits, workshop);
-        const post = cur.bodyM
-          .clone()
-          .multiply(
-            new THREE.Matrix4().compose(
-              new THREE.Vector3(W / 2, GATE_T + BEVEL + 0.0015, H / 2),
-              new THREE.Quaternion(),
-              new THREE.Vector3(d.w * (S / G), 1, d.h * (S / G)),
-            ),
-          );
-        return batches.add(
-          `gdecal:${k}:${g.w}:${g.h}:${part.rot}:${bits}:${on ? 1 : 0}:${workshop ? 1 : 0}`,
-          () => ({
-            geo: decalGeo.clone(),
-            mat: new THREE.MeshBasicMaterial({ map: d.tex, transparent: true, depthWrite: false, toneMapped: false }),
-            cast: false,
-            receive: false,
-            order: 6,
-          }),
-          cur.pre,
-          post,
-          0xffffff,
-          0,
-          cur.delay,
-          cur.id,
-        );
-      };
-      const covers = componentEntrances(g.pins, W, H).map(entrance => batches.add("inspection-cover",
-        () => ({ geo: new THREE.CircleGeometry(.0205, 20).rotateX(-Math.PI / 2), mat: capMat("#ffffff") }),
-        cur.pre, cur.bodyM.clone().multiply(new THREE.Matrix4().makeTranslation(
-          entrance.x - entrance.dx * componentInspectionInset(W), GATE_T + BEVEL + .0002, entrance.z - entrance.dz * componentInspectionInset(W))),
-        top, 0, cur.delay, cur.id));
-      const dOff = decal(false);
-      const dOn = decal(true);
+      const size = `${k}:${W.toFixed(3)}:${H.toFixed(3)}`;
+      const solid = batches.add(`gate:${size}`, () => ({
+        geo: gateSolid(k, W, H),
+        overview: { geo: gateOverviewSolid(k, W, H), worldSize: Math.max(W, H), minPixels: 36 },
+        mat: gateMats(k),
+      }), cur.pre, cur.bodyM, 0xffffff, 0, cur.delay, cur.id);
+      const d = gateDecal(k, g.w * G, g.h * G, part.rot, Number(propsOf(part).bits ?? 1));
+      const post = cur.bodyM.clone().multiply(new THREE.Matrix4().compose(
+        new THREE.Vector3(W / 2, GATE_TOP + 0.0015, H / 2),
+        new THREE.Quaternion(),
+        new THREE.Vector3(d.w * PXW, 1, d.h * PXW),
+      ));
+      const decal = batches.add(`gdecal:${size}:${part.rot}:${Number(propsOf(part).bits ?? 1)}`, () => ({
+        geo: decalGeo.clone(),
+        mat: new THREE.MeshBasicMaterial({ map: d.tex, transparent: true, depthWrite: false, toneMapped: false }),
+        cast: false,
+        receive: false,
+        order: 6,
+      }), cur.pre, post, 0xffffff, 0, cur.delay, cur.id);
       const junctionHidden = junctionFaces.isVisible(part.id);
-      for (const cover of covers) batches.setShown(cover[0], cover[1], !junctionHidden);
-      batches.setShown(dOff[0], dOff[1], !junctionHidden);
-      batches.setShown(dOn[0], dOn[1], false);
+      batches.setShown(decal[0], decal[1], !junctionHidden);
       const outPin = g.pins.find((x) => x.dir === "out");
       dyn.gates.push({
         id: part.id,
         net: outPin ? engine.netAt(part.id, outPin.id, "out") : -1,
-        hue: new THREE.Color(hue),
-        refs,
+        hue: new THREE.Color(SYMBOL_HUE[k] ?? PAL.text2),
+        refs: [solid],
         nk: outPin ? [part.id, outPin.id, "out"] : undefined,
-        dOff,
-        dOn,
+        decal,
         on: false,
         junctionHidden,
-        covers,
       });
     };
 
@@ -2382,7 +2313,7 @@ export function Scene3D({
       H: number,
     ) => {
       const k = part.kind;
-      // The relay mechanism is a teaching model a circuit asks for; every other gate is the board's white block.
+      // A requested teaching relay takes precedence over the live pin displays.
       if (part.props.mechanism === "relay" && !Number(part.props.negate ?? 0) && relayGateSupported(k, Number(propsOf(part).bits ?? 1))) {
         const view = createRelayGate3D(k, W, H, g.pins, { cachedGeo, shared,
           label: text => labelTexture(text, { color: MACHINE_FINISH.ceramic, font: "600 56px Inter, sans-serif", w: 256, h: 80 }),
@@ -2392,17 +2323,21 @@ export function Scene3D({
         dyn.relays.push({ pid: part.id, part, view });
         return view.topHeight;
       }
-      if ((k === "and" || k === "or" || k === "xor") && Number(propsOf(part).bits ?? 1) === 1 && g.pins.filter(pin => pin.dir === "in").length === 2 && !Number(part.props.negate ?? 0)) {
+      if ((k === "and" || k === "or" || k === "xor" || k === "nand" || k === "nor" || k === "xnor") && Number(propsOf(part).bits ?? 1) === 1 && !Number(part.props.negate ?? 0)) {
         body.userData.instrumentCandidate = true;
         const before = batches.byPart.get(part.id)?.length ?? 0;
         buildGate(part, g, W, H);
         dyn.instruments.push({ pid: part.id, part, body, w: W, h: H,
           refs: (batches.byPart.get(part.id) ?? []).slice(before),
-          create: () => createLogicMachine3D(W, H, g.pins, { cachedGeo, shared, high: PAL.high,
-            label: (text, color) => labelTexture(text, { color: color ?? "#f4f7f8", font: "600 56px Inter, sans-serif", w: 256, h: 128 }),
-          }, k),
+          create: () => {
+            const d = gateDecal(k, g.w * G, g.h * G, part.rot, 1);
+            return createLogicMachine3D(W, H, g.pins, { cachedGeo, shared, finish: gateMats(k),
+              face: { map: d.tex, w: d.w * PXW, h: d.h * PXW },
+              label: (text, color) => labelTexture(text, { color, font: "700 76px Inter, sans-serif", w: 256, h: 128 }),
+            }, k, part.rot);
+          },
         });
-        return .08;
+        return GATE_TOP;
       }
       if (GATES.has(k)) {
         buildGate(part, g, W, H);
@@ -2459,8 +2394,8 @@ export function Scene3D({
         const top = pkg ? MACHINE_FINISH.packageTop : MACHINE_FINISH.ceramic;
         const side = pkg ? MACHINE_FINISH.package : MACHINE_FINISH.base;
         const { shape, dx, dz } = silhouette(k, W, H);
-        const geo = cachedGeo(`tok:${k}:${W.toFixed(3)}:${H.toFixed(3)}:${T}:${JSON.stringify(g.pins.map(pin => [pin.side, pin.at]))}`, () =>
-          carveComponentEntrances(extrude(shape, T, BEVEL).translate(dx, 0, dz), componentEntrances(g.pins, W, H)),
+        const geo = cachedGeo(`tok:${k}:${W.toFixed(3)}:${H.toFixed(3)}:${T}`, () =>
+          extrude(shape, T, BEVEL).translate(dx, 0, dz),
         );
         const mesh = new THREE.Mesh(geo, [capMat(top), sideMat(side)]);
         mesh.userData.partId = part.id;
@@ -2489,7 +2424,7 @@ export function Scene3D({
         plane,
         pins,
         shown,
-        chip: chipC ? { name: chipC.name, color: chipC.color, glyph: chipC.glyph, symbol: chipC.design?.symbol, machineRole: chipC.machineRole,
+        chip: chipC ? { name: chipC.name, color: chipC.color, glyph: chipC.glyph, face: chipC.face, symbol: chipC.design?.symbol, machineRole: chipC.machineRole,
           cost: platformCostText(editor.get().locale, circuitGates(chipC, live.current.project), circuitTiming(chipC, live.current.project).slowestPs, partArea(part, live.current.project)) } : undefined,
         key: "\u0000",
       });
@@ -2503,17 +2438,15 @@ export function Scene3D({
         tex.minFilter = THREE.NearestFilter;
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.flipY = false;
-        // same placement as the 2D screen: a square on the right
-        const px = S / G;
-        const area = (Math.min(g.w, g.h) * G - 14) * px;
+        const { size: area } = screenArea(W, H);
         const panel = new THREE.Mesh(
           new THREE.PlaneGeometry(area, area).rotateX(-Math.PI / 2),
           new THREE.MeshBasicMaterial({ map: tex }),
         );
-        panel.position.set(W - area / 2 - 5 * px, T + BEVEL + 0.003, H / 2);
+        panel.position.set(W / 2, T + BEVEL + 0.003, H / 2);
         panel.renderOrder = 7;
         body.add(panel);
-        dyn.fbs.push({ tex, data, key: part.id, n, rgb, ver: -1 });
+        dyn.fbs.push({ panel, tex, data, key: part.id, n, rgb, ver: -1 });
       }
     };
     const tokenThickness = tokenT;
@@ -2840,18 +2773,13 @@ export function Scene3D({
       none: new THREE.Color(PAL.none),
     };
     const PIN_IDLE = new THREE.Color(PAL.pinIn);
+    const cableShade = new THREE.Color("#101e39");
+    const quietWire = new THREE.Color(STAGE.name === "dark" ? "#555e73" : "#d7ddea");
     let decalCursor = 0;
     let packageOverview = true;
     const refreshInstanced = () => {
-      for (const gt of dyn.gates) {
-        if (!gt.dOff || !gt.dOn) continue;
-        const { v, u } = engine.value(gt.net, 1);
-        const on = gt.net >= 0 && !u && v !== 0;
-        if (on === gt.on) continue;
-        gt.on = on;
-        batches.setShown(gt.dOff[0], gt.dOff[1], !on && !gt.junctionHidden && !gt.instrumentActive);
-        batches.setShown(gt.dOn[0], gt.dOn[1], on && !gt.junctionHidden && !gt.instrumentActive);
-      }
+      const tracedNet = hoverWire ? wireEntries.get(hoverWire)?.net ?? -1 : -1;
+      const focus = pathWires.current;
       for (const bt of dyn.belts) {
         const { v, u } = engine.value(bt.net, bt.width);
         const st =
@@ -2865,32 +2793,45 @@ export function Scene3D({
                   ? "high"
                   : "low";
         const picked = selSet.has(bt.id);
-        const tag = (picked ? "sel" : st) + (bt.strands ? `${v}.${u}` : "");
+        const traced = tracedNet >= 0 && bt.net === tracedNet && !picked;
+        const quiet = focus && !focus.has(bt.id) && !picked && !traced;
+        const tag = (quiet ? "quiet" : traced ? "trace" : "") + (picked ? "sel" : st) + (bt.strands ? `${v}.${u}` : "");
         if (tag === bt.last) continue;
         bt.last = tag;
         if (bt.strands)
           bt.strands.forEach((refs, bit) => {
             const strand = (u >>> bit) & 1 ? WIRE.x : (v >>> bit) & 1 ? WIRE.high : WIRE.low;
-            for (const [b, i] of refs) beltBatches.setColor(b, i, strand);
+            for (const [b, i] of refs) beltBatches.setColor(b, i, quiet ? quietWire : strand);
           });
-        const col = picked ? BELT_SEL : WIRE[st];
-        // the 2D canvas widths (workshop belts are a little slimmer, on a dark bed)
-        // the title-screen showcase is seen from far away: thicker traces so the circuit still reads
-        // The board: wires are roads. One thickness for every bit, and a bus as wide as its capacity
-        // (busAppearance tiers 2–4, 5–8, 9–16, 17+), exactly as on the 2D board.
+        const col = quiet ? quietWire : picked ? BELT_SEL : WIRE[st];
+        // Keep the workshop’s narrower belts and the heavier title-screen traces.
         const w = workshop
           ? conductorWidth((bt.fixedW ?? (bt.width > 1 ? 3 : st === "high" ? 2.4 : 1.3)) + (picked ? 0.9 : 0), PXW, bt.width)
-          : ((bt.fixedW ?? busAppearance(bt.width).stroke) + (picked ? 0.9 : 0)) * (interactive ? 1 : 1.6);
+          : ((bt.fixedW ?? cableStroke(bt.width)) * (quiet ? .62 : 1) + (picked ? 0.9 : traced ? .7 : 0)) * (interactive ? 1 : 1.3);
         const resize = w !== bt.lastW;
         if (resize) wireGeometryRevision++;
         bt.lastW = w;
-        if (bt.shapes)
+        if (bt.shapes) {
           for (const sh of bt.shapes) {
+            if (sh.contactWidth) {
+              const [batch, index] = sh.ref;
+              // Project an accent wash beneath the complete net. The insulation
+              // above it retains its live signal colour, even at a fan-out.
+              beltBatches.setColor(batch, index, traced ? BELT_SEL : cableShade);
+              const footprint = batch.items[index]!.post;
+              const scale = Math.hypot(footprint.elements[8]!, footprint.elements[10]!);
+              const target = sh.contactWidth * (quiet ? .4 : traced ? 1.9 : 1);
+              if (Math.abs(scale - target) > .0001) beltBatches.setPost(batch, index,
+                footprint.clone().scale(_sc.set(1, 1, target / scale)));
+              continue;
+            }
             beltBatches.setColor(sh.ref[0], sh.ref[1], col);
             if (resize && sh.make) beltBatches.setPost(sh.ref[0], sh.ref[1], sh.make(w));
           }
+        } else {
+          for (const [b, i] of bt.refs) beltBatches.setColor(b, i, col);
+        }
         if (resize && bt.sleeves) for (const sh of bt.sleeves) if (sh.make) beltBatches.setPost(sh.ref[0], sh.ref[1], sh.make(w));
-        else for (const [b, i] of bt.refs) beltBatches.setColor(b, i, col);
       }
       for (const pd of dyn.pinDots) {
         if (!pd.ref) continue;
@@ -2952,6 +2893,15 @@ export function Scene3D({
         d.mat.needsUpdate = true;
         d.plane.scale.set(dec.w * (S / G), 1, dec.h * (S / G));
         d.plane.visible = true;
+        if(overview && d.chip?.symbol && !d.die && d.plane.parent) {
+          const lid=raisedDie(d.part.props.circuit,d.chip.symbol,g.w*G,g.h*G,PXW,dec,d.mat);
+          if(lid){
+            lid.position.y=d.plane.position.y;
+            d.plane.parent.add(lid);
+            d.die=lid;
+          }
+        }
+        if(d.die)d.die.visible=overview;
       }
     };
     let dirty = false;
@@ -3078,8 +3028,11 @@ export function Scene3D({
         l.mat.emissiveIntensity = on ? 3.2 : 0;
         if (l.light) l.light.intensity = on ? 0.35 : 0;
       }
-      // A bulb with no wire is a calm, unlit bulb; its loose plug explains the rest.
-      for (const hardware of dyn.hardware) hardware.view.update(hardware.kind === "led" && hardware.net < 0 ? undefined : engine.value(hardware.net, 1), !reducedMotion);
+      for (const hardware of dyn.hardware) {
+        // A bare bulb rests unlit. A wire fed by a floating parent carries X.
+        const bare = hardware.kind === "led" && hardware.net < 0 && !engine.inputConnected(hardware.id, "i");
+        hardware.view.update(bare ? undefined : engine.value(hardware.net, 1), !reducedMotion);
+      }
       for (const c of dyn.clocks) {
         const { v } = engine.value(c.net, 1);
         c.mat.emissiveIntensity = v ? 2.2 : 0;
@@ -3181,14 +3134,11 @@ export function Scene3D({
 
     const poseFor = (m: Mode3D) => {
       const r = radius / zoom;
-      // 2.5D = the schematic lifted off the page: seen from the south with a slight 3/4 turn, so inputs stay
-      // on the left, text reads upright, and every piece shows its front and side faces
+      // 2.5D is a drawing with height: no perspective, no turn. Rows stay level, columns stay upright and
+      // every name reads left to right; only the front faces show that the parts are solid.
       if (m === "iso")
         return {
-          dir: (workshop
-            ? new THREE.Vector3(0.3, 1.5, 1)
-            : new THREE.Vector3(0.32, 1.3, 1)
-          ).normalize(),
+          dir: (workshop ? new THREE.Vector3(0.3, 1.5, 1) : new THREE.Vector3(0, 1.25, 1)).normalize(),
           dist: r * 3,
           fov: 0,
         };
@@ -3200,10 +3150,10 @@ export function Scene3D({
       return {
         dir: (workshop
           ? new THREE.Vector3(-0.4, 1.25, 1.1)
-          : new THREE.Vector3(portrait ? -0.1 : -0.44, portrait ? 2.7 : 1.22, 1)
+          : new THREE.Vector3(0, portrait ? 2.7 : 1.15, 1)
         ).normalize(),
         dist: r * 2.6,
-        fov: workshop ? 38 : 32,
+        fov: workshop ? 38 : 22,
       };
     };
 
@@ -3235,7 +3185,8 @@ export function Scene3D({
       const fz = ((f.y0 + f.y1) / 2) * S;
       const r = Math.max(
         radius,
-        Math.min(Math.max(f.x1 - f.x0, f.y1 - f.y0) * S * 0.5, radius * 2.2),
+        // The floor reaches FLOOR_PAD past the content; spending shadow pixels there blurs the real ones.
+        Math.min((Math.max(f.x1 - f.x0, f.y1 - f.y0) * 0.5 - (workshop ? 0 : FLOOR_PAD - 6)) * S, radius * 2.2),
       );
       const target =
         currentMode === "pcb" || !(f.x1 > f.x0) ? center : new THREE.Vector3(fx, 0, fz);
@@ -3460,7 +3411,7 @@ export function Scene3D({
     /** "Top-down" leans 8.6° toward the viewer: a 20 px tall piece shows the same 3 px side band as a 2D token. */
     const TOP_TILT = THREE.MathUtils.degToRad(8.6);
     const TOP_DIR = new THREE.Vector3(0, Math.cos(TOP_TILT), Math.sin(TOP_TILT));
-    const ISO_DIR = new THREE.Vector3(0.7, 1.15, 1).normalize();
+    const ISO_DIR = new THREE.Vector3(-0.75, 1.15, 1).normalize();
     /** A perspective camera this narrow is indistinguishable from the 2D canvas (dolly-zoom start). */
     const NEAR_ORTHO = 1.5;
     const orthoBase = () => radius * 1.44;
@@ -3629,7 +3580,7 @@ export function Scene3D({
     };
 
     /** Camera commands share the view-transition pose path; no edit or engine state is touched. */
-    const cameraPoints = (selected = false) => {
+    const cameraPoints = (selected = false, pathOnly = false) => {
       const ids = selected ? new Set(editor.get().selection) : null;
       const project = live.current.project;
       const parts = new Map(project.circuits[live.current.circuitId]?.parts.map((part) => [part.id, part]));
@@ -3640,6 +3591,14 @@ export function Scene3D({
       });
       // Workshop: the supply and delivery buildings (and the order sign) are part of the picture, not
       // just the terminals on them, so Fit never cuts a building off at the screen edge.
+      const full = editor.get().project;
+      if (!pathOnly && !selected && full.id === project.id && full !== project && live.current.circuitId === full.main && (isMipsDatapath(full)||machineKind(full))) {
+        // Frame the entire workspace once so the diagram stays put while stepping.
+        const board = full.circuits[full.main]!;
+        const b = contentBounds(board, full);
+        for (const x of [b.x0,b.x1]) for (const z of [b.y0,b.y1]) points.push(new THREE.Vector3(x * S,0,z * S));
+        for (const wire of board.wires) for (const pt of wire.via ?? []) points.push(new THREE.Vector3(pt.x * S, 0, pt.y * S));
+      }
       const hall = !selected ? hubLay?.bounds : null;
       if (hall) for (const x of [hall.x, hall.x + hall.w]) for (const z of [hall.y, hall.y + hall.h])
         for (const height of [0, ROOF_H])
@@ -3686,10 +3645,9 @@ export function Scene3D({
       });
       const wanted = instrumentDetail(candidates, el.clientWidth, el.clientHeight, selSet, active);
       for (const [index, item] of dyn.instruments.entries()) {
-        // Keep the instrument live behind its cover. Open it on selection or
-        // once the individual bit displays are large enough to read.
+        // Reveal digits only when their windows are large enough to read.
         const box = candidates[index]!;
-        const reveal = selSet.has(item.pid) || Math.min(box.width, box.height) >= 128;
+        const reveal = selSet.has(item.pid) || box.width / item.w >= 310;
         if (wanted.has(item.pid) === !!item.view) {
           item.view?.setDetail(reveal);
           continue;
@@ -3704,11 +3662,7 @@ export function Scene3D({
           item.view = undefined;
           if (gate) gate.instrumentActive = false;
           for (const [batch, index] of item.refs) batches.setShown(batch, index, true);
-          if (gate?.dOff && gate.dOn) {
-            batches.setShown(gate.dOff[0], gate.dOff[1], !gate.on && !gate.junctionHidden);
-            batches.setShown(gate.dOn[0], gate.dOn[1], !!gate.on && !gate.junctionHidden);
-            for (const [batch, index] of gate.covers ?? []) batches.setShown(batch, index, !gate.junctionHidden);
-          }
+          if (gate?.decal) batches.setShown(gate.decal[0], gate.decal[1], !gate.junctionHidden);
         } else {
           const view = item.create(); item.view = view;
           view.setDetail(reveal);
@@ -3758,6 +3712,8 @@ export function Scene3D({
       const side = width < 600 ? 14 : 40;
       let x = side, y = 40, right = width - side, bottom = height - 78;
       const stage = el.closest(".editor");
+      const heading = el.parentElement?.querySelector("[data-instruction-result]")?.getBoundingClientRect();
+      if (heading?.height) y = Math.max(y, heading.bottom - box.top + 24);
       const overlay = stage?.querySelector(".cs-first-pixel, .lv-card, .gm-order, [data-art-goal]");
       const card = overlay?.getBoundingClientRect();
       if (card) {
@@ -3779,7 +3735,7 @@ export function Scene3D({
     const cameraHeightLimits = (pose = currentPose()) => pose.fov <= 0
       ? { min: orthoBase() / controls.maxZoom, max: orthoBase() / controls.minZoom }
       : { min: 2 * controls.minDistance * Math.tan(deg(pose.fov / 2)), max: 2 * controls.maxDistance * Math.tan(deg(pose.fov / 2)) };
-    const cameraAction = (action: CameraAction) => {
+    const cameraAction = (action: CameraAction, pathOnly = false) => {
       if (!interactive || !compiled || leaving || (drag && drag.t !== "cam")) return;
       const from = currentPose();
       // A projection flight briefly uses a near-orthographic perspective lens. Commands compose
@@ -3789,8 +3745,11 @@ export function Scene3D({
       if (action === "in" || action === "out") {
         const limits = cameraHeightLimits(intended);
         to = scaledCameraPose(intended, action === "in" ? 1 / 1.25 : 1.25, limits.min, limits.max);
+      } else if (action === "left" || action === "right") {
+        // An eighth of a turn around whatever is in the middle of the view; repeated clicks add up.
+        to = { ...intended, target: onFloor(intended), dir: intended.dir.clone().applyAxisAngle(UP, (action === "left" ? -1 : 1) * Math.PI / 4) };
       } else {
-        const points = cameraPoints(action === "selection");
+        const points = cameraPoints(action === "selection", pathOnly);
         if (!points.length) return;
         // Reset returns to the mode's own angle; Top looks straight down like the 2D board; Iso is a
         // classic three-quarter view. Each frames the whole circuit.
@@ -3853,7 +3812,7 @@ export function Scene3D({
     let projectedWireRevision = -1;
     let projectedWireSize = "";
     /** Pick the same elevated centerline that is rendered, including after orbiting the camera. */
-    const wireAtScreen = (e: { clientX: number; clientY: number }) => {
+    const projectWires = () => {
       camera.updateMatrixWorld();
       wireProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       const rect = renderer.domElement.getBoundingClientRect();
@@ -3881,6 +3840,10 @@ export function Scene3D({
           projectedRoutes.set(id, projected);
         }
       }
+      return rect;
+    };
+    const wireAtScreen = (e: { clientX: number; clientY: number }) => {
+      const rect = projectWires();
       return projectedWireUnder(projectedRoutes, e.clientX - rect.left, e.clientY - rect.top, 7);
     };
     /** Precise pick against interactive meshes (levers, caps, number screens). */
@@ -3900,6 +3863,19 @@ export function Scene3D({
       if (exact) return exact;
       const g = gridAt(e, partPlane);
       return g ? rectUnder(dyn.rects, g.x, g.y) : null;
+    };
+    const inspectDisplay = (e:PointerEvent) => {
+      const {project,circuitId}=live.current;
+      if (circuitId!==project.main||!isPixelComputer(project)||inputSelectionModifier(e))return;
+      const fb=dyn.fbs.find(f=>f.key==="display"&&f.n===16);
+      if(!fb)return;
+      aim(e);
+      const uv=ray.intersectObject(fb.panel,false)[0]?.uv;
+      if(uv){
+        const column=Math.min(15,Math.floor(uv.x*16));
+        const row=Math.min(15,Math.floor((1-uv.y)*16));
+        pickPixel(editor.get().project,row*16+column);
+      }
     };
     const partOf = (id: string) =>
       live.current.project.circuits[live.current.circuitId]?.parts.find((p) => p.id === id);
@@ -3926,7 +3902,7 @@ export function Scene3D({
     const pins = () => {
       const { project: p, circuitId: id } = live.current;
       const c = p.circuits[id] ?? null;
-      if (pinCache.c !== c) pinCache = { c, pins: c ? pinsOf(c, p) : [] };
+      if (pinCache.c !== c) pinCache = { c, pins: c ? pinsOf(c, p).filter(pin=>!cableView.current.pins.has(pin.part+":"+pin.pin)) : [] };
       return pinCache.pins;
     };
     const projectedPin = new THREE.Vector3();
@@ -4091,9 +4067,39 @@ export function Scene3D({
           : undefined,
       };
     };
+    // Resolve endpoints only on entry. Simulation ticks update just the value.
+    const describeRoute = (id: string) => {
+      const project = live.current.project;
+      const circuit = project.circuits[live.current.circuitId];
+      const wire = circuit?.wires.find(w => w.id === id);
+      if (!wire || !circuit) return "";
+      const endpoint = (ref: Wire["from"]) => {
+        const part = partOf(ref.part);
+        if (!part) return ref.part;
+        const label = part.label || (part.kind === "chip" && project.circuits[String(part.props.circuit)]?.name)
+          || partLabel(editor.get().locale, part.kind, LIBRARY[part.kind]?.name ?? part.kind);
+        const pin = partGeom(part, project).pins.find(p => p.id === ref.pin);
+        return pin?.label && pin.label !== label ? label + "." + pin.label : label;
+      };
+      const destinations = [endpoint(wire.to)];
+      let extra = 0;
+      for (const sibling of circuit.wires) {
+        if (sibling.id === id || sibling.from.part !== wire.from.part || sibling.from.pin !== wire.from.pin) continue;
+        if (destinations.length < 2) destinations.push(endpoint(sibling.to));
+        else extra++;
+      }
+      return endpoint(wire.from) + " → " + destinations.join(", ") + (extra ? " +" + extra : "");
+    };
+    const wireTip = () => {
+      const entry = hoverWire && wireEntries.get(hoverWire);
+      if (!entry || !wireCaption || signalEnabled || workshop) return null;
+      const word = engine.value(entry.net, entry.width);
+      const reading = signalDisplay(word.v, word.u, entry.width, word);
+      return { wire: true, title: wireCaption, role: "", value: reading.text };
+    };
     let lastTip = "";
     const updateTip = () => {
-      const d = hovered && interactive && !drag ? describe(hovered) : null;
+      const d = !interactive || drag ? null : hovered ? describe(hovered) : wireTip();
       const key = JSON.stringify(d);
       if (key === lastTip) return;
       lastTip = key;
@@ -4133,14 +4139,14 @@ export function Scene3D({
           dx: number;
           dy: number;
         }
-      | { t: "wire"; from: PinPick; target: PinPick | null; cur: Vec; branch?: SpatialBranch | null; originBranch?: SpatialBranch; departed?: boolean; tone?: WireTone; reattach?: { wire: string; end: "from" | "to" } }
+      | { t: "wire"; origin: Circuit; from: PinPick; target: PinPick | null; cur: Vec; branch?: SpatialBranch | null; originBranch?: SpatialBranch; departed?: boolean; tone?: WireTone; reattach?: WireHandle }
       | { t: "seg"; wire: string; k: number; pts: Vec[]; horiz: boolean; a: { pos: Vec; dir: Vec }; b: { pos: Vec; dir: Vec }; origVia: Vec[] | undefined; plane: THREE.Plane; g0: Vec; sx: number; sy: number; moved: boolean; last: number }
       | { t: "box"; a: Vec; b: Vec; base: string[] }
       | { t: "place"; last: string }
       | { t: "cam"; sx: number; sy: number; button: number; inputAction?: InputAction | null };
     let drag: Drag | null = null;
     let wirePreviewKey = "";
-    let wirePreviewCircuit: Circuit | null = null;
+    let wirePreviewLayout: Project["circuits"] | null = null;
     /** Latest pointer position, processed once per frame. */
     let ptr: { clientX: number; clientY: number; shiftKey: boolean } | null = null;
     let ptrDirty = false;
@@ -4175,7 +4181,7 @@ export function Scene3D({
     onBuilt.parts = (fresh) => {
       pinCache.c = null;
       const now = performance.now();
-      if (fresh.length && fresh.length <= 64)
+      if (!readings.current && fresh.length && fresh.length <= 64)
         for (const id of fresh) anims.set(id, { kind: "drop", t0: now });
       // parts still being dragged keep floating
       if (drag?.t === "part" && drag.moved)
@@ -4356,6 +4362,7 @@ export function Scene3D({
     let multiTouchCamera = false;
     const onDownCapture = (e: PointerEvent) => {
       setFitOffer(null);
+      traceWire(null);
       if (!interactive) return;
       if (leaving) {
         e.stopPropagation();
@@ -4416,7 +4423,7 @@ export function Scene3D({
         const from = pins().find((pin) => pin.part === fixed.part && pin.pin === fixed.pin);
         if (from) {
           sfx("pick");
-          startOwnDrag(e, { t: "wire", from, target: null, cur: { x: end.pin.x, y: end.pin.y }, departed: true, reattach: { wire: wire.id, end: end.end } });
+          startOwnDrag(e, { t: "wire", origin: activeCircuit(), from, target: null, cur: { x: end.pin.x, y: end.pin.y }, departed: true, reattach: { wire: wire.id, end: end.end } });
           updateWireDrag(e);
           return;
         }
@@ -4426,14 +4433,14 @@ export function Scene3D({
         const from = wire && pins().find(p => p.part === wire.from.part && p.pin === wire.from.pin);
         if (wire && from) {
           sfx("pick");
-          startOwnDrag(e, { t: "wire", from, target: null, cur: { x: pin.x, y: pin.y }, departed: true, reattach: { wire: wire.id, end: "to" } });
+          startOwnDrag(e, { t: "wire", origin: activeCircuit(), from, target: null, cur: { x: pin.x, y: pin.y }, departed: true, reattach: { wire: wire.id, end: "to" } });
           updateWireDrag(e);
           return;
         }
       }
       if (pin && !touchChip) {
         sfx("pick");
-        startOwnDrag(e, { t: "wire", from: pin, target: null, cur: { x: pin.x, y: pin.y } });
+        startOwnDrag(e, { t: "wire", origin: activeCircuit(), from: pin, target: null, cur: { x: pin.x, y: pin.y } });
         updateWireDrag(e);
         return;
       }
@@ -4483,7 +4490,7 @@ export function Scene3D({
           const branch = branchTarget(e), wire = activeCircuit().wires.find(w => w.id === wid);
           const source = wire && pins().find(p => p.part === wire.from.part && p.pin === wire.from.pin);
           if (branch && source) {
-            startOwnDrag(e, { t: "wire", from: { ...source, ...branch.point }, target: null, cur: branch.point, originBranch: branch });
+            startOwnDrag(e, { t: "wire", origin: activeCircuit(), from: { ...source, ...branch.point }, target: null, cur: branch.point, originBranch: branch });
             return;
           }
         }
@@ -4542,22 +4549,19 @@ export function Scene3D({
         const source = wire && pins().find(p => p.part === wire.from.part && p.pin === wire.from.pin);
         if (branch && source) { d.branch = branch; target = { ...source, ...branch.point }; }
       }
-      const assessment = target ? assessConnection(project, circuit, from, target, { ignoreWireId: d.reattach?.wire }) : null;
-      const tone = connectionTone(assessment);
-      const previewKey = `${from.part}:${from.pin}|${target?.part}:${target?.pin}|${assessment?.status}`;
-      if (previewKey !== wirePreviewKey || circuit !== wirePreviewCircuit) {
+      const previewKey = JSON.stringify([from.part, from.pin, target?.part, target?.pin]);
+      if (previewKey !== wirePreviewKey || layoutRevision(project) !== wirePreviewLayout) {
         wirePreviewKey = previewKey;
-        wirePreviewCircuit = circuit;
-        const heldWire = d.reattach && circuit.wires.find((wire) => wire.id === d.reattach!.wire);
-        setWirePreview({ from: assessment?.a ?? resolveConnectionPort(project, circuit, from), assessment,
-          reattach: d.reattach ? { held: heldWire ? resolveConnectionPort(project, circuit, heldWire[d.reattach.end]) : null } : undefined,
-          replacedDrivers: (assessment?.replaces ?? []).map((wire) => resolveConnectionPort(project, circuit, wire.from)).filter((port): port is ConnectionPort => !!port) });
+        wirePreviewLayout = layoutRevision(project);
+        const state = previewWire(project, circuit, from, target, d.reattach);
+        d.tone = connectionTone(state.assessment);
+        setWirePreview(state);
       }
+      const tone = d.tone ?? connectionTone(null);
       if (target?.part !== d.target?.part || target?.pin !== d.target?.pin) {
         if (target) sfx("tick");
       }
       d.target = target;
-      d.tone = tone;
       syncHint();
       const feedbackOwner = target?.part === from.part ? circuit.parts.find(part => part.id === from.part) : undefined;
       const branch = d.branch ?? d.originBranch, input = d.branch ? from : target;
@@ -4656,17 +4660,13 @@ export function Scene3D({
       else if (d.t === "wire") {
         setWirePreview(null);
         wirePreviewKey = "";
-        wirePreviewCircuit = null;
+        wirePreviewLayout = null;
         fx.setBelt(null);
         fx.setRings([]);
-        if (!cancel && d.target) {
+        if (!cancel && d.target && d.origin === activeCircuit()) {
           const branch = d.branch ?? d.originBranch, input = d.branch ? d.from : d.target;
-          const changed = branch && input.dir === "in"
-            ? connectWireBranch(branch.wire, input, wireBranchVia(branch, branchPin(input)))
-            : d.reattach
-            ? reattachWire(d.reattach.wire, d.reattach.end, { part: d.target.part, pin: d.target.pin })
-            : connect({ part: d.from.part, pin: d.from.pin, dir: d.from.dir }, { part: d.target.part, pin: d.target.pin, dir: d.target.dir });
-          if (changed) sfx("connect");
+          const via = branch && input.dir === "in" ? wireBranchVia(branch, branchPin(input)) : undefined;
+          if (dropWire(d, via)) sfx("connect");
           else if (!d.reattach && e) {
             const plan = insertWidthAdapter(activeCircuit(), editor.get().project, d.from, d.target);
             const rect = renderer.domElement.getBoundingClientRect();
@@ -4696,6 +4696,7 @@ export function Scene3D({
           if (d.shiftToggle)
             editor.set((s) => ({ selection: s.selection.filter((x) => x !== d.shiftToggle) }));
           const part = partOf(d.id);
+          if(part?.kind==="screen"&&part.id==="display")inspectDisplay(e);
           if (part?.kind === "switch" && !engine.inputIsDriven(part.id) && d.inputAction === "toggle" && !inputSelectionModifier(e)) {
             setUserInput(part.id, engine.getInput(part.id) ^ 1);
             sfx(engine.getInput(part.id) ? "on" : "off");
@@ -4725,6 +4726,7 @@ export function Scene3D({
           // view-only modes (board): click switches / number inputs
           const id = pickAny(e);
           const kind = id ? kindOf(id) : undefined;
+          if(kind==="screen"&&id==="display")inspectDisplay(e);
           if (id && kind === "switch" && !engine.inputIsDriven(id) && d.inputAction === "toggle" && !inputSelectionModifier(e)) setUserInput(id, engine.getInput(id) ^ 1);
           if (id && kind === "number") {
             const selection = editor.get().selection;
@@ -4770,6 +4772,7 @@ export function Scene3D({
       if (drag) return;
       drawRequested = true;
       ptr = null;
+      traceWire(null);
       setHover(null);
       fx.setRings(building() ? selectedEndRings() : []);
       if (placing) { fx.setGhost(null); fx.setBelt(null); }
@@ -4789,13 +4792,14 @@ export function Scene3D({
       else if (!id) reframe();
     };
     const onContext = (e: MouseEvent) => e.preventDefault();
-    const onWheel = () => chipTaps.cancel();
+    const onWheel = () => { chipTaps.cancel(); traceWire(null); };
 
     /** Per frame: hover (part, pin, ghost) and the active drag, from the latest pointer. */
     const processPointer = () => {
       if (!ptrDirty) return;
       ptrDirty = false;
       if (!ptr) return;
+      if (drag || !building() || placing) traceWire(null);
       if (drag) {
         processDrag(ptr);
         return;
@@ -4845,9 +4849,9 @@ export function Scene3D({
             ? "click"
             : "part"
           : "";
-      if (!id) {
-        if (wireAtScreen(ptr)) over = "wire";
-      }
+      const wire = !id ? wireAtScreen(ptr) : null;
+      traceWire(wire);
+      if (wire) over = "wire";
       setCursor(over);
     };
 
@@ -5000,12 +5004,10 @@ export function Scene3D({
     measureTipTop();
     const showJunctionFace = (id: string, visible: boolean) => {
       const gate = dyn.gates.find((candidate) => candidate.id === id);
-      if (!gate?.dOff || !gate.dOn) return;
+      if (!gate?.decal) return;
       gate.junctionHidden = visible;
       if (gate.instrumentActive) return;
-      for (const cover of gate.covers ?? []) batches.setShown(cover[0], cover[1], !visible);
-      batches.setShown(gate.dOff[0], gate.dOff[1], !gate.on && !visible);
-      batches.setShown(gate.dOn[0], gate.dOn[1], !!gate.on && !visible);
+      batches.setShown(gate.decal[0], gate.decal[1], !visible);
     };
     let raf = 0;
     let compiled = false;
@@ -5038,6 +5040,7 @@ export function Scene3D({
       // OrbitControls reports real camera/damping changes. Keep its cheap update alive so an
       // otherwise sleeping scene still follows native pan, orbit, wheel and touch gestures.
       const cameraChanged = !poseAnim && !anim && controls.update();
+      if (hoverWire && (cameraChanged || poseAnim || anim)) traceWire(null);
       // Reduced motion has no ambient signal travel. Once its explicit changes are painted,
       // skip expensive layout, instance writes and WebGL work until another change arrives.
       // Workshop and ordinary motion retain their continuous animation loop.
@@ -5089,6 +5092,7 @@ export function Scene3D({
       const overview = showPackageOverview(pixelsPerGrid, packageOverview);
       if (overview !== packageOverview) {
         packageOverview = overview;
+        setPinDetail(!overview);
         dirty = true;
       }
       if (dirty) refresh();
@@ -5258,8 +5262,14 @@ export function Scene3D({
         }
         if (physics.frame(now, reducedMotion)) drawRequested = true;
       }
-      // tooltip follows the hovered part
-      if (hovered && tipRef.current) {
+      // A wire has no fixed centre. Keep its reading beside the pointer.
+      if (hoverWire && ptr && tipRef.current && !hovered) {
+        const tip = tipRef.current;
+        const rect = el.getBoundingClientRect();
+        const x = Math.max(8, Math.min(rect.width - tip.offsetWidth - 8, ptr.clientX - rect.left - tip.offsetWidth / 2));
+        const y = ptr.clientY - rect.top;
+        tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y > tipTop + tip.offsetHeight + 16 ? y - tip.offsetHeight - 16 : y + 18)}px)`;
+      } else if (hovered && tipRef.current) {
         const r = dyn.rects.find((x) => x.id === hovered);
         if (r) {
           // Above the part when there is room; below it near the top bar; never off the sides.
@@ -5275,6 +5285,39 @@ export function Scene3D({
           const cx = Math.min(el.clientWidth - half - 8, Math.max(half + 8, x));
           tip.style.transform = `translate(${Math.round(cx - half)}px, ${Math.round(y)}px)`;
         }
+      }
+      let reserved:ReturnType<typeof placeCables>|undefined;
+      if(cableLayer.current){
+        const width=el.clientWidth,height=el.clientHeight;
+        reserved=placeCables(cableLayer.current,cableView.current.groups,p=>{
+          wirePoint.set(p.x*S,cableHeight+.014,p.y*S).project(camera);
+          return {x:(1+wirePoint.x)*width/2,y:(1-wirePoint.y)*height/2};
+        });
+      }
+      if (readings.current) {
+        const viewport = projectWires();
+        if (live.current.repair) placeRepair(readings.current,live.current.repair,p=>{
+          wirePoint.set(p.x*S,.03,p.y*S).project(camera);
+          return {x:(1+wirePoint.x)*viewport.width/2,y:(1-wirePoint.y)*viewport.height/2};
+        });
+        // Keep names upright at fit zoom. Anchor to the projected silhouette
+        // so an orbit never puts a label underneath its own component.
+        placeReadings(readings.current, projectedRoutes, (id, below) => {
+          const box = dyn.rects.find(r => r.id === id);
+          if (!box) return;
+          let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+          for (const x of [box.x0, box.x1]) for (const z of [box.y0, box.y1]) for (const h of [0, box.top]) {
+            wirePoint.set(x * S, h, z * S).project(camera);
+            if (wirePoint.z > 1 || wirePoint.z < -1) return;
+            const px = (1 + wirePoint.x) * viewport.width / 2;
+            const py = (1 - wirePoint.y) * viewport.height / 2;
+            left = Math.min(left, px);
+            right = Math.max(right, px);
+            top = Math.min(top, py);
+            bottom = Math.max(bottom, py);
+          }
+          return { x: (left + right) / 2, y: below ? bottom + 12 : top - 12 };
+        },reserved);
       }
       perf.cpuMs += (performance.now() - now - perf.cpuMs) * 0.1;
       drawRequested = false;
@@ -5423,7 +5466,7 @@ export function Scene3D({
           origin: { x: note.mesh.position.x - note.mesh.scale.x / 2, y: note.mesh.position.z - note.mesh.scale.z / 2 },
           visible: note.mesh.visible,
         })),
-        noteDeckBounds: () => baseGroup.getObjectByName("logic-work-deck")?.userData.bounds,
+        noteDeckBounds: usedPage,
         signals: () => ({
           breakoutCarriers: breakoutSamples.map(sample => ({ ...sample })),
           enabled: signalEnabled,
@@ -5573,15 +5616,28 @@ export function Scene3D({
     lastInstances.current = signalInstances;
   }, [project, circuitId, mode, signalInstances]);
 
+  // A user-requested close-up follows the chosen path, never the clock.
+  // Restore the overview when that trace ends, including before editing.
+  const closeUp = useRef<string | undefined>(undefined);
+  useEffect(()=>{
+    if(closeUp.current && closeUp.current!==path?.id){
+      closeUp.current=undefined;
+      api.current?.cameraAction("fit");
+    }
+  },[path?.id]);
   useEffect(() => { api.current?.refresh(); }, [explainedParts]);
 
   return (
     <div className="scene3d">
       <div ref={host} className="scene3d-gl" />
+      <CableControls view={cables} layer={cableLayer}/>
+      {labels && <InstructionReadings signals={labels===buses} repair={repair} parts={project.circuits[circuitId]?.parts} values={labels} ref={readings} />}
+      {guide && <PathPicker paths={guide.paths} current={path} onChange={choose} fitPath={()=>{closeUp.current=path?.id;api.current?.cameraAction("fit", true)}} />}
       {vignette && <div className="v3-vignette" aria-hidden />}
       {interactive && (toolbar ? <div className="cs-3d-construction-dock">{toolbar}<CameraDock3D mode={mode} availability={cameraAvailability} onAction={(action) => api.current?.cameraAction(action)} /></div> : <CameraDock3D mode={mode} availability={cameraAvailability} onAction={(action) => api.current?.cameraAction(action)} />)}
       <div
         ref={tipRef}
+        data-wire-reading={tip?.wire || undefined}
         className={`v3-tip${tip ? "" : " forge-layout-display"}`}
         style={{ "--forge-layout-display": tip ? undefined : "none" } as CSSProperties}
         aria-hidden={!tip}

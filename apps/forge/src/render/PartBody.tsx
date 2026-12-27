@@ -1,3 +1,5 @@
+import {boardPackage} from "./boardPackage";
+import { screenArea } from "../model/screen";
 import { ConstantBank } from "./ConstantBank";
 import { ChipDisplay, ChipFace, RegisterBank } from "./ChipFace";
 import type { Circuit } from "../model/types";
@@ -9,7 +11,7 @@ import { G, type Part, type Project, type Rot } from "../model/types";
 import { ownDelayTau, formatPs, TAU_PS } from "../sim/timing";
 import type { PinSpec } from "../model/library";
 import { LED_DEFAULT, mask, negatedInput } from "../model/library";
-import { chipCaption, chipCaptionIsSymbol, packagePrint } from "./chipCaption";
+import { chipCaption, chipCaptionIsSymbol, packageMark, packagePrint } from "./chipCaption";
 import { decodeWord } from "./word";
 import { drivenInputDisplay, numberStepperBounds } from "./inputControls";
 import { lightAppearance } from "./lightAppearance";
@@ -379,6 +381,8 @@ function PinLabels({ pins, W, H, rot, ink }: { pins: PinSpec[]; W: number; H: nu
         .map((p) => {
           const x = p.side === "l" ? 4 : p.side === "r" ? W - 4 : p.at * G;
           const y = p.side === "t" ? 7 : p.side === "b" ? H - 6 : p.at * G;
+          if (p.clock && p.side === "r")
+            return <path key={p.id} d={`M${W} ${y - 4} L${W - 6} ${y} L${W} ${y + 4}`} fill="none" stroke="var(--part-stroke)" strokeWidth={1.2} strokeLinejoin="round" />;
           if (p.clock && p.side === "l")
             return <path key={p.id} d={`M0 ${y - 4} L6 ${y} L0 ${y + 4}`} fill="none" stroke="var(--part-stroke)" strokeWidth={1.2} strokeLinejoin="round" />;
           const side = rotateSide(p.side, rot);
@@ -555,7 +559,7 @@ function PartBodyImpl(p: BodyProps) {
       return (
         <BoxBody W={W} H={H} selected={selected} factory={p.factory} rot={rot}>
           <Upright rot={rot} cx={cx} cy={cy}>
-            <text textLength={bits>16 ? Math.min((2+Math.ceil(bits/4))*7,win.w-8) : undefined} lengthAdjust="spacingAndGlyphs" x={rot === 2 ? W - win.x - 4 : win.x + win.w - 4} y={cy + 0.5} className="mono-value" textAnchor={rot === 2 ? "start" : "end"} dominantBaseline="central" fill={bits > 1 ? "var(--sig-bus)" : v ? "var(--sig-high-text)" : "var(--text)"}>
+            <text textLength={bits>16 ? Math.min((2+Math.ceil(bits/4))*7,win.w-8) : undefined} lengthAdjust="spacingAndGlyphs" x={rot === 2 ? W - win.x - 4 : win.x + win.w - 4} y={cy + 0.5} className="mono-value" textAnchor="end" dominantBaseline="central" fill={bits > 1 ? "var(--sig-bus)" : v ? "var(--sig-high-text)" : "var(--text)"}>
               {bits>32 && sig.o ? wordText(sig.o,bits) : formatValue(v, 0, bits, bits > 4 ? "hex" : "dec")}
             </text>
           </Upright>
@@ -686,14 +690,10 @@ function PartBodyImpl(p: BodyProps) {
       );
     }
     case "screen": {
-      // A pixel screen: input names in the bezel on the left, dark glass to the right.
       const n = 1 << Number(props.res ?? 4);
       const rgb = props.color !== "mono";
-      const gutter = 22;
-      const area = Math.min(W - gutter - 6, H - 12);
+      const { left: ox, top: oy, size: area } = screenArea(W,H);
       const px = area / n;
-      const ox = W - 6 - area;
-      const oy = (H - area) / 2;
       const cells: React.ReactNode[] = [];
       const sample = p.preview && !p.fb ? previewPicture(n) : null;
       if (sample) for (let i = 0; i < n * n; i++) if (sample[i]) cells.push(<rect key={i} x={ox + (i % n) * px} y={oy + Math.floor(i / n) * px} width={px + 0.15} height={px + 0.15} fill={RGB[sample[i]! & 7]} />);
@@ -840,21 +840,29 @@ function PartBodyImpl(p: BodyProps) {
       const isChip = part.kind === "chip";
       if(isChip && p.chip?.design){
         const design=p.chip.design;
-        const marked=design.symbol.includes("1");
+        const mark=packageMark(design.symbol);
+        const marked=!!mark;
         const print = packagePrint(W, H, p.chip.name);
+        const die=boardPackage(part.props.circuit,design.symbol,W,H);
         const overview=marked && rot===0 && H>=90 && !p.factory && !p.preview;
         return <BoxBody W={W} H={H} rot={rot} selected={selected} accent={p.chip.color} tint={0.035}>
           {overview && <g data-chip-overview="" aria-label={p.chip.name}>
-            <g transform={`translate(${print.left} ${print.top}) scale(${print.pixel})`} fill={p.chip.color}>
-              {[...design.symbol].map((pixel,i)=>pixel==="1"?<rect key={i} x={i%8} y={Math.floor(i/8)} width={1.01} height={1.01}/>:null)}
-            </g>
-            <text x={cx} y={print.baseline} textAnchor="middle" fontSize={print.fontSize} fontWeight={600} fill="var(--text)">{p.chip.name}</text>
+            {die ? <>
+              <g transform={`translate(${die.x} ${die.y}) scale(${die.scale})`}>
+                {die.paths.map(({fill,d})=><path key={fill} d={d} fill={fill}/>)}
+              </g>
+              {pins.map(pin=>{
+                const horizontal=pin.side==="l"||pin.side==="r";
+                const x=horizontal?(pin.side==="l"?1:W-8):pin.at*G-2;
+                const y=horizontal?pin.at*G-2:(pin.side==="t"?1:H-8);
+                return <rect key={pin.id} x={x} y={y} width={horizontal?7:4} height={horizontal?4:7} fill="var(--chip-contact)"/>;
+              })}
+            </> : <path d={mark} transform={`translate(${print.left} ${print.top}) scale(${print.pixel})`} fill={p.chip.color} />}
+            <text x={cx} y={die?.baseline??print.baseline} textAnchor="middle" fontSize={print.fontSize} fontWeight={600} fill="var(--text)">{p.chip.name}</text>
           </g>}
           <g data-chip-detail={overview?"":undefined}>
           <Upright rot={rot} cx={cx} cy={cy}>
-            {marked && <g transform={"translate("+(cx-16)+" "+(cy-23)+")"} fill={p.chip.color}>
-              {[...design.symbol].map((pixel,i)=>pixel==="1"?<rect key={i} x={i%8*4} y={Math.floor(i/8)*4} width="4" height="4"/>:null)}
-            </g>}
+            {marked && <path d={mark} transform={`translate(${cx-16} ${cy-23}) scale(4)`} fill={p.chip.color} />}
             <text x={cx} y={cy+(marked?23:4)} fill="var(--text)" textAnchor="middle" fontSize="11" fontWeight="650">{p.chip.glyph||p.chip.name.slice(0,10)}</text>
           </Upright>
           <PinLabels pins={pins} W={W} H={H} rot={rot}/>
@@ -956,7 +964,7 @@ function RegisterWord({ value, width, height, children }: { value: Sig; width: n
   );
 }
 
-/** A little XOR picture for the screen's preview, the same pattern the GPU example paints. */
+/** An XOR pattern for the generic screen preview. */
 function previewPicture(n: number) {
   const out = new Uint8Array(n * n);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) out[y * n + x] = ((x ^ y) % 7) + 1;

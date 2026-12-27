@@ -1,18 +1,10 @@
-import { ProcessorExamples } from "./ProcessorExamples";
-import {
-  openWorkspaceExample,
-  openRV,
-  openRVGraphics,
-  openStarCatch,
-  openJunction,
-  openMips,
-  openProcessor,
-  openGraphics,
-} from "../state/starter";
+import { PATH_ID, pathAction, pathStage, stageName, stages } from "../campaign/path";
+import { openPath } from "../campaign/navigation";
+import { SiteHeader } from "./AppNav";
+import { openWorkspaceExample } from "../state/starter";
 import { LiveBoard } from "./LiveBoard";
-import { Destinations } from "./Destinations";
 import { tx } from "../i18n";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { PUZZLES } from "../cpu8/puzzles";
 import { G, type Project } from "../model/types";
 import { partGeom, propsOf } from "../model/library";
@@ -32,8 +24,6 @@ import { EXAMPLES, type Example } from "../game/examples";
 import { Engine } from "../sim/engine";
 import { I } from "./icons";
 import { useT } from "./useT";
-import { LocalePicker } from "./LocalePicker";
-import { ThemeMenu } from "./ThemePicker";
 import { SavesMenu } from "./Saves";
 import { playSeconds } from "./playClock";
 import { CloudSave } from "./social";
@@ -46,24 +36,40 @@ import { nextStep } from "./mapLayout";
 import { puzzleCodeOf } from "../game/puzzleOrder";
 import { mapText } from "./mapCopy";
 import { readHub } from "../game/hub";
-import { TOPICS } from "../course/syllabus";
-import { readDone } from "../course/progress";
+import { lessonStepTotals } from "../course/lessonSteps";
 import { readProgramStars } from "../cpu8/progress";
 import { firstPixelText } from "../game/firstPixelCopy";
 import { firstPixelCompleted, openFirstPixel } from "../state/firstPixelSession";
 import { homeText, kindLabel } from "./homeCopy";
-import { PathArt, SectionHead, type ArtKind } from "./screenKit";
+import { roadTo } from "../cpu8/machine";
+import { programUi } from "../cpu8/programCopy";
+import { campaignSummary } from "./campaignSummary";
+import { LabArt } from "./LabArt";
+import { LAB_COUNT } from "./labCatalog";
+import { PathArt, SectionHead } from "./screenKit";
 import type { Locale } from "../i18n";
 import "./firstPixel.css";
 import "./homeWorkspace.css";
+import "./library.css";
 
 type HomeKey = Parameters<typeof homeText>[1];
 const RECENT_LIMIT = 6;
+/** The few examples on Home; the rest live in the Library. */
+const PICKS = ["scanner", "counter", "gpu", "alu"];
 
 const listCircuits = () =>
-  listProjects().filter(
-    (p) => !p.levelId && p.id !== WORKSHOP_ID && p.parts > 0 && loadStored(p.id),
-  );
+  listProjects().filter((p) => !p.levelId && p.id !== WORKSHOP_ID && p.id !== PATH_ID);
+
+/** Repair just the visible drafts. A missing storage entry must not take a slot. */
+function recentCircuits(index: ProjectMeta[], showAll: boolean) {
+  const cards: { meta: ProjectMeta; project: Project }[] = [];
+  for (const meta of index) {
+    const project = loadStored(meta.id);
+    if (project) cards.push({ meta, project });
+    if (!showAll && cards.length === RECENT_LIMIT) break;
+  }
+  return cards;
+}
 
 export function Home() {
   const t = useT();
@@ -73,21 +79,8 @@ export function Home() {
   const [projects, setProjects] = useState<ProjectMeta[]>(listCircuits);
   const refresh = () => setProjects(listCircuits());
   const [showAll, setShowAll] = useState(false);
-  // The same lesson-step count as Progress, once the course modules load (topics until then).
-  const [lessonSteps, setLessonSteps] = useState<{ done: number; total: number } | null>(null);
-  useEffect(() => {
-    let live = true;
-    void import("./Journey")
-      .then((m) => m.lessonStepTotals())
-      .then((totals) => live && totals.total > 0 && setLessonSteps(totals));
-    return () => {
-      live = false;
-    };
-  }, []);
-  const topicsStarted = useMemo(
-    () => new Set(Object.keys(readDone()).map((key) => key.split("/")[0])).size,
-    [],
-  );
+  const shown = useMemo(() => recentCircuits(projects, showAll), [projects, showAll]);
+  const lessonSteps = useMemo(lessonStepTotals, []);
   const programsSolved = useMemo(
     () => Object.values(readProgramStars()).filter((stars) => stars > 0).length,
     [],
@@ -98,11 +91,25 @@ export function Home() {
   // The same count as Progress: real puzzles, not every step on the map.
   const progress = getProgress();
   const puzzlesDone = LEVELS.filter((level) => progress[level.id]).length;
+  // The map and the console count the opening repair too, so Home does the same.
+  const campaign = campaignSummary(locale, puzzlesDone, LEVELS.length, progress);
+  const cpuNode = `pg-${PUZZLES[0]!.id}`;
+  const cpuGate =
+    researchState.get(cpuNode) === "locked" ? roadTo(cpuNode, researchState).gate : undefined;
   const pixelDone = firstPixelCompleted();
   const hub = useMemo(() => readHub(), []);
   const played = playSeconds();
   useEffect(() => {
-    editor.set({ fromCourse: false });
+    // Home may still be loading when the editor's Recent projects menu closes.
+    if (editor.get().focusRecentProjects) {
+      const title = document.getElementById("home-recent-title") ?? document.getElementById("home-hero-title");
+      if (title) {
+        title.tabIndex = -1;
+        title.focus({ preventScroll: true });
+        title.scrollIntoView({ block: "center" });
+      }
+    }
+    editor.set({ fromCourse: false, focusRecentProjects: false });
   }, []);
 
   // The first-pixel tour is for newcomers; anyone already playing continues where they are.
@@ -125,25 +132,31 @@ export function Home() {
             run: () => editor.set({ screen: "research" }),
           };
 
-  const shown = showAll ? projects : projects.slice(0, RECENT_LIMIT);
-
+  const savedPath = useMemo(() => loadStored(PATH_ID), []);
+  const step = pathStage(savedPath);
+  const pathLabel = pathAction(locale, !!savedPath);
   const learningAction = (
+    <button type="button" className="cs-home-primary" data-learning-action="" onClick={() => openPath()}>
+      <span className="cs-home-primary-text">
+        <b>{pathLabel}</b>
+        <small>{stages.indexOf(step) + 1} / {stages.length} · {stageName(step, locale)}</small>
+      </span>
+      <I.arrowRight size={18} aria-hidden="true" />
+    </button>
+  );
+  const extraLesson = (
     <button
-      className="cs-home-secondary"
-      data-learning-action=""
+      className="cs-home-textlink"
+      data-extra-lesson=""
       onClick={lesson.run}
       aria-label={lesson.run === openFirstPixel ? lesson.label : `${lesson.label} · ${lesson.sub}`}
     >
-      <span className="cs-home-primary-text">
-        <b>{lesson.label}</b>
-        <small>{lesson.sub}</small>
-      </span>
-      <I.arrowRight size={16} aria-hidden="true" />
+      <I.grid size={15} aria-hidden="true" /> {lesson.label}
     </button>
   );
   const progressAction = (
     <button className="cs-home-stats" onClick={() => editor.set({ screen: "journey" })}>
-      <span>{copy("puzzlesSolved", { done: puzzlesDone, total: LEVELS.length })}</span>
+      <span>{copy("puzzlesSolved", { done: campaign.complete, total: campaign.total })}</span>
       {played >= 60 && (
         <>
           <span aria-hidden="true">·</span>
@@ -156,92 +169,20 @@ export function Home() {
       </span>
     </button>
   );
-  const exampleSection = useRef<HTMLElement>(null);
-  const examples = (
-    <section
-      ref={exampleSection}
-      data-home-section="examples"
-      aria-labelledby="home-examples-title"
-    >
-      <div id="home-examples">
-        <SectionHead
-          id="home-examples-title"
-          title={t("home.examples")}
-          sub={copy("examplesSub")}
-        />
-      </div>
-      <div className="cs-home-cards">
-        {EXAMPLES.map((ex) => (
-          <ExampleCard
-            key={ex.id}
-            name={tx(ex.name, locale)}
-            blurb={tx(ex.blurb, locale)}
-            example={ex}
-          />
-        ))}
-      </div>
-      <ProcessorExamples />
-      <div data-machine-links="">
-        <button className="cs-home-textlink" onClick={openMips}>
-          <I.chip size={16} />
-          Mini MIPS
-        </button>
-        <button className="cs-home-textlink" onClick={() => openRV()}>
-          <I.layers size={16} />
-          RISC-V cache lab
-        </button>
-        <button className="cs-home-textlink" onClick={() => openRVGraphics()}>
-          <I.chip size={16} />
-          RISC-V + GPU
-        </button>
-        <button className="cs-home-textlink" onClick={() => openJunction()}>
-          <I.route size={16} />
-          20 states
-        </button>
-        <button className="cs-home-textlink" onClick={openProcessor}>
-          <I.chip size={16} />
-          Mini-Beta CPU
-        </button>
-        <button className="cs-home-textlink" onClick={openGraphics}>
-          <I.layers size={16} />
-          GPU
-        </button>
-        <button className="cs-home-textlink" onClick={openStarCatch}>
-          <I.play size={16} />
-          Star Catch
-        </button>
-      </div>
-    </section>
-  );
+  const openLibrary = () => editor.set({ screen: "library", placing: null });
 
   return (
-    <div className="home cs-home-workspace" data-library={projects.length > 0 || undefined}>
+    <div className="home cs-home-workspace" data-library={shown.length > 0 || undefined}>
+      <SiteHeader>
+        <button className="cs-site-tool" aria-label={t("home.import")} title={t("home.import")} onClick={openForgeFile}>
+          <I.upload size={16} aria-hidden="true" /> <span>{t("home.import")}</span>
+        </button>
+        <SavesMenu consoleMode />
+        {isConfigured() && <CloudSave />}
+      </SiteHeader>
       <div className="cs-home-inner">
-        <header className="cs-home-top">
-          <span className="cs-home-brand">
-            <img src="./icon.svg" alt="" width={28} height={28} />
-            <span>Bitloom</span>
-          </span>
-          <span className="cs-home-spacer" />
-          <Destinations />
-          <span className="cs-home-spacer" />
-          <button
-            className="cs-home-toplink"
-            aria-label={copy("help")}
-            onClick={() => editor.set({ screen: "help" })}
-          >
-            <I.help size={15} aria-hidden="true" /> <span>{copy("help")}</span>
-          </button>
-          <button className="cs-home-toplink" aria-label={t("home.import")} onClick={openForgeFile}>
-            <I.upload size={15} aria-hidden="true" /> <span>{t("home.import")}</span>
-          </button>
-          <SavesMenu consoleMode />
-          {isConfigured() && <CloudSave />}
-          <LocalePicker compact />
-          <ThemeMenu />
-        </header>
 
-        {projects.length > 0 && (
+        {shown.length > 0 && (
           <section className="cs-home-recents" aria-labelledby="home-recent-title">
             <header data-library-heading="">
               <div>
@@ -262,14 +203,14 @@ export function Home() {
               </button>
             </header>
             <div className="cs-home-cards">
-              {shown.map((m, i) => (
-                <RecentCard key={m.id} meta={m} latest={i === 0} onChange={refresh} />
+              {shown.map(({ meta, project }, i) => (
+                <RecentCard key={meta.id} meta={meta} project={project} latest={i === 0} onChange={refresh} />
               ))}
             </div>
           </section>
         )}
 
-        {projects.length === 0 && (
+        {shown.length === 0 && (
           <section className="cs-home-hero" aria-labelledby="home-hero-title">
             <div className="cs-home-hero-copy">
               <p className="cs-home-eyebrow">{copy("eyebrow")}</p>
@@ -278,85 +219,103 @@ export function Home() {
               </h1>
               <p className="cs-home-sub">{copy("heroSub")}</p>
               <div className="cs-home-start-actions">
-                <button className="cs-home-primary" onClick={() => loadProject(emptyProject())}>
-                  <I.plus size={17} aria-hidden="true" /> {copy("new")}
-                </button>
+                {learningAction}
                 <button
                   className="cs-home-secondary"
-                  onClick={() => {
-                    const first = exampleSection.current?.querySelector("button");
-                    first?.focus({ preventScroll: true });
-                    exampleSection.current?.scrollIntoView({ block: "start" });
-                  }}
+                  onClick={() => loadProject(emptyProject())}
                 >
-                  <I.layers size={16} aria-hidden="true" /> {t("home.examples")}
+                  <I.plus size={17} aria-hidden="true" /> {copy("new")}
                 </button>
               </div>
-              <button type="button" className="cs-home-textlink" onClick={openForgeFile}>
-                <I.upload size={15} aria-hidden="true" /> {copy("openLogisim")}
-              </button>
+              <div className="cs-home-hero-links">
+                {extraLesson}
+                <button type="button" className="cs-home-textlink" onClick={openLibrary}>
+                  <I.layers size={15} aria-hidden="true" /> {t("home.examples")}
+                </button>
+                <button type="button" className="cs-home-textlink" onClick={openForgeFile}>
+                  <I.upload size={15} aria-hidden="true" /> {copy("openLogisim")}
+                </button>
+              </div>
+              {campaign.complete > 0 && progressAction}
             </div>
             <LiveBoard locale={locale} />
           </section>
         )}
 
-        {examples}
+        {shown.length > 0 && (
+          <section className="cs-home-start" aria-labelledby="home-start-title">
+            <div className="cs-home-start-art">
+              <PathArt kind="course" ratio={1} />
+            </div>
+            <div className="cs-home-start-copy">
+              <h2 id="home-start-title">
+                {copy("continueLearning")}
+              </h2>
+              {extraLesson}
+              {campaign.complete > 0 && progressAction}
+            </div>
+            {learningAction}
+          </section>
+        )}
+
+        <section data-home-section="examples" aria-labelledby="home-examples-title">
+          <SectionHead id="home-examples-title" title={copy("picksTitle")} sub={copy("examplesSub")} />
+          <div className="cs-home-cards">
+            {PICKS.map((id) => (
+              <ExampleCard key={id} example={EXAMPLES.find((ex) => ex.id === id)!} />
+            ))}
+          </div>
+          <button type="button" className="cs-home-library" onClick={openLibrary}>
+            <span className="cs-home-library-copy">
+              <b>{copy("libraryBand")}</b>
+              <span>{copy("libraryBandSub", { circuits: EXAMPLES.length, labs: LAB_COUNT })}</span>
+            </span>
+            <span className="cs-home-library-art" aria-hidden="true">
+              <LabArt kind="stages" />
+              <LabArt kind="gpu" />
+              <LabArt kind="catch" />
+            </span>
+            <I.arrowRight size={20} aria-hidden="true" />
+          </button>
+        </section>
 
         <section className="cs-home-paths" aria-labelledby="home-paths-title">
-          <SectionHead id="home-paths-title" title={copy("pathsTitle")} sub={copy("pathsSub")} />
-          <div data-library-learning="">
-            {learningAction}
-            {puzzlesDone > 0 && progressAction}
-          </div>
-          <div className="cs-home-path-grid">
-            <PathCard
-              art="map"
+          <SectionHead id="home-paths-title" title={copy("more")} />
+          <ul className="cs-home-ways">
+            <Way
+              icon={<I.map size={18} />}
               title={copy("playTitle")}
-              blurb={copy("playBlurb")}
-              meta={copy("playProgress", { done: puzzlesDone, total: LEVELS.length })}
-              progress={LEVELS.length ? puzzlesDone / LEVELS.length : 0}
+              meta={copy("playProgress", { done: campaign.complete, total: campaign.total })}
               onOpen={() => editor.set({ screen: "research" })}
             />
-            <PathCard
-              art="course"
+            <Way
+              icon={<I.book size={18} />}
               title={copy("learnTitle")}
-              blurb={copy("learnBlurb")}
-              meta={
-                lessonSteps
-                  ? copy("learnSteps", lessonSteps)
-                  : copy("learnProgress", {
-                      done: Math.min(topicsStarted, TOPICS.length),
-                      total: TOPICS.length,
-                    })
-              }
-              progress={
-                lessonSteps
-                  ? lessonSteps.done / Math.max(1, lessonSteps.total)
-                  : Math.min(topicsStarted, TOPICS.length) / TOPICS.length
-              }
+              meta={copy("learnSteps", lessonSteps)}
               onOpen={() => editor.set({ screen: "course" })}
             />
-            <PathCard
-              art="workshop"
+            <Way
+              icon={<I.layers size={18} />}
               title={t("research.workshop")}
-              blurb={copy("workshopBlurb")}
               meta={
                 hub.total
                   ? copy("workshopProgress", { n: hub.total.toLocaleString(locale) })
                   : copy("workshopEmpty")
               }
-              lit={hub.total > 0}
               onOpen={openWorkshop}
             />
-            <PathCard
-              art="cpu"
+            <Way
+              icon={cpuGate ? <I.lock size={18} /> : <I.chip size={18} />}
               title={copy("program")}
-              blurb={copy("cpuBlurb")}
-              meta={copy("cpuProgress", { done: programsSolved, total: PUZZLES.length })}
-              progress={programsSolved / PUZZLES.length}
+              meta={
+                cpuGate
+                  ? programUi(locale, "heroLocked", { title: tx(cpuGate.title, locale) })
+                  : copy("cpuProgress", { done: programsSolved, total: PUZZLES.length })
+              }
+              locked={!!cpuGate}
               onOpen={() => editor.set({ screen: "programs" })}
             />
-          </div>
+          </ul>
           {pixelDone && (
             <button className="cs-home-textlink" onClick={openFirstPixel}>
               <I.arrowRight size={14} aria-hidden="true" /> {copy("revisit")}
@@ -366,7 +325,7 @@ export function Home() {
 
         <footer className="cs-home-foot">
           <span className="cs-home-foot-line">{copy("footLine")}</span>
-          <span className="cs-home-spacer" />
+          <span />
           <button className="cs-home-textlink" onClick={() => editor.set({ screen: "teach" })}>
             {copy("teachTitle")}
           </button>
@@ -380,49 +339,44 @@ export function Home() {
   );
 }
 
-function PathCard({
-  art,
+/** A quiet row: where it goes, and how far you are. Locked places say what opens them. */
+function Way({
+  icon,
   title,
-  blurb,
   meta,
-  progress,
-  lit,
+  locked,
   onOpen,
 }: {
-  art: ArtKind;
+  icon: ReactNode;
   title: string;
-  blurb: string;
   meta: string;
-  progress?: number;
-  /** Lit without a meter: the Workshop has made something. */
-  lit?: boolean;
+  locked?: boolean;
   onOpen: () => void;
 }) {
   return (
-    <button className="cs-kit-card cs-home-path-card" onClick={onOpen}>
-      <span className="cs-kit-card-art cs-home-path-art">
-        <PathArt kind={art} ratio={progress ?? (lit ? 1 : 0)} />
-      </span>
-      <span className="cs-kit-card-body">
-        <b className="cs-kit-card-title">{title}</b>
-        <span className="cs-kit-card-text">{blurb}</span>
-        <span className="cs-kit-card-meta">
-          {progress !== undefined && (
-            <progress className="cs-kit-meter" max={1} value={progress} aria-hidden="true" />
-          )}
+    <li>
+      <button type="button" className="cs-home-way" data-locked={locked || undefined} onClick={onOpen}>
+        <span className="cs-home-way-icon" aria-hidden="true">
+          {icon}
+        </span>
+        <span className="cs-home-way-text">
+          <b>{title}</b>
           <span>{meta}</span>
         </span>
-      </span>
-    </button>
+        <I.chevron size={14} aria-hidden="true" />
+      </button>
+    </li>
   );
 }
 
 /* ---------- Cards ---------- */
 
-function ExampleCard({ name, blurb, example }: { name: string; blurb: string; example: Example }) {
+export function ExampleCard({ example }: { example: Example }) {
   const t = useT();
   const locale = useStore(editor, (s) => s.locale);
   const descriptionId = useId();
+  const name = tx(example.name, locale);
+  const blurb = tx(example.blurb, locale);
   const project = useMemo(() => example.build(locale, false), [example, locale]);
   const count = project.circuits[project.main]?.parts.length ?? 0;
   const summary = homeText(locale, count === 1 ? "onePart" : "parts", {
@@ -454,17 +408,18 @@ function ExampleCard({ name, blurb, example }: { name: string; blurb: string; ex
 
 function RecentCard({
   meta,
+  project,
   latest,
   onChange,
 }: {
   meta: ProjectMeta;
+  project: Project;
   latest: boolean;
   onChange: () => void;
 }) {
   const t = useT();
   const locale = useStore(editor, (s) => s.locale);
   const descriptionId = useId();
-  const project = useMemo(() => loadStored(meta.id), [meta.id]);
   const [menu, setMenu] = useState<"closed" | "open" | "confirm">("closed");
   const [renaming, setRenaming] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -485,7 +440,6 @@ function RecentCard({
       window.removeEventListener("keydown", close);
     };
   }, [menu]);
-  if (!project) return null;
   const ago = timeAgo(meta.updatedAt, locale);
   const openLabel = latest
     ? homeText(locale, "resumeNamed", { name: meta.name })

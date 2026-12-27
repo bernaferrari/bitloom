@@ -2,6 +2,7 @@ import { useId, useMemo, useState, useSyncExternalStore } from "react";
 import { editor, engine } from "../../state/editor";
 import { useStore } from "../../state/store";
 import { checkChallenge, challengeRows, shareView, storedChallenge, type ChallengeGoal } from "../../state/share";
+import { electricalRevision } from "../../sim/electrics";
 import { LIBRARY } from "../../model/library";
 import { I } from "../icons";
 import { BitArtMonitor } from "../BitArtMonitor";
@@ -31,7 +32,8 @@ function Card({ goal, preview, locale }: { goal: ChallengeGoal; preview: boolean
   const id = useId();
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const text = (key: ShareCopyKey, vars?: Record<string, string | number>) => shareText(locale, key, vars);
-  const result = useMemo(() => (preview ? null : checkChallenge(goal, project)), [goal, project, preview]);
+  const revision = electricalRevision(project);
+  const result = useMemo(() => (preview ? null : checkChallenge(goal, revision.source)), [goal, revision, preview]);
   const rows = useMemo(() => challengeRows(goal.inputs), [goal]);
   const right = result?.cases.filter((c) => c.pass).length ?? 0;
   const solved = !!result?.pass;
@@ -102,20 +104,40 @@ function Card({ goal, preview, locale }: { goal: ChallengeGoal; preview: boolean
             <tbody>
               {rows.map((row, r) => {
                 const live = row.every((v, i) => v === current[i]);
-                const pass = result?.cases[r]?.pass;
+                const check = result?.cases[r];
+                const pass = check?.pass;
+                const inputs = row.map((v, i) => goal.inputs[i]!.label + "=" + v).join(", ");
                 return (
                   <tr key={row.join(",")} data-live={live || undefined} onClick={() => setRow(row)}>
                     {row.map((v, i) => (
-                      <td key={`i-${i}`} className="cs-share-mono">{bin(v, goal.inputs[i]!.bits ?? 1)}</td>
-                    ))}
-                    {goal.rows[r]!.map((v, i) => (
-                      <td key={`o-${i}`} className={i === 0 ? "cs-share-mono cs-share-goal-split" : "cs-share-mono"} data-high={v > 0 || undefined}>
-                        {bin(v, goal.outputs[i]!.bits ?? 1)}
+                      <td key={`i-${i}`} className="cs-share-mono">
+                        {i === 0 ? (
+                          <button type="button" aria-label={text("applyRow", { inputs })} aria-pressed={live}>
+                            {bin(v, goal.inputs[i]!.bits ?? 1)}
+                          </button>
+                        ) : bin(v, goal.inputs[i]!.bits ?? 1)}
                       </td>
                     ))}
+                    {goal.rows[r]!.map((v, i) => {
+                      const { label, bits = 1 } = goal.outputs[i]!;
+                      const got = check?.got[label];
+                      const expected = bin(v, bits);
+                      const actual = typeof got === "number" ? bin(got, bits) : got;
+                      const mismatch = actual !== undefined && actual !== expected;
+                      return (
+                        <td key={`o-${i}`} className={i === 0 ? "cs-share-mono cs-share-goal-split" : "cs-share-mono"} data-high={v > 0 || undefined}>
+                          {mismatch ? (
+                            <>
+                              <span className="cs-share-sr">{text("mismatch", { label, actual, expected })}</span>
+                              <span aria-hidden="true"><del>{actual}</del>{expected}</span>
+                            </>
+                          ) : expected}
+                        </td>
+                      );
+                    })}
                     {result && (
                       <td className="cs-share-goal-verdict" data-pass={pass || undefined}>
-                        {pass ? <I.check size={13} aria-label={text("solved")} /> : <I.x size={13} aria-hidden />}
+                        {pass ? <I.check size={13} aria-label={text("solved")} /> : <I.x size={13} aria-label={text("notSolved")} />}
                       </td>
                     )}
                   </tr>

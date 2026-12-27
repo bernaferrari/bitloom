@@ -1,4 +1,5 @@
 import type { Project } from "../model/types";
+import type { BlueprintBundle } from "../net/blueprint";
 import type { Words } from "./cpuSolutions";
 import { buildUnit } from "./processor";
 import { buildPipelineCpu, pipelineExamples } from "./pipelineCpu";
@@ -277,13 +278,15 @@ export function buildRV(
   source = rvLessons[0]!.source,
   lines: Lines = 16,
   timing: Timing = timings[1]!,
+  integerAdder?: BlueprintBundle,
 ) {
   const p = buildPipelineCpu();
   pipelineExamples.delete(p);
   p.name = "RV32I · Cache lab";
   p.circuits.main!.name = "RV32I pipeline";
   caches(p, lines);
-  executionUnits(p);
+  if (integerAdder) Object.assign(p.circuits, integerAdder.circuits);
+  executionUnits(p, integerAdder?.root);
   memoryUnits(p, timing);
   stages(p, source);
   position(p, "rvInteger", {

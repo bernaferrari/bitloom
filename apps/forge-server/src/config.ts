@@ -31,6 +31,8 @@ export interface Bucket {
 
 export interface Config {
   dataDir: string;
+  /** Set only for same-origin classrooms behind an authenticated school gateway. */
+  classroomProxyKey?: string;
   /** "*" or an explicit allow-list of origins. */
   corsOrigins: "*" | string[];
   /** Use the first X-Forwarded-For hop as the client IP (only behind a proxy you control). */
@@ -75,7 +77,12 @@ export function configFromEnv(
   overrides: Partial<Config> = {},
 ): Config {
   const origins = list(env.FORGE_CORS_ORIGINS);
+  const proxyKey = env.FORGE_CLASSROOM_PROXY_KEY;
+  if (proxyKey !== undefined && (!/^[!-~]{32,256}$/.test(proxyKey) || !origins.length || origins.includes("*"))) {
+    throw new Error("Managed classrooms require a 32–256 character proxy key and explicit FORGE_CORS_ORIGINS.");
+  }
   return {
+    ...(proxyKey && { classroomProxyKey: proxyKey }),
     dataDir: resolve(env.FORGE_DATA_DIR ?? "./data"),
     corsOrigins: origins.length === 0 || origins.includes("*") ? "*" : origins,
     trustProxy: env.FORGE_TRUST_PROXY === "1" || env.FORGE_TRUST_PROXY === "true",

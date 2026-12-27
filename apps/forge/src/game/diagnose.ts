@@ -10,6 +10,7 @@ import type { CaseResult, RunResult } from "./runner";
  */
 
 export type DiagnosisKey =
+  | "budget"
   | "oscillating"
   | "unwiredOut"
   | "unwiredIn"
@@ -173,9 +174,9 @@ function diagnoseOutput(level: Level, cases: CaseResult[], out: string): Diagnos
   return null;
 }
 
-export function diagnose(level: Level, result: Pick<RunResult, "cases" | "pass" | "oscillating">, circuit?: Circuit): Diagnosis | null {
+export function diagnose(level: Level, result: Pick<RunResult, "cases" | "pass" | "oscillating" | "settleFailure">, circuit?: Circuit): Diagnosis | null {
   if (result.pass) return null;
-  if (result.oscillating) return d("oscillating");
+  if (result.oscillating) return d(result.settleFailure === "budget" ? "budget" : "oscillating");
   const firstBad = result.cases.findIndex((c) => !c.pass);
 
   if (circuit) {

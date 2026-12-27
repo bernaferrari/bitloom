@@ -1,5 +1,5 @@
 import { mixHex } from "../render/PartBody";
-import { MACHINE_FINISH, MACHINE_SIGNAL, PAL, resetDecals } from "./tokens3d";
+import { GATE_FINISH, MACHINE_FINISH, MACHINE_SIGNAL, PAL, resetDecals, resolveGateFinish } from "./tokens3d";
 
 /*
  * 3D follows the app theme (DESIGN-SYSTEM.md, Direction: Precision). Every colour comes from the
@@ -53,11 +53,11 @@ const DARK_STAGE: Stage3D = {
   name: "dark",
   hemiSky: "#b9c6e4",
   hemiGround: "#0a0d14",
-  hemi: 0.62,
+  hemi: .94,
   sunColor: "#e9eeff",
-  sun: 1.05,
+  sun: 1.68,
   rimColor: "#8fa6ff",
-  rim: 0.55,
+  rim: .76,
   environment: 0.22,
   shadow: 0.42,
   shadowColor: "#000000",
@@ -120,8 +120,7 @@ export function readTheme3D(root: HTMLElement | null = typeof document === "unde
   const d = LIGHT_DEFAULTS;
   const canvas = css("--canvas", d.pal.canvas);
   const dark = root?.dataset.theme === "dark" || luminance(canvas) < 0.35;
-  const bg = css("--bg", dark ? "#12151c" : "#f4f2ec");
-  const panel = css("--panel", dark ? "#1a1e28" : "#ffffff");
+    const panel = css("--panel", dark ? "#1a1e28" : "#ffffff");
   const panel3 = css("--panel-3", dark ? "#272c38" : "#ebe8df");
   const partBg = css("--part-bg", d.pal.partBg);
   const stroke = css("--part-stroke", d.pal.partStroke);
@@ -130,12 +129,12 @@ export function readTheme3D(root: HTMLElement | null = typeof document === "unde
   const text3 = css("--text-3", d.pal.text3);
   const lcdBg = css("--lcd-bg", d.pal.lcdBg);
 
-  // Surfaces that exist only in 3D, derived from the page tokens (optional overrides: --board3d-*).
-  const slab = css("--board3d-slab", dark ? mixHex(canvas, "#71808c", 0.23) : mixHex(canvas, "#ffffff", 0.6));
-  const desk = css("--board3d-desk", dark ? mixHex(bg, "#000000", 0.32) : mixHex(bg, "#5a5241", 0.07));
+  // The parts stand on the 2D page itself: one continuous ground, the same colour in every view.
+  const slab = canvas;
+  const desk = canvas;
   // Lit geometry needs more separation than flat UI panels: preserve the shell silhouette
   // against both the inset mechanism and the work surface, even with every signal off.
-  const top = css("--board3d-part", dark ? mixHex(panel3, "#c1ccd3", 0.38) : partBg);
+  const top = css("--board3d-part", dark ? mixHex(panel3, "#a9b6cc", 0.2) : partBg);
 
   Object.assign(PAL, {
     canvas,
@@ -154,7 +153,7 @@ export function readTheme3D(root: HTMLElement | null = typeof document === "unde
     lcdBg,
     lcdInk: css("--lcd-ink", d.pal.lcdInk),
     lcdBus: css("--lcd-bus", d.pal.lcdBus),
-    field: css("--board-field", dark ? mixHex(panel3, panel, 0.35) : mixHex(canvas, panel3, 0.45)),
+    field: css("--board-field", dark ? mixHex(panel3, panel, 0.35) : mixHex(canvas, "#6f7f9b", 0.14)),
     segOff: css("--seg-off", d.pal.segOff),
     high: css("--sig-high", d.pal.high),
     low: css("--sig-low", d.pal.low),
@@ -177,14 +176,14 @@ export function readTheme3D(root: HTMLElement | null = typeof document === "unde
     desk,
     slab,
     slabSide: dark ? mixHex(slab, "#000000", 0.38) : mixHex(canvas, "#50639c", 0.35),
-    floorGap: dark ? mixHex(desk, "#000000", 0.2) : d.pal.floorGap,
-    floorPlate: dark ? mixHex(slab, "#000000", 0.08) : d.pal.floorPlate,
+    floorGap: dark ? mixHex(slab, "#ffffff", 0.03) : d.pal.floorGap,
+    floorPlate: dark ? mixHex(slab, "#ffffff", 0.03) : d.pal.floorPlate,
     floorRivet: dark ? mixHex(slab, "#ffffff", 0.06) : d.pal.floorRivet,
     bed: dark ? mixHex(slab, "#000000", 0.28) : mixHex(slab, "#3a3328", 0.07),
   });
   Object.assign(MACHINE_FINISH, {
     ceramic: top,
-    base: dark ? mixHex(top, "#000000", 0.42) : d.finish.base,
+    base: dark ? mixHex(panel3, "#a9b6cc", 0.62) : d.finish.base,
     ink: gateInk,
     secondary: dark ? text2 : d.finish.secondary,
     edge: stroke,
@@ -195,11 +194,12 @@ export function readTheme3D(root: HTMLElement | null = typeof document === "unde
     packageSecondary: dark ? text3 : d.finish.packageSecondary,
     packageEdge: dark ? mixHex(text3, lcdBg, 0.35) : "",
   });
+  resolveGateFinish(dark, panel, css("--text", dark ? "#e7eaf2" : "#1c2333"));
   Object.assign(MACHINE_SIGNAL, { high: PAL.high, low: PAL.low, bus: PAL.bus, x: PAL.x });
   Object.assign(STAGE, dark ? DARK_STAGE : LIGHT_STAGE);
   SIGNAL_GLOW.value = STAGE.signalGlow;
   current = dark ? "dark" : "light";
-  const next = JSON.stringify([PAL, MACHINE_FINISH]);
+  const next = JSON.stringify([PAL, MACHINE_FINISH, GATE_FINISH]);
   if (next === key) return false;
   key = next;
   version++;

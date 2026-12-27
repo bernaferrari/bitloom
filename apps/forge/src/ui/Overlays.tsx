@@ -6,6 +6,7 @@ import { makeChipNow } from "../state/chipLoop";
 import { editor, makeChipFromSelection, requestFit, saveCircuitAsChip, setView, stepClock, toast, undo, redo, selectAll } from "../state/editor";
 import { LOCALES } from "../i18n";
 import { I } from "./icons";
+import { openWireDialog } from "./WireDialog";
 import { editorChromeCopy } from "./editorChromeCopy";
 import { navigatorText } from "./circuitNavigatorCopy";
 import { FREE_BUILD_SHORTCUTS, GAME_SHORTCUTS, shortcutText, type ShortcutKey } from "./shortcutsCopy";
@@ -155,6 +156,7 @@ export function Palette() {
       { id: "undo", label: navigatorText(locale, "undo"), group: say("build"), keys: "⌘Z", run: undo },
       { id: "redo", label: navigatorText(locale, "redo"), group: say("build"), keys: "⇧⌘Z", run: redo },
       { id: "all", label: say("selectAll"), group: say("build"), keys: "⌘A", run: selectAll },
+      { id: "wire-dialog", label: say("wireDialog"), group: say("wires"), keys: "⇧W", run: openWireDialog },
       { id: "chip", label: t("inspector.makeChip"), group: say("build"), keys: "⌘G", run: () => { makeChipNow(); } },
       { id: "run", label: say("runPause"), group: say("run"), keys: "⇧Space", run: () => editor.set((s) => ({ running: !s.running })) },
       { id: "step", label: say("step"), group: say("run"), keys: ".", run: stepClock },

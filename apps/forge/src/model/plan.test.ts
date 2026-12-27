@@ -172,7 +172,9 @@ describe("routing around parts", () => {
       expect(route[2]).toEqual(xy(154, 24));
       expect(route[3]).toEqual(xy(31, 24));
       const blocked = [...bodies, { ...xy(99, 23.5), w: 1, h: 1 }];
-      const moved = planRoutes([fixed, signal], blocked, first);
+      // Compare completed plans, including the idle retry after the drag budget.
+      const moved = planRoutes([fixed, signal], blocked, first, { settle: true });
+      expect(moved.pending ?? 0).toBe(0);
       expect(moved.routes).toEqual(planRoutes([fixed, signal], blocked).routes);
       expect(moved.routes.get(signal.id)).not.toEqual(route);
       for (const body of blocked) expect(crosses(moved.routes.get(signal.id)!, body)).toBe(false);
@@ -205,5 +207,47 @@ describe("routing around parts", () => {
 
   it("keeps routes identical when no part is in the way", () => {
     expect(planRoutes(halfAdder, [{ x: 30, y: 30, w: 4, h: 4 }]).routes).toEqual(planRoutes(halfAdder).routes);
+  });
+});
+
+describe("incremental trunk selection on large boards", () => {
+  // Exercise the indexed path, above the compact-board lane swap threshold.
+  const bus = Array.from({ length: 410 }, (_, i) => {
+    const y = i * 16;
+    return req("wire" + i, "source" + i, { x: 0, y }, { x: 128, y: y + 10 });
+  });
+
+  it("can improve an untouched winner when a previously occupied column clears", () => {
+    const old = planRoutes(bus, [{ x: 50, y: 2, w: 28, h: 6 }]);
+    expect(old.routes.get("wire0")![1]!.x).toBe(50);
+    const obstacles = [{ x: 50, y: 2, w: 16, h: 6 }];
+    const next = planRoutes(bus, obstacles, old);
+    expect(next.routes.get("wire0")![1]!.x).toBe(66);
+    expect(next.routes.get("wire1")).toBe(old.routes.get("wire1"));
+    expect(next.routes).toEqual(planRoutes(bus, obstacles).routes);
+  });
+
+  it("matches a full rebuild after branch, obstacle, source and ordering changes", () => {
+    const limit = planTuning.detourMaxSearches;
+    planTuning.detourMaxSearches = 0;
+    try {
+      let routes = bus;
+      let previous = planRoutes(routes);
+      for (const [i, x] of [14, 15, 39, 62, 60, 61, 61.5].entries()) {
+        const obstacles = [{ x, y: -1, w: 4, h: 8 }, { x: 65 - i, y: 19, w: 3, h: 6 }];
+        if (i === 2) routes = [{ ...bus[0]!, b: { x: 126, y: 10 } }, ...bus.slice(1)];
+        if (i === 3) routes = [{ ...bus[0]!, src: "changed" }, ...bus.slice(1)];
+        if (i === 4) routes = [bus[1]!, bus[0]!, ...bus.slice(2)];
+        if (i === 5) routes = bus.slice(1);
+        const incremental = planRoutes(routes, obstacles, previous);
+        const full = planRoutes(routes, obstacles);
+        expect(incremental.routes).toEqual(full.routes);
+        expect(incremental.junctions).toEqual(full.junctions);
+        expect(incremental.hops).toEqual(full.hops);
+        previous = incremental;
+      }
+    } finally {
+      planTuning.detourMaxSearches = limit;
+    }
   });
 });

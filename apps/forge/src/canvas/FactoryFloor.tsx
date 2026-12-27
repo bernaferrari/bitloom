@@ -1,39 +1,23 @@
 /**
- * Workshop background art for the 2D canvas: a top-down factory floor seen from the same world as the 3D view.
- *
- *   floor plates → lane strips → die platforms → hub buildings (supply on the left, delivery on the right)
- *
- * Everything here is static per layout (memoised on the hub terminals and dies), never interactive, and lives in
- * the background SVG under the wire canvas. Live feedback (delivery flashes) is done with WAAPI on existing nodes.
+ * The Workshop on the 2D canvas: the ordinary dotted board, with one track per lane drawn under the wires.
+ * The tracks are static per layout and never interactive; the live parts are the values and each lane's result.
  */
 import { memo, useEffect, useRef } from "react";
 import { G } from "../model/types";
 import type { Scene } from "./scene";
+import { tx, type Locale } from "../i18n";
+import { hubLive } from "../game/hubLive";
+import type { Sig } from "../render/PartBody";
+import { useStore } from "../state/store";
 import { onDelivery } from "./flowEvents";
-
-export interface Slot {
-  id: string;
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-}
-
-export interface Building {
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-  slots: Slot[];
-}
+import { DELIVERY, DIE, SUPPLY, TOO_BIG, wide } from "./hubText";
 
 export interface HubLayout {
-  supply: Building | null;
-  delivery: Building | null;
   lanes: { lane: number; y0: number; y1: number }[];
-  /** Floor between the buildings (grid units). */
-  x0: number;
-  x1: number;
+  /** Columns in grid units: inputs, then the open board between them, then the goals. */
+  x: { in0: number; in1: number; out0: number; out1: number };
+  /** Where the column names sit: above everything, a shared clock included. */
+  top: number;
 }
 
 const isIn = (id: string) => id.startsWith("hub_i") || id === "hub_clk";
@@ -49,131 +33,90 @@ export function hubKey(scene: Scene) {
 export function hubLayout(scene: Scene): HubLayout | null {
   const ins = scene.parts.filter((p) => isIn(p.part.id));
   const outs = scene.parts.filter((p) => isOut(p.part.id));
-  if (!ins.length && !outs.length) return null;
-  const build = (ps: typeof ins, padL: number, padR: number): Building | null => {
-    if (!ps.length) return null;
-    let x0 = Infinity,
-      x1 = -Infinity,
-      y0 = Infinity,
-      y1 = -Infinity;
-    for (const b of ps) {
-      x0 = Math.min(x0, b.x0);
-      x1 = Math.max(x1, b.x1);
-      y0 = Math.min(y0, b.y0);
-      y1 = Math.max(y1, b.y1);
-    }
-    return { x0: x0 - padL, x1: x1 + padR, y0: y0 - 4.5, y1: y1 + 2, slots: ps.map((p) => ({ id: p.part.id, x0: p.x0, y0: p.y0, x1: p.x1, y1: p.y1 })) };
-  };
-  const supply = build(ins, 5.5, 2.5);
-  const delivery = build(outs, 2.5, 6);
+  if (!ins.length || !outs.length) return null;
   const lanes = new Map<number, { lane: number; y0: number; y1: number }>();
   for (const p of [...ins, ...outs]) {
     const m = p.part.id.match(/^hub_[io](\d+)_/);
     if (!m) continue;
     const lane = Number(m[1]);
     const l = lanes.get(lane) ?? { lane, y0: Infinity, y1: -Infinity };
-    l.y0 = Math.min(l.y0, p.y0 - 1);
-    l.y1 = Math.max(l.y1, p.y1 + 1);
+    l.y0 = Math.min(l.y0, p.y0 - 1.5);
+    l.y1 = Math.max(l.y1, p.y1 + 1.5);
     lanes.set(lane, l);
   }
-  // Lanes span the whole floor between the buildings, reaching down to the next lane.
+  // Every lane reaches down to just above the next one, and the last is as tall as the first.
   const sorted = [...lanes.values()].sort((a, b) => a.y0 - b.y0);
   for (let i = 0; i < sorted.length - 1; i++) sorted[i]!.y1 = Math.max(sorted[i]!.y1, sorted[i + 1]!.y0 - 1);
-  return { supply, delivery, lanes: sorted, x0: supply ? supply.x1 : (delivery?.x0 ?? 0) - 40, x1: delivery ? delivery.x0 : (supply?.x1 ?? 0) + 40 };
+  const [first, last] = [sorted[0], sorted.at(-1)];
+  if (first && last) last.y1 = Math.max(last.y1, last.y0 + first.y1 - first.y0);
+  const span = (ps: typeof ins) => [Math.min(...ps.map((p) => p.x0)), Math.max(...ps.map((p) => p.x1))] as const;
+  const [i0, i1] = span(ins);
+  const [o0, o1] = span(outs);
+  return { lanes: sorted, x: { in0: i0 - 4, in1: i1 + 1.5, out0: o0 - 1.5, out1: o1 + 6 }, top: Math.min(...ins.map((p) => p.y0), ...sorted.map((l) => l.y0)) };
 }
 
-const tiles = new Map<number, string>();
-
-/** Floor plate tile (P world px square) as a CSS url(): drawn once, then the browser tiles a cached image. */
-function floorTile(P: number) {
-  let t = tiles.get(P);
-  if (!t) {
-    const k = P / 32;
-    const svg =
-      `<svg xmlns='http://www.w3.org/2000/svg' width='${P}' height='${P}' viewBox='0 0 ${P} ${P}'>` +
-      `<rect width='${P}' height='${P}' fill='#ebe7dd'/>` +
-      `<rect x='${k}' y='${k}' width='${P - 2 * k}' height='${P - 2 * k}' rx='${k * 1.6}' fill='#f1eee6'/>` +
-      `<circle cx='${k * 3}' cy='${k * 3}' r='${k * 0.7}' fill='#ddd7c9'/><circle cx='${P - k * 3}' cy='${P - k * 3}' r='${k * 0.7}' fill='#ddd7c9'/>` +
-      `</svg>`;
-    t = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-    tiles.set(P, t);
-  }
-  return t;
-}
-
-/** CSS background for the floor plates, aligned to the world grid for the current camera. */
-export function floorStyle(cam: { x: number; y: number; zoom: number }): React.CSSProperties {
-  const P = cam.zoom < 0.5 ? G * 16 : G * 4;
-  const s = P * cam.zoom;
-  return {
-    backgroundColor: "#ebe7dd",
-    backgroundImage: floorTile(P),
-    backgroundSize: `${s}px ${s}px`,
-    backgroundPosition: `${-cam.x * cam.zoom}px ${-cam.y * cam.zoom}px`,
-  };
-}
-
-/** Shared patterns and gradients for the workshop floor art (plus the usual placement dots). */
-export function FloorDefs({ zoom }: { zoom: number }) {
-  const step = G * 2;
+/** Shared paint for the Workshop. The floor itself is the same dotted board as every other circuit. */
+export function FloorDefs() {
   return (
     <defs>
-      <pattern id="cv-dots" width={step} height={step} patternUnits="userSpaceOnUse">
-        <circle cx={0} cy={0} r={Math.max(0.6, 1 / zoom)} fill="var(--grid-dot)" />
-      </pattern>
-      <pattern id="cv-die-plate" width={G * 2} height={G * 2} patternUnits="userSpaceOnUse">
-        <rect width={G * 2} height={G * 2} fill="var(--cs-floor-plate)" />
-        <path d={`M0 0.5 H${G * 2} M0.5 0 V${G * 2}`} stroke="var(--cs-floor-line)" strokeWidth={1} />
-      </pattern>
       <pattern id="cv-hazard-red" width={14} height={14} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
         <rect width={7} height={14} fill="var(--sig-err)" />
       </pattern>
-      <pattern id="cv-vent" width={6} height={10} patternUnits="userSpaceOnUse">
-        <rect width={6} height={10} fill="var(--forge-paint-transparent)" />
-        <rect x={1} width={2.4} height={10} fill="var(--cs-floor-vent)" />
-      </pattern>
-      <linearGradient id="cv-bld-in" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="var(--cs-depot-top)" />
-        <stop offset="1" stopColor="var(--cs-depot-in)" />
-      </linearGradient>
-      <linearGradient id="cv-bld-out" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="var(--cs-depot-top)" />
-        <stop offset="1" stopColor="var(--cs-depot-out)" />
-      </linearGradient>
-      <linearGradient id="cv-die-top" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="var(--forge-paint-white)" stopOpacity="0.05" />
-        <stop offset="1" stopColor="var(--forge-paint-black)" stopOpacity="0.12" />
-      </linearGradient>
-      <radialGradient id="cv-port-in">
-        <stop offset="0" stopColor="var(--sig-bus)" stopOpacity="0.3" />
-        <stop offset="1" stopColor="var(--sig-bus)" stopOpacity="0" />
-      </radialGradient>
-      <radialGradient id="cv-port-out">
-        <stop offset="0" stopColor="var(--sig-high)" stopOpacity="0.3" />
-        <stop offset="1" stopColor="var(--sig-high)" stopOpacity="0" />
-      </radialGradient>
     </defs>
   );
 }
 
-/** Painted lane strips on the floor between the buildings. */
-export const LaneStrips = memo(function LaneStrips({ layout }: { layout: HubLayout }) {
-  const { lanes, x0, x1 } = layout;
-  if (!lanes.length) return null;
-  const X0 = x0 * G;
-  const W = (x1 - x0) * G;
+/** A lane's result, at the end of its track: working, or giving wrong answers. */
+function LaneMark({ lane, x, y }: { lane: number; x: number; y: number }) {
+  const status = useStore(hubLive, (s) => s.status[lane]);
+  const good = status === "ok";
+  if (!good && status !== "bad" && status !== "big") return null;
   return (
-    <g className="" pointerEvents="none">
-      {lanes.map((l, i) => {
+    <g transform={`translate(${x} ${y})`} className={`cv-lane-mark ${good ? "ok" : "bad"}`}>
+      <circle r={7} />
+      <path d={good ? "M-3 .2 L-1 2.4 L3.2 -2.2" : "M-2.4 -2.4 L2.4 2.4 M2.4 -2.4 L-2.4 2.4"} />
+    </g>
+  );
+}
+
+/**
+ * One track per lane: its inputs at the left end, open board in the middle, its goal at the right end.
+ * A delivery briefly lights the goal end of the lane it arrived on.
+ */
+export const LaneTracks = memo(function LaneTracks({ layout, symbol, locale }: { layout: HubLayout; symbol?: string; locale: Locale }) {
+  const ref = useRef<SVGGElement>(null);
+  useEffect(() => {
+    const reduced = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
+    const last = new Map<string, number>();
+    return onDelivery((d) => {
+      const lane = d.part.match(/^hub_o(\d+)_/)?.[1];
+      const now = performance.now();
+      if (!lane || reduced?.matches || now - (last.get(lane) ?? -1e9) < 240) return;
+      last.set(lane, now);
+      ref.current?.querySelector<SVGPathElement>(`[data-lane-goal="${lane}"]`)?.animate([{ opacity: 0.22 }, { opacity: 0 }], { duration: 420, easing: "ease-out" });
+    });
+  }, []);
+  const { in0, in1, out0, out1 } = layout.x;
+  const [X, A, B, E] = [in0 * G, in1 * G, out0 * G, out1 * G];
+  const top = layout.top * G - 11;
+  return (
+    <g ref={ref} pointerEvents="none">
+      <text x={X + 2} y={top} className="cv-col-name">{tx(SUPPLY, locale)}</text>
+      <text x={B} y={top} className="cv-col-name">{tx(DELIVERY, locale)}</text>
+      {symbol && symbol.length <= 7 && <text x={E - 2} y={top} textAnchor="end" className="cv-col-goal">{symbol}</text>}
+      {layout.lanes.map((l) => {
         const Y = l.y0 * G;
         const H = (l.y1 - l.y0) * G;
+        const goal = `M${B} ${Y} H${E - 10} A10 10 0 0 1 ${E} ${Y + 10} V${Y + H - 10} A10 10 0 0 1 ${E - 10} ${Y + H} H${B} Z`;
         return (
-          <g key={l.lane} className={i % 2 ? "cv-lane odd" : "cv-lane"}>
-            <rect x={X0} y={Y} width={W} height={H} className="cv-lane-bed" />
-            <path d={`M${X0} ${Y} H${X0 + W} M${X0} ${Y + H} H${X0 + W}`} className="cv-lane-edge" />
-            <text x={X0 + 14} y={Y + H / 2} className="cv-lane-num" dominantBaseline="central">
-              {l.lane + 1}
-            </text>
+          <g key={l.lane}>
+            <rect x={X} y={Y} width={E - X} height={H} rx={10} className="cv-lane-track" />
+            <rect x={A} y={Y} width={B - A} height={H} className="cv-lane-board" />
+            <rect x={A} y={Y} width={B - A} height={H} fill="url(#grid-dots)" />
+            <path d={goal} data-lane-goal={l.lane} className="cv-lane-flash" />
+            <path d={`M${A} ${Y} V${Y + H} M${B} ${Y} V${Y + H}`} className="cv-lane-edge" />
+            <rect x={X} y={Y} width={E - X} height={H} rx={10} className="cv-lane-outline" />
+            <LaneMark lane={l.lane} x={E - 14} y={Y + H / 2} />
           </g>
         );
       })}
@@ -181,10 +124,28 @@ export const LaneStrips = memo(function LaneStrips({ layout }: { layout: HubLayo
   );
 });
 
-/** Dies as raised platforms with rails (Shapez-style space platforms). */
-export const DiePlatforms = memo(function DiePlatforms({ rects }: { rects: { x: number; y: number; w: number; h: number; lane: number; fits: boolean }[] }) {
+/**
+ * A lane's input or goal. The Workshop drives it, so it is a reading, not a switch to flip:
+ * one round value at the pin, in the wire's own colour.
+ */
+export function HubTerminal({ value, bits, w, h, output }: { value: Sig | undefined; bits: number; w: number; h: number; output: boolean }) {
+  const W = w * G;
+  const H = h * G;
+  const known = !!value && !value.u && !value.z;
+  const text = known ? String(value.v >>> 0) : output ? "–" : "0";
+  const width = Math.min(W, Math.max(20, text.length * 7 + 12));
+  const x = output ? 0 : W - width;
+  return (
+    <g className="cv-terminal" data-state={!known ? "none" : bits > 1 ? "bus" : value.v ? "high" : "low"}>
+      <rect x={x} y={H / 2 - 10} width={width} height={20} rx={10} />
+      <text x={x + width / 2} y={H / 2 + 0.5} textAnchor="middle" dominantBaseline="central">{text}</text>
+    </g>
+  );
+}
+
+/** Each lane's die: a flat panel you build on. */
+export const DiePlatforms = memo(function DiePlatforms({ rects, locale }: { rects: { x: number; y: number; w: number; h: number; lane: number; fits: boolean }[]; locale: Locale }) {
   if (!rects.length) return null;
-  const D = 7;
   return (
     <g className="" pointerEvents="none">
       {rects.map((r) => {
@@ -192,137 +153,21 @@ export const DiePlatforms = memo(function DiePlatforms({ rects }: { rects: { x: 
         const Y = r.y * G;
         const W = r.w * G;
         const H = r.h * G;
-        const label = `DIE ${r.lane + 1} · ${r.w}×${r.h}`;
-        const tabW = label.length * 5.6 + (r.fits ? 14 : 34);
+        const label = `${tx(DIE, locale)} ${r.lane + 1} · ${r.w}×${r.h}${r.fits ? "" : ` · ${tx(TOO_BIG, locale)}`}`;
+        const tabW = wide(label) * 4.7 + 14;
         return (
           <g key={r.lane} className={r.fits ? "cv-die" : "cv-die over"}>
-            <rect x={X + 6} y={Y + D + 6} width={W} height={H} rx={12} className="cv-die-shadow" />
-            <rect x={X} y={Y + D} width={W} height={H} rx={10} className="cv-die-side" />
-            <rect x={X + 12} y={Y + H + 1.5} width={W - 24} height={D - 3} fill="url(#cv-vent)" />
-            <rect x={X} y={Y} width={W} height={H} rx={10} fill="url(#cv-die-plate)" />
-            <rect x={X} y={Y} width={W} height={H} rx={10} fill="url(#cv-die-top)" />
-            {!r.fits && <rect x={X} y={Y} width={W} height={H} rx={10} fill="url(#cv-hazard-red)" opacity={0.08} />}
-            <rect x={X + 2} y={Y + 2} width={W - 4} height={H - 4} rx={8} className="cv-die-rail" />
-            <rect x={X + 2} y={Y + 2} width={W - 4} height={H - 4} rx={8} className="cv-die-ties" />
-            {[
-              [X + 7, Y + 7],
-              [X + W - 7, Y + 7],
-              [X + 7, Y + H - 7],
-              [X + W - 7, Y + H - 7],
-            ].map(([cx, cy], i) => (
-              <circle key={i} cx={cx} cy={cy} r={1.8} className="cv-bolt" />
-            ))}
+            <rect x={X} y={Y} width={W} height={H} rx={8} className="cv-die-plate" />
+            {!r.fits && <rect x={X} y={Y} width={W} height={H} rx={8} fill="url(#cv-hazard-red)" opacity={0.08} />}
             <g transform={`translate(${X + 12} ${Y - 9})`} className="cv-die-tab">
               <rect x={0} y={0} width={tabW} height={13} rx={4} />
               <text x={7} y={6.8} dominantBaseline="central">
-                {r.fits ? "" : "⚠ "}
                 {label}
-                {r.fits ? "" : " · TOO BIG"}
               </text>
             </g>
           </g>
         );
       })}
-    </g>
-  );
-});
-
-const DEPTH = 14;
-
-function BuildingView({ b, role, symbol }: { b: Building; role: "in" | "out"; symbol?: string }) {
-  const X = b.x0 * G;
-  const Y = b.y0 * G;
-  const W = (b.x1 - b.x0) * G;
-  const H = (b.y1 - b.y0) * G;
-  const supply = role === "in";
-  return (
-    <g className={` cv-bld-${role}`} data-bld={role}>
-      <rect x={X - 10} y={Y + 2} width={W + 24} height={H + DEPTH + 18} rx={26} className="cv-bld-shadow2" />
-      <rect x={X + 7} y={Y + DEPTH + 7} width={W} height={H} rx={16} className="cv-bld-shadow" />
-      <rect x={X} y={Y + DEPTH} width={W} height={H} rx={14} className="cv-bld-front" />
-      <rect x={X + 16} y={Y + H + 3} width={W - 32} height={DEPTH - 6} fill="url(#cv-vent)" />
-      <rect x={X} y={Y} width={W} height={H} rx={14} fill={`url(#cv-bld-${role})`} className="cv-bld-top" />
-      <rect x={X + 1} y={Y + 1} width={W - 2} height={H - 2} rx={13} className="cv-bld-rim" />
-      {/* header sign */}
-      <g className="cv-bld-sign">
-        <rect x={X + 7} y={Y + 7} width={W - 14} height={22} rx={7} />
-        <path
-          d={supply ? `M${X + 18} ${Y + 22} v-8 l5 -3.5 l5 3.5 v8 z M${X + 23} ${Y + 14} v6` : `M${X + 18} ${Y + 14} l5 3.5 l5 -3.5 M${X + 18} ${Y + 14} v8 h10 v-8`}
-          className="cv-bld-icon"
-        />
-        <text x={X + 34} y={Y + 18.5} dominantBaseline="central">
-          {supply ? "SUPPLY" : "DELIVERY"}
-        </text>
-      </g>
-      {b.slots.map((s) => {
-        const sx = s.x0 * G - 4;
-        const sy = s.y0 * G - 3.5;
-        const sw = (s.x1 - s.x0) * G + 8;
-        const sh = (s.y1 - s.y0) * G + 7;
-        const px = supply ? sx + sw : sx;
-        return (
-          <g key={s.id} className="" data-slot={s.id}>
-            <circle cx={px} cy={sy + sh / 2} r={14} fill={`url(#cv-port-${role})`} className="cv-slot-glow" />
-            <rect x={sx} y={sy} width={sw} height={sh} rx={7} className="cv-slot-well" />
-            <rect x={supply ? px - 2 : px - 1} y={sy + 4} width={3} height={sh - 8} rx={1.5} className="cv-slot-port" />
-          </g>
-        );
-      })}
-      {[
-        [X + 7, Y + H - 7],
-        [X + W - 7, Y + H - 7],
-      ].map(([cx, cy], i) => (
-        <circle key={i} cx={cx} cy={cy} r={2} className="cv-bolt" />
-      ))}
-      <rect x={X} y={Y} width={W} height={H} rx={14} className="cv-bld-flash" />
-      {!supply && symbol && (
-        <g className="cv-order" transform={`translate(${X + W / 2} ${Y - 10})`}>
-          <path d={`M-5 9 v9 M5 9 v9`} className="cv-order-post" />
-          <rect x={-(symbol.length * 7.5 + 34) / 2} y={-21} width={symbol.length * 7.5 + 34} height={31} rx={8} />
-          <text x={0} y={-13.5} textAnchor="middle" dominantBaseline="central" className="cv-order-k">
-            ORDER
-          </text>
-          <text x={0} y={0.5} textAnchor="middle" dominantBaseline="central" className="cv-order-sym">
-            {symbol}
-          </text>
-        </g>
-      )}
-    </g>
-  );
-}
-
-/** Supply and delivery buildings. Delivery events flash the receiving slot and the building roof. */
-export const HubBuildings = memo(function HubBuildings({ layout, symbol }: { layout: HubLayout; symbol?: string }) {
-  const ref = useRef<SVGGElement>(null);
-  useEffect(() => {
-    const reduced = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
-    const last = new Map<string, number>();
-    return onDelivery((d) => {
-      if (reduced?.matches) return;
-      const root = ref.current;
-      if (!root) return;
-      const now = performance.now();
-      if (now - (last.get(d.part) ?? -1e9) < 140) return;
-      last.set(d.part, now);
-      const color = d.width > 1 ? "#2f7fd8" : d.value ? "#1fa971" : "#9aa1ab";
-      root.querySelector<SVGGElement>(`[data-slot="${CSS.escape(d.part)}"] .cv-slot-glow`)?.animate(
-        [
-          { transform: "scale(1.9)", opacity: 1 },
-          { transform: "scale(1)", opacity: 0.6 },
-        ],
-        { duration: 520, easing: "cubic-bezier(.2,.9,.2,1)" },
-      );
-      root.querySelector<SVGGElement>(`[data-slot="${CSS.escape(d.part)}"] .cv-slot-well`)?.animate([{ stroke: color, strokeWidth: "2.5px" }, {}], { duration: 420, easing: "ease-out" });
-      if (now - (last.get("__bld") ?? -1e9) > 520) {
-        last.set("__bld", now);
-        root.querySelector<SVGRectElement>(`[data-bld="out"] .cv-bld-flash`)?.animate([{ opacity: 0.13 }, { opacity: 0 }], { duration: 420, easing: "ease-out" });
-      }
-    });
-  }, []);
-  return (
-    <g ref={ref} pointerEvents="none">
-      {layout.supply && <BuildingView b={layout.supply} role="in" />}
-      {layout.delivery && <BuildingView b={layout.delivery} role="out" symbol={symbol} />}
     </g>
   );
 });

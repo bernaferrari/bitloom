@@ -1,3 +1,4 @@
+import { savedProjects } from "./project-records";
 import { selectView, openCircuitNavigator } from "./editor-controls";
 import { openInspectorDetails } from "./inspector-details";
 import { copyFile, mkdir } from "node:fs/promises";
@@ -27,14 +28,8 @@ async function activate(locator: Locator, touch: boolean) {
   else { await locator.focus(); await locator.press("Enter"); }
 }
 async function storedProject(page: Page) {
-  return page.evaluate(() => {
-    const index = JSON.parse(localStorage.getItem("forge:projects") ?? "[]") as { id: string }[];
-    for (const { id } of index) {
-      const raw = localStorage.getItem(`forge:project:${id}`);
-      if (raw && (JSON.parse(raw) as Project).name === "4-bit XOR shader") return raw;
-    }
-    return null;
-  });
+  const p = (await savedProjects(page)).find(project => project.name === "4-bit XOR shader");
+  return p ? JSON.stringify(p) : null;
 }
 interface CameraPose { t: number[]; dir: number[]; vh: number; fov: number; radius: number; anim: boolean; ortho: boolean; zoom: number; top: number }
 async function cameraPose(page: Page) {

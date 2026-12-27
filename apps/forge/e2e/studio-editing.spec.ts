@@ -37,7 +37,7 @@ test("connect two parts by clicking, cancel, undo and reconnect by dragging", as
 });
 
 test("layers find parts and share the canvas selection", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#/starter");
   const shelf = page.locator(".cs-shelf");
   test.skip(!(await page.evaluate(() => matchMedia("(min-width: 1100px)").matches)));
   await page.getByRole("switch", { name: "B", exact: true }).click();

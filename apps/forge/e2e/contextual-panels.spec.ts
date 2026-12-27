@@ -57,7 +57,7 @@ test("keeps the circuit spacious while adding, inspecting and opening explicit c
   const panel = page.locator(".cs-pro-workspace-panels");
   const parts = page.locator(".cs-pro-parts-panel");
   const properties = page.locator(".cs-pro-properties-panel[data-contextual-inspector]");
-  const welcome = page.getByRole("region", { name: "Start with one part", exact: true });
+  const welcome = page.getByRole("region", { name: "Start a circuit", exact: true });
   await expect(welcome).toBeVisible();
   await expect(panel).toBeHidden();
   const initialWidth = (await stage.boundingBox())!.width;
@@ -165,7 +165,7 @@ test("automatic Quick Add clears an occupied center with one Undo and unchanged 
   await page.addInitScript(() => { localStorage.clear(); localStorage.setItem("forge:locale", "en"); });
   await page.goto("/#/");
   await activate(page.getByRole("button", { name: "New circuit", exact: true }), touch);
-  await activate(page.getByRole("region", { name: "Start with one part", exact: true }).getByRole("button", { name: "Add part", exact: true }), touch);
+  await activate(page.getByRole("region", { name: "Start a circuit", exact: true }).getByRole("button", { name: "Add part", exact: true }), touch);
   const picker = page.getByRole("combobox", { name: "Add a part…", exact: true });
   const options = page.getByRole("listbox", { name: "Parts", exact: true });
   if (!touch) {

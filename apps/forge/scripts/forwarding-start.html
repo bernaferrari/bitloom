@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitloom · RISC-V forwarding lab</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(24px,6vw,64px) 22px;max-width:820px;color:#16203a;font:17px/1.6 system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:#3442ad;font-weight:650}
+h1,h2{letter-spacing:-.035em;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(33px,5vw,51px);margin:26px 0 18px;max-width:19ch}
+h2{margin:0 0 12px;font-size:23px}
+p{margin:.5em 0}section{border-top:1px solid #ccd3e2;padding:25px 0 18px}
+.lead{font-size:19px;max-width:63ch;color:#36445e}
+a{color:#303fb4;font-weight:650;text-underline-offset:4px}a:focus-visible{outline:3px solid #293b94;outline-offset:5px}
+.launch{display:inline-block;margin:14px 0 28px;padding:11px 18px;border-radius:8px;background:#3744cd;color:white;text-decoration:none}
+.launch:hover{text-decoration:underline}
+ul{padding-left:1.25em}li{margin:.6em 0}code{font-size:.92em;overflow-wrap:anywhere}
+.stages{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:10px;list-style:none;margin:1em 0;padding:12px 16px;background:#eff2fc;color:#283477;border-radius:8px;font-weight:650;font-size:15px}
+.stages li{margin:0}.stages li+li:before{content:"→";padding-right:10px;color:#536498}
+@media print{body{font-size:11pt;padding:0}.launch{display:none}section{padding:12px 0 8px}h1{font-size:24pt}.lead{font-size:12pt}h2{break-after:avoid}li{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header><span>Bitloom &nbsp; / &nbsp; Computer architecture</span><span>75–90 min &nbsp; · &nbsp; 12 points</span></header>
+<h1>Which write reaches the next instruction?</h1>
+<p class="lead">Build the forwarding control for a five-stage RISC-V processor. Write one small program that makes two faulty processors store the wrong answer.</p>
+<a class="launch" href="Bitloom.html#/path" target="_blank" rel="noopener">Open Bitloom in a new tab ↗</a>
+<section>
+<h2>Start with your adder</h2>
+<p>Extract the entire folder first. You can work offline. If you have a working ADD32, open <b>Learn → RV32I → Forwarding lab</b>. Use <b>Resume from file</b> for an earlier export. Complete any unfinished checks before continuing.</p>
+<p>If your instructor supplies the prerequisites, choose <b>Resume from file</b> and select <code>forwarding-start.bitloom.json</code> from this folder. This replaces your local machine. Use <b>Export work</b> first to keep a copy.</p>
+</section>
+<section>
+<h2>1 &nbsp; Predict the source</h2>
+<ol class="stages" aria-label="Instruction stages"><li>Fetch</li><li>Decode</li><li>Execute</li><li>Memory</li><li>Write-back</li></ol>
+<p>Suppose two instructions write different values to one register. A third instruction reads it immediately. Sketch where all three instructions are when the reader reaches Execute. Record which value the reader must see and why.</p>
+<p>Set all eight rows. Each row gives three yes/no answers, in order. Is the source x0? Does its number match the destination in Memory? Does it match the destination in Write-back? A 1 means yes. A match with x0 is possible. Writes to x0 must leave it zero.</p>
+<p>Your table drives both operands. Choose the register-file value (RF), the value in Memory (MEM) or the value in Write-back (WB). Run <b>Test both faults</b> with the starter program. Which checks still fail?</p>
+</section>
+<section>
+<h2>2 &nbsp; Design a test that fails twice</h2>
+<p>Replace the body with 1–8 integer ALU instructions, such as <code>addi</code>, <code>add</code>, <code>sub</code> or <code>xor</code>. Write the result to <code>x10</code>. You may read <code>x31</code> (3, 2, 1). Never overwrite it. Leave loads, stores, branches and jumps to the supplied code.</p>
+<p>Expand <b>Full program</b> to see the three passes and the final store to byte address 64. A cold instruction cache can separate dependent instructions. On later passes, cache hits can bring them closer together.</p>
+<ul>
+<li><b>Reversed priority</b> chooses WB whenever both stages match a nonzero source.</li>
+<li><b>No WB forwarding</b> chooses RF when only WB matches a nonzero source.</li>
+</ul>
+<p>Run the same body on all three machines. For each fault, make a consumed value differ and carry that difference all the way to the store. Two wrong answers may coincide. Each must differ from your working CPU.</p>
+</section>
+<section>
+<h2>3 &nbsp; Defend your result</h2>
+<p>Select each faulty run. Use <b>First changed operand</b> to return to the relevant cycle. Focus the cycle slider and press the arrow keys to step through Execute. A held cycle repeats an instruction. PC is a byte address.</p>
+<p>In your explanation, give the cycle, PC, register, selected source and both values for each fault. Follow the value to the final store. Explain one change that could hide a bug even if the selector was wrong.</p>
+<p><b>Export work</b> and submit the resulting <code>.bitloom.json</code> file through your course site. Keep a backup. The export includes your circuits, table, program, prediction and explanation. Your teacher can rerun the experiment.</p>
+<p><b>Scoring</b> &nbsp; 5 points for source selection, 1 for the pipeline test, 2 for exposing the faults and 4 for the prediction, two trace arguments and a masking example.</p>
+</section>
+</main>
+</body>
+</html>

@@ -17,11 +17,10 @@ afterEach(() => {
 });
 
 describe("first visit", () => {
-  it("opens a live circuit for new visitors and returns console players to the game", () => {
+  it("opens the first gate for new visitors and returns console players to the game", () => {
     startFirstVisit();
-    expect(location.hash).toBe("#/starter");
-    expect(editor.get().screen).toBe("editor");
-    expect(isStarter(editor.get().project)).toBe(true);
+    expect(location.hash).toBe("#/path/not");
+    expect(editor.get()).toMatchObject({ screen: "campaign", campaignStage: "not" });
     history.replaceState(null, "", "/");
     editor.set({ screen: "home" });
     localStorage.setItem("forge:progress", JSON.stringify({ wire: { solvedAt: 100 } }));

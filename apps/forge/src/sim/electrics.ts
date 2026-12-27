@@ -46,3 +46,39 @@ export function sameElectrics(a: Project | null, b: Project): boolean {
   }
   return true;
 }
+
+/**
+ * A revision is local to one document. Undo and redo recover the exact revision
+ * without serializing cache metadata or retaining a global list of open boards.
+ * Keep the first immutable snapshot for consumers that need electrical data only.
+ */
+export interface ElectricalRevision {
+  readonly source: Project;
+}
+
+const revisions = new WeakMap<Project, ElectricalRevision>();
+// Standalone simulations do not pass through the editor. Moving a part preserves
+// its wire list, routing a cable preserves the parts. Neither key pins a board in
+// memory. Confirm all circuits before reusing a revision, including nested ROMs.
+const sharedLists = new WeakMap<object, ElectricalRevision>();
+
+export function electricalRevision(project: Project, previous?: Project | null): ElectricalRevision {
+  const known = revisions.get(project);
+  if (known) return known;
+  const main = project.circuits[project.main];
+  const prior = previous
+    ? revisions.get(previous)
+    : main && (sharedLists.get(main.wires) ?? sharedLists.get(main.parts));
+  const source = prior?.source;
+  const revision = prior && source?.id === project.id && source.main === project.main &&
+    sameElectrics(previous ?? source, project) ? prior : { source: project };
+  revisions.set(project, revision);
+  if (main) {
+    sharedLists.set(main.wires, revision);
+    sharedLists.set(main.parts, revision);
+  }
+  return revision;
+}
+
+/** Drawing and hit testing also depend on chip faces in nested definitions. */
+export const layoutRevision = (project: Project) => project.circuits;

@@ -19,7 +19,8 @@ export function CostReadout() {
   const active = useStore(editor, (s) => s.active);
   const circuit = project.circuits[active];
   const cost = useMemo(() => (circuit ? chipMetrics(circuit, project) : null), [circuit, project]);
-  if (!project.levelId || !cost) return null;
+  // An empty board costs nothing; there is nothing to say yet.
+  if (!project.levelId || !cost?.gates) return null;
   const gates = cost.gates === 1 ? t("game.gatesOne") : t("game.gatesMany", { n: cost.gates });
   return (
     <output className="cs-cost-readout" aria-label={specText(locale, "cost")} title={specText(locale, "cost")}>

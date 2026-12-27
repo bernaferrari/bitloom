@@ -1,11 +1,11 @@
 # Trace a pixel from MIPS to the display
 
-Open **Examples → MIPS + vector GPU**. For the largest machine, select **256** under Lanes or open `#/computer/256`. The example starts with one deliberately missing pixel. All three sizes run the same upload program and shader.
+Open **Examples → MIPS + vector GPU**. For the largest machine, select **256** under Lanes or open `#/computer/256`. The example starts with one missing pixel in the waveform. All three sizes run the same upload program and shader.
 
-1. Select **Pixel (7, 8)** in the recorded frame. Coordinates start at zero in the upper left. The shader calculated colour 5, but the screen received 0.
-2. Follow **Lane 135** in the 256-lane version. Register R holds 5. Use the pixel button to return, then inspect **Mask wire** and **AND gate**. The wire carries `000` because bit 7 of the row mask is clear.
-3. Follow **Cache fill** and **CPU store**. The MIPS program wrote `0x3f7c` to byte 32. The instruction at PC 64 loaded 16252 into $t0. The store at PC 68 copied it to shared memory. Each trace link replays the machine from reset to the relevant clock edge.
-4. Choose **Fix bit 7** or edit the MIPS listing under **Code** to change 16252 to 16380. Assemble and render. All 256 pixels should match.
+1. Select **Pixel (7, 8)** in the recorded frame. Coordinates start at zero in the upper left. The shader calculated cyan (colour 3), but the screen received 0.
+2. Follow **Lane 135** in the 256-lane version. Register R holds 3. Use the pixel button to return, then inspect **Mask wire** and **AND gate**. The wire carries `000` because bit 7 of the row mask is clear.
+3. Follow **Cache fill** and **CPU store**. The MIPS program wrote `0x4102` to byte 32. The instruction at PC 64 loaded 16642 into $t0. The store at PC 68 copied it to shared memory. Each trace link replays the machine from reset to the relevant clock edge.
+4. Choose **Fix bit 7** or edit the MIPS listing under **Code** to change 16642 to 16770. Assemble and render. All 256 pixels should match.
 
 ## Change the shader
 
@@ -18,7 +18,7 @@ and 3
 add 4
 ```
 
-The low three bits of each coordinate feed the lane. Arithmetic wraps at 8. Lane registers persist across tiles, so begin with `mov` to make each invocation independent. The output mask applies after the four instructions. The checker uses the original sprite with your current shader.
+The low three bits of each coordinate feed the lane. Arithmetic wraps at 8. Lane registers persist across tiles, so begin with `mov` to make each invocation independent. The output mask applies after the four instructions. The checker uses the original waveform masks with your current shader.
 
 The CPU accepts `addiu`, `addu`, `subu`, `and`, `or`, `xor`, `lw`, `sw`, `beq`, `bne` and raw `.word` values. Branch offsets count words. Store one mask per word at byte addresses 0 through 60. A store at byte 64 launches the GPU. The debugger stops waiting after 1,024 CPU cycles.
 

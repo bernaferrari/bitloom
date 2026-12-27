@@ -1,10 +1,10 @@
 import { instructionPaths } from "./instructionPath";
 import { buildPipelineCpu, prefixProgram } from "./pipelineCpu";
-import { calculation, hardwareTrace, type PipelineFrame } from "./pipelineSignals";
+import { calculation, hardwareTrace, recordPipeline, type PipelineFrame } from "./pipelineSignals";
 import { pipelineWords, translateWord, listing, mixedLoop } from "./isaBridge";
 import type { Project } from "../model/types";
 
-export const designExamples = new WeakMap<Project, "design" | "hybrid">();
+export { designExamples } from "./labMarkers";
 export function hybridCycle(p: Project) {
   const pc = pipelineWords(p).findIndex((word) => translateWord(word));
   return hardwareTrace(p).reduce(
@@ -72,11 +72,10 @@ function effects(history: PipelineFrame[]) {
   };
 }
 
-const cache = new WeakMap<Project, ReturnType<typeof measure>>();
-function measure(p: Project) {
+const cache = new WeakMap<PipelineFrame[], ReturnType<typeof measure>>();
+function measure(p: Project, trace: PipelineFrame[]) {
   const words = pipelineWords(p);
   const standard = buildPipelineCpu(words.map((w) => translateWord(w)?.word ?? w));
-  const trace = hardwareTrace(p);
   const groups = new Map<number, Array<{ cycle: number; expression: string; word: number }>>();
   trace.forEach((f, cycle) => {
     const pc = f.executing,
@@ -86,7 +85,7 @@ function measure(p: Project) {
     rows.push({ cycle, expression: calc.expression, word: f.words[f.layout.ex]! });
     groups.set(pc, rows);
   });
-  const reference = effects(hardwareTrace(standard)),
+  const reference = effects(recordPipeline(standard)),
     actual = effects(trace);
   const errors: { expected: string; actual: string; cycle: number; stage: number }[] = [];
   for (const stream of ["stores", "writes"] as const) {
@@ -122,10 +121,11 @@ function measure(p: Project) {
   };
 }
 export function measurePipeline(p: Project) {
-  let report = cache.get(p);
+  const trace = hardwareTrace(p);
+  let report = cache.get(trace);
   if (!report) {
-    report = measure(p);
-    cache.set(p, report);
+    report = measure(p, trace);
+    cache.set(trace, report);
   }
   return report;
 }

@@ -340,7 +340,6 @@ const en: Dict = {
   "hint.more": "More help",
   "hint.of": "Hint {n} of {total}",
   "hint.free": "Hints are free. Take as many as you like.",
-  "hint.ghost": "Show on canvas",
   "hint.goTo": "Hint {n}",
   "level.assisted": "with help",
   "level.assistedTip": "Solved using hint 3 or 4. Solve it again on your own to clear this.",
@@ -348,8 +347,8 @@ const en: Dict = {
   "try.lead": "This is {name}. Flip the inputs and watch.",
   "try.chip": "your {name} chip",
   "try.got": "Got it",
-  "diag.oscillating":
-    "The output oscillates and never settles: a loop through an odd number of inverters has no stable state.",
+  "diag.budget": "Simulation stopped at its evaluation limit. The result is inconclusive.",
+  "diag.oscillating": "The signals repeat in a loop. Check for an output wired back to an input.",
   "diag.unwiredOut": "{name} isn't connected to anything yet. Wire something into it.",
   "diag.unwiredIn": "{name} isn't connected yet, and the answer needs it.",
   "diag.floating": "Something is floating: {name} gets no clear 0 or 1. Is every gate input wired?",
@@ -699,7 +698,6 @@ const pt: Dict = {
   "hint.more": "Mais ajuda",
   "hint.of": "Dica {n} de {total}",
   "hint.free": "Dicas são de graça. Use quantas quiser.",
-  "hint.ghost": "Mostrar no circuito",
   "hint.goTo": "Dica {n}",
   "level.assisted": "com ajuda",
   "level.assistedTip":
@@ -708,8 +706,8 @@ const pt: Dict = {
   "try.lead": "Conheça {name}: mexa nas entradas e observe.",
   "try.chip": "seu chip {name}",
   "try.got": "Entendi",
-  "diag.oscillating":
-    "A saída oscila e nunca se estabiliza: um laço com um número ímpar de inversores não tem estado estável.",
+  "diag.budget": "A simulação atingiu o limite de avaliações. O resultado é inconclusivo.",
+  "diag.oscillating": "Os sinais se repetem em um laço. Verifique se uma saída volta a uma entrada.",
   "diag.unwiredOut": "{name} ainda não está ligado a nada. Ligue algo nele.",
   "diag.unwiredIn": "{name} ainda não está ligado, e a resposta precisa dele.",
   "diag.floating":

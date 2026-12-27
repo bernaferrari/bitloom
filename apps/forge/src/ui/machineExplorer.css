@@ -1,0 +1,163 @@
+[data-machine-explorer] {
+  font-variant-numeric: tabular-nums;
+}
+[data-machine-explorer] [data-lab-result] h2 {
+  margin-top: 4px;
+}
+[data-lab-result][data-problem="true"] h2,
+[data-lab-issue] b {
+  color: var(--danger, #b34334);
+}
+[data-machine-explorer] [data-lab-result] p {
+  font-size: 13px;
+  line-height: 1.55;
+}
+[data-machine-explorer] button[data-lab-primary],
+[data-machine-explorer] button[data-lab-action] {
+  justify-content: center;
+  text-align: center;
+  border: 1px solid var(--line);
+}
+[data-machine-explorer] button[data-lab-primary] {
+  background: var(--wash);
+  color: var(--accent-2);
+  border-color: transparent;
+  margin-bottom: 10px;
+}
+[data-machine-explorer] button[data-lab-primary]:hover {
+  background: color-mix(in srgb, var(--accent) 15%, var(--panel));
+}
+[data-machine-explorer] button small {
+  margin: 0 0 0 auto;
+  font-size: 11px;
+}
+[data-machine-explorer] [data-input-edit] + [data-lab-result],
+[data-lab-block],
+[data-lab-issue] {
+  margin: 14px 0 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+[data-lab-issue] {
+  margin: 0 0 15px;
+  padding: 0 0 6px;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+}
+[data-lab-block] > b,
+[data-lab-issue] b {
+  display: block;
+  font-weight: 600;
+  margin: 0 4px 6px;
+}
+[data-machine-explorer] [data-lab-field],
+[data-machine-explorer] [data-shader-step] {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 64px;
+  gap: 6px;
+  margin: 6px 3px;
+  font-size: 12px;
+}
+[data-machine-explorer] [data-lab-field]:first-child {
+  margin: 0 3px 13px;
+}
+[data-machine-explorer] [data-shader-step] {
+  grid-template-columns: 15px 1fr 64px;
+  color: var(--text-2);
+}
+[data-machine-explorer] select {
+  width: 100%;
+  min-width: 0;
+  height: 33px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font: 500 12px var(--font);
+}
+[data-stage-choices] {
+  display: flex;
+  gap: 4px;
+  margin: 6px 3px 12px;
+}
+[data-machine-explorer] [data-stage-choices] button {
+  justify-content: center;
+  border: 1px solid var(--line);
+  min-height: 33px;
+  padding: 4px;
+}
+[data-machine-explorer] [data-stage-choices] button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+[data-lab-swatches],
+[data-lab-swatches] span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+[data-lab-swatches] {
+  justify-content: space-between;
+  margin: 8px 4px 12px;
+}
+[data-lab-swatches] i {
+  background: var(--pixel-colour);
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px #80808054;
+}
+[data-compact-explorer] {
+  border-block: 1px solid var(--line);
+  margin-bottom: 10px;
+}
+[data-compact-explorer] summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent-2);
+  line-height: 40px;
+}
+[data-machine-popup][data-open="true"]:has([data-compact-explorer][open]) {
+  max-height: min(68dvh, calc(100% - 90px));
+}
+[data-compact-explorer][open] ~ :not([data-machine-explorer]) {
+  display: none;
+}
+[data-compact-explorer] [data-machine-explorer] :is(button, select) {
+  min-height: 40px;
+}
+[data-theme="dark"] :is([data-lab-result][data-problem="true"] h2, [data-lab-issue] b) {
+  color: #ff9486;
+}
+[data-compact-explorer] [data-machine-explorer] p {
+  margin: 4px 3px 10px;
+}
+[data-machine-popup]:has([data-compact-explorer][open]) [data-machine-lab] > h2 {
+  position: sticky;
+  top: -16px;
+  background: var(--panel);
+  padding-block: 10px;
+  margin: -10px 0 0;
+  z-index: 1;
+}
+@media (min-width: 680px) and (max-width: 1099px) {
+  .editor:has([data-machine-popup][data-open="true"] [data-compact-explorer][open])
+    [data-path-picker][data-datapath] {
+    left: calc(50% - 154px);
+    max-width: calc(100% - 340px);
+    visibility: visible;
+  }
+}
+@media (max-width: 679px) {
+  [data-machine-popup][data-open="true"]:has([data-compact-explorer][open]) {
+    width: calc(100% - 24px);
+    max-height: min(38dvh, 50%);
+    overscroll-behavior: contain;
+  }
+  .editor:has([data-machine-popup][data-open="true"] [data-compact-explorer][open])
+    :is([data-scope], [data-duo-nav], [data-computer-summary]) {
+    display: none;
+  }
+}

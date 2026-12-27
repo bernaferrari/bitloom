@@ -1,3 +1,4 @@
+import { savedProjects } from "./project-records";
 import { expect, test } from "@playwright/test";
 import { resolve } from "node:path";
 import { cameraAction, selectView } from "./editor-controls";
@@ -37,7 +38,7 @@ test("restores a legacy AND wrapper and retains its symbol after exploring and r
   await page.getByRole("button", { name: /Open circuit/ }).click();
   await expect(page.locator('[data-part].kind-nand')).toHaveCount(1);
   // Reload from a genuine inspection: autosave must retain the familiar external gate.
-  await expect.poll(() => page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith("forge:project:")).map(key => JSON.parse(localStorage.getItem(key)!)).find(saved => saved.name === "Recognizable logic")?.circuits.main.parts.find((p: { id: string }) => p.id === "gate")?.kind)).toBe("and");
+  await expect.poll(async () => (await savedProjects(page)).find(saved => saved.name === "Recognizable logic")?.circuits.main?.parts.find(part => part.id === "gate")?.kind).toBe("and");
   await page.reload();
   await expect(page.locator('[data-part="gate"].kind-and')).toBeVisible();
   await selectView(page, "3D");

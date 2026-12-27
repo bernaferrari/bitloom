@@ -7,7 +7,7 @@ test("Recent projects distinguishes temporary examples and recovers the latest e
   await more.click();
   await expect(recent).toHaveAccessibleDescription(/Temporary example/);
   await recent.click();
-  await expect(page.locator("#home-recent-empty-title")).toBeFocused();
+  await expect(page.locator("#home-hero-title")).toBeFocused();
 
   await page.goto("/#/starter");
   const name = page.getByRole("textbox", { name: "Circuit name" });

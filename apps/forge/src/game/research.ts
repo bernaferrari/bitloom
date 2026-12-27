@@ -1,3 +1,4 @@
+import { levelTitle } from "./levelTranslations";
 import type { Text } from "../i18n";
 import { getProgress } from "../state/storage";
 import { readDone, markDone } from "../course/progress";
@@ -32,7 +33,7 @@ export interface ResearchNode {
   goal?: Text;
 }
 
-const L = (ref: string, tier: number, deps: string[], icon: string, title: Text, unlocks?: string[]): ResearchNode => ({ id: `lv-${ref}`, kind: "level", ref, tier, deps, icon, title, unlocks });
+const L = (ref: string, tier: number, deps: string[], icon: string, title: Text, unlocks?: string[]): ResearchNode => ({ id: `lv-${ref}`, kind: "level", ref, tier, deps, icon, title: levelTitle(ref, title), unlocks });
 const C = (ref: string, tier: number, deps: string[], icon: string, title: Text, unlocks?: string[]): ResearchNode => ({ id: `tp-${ref}`, kind: "topic", ref, tier, deps, icon, title, unlocks });
 const O = (ref: string, deps: string[], icon: string, title: Text): ResearchNode => ({ id: `o-${ref}`, kind: "order", ref, tier: 0, deps, icon, title });
 const P = (ref: string, deps: string[], icon: string, title: Text): ResearchNode => ({ id: `pg-${ref}`, kind: "program", ref, tier: 0, deps, icon, title });
@@ -175,7 +176,7 @@ export const NODES: ResearchNode[] = [
   L("circle", 7, ["lv-mul4"], "🟡", { en: "Draw a circle" }),
   L("halfplane", 7, ["lv-circle"], "📏", { en: "Which side of the line?" }),
   L("triangle", 7, ["lv-halfplane", "lv-and3"], "🔺", { en: "Rasterise a triangle" }),
-  L("render", 7, ["lv-triangle", "tp-parallel"], "🖥️", { en: "Your GPU renders a frame" }),
+  L("render", 7, ["lv-triangle", "tp-parallel"], "🖥️", { en: "Your GPU renders a frame", pt: "Sua GPU desenha um quadro", fr: "Ton GPU dessine une image", hi: "तुम्हारा GPU एक फ़्रेम बनाता है", "zh-TW": "你的 GPU 畫出一幀", "zh-CN": "你的 GPU 画出一帧" }),
   // Hub orders — the factory loop. Each one wants many deliveries of a function you've learned to build.
   O("copy", ["lv-wire"], "📦", { en: "Pass it on", pt: "Passe adiante", fr: "Fais passer", hi: "आगे बढ़ाओ", "zh-TW": "傳下去", "zh-CN": "传下去" }),
   O("invert", ["lv-not", "o-copy"], "📦", { en: "Opposites", pt: "Opostos", fr: "Contraires", hi: "उलटे", "zh-TW": "相反", "zh-CN": "相反" }),

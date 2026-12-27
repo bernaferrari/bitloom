@@ -1,10 +1,10 @@
-import type { Project, Circuit } from "../model/types";
+import type { Circuit } from "../model/types";
 import { buildPixelComputer } from "./pixelComputer";
 import { assembleUpload, writeRom } from "./pixelProgram";
 import { buildUnit } from "./processor";
 
-export const isStarCatch = (p: Project) =>
-  p.main === "computer" && !!p.circuits.interrupt && !!p.circuits.keyboard;
+export { isStarCatch } from "./machineIdentity";
+
 export type Direction = 0 | 1 | 2;
 
 // PC 0 sleeps. The display completion interrupt enters at byte 16.
@@ -113,7 +113,7 @@ function redirect(c: Circuit, target: string, src: string) {
 }
 export function buildStarCatch() {
   const p = writeRom(
-    buildPixelComputer(false, "mov y\nand 1\nadd 6\nadd 0"),
+    buildPixelComputer(false, "mov y\nand 1\nadd 6\nadd 0", 16, true),
     "ifetch",
     "program",
     gameProgram(),
@@ -173,7 +173,7 @@ export function buildStarCatch() {
   chip(gpu, "blank", 45, 46, { X: "seq.X", Y: "seq.ROW", WE: "seq.DRAW", CLK: "CLK.o" });
   port(gpu, "DONE", 1, 73, 49, false);
   wire(gpu, "blank.DONE", "DONE.i");
-  gpu.design!.ports.DONE = { side: "l", at: 11 };
+  gpu.design!.ports.DONE = { side: "t", at: 11 };
 
   buildUnit(
     p,
@@ -209,10 +209,12 @@ export function buildStarCatch() {
   wire(fabric, "keyboard.IRQ", "IRQ.i");
   Object.assign(fabric.design!.ports, {
     IRQ: { side: "l", at: 6 },
-    DONE: { side: "r", at: 11 },
-    KEY: { side: "b", at: 8 },
+    DONE: { side: "b", at: 11 },
+    KEY: { side: "r", at: 8 },
   });
-  port(root, "keys", 32, 30, 20, true);
+  const ram = root.parts.find((part) => part.id === "fabric")!;
+  port(root, "keys", 32, ram.x + 24, ram.y + 7, true);
+  root.parts.at(-1)!.rot = 2;
   root.parts.at(-1)!.label = "Keys";
   wire(root, "keys.o", "fabric.KEY");
   wire(root, "fabric.IRQ", "main.IRQ");

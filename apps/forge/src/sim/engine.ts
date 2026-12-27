@@ -1,5 +1,6 @@
 import { LIBRARY, chipGeom, mask, partGeom, propsOf, type EvalIO, type NodeState, type PartDef } from "../model/library";
-import type { Circuit, Part, PinRef, Project } from "../model/types";
+import type { Circuit, Part, Project } from "../model/types";
+import { incoming, tagConnections } from "./wiring";
 import { ExplanationRecorder, type CapturedSignal, type CapturedOutput, type EvaluationEvent } from "./explanation";
 
 interface Ctx {
@@ -24,23 +25,32 @@ export interface SimNode {
   state: NodeState;
 }
 
+export type SettleFailure = "feedback" | "budget";
 const MAX_DELTA = 2000;
 const MAX_DEPTH = 24;
-
-const incomingCache = new WeakMap<Circuit, Map<string, PinRef>>();
-function incoming(c: Circuit) {
-  let m = incomingCache.get(c);
-  if (!m) {
-    m = new Map();
-    for (const w of c.wires) m.set(`${w.to.part}:${w.to.pin}`, w.from);
-    incomingCache.set(c, m);
-  }
-  return m;
-}
 
 export interface Sample {
   v: number[];
   u: number[];
+  /** Upper lanes use the same row indices, allocated only for wide traces. */
+  high?: number[];
+  highU?: number[];
+}
+
+/** Live previews and recorded waveform samples must retain the same bits. */
+export function sampleTraces(engine: Pick<Engine, "traces" | "value">): Sample {
+  const sample: Sample = { v: [], u: [] };
+  for (const trace of engine.traces) {
+    const value = engine.value(trace.net, trace.width);
+    const row = sample.v.length;
+    sample.v.push(value.v);
+    sample.u.push(value.u);
+    if (trace.width > 32) {
+      (sample.high ??= [])[row] = value.high ?? 0;
+      (sample.highU ??= [])[row] = value.highU ?? 0;
+    }
+  }
+  return sample;
 }
 
 export interface Trace {
@@ -66,7 +76,9 @@ export class Engine {
   private drivers:SimNode[]=[];
   producer(net:number){return this.drivers[net];}
   root!: Ctx;
-  oscillating = false;
+  /** Both failures invalidate simulation results. Only a repeated state proves feedback. */
+  settleFailure: SettleFailure | null = null;
+  get oscillating() { return this.settleFailure !== null; }
   slowmo = false;
   /** Nets that changed in the most recent delta cycle (for slow-motion highlights). */
   lastWave = new Set<number>();
@@ -125,7 +137,7 @@ export class Engine {
       this.waves = 0;
       this.history = [];
       this.lastWave.clear();
-      this.oscillating = false;
+      this.settleFailure = null;
     }
     const rootCircuit = project.circuits[rootId];
     this.nodes = [];
@@ -278,6 +290,7 @@ export class Engine {
     this.io.initializing = true;
     try { this.settle(true); }
     finally { this.io.initializing = false; }
+    if (this.oscillating) return;
     // Apply asynchronous clears against settled inputs, never the synthetic startup X values.
     this.nodes.forEach((node, index) => {
       if (node.part.kind === "reg" || node.part.kind === "counter") this.mark(index);
@@ -320,6 +333,12 @@ export class Engine {
     return !!ctx?.parent && LIBRARY[ctx.parts.get(partId)?.kind ?? ""]?.boundary === "input";
   }
 
+  /** A local wire can lead to a floating parent pin, which resolves to no net. */
+  inputConnected(partId: string, pinId: string) {
+    const ctx = this.viewedContext;
+    return !!ctx && incoming(ctx.circuit).has(`${partId}:${pinId}`);
+  }
+
   private resolveSource(ctx: Ctx, partId: string, pinId: string, depth: number): number {
     if (depth > 64) return -1;
     const src = incoming(ctx.circuit).get(`${partId}:${pinId}`);
@@ -336,9 +355,8 @@ export class Engine {
       return this.resolveSource(child, pinId, "i", depth + 1);
     }
     if (part.kind === "tag-recv") {
-      // a tag is transparent: it carries whatever drives the Send tag with the same name
-      const sender = part.label ? ctx.circuit.parts.find((p) => p.kind === "tag-send" && p.label === part.label) : undefined;
-      return sender ? this.resolveSource(ctx, sender.id, "i", depth + 1) : -1;
+      const source = tagConnections(ctx.circuit).sources.get(partId);
+      return source ? this.resolveOutput(ctx, source.part, source.pin, depth + 1) : -1;
     }
     const def = LIBRARY[part.kind];
     if (def?.boundary === "input" && ctx.parent && ctx.instanceId) {
@@ -494,17 +512,66 @@ export class Engine {
     if (this.slowmo && !force) return false;
     let cycles = 0;
     let changed = false;
-    while (this.dirty.length && cycles < MAX_DELTA) {
+    while (this.dirty.length && cycles < MAX_DELTA / 2) {
       if (this.wave(false)) changed = true;
       cycles++;
     }
+    // Most circuits finish above without allocating diagnostic state.
+    const repeated = this.dirty.length > 0 && this.observeLongRun(cycles);
+    if (this.dirty.length && this.nodes.length > MAX_DELTA) this.finishLongChain();
     this.lastWave = new Set();
-    this.oscillating = cycles >= MAX_DELTA;
+    this.settleFailure = this.dirty.length ? (repeated ? "feedback" : "budget") : null;
     if (this.oscillating) {
       for (const i of this.dirty) this.dirtyFlag[i] = 0;
       this.dirty = [];
     }
     return changed;
+  }
+
+  // A structural cycle alone proves nothing. A latch may be holding happily
+  // while a separate feed-forward circuit runs out of evaluations. A repeated
+  // work queue and exact net values, with no stateful evaluation in between,
+  // do prove that the deterministic next wave will repeat the same sequence.
+  // No extra waves are run. Longer periods or stateful paths stay inconclusive.
+  private observeLongRun(cycles: number): boolean {
+    const queue = this.dirty.slice();
+    const nets = [this.v, this.u, this.high, this.highUnknown, this.z];
+    const before = nets.map(values => values.slice());
+    let repeated = false;
+    let comparable = true;
+    while (this.dirty.length && cycles < MAX_DELTA) {
+      if (comparable && !repeated && this.dirty.some(i => this.nodes[i]!.def.initState)) comparable = false;
+      this.wave(false);
+      cycles++;
+      if (!comparable || repeated || this.dirty.length !== queue.length) continue;
+      if (!queue.every((id, i) => this.dirty[i] === id)) continue;
+      repeated = nets.every((values, index) => {
+        const original = before[index]!;
+        for (let i = 0; i < values.length; i++) if (values[i] !== original[i]) return false;
+        return true;
+      });
+    }
+    return repeated;
+  }
+
+  // A signal can still be traveling down a feed-forward chain at MAX_DELTA.
+  // A gate may run again when a longer branch catches up. Share a budget
+  // of two evaluations per distinct node reached after the cutoff. Idle
+  // gates give a feedback loop no extra time, even on a large board.
+  private finishLongChain() {
+    const visited = new Uint8Array(this.nodes.length);
+    let budget = 0;
+    while (this.dirty.length) {
+      for (const i of this.dirty) {
+        if (!visited[i]) {
+          visited[i] = 1;
+          budget += 2;
+        }
+      }
+      budget -= this.dirty.length;
+      if (budget < 0) return;
+      this.wave(false);
+    }
   }
 
   /** True while signals are still propagating (only observable in slow motion). */
@@ -699,7 +766,7 @@ export class Engine {
       const net = isIn ? this.netAt(p.id, "o", "out") : this.netAt(p.id, "i", "in");
       counters[p.kind] = (counters[p.kind] ?? 0) + 1;
       const fallback = p.kind === "clock" ? "clk" : `${def.name.toLowerCase()} ${counters[p.kind]}`;
-      const width = net >= 0 ? this.netWidth[net]! : 1;
+      const width = net >= 0 ? this.netWidth[net]! : Number(propsOf(p).bits ?? 1);
       traces.push({ key: `${this.viewedContext?.path ?? ""}${p.id}`, label: p.label || fallback, width, net, kind: p.kind });
     }
     counters = {};
@@ -713,13 +780,7 @@ export class Engine {
     if(capture)this.timeline?.capture(this);
     if (!this.history.length) this.historyOrigin = this.recorded;
     this.recorded++;
-    const s: Sample = { v: [], u: [] };
-    for (const t of this.traces) {
-      const val = this.value(t.net, t.width);
-      s.v.push(val.v);
-      s.u.push(val.u);
-    }
-    this.history.push(s);
+    this.history.push(sampleTraces(this));
     if (this.history.length > this.historyLimit) this.history.splice(0, this.history.length - this.historyLimit);
   }
 
@@ -750,19 +811,43 @@ export class Engine {
     this.nodes.forEach((n, i) => n.outs.forEach((o) => (producer[o] = i)));
     let loops = false;
     const sequential = (n: SimNode) => n.def.category === "memory" || n.def.boundary === "input" || n.part.kind === "clock" || n.part.kind === "const";
-    const visit = (i: number): number => {
-      if (depth[i]! >= 0) return depth[i]!;
-      if (onStack[i]) {
-        loops = true;
-        return 0;
+    // A valid path can span thousands of gates in reverse placement order.
+    // Visit sources first, treating a back edge as zero additional depth.
+    const pending: number[] = [];
+    const visit = (start: number): number => {
+      pending.push(start);
+      while (pending.length) {
+        const i = pending[pending.length - 1]!;
+        const n = this.nodes[i]!;
+        if (depth[i]! >= 0) {
+          pending.pop();
+          continue;
+        }
+        if (sequential(n)) {
+          depth[i] = 0;
+          pending.pop();
+          continue;
+        }
+        if (!onStack[i]) {
+          onStack[i] = 1;
+          for (let j = n.ins.length - 1; j >= 0; j--) {
+            const source = producer[n.ins[j]!] ?? -1;
+            if (source < 0 || depth[source]! >= 0) continue;
+            if (onStack[source]) loops = true;
+            else pending.push(source);
+          }
+          continue;
+        }
+        let d = 0;
+        for (const net of n.ins) {
+          const source = producer[net] ?? -1;
+          if (source >= 0) d = Math.max(d, depth[source]!);
+        }
+        depth[i] = d + (n.def.isGate ? 1 : n.def.category === "wiring" ? 0 : 2);
+        onStack[i] = 0;
+        pending.pop();
       }
-      const n = this.nodes[i]!;
-      if (sequential(n)) return (depth[i] = 0);
-      onStack[i] = 1;
-      let d = 0;
-      for (const net of n.ins) if (net >= 0 && producer[net]! >= 0) d = Math.max(d, visit(producer[net]!));
-      onStack[i] = 0;
-      return (depth[i] = d + (n.def.isGate ? 1 : n.def.category === "wiring" ? 0 : 2));
+      return depth[start]!;
     };
     let critical = 0;
     let end = -1;

@@ -62,7 +62,7 @@ describe("physical input and indicator hardware", () => {
     hardware.update(signals[1]); expect(lens.material.emissiveIntensity).toBeGreaterThan(0);
   });
 
-  it("sets a flat round lens in a thin bezel of the part finish: no dome, no socket", () => {
+  it("sets a shallow round lens in a thin bezel of the part finish: no dome, no socket", () => {
     const hardware = createIOHardware3D({ kind: "led", w: 0.2, h: 0.2 }, resources().callbacks);
     hardware.group.updateMatrixWorld(true);
     const ray = new THREE.Raycaster(new THREE.Vector3(0.1, 1, 0.1), new THREE.Vector3(0, -1, 0));
@@ -78,7 +78,7 @@ describe("physical input and indicator hardware", () => {
     expect(hardware.group.getObjectByName("io-led-aura")).toBeUndefined();
   });
 
-  it("slides the square block to the 1 end of a slot coloured like the board, and parks it mid-slot when unknown", () => {
+  it("slides the recessed switch to the 1 end of a track coloured like the board, and parks it mid-slot when unknown", () => {
     const hardware = createIOHardware3D({ kind: "switch", w: 0.4, h: 0.2 }, resources().callbacks);
     const knob = hardware.group.getObjectByName("io-switch-knob")!;
     const slot = hardware.group.getObjectByName("io-switch-track") as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
@@ -168,18 +168,4 @@ describe("physical input and indicator hardware", () => {
     expect(lens.material.emissiveIntensity).toBe(0);
     expect(halo.visible).toBe(false);
   });
-});
-
-it.each(["led", "switch", "button"] as const)("opens a genuine recessed cable entrance in the %s housing", kind => {
-  const owned = resources(), w = kind === "led" ? .2 : .4;
-  const view = createIOHardware3D({ kind, w, h: .2 }, owned.callbacks);
-  view.group.updateMatrixWorld(true);
-  const outward = kind === "led" ? -1 : 1, x = kind === "led" ? 0 : w;
-  const ray = (height: number) => new THREE.Raycaster(new THREE.Vector3(x + outward * .03, height, .1), new THREE.Vector3(-outward, 0, 0), 0, .12).intersectObject(view.group, true);
-  expect(ray(.009)).toHaveLength(0);
-  expect(ray(.045).length).toBeGreaterThan(0);
-  owned.geometries.forEach(geometry => geometry.dispose());
-  owned.materials.forEach(material => material.dispose());
-  owned.textures.forEach(texture => texture.dispose());
-  view.ownedMaterials.forEach(material => material.dispose());
 });

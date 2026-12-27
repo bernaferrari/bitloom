@@ -8,7 +8,7 @@ import { useStore } from "../state/store";
 import { openStarter } from "../state/starter";
 import { I } from "./icons";
 import { levelById } from "../game/levels";
-import { startLevel } from "./LevelPanel";
+import { startLevel } from "../state/startLevel";
 import { repairCopy } from "./repairCopy";
 import "./repair.css";
 

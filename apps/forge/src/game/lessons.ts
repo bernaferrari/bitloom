@@ -1,4 +1,5 @@
 import type { Text } from "../i18n";
+import { translated } from "./lessonTranslations";
 
 /** Two layers of explanation per level: a plain, exact one anyone can follow, and one that would hold up in a university lecture. */
 export interface Lesson {
@@ -717,3 +718,7 @@ Object.assign(LESSONS, {
     "A real GPU runs thousands of shader lanes in parallel instead of one pixel per tick, rasterises triangles in tiles, and streams the framebuffer to the display. But every part is what you built: adders, multipliers, comparators, registers, choosers, and a clock. The score multiplies gates by delay, the area-delay product used to compare real designs.",
   ),
 } satisfies Record<string, Lesson>);
+
+for (const [id, lesson] of Object.entries(LESSONS)) {
+  LESSONS[id] = { simple: translated(`${id}.s`, lesson.simple), deeper: translated(`${id}.d`, lesson.deeper) };
+}

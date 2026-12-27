@@ -1,3 +1,4 @@
+import { useLabText } from "./labText";
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import type { Project } from "../model/types";
 import { pipelineWords, translateWord } from "../game/isaBridge";
@@ -17,8 +18,10 @@ export function InstructionTiming({
   t: number;
   seek: (n: number) => void;
 }) {
+  const { say, data } = useLabText();
   const grid = useRef<HTMLDivElement>(null);
-  const { frames, paths, view, selected, current } = usePipelineTrace(project);
+  const { frames, paths, view, selected, current, live, execution, origins } =
+    usePipelineTrace(project);
   const { ex, names: stageNames, labels: stageLabels } = frames[0]!.layout;
   const words = pipelineWords(project);
   const index = selected ?? current(t) ?? 0;
@@ -42,16 +45,16 @@ export function InstructionTiming({
       seek((path.find((v) => v.stage === ex) ?? path[0]!).cycle);
   };
   return (
-    <section data-scope="" data-instruction-timing="" aria-label="Instruction timing">
+    <section data-scope="" data-instruction-timing="" aria-label={say("Instruction timing")}>
       <div data-time-head="">
         <button type="button" data-back-signals="" onClick={() => view.set({ timing: false })}>
           <I.arrowLeft size={13} /> {backLabel}
         </button>
-        <strong>Instruction timing</strong>
-        <span>Cycle {t}</span>
+        <strong>{say("Instruction timing")}</strong>
+        <span>{say("Cycle {n}", { n: t })}</span>
         <button
           type="button"
-          aria-label="Previous instruction"
+          aria-label={say("Previous instruction")}
           disabled={!index}
           onClick={() => select(index - 1)}
         >
@@ -59,7 +62,7 @@ export function InstructionTiming({
         </button>
         <button
           type="button"
-          aria-label="Next instruction"
+          aria-label={say("Next instruction")}
           disabled={index >= paths.length - 1}
           onClick={() => select(index + 1)}
         >
@@ -68,7 +71,7 @@ export function InstructionTiming({
       </div>
       <div ref={grid} data-time-grid="" style={{ "--columns": count } as CSSProperties}>
         <span data-time-pc="">
-          PC <span>Instruction</span>
+          PC <span>{say("Instruction")}</span>
         </span>
         {Array.from({ length: count }, (_, i) => start + i).map((c) => (
           <button
@@ -77,7 +80,7 @@ export function InstructionTiming({
             key={c}
             disabled={c >= frames.length}
             aria-current={t === c ? "step" : undefined}
-            aria-label={"Go to cycle " + c}
+            aria-label={say("Go to cycle {n}", { n: c })}
             onClick={() => seek(c)}
           >
             {c}
@@ -98,7 +101,7 @@ export function InstructionTiming({
                 type="button"
                 data-time-name=""
                 aria-pressed={index === first + i}
-                title={description + " · fetched at cycle " + fetch.cycle}
+                title={say("{description} · fetched at cycle {cycle}", { description, cycle: fetch.cycle })}
                 style={{ "--row": row } as CSSProperties}
                 onClick={() => select(first + i)}
               >
@@ -116,16 +119,37 @@ export function InstructionTiming({
                           ? "Waiting for store"
                           : "Waiting for RAM"
                         : "Held for load"
-                      : [frame.detail[stage], ...(stage === ex ? frame.forwarding : [])].join(
+                      : [data(frame.detail[stage]), ...(stage === ex ? frame.forwarding : [])].join(
                           " · ",
                         );
+                const issue =
+                  live?.diagnosis?.cycle === cycle && live.diagnosis.stage === stage
+                    ? "Wrong input"
+                    : live?.error?.cycle === cycle && live.error.stage === stage
+                      ? "First difference"
+                      : undefined;
+                const producer =
+                  stage === ex &&
+                  execution?.inputs.some(
+                    (input) =>
+                      input.writer === first + i && origins?.get(input.writer)?.cycle === cycle,
+                  );
                 const cellLabel =
-                  description + " · cycle " + cycle + " · " + stageNames[stage] + " · " + action;
+                  description +
+                  " · " +
+                  say("Cycle {n}", { n: cycle }) +
+                  " · " +
+                  data(stageNames[stage]) +
+                  " · " +
+                  data(action) +
+                  (issue ? " · " + data(issue) : producer ? " · Input source" : "");
                 return (
                   <button
                     key={cycle}
                     type="button"
                     data-cycle-cell={state}
+                    data-producer={producer || undefined}
+                    data-issue={issue}
                     aria-label={cellLabel}
                     title={cellLabel}
                     aria-current={cycle === t ? "step" : undefined}
@@ -135,13 +159,7 @@ export function InstructionTiming({
                       seek(cycle);
                     }}
                   >
-                    {state === "held"
-                      ? frame.blocked && stage === ex + 1
-                        ? "RAM"
-                        : "Hold"
-                      : state === "flushed"
-                        ? "Flush"
-                        : stageLabels[stage]}
+                    {state === "held" ? frame.blocked && stage === ex + 1 ? "RAM" : say("Hold") : state === "flushed" ? say("Flush") : data(stageLabels[stage])}
                   </button>
                 );
               })}

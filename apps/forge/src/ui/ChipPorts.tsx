@@ -1,3 +1,4 @@
+import { useLabText } from "./labText";
 import { usePathFocus } from "../canvas/pathFocus";
 import { CircuitTree } from "./CircuitTree";
 import { useState, useSyncExternalStore } from "react";
@@ -154,6 +155,7 @@ const signalRoles: Record<string, string> = {
   PC: "Address",
 };
 export function ChipPorts({ circuit }: { circuit: Circuit }) {
+  const { say } = useLabText();
   const preview = usePartPreview();
   const { path } = usePathFocus();
   const project = useStore(editor, (s) => s.project);
@@ -226,7 +228,7 @@ export function ChipPorts({ circuit }: { circuit: Circuit }) {
         key={part.id}
         {...preview(part)}
         onClick={() => selectLayer(part)}
-        title={port.label + " · " + pin.width + " bit"}
+        title={say("{label} · {width} bit", { label: port.label, width: pin.width })}
       >
         <span>
           {role ?? port.label}
@@ -253,8 +255,7 @@ export function ChipPorts({ circuit }: { circuit: Circuit }) {
       {children.length > 0 && !path && (
         <details key={"inside-" + circuit.id} data-inside-chips="" open={children.length <= 3}>
           <summary>
-            <I.chevronDown size={14} />
-            Inside this chip <small>{children.length}</small>
+            <I.chevronDown size={14} />{say("Inside this chip")}{" "}<small>{children.length}</small>
           </summary>
           {children.map((part) => {
             const child = project.circuits[String(part.props.circuit)]!;
@@ -279,7 +280,7 @@ export function ChipPorts({ circuit }: { circuit: Circuit }) {
       )}
       {idValue && !idValue.u && (
         <div>
-          <h3>Stored words</h3>
+          <h3>{say("Stored words")}</h3>
           {Array.from({ length: 8 }, (_, i) => {
             const reg = parts.get("r" + i);
             if (!reg) return null;
@@ -302,7 +303,7 @@ export function ChipPorts({ circuit }: { circuit: Circuit }) {
                 <code>
                   {word.u ? "X" : String(word.v >>> 0)}
                   {pending && (
-                    <strong data-next-word="" title="On the next rising edge">
+                    <strong data-next-word="" title={say("On the next rising edge")}>
                       {" "}
                       → {pending.u ? "X" : String(pending.v >>> 0)}
                     </strong>
@@ -328,8 +329,7 @@ export function ChipPorts({ circuit }: { circuit: Circuit }) {
       {other.length > 0 && (
         <details key={circuit.id}>
           <summary>
-            <I.chevronDown size={14} />
-            Other signals <small>{other.length}</small>
+            <I.chevronDown size={14} />{say("Other signals")}{" "}<small>{other.length}</small>
           </summary>
           {other.map(signalRow)}
         </details>
@@ -339,6 +339,7 @@ export function ChipPorts({ circuit }: { circuit: Circuit }) {
 }
 
 export function CompactChipPorts({ circuit }: { circuit: Circuit }) {
+  const { say } = useLabText();
   const [open, setOpen] = useState(false);
   function toggle() {
     setOpen(!open);
@@ -358,15 +359,13 @@ export function CompactChipPorts({ circuit }: { circuit: Circuit }) {
       <button
         type="button"
         aria-expanded={open}
-        aria-label={open ? "Close" : "Explore " + circuit.name}
+        aria-label={open ? say("Close") : say("Explore {n}", { n: circuit.name })}
         onClick={toggle}
       >
         <I.layers size={16} />
-        {open ? (
-          "Close"
-        ) : (
+        {open ? (say("Close")) : (
           <>
-            <span data-explore-label="">Explore</span>
+            <span data-explore-label="">{say("Explore")}</span>
             <span data-sheet-name="">{circuit.name}</span>
           </>
         )}

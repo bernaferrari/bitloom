@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { LogicDeckBounds } from "./logicDeck3d";
+import type { PageBounds } from "./page3d";
 
 export const FLOOR_NOTE_MAX_FONT_PX = 20;
 const screenDistance = (p: THREE.Vector3, q: THREE.Vector3) => Math.hypot(p.x - q.x, p.y - q.y);
@@ -16,7 +16,7 @@ export interface FloorNotePlane {
 }
 
 /** Logical annotation extents belong to the overview/deck, independent of close-up text scaling. */
-export function includeFloorNoteBounds(bounds: LogicDeckBounds, notes: readonly Pick<FloorNotePlane, "x" | "y" | "width" | "height">[]): LogicDeckBounds {
+export function includeFloorNoteBounds(bounds: PageBounds, notes: readonly Pick<FloorNotePlane, "x" | "y" | "width" | "height">[]): PageBounds {
   const expanded = { ...bounds };
   for (const note of notes) {
     expanded.x0 = Math.min(expanded.x0, note.x);

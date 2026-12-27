@@ -1,10 +1,10 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Locale } from "../i18n";
-import { dailyBackup, parseSave, restore, saveFile, type SaveFile } from "../state/saves";
+import { backupFailed, dailyBackup, parseSave, restoreAll, type SaveFile } from "../state/saves";
 import { editor } from "../state/editor";
 import { useStore } from "../state/store";
-import { flushPendingSave } from "../state/storage";
+import { downloadBackup, flushPendingSave } from "../state/storage";
 import { I } from "./icons";
 import { useModalDialog } from "./useModalDialog";
 import { useT } from "./useT";
@@ -86,15 +86,8 @@ function SaveDialog({ close }: { close: () => void }) {
   const exportAll = () => {
     setError("");
     try {
-      if (!flushPendingSave()) throw new Error();
-      const file = saveFile();
-      if (!Object.keys(file.data).length) throw new Error();
-      const blob = new Blob([JSON.stringify(file)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `forge-save-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      flushPendingSave();
+      downloadBackup();
     } catch {
       setError(storageError);
     }
@@ -110,13 +103,15 @@ function SaveDialog({ close }: { close: () => void }) {
       setReading(false);
     }
   };
-  const accept = () => {
-    if (!pending) return;
+  const accept = async () => {
+    if (!pending || reading) return;
+    setReading(true);
     try {
       if (!flushPendingSave()) throw new Error();
-      restore(pending);
+      await restoreAll(pending);
       location.reload();
     } catch {
+      setReading(false);
       setError(storageError);
     }
   };
@@ -137,6 +132,7 @@ function SaveDialog({ close }: { close: () => void }) {
         </button>
       </header>
       <p>{t("saves.note")}</p>
+      {backupFailed && <p data-error="" role="alert">{t("saves.full")}</p>}
       <button type="button" data-modal-autofocus onClick={exportAll}>
         <I.download size={17} />
         {t("saves.export")}
@@ -159,6 +155,7 @@ function SaveDialog({ close }: { close: () => void }) {
           <footer>
             <button
               ref={cancel}
+              disabled={reading}
               type="button"
               onClick={() => {
                 setPending(null);
@@ -167,7 +164,7 @@ function SaveDialog({ close }: { close: () => void }) {
             >
               {t("chip.cancel")}
             </button>
-            <button type="button" data-replace="" onClick={accept}>
+            <button type="button" data-replace="" disabled={reading} onClick={accept}>
               {replace}
             </button>
           </footer>

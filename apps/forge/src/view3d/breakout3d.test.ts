@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { breakoutHousing, breakoutBitPath, breakoutChannels, BREAKOUT_ROOF_BOTTOM } from "./breakout3d";
-import { CONDUCTOR_THICKNESS } from "./conductor3d";
+import { CABLE_Y, CONDUCTOR_THICKNESS } from "./conductor3d";
 
 describe("covered breakout sockets", () => {
   it.each([3, 8, 16])("leaves real cable openings at all %s contact rows", rows => {
@@ -9,13 +9,13 @@ describe("covered breakout sockets", () => {
     const housing = breakoutHousing(.2, (rows + 1) * .1, .1, rows, material, material);
     housing.updateMatrixWorld(true);
     expect(housing.children.length).toBeLessThanOrEqual(2);
-    expect(BREAKOUT_ROOF_BOTTOM).toBeGreaterThan(.009 + CONDUCTOR_THICKNESS / 2);
+    expect(BREAKOUT_ROOF_BOTTOM).toBeGreaterThan(CABLE_Y + CONDUCTOR_THICKNESS / 2);
     for (let row = 1; row <= rows; row++) {
-      const ray = new THREE.Raycaster(new THREE.Vector3(-.1, .009, row * .1), new THREE.Vector3(1, 0, 0), 0, .4);
+      const ray = new THREE.Raycaster(new THREE.Vector3(-.1, CABLE_Y, row * .1), new THREE.Vector3(1, 0, 0), 0, .4);
       expect(ray.intersectObject(housing, true)).toHaveLength(0);
     }
     const roof = new THREE.Raycaster(new THREE.Vector3(.1, 1, .1), new THREE.Vector3(0, -1, 0));
-    expect(roof.intersectObject(housing, true)[0]!.point.y).toBeLessThan(.009);
+    expect(roof.intersectObject(housing, true)[0]!.point.y).toBeLessThan(CABLE_Y);
     const lip = new THREE.Raycaster(new THREE.Vector3(.04, 1, .1), new THREE.Vector3(0, -1, 0));
     expect(lip.intersectObject(housing, true)[0]!.point.y).toBeGreaterThan(BREAKOUT_ROOF_BOTTOM);
     housing.traverse(child => { if (child instanceof THREE.Mesh) child.geometry.dispose(); });
@@ -32,7 +32,7 @@ describe("breakout cutaway", () => {
       expect(path.getPointAt(1).z).toBeCloseTo((bit + 1) * .1);
       for (let step = 0; step <= 100; step++) {
         const point = path.getPointAt(step / 100);
-        expect(point.y).toBeCloseTo(.009);
+        expect(point.y).toBeCloseTo(CABLE_Y);
         expect(point.x).toBeGreaterThanOrEqual(-1e-6);
         expect(point.x).toBeLessThanOrEqual(.200001);
       }

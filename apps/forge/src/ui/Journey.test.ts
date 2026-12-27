@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
 import "../course/install";
+import { deferredSteps, lessonStepTotals } from "../course/lessonSteps";
+import { TOPICS } from "../course/syllabus";
 import { markDone } from "../course/progress";
 import { markTopicComplete } from "../game/research";
 import { saveProgress } from "../state/storage";
@@ -11,6 +13,20 @@ beforeEach(() => localStorage.clear());
 const topic = (id: string) => topicMastery().find((x) => x.id === id)!;
 
 describe("Journey skill credit", () => {
+  it("counts the same steps on Home without loading the course widgets", () => {
+    for (const topic of TOPICS.filter((t) => t.part > 0)) {
+      expect(deferredSteps[topic.id]).toEqual(topic.sections.map((s) => s.id));
+      expect(topic.sections.some((step) => step.lab?.level)).toBe(false);
+    }
+    markDone("memory/assoc");
+    saveProgress("wire", { best: 0, solvedAt: 1, main: "main", circuits: {} });
+    const topics = topicMastery();
+    expect(lessonStepTotals()).toEqual({
+      done: topics.reduce((n, t) => n + t.stepsDone, 0),
+      total: topics.reduce((n, t) => n + t.steps, 0),
+    });
+  });
+
   it("counts every lesson step, so progress inside a lesson is visible", () => {
     const before = topic("info");
     expect(before.did).toBe(0);

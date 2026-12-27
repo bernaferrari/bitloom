@@ -4,7 +4,7 @@ import type { Project } from "../model/types";
 import type { Engine } from "../sim/engine";
 import { nativeRV, rvDecode } from "./rvProgram";
 import { instruction } from "./mips";
-import { expectedFrame, readRom } from "./pixelProgram";
+import { expectedFrame, readRom, referenceMasks } from "./pixelProgram";
 
 type Operation = { tick: number; pc: number; word: number };
 type Store = Operation & { value: number; producer?: Operation };
@@ -34,6 +34,7 @@ export type PixelFrame = {
   start: number;
   end: number;
   checkpoint?: Timeline;
+  clocks?: { cpu: Int8Array; gpu: Int8Array };
   irq?: number;
   expectedRegisters?: Uint8Array;
   branches: (Operation & { left: number; right: number; taken: boolean })[];
@@ -76,7 +77,7 @@ export function renderFrame(p: Project, sim: Engine, masks?: number[], initial?:
     data = root("main", "DATA");
   const read = root("fabric", "RETURN"),
     mask = root("fabric", "MASK"),
-    clock = root("fabric", "GCLK");
+    clock = root("gpu", "TICK");
   const wait = pin(["fabric"], "arb", "WAIT"),
     grant = pin(["fabric"], "arb", "GRANT");
   const row = root("gpu", "ROW"),
@@ -90,7 +91,7 @@ export function renderFrame(p: Project, sim: Engine, masks?: number[], initial?:
   const branch = pin(["main"], "alu", "TAKE");
   const interrupt = masks ? root("fabric", "IRQ") : undefined;
   const width = lanes(p);
-  const expected = expectedFrame(kernel, width, masks, initial);
+  const expected = expectedFrame(kernel, width, masks ?? referenceMasks(p), initial);
   frame.expectedRegisters = expected.registers;
   const registers = Array.from({ length: width }, (_, i) =>
     pin(lanePath(width, i % 16, i >> 4), "R", "q"),
@@ -165,9 +166,27 @@ export function renderFrame(p: Project, sim: Engine, masks?: number[], initial?:
   }
   sampleCpu();
   const budget = rv ? 8192 : 2048;
+  // Timeline checkpoints skip edges during fast replay. Sample both actual
+  // divider outputs on the same time axis without copying the rest of the CPU.
+  const cpuClock = root("timing", "CPU"),
+    gpuClock = root("timing", "GPU");
+  const clocks =
+    p.circuits.timing && !masks
+      ? { cpu: new Int8Array(budget + 1), gpu: new Int8Array(budget + 1) }
+      : undefined;
+  if (clocks) {
+    frame.clocks = clocks;
+    clocks.cpu[0] = cpuClock();
+    clocks.gpu[0] = gpuClock();
+  }
   sim.runEdges(
     budget,
     () => {
+      if (clocks) {
+        const i = sim.ticks - frame.start;
+        clocks.cpu[i] = cpuClock();
+        clocks.gpu[i] = gpuClock();
+      }
       const y = before.y;
       const rising = before.clk === 0 && clock() === 1;
       const r = rows.get(y);

@@ -4,6 +4,8 @@ import type { Side } from "./types";
 export interface PackageDesign {
   ports: Record<string, { side: Side; at: number; group?: string }>;
   symbol: string;
+  /** Keep packages on a board aligned even when the pin counts differ. */
+  minSize?: number;
 }
 export function designGeometry(pins: PinSpec[], layout: PackageDesign, w: number, h: number) {
   const positions = new Set<string>();
@@ -17,7 +19,8 @@ export function designGeometry(pins: PinSpec[], layout: PackageDesign, w: number
     else h = Math.max(h, at + 2);
     return { ...pin, side, at };
   });
-  return { pins: locations, w: Math.max(14, w), h: Math.max(10, h) };
+  const min = layout.minSize ?? 0;
+  return { w: Math.max(14, w, min), h: Math.max(10, h, min), pins: locations };
 }
 export const sideNames = { l: "Left", r: "Right", t: "Top", b: "Bottom" };
 export function locatePort(side: Side, at: number, w: number, h: number) {

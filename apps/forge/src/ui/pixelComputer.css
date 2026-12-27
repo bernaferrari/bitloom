@@ -6,7 +6,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 [data-pixel-tabs],
-[data-point],
+[data-pixel-story] > [data-point],
 [data-frame-status],
 [data-vector-scope] header {
   display: flex;
@@ -384,4 +384,43 @@
   [data-branch-result] {
     display: none;
   }
+}
+
+/* A pixel remains a full hit target. The fine grid marks groups of four samples. */
+[data-frame-map][data-waveform] {
+  position: relative;
+  isolation: isolate;
+  background-color: #101a29;
+  background-image:
+    linear-gradient(to right, #8bbcff19 1px, transparent 1px),
+    linear-gradient(to bottom, #8bbcff19 1px, transparent 1px);
+  background-size: 25% 25%;
+  box-shadow: inset 0 0 0 1px #8bbcff19;
+  border-radius: 5px;
+}
+[data-pixel-computer] [data-frame-map][data-waveform] button {
+  background: transparent;
+  position: relative;
+}
+[data-pixel-computer] [data-frame-map][data-waveform] button[data-axis] {
+  background: #8bbcff14;
+}
+[data-frame-map][data-waveform] button[data-lit]::before {
+  content: "";
+  position: absolute;
+  inset: 0.65px;
+  border-radius: 1.5px;
+  background: var(--cell);
+}
+[data-machine-lab]
+  [data-frame-map][data-waveform]
+  button:is(:hover, :focus-visible, [aria-current]) {
+  border-radius: 2px;
+  outline-offset: 0;
+  outline-color: white;
+}
+[data-machine-lab] [data-frame-map][data-waveform] button[data-wrong] {
+  outline: 2px solid #ff995e;
+  outline-offset: -1px;
+  border-radius: 2px;
 }

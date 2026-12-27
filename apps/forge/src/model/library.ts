@@ -410,8 +410,14 @@ const defs: PartDef[] = [
     category: "io",
     blurb: "A pixel framebuffer. On each clock edge with WE=1, paints colour C at (X, Y). The start of a GPU.",
     keywords: "screen display pixel framebuffer gpu monitor lcd matrix graphics vga",
-    defaults: { res: 4, color: "rgb" },
+    defaults: { res: 4, color: "rgb", connector:"left" },
     props: [
+      {
+        key: "connector",
+        label: "Input edge",
+        type: "select",
+        options: [{ value: "left", label: "Left" }, { value: "right", label: "Right" }],
+      },
       { key: "res", label: "Resolution (2ⁿ)", type: "int", min: 2, max: 5 },
       {
         key: "color",
@@ -425,16 +431,17 @@ const defs: PartDef[] = [
     ],
     geom: (p) => {
       const r = num(p.res, 4);
+      const side = p.connector === "right" ? "r" : "l";
       const cb = p.color === "mono" ? 1 : 3;
       return {
         w: 16,
         h: 16,
         pins: [
-          { id: "x", dir: "in", side: "l", at: 2, width: r, label: "X" },
-          { id: "y", dir: "in", side: "l", at: 5, width: r, label: "Y" },
-          { id: "c", dir: "in", side: "l", at: 8, width: cb, label: "C" },
-          { id: "we", dir: "in", side: "l", at: 11, width: 1, label: "WE", pull: 1 },
-          { id: "clk", dir: "in", side: "l", at: 14, width: 1, clock: true },
+          { id: "x", dir: "in", side, at: 2, width: r, label: "X" },
+          { id: "y", dir: "in", side, at: 5, width: r, label: "Y" },
+          { id: "c", dir: "in", side, at: 8, width: cb, label: "C" },
+          { id: "we", dir: "in", side, at: 11, width: 1, label: "WE", pull: 1 },
+          { id: "clk", dir: "in", side, at: 14, width: 1, clock: true },
         ],
       };
     },

@@ -1,10 +1,12 @@
+import {boardPackage} from "../render/boardPackage";
+import { screenArea } from "../model/screen";
 import { bankColors, constantBankLayout } from "../render/constantBankLayout";
 import * as THREE from "three";
 import { BLOCK_HUE, SEG_PATHS, TITLES, circ, formatValue, hexSegments, mixHex, rr, type Sig } from "../render/PartBody";
 import { mask, type PinSpec } from "../model/library";
-import { G, type Part, type Rot } from "../model/types";
+import { G, type Circuit, type Part, type Rot } from "../model/types";
 import { drivenInputDisplay, numberStepperBounds } from "../render/inputControls";
-import { chipCaption, chipCaptionIsSymbol, packagePrint } from "../render/chipCaption";
+import { chipCaption, chipCaptionIsSymbol, packageMark, packagePrint } from "../render/chipCaption";
 
 /*
  * One circuit across views: the 3D board is the 2D "clear board" lifted into space. White parts
@@ -59,9 +61,9 @@ export const PAL = {
   slab: "#fbfaf6",
   slabSide: "#e4e0d5",
   /** Workshop floor plates (src/canvas/FactoryFloor.tsx). */
-  floorGap: "#ebe7dd",
-  floorPlate: "#f1eee6",
-  floorRivet: "#ddd7c9",
+  floorGap: "#f7f9fd",
+  floorPlate: "#f7f9fd",
+  floorRivet: "#d5dbe8",
   /** The soft groove a cable leaves on the paper (a cheap contact shadow). */
   bed: "#e9e5db",
 };
@@ -69,7 +71,8 @@ export const PAL = {
 /** Part finishes: white tops, softly shaded sides, ink outlines, dark display glass. */
 export const MACHINE_FINISH = {
   ceramic: "#ffffff",
-  base: "#eceae4",
+  /** The solid's sides and bevel: seen from above, this is the part's outline. */
+  base: "#8996ab",
   ink: "#2c3442",
   secondary: "#5f6670",
   edge: "#2c3442",
@@ -90,6 +93,25 @@ export const MACHINE_SIGNAL = {
   bus: "#2f7fd8",
   x: "#d98a00",
 };
+
+/**
+ * One hue per gate family, the same inks as the 2D symbols (render/clearBoard.css, [data-symbol]).
+ * `GATE_FINISH` holds the resolved colours of the current theme; readTheme3D updates it in place.
+ */
+export const SYMBOL_HUE: Record<string, string> = {
+  and: "#3478da", nand: "#3478da",
+  or: "#9250b9", nor: "#9250b9",
+  xor: "#7761cc", xnor: "#7761cc",
+  not: "#586881", buf: "#586881",
+};
+export interface GateFinish { top: string; edge: string; ink: string }
+export const GATE_FINISH: Record<string, GateFinish> = {};
+export function resolveGateFinish(dark: boolean, panel: string, text: string) {
+  for (const [kind, hue] of Object.entries(SYMBOL_HUE)) GATE_FINISH[kind] = dark
+    ? { top: mixHex(panel, hue, .46), edge: mixHex(hue, "#ffffff", .34), ink: mixHex("#ffffff", hue, .1) }
+    : { top: mixHex(panel, hue, .13), edge: mixHex(hue, text, .1), ink: mixHex(hue, text, .58) };
+}
+resolveGateFinish(false, "#ffffff", "#1c2333");
 
 export const GATES = new Set(["and", "or", "nand", "nor", "xor", "xnor", "not", "buf"]);
 const MONO = '"JetBrains Mono", ui-monospace, Menlo, monospace';
@@ -187,7 +209,7 @@ function upright(ctx: CanvasRenderingContext2D, rot: Rot, cx: number, cy: number
 }
 
 /** The 2D outline (1.5 px --part-stroke), inset so it sits on the flat top face, not the bevel. */
-function outline(ctx: CanvasRenderingContext2D, d: Path2D, color: string = MACHINE_FINISH.edge, width = 1.4) {
+function outline(ctx: CanvasRenderingContext2D, d: Path2D, color: string = MACHINE_FINISH.edge, width = 0.7) {
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
   ctx.lineJoin = "round";
@@ -203,10 +225,11 @@ function pinLabels(ctx: CanvasRenderingContext2D, pins: PinSpec[], W: number, H:
     if (!p.label && !p.clock) continue;
     const x = p.side === "l" ? 4 : p.side === "r" ? W - 4 : p.at * G;
     const y = p.side === "t" ? 7 : p.side === "b" ? H - 5 : p.at * G;
-    if (p.clock && p.side === "l") {
+    if (p.clock && (p.side === "l" || p.side === "r")) {
       ctx.strokeStyle = ink;
       ctx.lineWidth = 1;
-      ctx.stroke(P(`M0 ${y - 3.5} L5 ${y} L0 ${y + 3.5}`));
+      const edge = p.side === "r" ? W : 0;
+      ctx.stroke(P(`M${edge} ${y - 3.5} l${edge ? -5 : 5} 3.5 L${edge} ${y + 3.5}`));
       continue;
     }
     upright(ctx, rot, x, y, () => {
@@ -284,30 +307,24 @@ export function gateOutline(kind: string, W: number, H: number) {
 }
 
 /**
- * The gate's top face: the 2D ClearGate printed on a white block. Standard outline, the formal
- * name inside. The body never changes colour (the output cable carries the value), so `on` only
- * keys the cache for callers that keep two variants.
+ * The gate's name, printed upright on its top. The outline is the tablet's own coloured edge, and the
+ * body never changes colour (the output cable carries the value).
  */
-export function gateDecal(kind: string, W: number, H: number, rot: Rot, on: boolean, bits: number, factory = false): Decal {
-  return makeDecal(`g|${kind}|${W}|${H}|${rot}|${on ? 1 : 0}|${bits}|${factory ? 1 : 0}`, W, H, 2, (ctx) => {
-    const { d, bw, bubble, bubbleX, r } = gateOutline(kind, W, H);
-    // XOR's second curve: a white rib with the same printed stroke as the 2D symbol
-    if (kind === "xor" || kind === "xnor") {
-      ctx.lineCap = "round";
-      outline(ctx, P(`M0 0.6 Q${W * 0.24} ${H / 2} 0 ${H - 0.6}`), MACHINE_FINISH.edge, .65);
-    }
-    outline(ctx, P(d), MACHINE_FINISH.edge, .65);
-    if (bubble) outline(ctx, P(circ(bubbleX, H / 2, r - 0.4)), MACHINE_FINISH.edge, .65);
-    if (kind !== "not" && kind !== "buf" && W >= 30) {
-      const tx = kind === "xor" || kind === "xnor" ? bw * 0.5 : bw * 0.42;
-      upright(ctx, rot, tx, H / 2, () => {
-        setFont(ctx, `600 7.5px ${MONO}`, 0.15);
-        ctx.fillStyle = MACHINE_FINISH.ink;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(kind.toUpperCase() + (bits > 1 ? String(bits) : ""), tx, H / 2 + 0.5);
-      });
-    }
+export function gateDecal(kind: string, W: number, H: number, rot: Rot, bits: number): Decal {
+  return makeDecal(`g|${kind}|${W}|${H}|${rot}|${bits}`, W, H, 2, (ctx) => {
+    if (kind === "not" || kind === "buf" || W < 30) return;
+    const { bw } = gateOutline(kind, W, H);
+    const curved = kind === "or" || kind === "nor" || kind === "xor" || kind === "xnor";
+    const tx = kind === "xor" || kind === "xnor" ? bw * 0.53 : curved ? bw * 0.49 : bw * 0.47;
+    upright(ctx, rot, tx, H / 2, () => {
+      const text = kind.toUpperCase() + (bits > 1 ? String(bits) : "");
+      // Leave the ends of the face free: the live pin lights sit there up close.
+      fitFont(ctx, text, rot % 2 ? H * 0.8 : bw * (curved ? 0.43 : 0.51), 620, 10.5, 6, 0.12, "Inter, sans-serif");
+      ctx.fillStyle = GATE_FINISH[kind]?.ink ?? MACHINE_FINISH.ink;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, tx, H / 2 + 0.5);
+    });
   });
 }
 
@@ -378,9 +395,17 @@ export interface TopInput {
   sig: Record<string, Sig>;
   input?: number;
   inputDriven?: boolean;
-  chip?: { name: string; color?: string; glyph?: string; symbol?: string; overview?: boolean; machineRole?: "scan" | "color"; cost?: string };
+  chip?: { name: string; face?: Circuit["face"]; color?: string; glyph?: string; symbol?: string; overview?: boolean; machineRole?: "scan" | "color"; cost?: string };
   factory?: boolean;
 }
+
+/** Silkscreen the stage specified by the circuit, independent of its name or language. */
+const stageMark = {
+  code: "M3 3h18v18H3z M7 8l4 4-4 4 M13 16h4",
+  bank: "M2 3h20v6H2z M2 15h20v6H2z M6 6h2 M6 18h2",
+  math: "M2 3h4l6 6 6-6h4l-4 18H6z",
+  memory: "M3 3h18v18H3z M9 3v18 M15 3v18 M3 9h18 M3 15h18",
+};
 
 /** Keep the same print while a zoom gesture hovers near the pin-readability threshold. */
 export function showPackageOverview(pixelsPerGrid: number, wasOverview: boolean) {
@@ -393,7 +418,7 @@ export function topKey(t: TopInput) {
     .filter(([k]) => sigShown(t, k))
     .map(([k, v]) => `${k}${v.v}.${v.u}`)
     .join(",");
-  return `${t.part.kind}|${t.w}|${t.h}|${t.part.rot}|${JSON.stringify(t.props)}|${t.inputDriven ? "driven" : t.input ?? ""}|${s}|${t.chip?.name ?? ""}|${t.chip?.color ?? ""}|${t.chip?.glyph ?? ""}|${t.chip?.overview ? t.chip.symbol || "overview" : "detail"}|${t.chip?.machineRole ?? ""}|${t.chip?.cost ?? ""}|${t.factory ? 1 : 0}`;
+  return `${t.part.kind}|${t.w}|${t.h}|${t.part.rot}|${JSON.stringify(t.props)}|${t.inputDriven ? "driven" : t.input ?? ""}|${s}|${t.chip?.name ?? ""}|${t.chip?.color ?? ""}|${t.chip?.glyph ?? ""}|${t.chip?.face ?? ""}|${t.chip?.overview ? t.chip.symbol || "overview" : "detail"}|${t.chip?.machineRole ?? ""}|${t.chip?.cost ?? ""}|${t.factory ? 1 : 0}`;
 }
 
 /** Only the signals a top face actually shows (so busy internal pins never force a redraw). */
@@ -435,10 +460,8 @@ export function partDecal(t: TopInput): Decal {
   const cy = H / 2;
   const pad = 2;
   return makeDecal(topKey(t), W, H, pad, (ctx) => {
-    const box = (extra?: () => void) => {
-      outline(ctx, P(rr(0.7, 0.7, W - 1.4, H - 1.4, 4.5)));
-      extra?.();
-    };
+    // The coloured edge of the solid is the outline; nothing is printed on top of it.
+    const box = (extra?: () => void) => extra?.();
     const centred = (text: string, font: string, color: string, y = cy + 0.5) => upright(ctx, rot, cx, cy, () => {
       setFont(ctx, font);
       ctx.fillStyle = color;
@@ -571,10 +594,7 @@ export function partDecal(t: TopInput): Decal {
         return;
       }
       case "screen": {
-        const inset = 4;
-        const area = Math.min(W, H) - inset * 2 - 6;
-        const ox = W - area - inset - 1;
-        const oy = (H - area) / 2;
+        const { left: ox, top: oy, size: area } = screenArea(W,H);
         outline(ctx, P(rr(0.7, 0.7, W - 1.4, H - 1.4, 6)));
         ctx.fillStyle = "#0b0e14";
         ctx.fill(P(rr(ox - 1.5, oy - 1.5, area + 3, area + 3, 2.5)));
@@ -658,18 +678,56 @@ export function partDecal(t: TopInput): Decal {
           ctx.fillStyle = "rgba(0,0,0,0.35)";
           ctx.fill(P(`M${cx - 3.2} 0 A3.2 3.2 0 0 0 ${cx + 3.2} 0 Z`));
           if (MACHINE_FINISH.packageEdge) outline(ctx, P(rr(0.6, 0.6, W - 1.2, H - 1.2, 3.5)), MACHINE_FINISH.packageEdge, 0.9);
-        } else outline(ctx, P(rr(0.7, 0.7, W - 1.4, H - 1.4, 4.5)));
+        }
         if (pkg && t.chip?.overview) {
           // At board scale the package identity takes the place of the tiny pin legend.
-          const { symbol = "", name, color } = t.chip;
+          const { symbol = "", name, color, face } = t.chip;
+          const large = W >= 92 && H >= 90;
+          if (large) {
+            // Match the lead spacing. The bevel and the registration mark remain
+            // visible even when the camera is too far away for a pin legend.
+            outline(ctx, P(rr(4, 4, W - 8, H - 8, 5)), "#58667e", 1.2);
+            ctx.fillStyle = "#94a2bb";
+            ctx.fill(P(circ(13, 13, 2.8)));
+            ctx.fillStyle = "#e0be89";
+            for (const pin of pins) {
+              const at = pin.at * G;
+              if (pin.side === "l" || pin.side === "r") ctx.fillRect(pin.side === "l" ? 0 : W - 6, at - 2, 6, 4);
+              else ctx.fillRect(at - 2, pin.side === "t" ? 0 : H - 6, 4, 6);
+            }
+          }
           const marked = symbol.includes("1");
           const print = packagePrint(W, H, name);
           const size = print.pixel;
           ctx.fillStyle = mixHex(blockHue(part, color), "#ffffff", 0.49);
-          if (marked) {
-            for (let i = 0; i < 64; i++) {
-              if (symbol[i] === "1") ctx.fillRect(print.left + (i % 8) * size, print.top + Math.floor(i / 8) * size, size + 0.06, size + 0.06);
+          const die=large?boardPackage(part.props.circuit,symbol,W,H):undefined;
+          if(die){
+            ctx.save();
+            ctx.translate(die.x,die.y);
+            ctx.scale(die.scale,die.scale);
+            for(const {d,fill} of die.paths){
+              ctx.fillStyle=fill;
+              ctx.fill(P(d));
             }
+            ctx.restore();
+          }else if (marked) {
+            ctx.save();
+            ctx.translate(print.left, print.top);
+            ctx.scale(size, size);
+            ctx.fill(P(packageMark(symbol)));
+            ctx.restore();
+          } else if (face && large) {
+            ctx.save();
+            ctx.translate(cx, cy - H * .17);
+            const unit = Math.min(W, H) * .009;
+            ctx.scale(unit, unit);
+            ctx.translate(-12, -12);
+            outline(ctx, P(stageMark[face]), String(ctx.fillStyle), 2.4);
+            ctx.restore();
+          } else if (large && t.chip.glyph) {
+            ctx.font = `600 ${Math.min(H * .12, 17)}px ${MONO}`;
+            ctx.textAlign = "center";
+            ctx.fillText(t.chip.glyph, cx, cy - H * .12, W * .62);
           } else {
             ctx.fillRect(cx - W * 0.1, cy - H * 0.21, W * 0.2, H * 0.04);
           }
@@ -681,7 +739,7 @@ export function partDecal(t: TopInput): Decal {
           const font = "Inter, sans-serif";
           fitFont(ctx, label, room, marked ? 600 : 650, marked ? print.fontSize : Math.min(22, H * 0.25), 10, 0, font);
           const caption = ctx.measureText(label).width > room && title ? title : label;
-          ctx.fillText(caption, cx, marked ? print.baseline : cy + H * 0.065, room);
+          ctx.fillText(caption, cx, marked ? (die?.baseline??print.baseline) : cy + H * 0.065, room);
           return;
         }
         upright(ctx, rot, cx, cy, () => {
@@ -775,7 +833,7 @@ export function dotFloorTexture() {
 }
 
 let plateTex: THREE.CanvasTexture | null = null;
-/** Workshop floor plate (one per 4 grid units), the same drawing as FactoryFloor's floorTile. */
+/** Workshop floor: the same dots as the 2D board, one every 2 grid units (the tile spans 4). */
 export function plateFloorTexture() {
   if (plateTex) return plateTex;
   const N = 128;
@@ -783,19 +841,10 @@ export function plateFloorTexture() {
   const c = document.createElement("canvas");
   c.width = c.height = N;
   const x = c.getContext("2d")!;
-  x.fillStyle = PAL.floorGap;
-  x.fillRect(0, 0, N, N);
   x.fillStyle = PAL.floorPlate;
-  x.fill(P(rr(k, k, N - 2 * k, N - 2 * k, k * 1.6)));
-  x.strokeStyle = "rgba(255,255,255,0.7)";
-  x.lineWidth = k * 0.7;
-  x.beginPath();
-  x.moveTo(k * 2.5, k * 1.7);
-  x.lineTo(N - k * 2.5, k * 1.7);
-  x.stroke();
-  x.fillStyle = PAL.floorRivet;
-  x.fill(P(circ(k * 3, k * 3, k * 0.7)));
-  x.fill(P(circ(N - k * 3, N - k * 3, k * 0.7)));
+  x.fillRect(0, 0, N, N);
+  x.fillStyle = PAL.gridDot;
+  for (const cx of [N / 4, (N * 3) / 4]) for (const cy of [N / 4, (N * 3) / 4]) x.fill(P(circ(cx, cy, k * 0.42)));
   plateTex = new THREE.CanvasTexture(c);
   plateTex.wrapS = plateTex.wrapT = THREE.RepeatWrapping;
   plateTex.colorSpace = THREE.SRGBColorSpace;

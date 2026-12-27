@@ -1,5 +1,6 @@
 import { LIBRARY } from "../model/library";
 import type { Circuit, Part, Project } from "../model/types";
+import { tagConnections } from "./wiring";
 
 /*
  * How long things take, the way chip designers estimate it before layout: the method of logical
@@ -105,8 +106,15 @@ export function circuitTiming(circuit: Circuit, project: Project): CircuitTiming
   if (hit && hit.project.circuits === project.circuits) return hit.result;
   const fanout = new Map<string, number>();
   const drivers = new Map<string, string[]>();
+  const tags = tagConnections(circuit);
+  // Retain both ends in the highlighted path, but charge the real driver
+  // only for downstream input pins. The tunnel itself adds no load.
+  for (const [receiver, sender] of tags.links) drivers.set(receiver, [sender]);
   for (const w of circuit.wires) {
-    fanout.set(w.from.part, (fanout.get(w.from.part) ?? 0) + 1);
+    if (!tags.sends.has(w.to.part)) {
+      const driver = tags.sources.get(w.from.part)?.part ?? w.from.part;
+      fanout.set(driver, (fanout.get(driver) ?? 0) + 1);
+    }
     const list = drivers.get(w.to.part);
     if (list) list.push(w.from.part);
     else drivers.set(w.to.part, [w.from.part]);
@@ -115,33 +123,45 @@ export function circuitTiming(circuit: Circuit, project: Project): CircuitTiming
   for (const part of circuit.parts) own.set(part.id, ownDelayTau(part, fanout.get(part.id) ?? 0, project));
 
   const parts = new Map<string, PartTiming>();
-  const stack = new Set<string>();
+  // Follow the inputs in postorder without putting the whole path on the
+  // JavaScript call stack. A long chain may be stored output-first.
+  const active = new Set<string>();
+  const pending: string[] = [];
   let hasMemory = false;
   const visit = (id: string): number => {
-    const known = parts.get(id);
-    if (known) return known.readyPs;
-    const self = own.get(id) ?? { tau: 0, role: "free" as const };
-    const ownPs = self.tau * TAU_PS;
-    const entry: PartTiming = { ownPs, readyPs: ownPs, via: null, role: self.role, fanout: fanout.get(id) ?? 0 };
-    if (self.role === "memory") {
-      hasMemory = true;
-      parts.set(id, entry);
-      return entry.readyPs;
-    }
-    if (stack.has(id)) return 0;
-    stack.add(id);
-    let before = 0;
-    for (const from of drivers.get(id) ?? []) {
-      const t = visit(from);
-      if (entry.via === null || t > before) {
-        before = Math.max(before, t);
-        entry.via = from;
+    pending.push(id);
+    while (pending.length) {
+      const at = pending[pending.length - 1]!;
+      if (parts.has(at)) {
+        pending.pop();
+        continue;
       }
+      const self = own.get(at) ?? { tau: 0, role: "free" as const };
+      const inputs = self.role === "memory" ? undefined : drivers.get(at);
+      if (inputs && !active.has(at)) {
+        active.add(at);
+        for (let i = inputs.length - 1; i >= 0; i--) {
+          const from = inputs[i]!;
+          if (!parts.has(from) && !active.has(from)) pending.push(from);
+        }
+        continue;
+      }
+      active.delete(at);
+      pending.pop();
+      if (self.role === "memory") hasMemory = true;
+      let before = 0;
+      let via: string | null = null;
+      for (const from of inputs ?? []) {
+        const t = parts.get(from)?.readyPs ?? 0;
+        if (via === null || t > before) {
+          before = t;
+          via = from;
+        }
+      }
+      const ownPs = self.tau * TAU_PS;
+      parts.set(at, { ownPs, readyPs: before + ownPs, via, role: self.role, fanout: fanout.get(at) ?? 0 });
     }
-    stack.delete(id);
-    entry.readyPs = before + ownPs;
-    parts.set(id, entry);
-    return entry.readyPs;
+    return parts.get(id)!.readyPs;
   };
   let slowestPs = 0;
   let last: string | null = null;
@@ -171,20 +191,16 @@ export function pathTo(parts: Map<string, PartTiming>, id: string): string[] {
   return chain.reverse();
 }
 
-const depthCache = new WeakMap<Circuit, number>();
 /** Chips being measured right now: a chip that (wrongly) contains itself counts as instant there. */
 const measuring = new Set<string>();
 
 /** The slowest path through a chip, in τ, so a chip's delay is what is really inside it. */
 function innerDepthTau(circuit: Circuit, project: Project): number {
-  const hit = depthCache.get(circuit);
-  if (hit !== undefined) return hit;
   if (measuring.has(circuit.id) || measuring.size > 16) return 0;
   measuring.add(circuit.id);
   try {
-    const result = circuitTiming(circuit, project).slowestPs / TAU_PS;
-    depthCache.set(circuit, result);
-    return result;
+    // circuitTiming also keys its cache on the definitions of nested chips.
+    return circuitTiming(circuit, project).slowestPs / TAU_PS;
   } finally {
     measuring.delete(circuit.id);
   }

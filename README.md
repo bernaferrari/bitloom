@@ -17,7 +17,17 @@ pnpm install --frozen-lockfile
 pnpm dev:forge
 ```
 
-[Open Bitloom](http://127.0.0.1:5180/#/). The links below use your local server. Each example opens a fresh copy that saves in this browser when you start editing.
+[Build a computer](http://127.0.0.1:5180/#/path) starts with a NAND gate. Wire a missing input, turn your circuit into a chip and use it again in the next design. Nine stages lead to a four-bit machine that runs your own ADD and XOR programs. Editing that first gate changes all eight copies inside the finished computer.
+
+Then take your adder into the [32-bit processor lab](docs/forge/processor-lab.md). Connect eight slices, [verify the generated Verilog](docs/forge/hdl-lab.md), install the adder in a pipelined RISC-V teaching core and trace the same loop at two cache sizes. The [instructor guide](docs/forge/processor-instructor.md) includes a marking guide and a separate [branch design assignment](docs/forge/alu32-transfer.md).
+
+In the [RISC-V forwarding lab](docs/forge/forwarding-instructor.md), students use that same adder, design the forwarding control for both operands, and write a diagnostic program that exposes two pipeline faults. Teach replays the program, scores eight checks and lets staff return feedback on the trace.
+
+For offline distribution, run `pnpm --dir apps/forge pack:course` with Node 22+, pnpm, zip, unzip, Java 21+ and `LOGISIM_JAR` pointing at the pinned Logisim-evolution 4.1.0 JAR used by the comparison studies. The output in `apps/forge/dist-portable/` includes the standalone app, four student ZIPs and a staff-only teaching kit with grading tools. Start beginners with `Bitloom-First-Lab.zip` and the [50-minute teaching plan](docs/forge/first-lab.md). Staff can practice with four example submissions in the kit. The processor starter supplies the introductory solutions. The forwarding starter also supplies ADD32. Release each only after the corresponding assignments close.
+
+**Learn** resumes the machine. **Build with my chips** brings the working definitions into a blank design. **Export work** moves the project between devices. In **Teach**, instructors can [review up to 200 files locally](docs/forge/computer-grading.md), inspect signals, download scores and return feedback on a specific stage. See the [guided lab](docs/forge/computer-path.md) and [classroom assessment guide](docs/forge/assessment.md).
+
+[Home](http://127.0.0.1:5180/#/) lists your projects and examples. The links below use your local server. Each example opens a fresh copy that saves in this browser when you start editing.
 
 | Examples | In the editor |
 | --- | --- |
@@ -65,6 +75,8 @@ The [MIPS pipeline](http://127.0.0.1:5180/#/pipeline) shows which instruction oc
 | --- | --- |
 | ![Eight stages with three extra fetch buffers and a comparison of cycle counts.](docs/media/hybrid.png) | ![RV32I pipeline waiting for RAM, with a data cache miss and response cycle shown below.](docs/media/cache.png) |
 
+[Debug a RISC-V CPU](http://127.0.0.1:5180/#/rvdebug). Trace an incorrect register value to two passes through the same loop, restore forwarding, then run seven programs against the edited hardware.
+
 The [RV32I simulator](apps/forge/docs/riscv-lab.md) covers all 40 base instructions. You can change cache size or RAM latency and replay the same program. The timing models are configurable teaching examples.
 
 ## Shared memory
@@ -83,11 +95,15 @@ The bus arbiter decides which CPU gets access to memory. Its priority logic is a
 
 ## A CPU and a GPU on the same canvas
 
-A [MIPS](http://127.0.0.1:5180/#/computer/256) or [RISC-V](http://127.0.0.1:5180/#/rvgpu/64) processor drives a vector GPU with 16, 64 or 256 lanes. Selecting a pixel in a recorded frame brings up the lane, mask and gates that produced its color.
+A [MIPS](http://127.0.0.1:5180/#/computer/256) or [RISC-V](http://127.0.0.1:5180/#/rvgpu/64) processor drives a vector GPU with 16, 64 or 256 lanes. Both processors share 1 KiB of RAM. Click either clock line to compare the two signals. The GPU clock completes one cycle for every two CPU cycles.
+
+Click a cable to see its individual wires, or choose **Show all wires** in the Lab. On your own chips, give related pins the same **Group** in the package editor. When the entire group runs straight to one component, the editor shows a single named cable.
+
+The MIPS example draws a waveform with one missing sample. Select the gap and choose **Follow row 8 to RAM** to see the CPU write the mask. **Follow pixel to display** shows what reaches the screen.
 
 | The whole computer | Inside the selected lane |
 | --- | --- |
-| ![The MIPS computer and its 256-lane GPU. The pixel debugger has found one wrong pixel.](docs/media/gpu.png) | ![Inside lane 135 the selected AND gate receives color 5 and mask 0, so its output is black.](docs/media/pixel-circuit.png) |
+| ![The pixel debugger highlights a gap in the waveform drawn by the 256-lane GPU.](docs/media/gpu.png) | ![Inside lane 135 the selected AND gate receives cyan (3) and mask 0, so its output is black.](docs/media/pixel-circuit.png) |
 
 ## Offline edition
 
@@ -115,4 +131,4 @@ Try [half-adder.circ](docs/examples/half-adder.circ?raw=true). Connect **AND** t
 
 The browser editor lives in [apps/forge](apps/forge). [apps/web](apps/web) contains a separate SolidJS studio with its own project model and KiCad exchange. The 3D board above is a teaching view. [apps/desktop](apps/desktop) contains the Electron shell. Existing package names and save keys retain their original identifiers for compatibility.
 
-[Design notes](apps/forge/DESIGN.md) · [Desktop playtest](apps/desktop/MACHINE_PLAYTEST.md) · [Simulator measurements](apps/forge/docs/clocked-simulation.md) · [Classroom study kit](apps/forge/scripts/pilot/README.md) · [MIT license](LICENSE)
+[Design notes](apps/forge/DESIGN.md) · [Desktop playtest](apps/desktop/MACHINE_PLAYTEST.md) · [Simulator measurements](apps/forge/docs/clocked-simulation.md) · [Teaching guide](docs/forge/teaching-and-collaboration.md) · [Classroom study kit](apps/forge/scripts/pilot/README.md) · [Engineering review](docs/forge/engineering-review.md) · [MIT license](LICENSE)

@@ -2,7 +2,8 @@ import { editor, loadProject } from "../state/editor";
 import { useStore } from "../state/store";
 import { isStarter, openStarter } from "../state/starter";
 import { listProjects, loadStored } from "../state/storage";
-import { openMachine } from "../state/consoleSession";
+import { openPath } from "../campaign/navigation";
+import { PATH_ID } from "../campaign/path";
 import { I } from "./icons";
 import { machineText } from "./machineText";
 import { WORKSHOP_ID } from "./Objectives";
@@ -29,7 +30,7 @@ function build() {
     return;
   }
   for (const meta of listProjects()) {
-    if (meta.levelId || meta.id === WORKSHOP_ID) continue;
+    if (meta.levelId || meta.id === PATH_ID || meta.id === WORKSHOP_ID) continue;
     const recent = loadStored(meta.id);
     if (recent && !recent.workshop && (meta.parts || recent.circuits[recent.main]?.notes.length))
       return loadProject(recent);
@@ -37,7 +38,7 @@ function build() {
   openStarter();
 }
 
-type Section = "play" | "learn" | "build" | "teach";
+export type Section = "play" | "learn" | "build" | "teach";
 export function Destinations({
   current,
   switchMode,
@@ -63,7 +64,7 @@ export function Destinations({
               placing: null,
             }),
     ],
-    ["learn", learn, I.book, () => (switchMode ? switchMode(undefined) : openMachine())],
+    ["learn", learn, I.book, () => openPath()],
     ["build", t.build, I.schematic, build],
     [
       "teach",

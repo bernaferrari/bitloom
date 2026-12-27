@@ -2,6 +2,7 @@ import { useId, useState, useSyncExternalStore } from "react";
 import { LIBRARY, partGeom } from "../model/library";
 import type { Part } from "../model/types";
 import { signalValueText } from "../render/signalValueFormat";
+import { wordText } from "../render/wordSignal";
 import { WATCH_LIMIT, type SignalWatch } from "../sim/watches";
 import { editor, engine, requestFit } from "../state/editor";
 import { signalWatches } from "../state/signalWatches";
@@ -63,7 +64,10 @@ export function SignalWatchPanel() {
     <p className="hint">{pt ? "Observações nos eventos do simulador; não representam tempo físico." : "Observations at simulator updates; these are not physical timing measurements."}</p>
     <ul className="cs-debug-watch-list">{signalWatches.watches.map((watch, index) => {
       const value = snapshot?.values[index];
-      return <li key={`${watch.rootId}:${watch.key}:${watch.dir}:${watch.pinId}`}><button type="button" className="cs-debug-watch-name" onClick={() => locate(watch)} title={watch.key}>{watch.label}<small>{watch.key}</small></button><code>{value?.available ? signalValueText(value.v, value.u, value.width, "auto") : "—"}</code><button type="button" className="icon-btn" aria-label={`${pt ? "Remover" : "Remove"} ${watch.label}`} onClick={() => { signalWatches.remove(index); setCapturedSequence(null); }}>×</button></li>;
+      const reading = !value?.available ? "—"
+        : value.width > 32 || value.z ? wordText(value, value.width)
+        : signalValueText(value.v, value.u, value.width, "auto");
+      return <li key={`${watch.rootId}:${watch.key}:${watch.dir}:${watch.pinId}`}><button type="button" className="cs-debug-watch-name" onClick={() => locate(watch)} title={watch.key}>{watch.label}<small>{watch.key}</small></button><code>{reading}</code><button type="button" className="icon-btn" aria-label={`${pt ? "Remover" : "Remove"} ${watch.label}`} onClick={() => { signalWatches.remove(index); setCapturedSequence(null); }}>×</button></li>;
     })}</ul>
     <label className="cs-debug-history-label">{pt ? "Observação" : "Observation"}<select className="field" value={capturedSequence ?? "live"} onChange={(event) => setCapturedSequence(event.target.value === "live" ? null : Number(event.target.value))}>
       <option value="live">{pt ? "Ao vivo" : "Live"}</option>

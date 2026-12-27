@@ -1,0 +1,102 @@
+/* The Library, and the few lab drawings that Home borrows from it. */
+.cs-library {
+  height: 100%;
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--text);
+}
+.cs-library-body {
+  max-width: calc(var(--screen-max) + 2 * var(--screen-pad));
+  margin: 0 auto;
+  padding: 40px var(--screen-pad) 72px;
+}
+.cs-library-body section + section {
+  margin-top: var(--space-section);
+}
+.cs-library .cs-kit-head p {
+  color: var(--text-2);
+}
+.cs-library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+  gap: 16px;
+}
+.cs-lab-card {
+  font: inherit;
+  text-align: start;
+}
+.cs-lab-card .cs-kit-card-art {
+  height: 136px;
+  padding: 16px 12px;
+}
+.cs-lab-card .cs-kit-card-title {
+  white-space: normal;
+  text-wrap: balance;
+}
+.cs-lab-tag {
+  color: var(--text-2);
+  font: 500 12px var(--font);
+}
+
+/* ---------- Lab drawings ---------- */
+.cs-lab-stage,
+.cs-lab-state {
+  fill: var(--panel);
+  stroke: var(--part-stroke);
+  stroke-width: 1.25;
+}
+.cs-lab-stage[data-tone="now"],
+.cs-lab-state[data-tone="now"] {
+  fill: var(--accent-bg);
+  stroke: var(--accent);
+}
+.cs-lab-code {
+  fill: var(--text-2);
+  font: 600 9px var(--mono);
+}
+.cs-lab-cut {
+  fill: none;
+  stroke: var(--sig-low);
+  stroke-width: 2.5;
+  stroke-dasharray: 4 5;
+}
+.cs-lab-fault {
+  fill: none;
+  stroke: var(--sig-err);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.cs-lab-wrong {
+  fill: color-mix(in srgb, var(--sig-err) 16%, var(--panel));
+  stroke: var(--sig-err);
+  stroke-width: 1.5;
+}
+/* Pixels sit on the dark display in both themes, so their colours do not change with it. */
+.cs-lab-pixel[data-tone="a"] {
+  fill: #2f6bff;
+}
+.cs-lab-pixel[data-tone="b"] {
+  fill: #28c7d9;
+}
+.cs-lab-pixel[data-tone="c"] {
+  fill: #58e6a0;
+}
+.cs-lab-pixel[data-tone="d"] {
+  fill: #ffd25e;
+}
+.cs-lab-pixel[data-tone="now"] {
+  fill: #fff;
+}
+
+@media (max-width: 600px) {
+  .cs-library-body {
+    padding: 24px 16px 48px;
+  }
+  .cs-library-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .cs-library-body section + section {
+    margin-top: var(--space-section-sm);
+  }
+}

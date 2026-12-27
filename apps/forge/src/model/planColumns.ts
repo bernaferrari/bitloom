@@ -5,6 +5,7 @@ export function chooseRouteColumn(
   target: number,
   overlaps: (column: number) => number,
   extraPenalty?: (column: number) => number,
+  candidates?: ReadonlySet<number>,
 ): number {
   const ideal = Math.min(Math.max(target, lo), hi);
   let pick = ideal;
@@ -21,6 +22,11 @@ export function chooseRouteColumn(
       pick = column;
     }
   };
+  if (candidates) {
+    // For a local edit, the previous winner represents every unchanged column.
+    for (const column of candidates) inspect(column);
+    return pick;
+  }
   if (!Number.isInteger(lo) || !Number.isInteger(hi) || !Number.isInteger(ideal)) {
     // Keep the original accumulation and tie order for imported fractional coordinates.
     for (let column = lo; column <= hi; column++) inspect(column);

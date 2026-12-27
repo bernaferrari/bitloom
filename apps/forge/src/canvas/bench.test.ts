@@ -102,6 +102,28 @@ describe("scene", () => {
     expect(pickWire(scene, { x: -500, y: -500 }, 0.5)).toBeNull();
   });
 
+  it("picks the same wire as a full scan on bends and shared runs across scene revisions", () => {
+    const board = buildBenchProject(410);
+    const c = board.circuits[board.main]!;
+    const initial = buildScene(c, board);
+    expect(initial.wires.length).toBeGreaterThan(100);
+    function compare(current: typeof initial) {
+      const scan = { ...current, plan: undefined };
+      for (let i = 0; i < current.wires.length; i += 9) {
+        const wire = current.wires[i]!;
+        for (const p of wire.pts) {
+          const point = { x: p.x + .15, y: p.y - .2 };
+          expect(pickWire(current, point, .45)).toBe(pickWire(scan, point, .45));
+        }
+      }
+    }
+    compare(initial);
+    const moved = {...c,parts:c.parts.map((part,i)=> i ? part : {...part,x:part.x+3})};
+    const changed = buildScene(moved, {...board,circuits:{...board.circuits,[moved.id]:moved}},initial);
+    compare(changed);
+    compare(initial);
+  });
+
   it("walks along a route", () => {
     const w = scene.wires[0]!;
     expect(pointAtLength(w, 0)).toEqual(w.px[0]);
